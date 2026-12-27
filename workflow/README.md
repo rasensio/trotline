@@ -1,7 +1,7 @@
 # Investigation Workflow
 
 The runtime-neutral specification of how the agent investigates. It defines the
-behavior; any agent host (the bundled Kiro Crew or Codex adapter, a custom agent, or
+behavior; any agent host (the bundled Kiro Crew, Codex, or Claude Code adapter, a custom agent, or
 a plain LLM chat with tool access) can consume it.
 
 ## Files
@@ -47,7 +47,7 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
      workflow spec (this dir) ── six phases + schemas + comms rules
               |
               v
-        agent host (adapters/: Kiro Crew, Codex, or any MCP-capable agent)
+        agent host (adapters/: Kiro Crew, Codex, Claude Code, or any MCP-capable agent)
 ```
 
 - **Evidence** comes from either the offline bundle or live read-only AWS, selected

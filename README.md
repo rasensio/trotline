@@ -23,11 +23,11 @@ it in your own environment, before using it in an investigation.
   user (see [docs/IAM-POLICY.md](./docs/IAM-POLICY.md)). AWS has implicit deny for
   actions, regardless of what any code does. On top of that, the live backend calls
   only read APIs, and the agent is limited on your machine: the Kiro Crew adapter
-  denies file writes and shell commands, and in Codex you can enforce the same with a
-  read-only sandbox.
+  denies file writes and shell commands, the Claude Code adapter turns those tools off,
+  and in Codex you can enforce the same with a read-only sandbox.
 - **Works with your agent host.** The core is a stdio MCP tool server plus a
-  methodology prompt and output schemas. Adapters for Kiro Crew and the OpenAI Codex
-  CLI are included, and any MCP-capable host can use the tool server.
+  methodology prompt and output schemas. Adapters for Kiro Crew, the OpenAI Codex
+  CLI, and Claude Code are included, and any MCP-capable host can use the tool server.
 - **Offline or live.** Investigate the bundled sample incident with no AWS account,
   or point the agent at a live AWS account. It uses the same tools and methodology
   either way.
@@ -79,10 +79,11 @@ severity, root cause, visibility gaps, and prioritized remediation.
   placeholders or reserved documentation values.
 - **Evaluation** (`evaluation/`): an expert answer key and a scorer that grades an
   investigation report on four dimensions.
-- **Host adapters** (`adapters/`): setup for Kiro Crew (`adapters/kiro-crew/`) and the
-  OpenAI Codex CLI (`adapters/codex/`). The Kiro Crew adapter also includes an optional
-  autonomous **bot** (`adapters/kiro-crew/bot/`) that runs an investigation end to end
-  and dispatches parallel read-only workers.
+- **Host adapters** (`adapters/`): setup for Kiro Crew (`adapters/kiro-crew/`), the
+  OpenAI Codex CLI (`adapters/codex/`), and Claude Code (`adapters/claude-code/`).
+  The Kiro Crew adapter also includes an optional autonomous **bot**
+  (`adapters/kiro-crew/bot/`) that runs an investigation end to end and dispatches
+  parallel read-only workers.
 - **Launcher** (`bin/sec-tools-server.sh`): starts the tool server reliably from any
   MCP host (see [Connect to an MCP host](#connect-to-an-mcp-host)).
 
@@ -93,9 +94,10 @@ severity, root cause, visibility gaps, and prioritized remediation.
   with `node --version`. Node.js 20 and earlier are past
   [end of support](https://nodejs.org/en/about/previous-releases) and no longer receive
   security updates.
-- An agent host to drive the investigation: [Kiro Crew](https://kiro.dev/docs/crew/) or the
-  [OpenAI Codex CLI](https://github.com/openai/codex). See the adapter guides below.
-  Both hosts require you to sign in to them on first use (with your own account), and
+- An agent host to drive the investigation: [Kiro Crew](https://kiro.dev/docs/crew/), the
+  [OpenAI Codex CLI](https://github.com/openai/codex), or
+  [Claude Code](https://code.claude.com/docs/en/overview). See the adapter guides below.
+  Each host requires you to sign in on first use (with your own account), and
   each has its own setup:
   - **Kiro Crew** also needs [Python 3](https://www.python.org/downloads/) for the
     installer. On first launch the dashboard walks you through installing the Kiro CLI
@@ -103,6 +105,8 @@ severity, root cause, visibility gaps, and prioritized remediation.
     [Kiro Crew installation guide](https://kiro.dev/docs/crew/installation/).
   - **OpenAI Codex CLI** needs its own sign-in to a Codex account; follow its
     [install instructions](https://github.com/openai/codex#quickstart).
+  - **Claude Code** needs its own sign-in; follow its
+    [setup instructions](https://code.claude.com/docs/en/setup).
 
 For live investigation of an AWS account, you also need:
 
@@ -226,13 +230,16 @@ The included adapters connect the tool server and the methodology prompt to your
 - **OpenAI Codex CLI:** [adapters/codex/README.md](./adapters/codex/README.md). Add an
   MCP server block to `~/.codex/config.toml`; Codex loads the methodology from
   `AGENTS.md` at the repository root.
+- **Claude Code:** [adapters/claude-code/README.md](./adapters/claude-code/README.md). Run
+  `./adapters/claude-code/start.sh` to start a session limited to the investigation
+  tools.
 
 Whichever you use, **start a new session for each investigation** so details from an
 earlier case don't carry into this one. In Kiro Crew, open a new conversation (a bot
 has a **Fresh start** control); for a single-agent chat, set memory mode to
 **Temporary**, which neither reads nor writes Crew memory (see
 [Memory modes](https://kiro.dev/docs/crew/chat/sessions/)). In Codex, start a new
-`codex` session.
+`codex` session. In Claude Code, run `start.sh` again.
 
 When you open an investigation, **name the account in scope.** Every evidence result
 reports the account ID it comes from. If your opening message puts a different account
@@ -287,13 +294,14 @@ indicator you're investigating.
 
 ### Run it as a single agent (one phase at a time)
 
-If you'd rather drive the investigation yourself, or use the OpenAI Codex CLI, run it
-as a single agent instead of a bot. It works one phase per turn and pauses at each
+If you'd rather drive the investigation yourself, or use the OpenAI Codex CLI or Claude
+Code, run it as a single agent instead of a bot. It works one phase per turn and pauses at each
 phase boundary for you to review before continuing — the same methodology and tools,
 without parallel workers. In Kiro Crew, pick the installed agent
 (`incident-response-investigator`, or `incident-response-investigator-online` for live)
 from the agent picker in a new Temporary session. In Codex, start a `codex` session
-after adding the MCP server block. Describe the suspected event — what was reported,
+after adding the MCP server block. In Claude Code, run
+`./adapters/claude-code/start.sh`. Describe the suspected event — what was reported,
 the time window, and the account in scope — and reply to advance through the phases.
 
 ## Connect to an MCP host
@@ -353,7 +361,7 @@ workflow/       Six-phase methodology prompt, output schemas, communication guid
 catalog/        Technique catalog (TLP:CLEAR) and its loader
 evidence/       Bundled sample incident (scrubbed, offline)
 evaluation/     Answer key and scorer
-adapters/       Host adapters: Kiro Crew, OpenAI Codex CLI
+adapters/       Host adapters: Kiro Crew, OpenAI Codex CLI, Claude Code
 AGENTS.md       Codex project instructions (generated from workflow/system-prompt.md)
 docs/           Architecture, authentication, IAM policy
 ```
@@ -378,7 +386,8 @@ docs/           Architecture, authentication, IAM policy
   does not inspect its own permissions or refuse to start, so it can do whatever the
   credentials you supply allow. We recommend read-only credentials.
 - **Defense in depth.** On top of IAM, the live backend calls only read APIs. On your
-  machine, the Kiro Crew adapter denies file writes and shell commands. Codex can run
+  machine, the Kiro Crew adapter denies file writes and shell commands, and the Claude Code
+  adapter turns those tools off. Codex can run
   shell commands by default; `AGENTS.md` instructs it not to change anything, and
   starting Codex with `--sandbox read-only` enforces that for shell commands (see
   [adapters/codex/README.md](./adapters/codex/README.md)). These controls reduce the

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sec_tools": {
+      "type": "stdio",
+      "command": "${SEC_TOOLS_LAUNCHER}",
+      "args": []
+    }
+  }
+}

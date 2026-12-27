@@ -2,14 +2,14 @@
 
 Incident Response Agent is built as layers so the investigation behavior is portable: the same
 core runs offline against bundled evidence or live against a read-only AWS account,
-and any MCP-compatible agent host can drive it. The Kiro Crew and Codex adapters are
-consumers, not the foundation.
+and any MCP-compatible agent host can drive it. The Kiro Crew, Codex, and Claude Code
+adapters are consumers, not the foundation.
 
 ## Layers
 
 ```
         Agent host
-   Kiro Crew | Codex | any MCP client
+   Kiro Crew | Codex | Claude Code | any MCP client
                     |
                     v
           Workflow specification            (workflow/)
@@ -39,8 +39,8 @@ consumers, not the foundation.
   export; `aws-readonly` calls live read APIs. Selection is environment-driven.
 - **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
   techniques with detection and mitigation guidance.
-- **Adapters** (`adapters/kiro-crew/`, `adapters/codex/`) wire the tool server and
-  the workflow prompt into a specific host.
+- **Adapters** (`adapters/kiro-crew/`, `adapters/codex/`, `adapters/claude-code/`) wire
+  the tool server and the workflow prompt into a specific host.
 
 ## Data flow (one investigation)
 
