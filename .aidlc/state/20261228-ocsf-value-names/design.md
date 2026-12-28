@@ -77,7 +77,7 @@ Messages: `user_management.activity_id: the value 6 has no caption`, `user_manag
 
 `npm run ocsf:update` writes `schema.json`. Nobody edits it by hand. It grows from 336 KB to about 401 KB.
 
-- `third_party/ocsf/README.md`, "What was changed": the names of enumeration values, classes, categories and types are kept; all other captions, and all descriptions, references and deprecation notes, are removed. Values of `observable.type_id` other than 0 and 99 have no name in the copy.
+- `third_party/ocsf/README.md`, "What was changed": the names of enumeration values, classes and categories are kept, and the names of types are put together from them; all other captions, and all descriptions, references and deprecation notes, are removed. Values of `observable.type_id` other than 0 and 99 have no name in the copy.
 - `NOTICE`: the sentence "with descriptions and captions removed" says that the names of enumeration values are kept, and that other captions and all descriptions are removed.
 
 ### 3. The names in an event (AC-6 to AC-8)

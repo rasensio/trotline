@@ -6,9 +6,9 @@ OCSF (Open Cybersecurity Schema Framework) is a vendor-neutral format for securi
 
 ### What is released
 
-- **The schema copy:** `third_party/ocsf/schema.json` also holds the official name of each allowed value, class, category and type. The 46 values of `observable.type_id` other than 0 and 99 have none. The file grows from 336 KB to 401 KB.
+- **The schema copy:** `third_party/ocsf/schema.json` also holds the official name of each allowed value, class and category, and the name of each type, put together from them as OCSF defines it. The 46 values of `observable.type_id` other than 0 and 99 have none. The file grows from 336 KB to 401 KB.
 - **Test code only:** the script that builds the copy reads the names and stops when one is missing, a new helper lists the names in an event, and the Okta trial test compares them with names written by hand.
-- **Documents:** `third_party/ocsf/README.md` and `NOTICE` say which names are kept.
+- **Documents:** `third_party/ocsf/README.md` and `NOTICE` say which names are kept, and that the names of types are put together from them.
 
 The tools and their answers, the generated types and the validator do not change. The running server does not load the schema copy. There is no new dependency, version number, package or published image, so nothing is deployed.
 

@@ -48,11 +48,12 @@ describe("the OCSF licence (20261227-ocsf-types-and-validation/AC-16)", () => {
     // Line breaks may move.
     const flat = (file: string) => read(file).replace(/\s+/g, " ");
     expect(flat("NOTICE")).toContain(
-      "The names (captions) of enumeration values, classes, categories and types are kept. " +
-        "Other captions and all descriptions are removed.",
+      "The names (captions) of enumeration values, classes and categories are kept, and the names of event types " +
+        "are put together from them. Other captions and all descriptions are removed.",
     );
     const readme = flat("third_party/ocsf/README.md");
-    expect(readme).toContain("The names (captions) of enumeration values, classes, categories and types are kept");
+    expect(readme).toContain("The names (captions) of enumeration values, classes and categories are kept");
+    expect(readme).toContain("The names of `type_uid` are put together by the build script");
     expect(readme).toContain("All other captions, and all descriptions, references and deprecation notes, are removed.");
     expect(readme).toContain("Those other than 0 and 99 have no name in the copy.");
   });
