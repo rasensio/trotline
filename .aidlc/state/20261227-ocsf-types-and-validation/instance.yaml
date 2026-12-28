@@ -1,0 +1,10 @@
+branch: feat/20261227-ocsf-types-and-validation
+claim: null
+created_at: 2026-12-28T14:40:32.942Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261227-ocsf-types-and-validation
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

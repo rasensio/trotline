@@ -1,0 +1,10 @@
+id: ocsf-core-schema-only
+type: decision
+name: Leave OCSF platform extensions out
+description: The schema copy holds the core schema for eight classes, without the Windows, Linux and
+  macOS extensions.
+confidence: 0.9
+source: .aidlc/state/20261227-ocsf-types-and-validation/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:58:23.937Z
