@@ -57,14 +57,14 @@ The rule to include denied calls and the example table stay as they are.
 A new group in `guides.test.ts` checks each of the two files in two ways:
 
 - **The rule is there.** The text, with line breaks removed, contains each sentence of the rule. For the system prompt that includes the sentence that failed calls are evidence, not noise. For the timeline it includes "Include denied calls."
-- **Nothing else contradicts it.** `errorCodeOnly(text)` returns each paragraph, list item or table row that mentions the error code, also written as "error code", without `signin.amazonaws.com`, `responseElements` and `Failure`. The result must be empty.
+- **Nothing else contradicts it.** `errorCodeOnly(text)` returns each paragraph, list item or table row that mentions the error code, also written as "error code", outside the sentences of the rule. The result must be empty. (Changed in review, F2: the first version accepted any item that held the parts of the rule, and so missed a wrong sentence added to that item.)
 
 ```ts
-/** The paragraphs, list items and table rows that name the error code without the sign-in rule. */
+/** The paragraphs, list items and table rows that name the error code outside the sentences of the rule. */
 function errorCodeOnly(text: string): string[]
 ```
 
-`errorCodeOnly` is also run on both of today's sentences and on a sentence in other words ("A call without an error code succeeded."). It must report each one.
+`errorCodeOnly` is also run on both of today's sentences and on a sentence in other words ("A call without an error code succeeded."). It must report each one. It must also report the rule's own list item when a wrong sentence is added to it.
 
 ## Data flow
 

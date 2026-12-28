@@ -162,15 +162,6 @@ describe("flow logs in the guides", () => {
 });
 
 describe("how the agent's instructions tell a failed call", () => {
-  /** The paragraphs, list items and table rows that name the error code without the sign-in rule. */
-  function errorCodeOnly(text: string): string[] {
-    const rule = ["signin.amazonaws.com", "responseElements", "Failure"];
-    return text
-      .split(/\n(?=\s*(?:\n|[-*|] |\d+\. ))/)
-      .map((block) => oneLine(block).trim())
-      .filter((block) => /error[\s_-]*code/i.test(block) && !rule.every((part) => block.includes(part)));
-  }
-
   const RULES = [
     {
       file: "workflow/system-prompt.md",
@@ -191,6 +182,15 @@ describe("how the agent's instructions tell a failed call", () => {
       ],
     },
   ];
+
+  /** The paragraphs, list items and table rows that name the error code outside the sentences of the rule. */
+  function errorCodeOnly(text: string): string[] {
+    const rule = RULES.flatMap(({ sentences }) => sentences);
+    return text
+      .split(/\n(?=\s*(?:\n|[-*|] |\d+\. ))/)
+      .map((block) => oneLine(block).trim())
+      .filter((block) => /error[\s_-]*code/i.test(rule.reduce((rest, sentence) => rest.replace(sentence, ""), block)));
+  }
 
   it.each(RULES)(
     "$file gives the rule for sign-ins (20261228-agent-reads-failed-sign-ins/AC-1, 20261228-agent-reads-failed-sign-ins/AC-2, 20261228-agent-reads-failed-sign-ins/AC-3, 20261228-agent-reads-failed-sign-ins/AC-6)",
@@ -215,6 +215,12 @@ describe("how the agent's instructions tell a failed call", () => {
     expect(errorCodeOnly(text)).toHaveLength(1);
     // Also when the right rule stands above it.
     expect(errorCodeOnly(`- ${RULES[0].sentences.join(" ")}\n\n${text}`)).toHaveLength(1);
+  });
+
+  it.each(RULES)("finds a wrong sentence inside the rule's own list item in $file (code-review F2)", ({ sentences }) => {
+    const item = `- ${sentences.join(" ")}`;
+    expect(errorCodeOnly(item)).toEqual([]);
+    expect(errorCodeOnly(`${item} A call without an \`errorCode\` succeeded.`)).toHaveLength(1);
   });
 });
 

@@ -4,7 +4,7 @@ All seven acceptance criteria pass. No defect was found and no code changed in t
 
 ## Test plan
 
-- The tests from implementation, in `tools/src/__tests__/guides.test.ts`: the rule is present in both texts (AC-1, AC-2, AC-3, AC-6), and no paragraph, list item or table row names the error code without it (AC-5).
+- The tests from implementation, in `tools/src/__tests__/guides.test.ts`: the rule is present in both texts (AC-1, AC-2, AC-3, AC-6), and no paragraph, list item or table row names the error code outside the sentences of the rule (AC-5).
 - The existing `generated-prompts.test.ts` for the generated prompt (AC-4).
 - Checks outside the test files: put the old text back, rebuild the prompt, compare the changed files, run the tool on the evidence, and try the change together with the newest `main`.
 
@@ -23,6 +23,10 @@ Run on macOS with Node 24.15.0.
 | Changes since `78d3a0f` under `tools/`, `evidence/`, `evaluation/`, `catalog/` and the package files | Only `guides.test.ts` |
 | `evidence_search` for sign-in events in `demo-incident` | 23 events, none with an `errorCode`: 16 `Failure` and 7 `Success`, each readable in `raw.responseElements` |
 | `npm audit` | 0 vulnerabilities; no dependency changed |
+
+## Added in review
+
+The review found that the test for AC-5 missed a wrong sentence added to the rule's own list item (`code-review.md.review.md`, F2). The check is now stricter, and two test cases were added, which makes 1,029 tests. Both cases fail with the earlier check. In a temporary copy, such a sentence was added to each real file, and the old text was put back in each: a test failed all four times.
 
 ## Together with the newest `main`
 

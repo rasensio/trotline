@@ -9,7 +9,7 @@ The agent's instructions now say how to tell whether a call failed. Before, they
 - **The system prompt** (`workflow/system-prompt.md`) says that a call failed when it has an `errorCode`, or when it is a sign-in event whose `responseElements` in `raw` says `Failure`. A missing `errorCode` alone does not prove that a sign-in succeeded.
 - **The timeline format** (`workflow/schemas/timeline.md`) defines Result by the same rule and has a new value, `unknown`, for a sign-in that shows no result.
 - **The generated prompt** (`adapters/claude-code/prompt.md`) is rebuilt from both.
-- **Seven new tests** in `tools/src/__tests__/guides.test.ts` fail when either text again names the error code alone.
+- **Nine new tests** in `tools/src/__tests__/guides.test.ts`. They fail when either text loses the rule, or names the error code anywhere outside the sentences of the rule.
 
 No tool, stored reference result or evidence file changes. There is no new dependency, version number, package or published image, so nothing is deployed.
 

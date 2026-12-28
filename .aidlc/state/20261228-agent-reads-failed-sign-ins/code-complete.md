@@ -6,7 +6,7 @@ The system prompt and the timeline format now give the rule that the tools use: 
 
 | Task | Files | Criteria |
 |---|---|---|
-| T1 | `workflow/system-prompt.md`, `workflow/schemas/timeline.md` (one list item each); `adapters/claude-code/prompt.md`, rebuilt with `compose-prompt.sh`; 7 new tests in `tools/src/__tests__/guides.test.ts` | AC-1 to AC-6 |
+| T1 | `workflow/system-prompt.md`, `workflow/schemas/timeline.md` (one list item each); `adapters/claude-code/prompt.md`, rebuilt with `compose-prompt.sh`; 7 new tests in `tools/src/__tests__/guides.test.ts` (9 after the review, F2) | AC-1 to AC-6 |
 | T2 | No files; the checks below | AC-7 |
 
 **Mode:** one session, the default in `.aidlc/resources/rules/task-agents.md`, because `task_agents` is not set. No separate agent reviewed the tasks.
