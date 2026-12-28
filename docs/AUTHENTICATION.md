@@ -29,9 +29,9 @@ Everything here applies only to live mode.
 
 Two rules, and they are the whole security story for credentials:
 
-1. **The agent file never contains credential values.** The generated Crew agent (or
-   the Codex profile) carries only `AWS_REGION` and, optionally, `AWS_PROFILE`.
-   No access keys, no session tokens.
+1. **The agent configuration never contains credential values.** The Claude Code
+   adapter sets only `AWS_REGION` and, optionally, `AWS_PROFILE`. It stores no access
+   keys and no session tokens.
 2. **The AWS SDK credential chain resolves credentials at runtime**, from the
    environment the tool server is launched in — a named profile in `~/.aws/config`,
    environment-variable credentials, an instance or container role, and so on.
@@ -41,13 +41,10 @@ Because the SDK reads `~/.aws/config` and `~/.aws/credentials`, the tool server 
 be launched with a `HOME` that points at your user directory. The shared launcher
 (`bin/sec-tools-server.sh`) repairs this automatically when the host strips `HOME`.
 
-Some hosts also pass only a fixed set of environment variables to MCP servers. Codex,
-for example, forwards `HOME`, `PATH`, and a few shell basics, plus what you set in
-the server's `env` block. **AWS credentials exported as environment variables
-(`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) are not passed
-through unless you list them.** In Codex, add them to the server's `env_vars` list
-(see [`adapters/codex/config.toml`](../adapters/codex/config.toml)). A named profile
-(`AWS_PROFILE` plus `~/.aws`) needs no extra setup.
+Some MCP hosts also pass only selected environment variables to MCP servers. **With such a
+host, AWS credentials exported as environment variables (`AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) are not passed through unless you list
+them.** A named profile (`AWS_PROFILE` plus `~/.aws`) avoids this.
 
 Confirm which account and identity a profile resolves to **before** you point the
 agent at it:

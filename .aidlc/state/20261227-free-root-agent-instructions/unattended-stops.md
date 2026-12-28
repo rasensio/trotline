@@ -66,7 +66,7 @@
 **Decided:** not run. Loading was checked with `codex debug prompt-input`, which calls no model.
 **Type:** open-question
 **Why:** a real start needs the owner's Codex sign-in, and unattended sessions use no real credentials.
-**Check:** In a terminal run `cd /Users/rodrigo/projects/trotline-20261227-free-root-agent-instructions && npm ci && npm run build && test ! -e ~/.codex/investigator.config.toml && sed "s#/ABSOLUTE/PATH/TO/REPO#$PWD#g" adapters/codex/config.toml > ~/.codex/investigator.config.toml && codex --profile investigator --sandbox read-only --cd "$PWD/workflow"` (run `codex login` first if signed out; if it stops because that profile file already exists, do not delete the file, and send back that it exists). In Codex type `/mcp`, then send: `GuardDuty raised a command-and-control DNS finding in account 111122223333 and the ci-deploy-svc key may be compromised. Investigate the whole period of the evidence.` Afterwards, only if this command created it, remove the profile with `rm ~/.codex/investigator.config.toml`, since it points at this worktree. Pass: `/mcp` lists sec_tools with eight tools, and the first reply contains a header starting `=== PHASE 1:`, with no error about the model instructions; send back that first reply, or the error.
+**Check:** Claude Code is now the only host, so this checks that the other adapters are gone and that this one still starts. If you may be signed out, run `claude auth login` first. In a terminal run `cd /Users/rodrigo/projects/trotline-20261227-free-root-agent-instructions && npm ci && npm run build && npm test && test ! -e adapters/codex && test ! -e adapters/kiro-crew && echo 'FOLDERS GONE' && ./adapters/claude-code/start.sh`. It uses the bundled sample and no AWS account. In Claude Code type `/mcp`, look at `sec_tools`, then leave with `/exit`. Pass: all tests pass, `FOLDERS GONE` is printed, Claude Code starts, and `/mcp` shows `sec_tools` connected with eight tools. If it stops earlier or shows something else, send back the last lines printed, or what `/mcp` shows.
 **Review:** failed 2026-12-28T13:29:58.035Z at 40483e8297d637a6f8878edb7b81356d128624f6 (by Rodrigo Asensio in the autopilot watcher): Not run: requirement changed. Rodrigo decided on 2026-12-28 to support Claude Code only. On this branch delete adapters/codex and adapters/kiro-crew (deletion approved) and every Codex or Kiro mention in code, tests, README, docs and PRD; amend the requirements to match. Keep evidence/ and evaluation/reference-results/ unchanged: kiro there is log data. Replace this Check with: both folders are gone, npm test passes, and adapters/claude-code/start.sh starts and lists eight tools.
 
 ## 9. Stop after the testing phase — phase-end-turn
@@ -85,3 +85,11 @@
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them, and starting one would go beyond the roadmap item. The previous item decided the same. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 11. The amendment is written but not recorded by the CLI — amendment-needs-person
+
+**Source:** aidlc-requirements, Amending a Completed Phase, step 4
+**Instruction:** "From testing onwards it requires" a confirmation "which only a person can give"
+**Decided:** wrote Amendment 1 in `requirements.md` and did the work it describes. The amendment command was not run, so no phase is reopened and `transitions.log` does not show the amendment. `design.md`, `tasks.md`, `code-complete.md` and `code-review.md` still describe the Codex work as it was done; Amendment 1 says so.
+**Type:** interpretation
+**Why:** the person who failed entry 8 asked for the amendment, but only a person may confirm the command. Recording it reopens every phase from design on, and they must then be completed again. A person who wants that runs the amend command for this instance in their own terminal, with its confirmation option.

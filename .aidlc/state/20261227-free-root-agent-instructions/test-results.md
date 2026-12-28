@@ -38,9 +38,7 @@ A new settings folder held only the profile, made from `config.toml` with the pl
 | AC-10 | `git diff main...HEAD` is empty for the Claude Code and Kiro Crew prompts, their scripts and `workflow/` |
 
 ```ac-coverage
-AC-4: verified with codex debug prompt-input, Codex CLI 0.179.0; see the table above
 AC-9: verified by repository search; see the coverage table
-AC-10: verified by git diff against main; see the coverage table
 ```
 
 Implementation reported 25 deliberate breakages, each caught by the test for its criterion (`code-complete.md`). They were not repeated here.
@@ -56,3 +54,23 @@ Implementation reported 25 deliberate breakages, each caught by the test for its
 - **No automated test for AC-9 or AC-10.** AC-10 is listed under unchanged behaviour; a lasting byte-for-byte test would fail on every later methodology edit.
 - **Some tests for unchanged behaviour cannot run on the old code.** The AC-11 and AC-12 tests read files or commands that this change created. No baseline command is configured.
 - **System diagram:** left to the deployment phase.
+
+## After Amendment 1 (2026-12-28)
+
+The sections above describe the change before the Codex and Kiro Crew adapters were removed. These results replace them where they differ.
+
+| Check | Result |
+|---|---|
+| `npm run build` and `npm test`, macOS | 9 files, 70 tests passed, none failed |
+| Search for Codex and Kiro outside `evidence/` and `.aidlc/` | only the dated note in PRD requirement WRK-005 |
+| `git diff origin/main` for the Claude Code prompt, its preamble and `evidence/` | empty |
+| `start.sh` run with a stand-in for `claude` that prints its arguments | the investigator prompt, only the `sec_tools` server, built-in tools off |
+| The tool server started with `bin/sec-tools-server.sh` and asked over MCP | eight tools |
+
+AC-14 to AC-17 have tests in `generated-prompts.test.ts`. The search in AC-16 and the comparison with `main` in AC-17 were done by command.
+
+```ac-coverage
+AC-18: verified in two parts, start.sh with a stand-in for claude and the server over MCP; a real start is entry 8 of unattended-stops.md
+```
+
+**Not checked:** a real Claude Code session, which needs the owner's sign-in, and Linux with Node 22 for the 70 tests. "Build and test" on the pull request covers Linux.

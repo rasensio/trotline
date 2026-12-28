@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launcher for the sec-tools MCP server. Use it as the MCP server `command` in any
-# host (Kiro Crew, Codex, or another MCP client) instead of a bare `node`.
+# host (Claude Code or another MCP client) instead of a bare `node`.
 #
 # Many hosts start MCP servers with a reduced environment. Desktop apps on macOS
 # get a minimal PATH that excludes Homebrew, nvm, and Volta, and some hosts omit
@@ -20,7 +20,7 @@ if [[ ! -f "$SERVER" ]]; then
   exit 1
 fi
 
-# Some MCP hosts (e.g. Kiro Crew) spawn the server subprocess with a stripped
+# Some MCP hosts spawn the server subprocess with a stripped
 # environment that omits HOME. Without HOME, node-version discovery below and
 # the AWS SDK's default-config lookup (~/.aws/config, ~/.aws/credentials) both
 # fail — the SDK then reports "Could not load credentials from any providers"

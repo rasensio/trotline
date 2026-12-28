@@ -51,10 +51,9 @@ const eventQueryShape = {
 
 /**
  * MCP tool annotations shared by every tool. All tools only read evidence, so they
- * advertise readOnlyHint=true. Hosts use this to decide approval behavior — e.g.
- * Codex's `default_tools_approval_mode = "writes"` prompts for any tool that is NOT
- * marked read-only. These are hints to the host, not an enforcement boundary; AWS
- * read-only access is enforced by the IAM policy on the supplied credentials.
+ * advertise readOnlyHint=true. Hosts can use this to decide approval behavior. These
+ * are hints to the host, not an enforcement boundary; AWS read-only access is enforced
+ * by the IAM policy on the supplied credentials.
  */
 const READ_ONLY_TOOL = {
   readOnlyHint: true,

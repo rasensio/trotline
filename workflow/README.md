@@ -1,8 +1,8 @@
 # Investigation Workflow
 
 The runtime-neutral specification of how the agent investigates. It defines the
-behavior; any agent host (the bundled Kiro Crew, Codex, or Claude Code adapter, a custom agent, or
-a plain LLM chat with tool access) can consume it.
+behavior; any agent host (the bundled Claude Code adapter, a custom agent, or a plain LLM
+chat with tool access) can consume it.
 
 ## Files
 
@@ -47,7 +47,7 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
      workflow spec (this dir) ── six phases + schemas + comms rules
               |
               v
-        agent host (adapters/: Kiro Crew, Codex, Claude Code, or any MCP-capable agent)
+        agent host (adapters/: Claude Code, or any MCP-capable agent)
 ```
 
 - **Evidence** comes from either the offline bundle or live read-only AWS, selected
@@ -77,6 +77,6 @@ as proof of a clean environment. Known limits the agent should surface:
 Load `system-prompt.md` as the system prompt for an agent that has the investigation
 tool server (`tools/`) attached. The prompt references the schema files by name; include the
 `schemas/` directory and `communication-guidelines.md` in the agent's context (the
-Kiro Crew adapter does this automatically).
+Claude Code adapter does this automatically).
 
 

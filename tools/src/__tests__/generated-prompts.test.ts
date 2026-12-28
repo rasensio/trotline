@@ -19,8 +19,6 @@ const ROOT = join(HERE, "..", "..", "..");
 /** Each generated prompt and the script that writes it. */
 const PROMPTS = [
   { file: "adapters/claude-code/prompt.md", script: "adapters/claude-code/compose-prompt.sh" },
-  { file: "adapters/codex/prompt.md", script: "adapters/codex/compose-agents.sh" },
-  { file: "adapters/kiro-crew/prompt.md", script: "adapters/kiro-crew/compose-prompt.sh" },
 ];
 
 const COPIED = ["adapters", "workflow", "AGENTS.md", "CLAUDE.md", ".aidlc", ".claude"];
@@ -71,12 +69,12 @@ describe("generated prompts", () => {
     if (copy) rmSync(copy, { recursive: true, force: true });
   });
 
-  it.each(PROMPTS)(`$file is up to date (20261227-free-root-agent-instructions/AC-8)`, ({ file, script }) => {
+  it.each(PROMPTS)(`$file is up to date (20261227-free-root-agent-instructions/AC-15)`, ({ file, script }) => {
     const upToDate = existsSync(join(ROOT, file)) && read(file) === readFileSync(join(copy, file), "utf8");
     expect(upToDate, `${file} is stale. Run ./${script} and commit the result.`).toBe(true);
   });
 
-  it(`the scripts write the three prompts and nothing else (20261227-free-root-agent-instructions/AC-2, 20261227-free-root-agent-instructions/AC-3, 20261227-free-root-agent-instructions/AC-7)`, () => {
+  it(`the script writes the prompt and nothing else (20261227-free-root-agent-instructions/AC-2, 20261227-free-root-agent-instructions/AC-14)`, () => {
     // Guards against comparing an incomplete copy.
     for (const path of ["AGENTS.md", "CLAUDE.md", ".aidlc/config.yaml", ".claude/settings.json"]) {
       expect([...before.keys()]).toContain(path);
@@ -103,66 +101,9 @@ describe("root AGENTS.md", () => {
     expect(agents).not.toMatch(/no file writes|(do|must) not write files/i);
     // No line of prose or heading from the preamble or the methodology.
     const lines = new Set(agents.split("\n"));
-    const investigator = `${read("adapters/codex/agents-preamble.md")}\n${read("workflow/system-prompt.md")}`;
+    const investigator = `${read("adapters/claude-code/prompt-preamble.md")}\n${read("workflow/system-prompt.md")}`;
     const shared = investigator.split("\n").filter((line) => line.length > 20 && lines.has(line));
     expect(shared).toEqual([]);
-  });
-});
-
-describe("Codex investigation", () => {
-  const prompt = read("adapters/codex/prompt.md");
-  const guide = read("adapters/codex/README.md");
-
-  it(`refers only to files that exist where Codex starts (20261227-free-root-agent-instructions/AC-5)`, () => {
-    const quoted = [...prompt.matchAll(/`([^`\s]+(?:\.md|\/))`/g)].map((match) => match[1]);
-    const paths = [...new Set(quoted)];
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        "schemas/",
-        "schemas/indicator-matrix.md",
-        "schemas/ttc-coverage.md",
-        "schemas/timeline.md",
-        "schemas/triage-report.md",
-        "communication-guidelines.md",
-      ]),
-    );
-    expect(paths.filter((path) => !existsSync(join(ROOT, "workflow", path)))).toEqual([]);
-  });
-
-  it(`keeps the whole methodology and the rule against changes (20261227-free-root-agent-instructions/AC-11)`, () => {
-    expect(prompt.endsWith(`\n${read("workflow/system-prompt.md")}`)).toBe(true);
-    expect(prompt.replace(/\s+/g, " ")).toContain(
-      "Do not propose or attempt any action that changes state: no AWS CLI or SDK calls, " +
-        "no file writes or edits, no network requests, and no commands other than reading files.",
-    );
-  });
-
-  it("tells the analyst to look for a header that only the investigator prints (code-review F1)", () => {
-    expect(guide).toContain("`=== PHASE 1:`");
-    expect(prompt).toContain("Before each response, print your current phase:\n\n```\n=== PHASE X: <PHASE NAME> ===");
-    expect(read("AGENTS.md")).not.toContain("=== PHASE");
-  });
-
-  it(`documents the start command and where the prompt comes from (20261227-free-root-agent-instructions/AC-4, 20261227-free-root-agent-instructions/AC-6, 20261227-free-root-agent-instructions/AC-12)`, () => {
-    expect(guide).toContain(
-      "codex --profile investigator --sandbox read-only --cd /path/to/your/clone/workflow\n",
-    );
-    expect(guide).toContain("~/.codex/investigator.config.toml");
-    expect(guide).toContain("(./prompt.md)");
-    expect(guide).toContain("./adapters/codex/compose-agents.sh");
-  });
-
-  it(`has a profile that loads only the investigator prompt, read-only (20261227-free-root-agent-instructions/AC-4, 20261227-free-root-agent-instructions/AC-12)`, () => {
-    // Settings after the first [table] would belong to that table.
-    const settings = read("adapters/codex/config.toml")
-      .split(/^\[/m)[0]
-      .split("\n")
-      .filter((line) => /^[^#\s]/.test(line));
-    expect(settings).toEqual([
-      'model_instructions_file = "/ABSOLUTE/PATH/TO/REPO/adapters/codex/prompt.md"',
-      "project_doc_max_bytes = 0",
-      'sandbox_mode = "read-only"',
-    ]);
   });
 });
 
@@ -171,5 +112,24 @@ describe("Claude Code investigation", () => {
     expect(read("adapters/claude-code/start.sh")).toContain(
       '--settings "{\\"claudeMdExcludes\\":[\\"**/AGENTS.md\\",\\"${REPO_ROOT}/CLAUDE.md\\"]}"',
     );
+  });
+
+  it(`keeps the whole methodology and the rule against other tools (20261227-free-root-agent-instructions/AC-17)`, () => {
+    const prompt = read("adapters/claude-code/prompt.md");
+    expect(prompt).toContain(`\n${read("workflow/system-prompt.md")}`);
+    expect(prompt.replace(/\s+/g, " ")).toContain(
+      "These are your only tools. You have no shell, file, or web access",
+    );
+  });
+});
+
+describe("supported hosts", () => {
+  it(`has one adapter, for Claude Code (20261227-free-root-agent-instructions/AC-16)`, () => {
+    // git ignores empty folders, so list files instead of folders.
+    const files = readdirSync(join(ROOT, "adapters"), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(join(ROOT, "adapters"), join(entry.parentPath, entry.name)));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((file) => !file.startsWith("claude-code/"))).toEqual([]);
   });
 });

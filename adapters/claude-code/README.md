@@ -1,9 +1,9 @@
 # Claude Code Adapter
 
 Run Incident Response Agent's AWS security investigation in
-[Claude Code](https://code.claude.com/docs/en/overview). Claude Code drives the same
-read-only MCP tool server (`tools/`) and six-phase methodology (`workflow/`) as the
-other adapters.
+[Claude Code](https://code.claude.com/docs/en/overview). Claude Code drives the
+read-only MCP tool server (`tools/`) and follows the six-phase methodology
+(`workflow/`).
 
 [`start.sh`](./start.sh) starts a Claude Code session with:
 

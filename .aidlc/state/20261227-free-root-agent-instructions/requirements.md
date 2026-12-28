@@ -29,15 +29,15 @@ Checked in this branch, which matches `main` at `dbaf31b`:
 
 ### Codex investigation
 
-- AC-3: WHEN `adapters/codex/compose-agents.sh` runs, THE SYSTEM SHALL write the Codex investigator instructions to a file under `adapters/codex/` and to no other place.
-- AC-4: WHEN Codex is started the way `adapters/codex/README.md` documents, THE SYSTEM SHALL load the investigator instructions and SHALL NOT load the root development instructions.
-- AC-5: Every file path that the Codex investigator instructions tell the agent to read leads to an existing file from the folder where the documented command starts Codex.
-- AC-6: `adapters/codex/README.md` gives the full command to start an investigation, says where the instructions are and how to regenerate them, and no longer says that a Codex session at the root is an investigator.
+- AC-3 (retired 2026-12-28, superseded by AC-14): the Codex compose script writes only under `adapters/codex/`.
+- AC-4 (retired 2026-12-28, superseded by AC-16): the documented Codex start loads the investigator instructions and not the root file.
+- AC-5 (retired 2026-12-28, superseded by AC-16): every path in the Codex instructions exists where Codex starts.
+- AC-6 (retired 2026-12-28, superseded by AC-16): the Codex guide documents the start command and the source of its instructions.
 
 ### Compose scripts
 
-- AC-7: WHEN all three compose scripts run, THE SYSTEM SHALL leave `AGENTS.md`, `CLAUDE.md` and every file under `.aidlc/` and `.claude/` unchanged.
-- AC-8: IF the committed Codex, Claude Code or Kiro Crew prompt differs from what its compose script produces, THEN THE SYSTEM SHALL fail `npm test` and name the stale file and the script to run.
+- AC-7 (retired 2026-12-28, superseded by AC-14): all three compose scripts leave the files AIDLC manages unchanged.
+- AC-8 (retired 2026-12-28, superseded by AC-15): a stale Codex, Claude Code or Kiro Crew prompt fails `npm test`.
 
 ### References
 
@@ -45,19 +45,27 @@ Checked in this branch, which matches `main` at `dbaf31b`:
 
 ### Unchanged behaviour
 
-- AC-10: The Claude Code and Kiro Crew prompts are byte-for-byte the same as before this change.
-- AC-11: The Codex investigator instructions still contain the whole of `workflow/system-prompt.md`, unmodified, and still forbid changing anything.
-- AC-12: The documented Codex command still uses the read-only sandbox.
+- AC-10 (retired 2026-12-28, superseded by AC-17): the Claude Code and Kiro Crew prompts do not change.
+- AC-11 (retired 2026-12-28, superseded by AC-17): the Codex instructions hold the whole methodology and forbid changes.
+- AC-12 (retired 2026-12-28, superseded by AC-16): the Codex command uses the read-only sandbox.
 - AC-13: `adapters/claude-code/start.sh` still keeps the root `AGENTS.md` and `CLAUDE.md` out of an investigation session.
+
+### Claude Code only (Amendment 1)
+
+- AC-14: WHEN `adapters/claude-code/compose-prompt.sh`, the only compose script, runs, THE SYSTEM SHALL write `adapters/claude-code/prompt.md` and leave every other file unchanged, including `AGENTS.md`, `CLAUDE.md` and everything under `.aidlc/` and `.claude/`.
+- AC-15: IF the committed Claude Code prompt differs from what its compose script produces, THEN THE SYSTEM SHALL fail `npm test` and name the stale file and the script to run.
+- AC-16: `adapters/` holds only the Claude Code adapter. Code, tests, `README.md`, `AGENTS.md`, `docs/` and `workflow/` do not mention Codex or Kiro, except the dated note in PRD requirement WRK-005 that records the removal. `evidence/` and `evaluation/reference-results/` do not change, because `kiro` there is log data.
+- AC-17: The Claude Code prompt is byte-for-byte the same as before this change. It contains the whole of `workflow/system-prompt.md` and tells the agent it has no shell, file or web access.
+- AC-18: WHEN `adapters/claude-code/start.sh` starts, THE SYSTEM SHALL offer the eight `sec_tools` tools.
 
 | Roadmap item | Here |
 |---|---|
 | AC-1 | AC-1, AC-2 |
-| AC-2 | AC-3, AC-6 |
-| AC-3 | AC-7 |
-| AC-4 | AC-8 |
+| AC-2 | none: the Codex adapter is removed (Amendment 1) |
+| AC-3 | AC-14 |
+| AC-4 | AC-15 |
 | AC-5 | AC-9, AC-13 |
-| "Codex investigation still works", and the Challenge section | AC-4, AC-5, AC-11, AC-12 |
+| "Codex investigation still works", and the Challenge section | none: the Codex adapter is removed (Amendment 1) |
 
 ## Decisions
 
@@ -94,10 +102,16 @@ Nothing open
 
 The root `AGENTS.md` is a hand-written file that tells coding agents how to build, test and contribute to the project. It holds no investigator role. No script in the repository writes it.
 
-### ADDED agent-instructions: Codex investigator instructions in the adapter
+### ADDED agent-instructions: Claude Code is the only supported host
 
-The Codex investigator instructions are generated into `adapters/codex/`. An investigation started with the command in `adapters/codex/README.md` loads them, does not load the root development instructions, and uses the read-only sandbox.
+`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the eight `sec_tools` tools and no others.
 
-### ADDED agent-instructions: Generated prompts stay in their adapters and up to date
+### ADDED agent-instructions: The generated prompt stays in its adapter and up to date
 
-The three compose scripts change no file that AIDLC manages: `AGENTS.md`, `CLAUDE.md`, `.aidlc/` and `.claude/`. `npm test` fails when the committed Codex, Claude Code or Kiro Crew prompt differs from what its compose script produces, and names the stale file and the script to run.
+`adapters/claude-code/compose-prompt.sh` writes only `adapters/claude-code/prompt.md`. It changes no file that AIDLC manages: `AGENTS.md`, `CLAUDE.md`, `.aidlc/` and `.claude/`. `npm test` fails when the committed prompt differs from what the script produces, and names the stale file and the script to run.
+
+## Amendment 1 — 2026-12-28, after a person's check of entry 8
+- **Retires:** AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-10, AC-11, AC-12
+- **Issues:** AC-14, AC-15, AC-16, AC-17, AC-18
+- **Reopens:** design
+- **Reason:** Rodrigo decided on 2026-12-28 to support Claude Code only, and approved deleting `adapters/codex` and `adapters/kiro-crew`. Sections above that describe Codex or Kiro Crew record what was true before this amendment.

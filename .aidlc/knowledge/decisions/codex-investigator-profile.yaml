@@ -1,11 +1,12 @@
 id: codex-investigator-profile
 type: decision
-name: Codex investigations load through a profile
-description: The investigator prompt is adapters/codex/prompt.md, loaded by the Codex profile
-  'investigator' with model_instructions_file. project_doc_max_bytes = 0 keeps the root AGENTS.md
-  out. Codex starts in workflow/ so the methodology's schemas/ paths resolve.
-confidence: 0.9
+name: "Retired: Codex investigations load through a profile"
+description: Retired 2026-12-28. The Codex adapter was removed when Rodrigo decided to support
+  Claude Code only (Amendment 1 of 20261227-free-root-agent-instructions). The profile and its
+  prompt no longer exist.
+confidence: 0.1
 source: .aidlc/state/20261227-free-root-agent-instructions/design.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T03:20:27.891Z
+lastVerified: 2026-12-28T13:33:26.148Z
+metadata: {}

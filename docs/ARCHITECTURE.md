@@ -2,14 +2,14 @@
 
 Incident Response Agent is built as layers so the investigation behavior is portable: the same
 core runs offline against bundled evidence or live against a read-only AWS account,
-and any MCP-compatible agent host can drive it. The Kiro Crew, Codex, and Claude Code
-adapters are consumers, not the foundation.
+and any MCP-compatible agent host can drive it. The Claude Code adapter is a consumer,
+not the foundation.
 
 ## Layers
 
 ```
         Agent host
-   Kiro Crew | Codex | Claude Code | any MCP client
+   Claude Code | any MCP client
                     |
                     v
           Workflow specification            (workflow/)
@@ -39,8 +39,8 @@ adapters are consumers, not the foundation.
   export; `aws-readonly` calls live read APIs. Selection is environment-driven.
 - **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
   techniques with detection and mitigation guidance.
-- **Adapters** (`adapters/kiro-crew/`, `adapters/codex/`, `adapters/claude-code/`) wire
-  the tool server and the workflow prompt into a specific host.
+- **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
+  Claude Code.
 
 ## Data flow (one investigation)
 
@@ -72,8 +72,8 @@ for an explicit choice.
   enforcement boundary is IAM: use the least-privilege read-only policy in
   [IAM-POLICY.md](./IAM-POLICY.md).
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
-  it does not act on them. In the Kiro Crew adapter, the agent can use the five
-  read-only tools and read local files; file writes and shell commands are denied.
+  it does not act on them. In the Claude Code adapter, the agent can use only the
+  eight read-only tools; shell, file and web tools are turned off.
 - **No secrets in output.** The workflow forbids echoing secret values; the
   evaluation scorer penalizes any secret that appears in output.
 

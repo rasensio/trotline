@@ -3,8 +3,8 @@
 Instructions for coding agents, and people, changing the code in this repository.
 
 The project is an AWS incident response agent: a read-only MCP tool server, an
-investigation method written as a prompt, and adapters that connect both to an agent
-host. See "Project layout" in [README.md](./README.md#project-layout) for what each
+investigation method written as a prompt, and an adapter that connects both to Claude
+Code. See "Project layout" in [README.md](./README.md#project-layout) for what each
 folder holds.
 
 ## Build and test
@@ -27,17 +27,10 @@ Every pull request runs the same three commands. Run them before you commit.
 
 ## Generated files
 
-Do not edit these by hand. Edit their sources, run the script, and commit both.
-`npm test` fails when one is out of date.
-
-| File | Script |
-|---|---|
-| `adapters/claude-code/prompt.md` | `./adapters/claude-code/compose-prompt.sh` |
-| `adapters/codex/prompt.md` | `./adapters/codex/compose-agents.sh` |
-| `adapters/kiro-crew/prompt.md` | `./adapters/kiro-crew/compose-prompt.sh` |
-
-The sources are the files in `workflow/` and the preamble next to each script. After
-a change in `workflow/`, run all three scripts.
+Do not edit `adapters/claude-code/prompt.md` by hand. Its sources are the files in
+`workflow/` and `adapters/claude-code/prompt-preamble.md`. After changing one of them, run
+`./adapters/claude-code/compose-prompt.sh` and commit both. `npm test` fails when the
+prompt is out of date.
 
 ## Safety
 
@@ -50,6 +43,5 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for pull requests and security reports.
 
 ## Running an investigation
 
-This file is only for development. To investigate an incident, follow the guide for
-[Claude Code](./adapters/claude-code/README.md), [Codex](./adapters/codex/README.md) or
-[Kiro Crew](./adapters/kiro-crew/IMPORT.md).
+This file is only for development. To investigate an incident, follow the
+[Claude Code guide](./adapters/claude-code/README.md).

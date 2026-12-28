@@ -1,12 +1,13 @@
 id: generated-prompts
 type: module
-name: Generated prompts
-description: The prompt.md files in adapters/claude-code, adapters/codex and adapters/kiro-crew,
-  each written by the compose script beside it from workflow/ and a preamble. Guarded by
+name: Generated prompt
+description: adapters/claude-code/prompt.md is the only generated prompt, written by the
+  compose-prompt.sh beside it from workflow/ and a preamble. Guarded by
   tools/src/__tests__/generated-prompts.test.ts. The root AGENTS.md is hand-written and no script
   writes it.
 confidence: 0.9
-source: adapters/codex/compose-agents.sh
+source: adapters/claude-code/compose-prompt.sh
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T03:24:38.514Z
+lastVerified: 2026-12-28T13:33:26.284Z
+metadata: {}
