@@ -337,10 +337,15 @@ describe("records with other content than the fixtures", () => {
     }
   });
 
-  it("does not find fields that every object has", () => {
-    // "__proto__" from JSON is an own field, and must not become a source of values either.
-    const record = '{"eventType":"user.session.start","published":"2026-01-15T10:00:00Z","__proto__":{"uuid":"planted"}}';
-    expect(single(convert(record)).missing).toContain("metadata.original_event_uid");
+  it("reads only what the record itself holds", () => {
+    const record = JSON.stringify({ eventType: "user.session.start", published: "2026-01-15T10:00:00Z" });
+    // Stands in for a value that every object inherits, as "constructor" is.
+    Object.defineProperty(Object.prototype, "uuid", { value: "planted", configurable: true });
+    try {
+      expect(single(convert(record)).missing).toContain("metadata.original_event_uid");
+    } finally {
+      Reflect.deleteProperty(Object.prototype, "uuid");
+    }
   });
 
   it("never quotes a record in a reason (AC-2)", () => {
