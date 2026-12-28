@@ -78,8 +78,8 @@ describe("one million characters that almost match", () => {
   /** For each kind, pieces that are repeated. The last piece ends the text. */
   const NEAR: Record<string, string[]> = {
     "private key": ["-----BEGIN ", "-----BEGIN RSA PRIVATE KEY----", "-----BEGIN PRIVATE KEY----- -----END ", "A "],
-    "AWS secret key": [`${ACCESS_KEY_ID}:`, "AKIA", "secretaccesskey", "secret_access_key=,"],
-    "AWS session token": ["session-token ", "sessiontoken=,a", "security-token:"],
+    "AWS secret key": [`${ACCESS_KEY_ID}:`, "AKIA", "secretaccesskey", "secret_access_key=,", "secret_access_key "],
+    "AWS session token": ["session-token ", "sessiontoken=,a", "security-token:", "session_token "],
     "presigned URL signature": ["AWSAccessKeyId=", "?AWSAccessKeyId=&Signature=", "Signature= ", "&Signature"],
     authorization: ["authorization: ", "Bearer ", "Bearer a", "Basic ", "eyJ", "-eyJ", "eyJ.", "-eyJaaaaaaa", "authorization:Bearer "],
     "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@"],

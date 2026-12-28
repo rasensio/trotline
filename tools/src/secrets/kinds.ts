@@ -61,6 +61,12 @@ function* privateKeys(text: string): Iterable<Span> {
   }
 }
 
+/** The name can also stand before the value without `=` or `:`, as in `aws configure set`. */
+function* awsSecretKeys(text: string): Iterable<Span> {
+  yield* lastGroup(text, /\b(?:AKIA|ASIA)[A-Z0-9]{16}:([A-Za-z0-9/+]{40})/g);
+  yield* lastGroup(text, /secret[_-]?access[_-]?key[^\w/+[]{1,10}([A-Za-z0-9/+]{40})(?![A-Za-z0-9/+])/gi);
+}
+
 /** The older form of a presigned URL. The name alone says too little. */
 function* oldUrlSignatures(text: string): Iterable<Span> {
   if (!/AWSAccessKeyId=/i.test(text)) return;
@@ -131,9 +137,13 @@ export const SECRET_KINDS: readonly SecretKind[] = [
   {
     name: "AWS secret key",
     fields: ["secretaccesskey"],
-    find: (text) => lastGroup(text, /\b(?:AKIA|ASIA)[A-Z0-9]{16}:([A-Za-z0-9/+]{40})/g),
+    find: awsSecretKeys,
   },
-  { name: "AWS session token", fields: ["sessiontoken", "amzsecuritytoken"] },
+  {
+    name: "AWS session token",
+    fields: ["sessiontoken", "amzsecuritytoken"],
+    find: (text) => lastGroup(text, /session[_-]?token[^\w/+[]{1,10}([\w/+=-]{40,})/gi),
+  },
   { name: "presigned URL signature", fields: ["xamzsignature"], find: oldUrlSignatures },
   { name: "authorization", find: authorizations },
   { name: "password in a URL", find: urlPasswords },

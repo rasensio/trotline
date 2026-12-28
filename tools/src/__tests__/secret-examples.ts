@@ -39,6 +39,8 @@ export const EXAMPLES: Record<string, Example[]> = {
     named("secretAccessKey", SECRET_KEY),
     named("aws_secret_access_key", SECRET_KEY),
     named("AWS_SECRET_ACCESS_KEY", SECRET_KEY),
+    example("aws configure set aws_secret_access_key ", SECRET_KEY, " --profile x"),
+    example("<SecretAccessKey>", SECRET_KEY, "</SecretAccessKey>"),
     example(`${ACCESS_KEY_ID}:`, SECRET_KEY, " used"),
     example(`${ACCESS_KEY_ID.replace("AKIA", "ASIA")}:`, SECRET_KEY),
   ],
@@ -46,6 +48,7 @@ export const EXAMPLES: Record<string, Example[]> = {
     named("sessionToken", SESSION_TOKEN),
     named("aws_session_token", SESSION_TOKEN),
     named("X-Amz-Security-Token", SESSION_TOKEN),
+    example("aws configure set aws_session_token ", SESSION_TOKEN, " --profile x"),
     example("https://b.s3.amazonaws.com/k?X-Amz-Security-Token=", SESSION_TOKEN, "&X-Amz-Date=20260828T120000Z"),
   ],
   "presigned URL signature": [
@@ -119,5 +122,6 @@ export const HARMLESS = [
   "password=&user=bob",
   "Basic understanding of bearer bonds",
   "the password policy",
+  "the secret access key and the session token of bob",
   "eyJ.a.b",
 ] as const;
