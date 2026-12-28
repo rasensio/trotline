@@ -63,3 +63,11 @@
 **Decided:** wrote none. The release plan is in `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances made the same choice. To switch, say where posts belong and add one.
+
+## 9. A cut answer can hold fewer events with an error code — limit-counts-sign-ins
+
+**Source:** `roadmap-item.md`, acceptance criterion 2; code-review F2 and F10
+**Instruction:** "Every event that `errorsOnly: true` returned before is still returned."
+**Decided:** AC-7 in `requirements.md` promises this only before `limit` is applied. `evidence_search` returns the first 100 matches unless the caller sets another limit, and the added sign-ins count towards it. More than that many failures can therefore push out events that were returned before. The filter itself loses none, and `evidence_aggregate` has no such cut.
+**Type:** interpretation
+**Why:** the limit has always counted every match, and changing it would go beyond the item. Neither sample bundle reaches it. The mapping document and the deployment record state the effect. To switch, add a roadmap item that makes the answer say when it was cut.

@@ -62,6 +62,8 @@ So no stored `evidence_search` result shows the 16 sign-ins. The test for AC-1 h
 
 AC-8 and AC-9 state what the item implies.
 
+AC-7 keeps the promise of roadmap AC-2 only before `limit` is applied: the added sign-ins count towards the limit of `evidence_search`. See entry 9 in `unattended-stops.md`.
+
 ## Decisions
 
 - **The changed answers are approved.** Rodrigo approved them, and the update of the stored results, on 2026-12-28 (`roadmap-item.md`, `## Decisions`).
