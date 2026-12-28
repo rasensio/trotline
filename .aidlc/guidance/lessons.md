@@ -101,3 +101,13 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A test that pinned the wording of two documents passed while the wording was wrong. They said that some names were kept from the source, but the build script puts them together, and the test expected the same wrong sentence. Comparing the sentence with the code it describes found it. The test now holds the corrected wording, but it cannot tell whether a sentence is true. [test: tools/src/__tests__/ocsf-isolation.test.ts] — from 20261228-ocsf-value-names, 2026-12-28
   repeats: "A test proved that every field and number in a mapping document existed in the schema, but not that they meant the right thing." — from 20261227-ocsf-types-and-validation, 2026-12-28
+
+## 20261227-aws-normalizers — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A rule that read one word in the middle of a log's operation name gave the opposite meaning for a variant: the source read of an S3 copy became a write. Neither sample held such a record, and the tests covered only the plain form. The first fix listed one exact name and left a possible sibling wrong. Looking at how the other names with the same word end closed the gap. [test: tools/src/__tests__/aws-s3-access.test.ts] — from 20261227-aws-normalizers, 2026-12-28
+  repeats: "A list of the ways a new format would change today's answers missed six cases, such as events without a caller and the order of findings before a limit. The stored results could show only one of them, because the sample data held no records of the other kinds." — from 20261227-ocsf-types-and-validation, 2026-12-28
+- One item left a check to another item that was being built at the same time, and noted it only in its own files. The other item's requirements never named the check, so it was not done, and all tests and reviews passed. Comparing the hand-over with the finished tests showed the gap. The check is queued as `20261228-aws-event-names`. [test: tools/src/__tests__/aws-normalizers.test.ts] — from 20261227-aws-normalizers, 2026-12-28
+  repeats: "A review finding was marked resolved because the release plan told whoever opened the pull request to include a warning for users. The pull request was opened without it, and nothing compared the two." — from 20261227-remove-live-aws, 2026-12-28
+- A deliberate breakage was counted as caught although only the build had failed, because the changed code did not compile. Written so that it compiled, the same breakage passed every test. Counting only failures of a behaviour test exposed the gap. [observation] — from 20261227-aws-normalizers, 2026-12-28
