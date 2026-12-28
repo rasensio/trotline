@@ -1,0 +1,10 @@
+id: live-aws-refused-by-name
+type: decision
+name: Refuse removed live AWS settings by name
+description: SEC_BACKEND=aws and start.sh --aws, --region and --profile stop with a message that
+  live AWS was removed and exported files still work, instead of a generic unknown-option error.
+confidence: 0.9
+source: .aidlc/state/20261227-remove-live-aws/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:14:14.918Z

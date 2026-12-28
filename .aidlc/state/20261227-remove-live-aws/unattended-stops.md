@@ -33,3 +33,29 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 5. Name the removed options in order to refuse them — removed-options-named
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "The live AWS options are gone from `adapters/claude-code/start.sh`"
+**Decided:** the script no longer accepts or lists `--aws`, `--region` and `--profile`, but it still names them in one branch that refuses them with an explanation.
+**Type:** interpretation
+**Why:** `requirements.md` AC-5 asks for a refusal, and its user stories ask for a clear message. To switch, delete that branch; the options then fail as unknown.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 6. Fix the launcher when HOME cannot be worked out — launcher-without-home
+
+**Source:** `requirements.md`, AC-15
+**Instruction:** "WHEN a host starts `bin/sec-tools-server.sh` with a minimal `PATH` and no `HOME`, THE SYSTEM SHALL still find a supported Node.js and start the offline server."
+**Decided:** the design also covers a host that gives no usable user name. The launcher stops there today with `HOME: unbound variable`.
+**Type:** interpretation
+**Why:** the criterion makes no exception for this case. The fix is one condition in code this item already changes.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 7. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.

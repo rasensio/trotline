@@ -1,0 +1,10 @@
+id: aws-sdk-import-text-check
+type: decision
+name: Detect AWS SDK imports by quoted package name
+description: A test reads every TypeScript and JavaScript file and fails on quoted text starting
+  with the AWS SDK package scope. No parser or lint dependency.
+confidence: 0.9
+source: .aidlc/state/20261227-remove-live-aws/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:14:15.143Z
