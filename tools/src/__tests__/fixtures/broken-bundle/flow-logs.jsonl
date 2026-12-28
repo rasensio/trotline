@@ -1,0 +1,6 @@
+2 111122223333 eni-example 192.0.2.10 203.0.113.20 50000 443 6 5 300 1787918400 1787918430 ACCEPT OK
+{"interface-id":"eni-good-1","account-id":"111122223333","srcaddr":"192.0.2.10","dstaddr":"203.0.113.20","srcport":"50000","dstport":"443","protocol":"6","packets":"5","bytes":"300","start":"1787918400","end":"1787918430","action":"ACCEPT","log-status":"OK"}
+
+{"interface-id":"eni-no-time-1","account-id":"111122223333","srcaddr":"192.0.2.10","dstaddr":"203.0.113.20","srcport":"50000","dstport":"443","protocol":"6","packets":"5","bytes":"300","start":"-","end":"1787918430","action":"ACCEPT","log-status":"OK"}
+{"interface-id":"eni-no-time-2","account-id":"111122223333","srcaddr":"192.0.2.10","dstaddr":"203.0.113.20","srcport":"50000","dstport":"443","protocol":"6","packets":"5","bytes":"300","start":"later","end":"1787918430","action":"ACCEPT","log-status":"OK"}
+{"interface-id":"eni-no-time-3","account-id":"111122223333","srcaddr":"192.0.2.10","dstaddr":"203.0.113.20","srcport":"50000","dstport":"443","protocol":"6","packets":"5","bytes":"300","start":"99999999999999","end":"1787918430","action":"ACCEPT","log-status":"OK"}

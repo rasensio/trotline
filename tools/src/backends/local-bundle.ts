@@ -103,7 +103,7 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   private loadEvents(): LoadedRecord[] {
     this.events ??= ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"]
-      .flatMap((file) => loadLines(join(this.bundleRoot, file), CLOUDTRAIL))
+      .flatMap((file) => loadLines(join(this.bundleRoot, file), CLOUDTRAIL).records)
       // By the text of the time, so that the order stays the same for times with an offset.
       .sort((a, b) => a.timeText.localeCompare(b.timeText));
     return this.events;
@@ -146,7 +146,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async listFindings(query: FindingQuery = {}): Promise<{ total: number; findings: SecurityFinding[] }> {
-    this.findings ??= loadList(join(this.bundleRoot, "findings.json"), GUARDDUTY);
+    this.findings ??= loadList(join(this.bundleRoot, "findings.json"), GUARDDUTY).records;
     const { type, minSeverity, resourceType } = query;
     const needle = query.contains?.toLowerCase();
     const all = query.region ? this.findings.filter((r) => regionOf(r) === query.region) : this.findings;
@@ -201,7 +201,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   private s3access: LoadedRecord[] | null = null;
 
   async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
-    this.dns ??= loadLines(join(this.bundleRoot, "dns-queries.jsonl"), RESOLVER_DNS);
+    this.dns ??= loadLines(join(this.bundleRoot, "dns-queries.jsonl"), RESOLVER_DNS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.dns.filter(
@@ -214,7 +214,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
-    this.flows ??= loadLines(join(this.bundleRoot, "flow-logs.jsonl"), FLOW_LOGS);
+    this.flows ??= loadLines(join(this.bundleRoot, "flow-logs.jsonl"), FLOW_LOGS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.flows.filter(
@@ -229,7 +229,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
-    this.s3access ??= loadLines(join(this.bundleRoot, "s3-access.jsonl"), S3_ACCESS);
+    this.s3access ??= loadLines(join(this.bundleRoot, "s3-access.jsonl"), S3_ACCESS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.s3access.filter(

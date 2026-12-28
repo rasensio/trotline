@@ -1,0 +1,11 @@
+[
+  {"Id":"good-1","AccountId":"111122223333","Region":"us-east-1","Type":"Recon:EC2/Portscan","Severity":5,"Title":"Example","Description":"Example","Resource":{"ResourceType":"Instance"},"CreatedAt":"2026-08-28T12:00:00Z"},
+  null,
+  "text",
+  {"Id":"no-time-1","AccountId":"111122223333","Region":"us-east-1","Type":"Recon:EC2/Portscan","Severity":5,"Title":"Example","Description":"Example","Resource":{"ResourceType":"Instance"}},
+  ["a", "b"],
+  7,
+  {"Id":"good-2","AccountId":"111122223333","Region":"us-east-1","Type":"Recon:EC2/Portscan","Severity":5,"Title":"Example","Description":"Example","Resource":{"ResourceType":"Instance"},"CreatedAt":"2026-08-28T12:00:00Z"},
+  false,
+  {"Id":"no-time-2","AccountId":"111122223333","Region":"us-east-1","Type":"Recon:EC2/Portscan","Severity":5,"Title":"Example","Description":"Example","Resource":{"ResourceType":"Instance"},"CreatedAt":"not-a-time"}
+]

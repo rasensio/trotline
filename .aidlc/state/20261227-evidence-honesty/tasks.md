@@ -2,7 +2,7 @@
 
 Every task leaves the build and all tests passing. A task that changes answers also updates, in the same commit, the stored results (`npm run reference:update`), the rows of `docs/ocsf-aws-mapping.md` and the tests that hold today's answers. The tasks share files, so none can run at the same time as another.
 
-- [ ] T1: Keep the exact text of each record, give it an ID and count unusable records while loading, with the `broken-bundle` fixture (AC-1, AC-2, AC-12, AC-13, AC-19)
+- [x] T1: Keep the exact text of each record, give it an ID and count unusable records while loading, with the `broken-bundle` fixture (AC-1, AC-2, AC-12, AC-13, AC-19)
 - [ ] T2: Put the five sources in one table, return `original.id` with every event and add the `get_original` tool with its reference queries (AC-1, AC-2, AC-3, AC-4, AC-21, AC-22, AC-24)
 - [ ] T3: Return `not provided by source` and `not readable` with the two lists, using one field table for each answer (AC-5, AC-6, AC-7, AC-18, AC-22)
 - [ ] T4: Group records without the value on their own and let the five filters find them (AC-8, AC-9, AC-17, AC-22)
