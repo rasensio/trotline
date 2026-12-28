@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { buildSchema, type OcsfSchema } from "./ocsf/build-schema.js";
+import { updateOcsf } from "./ocsf/update.js";
 
 type Json = Record<string, unknown>;
 
@@ -25,7 +28,7 @@ const CLASSES: Record<string, [string, number]> = {
 /** A small made-up OCSF source: file path -> content. */
 function madeUpSource(): Record<string, Json> {
   const files: Record<string, Json> = {
-    "version.json": { version: "1.10.0" },
+    "version.json": { version: OCSF_VERSION },
     "categories.json": {
       attributes: { iam: { uid: 3 }, application: { uid: 6 }, findings: { uid: 2 }, network: { uid: 4 } },
     },
@@ -95,6 +98,16 @@ function madeUpSource(): Record<string, Json> {
   return files;
 }
 
+/** Write the made-up source to a folder, after a change to it. */
+function writeSource(folder: string, change: (files: Record<string, any>) => void = () => {}): void {
+  const files = madeUpSource();
+  change(files);
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), JSON.stringify(content));
+  }
+}
+
 describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
   let folder: string;
   beforeEach(() => {
@@ -102,14 +115,8 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
   });
   afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
-  /** Build from the made-up source after a change to it. */
-  function build(change: (files: Record<string, any>) => void = () => {}): OcsfSchema {
-    const files = madeUpSource();
-    change(files);
-    for (const [path, content] of Object.entries(files)) {
-      mkdirSync(dirname(join(folder, path)), { recursive: true });
-      writeFileSync(join(folder, path), JSON.stringify(content));
-    }
+  function build(change?: (files: Record<string, any>) => void): OcsfSchema {
+    writeSource(folder, change);
     return buildSchema(folder, COMMIT);
   }
 
@@ -121,7 +128,7 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
       "datetime_t", "integer_t", "long_t", "port_t", "string_t", "timestamp_t",
     ]);
     expect(schema.source).toEqual({ repository: "https://github.com/ocsf/ocsf-schema", commit: COMMIT });
-    expect(schema.version).toBe("1.10.0");
+    expect(schema.version).toBe(OCSF_VERSION);
   });
 
   it("applies inheritance, and lets a class change what it inherits", () => {
@@ -183,6 +190,57 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
     ["a missing class", (f) => delete f[API], '"api_activity" is not defined'],
   ])("stops on %s", (_name, change, message) => {
     expect(() => build(change)).toThrow(message);
+  });
+});
+
+describe("the update command (20261227-ocsf-types-and-validation/AC-8)", () => {
+  let base: string;
+  let source: string;
+  let root: string;
+  beforeEach(() => {
+    base = mkdtempSync(join(tmpdir(), "ocsf-update-"));
+    source = join(base, "source");
+    root = join(base, "root");
+    mkdirSync(join(root, "third_party/ocsf"), { recursive: true });
+    mkdirSync(join(root, "tools/src/ocsf"), { recursive: true });
+  });
+  afterEach(() => rmSync(base, { recursive: true, force: true }));
+
+  function git(...args: string[]): string {
+    const settings = ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"];
+    return execFileSync("git", ["-C", source, ...settings, ...args], { encoding: "utf8" }).trim();
+  }
+
+  function commitSource(change?: (files: Record<string, any>) => void): void {
+    writeSource(source, change);
+    git("init", "--quiet");
+    git("add", "--all");
+    git("commit", "--quiet", "--message", "source");
+  }
+
+  const written = () =>
+    readdirSync(root, { recursive: true, encoding: "utf8" }).filter((path) => /\.\w+$/.test(path)).sort();
+
+  it("writes both files, with the commit of the source", () => {
+    commitSource();
+    updateOcsf(source, root);
+    expect(written()).toEqual(["third_party/ocsf/schema.json", "tools/src/ocsf/types.ts"]);
+    const schema = JSON.parse(readFileSync(join(root, "third_party/ocsf/schema.json"), "utf8")) as OcsfSchema;
+    expect(schema.source.commit).toBe(git("rev-parse", "HEAD"));
+  });
+
+  it.each<[string, () => void, string]>([
+    ["another version", () => commitSource((f) => (f["version.json"].version = "9.9.9")), "holds OCSF 9.9.9"],
+    ["changes that are not committed", () => (commitSource(), writeFileSync(join(source, "extra.json"), "{}")), "not committed"],
+    ["no git checkout", () => writeSource(source), "is not a git checkout"],
+    ["a folder inside another checkout", () => {
+      commitSource();
+      source = join(source, "events");
+    }, "is not the top folder"],
+  ])("refuses %s and writes nothing", (_name, prepare, message) => {
+    prepare();
+    expect(() => updateOcsf(source, root)).toThrow(message);
+    expect(written()).toEqual([]);
   });
 });
 
