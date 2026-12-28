@@ -49,7 +49,7 @@ Each is `npm run build` and `npm test` on `4259205`.
 | F17 | No findings — security, third pass | security | info |
 | F18 | F12 to F14 hold, and F2 to F6 still hold | adversarial | info |
 | F19 | A blank reason counts as a failed normalizer, and no test or comment says so | adversarial | accepted-risk: nothing is lost, because the record is still counted and kept; nothing uses the interface yet |
-| F20 | `main` moved past the trial merge, and records rest on this file | adversarial | resolved (8ab55e0), in the records only |
+| F20 | `main` moved past the trial merge, and records rest on this file | adversarial | resolved (c684499), in the records only |
 | F21 | No findings — project rules, third pass | project rules | info |
 | F22 | No findings — compliance, third pass | compliance | info |
 

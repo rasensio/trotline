@@ -242,3 +242,120 @@ New in this pass (F10 to F16): 0 critical, 0 major, 3 minor, 4 info. F2 to F6 ar
 - **Issue:** No pack installed. The brief carries no compliance check result, so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F17: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, read again from the merge base `f147482`; the fix commit `d21cdb6`
+- **Issue:** Checked against `.aidlc/guidance/secure-defaults.md`. The trust boundaries are the same three as in F10: record content, the scope in `SourceContext`, and what a normalizer returns. The fix adds none.
+  - **The failure reason is still fixed text.** `normalizeRecord` has one `catch`, which drops the error. The new case "a scope that throws" plants text in an error and expects the fixed reason alone.
+  - **What a normalizer returns is copied before it is checked.** The spread reads each own property once, inside the `try`. The check and the result then use that copy, so a getter cannot answer one way for the check and another for the result. An inherited `outcome` is not copied and counts as failed.
+  - **A normalizer cannot override `original` or `scope`.** Both are written after the spread.
+  - **The normalizer no longer sees an unusable context scope.** It gets `"unknown"` instead, the same value as the result.
+  - **No new input path.** No file, subprocess, query, network or secret handling, and no package. `npm audit` on `4259205` reports 0 vulnerabilities.
+  - **Still noted, not a finding:** events have no length limit, as in F1.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: F12, F13 and F14 hold against `d21cdb6`, and F2 to F6 still hold — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit d21cdb6; tools/src/normalizer.ts; tools/src/__tests__/normalizer.test.ts; tools/src/__tests__/okta-normalizer.test.ts; tools/src/__tests__/normalizer-neutral.test.ts; the instance records
+- **Issue:** I read the code at HEAD and the diff `9dcc652..d21cdb6`, not the statuses. `git diff --stat d21cdb6 HEAD` shows the findings file only. The check results I rest on, all on `4259205`:
+  - macOS, Node 24.15.0: `npm run build` exit 0, `npm test` 602 of 602.
+  - Linux arm64, `node:22` container, Node 22.24.0, after `npm ci`: build exit 0, 602 of 602.
+  - Trial merge with `main` at `d9b7a64`: no conflict, build exit 0, 613 of 613.
+
+  **F12 is fixed.**
+  - **Code.** `isComplete` requires a non-empty list for `converted` and non-blank text as `reason` for the other three outcomes. Anything else is the failed result. The conversion is spread inside the `try`, so a getter that throws, an inherited `outcome`, a promise, text, `null` and `undefined` all end as failed.
+  - **Tests.** Seven new cases cite `code-review F2 and F12`. I traced each against the old code: all seven fail there, as the brief reports.
+  - **Stated limits.** The comment says the content of the events is not checked. A promise that rejects is not handled: it is reported as failed, and Node then ends the process on the unhandled rejection. The status on F12 says so, and `convert` now says "never return a promise". I accept that for a contract nothing calls yet.
+  - **Remainder.** F19.
+
+  **F13 is fixed.**
+  - **Code.** The context scope is resolved once, before the call. The normalizer gets `{ ...context, scope: given }`, and the result uses the same `given`.
+  - **Tests.** The AC-7 context test now expects `"unknown"` for a blank ID. Three trial cases cite `code-review F13`. On the old code the context case and the null and absent cases fail. The numeric ID case passed before too, as the brief says: 7 + 1 + 2 = 10 failing cases.
+  - **Not covered, and not claimed.** A `context` that is itself `null` still throws, at `context.scope` outside the `try`. That is the caller's value, not a record or a normalizer, and it was so before the fix.
+
+  **F14 is fixed as far as it can be before `code-review.md` exists.**
+  - The Linux result for the final code now exists (above).
+  - `test-results.md` says its table predates the review. Its count is right: 581 + 21 = 602.
+  - Both checklist rows in `deployment-record.md` point to `code-review.md`. What that file has to carry is F20.
+
+  **F2 to F6 still hold.**
+  - **F2:** `isStated` is unchanged apart from its return type, and the outcome check is still inside the `try`. The nine cases are still there and pass.
+  - **F3:** the comments on `missing`, `EvidenceScope`, `Conversion.scope`, `reason` and `normalizeRecord` are still there, and the last one now also names a missing reason or event.
+  - **F4:** both cases and the count `[7, 0, 3, 1]` are unchanged.
+  - **F5:** the comment beside `activity_id: 6` is unchanged.
+  - **F6:** both lines in `code-complete.md` are unchanged.
+
+  **The fix hunks trace.**
+  - `isComplete`, the spread and the removal of `OUTCOMES` trace to F12.
+  - `given`, the type guard on `isStated` and the context handed down trace to F13.
+  - `Array`, `Complete` and `Exclude` in `ALLOWED` are needed by the new code, and `OUTCOMES` was removed with its constant. None is a vendor or product.
+  - The line in `design.md` is the copy of the corrected claim, as step 4 asks.
+  - The three record changes trace to F14.
+
+  **The whole change, read again.** AC-1 to AC-16 are met as F7 and F11 say. The exported types are still the ones in `design.md`. Nothing under `evaluation/reference-results/`, `evidence/`, `package.json` or the lock file is in the diff. `docs/ARCHITECTURE.md` still matches the code.
+
+  **Not checked by any command:** there is no lint or docs check, and `verify.command` is not set, so there is no receipt.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: A blank reason turns a valid conversion into a normalizer failure, and no test or comment says so [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/normalizer.ts, `isComplete` (`return isText(conversion.reason);`) and the comment on `Conversion`; tools/src/__tests__/normalizer.test.ts, "reports a normalizer that returns %s as failed"
+- **Issue:** `isComplete` uses `isText`, which refuses blank text. So `{ outcome: "no-event", reason: "" }` comes back as `unparsed` with `the normalizer failed on this record`. Unlike every other case of F12, this one does not break the declared types: `reason: string` allows `""`, so the compiler accepts it. A record that was rightly skipped is then counted as a fault of the normalizer.
+
+  The behaviour is defensible, since a blank reason says nothing. But two things are missing:
+  - **No comment forbids it.** `Conversion` says a reason "is fixed text that says why", and `normalizeRecord` says "without its events or reason". Neither says that blank text counts as none. `EvidenceScope` does say it for a scope.
+  - **No test holds it.** The table has "no reason" and "a reason that is no text". With `typeof conversion.reason === "string"` in place of `isText`, all 602 tests would still pass.
+
+  Nothing calls the function yet, so the consequence today is none.
+- **Suggestion:** Add the case `["a blank reason", { outcome: "no-event", reason: " " }]` to the table, citing `code-review F19`. Add four words to the comment on `Conversion`: a reason is "never blank". Or mark this `accepted-risk` with the reason that nothing uses the interface yet.
+- **Status:** accepted-risk — nothing is lost: the record is still counted and its original kept, and the reason points at the normalizer. A blank reason explains nothing, so refusing it is right. Nothing uses the interface yet.
+
+## F20: `main` has moved past the commit of the trial merge, and three records rest on a file not yet written [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-normalizer-interface/deployment-record.md, "Checklist", rows 1 and 2; .aidlc/state/20261227-normalizer-interface/test-results.md, "Added in review"; the status of F14
+- **Issue:** Unconfirmed: that the build and all tests pass after a merge with `main` as it is now, `551c714`. The brief carries the trial merge with `d9b7a64` only. What settles it: `npm ci`, `npm run build` and `npm test` in a throwaway clone merged with `551c714`, with the exit codes.
+
+  I expect it to pass. `git diff --stat d9b7a64 551c714` shows 50 files, all under `.aidlc/roadmap/`. This branch touches none of them, so there can be no conflict. No test that `main` added or changed since the merge base mentions the roadmap. I did not check the older tests for it.
+
+  The records are also not yet true on disk:
+  - `deployment-record.md` says of both rows "done on the final code, `code-review.md`", and names `d9b7a64` in the second.
+  - `test-results.md` says "`code-review.md` gives the results on the final code, for macOS, Linux and a trial merge with `main`".
+  - The status of F14 says the same.
+
+  `code-review.md` does not exist at HEAD. The brief says it is written after this pass, which is the order the skill gives. Until then these three lines point at nothing.
+- **Suggestion:** All of this is records, so no test can show it.
+  - Write into `code-review.md` the three results on `4259205`, each with its command, commit and exit code: macOS 602 of 602, Linux Node 22.24.0 602 of 602, and the trial merge.
+  - Use the result of the trial merge with `551c714` when it is in, and change `d9b7a64` in the checklist row of `deployment-record.md` to match, in the same commit.
+  - If that run fails, it is a new finding and not a record correction.
+- **Status:** resolved (c684499) — a correction to records, so no test can show it; the trial merge with `551c714` builds with exit 0 and passes 613 of 613
+
+## F21: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change, read again; the fix commit `d21cdb6`
+- **Issue:** Checked the always-read layers `secure-defaults`, `accessibility`, `api-conventions` and `lessons-digest` from `.aidlc/guidance/index.yaml` on this branch, and `.aidlc/context/style-guide.md`. There is no constitution and no decision register.
+  - **Style.** The fix keeps two-space indentation and camelCase: `isComplete`, `given`. `FAILED` stays a module constant in capitals.
+  - **Secure defaults.** "Validate at the boundary" and "reject unknown inputs" now cover the whole result of a normalizer and the scope given to it. The `switch` in `isComplete` is an allowlist of the four outcomes.
+  - **Review skill, step 4.**
+    - **Tests cite their findings.** The tests for F12 and F13 cite them in their titles or in a comment.
+    - **A fix without a test says why.** F14 does, on its status.
+    - **Corrected claims are corrected in every copy.** "Returns no known outcome" was extended in `normalizer.ts` and in `design.md` in the same commit. `docs/ARCHITECTURE.md` says only "the normalizer failed on it", which is still true. The count 592 was corrected in `test-results.md`. It remains in F11 and F14, which are earlier blocks and stay as they are.
+  - **Not applicable:** no user interface, no REST endpoint, and the digest has no entries.
+  - **Noted:** `main` has a new guidance layer, `removing-a-feature.md`. It is not on this branch, and this change removes no feature.
+- **Suggestion:** None.
+- **Status:** open
+
+## F22: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief carries no compliance check result, so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
