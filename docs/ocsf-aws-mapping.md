@@ -161,8 +161,9 @@ Neither bundle holds a change to a role.
 - **S3 access logs** follow the operation. The first line that fits decides:
   - `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8).
   - `REST.POST.MULTI_OBJECT_DELETE` is Delete (7).
-  - `REST.COPY.OBJECT_GET` is Read (1). S3 logs a copy twice, and this record is about the
-    object that was read. `REST.COPY.OBJECT` is about the one that was written.
+  - `REST.COPY.…` that ends in `_GET`, such as `REST.COPY.OBJECT_GET`, is Read (1). S3 logs a
+    copy twice, and this record is about the object that was read. `REST.COPY.OBJECT` is about
+    the one that was written.
   - The second part of the name is the method. `GET` and `HEAD` are Read (1), `PUT`, `POST`
     and `COPY` are Write (5), and `DELETE` is Delete (7), also in `BATCH.DELETE.OBJECT`.
   - Any other operation is Other (99), and a missing one is Unknown (0).
@@ -360,7 +361,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `since` | `time` | |
 | `until` | `time` | |
 | `contains` | `query.hostname` | |
-| `sourceIP` | `src_endpoint.ip`, `src_endpoint.instance_uid` | Matches the address or the instance. |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | Matches the address or the instance. `name` holds text that is not an address. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
 
 ### Fields returned by `dns_search`
@@ -374,7 +375,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].queryName` | `query.hostname` | Without the dot at the end, as today. |
 | `records[].queryType` | `query.type` | |
 | `records[].rcode` | `rcode_id`, `rcode` | `rcode` holds the OCSF name for the number. `NOERROR` becomes 0 and `NoError`. |
-| `records[].srcAddr` | `src_endpoint.ip` | |
+| `records[].srcAddr` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `records[].srcInstance` | `src_endpoint.instance_uid` | |
 | `records[].region` | `cloud.region` | |
 | `records[].raw` | `raw_data` | The original record, as text. |
@@ -387,9 +388,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `since` | `time` | Compared with the start of the record, as today. |
 | `until` | `time` | Compared with the start of the record, as today. |
-| `contains` | `src_endpoint.ip`, `dst_endpoint.ip`, `dst_endpoint.port` | Searches all three. The port is searched as text. |
-| `sourceIP` | `src_endpoint.ip`, `dst_endpoint.ip` | Matches either side. |
-| `action` | `action_id` | `ACCEPT` is Allowed (1) and `REJECT` is Denied (2). |
+| `contains` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name`, `dst_endpoint.port` | Searches both sides and the port, which is searched as text. `name` holds text that is not an address. |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name` | Matches either side. `name` holds text that is not an address. |
+| `action` | `action_id`, `action` | `ACCEPT` is Allowed (1) and `REJECT` is Denied (2). `action` holds any other text. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
 
 ### Fields returned by `network_search`
@@ -402,11 +403,11 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
 | `records[].end` | `end_time` | Becomes milliseconds since 1970. |
 | `records[].interfaceId` | `device.interface_uid` | The record does not say whether the interface is the source or the destination, so it belongs to neither endpoint. |
-| `records[].srcAddr` | `src_endpoint.ip` | |
-| `records[].dstAddr` | `dst_endpoint.ip` | |
+| `records[].srcAddr` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
+| `records[].dstAddr` | `dst_endpoint.ip`, `dst_endpoint.name` | `name` holds text that is not an address. |
 | `records[].srcPort` | `src_endpoint.port` | |
 | `records[].dstPort` | `dst_endpoint.port` | |
-| `records[].protocol` | `connection_info.protocol_num` | Becomes a number. |
+| `records[].protocol` | `connection_info.protocol_num`, `connection_info.protocol_name` | Becomes a number. `protocol_name` holds text that is not a plain number. |
 | `records[].packets` | `traffic.packets` | |
 | `records[].bytes` | `traffic.bytes` | |
 | `records[].action` | `action_id`, `action` | `action` holds the OCSF name: Allowed or Denied. |
@@ -422,7 +423,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `since` | `time` | |
 | `until` | `time` | |
 | `contains` | `databucket.name`, `databucket.file.path`, `api.operation` | Searches all three. |
-| `sourceIP` | `src_endpoint.ip` | |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `errorsOnly` | `status_id` | Failure (2) when the record has an error code, as today. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
 
@@ -435,7 +436,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
 | `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
-| `records[].remoteIp` | `src_endpoint.ip` | |
+| `records[].remoteIp` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `records[].requester` | `actor.user.uid` | |
 | `records[].operation` | `api.operation` | |
 | `records[].key` | `databucket.file.path` | A request about a whole bucket has no key, and then no `databucket.file`. |

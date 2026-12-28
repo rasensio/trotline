@@ -68,6 +68,8 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
     ["REST.POST.UPLOAD", 5], // Write
     ["REST.COPY.OBJECT", 5], // Write
     ["REST.COPY.OBJECT_GET", 1], // Read: the source of a copy (code-review F2)
+    ["REST.COPY.PART_GET", 1], // Read: the source of one part of a copy (code-review F13)
+    ["REST.COPY.PART", 5], // Write
     ["REST.DELETE.OBJECT", 7], // Delete
     ["BATCH.DELETE.OBJECT", 7], // Delete
     ["REST.POST.MULTI_OBJECT_DELETE", 7], // Delete

@@ -81,7 +81,7 @@ The document gets each of these rules in the same change (AC-3, AC-6, AC-16).
 | DNS result | A table from the names in the log, such as `NXDOMAIN`, to the OCSF numbers and names. An unknown code is Other (99) with its own text. |
 | Flow action other than `ACCEPT` or `REJECT` | Missing: Unknown (0). Any other text: Other (99) with that text. |
 | Protocol that is no number | `connection_info.protocol_name` |
-| S3 operations | `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8). Then by method: `GET` and `HEAD` are Read (1), `PUT`, `POST` and `COPY` are Write (5), `DELETE` is Delete (7). `BATCH.DELETE.…` and `REST.POST.MULTI_OBJECT_DELETE` are Delete. `REST.COPY.OBJECT_GET`, the source of a copy, is Read (code-review F2). All others are Other (99). |
+| S3 operations | `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8). Then by method: `GET` and `HEAD` are Read (1), `PUT`, `POST` and `COPY` are Write (5), `DELETE` is Delete (7). `BATCH.DELETE.…` and `REST.POST.MULTI_OBJECT_DELETE` are Delete. `REST.COPY.…_GET`, the source of a copy, is Read (code-review F2, F13). All others are Other (99). |
 | Fields without a row | They stay in `raw_data` only. `eventCategory` goes to `unmapped`. |
 
 The meaning of every number was checked in the OCSF source at the pinned commit `2d20903`, and the GuardDuty levels in the AWS user guide, both on 2026-12-28.
@@ -93,7 +93,7 @@ AC-5, AC-7, AC-9, AC-12.
 ```ts
 /** One record of the evidence, ready to filter. */
 export interface LoadedRecord {
-  /** Its time is a stand-in when `time` is undefined: read `time`, never `event.time`. */
+  /** Every time in it, and its `raw_data`, is a stand-in when `time` is undefined (code-review F3): read `time`, `timeText` and `raw`. */
   event: OcsfEvent;
   missing: ReadonlySet<string>;
   /** Milliseconds since 1970; undefined when the record has no usable time. */
