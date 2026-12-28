@@ -2,7 +2,7 @@
 
 ## Test plan
 
-The criteria are in `requirements.md`. The two tests written in implementation, in `tools/src/__tests__/guides.test.ts`, cover both. Testing added no test files. It ran the whole suite on macOS and Linux, ran the new tests against the old guide, searched both folders by hand, and checked the guide's new statement against the running tool server.
+The criteria are in `requirements.md`. The three tests written in implementation, in `tools/src/__tests__/guides.test.ts` (AC-1 once for each guide, and AC-2), cover both. Testing added no test files. It ran the whole suite on macOS and Linux, ran the new tests against the old guide, searched both folders by hand, and checked the guide's new statement against the running tool server.
 
 ## Results
 

@@ -4,7 +4,7 @@ Source: `requirements.md`. The scope was set by the author in `roadmap-item.md`,
 
 ## Summary
 
-One list item in `workflow/README.md` is replaced, so that it says what `docs/ARCHITECTURE.md` already says about VPC Flow Logs. One test keeps the two guides in agreement. No tool, prompt or permission changes.
+One list item in `workflow/README.md` is replaced, so that it says what `docs/ARCHITECTURE.md` already says about VPC Flow Logs. Tests keep the two guides in agreement. No tool, prompt or permission changes.
 
 ## Existing text and code this builds on
 
@@ -34,12 +34,14 @@ The rest of the section stays as it is.
 
 ### 2. The test (AC-1, AC-2)
 
-Two cases in `guides.test.ts`, named with `20261227-correct-tool-docs/AC-1` and `/AC-2`:
+Two checks in `guides.test.ts`, the first run once for each guide, named with `20261227-correct-tool-docs/AC-1` and `/AC-2`:
 
 - **AC-1:** in both guides, the item about VPC Flow Logs names `network_search` and `flow-logs.jsonl`, says "when the bundle includes it", and says that an empty result is a visibility gap, not proof that nothing happened.
 - **AC-2:** no Markdown or HTML file under `workflow/` or `docs/` has a sentence saying that flow logs or network telemetry are not read or cannot be searched. The case first checks that both guides are in the list of files, so it cannot pass on an empty list.
 
-Both cases must fail on the old text before the item is corrected.
+Both checks must fail on the old text before the item is corrected.
+
+Review added three cases that test the AC-2 check itself (`code-review.md`, F3 and F4).
 
 ## Interfaces and data flow
 
@@ -62,6 +64,7 @@ Neither is project-wide.
 | Risk | How it is handled |
 |---|---|
 | The AC-2 test knows only some ways to word the error | Every mention of flow logs, network telemetry and `network_search` under `workflow/` and `docs/` was read for this design. Only `workflow/README.md:69-70` is wrong. |
+| A true sentence with a condition, such as "Without the file, flow logs cannot be searched", fails the AC-2 test | Accepted. A comment on the check says to reword the sentence. |
 | Rewording either guide later fails the AC-1 test | Intended: whoever changes one guide then checks the other. |
 
 Nothing open.

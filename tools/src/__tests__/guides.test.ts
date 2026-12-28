@@ -106,6 +106,22 @@ describe("guides", () => {
 describe("flow logs in the guides", () => {
   const GUIDES = ["workflow/README.md", "docs/ARCHITECTURE.md"];
 
+  /**
+   * The sentences that say flow logs are not read or searched. It cannot tell a condition, so it also
+   * reports a true sentence such as "Without the file, flow logs cannot be searched": reword that one.
+   */
+  function denials(text: string): string[] {
+    const subject = /flow[- ]logs?\b|network telemetry|network_search/i;
+    const denial = /(n['’]t|\bnot|\bnever|\bcannot) (\w+ ){0,3}(read|search)(able|ed|ing)?\b/i;
+    return text
+      // Inline tags sit inside a sentence, so they go before the text is split at the other tags.
+      .replace(/<\/?(a|b|code|em|i|span|strong)\b[^>]*>/gi, "")
+      // A sentence ends at a full stop, an HTML tag, a blank line, a list item or a table row.
+      .split(/[.!?]\s|<[^>]+>|\n\s*(?=\n|[-*|] )/)
+      .map(oneLine)
+      .filter((sentence) => subject.test(sentence) && denial.test(sentence));
+  }
+
   it.each(GUIDES)("%s says when flow logs can be searched (20261227-correct-tool-docs/AC-1)", (file) => {
     const items = read(file).split(/\n(?=- |\n)/).filter((block) => /^- .*VPC Flow Logs/.test(block));
     expect(items).toHaveLength(1);
@@ -122,17 +138,19 @@ describe("flow logs in the guides", () => {
     // Guards against passing on an empty or partial list.
     expect(files).toEqual(expect.arrayContaining(GUIDES));
 
-    const subject = /flow[- ]logs?\b|network telemetry|network_search/i;
-    const denial = /(n['’]t|\bnot|\bnever|\bcannot) (\w+ ){0,3}(read|search)/i;
-    const wrong = files.flatMap((file) =>
-      read(file)
-        // A sentence ends at a full stop, an HTML tag, a blank line, a list item or a table row.
-        .split(/[.!?]\s|<[^>]+>|\n\s*(?=\n|[-*|] )/)
-        .map(oneLine)
-        .filter((sentence) => subject.test(sentence) && denial.test(sentence))
-        .map((sentence) => `${file}: ${sentence}`),
-    );
+    const wrong = files.flatMap((file) => denials(read(file)).map((sentence) => `${file}: ${sentence}`));
     expect(wrong).toEqual([]);
+  });
+
+  it.each([
+    "<p>VPC Flow Logs (<code>flow-logs.jsonl</code>) are not read.</p>",
+    '<li>The tools cannot search <b class="x">VPC Flow Logs</b>.</li>',
+  ])("finds the statement around inline HTML tags: %s (code-review F3)", (html) => {
+    expect(denials(html)).toHaveLength(1);
+  });
+
+  it("does not take another word for read or search (code-review F4)", () => {
+    expect(denials("`network_search` is not ready.")).toEqual([]);
   });
 });
 
