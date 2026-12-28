@@ -130,8 +130,14 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
       ...event, eventID: "2", eventName: NOT_PROVIDED, sourceIPAddress: NOT_PROVIDED, userIdentity: { userName: NOT_PROVIDED },
     };
     const gaps = { ...without(event, "eventName", "sourceIPAddress", "userIdentity"), eventID: "3" };
-    for (const args of [{ contains: NOT_PROVIDED }, { principal: NOT_PROVIDED }, { eventName: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
-      expect(await ids([event, same, gaps], args), JSON.stringify(args)).toEqual(["2"]);
+    expect(await ids([event, same, gaps], { contains: NOT_PROVIDED })).toEqual(["2"]);
+    // These filters find both, and the list tells them apart (20261227-evidence-honesty/AC-9).
+    for (const args of [{ principal: NOT_PROVIDED }, { eventName: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
+      const found = await search([event, same, gaps], args);
+      expect(found.map((e) => [e.raw.eventID, e.notProvided]), JSON.stringify(args)).toEqual([
+        ["2", undefined],
+        ["3", ["eventName", "sourceIPAddress", "principal"]],
+      ]);
     }
   });
 

@@ -308,6 +308,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | `cloud.account.uid`, `actor.user.account.uid` | `cloud.account.uid`, `user.account.uid` | One value for the whole answer, not for each event: the account found most often among the CloudTrail events, or `unknown`. For an event without `cloud.account.uid`, the tool counts the account of the caller, which is the second path. |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
+| `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
@@ -672,6 +673,17 @@ below, the tools look in the original record:
 **Only the lists prove a gap.** A log can hold the same words as a real value, and then no list
 names the field.
 
+**Groups.** `evidence_aggregate` counts the events without the value in one group with the key
+`not provided by source` and `"gap": "notProvided"`. Values that cannot be read are a group with
+the key `not readable` and `"gap": "notReadable"`. A real value with the same words is a group of
+its own, without `gap`.
+
+**Filters.** The exact words `not provided by source` find the events without the value in
+`eventName`, `eventSource`, `region`, `principal` and `sourceIP`, in every tool that has the
+filter. In `network_search`, one missing address is enough. They also find an event that holds
+the words as a real value, so nobody can hide behind them. `not readable` finds no gap. `contains`
+does not search the words for a gap.
+
 In these fields an empty value is an answer, so they are never listed: `errorCode`,
 `accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
 
@@ -754,6 +766,8 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | A time that cannot be read | Returned as written. | The same, and `notReadable` names the field. A list or an object is `not readable`. | No time filter finds the record. |
 | An S3 access time that has the usual form and cannot be read, such as `[28/Aug/2026:99:00:00 +0000]` | Written as an ISO 8601 date with the same numbers. | Returned as written. | It is no date. |
 | `queryName` of a query for the DNS root | Empty text. | `.` | The source supplied it. |
+| `evidence_aggregate`: the group of events without the value | The key was empty, or `unknown` for `principal`. Values that could not be read were in it, and so was a real caller called `unknown`. | The key is `not provided by source`, with `gap`. Unreadable values and real ones have groups of their own. | An empty key does not say that something is missing. |
+| `eventName`, `eventSource`, `region`, `principal` and `sourceIP` with the value `not provided by source` | Found only events that hold these words. | Finds the events without the value too. | The key of a group has to work as a filter. |
 | `createdAt` of a finding with an empty `createdAt` and a `CreatedAt` | Empty text. | The value of `CreatedAt`. | An empty value must not hide a real one. |
 
 ### Values that come from the original record

@@ -175,6 +175,11 @@ export type AggregationMode = "eventName" | "principal" | "sourceIP" | "region" 
 export interface AggregationBucket {
   key: string;
   count: number;
+  /**
+   * Set for the group of events without the value, and for those whose value cannot be read.
+   * A log can hold the words in `key`, so only this says that it is a gap.
+   */
+  gap?: Gap;
 }
 
 /** How complete the evidence behind a query is. */

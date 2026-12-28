@@ -20,6 +20,7 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { NOT_PROVIDED } from "../gap-words.js";
 import type {
   AggregationBucket,
   AggregationMode,
@@ -77,14 +78,24 @@ import {
   titleOf,
   userAgentOf,
 } from "./event-values.js";
+import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, readField, type ReturnedField } from "./gaps.js";
+
+/**
+ * Whether a filter with the words for a gap finds this record, because the source did not
+ * supply one of the fields. So the key of a group can be used as a filter. A record that holds
+ * the words as a real value is found by the filter itself, so nobody can hide behind them.
+ */
+const lacks = (r: LoadedRecord, wanted: string, ...fields: ReturnedField[]): boolean =>
+  wanted === NOT_PROVIDED && fields.some((field) => readField(r, field).gap === "notProvided");
 
 function matches(r: LoadedRecord, q: EventQuery, w: TimeWindow): boolean {
   if (!inWindow(r.time, w)) return false;
-  if (q.eventName && operationOf(r) !== q.eventName) return false;
-  if (q.eventSource && serviceOf(r) !== q.eventSource) return false;
-  if (q.region && regionOf(r) !== q.region) return false;
-  if (q.sourceIP && sourceAddressOf(r) !== q.sourceIP) return false;
-  if (q.principal && !callerOf(r).toLowerCase().includes(q.principal.toLowerCase())) return false;
+  const f = CLOUDTRAIL_FIELDS;
+  if (q.eventName && operationOf(r) !== q.eventName && !lacks(r, q.eventName, f.eventName)) return false;
+  if (q.eventSource && serviceOf(r) !== q.eventSource && !lacks(r, q.eventSource, f.eventSource)) return false;
+  if (q.region && regionOf(r) !== q.region && !lacks(r, q.region, f.awsRegion)) return false;
+  if (q.sourceIP && sourceAddressOf(r) !== q.sourceIP && !lacks(r, q.sourceIP, f.sourceIPAddress)) return false;
+  if (q.principal && !callerOf(r).toLowerCase().includes(q.principal.toLowerCase()) && !lacks(r, q.principal, f.principal)) return false;
   // An event that does not say whether it only reads is kept for both values.
   if (q.mutatingOnly === true && readOnlyOf(r) === true) return false;
   if (q.mutatingOnly === false && readOnlyOf(r) === false) return false;
@@ -96,12 +107,12 @@ function matches(r: LoadedRecord, q: EventQuery, w: TimeWindow): boolean {
   return true;
 }
 
-const GROUP_KEYS: Record<AggregationMode, (r: LoadedRecord) => string> = {
-  eventName: operationOf,
-  principal: callerOf,
-  sourceIP: sourceAddressOf,
-  region: regionOf,
-  eventSource: serviceOf,
+const GROUP_FIELDS: Record<AggregationMode, ReturnedField<string>> = {
+  eventName: CLOUDTRAIL_FIELDS.eventName,
+  principal: CLOUDTRAIL_FIELDS.principal,
+  sourceIP: CLOUDTRAIL_FIELDS.sourceIPAddress,
+  region: CLOUDTRAIL_FIELDS.awsRegion,
+  eventSource: CLOUDTRAIL_FIELDS.eventSource,
 };
 
 /** Where the records of a source are, and how they are read. */
@@ -195,21 +206,23 @@ export class LocalBundleBackend implements EvidenceBackend {
   ): Promise<AggregationBucket[]> {
     const w = resolveWindow(query);
     const filtered = this.loadEvents().filter((e) => matches(e, query, w));
-    const counts = new Map<string, number>();
+    const buckets = new Map<string, AggregationBucket>();
     for (const e of filtered) {
-      const key = GROUP_KEYS[mode](e);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
+      const { value: key, gap } = readField(e, GROUP_FIELDS[mode]);
+      // A gap and a log that holds the same words are two groups.
+      const group = `${gap ?? "value"} ${key}`;
+      const bucket = buckets.get(group) ?? { key, count: 0, ...(gap && { gap }) };
+      bucket.count++;
+      buckets.set(group, bucket);
     }
-    return [...counts.entries()]
-      .map(([key, count]) => ({ key, count }))
-      .sort((a, b) => b.count - a.count);
+    return [...buckets.values()].sort((a, b) => b.count - a.count);
   }
 
   async listFindings(query: FindingQuery = {}): Promise<{ total: number; findings: SecurityFinding[] }> {
     const loaded = this.load("findings").records;
-    const { type, minSeverity, resourceType } = query;
+    const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
-    const all = query.region ? loaded.filter((r) => regionOf(r) === query.region) : loaded;
+    const all = region ? loaded.filter((r) => regionOf(r) === region || lacks(r, region, FINDING_FIELDS.region)) : loaded;
     const filtered = all.filter(
       (r) =>
         (!type || findingTypeOf(r).toLowerCase().includes(type.toLowerCase())) &&
@@ -262,7 +275,10 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("dns").records.filter(
       (r) =>
         inWindow(r.time, w) &&
-        (!query.sourceIP || sourceAddressOf(r) === query.sourceIP || instanceOf(r) === query.sourceIP) &&
+        (!query.sourceIP ||
+          sourceAddressOf(r) === query.sourceIP ||
+          instanceOf(r) === query.sourceIP ||
+          lacks(r, query.sourceIP, DNS_FIELDS.srcAddr)) &&
         (!needle || queryNameOf(r).toLowerCase().includes(needle)),
     );
     return out.slice(0, query.limit ?? 100).map(toDnsQuery);
@@ -274,7 +290,10 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("flowLogs").records.filter(
       (r) =>
         inWindow(r.time, w) &&
-        (!query.sourceIP || flowSourceOf(r) === query.sourceIP || flowTargetOf(r) === query.sourceIP) &&
+        (!query.sourceIP ||
+          flowSourceOf(r) === query.sourceIP ||
+          flowTargetOf(r) === query.sourceIP ||
+          lacks(r, query.sourceIP, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr)) &&
         (!query.action || flowActionOf(r).toUpperCase() === query.action.toUpperCase()) &&
         // A missing port is searched as the text "null".
         (!needle || `${flowSourceOf(r)} ${flowTargetOf(r)} ${flowTargetPortOf(r)}`.toLowerCase().includes(needle)),
@@ -288,7 +307,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("s3Access").records.filter(
       (r) =>
         inWindow(r.time, w) &&
-        (!query.sourceIP || s3SourceOf(r) === query.sourceIP) &&
+        (!query.sourceIP || s3SourceOf(r) === query.sourceIP || lacks(r, query.sourceIP, S3_FIELDS.remoteIp)) &&
         (!query.errorsOnly || isFailure(r)) &&
         (!needle || `${bucketOf(r)} ${keyOf(r)} ${s3OperationOf(r)}`.toLowerCase().includes(needle)),
     );

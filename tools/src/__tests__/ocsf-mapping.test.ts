@@ -200,11 +200,14 @@ beforeAll(async () => {
   for (const [file, answer] of await runQueries()) addFields(file.split("/")[1], answer);
 
   // Fields that the bundles never show: here records are broken, and have gaps.
-  const broken = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures/broken-bundle")));
-  for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
-    addFields(name, await answerOf(broken, name));
+  for (const bundle of ["broken-bundle", "incomplete-bundle"]) {
+    const fixture = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures", bundle)));
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+      addFields(name, await answerOf(fixture, name));
+    }
+    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "eventName" }));
+    await fixture.close();
   }
-  await broken.close();
 
   // Fields that only the stand-in shows.
   const other = await connectTo(standIn);

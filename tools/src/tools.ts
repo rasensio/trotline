@@ -35,14 +35,17 @@ function json(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
 }
 
+/** For the filters that also find events without the value. */
+const OR_GAP = "; `not provided by source` finds events without one";
+
 const eventQueryShape = {
   since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
   until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
-  eventName: z.string().optional().describe("Exact CloudTrail eventName, e.g. CreateAccessKey"),
-  eventSource: z.string().optional().describe("Exact eventSource, e.g. iam.amazonaws.com"),
-  principal: z.string().optional().describe("Substring match against principal ARN/username"),
-  sourceIP: z.string().optional().describe("Exact source IP address"),
-  region: z.string().optional().describe("Exact AWS region"),
+  eventName: z.string().optional().describe("Exact CloudTrail eventName, e.g. CreateAccessKey" + OR_GAP),
+  eventSource: z.string().optional().describe("Exact eventSource, e.g. iam.amazonaws.com" + OR_GAP),
+  principal: z.string().optional().describe("Substring match against principal ARN/username" + OR_GAP),
+  sourceIP: z.string().optional().describe("Exact source IP address" + OR_GAP),
+  region: z.string().optional().describe("Exact AWS region" + OR_GAP),
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
   errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
   contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
@@ -99,7 +102,10 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Count CloudTrail events grouped by a field (eventName, principal, sourceIP, " +
         "region, or eventSource), with the same filters as evidence_search. Useful for " +
-        "spotting bursts, enumeration, and anomalous principals. Read-only.",
+        "spotting bursts, enumeration, and anomalous principals. Read-only. Events without the " +
+        "value are one group with the key `not provided by source` and `gap: notProvided`. Values " +
+        "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
+        "is not a filter value. A group with such a key and no `gap` holds a real value.",
       inputSchema: {
         mode: z
           .enum(["eventName", "principal", "sourceIP", "region", "eventSource"])
@@ -132,7 +138,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Read-only." +
         GAPS,
       inputSchema: {
-        region: z.string().optional().describe("Filter findings to a region"),
+        region: z.string().optional().describe("Filter findings to a region" + OR_GAP),
         type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
         minSeverity: z
           .number()
@@ -242,7 +248,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     since: z.string().optional().describe("Only records at/after this ISO 8601 time"),
     until: z.string().optional().describe("Only records at/before this ISO 8601 time"),
     contains: z.string().optional().describe("Substring filter (see each tool for what it matches)"),
-    sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)"),
+    sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)" + OR_GAP),
     limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
   };
 

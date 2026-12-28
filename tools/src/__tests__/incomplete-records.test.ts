@@ -254,7 +254,8 @@ describe("today's answers: CloudTrail events", () => {
     [ac(9), { contains: "listbuckets unknown example-agent" }, ["no-caller"]],
     [ac(9), { contains: " arn:aws:iam::111122223333:user/robin" }, ["no-name-region-service-address"]],
     [ac(9), { contains: NOT_PROVIDED }, []],
-    [ac(9), { principal: NOT_PROVIDED }, []],
+    // 20261227-evidence-honesty/AC-9: these words find events without the value.
+    [ac(9), { principal: NOT_PROVIDED }, ["no-caller"]],
     [ac(13), {}, ALL_EVENTS],
     [ac(13), SINCE, READABLE_EVENTS],
     [ac(13), UNTIL, READABLE_EVENTS],
@@ -266,7 +267,7 @@ describe("today's answers: CloudTrail events", () => {
 
   it.each(cases)("%s: evidence_aggregate %j", async (_criteria, args, expected) => {
     // Every event has its own name, so the names show which events were counted.
-    const nameOf = (id: string) => cloudTrail.find((r) => r.eventID === id)!.eventName ?? "";
+    const nameOf = (id: string) => cloudTrail.find((r) => r.eventID === id)!.eventName ?? NOT_PROVIDED;
     expect(await groups("eventName", args)).toEqual(Object.fromEntries(expected.map((id) => [nameOf(id), 1])));
   });
 
@@ -277,14 +278,14 @@ describe("today's answers: CloudTrail events", () => {
       {
         "arn:aws:iam::111122223333:user/alex": 6,
         "arn:aws:iam::111122223333:user/robin": 1,
-        unknown: 1,
+        [NOT_PROVIDED]: 1,
       },
     ],
     [
       ac(4),
       "eventName",
       {
-        "": 1,
+        [NOT_PROVIDED]: 1,
         ListUsers: 1,
         CreateAccessKey: 1,
         ListBuckets: 1,
@@ -294,12 +295,12 @@ describe("today's answers: CloudTrail events", () => {
         StopLogging: 1,
       },
     ],
-    [ac(4), "region", { "": 1, "us-east-1": 7 }],
+    [ac(4), "region", { [NOT_PROVIDED]: 1, "us-east-1": 7 }],
     [
       ac(4),
       "eventSource",
       {
-        "": 1,
+        [NOT_PROVIDED]: 1,
         "iam.amazonaws.com": 3,
         "s3.amazonaws.com": 1,
         "ec2.amazonaws.com": 1,
@@ -307,7 +308,7 @@ describe("today's answers: CloudTrail events", () => {
         "cloudtrail.amazonaws.com": 1,
       },
     ],
-    [ac(4), "sourceIP", { "": 1, "198.51.100.10": 7 }],
+    [ac(4), "sourceIP", { [NOT_PROVIDED]: 1, "198.51.100.10": 7 }],
   ])("%s: evidence_aggregate groups by %s", async (_criteria, mode, expected) => {
     expect(await groups(mode)).toEqual(expected);
   });
