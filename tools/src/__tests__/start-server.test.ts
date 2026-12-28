@@ -80,7 +80,11 @@ describe("the server", () => {
     "refuses SEC_BACKEND=%s before it accepts a connection (20261227-remove-live-aws/AC-3)",
     (value) => {
       const bundle = join(copy, "evidence/sample-incident");
-      for (const env of [{ SEC_BACKEND: value }, { SEC_BACKEND: value, SEC_BUNDLE: bundle }]) {
+      const environments: Record<string, string>[] = [
+        { SEC_BACKEND: value },
+        { SEC_BACKEND: value, SEC_BUNDLE: bundle },
+      ];
+      for (const env of environments) {
         const { status, stdout, stderr } = start(env);
         expect(status).toBe(1);
         expect(stdout).toBe("");
@@ -219,8 +223,9 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     },
   ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16)", ({ args, bundle, extra }) => {
     // A setting left over from live AWS has no effect here, as before.
-    for (const env of [{}, { SEC_BACKEND: "aws" }]) {
-      expect(start(args, env as Record<string, string>).status).toBe(0);
+    const environments: Record<string, string>[] = [{}, { SEC_BACKEND: "aws" }];
+    for (const env of environments) {
+      expect(start(args, env).status).toBe(0);
       expect(readFileSync(record, "utf8").split("\n").slice(0, -1)).toEqual(expected(bundle, extra));
     }
   });

@@ -242,8 +242,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
 
   /**
    * Run a log-source search when the backend provides it, or return a clear
-   * visibility-gap note when it does not. An empty-but-available source returns count 0, which the agent
-   * treats as a visibility gap, not proof of nothing.
+   * visibility-gap note when it does not. An empty-but-available source returns
+   * count 0, which the agent treats as a visibility gap, not proof of nothing.
    */
   async function logResult<T>(
     fn: ((q: LogQuery) => Promise<T[]>) | undefined,

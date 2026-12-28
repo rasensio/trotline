@@ -59,3 +59,27 @@
 **Decided:** ended the session once design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 8. All tasks done in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session. See `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and nothing names a mode.
+
+## 9. Files deleted without asking again — approved-deletions
+
+**Source:** aidlc-implementation, Instructions, step 6
+**Instruction:** "File deletions or destructive operations"
+**Decided:** deleted `aws-readonly.ts`, the two AWS guides, the policy file, and `window-cache.test.ts`.
+**Type:** interpretation
+**Why:** the author approved deleting the files named in the acceptance criteria (`roadmap-item.md`, `## Decisions`). AC-5 there approves removing tests of the live backend, and every case in `window-cache.test.ts` was one. All five remain in git history.
+
+## 10. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.

@@ -1,0 +1,4 @@
+from: aws-sdk-import-text-check
+to: offline-only-guards
+type: custom:constrains
+lastVerified: 2026-12-28T14:20:44.507Z
