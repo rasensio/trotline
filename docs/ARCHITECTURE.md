@@ -64,13 +64,23 @@ With nothing configured, the server stops with an error that names these setting
 
 ## Converting log records to OCSF
 
-The tools still read and return the AWS shape. The planned replacement is OCSF (Open
-Cybersecurity Schema Framework), a vendor-neutral format for security events. The contract
-for the conversion exists already, in `tools/src/normalizer.ts`, but the server does not
-use it yet.
+The server converts every AWS record it loads to OCSF (Open Cybersecurity Schema Framework),
+a vendor-neutral format for security events. The tools filter, group and order the OCSF
+events, but still answer in the AWS shape:
 
-A **normalizer** converts the records of one log source. It gets one record at a time, and
-`normalizeRecord` returns one result for each:
+1. A **normalizer** in `tools/src/aws/` converts the records of one log source. There is one
+   for each of CloudTrail, GuardDuty, Route 53 Resolver DNS, VPC Flow Logs and S3 access logs.
+2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It keeps each
+   event together with its original record.
+3. `tools/src/backends/event-values.ts` reads the values that filters, groups and order use.
+4. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
+   temporary: Stage 2 removes it, when the tools return OCSF events.
+
+A record without a usable time cannot become an event. The tools still return it when no time
+filter is set.
+
+The contract for a normalizer is in `tools/src/normalizer.ts`. It gets one record at a time,
+and `normalizeRecord` returns one result for each:
 
 | Outcome | Meaning |
 |---|---|
@@ -82,15 +92,16 @@ A **normalizer** converts the records of one log source. It gets one record at a
 The result also holds the original record, the scope of the evidence, such as a tenant and
 its ID, and, for each event, the expected fields that the source did not supply.
 
-**Why every record gets a named outcome.** Today a line that is not valid JSON is skipped
-without a count. With one result per record, skipped evidence can be counted and shown.
+**Why every record gets a named outcome.** Today a line that is not a valid JSON object is
+skipped without a count. With one result per record, skipped evidence can be counted and
+shown.
 
 **Why the original is kept as it was given.** An analyst can then check an event against
 its source. The original can hold secrets, so they must be hidden before it is shown.
 
 The tests try the contract on made-up Okta records. That converter is test code, not
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
-AWS field will become.
+AWS field becomes, and which answers changed with the conversion.
 
 ## Safety model
 

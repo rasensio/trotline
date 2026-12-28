@@ -105,7 +105,7 @@ describe("LocalBundleBackend.queryState", () => {
 
 describe("LocalBundleBackend.listFindings", () => {
   it("returns empty array (visibility gap)", async () => {
-    expect(await backend().listFindings()).toEqual([]);
+    expect(await backend().listFindings()).toEqual({ total: 0, findings: [] });
   });
 });
 

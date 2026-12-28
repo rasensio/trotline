@@ -1,0 +1,11 @@
+id: aws-records
+type: module
+name: AWS evidence loader
+description: tools/src/backends/aws-records.ts loads each file through its normalizer and keeps the
+  event with its original. A record that no normalizer can convert, even with a stand-in time, stops
+  the search.
+confidence: 0.9
+source: tools/src/backends/aws-records.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:41:07.572Z

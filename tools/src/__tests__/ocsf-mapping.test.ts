@@ -6,8 +6,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { connect, runQueries } from "../../../evaluation/reference-results.js";
+import { RESULTS, resolverDns } from "../aws/dns.js";
+import { vpcFlowLogs } from "../aws/flow-logs.js";
+import { guardDuty } from "../aws/guardduty.js";
+import { s3Access } from "../aws/s3-access.js";
+import type { Normalizer } from "../normalizer.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
+import { convertOne } from "./aws-convert.js";
 import type { Shape } from "./ocsf/build-schema.js";
 import {
   apiActivity,
@@ -161,7 +167,7 @@ const standIn: EvidenceBackend = {
   coverage: async () => ({ complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" }),
   searchEvents: async () => [],
   aggregateEvents: async () => [],
-  listFindings: async () => [],
+  listFindings: async () => ({ total: 0, findings: [] }),
   queryState: async () => [],
 };
 
@@ -440,7 +446,74 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
       .map((line) => JSON.parse(line))
       .filter((e) => e.eventName === "ConsoleLogin" && e.responseElements?.ConsoleLogin === "Failure" && !e.errorCode);
     expect(failed.length).toBeGreaterThan(0);
-    expect(section("Where results would differ from today")).toContain(`The ${failed.length} failed console sign-ins`);
+    expect(section("Points that the conversion handles")).toContain(`The ${failed.length} failed console sign-ins`);
+  });
+});
+
+describe("the document since the conversion (20261227-aws-normalizers/AC-16)", () => {
+  const words = (text: string) => text.replace(/\s+/g, " ");
+
+  it("says that records are converted, and that the answers keep the AWS shape", () => {
+    expect(words(markdown)).toContain("**Every AWS record is converted to OCSF when it is loaded.**");
+    expect(words(markdown)).toContain("still answer in the AWS shape");
+    expect(markdown).not.toMatch(/No record is converted/);
+  });
+
+  it("marks every earlier difference as handled", () => {
+    const [table] = tablesOf("Tool and filter");
+    expect(table.header).toEqual(["Tool and filter", "Before", "With OCSF alone", "Since the conversion"]);
+    expect(table.rows).toHaveLength(12);
+    for (const row of table.rows) expect(row[3], row[0]).toMatch(/^No difference\. \S/);
+  });
+
+  // aws-answers.test.ts checks the answers themselves.
+  it("lists each kind of input whose answer changed, with a reason", () => {
+    const [table] = tablesOf("Input");
+    expect(table.header).toEqual(["Input", "Before", "Since the conversion", "Reason"]);
+    for (const row of table.rows) expect(row.filter((cell) => !cell), row[0]).toEqual([]);
+    const inputs = table.rows.map(([input]) => input);
+    for (const start of [
+      "A line of a log, or an item in `findings.json`, that is JSON but not an object",
+      "`null`, blank text, `true` or `false` for a number in flow logs, or for `bytes_sent`",
+      "`null`, blank text, `true` or `false` for the start or end of a flow record",
+      "A port that is not a whole number between 0 and 65535, or a count",
+      "A list or an object where one value is expected",
+      "A number, `true` or `false` in a CloudTrail text field",
+      "Empty text for part of a CloudTrail caller",
+      "Empty text for an error code",
+      "Empty text for `eventCategory`",
+      "Empty text for a lower-case name in a finding",
+      "A finding whose score is not a number",
+      "An S3 access time with an unknown month",
+      "A CloudTrail time that is not text",
+      "The start or end of a flow record beyond the range of dates",
+      "A `findings.json` that is not a valid JSON list",
+    ]) {
+      expect(inputs.filter((input) => input.startsWith(start)), start).toHaveLength(1);
+    }
+    expect(inputs).toHaveLength(15);
+  });
+
+  it("states the class of a call marked as read-only (20261227-aws-normalizers/AC-6)", () => {
+    expect(words(section("The rule for CloudTrail"))).toContain(
+      "1. A record with `readOnly: true` is API Activity (6003), also for a sign-in or an IAM call",
+    );
+  });
+
+  it("gives the DNS results that the code uses (20261227-aws-normalizers/AC-3)", () => {
+    const [table] = tablesOf("Result in the DNS log");
+    const expected = [...RESULTS].map(([name, { rcode_id, rcode }]) => [`\`${name}\``, String(rcode_id), `\`${rcode}\``]);
+    expect(table.rows).toEqual(expected);
+  });
+
+  it.each<[string, Normalizer, unknown]>([
+    ["GuardDuty", guardDuty, { UpdatedAt: "2026-08-28T12:00:00Z" }],
+    ["DNS", resolverDns, '{"query_timestamp":"2026-08-28T12:00:00Z"}'],
+    ["Flow logs", vpcFlowLogs, '{"start":"1787918400"}'],
+    ["S3 access", s3Access, '{"time":"[28/Aug/2026:12:00:00 +0000]"}'],
+  ])("names the gaps that the code lists for %s (20261227-aws-normalizers/AC-4)", (log, normalizer, record) => {
+    const row = tablesOf("AWS log").flatMap((table) => table.rows).find(([name]) => name === log)!;
+    expect(convertOne(normalizer, record).missing).toEqual(codes(row[1]).sort());
   });
 });
 

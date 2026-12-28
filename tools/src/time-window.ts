@@ -53,10 +53,13 @@ export function resolveWindow(q: { since?: string; until?: string }): TimeWindow
   return w;
 }
 
-/** True when an event time falls inside the window. Unparseable times never match a bounded window. */
-export function inWindow(eventTime: string, w: TimeWindow): boolean {
+/**
+ * True when an event time, as text or in milliseconds since 1970, falls inside the window. A
+ * time that is absent or cannot be read never matches a bounded window.
+ */
+export function inWindow(eventTime: string | number | undefined, w: TimeWindow): boolean {
   if (w.sinceMs === undefined && w.untilMs === undefined) return true;
-  const t = Date.parse(eventTime);
+  const t = typeof eventTime === "string" ? Date.parse(eventTime) : (eventTime ?? NaN);
   if (Number.isNaN(t)) return false;
   if (w.sinceMs !== undefined && t < w.sinceMs) return false;
   if (w.untilMs !== undefined && t > w.untilMs) return false;

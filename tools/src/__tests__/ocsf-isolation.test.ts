@@ -8,7 +8,21 @@ describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227
     // Guards against passing because no import was followed.
     expect(files).toEqual(expect.arrayContaining(["tools/src/tools.ts", "tools/src/backends/local-bundle.ts", "catalog/load.ts"]));
     expect(files.filter((file) => /__tests__|third_party/.test(file))).toEqual([]);
-    expect(files.filter((file) => /third_party|ocsf\/schema|okta-system-log/.test(read(file)))).toEqual([]);
+    // The generated types name the schema copy in their first comment, which loads nothing.
+    const code = (file: string) => (file === "tools/src/ocsf/types.ts" ? read(file).replace(/^\/\*[\s\S]*?\*\//, "") : read(file));
+    expect(files.filter((file) => /third_party|ocsf\/schema|okta-system-log/.test(code(file)))).toEqual([]);
+  });
+
+  it("uses the AWS normalizers, and reaches no network through them (20261227-aws-normalizers/AC-15)", () => {
+    const { files, packages } = reachedFrom("tools/src/index.ts");
+    const normalizers = ["cloudtrail", "dns", "fields", "flow-logs", "guardduty", "iam-calls", "s3-access"].map((name) => `tools/src/aws/${name}.ts`);
+    const backend = ["aws-records", "aws-shape", "event-values"].map((name) => `tools/src/backends/${name}.ts`);
+    expect(files).toEqual(expect.arrayContaining(["tools/src/normalizer.ts", ...normalizers, ...backend]));
+    // node:net is used to recognize an address. Nothing opens a connection.
+    expect(packages.filter((name) => name.startsWith("node:"))).toEqual(["node:fs", "node:net", "node:path", "node:url"]);
+    expect(files.filter((file) => /from "node:net"/.test(read(file)))).toEqual(["tools/src/aws/fields.ts"]);
+    expect(read("tools/src/aws/fields.ts")).toContain('import { isIP } from "node:net";');
+    for (const file of files) expect(read(file), file).not.toMatch(/\bfetch\s*\(|WebSocket|EventSource\s*\(/);
   });
 
   it("needs no new package", () => {
@@ -64,5 +78,15 @@ describe("the OCSF licence (20261227-ocsf-types-and-validation/AC-16)", () => {
     expect(licence).toContain("END OF TERMS AND CONDITIONS");
     expect(read("Dockerfile")).toContain("COPY third_party/ocsf/LICENSE ");
     expect(read(".dockerignore").split("\n")).toContain("!third_party/ocsf/LICENSE");
+  });
+});
+
+describe("the architecture document (20261227-aws-normalizers/AC-17)", () => {
+  it("says that the server uses the normalizers, and what Stage 2 removes", () => {
+    const text = read("docs/ARCHITECTURE.md").replace(/\s+/g, " ");
+    expect(text).toContain("The server converts every AWS record it loads to OCSF");
+    expect(text).toContain("but still answer in the AWS shape");
+    expect(text).toContain("`tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is temporary: Stage 2 removes it");
+    expect(text).not.toContain("does not use it yet");
   });
 });

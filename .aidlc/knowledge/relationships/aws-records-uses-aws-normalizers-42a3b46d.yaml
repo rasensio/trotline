@@ -1,0 +1,4 @@
+from: aws-records
+to: aws-normalizers
+type: uses
+lastVerified: 2026-12-28T17:41:08.036Z

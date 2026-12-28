@@ -38,6 +38,17 @@ describe("resolveWindow / inWindow", () => {
   it("is unbounded when no window is given", () => {
     expect(inWindow("anything", resolveWindow({}))).toBe(true);
   });
+
+  it("takes milliseconds, and no time at all (20261227-aws-normalizers/AC-8)", () => {
+    const w = resolveWindow({ since: "2025-01-15", until: "2025-01-15" });
+    expect(inWindow(Date.parse("2025-01-15T00:00:00Z"), w)).toBe(true);
+    expect(inWindow(Date.parse("2025-01-14T23:59:59Z"), w)).toBe(false);
+    expect(inWindow(Date.parse("2025-01-16T00:00:00Z"), w)).toBe(false);
+    expect(inWindow(0, resolveWindow({ until: "2025-01-15" }))).toBe(true);
+    expect(inWindow(undefined, resolveWindow({ since: "1900-01-01" }))).toBe(false);
+    expect(inWindow(undefined, resolveWindow({ until: "2100-01-01" }))).toBe(false);
+    expect(inWindow(undefined, resolveWindow({}))).toBe(true);
+  });
 });
 
 describe("LocalBundleBackend time filtering", () => {

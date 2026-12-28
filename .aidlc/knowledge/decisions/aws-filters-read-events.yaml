@@ -1,0 +1,10 @@
+id: aws-filters-read-events
+type: decision
+name: Filters read OCSF events, not the AWS shape
+description: The local bundle backend filters, groups and sorts by event values; aws-shape.ts
+  translates only returned records back and goes in Stage 2.
+confidence: 0.9
+source: .aidlc/state/20261227-aws-normalizers/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:24:14.033Z

@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { EvidenceBackend, EventQuery, AggregationMode, LogQuery } from "./types.js";
+import type { EvidenceBackend, EventQuery, AggregationMode, FindingQuery, LogQuery } from "./types.js";
 import {
   techniquesForEvent,
   techniqueById,
@@ -140,34 +140,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const a = args as {
-        region?: string;
-        type?: string;
-        minSeverity?: number;
-        resourceType?: string;
-        contains?: string;
-        limit?: number;
-      };
-      const all = await backend.listFindings(a.region);
-      const needle = a.contains?.toLowerCase();
-      const filtered = all.filter(
-        (f) =>
-          (!a.type || f.type.toLowerCase().includes(a.type.toLowerCase())) &&
-          (a.minSeverity === undefined || f.severity >= a.minSeverity) &&
-          (!a.resourceType ||
-            (f.resource ?? "").toLowerCase().includes(a.resourceType.toLowerCase())) &&
-          (!needle ||
-            `${f.type} ${f.title} ${f.description}`.toLowerCase().includes(needle)),
-      );
-      // Highest severity first, so the most important alerts surface at the top.
-      filtered.sort((x, y) => y.severity - x.severity);
-      const limited = filtered.slice(0, a.limit ?? 100);
-      return json({
-        ...(await source(backend)),
-        total: all.length,
-        count: limited.length,
-        findings: limited,
-      });
+      const { total, findings } = await backend.listFindings(args as FindingQuery);
+      return json({ ...(await source(backend)), total, count: findings.length, findings });
     },
   );
 

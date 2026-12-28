@@ -1,0 +1,4 @@
+from: aws-normalizers
+to: ocsf-aws-mapping
+type: depends-on
+lastVerified: 2026-12-28T17:41:07.885Z
