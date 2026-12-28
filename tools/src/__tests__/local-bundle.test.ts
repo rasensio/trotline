@@ -73,14 +73,14 @@ describe("LocalBundleBackend.searchEvents", () => {
 
 describe("LocalBundleBackend.aggregateEvents", () => {
   it("aggregates by sourceIP sorted desc", async () => {
-    const buckets = await backend().aggregateEvents("sourceIP", {});
+    const buckets = await backend().aggregateEvents("sourceIP", {}, () => "inScope");
     expect(buckets[0].key).toBe("198.51.100.42");
     // 4 mgmt (GetCallerIdentity, ListUsers, CreateAccessKey, AttachUserPolicy) + 1 data (Retrieve)
     expect(buckets[0].count).toBe(5);
   });
 
   it("aggregates by eventSource with a filter", async () => {
-    const buckets = await backend().aggregateEvents("eventSource", { mutatingOnly: true });
+    const buckets = await backend().aggregateEvents("eventSource", { mutatingOnly: true }, () => "inScope");
     const iam = buckets.find((b) => b.key === "iam.amazonaws.com");
     expect(iam?.count).toBe(2);
   });

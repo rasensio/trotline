@@ -212,6 +212,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
         "is not a filter value. A group with such a key and no `gap` holds a real value." +
         SCOPES +
+        " `outOfScope` and `blocked` in a group count its events with that status, and are left out when there are none." +
         COVERAGE +
         HIDDEN,
       inputSchema: {
@@ -224,7 +225,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     },
     async (args) => {
       const { mode, ...query } = args as { mode: AggregationMode } & EventQuery;
-      const buckets = await backend.aggregateEvents(mode, query);
+      const buckets = await backend.aggregateEvents(mode, query, (scope) => policy.statusOf("cloudTrail", scope));
       return {
         ...(await source("cloudTrail")),
         ...(await coverageField(backend, "cloudTrail", query)),

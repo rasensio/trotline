@@ -9,6 +9,7 @@
 
 import type { GapWords } from "./gap-words.js";
 import type { EvidenceScope, ScopeCount } from "./scope.js";
+import type { ScopeStatus } from "./scope-policy.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
@@ -194,6 +195,10 @@ export interface AggregationBucket {
    * A log can hold the words in `key`, so only this says that it is a gap.
    */
   gap?: Gap;
+  /** How many of the events are out of scope. Left out when there are none. */
+  outOfScope?: number;
+  /** How many of the events are of unknown scope, in a source that is not accepted. Left out when there are none. */
+  blocked?: number;
 }
 
 /** How complete the evidence behind a query is. */
@@ -239,10 +244,14 @@ export interface EvidenceBackend {
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;
 
-  /** Aggregate CloudTrail evidence by a field. */
+  /**
+   * Aggregate CloudTrail evidence by a field. `statusOf` says which events are out of scope or
+   * blocked, so that each group can count them.
+   */
   aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
+    statusOf: (scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]>;
 
   /**

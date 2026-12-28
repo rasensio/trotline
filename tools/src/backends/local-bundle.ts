@@ -41,6 +41,7 @@ import type {
   ScopedSource,
   SecurityFinding,
 } from "../types.js";
+import type { ScopeStatus } from "../scope-policy.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import {
   CLOUDTRAIL,
@@ -206,16 +207,22 @@ export class LocalBundleBackend implements EvidenceBackend {
   async aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
+    statusOf: (scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]> {
     const w = resolveWindow(query);
     const filtered = this.loadEvents().filter((e) => matches(e, query, w));
     const buckets = new Map<string, AggregationBucket>();
+    // Equal scopes share one object in each file, so each status is worked out once.
+    const statuses = new Map<EvidenceScope, ScopeStatus>();
     for (const e of filtered) {
       const { value: key, gap } = e.values.groups[mode];
       // A gap and a log that holds the same words are two groups.
       const group = `${gap ?? "value"} ${key}`;
       const bucket = buckets.get(group) ?? { key, count: 0, ...(gap && { gap }) };
       bucket.count++;
+      const status = statuses.get(e.scope) ?? statusOf(e.scope);
+      statuses.set(e.scope, status);
+      if (status === "outOfScope" || status === "blocked") bucket[status] = (bucket[status] ?? 0) + 1;
       buckets.set(group, bucket);
     }
     return [...buckets.values()].sort((a, b) => b.count - a.count);

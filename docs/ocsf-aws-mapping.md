@@ -311,6 +311,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
+| `buckets[].outOfScope`, `buckets[].blocked` | None | None | How many events of the group have that `scopeStatus`. Left out when there are none. |
 | `events[].scope`, `events[].scope.type`, `events[].scopeStatus` | None | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
 | `events[].scope.id` | `cloud.account.uid` | `cloud.account.uid` | The account that recorded the event, never that of the caller. |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |

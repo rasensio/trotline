@@ -255,6 +255,11 @@ beforeAll(async () => {
   }
   await other.close();
 
+  // A group with events that are out of scope, and with events of unknown scope.
+  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1 }] });
+  addFields("evidence_aggregate", await answerOf(group, "evidence_aggregate", { mode: "region" }));
+  await group.close();
+
   // More scopes than an answer lists, compared with declared ones.
   const scopes = Array.from({ length: 21 }, (_, i) => ({ scope: { type: "account" as const, id: String(i) }, records: 1 }));
   const many = await connectTo({ ...standIn, scopes: async () => scopes }, readScopePolicy("account:1"));

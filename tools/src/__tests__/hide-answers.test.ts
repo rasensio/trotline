@@ -249,7 +249,9 @@ describe("what is asked about evidence with secrets", () => {
 
   it(`keeps two groups apart that look the same (${ac(19)})`, async () => {
     const { buckets } = await answer(folder, "evidence_aggregate", { mode: "principal" });
-    expect(buckets).toEqual([{ key: TOKEN, count: 2 }, { key: TOKEN, count: 1 }, { key: ACCESS_KEY_ID, count: 1 }, { key: "bob", count: 1 }]);
+    expect(buckets).toEqual([
+      { key: TOKEN, count: 2, blocked: 2 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 }, { key: "bob", count: 1, blocked: 1 },
+    ]);
   });
 
   it(`gives the IDs that the evidence has always had (${ac(19)})`, async () => {

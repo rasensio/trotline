@@ -155,6 +155,36 @@ describe("the other answers", () => {
   });
 });
 
+describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () => {
+  const records = [
+    event(A), event(B), event(B), event(undefined), event(A, { eventName: "ListRoles" }), event(undefined, { eventName: "ListKeys" }),
+    event(B, { eventName: "ListKeys", readOnly: false }),
+  ];
+  const groups = async (policy: ScopePolicy | undefined, args: Json = {}) =>
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", ...args })).buckets;
+
+  it("count their events that are out of scope or blocked, and drop none", async () => {
+    expect(await groups(readScopePolicy(SCOPES))).toEqual([
+      { key: "ListUsers", count: 4, outOfScope: 2, blocked: 1 },
+      { key: "ListKeys", count: 2, outOfScope: 1, blocked: 1 },
+      { key: "ListRoles", count: 1 },
+    ]);
+  });
+
+  it("count only the events that the filters find", async () => {
+    expect(await groups(readScopePolicy(SCOPES), { mutatingOnly: true })).toEqual([{ key: "ListKeys", count: 1, outOfScope: 1 }]);
+  });
+
+  it("have no such count for accepted events, or for events that nothing was compared with", async () => {
+    expect(await groups(readScopePolicy(SCOPES, "cloudTrail"))).toEqual([
+      { key: "ListUsers", count: 4, outOfScope: 2 }, { key: "ListKeys", count: 2, outOfScope: 1 }, { key: "ListRoles", count: 1 },
+    ]);
+    expect(await groups(undefined)).toEqual([
+      { key: "ListUsers", count: 4, blocked: 1 }, { key: "ListKeys", count: 2, blocked: 1 }, { key: "ListRoles", count: 1 },
+    ]);
+  });
+});
+
 describe("a long list of scopes (20261227-typed-scopes/AC-3)", () => {
   // 30 accounts that are not declared, each larger than the declared one and the unknown one.
   const many = lines(
