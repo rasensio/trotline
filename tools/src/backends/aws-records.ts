@@ -1,6 +1,9 @@
 /**
  * Loads exported AWS records as OCSF events, ready to filter.
  *
+ * The event of a record is large, so it is not kept: the record keeps the values that filters
+ * read, and its text. The event is made again when the record is returned.
+ *
  * Record content is untrusted. An error names the file and the place, and never quotes it.
  */
 
@@ -15,8 +18,22 @@ import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
+import {
+  cloudTrailValues,
+  dnsValues,
+  findingValues,
+  flowValues,
+  once,
+  s3Values,
+  type CloudTrailValues,
+  type DnsValues,
+  type FindingValues,
+  type FlowValues,
+  type Once,
+  type S3Values,
+} from "./filter-values.js";
 
-/** One record of the evidence, ready to filter. */
+/** One record of the evidence, with its event. */
 export interface LoadedRecord {
   /** Different for every record of a bundle, and the same each time the evidence is loaded. */
   id: string;
@@ -49,13 +66,15 @@ export interface UnusableCounts {
   noUsableTime: number;
 }
 
-export interface LoadedFile {
-  records: LoadedRecord[];
+export interface LoadedFile<V> {
+  records: StoredRecord<V>[];
   counts: UnusableCounts;
 }
 
-export interface AwsSource {
+export interface AwsSource<V = unknown> {
   normalizer: Normalizer;
+  /** What filters, groups and order read. */
+  valuesOf(record: LoadedRecord, once: Once): V;
   /** A copy of the record with a stand-in time. */
   withStandInTime(raw: Fields): Fields;
   timeTextOf(raw: Fields): string;
@@ -64,22 +83,24 @@ export interface AwsSource {
 const STAND_IN = "1970-01-01T00:00:00Z";
 
 /** A source whose records have one time, in one field. */
-const timedBy = (normalizer: Normalizer, field: string): AwsSource => ({
+const timedBy = <V>(normalizer: Normalizer, field: string, valuesOf: AwsSource<V>["valuesOf"]): AwsSource<V> => ({
   normalizer,
+  valuesOf,
   withStandInTime: (raw) => ({ ...raw, [field]: STAND_IN }),
   timeTextOf: (raw) => text(raw[field]) ?? "",
 });
 
 /** A finding can have two times, in either of two spellings. This one is read first. */
-export const GUARDDUTY: AwsSource = {
+export const GUARDDUTY: AwsSource<FindingValues> = {
   normalizer: guardDuty,
+  valuesOf: findingValues,
   withStandInTime: (raw) => ({ ...raw, createdAt: STAND_IN }),
   timeTextOf: (raw) => text(raw.createdAt) ?? text(raw.CreatedAt) ?? "",
 };
-export const CLOUDTRAIL = timedBy(cloudTrail, "eventTime");
-export const RESOLVER_DNS = timedBy(resolverDns, "query_timestamp");
-export const FLOW_LOGS = timedBy(vpcFlowLogs, "start");
-export const S3_ACCESS = timedBy(s3Access, "time");
+export const CLOUDTRAIL = timedBy<CloudTrailValues>(cloudTrail, "eventTime", cloudTrailValues);
+export const RESOLVER_DNS = timedBy<DnsValues>(resolverDns, "query_timestamp", dnsValues);
+export const FLOW_LOGS = timedBy<FlowValues>(vpcFlowLogs, "start", flowValues);
+export const S3_ACCESS = timedBy<S3Values>(s3Access, "time", s3Values);
 
 /** What an event and its record say, before the record has its place in a file. */
 type ReadRecord = Omit<LoadedRecord, "id" | "original" | "file">;
@@ -126,42 +147,100 @@ function idOf(file: string, sameBefore: number, original: string): string {
   return createHash("sha256").update(`${file}\n${sameBefore}\n${original}`).digest("hex").slice(0, 32);
 }
 
-/** One record of a file, before it is converted. */
-interface Entry {
-  original: string;
-  /** The parsed record; undefined when it cannot be parsed. */
-  parsed: unknown;
-  /** What the normalizer takes: the text or the parsed record. */
-  given: unknown;
+/** Where the text of a record is. It stays as bytes, outside the memory that Node.js limits. */
+interface Place {
+  bytes: Buffer;
+  start: number;
+  end: number;
   /** Where it is in the file, such as "line 3". */
-  place: string;
+  name: string;
 }
 
-/** `asGiven` turns a changed record into what the normalizer takes. */
-function loadEntries(file: string, entries: Entry[], source: AwsSource, asGiven: (raw: Fields) => unknown): LoadedFile {
-  const records: LoadedRecord[] = [];
+/** How the records of a file are read. */
+interface Reader<V> {
+  file: string;
+  source: AwsSource<V>;
+  /** Turns a parsed record, and its text, into what the normalizer takes. */
+  asGiven(raw: Fields, original?: string): unknown;
+}
+
+/** This also removes a byte order mark, which JSON does not allow. */
+const textAt = (bytes: Buffer, start: number, end: number): string => bytes.toString("utf8", start, end).trim();
+
+/** One record as it is kept, ready to filter. */
+export class StoredRecord<V> {
+  readonly time: number | undefined;
+  readonly timeText: string;
+  private readonly bytes: Buffer;
+  private readonly start: number;
+  private readonly end: number;
+
+  constructor(
+    readonly id: string,
+    { time, timeText }: ReadRecord,
+    readonly values: V,
+    { bytes, start, end }: Place,
+    private readonly reader: Reader<V>,
+  ) {
+    this.time = time;
+    this.timeText = timeText;
+    this.bytes = bytes;
+    this.start = start;
+    this.end = end;
+  }
+
+  get file(): string {
+    return this.reader.file;
+  }
+
+  /** The record exactly as the source wrote it, without white space around it. */
+  get original(): string {
+    return textAt(this.bytes, this.start, this.end);
+  }
+
+  /** The full record, made again from its text. */
+  open(): LoadedRecord {
+    const { id, file, original, reader } = this;
+    const raw = JSON.parse(original) as Fields;
+    const read = readRecord(raw, reader.asGiven(raw, original), reader.source, reader.asGiven);
+    // It gave an event at loading, so this is only for the compiler.
+    if (!read || read === "unknown kind") throw fault(file, `record ${id}`);
+    return { id, original, file, ...read };
+  }
+}
+
+function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<V> {
+  const { file, source, asGiven } = reader;
+  const records: StoredRecord<V>[] = [];
   const counts: UnusableCounts = { notParsed: 0, unknownKind: 0, noUsableTime: 0 };
+  /** How many records have the same text, by the ID of the first one. */
   const seen = new Map<string, number>();
-  for (const { original, parsed, given, place } of entries) {
-    if (!isFields(parsed)) {
+  const kept = once();
+  for (const place of places) {
+    const original = textAt(place.bytes, place.start, place.end);
+    if (!original) continue;
+    const raw = parse(original);
+    if (!isFields(raw)) {
       counts.notParsed++;
       continue;
     }
-    const read = readRecord(parsed, given, source, asGiven);
-    if (!read) throw fault(file, place);
+    const read = readRecord(raw, asGiven(raw, original), source, asGiven);
+    if (!read) throw fault(file, place.name);
     if (read === "unknown kind") {
       counts.unknownKind++;
       continue;
     }
     if (read.time === undefined) counts.noUsableTime++;
-    const sameBefore = seen.get(original) ?? 0;
-    seen.set(original, sameBefore + 1);
-    records.push({ id: idOf(file, sameBefore, original), original, file, ...read });
+    const first = idOf(file, 0, original);
+    const sameBefore = seen.get(first) ?? 0;
+    seen.set(first, sameBefore + 1);
+    const id = sameBefore === 0 ? first : idOf(file, sameBefore, original);
+    records.push(new StoredRecord(id, read, source.valuesOf({ id, original, file, ...read }, kept), place, reader));
   }
   return { records, counts };
 }
 
-const nothing = (): LoadedFile => ({ records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 } });
+const nothing = (): LoadedFile<never> => ({ records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 } });
 
 function parse(json: string): unknown {
   try {
@@ -172,15 +251,25 @@ function parse(json: string): unknown {
   }
 }
 
+const LINE_BREAK = 0x0a;
+
+/** The lines of a file. A line break is one byte, which is never part of another character. */
+function* linesOf(path: string): Iterable<Place> {
+  const bytes = readFileSync(path);
+  for (let start = 0, line = 1; start < bytes.length; line++) {
+    const next = bytes.indexOf(LINE_BREAK, start);
+    const end = next < 0 ? bytes.length : next;
+    yield { bytes, start, end, name: `line ${line}` };
+    start = end + 1;
+  }
+}
+
 /** Reads a file with one record per line. A missing file gives no records. */
-export function loadLines(path: string, source: AwsSource): LoadedFile {
+export function loadLines<V>(path: string, source: AwsSource<V>): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
-  const entries = readFileSync(path, "utf-8").split("\n").flatMap((line, i) => {
-    // This also removes a byte order mark, which JSON does not allow.
-    const original = line.trim();
-    return original ? [{ original, parsed: parse(original), given: original, place: `line ${i + 1}` }] : [];
-  });
-  return loadEntries(basename(path), entries, source, JSON.stringify);
+  // The normalizer takes the text. It is written again only for a copy with a stand-in time.
+  const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
+  return loadRecords(linesOf(path), { file: basename(path), source, asGiven });
 }
 
 /**
@@ -213,7 +302,7 @@ export function itemTexts(list: string): string[] {
 }
 
 /** Reads findings.json. A missing file gives no records. */
-export function loadList(path: string, source: AwsSource): LoadedFile {
+export function loadList<V>(path: string, source: AwsSource<V>): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
   const file = basename(path);
   const list = readFileSync(path, "utf-8");
@@ -221,6 +310,9 @@ export function loadList(path: string, source: AwsSource): LoadedFile {
   if (!Array.isArray(items)) throw new Error(`${file} is not a valid JSON list.`);
   const originals = itemTexts(list);
   if (originals.length !== items.length) throw new Error(`${file} could not be split into items. This is a fault in the tool server.`);
-  const entries = items.map((parsed: unknown, i) => ({ original: originals[i], parsed, given: parsed, place: `item ${i + 1}` }));
-  return loadEntries(file, entries, source, (copy) => copy);
+  const places = originals.map((original, i) => {
+    const bytes = Buffer.from(original);
+    return { bytes, start: 0, end: bytes.length, name: `item ${i + 1}` };
+  });
+  return loadRecords(places, { file, source, asGiven: (raw) => raw });
 }
