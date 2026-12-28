@@ -188,6 +188,35 @@ The tool server makes no network calls and takes no credentials. With an AI host
 tool results still go to that host's model provider. Name the account your logs come from in your opening message, so the
 agent can confirm it is investigating the account you intend.
 
+## Update an existing copy
+
+If you installed this project earlier, run these commands in its folder:
+
+```bash
+git pull
+npm ci
+npm run clean
+npm run build
+```
+
+The old server keeps running until you rebuild: `git pull` alone does not change it. After
+the build, restart any tool server that is already running, by restarting the MCP host that
+started it.
+
+### If your copy was set up for AWS
+
+This project no longer connects to AWS. A copy set up for AWS before 2026-12-28 can still
+reach the account until you rebuild it. After the build, and before you restart the MCP
+host, clean up:
+
+1. In the MCP host, open the tool's entry. Remove `SEC_BACKEND` if it is set to `aws`, and
+   every setting whose name starts with `AWS_`. These are the old backend, region and
+   profile settings, and any AWS credentials.
+2. To keep using the tool, point it at a folder of exported logs, as
+   [Connect to an MCP host](#connect-to-an-mcp-host) shows.
+3. If you made an AWS role, policy, profile or access key only for this tool, you can
+   delete it. Keep anything that something else uses.
+
 ## Run it in Claude Code
 
 The included adapter connects the tool server and the methodology prompt to Claude Code.
