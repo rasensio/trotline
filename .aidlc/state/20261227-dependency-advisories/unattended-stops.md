@@ -74,3 +74,11 @@
 **Type:** interpretation
 **Why:** `requirements.md` rules out updates that the new versions do not require, and `rolldown` accepts 1.0.1. The scope boundary comes before the design's package list.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 10. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed the review, committed on the instance branch and ended the session. Nothing was pushed, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs this instance owns the pull request, the merge and the release.

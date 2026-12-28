@@ -5,40 +5,57 @@ reviewer: aidlc-reviewer
 
 # Whole-change review: update the two packages with known security advisories
 
-Second pass (re-review of the whole change). Range: `git diff main...HEAD`, HEAD `fe2d1cb897466590db3ce9f4eb569e011dfa6546`. The first pass read `e4316ab9a7bc7eefc3daf1b46805f2ccda3f2fe6`. Since then, two commits changed files under `.aidlc/` only: `8a5f28b` (the fixes) and `fe2d1cb` (the statuses and the review line on stop 8).
+Third pass (re-review of the whole change). Range: `git diff main...HEAD`, HEAD `f36b0051bea58b49b53b9012bf53fb0115935e1a`. The first pass read `e4316ab9a7bc7eefc3daf1b46805f2ccda3f2fe6` and the second `fe2d1cb897466590db3ce9f4eb569e011dfa6546`. Since the second pass:
 
-Check results from the brief, all on `fe2d1cb` with a clean tree, in a new `node:22-bookworm-slim` container (Node 22.24.0, arm64):
+- `08b3f0d` records the second pass.
+- `6f93f7a` restores the `@rolldown/pluginutils` entry in `package-lock.json` and corrects the records.
+- `f36b005` records the repeated checks and sets F3 and F9 to resolved.
+
+My own `git diff --stat 6f93f7a HEAD` lists three files, all under `.aidlc/state/20261227-dependency-advisories/`, so the check results on `6f93f7a` stand for HEAD.
+
+Check results from the brief, all on `6f93f7a`, on committed files exported with `git archive`. The Node 22 results are from a new `node:22-bookworm-slim` container (Node 22.24.0, arm64):
 
 - `npm ci`: exit 0, 173 packages added.
 - `npm run build` (`tsc`, also the typecheck): exit 0.
 - `npm test` (`vitest run`): exit 0, 9 files, 158 tests passed.
 - `npm audit`: exit 0, 0 vulnerabilities.
-- `git diff main -- package.json`, on the host: prints nothing.
-- `git diff e4316ab -- . ':!.aidlc'`, on the host: prints nothing. My own `git diff --stat e4316ab HEAD` lists seven files, all under `.aidlc/`.
-- On `e4316ab`, not repeated since: `docker build --target demo` exits 0 (Node 24.24.0, arm64); the image's `server` command, run with `--network none`, answers `initialize` and lists 7 tools; the image has `hono` 4.13.28 and no `vite`.
-- Field comparison of the two lock files: 20 updated, 6 new, 0 removed. Apart from version, resolved and integrity, only `libc` on six `@rolldown/binding-linux-*` entries, `dependencies` and `optionalDependencies` of `rolldown`, and `dependencies` of `vite` changed.
+- `docker build --target demo`: exit 0 (Node 24.24.0, arm64). The image's `server` command, run with `--network none`, answers `initialize` and lists 8 tools. The image has `hono` 4.13.28 and no `vite`. The 7 tools in the second pass's summary was a counting mistake in the brief I was given then; `test-results.md:43` now says 8.
+- Field comparison of the two lock files: 19 updated, 6 new, 0 removed. Every changed or new entry has a `registry.npmjs.org` address and a sha512 hash. `@rolldown/pluginutils` is identical to `main`.
+- `npm install --package-lock-only` (npm 12.2.2, on the host) leaves the lock file byte-identical with the restored entry.
 - Not run: a lint or docs check (the project has none), the GitHub pull request check (no pull request yet), x64 Linux.
 - No test receipt: `.aidlc/config.yaml` has no `verify.command`.
 
 Result of this pass:
 
-- **Verdict:** no `critical` or `major` finding, so nothing goes back to step 4. There is one new `minor` finding, F9, which is open.
-- **Resolved findings (F4, F5, F6):** all three are confirmed against `8a5f28b`. Each has a line saying why no test can show it, and each reason holds, because each fix changes records only.
-  - **F4:** the row in `test-results.md:22` now matches the diff and the brief's field comparison. I found no other copy of the old claim in the instance's records.
-  - **F5:** `test-results.md:32-42` records the image build and the server start, and says what was not run. `deployment-record.md` has the checklist row and the rollback line. `compose.yaml:5` builds the `tour` service from the same `demo` target that was built. The result is from `e4316ab`, and nothing outside `.aidlc/` has changed since.
-  - **F6:** the status line is right and my first-pass wording was loose. `.aidlc/resources/rules/decision-register.md` gives the name "register" to `.aidlc/decisions/decision-register.md` and sends every other decision to the knowledge entries. No register file exists in this repository, so the sentence in `design.md:86` and the two entries agree. Both entries now name `design.md` as source, and the `vite` entry begins "For this fix only". The two entries also gained `metadata: {}`, which the other six lack; this is harmless.
-- **Accepted-risk findings (F2, F3):**
-  - **F2:** the reason holds. Step 2 of the release plan still requires "Build and test" to pass before the merge.
-  - **F3:** the technical reason holds, and `design.md:35` now states it. Who may accept it is a separate question, raised in F9.
-- **Whole change, read again:**
-  - **Security:** nothing new. The lock file is identical to the one F1 describes.
-  - **Adversarial:** nothing new. Every hunk outside `.aidlc/` is in `package-lock.json` and traces as in the first pass. The 20 and 6 counts are right, and the new record rows match the brief.
-  - **Project rules:** F9.
-  - **Compliance:** no pack installed.
+- **Verdict:** no `critical` or `major` finding, and no new finding of any severity. Nothing goes back to step 4. No status is disputed.
+- **Resolved findings confirmed against `6f93f7a` (F3, F9):**
+  - **F3:** confirmed. `git diff main...HEAD -- package-lock.json` no longer has a hunk for `@rolldown/pluginutils`, so the entry (1.0.1, its address and its hash) equals the one at the merge base. `rolldown` 1.2.19 asks for `^1.0.0` (`package-lock.json:2436`), which 1.0.1 meets, and no other entry in the diff depends on the package. The brief's byte-identical `npm install --package-lock-only` shows that npm accepts the combination, and the install, build, 158 tests and audit pass on this commit. The reason for no test holds: a test that fixes a lock file entry at one version would fail on every later update, and the diff against `main` already shows the entry.
+  - **F9:** confirmed. Option 3 was taken. The scope boundary in `requirements.md:55` is kept, so there is no departure left for the owner to decide. `unattended-stops.md` entry 9 says it replaces the decision in entry 8, and `design.md:37` says why the package stays at 1.0.1. The reason for no test is the same as for F3 and holds.
+  - **Copies of the corrected claims:** the same commit changed "20 updated" to "19 updated" in `code-complete.md:18` and `test-results.md:22`, and `design.md:9` and `:37` now describe the trial and the final state correctly. I found no other copy in the records I read. The remaining "20" and "7 tools" were in this file's own summary, which this pass replaces.
+- **Resolved findings from the second pass (F4, F5, F6):** still hold.
+  - **F4:** the row in `test-results.md:22` matches the diff: I count 19 updated and 6 new entries, and the six `libc` fields.
+  - **F5:** the image build and server start are now recorded on `6f93f7a` (`test-results.md:36-46`), and the brief confirms them on that commit.
+  - **F6:** nothing in it changed.
+- **Accepted-risk finding (F2):** the reason holds. The pull request check cannot run before a pull request exists, and step 2 of the release plan (`deployment-record.md:21`) still says it must pass before the merge. `test-results.md:66-67` and the checklist row at `deployment-record.md:50` claim no result. The restored entry does not change this risk: `@rolldown/pluginutils` is plain JavaScript with no platform build, and 1.0.1 is what `main` already installs on x64 Linux.
+- **Whole change, read again from the merge base:**
+  - **Security:** nothing new. Outside `.aidlc/`, only `package-lock.json` changes. All 25 changed or new entries resolve to `https://registry.npmjs.org/` with a path that matches name and version, and each has a `sha512-` hash. None adds an install script, a git, file or link source, or a secret. `hono` is still the only runtime package that changes. F1's text says 26 entries; the count is now 25, and the rest of F1 applies unchanged.
+  - **Adversarial:** nothing new.
+    - The ranges of the new versions are met by entries the change leaves alone: `postcss` 8.5.32 for `vite`'s `^8.5.32` (`package-lock.json:2330`), and `tslib` 2.8.1 for the WebAssembly entries (`:2723`).
+    - AC-1 and AC-3 are met. AC-2 is met except for the pull request check (F2).
+    - Every `package-lock.json` hunk traces to T1 and the package list in `design.md:31-37`. No hunk is left outside that list.
+  - **Project rules:** nothing new.
+    - The lock file still fixes each version with a hash, and the audit is clean (secure-defaults, "Dependency Security").
+    - The change now keeps to the scope boundary, so `.aidlc/resources/rules/departures.md` is satisfied.
+    - No decision is project-wide under `.aidlc/resources/rules/decision-register.md`. The two knowledge entries match `design.md` and do not mention `@rolldown/pluginutils`.
+    - Accessibility and api-conventions do not apply, and there is no constitution.
+  - **Compliance:** no pack installed, so there is no compliance file.
+- **Two observations, not findings:**
+  - `unattended-stops.md` entry 8 still reads "kept" and "`design.md` now says so". Entry 9 replaces it in the same log, which is how an append-only log should read.
+  - The four commands in `design.md:45-50` alone produce 1.1.2. The committed lock file is their output plus the restored entry, as `design.md:37` says before the commands.
 - **Limits of this review:**
   - I had no registry access, so I did not compare any integrity hash with the registry or confirm the advisory ids.
   - I did not see the output of any command in the brief, only its summary.
-  - I cannot search files, so "no other copy" covers only the records I read in full: `requirements.md`, `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `unattended-stops.md` and `roadmap-item.md`.
+  - I cannot search files, so "no other copy" covers only the records I read in full: `requirements.md`, `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `unattended-stops.md`, `roadmap-item.md` and the two knowledge entries.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security
