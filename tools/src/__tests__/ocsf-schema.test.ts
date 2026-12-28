@@ -30,7 +30,12 @@ function madeUpSource(): Record<string, Json> {
   const files: Record<string, Json> = {
     "version.json": { version: OCSF_VERSION },
     "categories.json": {
-      attributes: { iam: { uid: 3 }, application: { uid: 6 }, findings: { uid: 2 }, network: { uid: 4 } },
+      attributes: {
+        iam: { uid: 3, caption: "Identity" },
+        application: { uid: 6, caption: "Application" },
+        findings: { uid: 2, caption: "Findings" },
+        network: { uid: 4, caption: "Network" },
+      },
     },
     "dictionary.json": {
       attributes: {
@@ -81,12 +86,15 @@ function madeUpSource(): Record<string, Json> {
     "objects/unused.json": { name: "unused", attributes: { unused: { observable: 30 } } },
   };
   for (const [name, [category, uid]] of Object.entries(CLASSES)) {
-    files[`events/${category}/${name}.json`] = { name, category, uid, extends: "base_event", attributes: {} };
+    files[`events/${category}/${name}.json`] = {
+      name, category, uid, caption: `Caption of ${name}`, extends: "base_event", attributes: {},
+    };
   }
   files["events/application/api_activity.json"] = {
     name: "api_activity",
     category: "application",
     uid: 3,
+    caption: "API Activity",
     extends: "base_event",
     attributes: {
       activity_id: { enum: { "2": { caption: "Read" } } },
@@ -114,6 +122,8 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
     folder = mkdtempSync(join(tmpdir(), "ocsf-source-"));
   });
   afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  const API = "events/application/api_activity.json";
 
   function build(change?: (files: Record<string, any>) => void): OcsfSchema {
     writeSource(folder, change);
@@ -172,11 +182,40 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
     expect(build().objects.observable.attributes.type_id.enum).toEqual([0, 6, 11, 12, 21, 30]);
   });
 
+  it("names each value from the dictionary, the parent and the class (20261228-ocsf-value-names/AC-1)", () => {
+    const { classes, objects } = build();
+    expect(classes[3002].attributes.activity_id.names).toEqual({ 0: "Unknown", 1: "Base", 99: "Other" });
+    expect(classes[6003].attributes.activity_id.names).toEqual({ 0: "Unknown", 1: "Base", 2: "Read", 99: "Other" });
+    expect(objects.actor.attributes.color.names).toEqual({ red: "Red" });
+    expect(classes[6003].attributes.time).not.toHaveProperty("names");
+  });
+
+  it("takes the name of the class when the class changes an inherited one (20261228-ocsf-value-names/AC-1)", () => {
+    const { classes } = build((f) => (f[API].attributes.activity_id.enum["1"] = { caption: "Create" }));
+    expect(classes[6003].attributes.activity_id.names).toMatchObject({ 1: "Create" });
+    expect(classes[3002].attributes.activity_id.names).toMatchObject({ 1: "Base" });
+  });
+
+  it("names the class, category and type numbers (20261228-ocsf-value-names/AC-2)", () => {
+    const { attributes } = build().classes[6003];
+    expect(attributes.class_uid.names).toEqual({ 6003: "API Activity" });
+    expect(attributes.category_uid.names).toEqual({ 6: "Application" });
+    expect(attributes.type_uid.names).toEqual({
+      600300: "API Activity: Unknown",
+      600301: "API Activity: Base",
+      600302: "API Activity: Read",
+      600399: "API Activity: Other",
+    });
+  });
+
+  it("gives the collected observable types no name (20261228-ocsf-value-names/AC-1)", () => {
+    expect(build().objects.observable.attributes.type_id.names).toEqual({ 0: "Unknown" });
+  });
+
   it("gives the same text for the same source", () => {
     expect(JSON.stringify(build())).toBe(JSON.stringify(build()));
   });
 
-  const API = "events/application/api_activity.json";
   it.each<[string, (files: Record<string, any>) => void, string]>([
     ["a field missing from the dictionary", (f) => (f[API].attributes.novel = {}), '"novel" is not in the dictionary'],
     ["an unknown type", (f) => (f["dictionary.json"].attributes.actor.type = "novel_t"), 'unknown type "novel_t"'],
@@ -198,6 +237,13 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
       f["objects/actor.json"].name = "actor {}";
     }, '"actor {}" is not a plain name'],
     ["a missing class", (f) => delete f[API], '"api_activity" is not defined'],
+    // 20261228-ocsf-value-names/AC-4
+    ["a value without a caption", (f) => (f[API].attributes.activity_id.enum["6"] = {}), "api_activity.activity_id: the value 6 has no caption"],
+    ["a value with a blank caption", (f) => (f[API].attributes.activity_id.enum["6"] = { caption: " " }), "api_activity.activity_id: the value 6 has no caption"],
+    ["a value whose caption is no text", (f) => (f[API].attributes.activity_id.enum["6"] = { caption: 6 }), "api_activity.activity_id: the value 6 has no caption"],
+    ["a text value without a caption", (f) => (f["dictionary.json"].attributes.color.enum.red = {}), "actor.color: the value red has no caption"],
+    ["a class without a caption", (f) => delete f[API].caption, "api_activity has no caption"],
+    ["a category without a caption", (f) => delete f["categories.json"].attributes.iam.caption, "category iam has no caption"],
   ])("stops on %s", (_name, change, message) => {
     expect(() => build(change)).toThrow(message);
   });
@@ -241,6 +287,8 @@ describe("the update command (20261227-ocsf-types-and-validation/AC-8)", () => {
 
   it.each<[string, () => void, string]>([
     ["another version", () => commitSource((f) => (f["version.json"].version = "9.9.9")), "holds OCSF 9.9.9"],
+    // 20261228-ocsf-value-names/AC-4
+    ["a value without a caption", () => commitSource((f) => (f["dictionary.json"].attributes.color.enum.red = {})), "actor.color: the value red has no caption"],
     ["changes that are not committed", () => (commitSource(), writeFileSync(join(source, "extra.json"), "{}")), "not committed"],
     ["no git checkout", () => writeSource(source), "is not a git checkout"],
     ["a folder inside another checkout", () => {
