@@ -103,15 +103,16 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
       accountId: "444455556666", region: "us-west-2", id: "lower", type: "lower type", severity: 8, title: "lower title",
       description: "lower description", createdAt: "2026-08-27T12:00:00Z", updatedAt: "2026-08-27T13:00:00Z", resource: "AccessKey",
     };
-    const { event } = convert({ ...finding, ...lower });
+    const { event, names } = convert({ ...finding, ...lower });
     expect(event).toMatchObject({
       time: Date.parse(lower.updatedAt),
-      severity_id: 4, // High
+      severity_id: 4,
       cloud: { account: { uid: "444455556666" }, region: "us-west-2" },
       finding_info: { uid: "lower", types: ["lower type"], title: "lower title", desc: "lower description", created_time: Date.parse(lower.createdAt) },
       resources: [{ type: "AccessKey" }],
       unmapped: { Severity: 8 },
     });
+    expect(names.severity_id).toBe("High");
   });
 });
 
@@ -162,18 +163,19 @@ describe("a finding with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-norma
   });
 
   it("states the gaps in required fields and leaves out the others", () => {
-    const { event, missing, scope } = convert({ CreatedAt: CREATED });
+    const { event, names, missing, scope } = convert({ CreatedAt: CREATED });
     expect(without(event, "metadata", "raw_data")).toEqual({
       class_uid: 2004,
       category_uid: 2,
-      activity_id: 1, // Create
+      activity_id: 1,
       type_uid: 200401,
       time: Date.parse(CREATED),
-      severity_id: 0, // Unknown
+      severity_id: 0,
       cloud: { provider: "AWS" },
       finding_info: { uid: NOT_PROVIDED, created_time: Date.parse(CREATED) },
       resources: [{ name: NOT_PROVIDED }],
     });
+    expect([names.activity_id, names.severity_id]).toEqual(["Create", "Unknown"]);
     expect(missing).toEqual([
       "cloud.account.uid", "cloud.region", "finding_info.types", "finding_info.uid", "resources[].name", "severity_id",
     ]);

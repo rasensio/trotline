@@ -113,6 +113,7 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("an S3 request with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-normalizers/AC-5)", () => {
   it("lists what is missing, for each record of the fixture with a time", () => {
     const usable = fixtureLines("s3-access.jsonl").filter((r) => r.request_id !== "unreadable-time");

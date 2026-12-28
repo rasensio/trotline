@@ -67,7 +67,7 @@ const common = (record: Json) => ({
 });
 const alex = { uid: user.arn, name: "alex", type: "IAMUser", account: { uid: "111122223333" } };
 
-// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-3
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
   it("API Activity", () => {
     const result = convert(apiCall);
@@ -189,6 +189,7 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the class of a CloudTrail event (20261227-aws-normalizers/AC-3, 20261227-aws-normalizers/AC-6)", () => {
   it.each([
     ["an IAM change", { ...iamCall, eventName: "AttachUserPolicy" }],
@@ -274,7 +275,8 @@ describe("the status of a CloudTrail event (20261227-aws-normalizers/AC-3)", () 
   });
 
   it("does not follow the response of another service", () => {
-    expect(convert({ ...apiCall, responseElements: { state: "Failure" } }).event.status_id).toBe(1); // Success
+    const { event, names } = convert({ ...apiCall, responseElements: { state: "Failure" } });
+    expect([event.status_id, names.status_id]).toEqual([1, "Success"]);
   });
 });
 
@@ -358,11 +360,11 @@ describe("a CloudTrail event with gaps (20261227-aws-normalizers/AC-4)", () => {
   });
 
   it("states the gaps in required fields and leaves out the others", () => {
-    const { event, missing, scope } = convert({ eventTime: TIME, readOnly: false });
+    const { event, names, missing, scope } = convert({ eventTime: TIME, readOnly: false });
     expect(event).toEqual({
       class_uid: 6003,
       category_uid: 6,
-      activity_id: 99, // Other
+      activity_id: 99,
       activity_name: NOT_PROVIDED,
       type_uid: 600399,
       time: Date.parse(TIME),
@@ -375,6 +377,7 @@ describe("a CloudTrail event with gaps (20261227-aws-normalizers/AC-4)", () => {
       status_id: 1,
       raw_data: expect.any(String),
     });
+    expect(names.activity_id).toBe("Other");
     expect(missing).toEqual([
       "actor.user.name", "actor.user.uid", "api.operation", "api.service.name", "cloud.account.uid", "cloud.region", "src_endpoint.ip",
     ]);

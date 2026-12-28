@@ -92,6 +92,7 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-normalizers/AC-5)", () => {
   const noTraffic = ["action_id", "dst_endpoint.ip", "dst_endpoint.port", "src_endpoint.ip"];
 
