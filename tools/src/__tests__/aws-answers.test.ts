@@ -284,7 +284,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await ids(records, { until: "2026-08-28T12:00:00Z" })).toEqual(["3"]);
   });
 
-  // Changed on purpose by 20261227-typed-scopes/AC-3 and AC-4: every account is listed, and no caller is.
+  // Changed on purpose by 20261227-typed-scopes/AC-3 and 20261227-typed-scopes/AC-4: every account is listed, and no caller is.
   it("list the account of each event, not only the most common one", async () => {
     const found = async (...records: Json[]) => (await askEvents(lines(...records))).scopes.found.map((f: Json) => [f.scope.id ?? f.scope, f.records]);
     const other = { ...event, recipientAccountId: undefined, userIdentity: { arn: "arn:aws:iam::444455556666:user/robin" } };
