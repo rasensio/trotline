@@ -33,3 +33,11 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 5. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
