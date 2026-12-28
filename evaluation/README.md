@@ -15,7 +15,12 @@ evaluation/
     sample-incident-weak.md   # a poor triage report (should FAIL)
   types.ts                  # answer-key + score types
   score.ts                  # the scorer (npm run evaluate)
+  reference-results/        # stored answers of every tool, one file per query
+  reference-queries.ts      # the queries behind those answers
+  reference-results.ts      # runs the queries and compares the answers
+  update-reference-results.ts   # rewrites the answers (npm run reference:update)
   __tests__/score.test.ts   # locks in scorer behavior
+  __tests__/reference-results.test.ts   # compares today's answers with the stored ones
   README.md
 ```
 
@@ -82,6 +87,36 @@ reproducible and CI-friendly. It intentionally trades some nuance for repeatabil
 you can layer a model-graded review on top for finer judgement. The keyword
 sets live in the answer key (data), so tuning the rubric does not require code
 changes.
+
+## Reference results
+
+A reference result is the stored answer to one tool call, for example
+`evidence_search` with `region: us-west-2` on the sample incident. Together they
+cover every tool, grouping mode and filter, for `evidence/sample-incident/` and
+`evidence/demo-incident/`. They record what the tools answer today, including any
+bugs, so that a change in behavior cannot go unnoticed.
+
+`npm test` runs every query again and compares the complete answer with
+`reference-results/<bundle>/<tool>/<name>.json`. If one differs, the test fails and
+prints the bundle, the tool, the arguments and the first line that changed. The test
+never writes these files.
+
+To rewrite them, run this from the repository root:
+
+```bash
+npm run reference:update
+```
+
+- **When to run it:** only after an intended change to a tool's behavior, the
+  evidence, the catalog or the query list.
+- **When not to:** never just to make a failing test pass. If you did not mean to
+  change an answer, the failure has found a bug in your change.
+- **Afterwards:** look at `git diff evaluation/reference-results`. Every difference
+  must be reviewed and approved before it is merged. With unchanged code and
+  evidence there are none.
+
+If you add a tool or a parameter, the test fails until `reference-queries.ts` has a
+query that uses it.
 
 ## Adding a scenario
 

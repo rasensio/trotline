@@ -1,0 +1,513 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "count": 12,
+  "events": [
+    {
+      "eventTime": "2026-11-17T20:50:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Management",
+      "readOnly": false,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T20:50:00Z",
+        "eventSource": "signin.amazonaws.com",
+        "eventName": "ConsoleLogin",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "errorMessage": "Failed authentication",
+        "responseElements": {
+          "ConsoleLogin": "Failure"
+        },
+        "additionalEventData": {
+          "MFAUsed": "No",
+          "MobileVersion": "No"
+        },
+        "eventID": "bc3ab519-33cd-b6bb-6876-9ee7f670114d",
+        "readOnly": false,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Management"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T20:50:25Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Management",
+      "readOnly": false,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T20:50:25Z",
+        "eventSource": "signin.amazonaws.com",
+        "eventName": "ConsoleLogin",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "errorMessage": "Failed authentication",
+        "responseElements": {
+          "ConsoleLogin": "Failure"
+        },
+        "additionalEventData": {
+          "MFAUsed": "No",
+          "MobileVersion": "No"
+        },
+        "eventID": "dfca492b-c39f-0a64-cb5a-1dfe319b6c1a",
+        "readOnly": false,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Management"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T20:51:10Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Management",
+      "readOnly": false,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T20:51:10Z",
+        "eventSource": "signin.amazonaws.com",
+        "eventName": "ConsoleLogin",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "responseElements": {
+          "ConsoleLogin": "Success"
+        },
+        "additionalEventData": {
+          "MFAUsed": "Yes",
+          "MobileVersion": "No"
+        },
+        "eventID": "265a823d-703c-3aec-75c4-b716a5cb49f3",
+        "readOnly": false,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Management"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T20:53:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T20:53:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-44.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 20456
+        },
+        "eventID": "c824dd54-acd3-21ad-7242-5e403942e232",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T20:59:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T20:59:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-45.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 45996
+        },
+        "eventID": "221a7c7c-e709-cdd0-e89a-a7e63428531b",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:05:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:05:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-46.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 20320
+        },
+        "eventID": "8e191f20-724b-1389-d7e1-c6df7f308941",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:11:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:11:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-47.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 71695
+        },
+        "eventID": "b6a09b23-7cf4-2d6e-7965-18d674ea7312",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:17:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:17:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-48.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 31798
+        },
+        "eventID": "ccf0ceeb-d236-fa15-1568-54a7a028dd82",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:23:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:23:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-49.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 76191
+        },
+        "eventID": "f5fdf890-280f-ad1f-eb10-b6b60de3eb7a",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:29:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:29:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-50.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 49561
+        },
+        "eventID": "85d5e24b-b9f7-1bbb-d7bd-f2c5b9b6ae44",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:35:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:35:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-51.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 44939
+        },
+        "eventID": "6c0f512b-f207-8b7d-44d9-c164955bffd9",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "eventTime": "2026-11-17T21:41:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.201",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
+          "accountId": "444455556666",
+          "userName": "sam.okafor"
+        },
+        "eventTime": "2026-11-17T21:41:00Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "192.0.2.201",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "weekly/sales-52.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 63832
+        },
+        "eventID": "02862005-76aa-dd12-497b-3d944ce4c81d",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    }
+  ]
+}

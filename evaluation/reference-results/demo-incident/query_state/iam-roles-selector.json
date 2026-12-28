@@ -1,0 +1,17 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "kind": "iam-roles",
+  "count": 1,
+  "records": [
+    {
+      "kind": "iam-roles",
+      "id": "web-app",
+      "region": null,
+      "attributes": {
+        "id": "web-app",
+        "created": "2024-01-15T12:00:00Z"
+      }
+    }
+  ]
+}

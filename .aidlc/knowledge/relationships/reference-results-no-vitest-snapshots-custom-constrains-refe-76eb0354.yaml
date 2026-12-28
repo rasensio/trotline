@@ -1,0 +1,4 @@
+from: reference-results-no-vitest-snapshots
+to: reference-results
+type: custom:constrains
+lastVerified: 2026-12-28T03:28:02.973Z

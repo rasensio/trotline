@@ -1,0 +1,27 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "RunInstances",
+      "count": 3
+    },
+    {
+      "key": "DescribeInstances",
+      "count": 1
+    },
+    {
+      "key": "DescribeInstanceTypeOfferings",
+      "count": 1
+    },
+    {
+      "key": "CreateSecurityGroup",
+      "count": 1
+    },
+    {
+      "key": "AuthorizeSecurityGroupIngress",
+      "count": 1
+    }
+  ]
+}

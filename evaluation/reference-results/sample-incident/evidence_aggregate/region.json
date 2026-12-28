@@ -1,0 +1,19 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "InvokeModel",
+      "count": 3
+    },
+    {
+      "key": "DescribeInstances",
+      "count": 1
+    },
+    {
+      "key": "RunInstances",
+      "count": 1
+    }
+  ]
+}

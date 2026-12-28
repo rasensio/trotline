@@ -1,0 +1,35 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "ListMFADevices",
+      "count": 12
+    },
+    {
+      "key": "ListUsers",
+      "count": 10
+    },
+    {
+      "key": "GetUser",
+      "count": 7
+    },
+    {
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "CreateUser",
+      "count": 1
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 1
+    }
+  ]
+}

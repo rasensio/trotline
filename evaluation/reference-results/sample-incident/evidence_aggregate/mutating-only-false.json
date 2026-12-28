@@ -1,0 +1,103 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "InvokeModel",
+      "count": 13
+    },
+    {
+      "key": "GetObject",
+      "count": 9
+    },
+    {
+      "key": "Retrieve",
+      "count": 8
+    },
+    {
+      "key": "GetCommandInvocation",
+      "count": 6
+    },
+    {
+      "key": "HeadObject",
+      "count": 5
+    },
+    {
+      "key": "GetCallerIdentity",
+      "count": 5
+    },
+    {
+      "key": "DescribeInstances",
+      "count": 4
+    },
+    {
+      "key": "GetAuthorizationToken",
+      "count": 3
+    },
+    {
+      "key": "ListObjects",
+      "count": 2
+    },
+    {
+      "key": "Converse",
+      "count": 2
+    },
+    {
+      "key": "ListUsers",
+      "count": 1
+    },
+    {
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "ListAccessKeys",
+      "count": 1
+    },
+    {
+      "key": "ListBuckets",
+      "count": 1
+    },
+    {
+      "key": "DescribeSecurityGroups",
+      "count": 1
+    },
+    {
+      "key": "ListFoundationModels",
+      "count": 1
+    },
+    {
+      "key": "ListKnowledgeBases",
+      "count": 1
+    },
+    {
+      "key": "DescribeOrganization",
+      "count": 1
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "AssumeRole",
+      "count": 1
+    },
+    {
+      "key": "ListSecrets",
+      "count": 1
+    },
+    {
+      "key": "GetSecretValue",
+      "count": 1
+    },
+    {
+      "key": "DescribeInstanceInformation",
+      "count": 1
+    }
+  ]
+}

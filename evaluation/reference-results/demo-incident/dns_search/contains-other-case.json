@@ -1,0 +1,1952 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "available": true,
+  "count": 72,
+  "records": [
+    {
+      "queryTimestamp": "2026-11-17T21:37:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:37:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "53195",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:37:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:37:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "45474",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:38:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:38:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "58034",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:43:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:43:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "53708",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:43:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:43:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "39230",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:44:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:44:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "38778",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:49:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:49:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "44417",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:49:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:49:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "47305",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:50:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:50:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "47091",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:55:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:55:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "36829",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:55:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:55:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "60304",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T21:56:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T21:56:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "39163",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:01:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:01:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "48492",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:01:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:01:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "37976",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:02:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:02:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "40752",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:07:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:07:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "37782",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:07:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:07:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "54962",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:08:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:08:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "51168",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:13:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:13:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "57370",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:13:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:13:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "59087",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:14:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:14:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "44392",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:19:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:19:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "59611",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:19:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:19:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "53104",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:20:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:20:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "60869",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:25:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:25:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "49569",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:25:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:25:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "46416",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:26:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:26:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "42654",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:31:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:31:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "46650",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:31:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:31:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "38368",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:32:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:32:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "51654",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:37:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:37:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "48216",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:37:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:37:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "39626",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:38:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:38:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "39501",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:43:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:43:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "47588",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:43:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:43:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "56042",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:44:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:44:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "41176",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:49:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:49:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "56232",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:49:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:49:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "43973",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:50:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:50:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "40196",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:55:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:55:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "39088",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:55:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:55:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "42298",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T22:56:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T22:56:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "41669",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:01:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:01:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "54614",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:01:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:01:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "59685",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:02:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:02:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "48378",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:07:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:07:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "51211",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:07:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:07:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "53452",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:08:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:08:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "55467",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:13:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:13:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "35245",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:13:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:13:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "59997",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:14:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:14:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "44405",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:19:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:19:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "52194",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:19:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:19:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "43436",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:20:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:20:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "50000",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:25:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:25:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "41407",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:25:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:25:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "57548",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:26:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:26:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "36265",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:31:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:31:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "42914",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:31:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:31:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "48587",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:32:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:32:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "42631",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:37:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:37:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "33696",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:37:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:37:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "43717",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:38:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:38:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "53014",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:43:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:43:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "46808",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:43:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:43:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "40535",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:44:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:44:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "38093",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:49:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:49:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "53359",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:49:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:49:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "45500",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:50:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:50:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "52523",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:55:48Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.21",
+      "srcInstance": "i-0demo00000000001",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:55:48Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.21",
+        "srcport": "33524",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000001"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:55:55Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.2.22",
+      "srcInstance": "i-0demo00000000002",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:55:55Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.2.22",
+        "srcport": "56844",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000002"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-11-17T23:56:02Z",
+      "queryName": "pool.coinmine.example",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.40.9.23",
+      "srcInstance": "i-0demo00000000003",
+      "region": "us-west-2",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-west-2",
+        "vpc_id": "vpc-0demo0000000002",
+        "query_timestamp": "2026-11-17T23:56:02Z",
+        "query_name": "pool.coinmine.example.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.40.9.23",
+        "srcport": "52667",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo00000000003"
+        }
+      }
+    }
+  ]
+}

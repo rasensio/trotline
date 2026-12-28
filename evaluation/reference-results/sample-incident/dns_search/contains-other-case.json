@@ -1,0 +1,112 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "available": true,
+  "count": 2,
+  "records": [
+    {
+      "queryTimestamp": "2026-08-28T16:14:14Z",
+      "queryName": "time.aws.com",
+      "queryType": "AAAA",
+      "rcode": "NOERROR",
+      "srcAddr": "10.0.3.14",
+      "srcInstance": "i-0ac0ffee1deadbeef",
+      "region": "us-east-1",
+      "raw": {
+        "version": "1.100000",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0a1b2c3d4e5f60718",
+        "query_timestamp": "2026-08-28T16:14:14Z",
+        "query_name": "time.aws.com.",
+        "query_type": "AAAA",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [
+          {
+            "Rdata": "2600:1f18:4a3:6900:e76f:fcda:a6d1:b940",
+            "Type": "AAAA",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "2600:1f18:4a3:6902:6a8a:b72:c16e:db31",
+            "Type": "AAAA",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "2600:1f18:4a3:6900:d7a7:7caa:d10e:8ea",
+            "Type": "AAAA",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "2600:1f18:4a3:6901:e748:7e32:6d5e:3a44",
+            "Type": "AAAA",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "2600:1f18:4a3:6900:46e8:2cd4:84f2:c189",
+            "Type": "AAAA",
+            "Class": "IN"
+          }
+        ],
+        "srcaddr": "10.0.3.14",
+        "srcport": "53039",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0ac0ffee1deadbeef"
+        }
+      }
+    },
+    {
+      "queryTimestamp": "2026-08-28T16:14:14Z",
+      "queryName": "time.aws.com",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcAddr": "10.0.3.14",
+      "srcInstance": "i-0ac0ffee1deadbeef",
+      "region": "us-east-1",
+      "raw": {
+        "version": "1.100000",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0a1b2c3d4e5f60718",
+        "query_timestamp": "2026-08-28T16:14:14Z",
+        "query_name": "time.aws.com.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [
+          {
+            "Rdata": "44.201.148.133",
+            "Type": "A",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "3.87.127.143",
+            "Type": "A",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "52.207.222.50",
+            "Type": "A",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "54.90.191.9",
+            "Type": "A",
+            "Class": "IN"
+          },
+          {
+            "Rdata": "13.218.199.213",
+            "Type": "A",
+            "Class": "IN"
+          }
+        ],
+        "srcaddr": "10.0.3.14",
+        "srcport": "53039",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0ac0ffee1deadbeef"
+        }
+      }
+    }
+  ]
+}

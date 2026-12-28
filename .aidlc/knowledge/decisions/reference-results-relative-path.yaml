@@ -1,0 +1,10 @@
+id: reference-results-relative-path
+type: decision
+name: Create the reference backend with a relative bundle path
+description: The bundle path is part of tool output; a relative path keeps results identical across
+  machines without editing the output.
+confidence: 0.9
+source: .aidlc/state/20261227-aws-reference-results/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T03:21:25.708Z

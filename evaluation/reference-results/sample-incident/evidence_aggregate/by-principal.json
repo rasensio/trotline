@@ -1,0 +1,31 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "principal",
+  "buckets": [
+    {
+      "key": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "count": 107
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794893957",
+      "count": 2
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894001",
+      "count": 2
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890296",
+      "count": 1
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890337",
+      "count": 1
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894090",
+      "count": 1
+    }
+  ]
+}

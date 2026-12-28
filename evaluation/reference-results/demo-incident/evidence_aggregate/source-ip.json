@@ -1,0 +1,15 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "GetObject",
+      "count": 9
+    },
+    {
+      "key": "ConsoleLogin",
+      "count": 3
+    }
+  ]
+}
