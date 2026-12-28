@@ -81,3 +81,11 @@
 **Decided:** it removes every `.json` file under `evaluation/reference-results/` that no query matches. `design.md` now says so.
 **Type:** deviation
 **Why:** the comparison already reports all of those files, so before this some stayed reported after an update. It deletes only inside the results folder, and git keeps the old files. No criterion changes.
+
+## 11. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** closed the review phase, committed on the instance branch and ended the session. Nothing was pushed, merged or released, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns those steps.

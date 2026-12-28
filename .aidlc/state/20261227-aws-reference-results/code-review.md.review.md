@@ -3,9 +3,10 @@ reviewer: aidlc-reviewer
 instance: 20261227-aws-reference-results
 pass: re-review
 base: main
-head: de0519ba9e86ebb31b93f66c022a88c8e9ab03cd
+head: ed77a1aca1c09df59422c2373c77301b686681a2
 range: main...HEAD
 first_pass_head: 97dd01622f7cbd2a64a1431f2fbed65093fba889
+second_pass_head: de0519ba9e86ebb31b93f66c022a88c8e9ab03cd
 ---
 
 # Code review findings: record reference results for the AWS evidence
@@ -172,6 +173,12 @@ first_pass_head: 97dd01622f7cbd2a64a1431f2fbed65093fba889
 
   The effect on coverage is small: the sample's `contains: AccessKey` query already depends on letter case being ignored (it matches `CreateAccessKey`), and the demo records the other-case pair. F2 stays resolved. All other `-other-case` values on both bundles contain letters and do change.
 - **Suggestion:** Either give the sample a value with letters for this query (for example reuse `app-backend` from `contains-principal`) and regenerate, or leave out an `-other-case` query when the value does not change, and correct `design.md:170`. Make the test ask for a pair on each bundle if both bundles are meant to record it. If it is left as it is, mark this `accepted-risk` and correct the sentence in `design.md`.
+- **Re-review:** Confirmed against 2f52fad.
+  - The sample's CloudTrail `contains` value is now `app-backend`, so its `-other-case` queries send `APP-BACKEND`. The IP address `10.0.2.20` stays recorded as the extra query `contains-source-ip`, which replaces `contains-principal`. Both fields are still matched alone on the sample.
+  - Only one stored file changed, by rename: `contains-principal.json` became `contains-source-ip.json` with the same content. That is correct, not an omission. I read `sample-incident/evidence_search/contains.json` in full: its seven events are exactly those whose principal contains `app-backend`, and all seven come from `10.0.2.20`. So both values give the same answer. `npm test` exit 0 on ed77a1a includes the byte comparison and confirms it.
+  - The test "ignoring upper and lower case" now cites `code-review F9` and asks for a case-differing pair on each bundle. The brief reports that with this test and the old query list it failed for `evidence_search` `contains` and `evidence_aggregate` `contains`, so it fails on the code before the fix.
+  - `design.md:133`, `:135` and `:170` now match the query list. No other record repeats the old claim: `git diff -G "contains-principal"` over the hand-written files matches only this findings file.
+  - The count stays at 199 stored answers and 158 tests, so no other record needed a new number.
 - **Status:** resolved (2f52fad)
 
 ## F10: No further findings — adversarial, hunk tracing and test strength, re-review [info] [open]
@@ -223,6 +230,90 @@ first_pass_head: 97dd01622f7cbd2a64a1431f2fbed65093fba889
 - **Status:** open
 
 ## F12: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows none, so there is no compliance check result and no control to apply.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change (`git diff main...HEAD` at ed77a1a)
+- **Issue:** Nothing to report. I read every hand-written file of the change again from the merge base.
+  - **What changed at a trust boundary since the last pass:** nothing. Commit 2f52fad swaps two hard-coded query values, tightens one test assertion and renames one stored file. Commit ed77a1a changes only this findings file.
+  - **File paths, deletion, subprocess, query construction, authentication, network, deserialization:** as in F1 and F8. Paths come only from the hard-coded query list and from `readdirSync` of the results folder. The update command deletes only what `compare` reports under that folder. Nothing is spawned and no network call is made. `JSON.parse` reads only the project's own tool output and committed files.
+  - **The 199 generated files:** not read line by line. How I checked them:
+    - Listed all 199 with `git diff --name-status --no-renames`: 98 sample and 101 demo. I counted the query list by hand, tool by tool, and the names match.
+    - Read in full: `sample-incident/evidence_search/contains.json` and `combined.json`, the three sample `evidence_aggregate` files for `contains`, `contains-other-case` and `principal`, `sample-incident/catalog_lookup/event.json`, `demo-incident/evidence_aggregate/contains-other-case.json` and `demo-incident/s3_access_search/errors-only.json`.
+    - Read the start of `sample-incident/evidence_search/contains-source-ip.json` and `contains-other-case.json`, and of `demo-incident/list_findings/contains-title.json`.
+    - Ran `git diff -G` over the folder, one pattern at a time. No match for `/Users/`, `/home/`, `/private/`, the user's first name or surname (ignoring case), `AKIA[^E]`, `ASIA[^E]`, `PRIVATE KEY`, `secretaccesskey` (ignoring case), `isError`, or a backend name that does not start with `local-bundle:e`.
+    - `sessionToken`, this time ignoring case, matches four `catalog_lookup` files. In the one I read it is the public API name `sts:GetSessionToken` in catalog text, not a token.
+    - `password`, ignoring case, matches the same 13 files as before. In `sample-incident/evidence_search/combined.json` it is the request parameter name `passwordResetRequired`.
+    - Every key id I saw is an `AKIAEXAMPLE…` or `ASIAEXAMPLE…` placeholder, and both account ids are documentation values.
+  - **Provenance:** `npm test` on ed77a1a exited 0 (9 files, 158 tests) and includes the byte-for-byte comparison. `npm run reference:update` on the same commit wrote 199 results and left `git status` clean. So the stored files hold exactly what the unchanged tools answer from evidence already on `main`.
+  - **Dependencies:** `git diff --stat main...HEAD -- tools catalog evidence package-lock.json .github vitest.config.ts tsconfig.json adapters workflow` is empty. The two `npm audit` advisories (`vite` critical, `hono` low) are on `main` and are not introduced here.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No further findings — adversarial, hunk tracing and test strength, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing new. F9 is confirmed as resolved; see its block.
+  - **Check results cited:** `npm run build` exit 0 and `npm test` exit 0 (9 files, 158 tests), both on ed77a1a with a clean tree. `npm run reference:update` on the same commit left `git status` clean (AC-11).
+  - **F2, F3 and F4 still hold at ed77a1a:**
+    - F2: the demo queries `contains-title` and `contains-description`, the `-other-case` queries and the two tests citing `code-review F2` are all present. `CONTAINS_FIELDS` and `ANY_CASE` still match `tools/src/tools.ts:155-163` and `matches` in `tools/src/backends/local-bundle.ts:123-130`.
+    - F3: `updateReferenceResults` still removes exactly the files `compare` calls unexpected, and the test citing `code-review F3` is unchanged.
+    - F4: all 22 `it` and `it.each` blocks carry a criterion comment, including the one the F9 fix edited.
+  - **Hunk tracing of the two commits since the last pass:**
+
+    | Hunk | Traces to |
+    |---|---|
+    | `reference-queries.ts`: sample `contains` value, and `contains-principal` replaced by `contains-source-ip` | F9 fix, under T2 |
+    | `sample-incident/evidence_search/contains-principal.json` renamed to `contains-source-ip.json` | F9 fix, under T2 |
+    | test file: the comment and the per-bundle assertion in "ignoring upper and lower case" | F9 fix, under T2 |
+    | `design.md`: two rows of the values table | F9 fix; record |
+    | `code-review.md.review.md` | lifecycle record; no behaviour |
+
+    No hunk is untraced. The tables in F5 and F10 still hold for the rest. `tools/`, `catalog/`, `evidence/`, the lock file, the workflow and the build configuration are untouched (AC-15).
+  - **Tests that would pass with the code removed:** none found. The changed test fails if either bundle loses its case-differing pair, which also catches a later value with no letters in it. The byte comparison ties the stored answers to the code.
+  - **Coverage after the F9 fix, checked for loss:**
+    - The same two values, `app-backend` and `10.0.2.20`, are still sent to `evidence_search` on the sample; only their names and limits changed.
+    - `evidence_aggregate` on the sample now records `contains` through the principal only, as it already did on the demo. That loses nothing: `searchEvents` and `aggregateEvents` share the one `matches` function, and `evidence_search` records the IP match.
+    - On the sample, five `evidence_search` files now hold the same seven events: `principal`, `principal-other-case`, `contains`, `contains-other-case` and `contains-source-ip`. Each has different arguments, and breaking any one of those matches empties its own file, so none is redundant.
+  - **Criteria:** AC-1 to AC-15 checked again against the code. All are met.
+  - **Claims in the records, checked against the code and the check results:**
+    - 199 stored answers and 158 tests: unchanged by the F9 fix, and correct.
+    - The two claims F10 left unconfirmed are now shown by the brief. The eight one-at-a-time breakages each made "finds no difference" fail, and the 199 files total 5,901,901 bytes, which is the 5.9 MB `design.md` and the knowledge entry give.
+    - The breakages were run on the content of 1823c51, before the F9 fix. From reading the code, the fix only adds a case pair on the sample, so the result is not weaker at ed77a1a. Unconfirmed at this commit: repeating one breakage in a scratch copy of ed77a1a and running `npm test` settles it.
+    - `docs/ARCHITECTURE.md` and `evaluation/README.md` still match the code.
+  - **Two notes, not findings:**
+    - `design.md`, "Checked while designing", says a throwaway script ran 179 queries "with these values". The table above it now holds the swapped sample values. The script used the same two values under other names, so the statement about what was checked stays true.
+    - The edge case in F10, a folder whose name ends in `.json`, is unchanged and still not created by anything.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing to report. Checked again against:
+  - **`.aidlc/guidance/secure-defaults.md`:** no secret committed; the lock file is pinned and unchanged; no path comes from user input; deletion stays inside the results folder; no new error surface for users.
+  - **`.aidlc/guidance/accessibility.md` and `api-conventions.md`:** not applicable; there is no user interface or REST API.
+  - **`.aidlc/guidance/lessons-digest.md`:** it has no entries.
+  - **`.aidlc/context/style-guide.md`:** 2-space indentation, camelCase names and ungrouped imports hold in the lines the F9 fix changed and in the rest of the four source and test files.
+  - **Constitution and decision register:** neither exists, as F6 says. The F9 fix adds no dependency, service or constraint.
+  - **The review skill's own rules for fixes:**
+    - Every resolved finding names its commit.
+    - F2, F3 and F9 each have a test citing the finding, and F4 gives its one-line reason for having none.
+    - The F9 fix changes an existing test's assertion and adds no new one. The brief shows that the changed test fails on the code before the fix, which is what the rule is for.
+    - The claim F9 corrected, `design.md:170`, has no other copy in the instance's records, and the project writes no blog post.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** whole change
