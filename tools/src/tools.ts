@@ -123,7 +123,7 @@ const SCOPES =
   " `scopes.found` lists every scope in the whole source, whatever the filters, with a status: `inScope`, " +
   "`outOfScope`, `notCompared` (the server configuration declares no scopes, so compare it with those that the " +
   "analyst declared), `blocked` (unknown scope) or `accepted` (unknown scope, accepted in the server " +
-  "configuration). Do not analyse evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
+  "configuration). Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
 
 /** For the description of every tool that returns records. */
 const SCOPE_OF_RECORD = " Each record has its own `scope` and `scopeStatus`; an unknown scope is never a match.";
