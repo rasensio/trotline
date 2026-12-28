@@ -1,0 +1,10 @@
+id: script-tests-in-compiled-copy
+type: decision
+name: Test server and scripts in a compiled temporary copy
+description: Tests of the launcher, start script and server compile the sources into a temporary
+  folder, so they never depend on a missing or old dist/.
+confidence: 0.9
+source: .aidlc/state/20261227-remove-live-aws/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:14:15.380Z

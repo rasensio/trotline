@@ -7,8 +7,8 @@ investigation workflow, maps findings to the
 and MITRE ATT&CK, separates confirmed facts from inference, and produces a triage
 assessment for an analyst to review.
 
-The agent is designed to be **read-only and analyst-in-the-loop**. Permissions are
-enforced by the AWS credentials you give it. It presents every assessment and
+The agent is designed to be **read-only and analyst-in-the-loop**. It reads log files
+that you exported and does not connect to AWS. It presents every assessment and
 stakeholder message as a draft for a human to review.
 
 This is sample code, provided for learning and experimentation. Review it, and test
@@ -43,16 +43,14 @@ See [demo/README.md](./demo/README.md) for API keys, your own logs, and other op
 - **Evidence-based, not narrative-driven.** It treats denied API calls and missing
   telemetry as evidence, builds an indicator matrix, and bounds the blast radius with
   explicit negative findings, rather than stopping at the first plausible story.
-- **Read-only by design, enforced by IAM.** Run the agent with a read-only IAM role or
-  user (see [docs/IAM-POLICY.md](./docs/IAM-POLICY.md)). AWS has implicit deny for
-  actions, regardless of what any code does. On top of that, the live backend calls
-  only read APIs, and the Claude Code adapter turns off the agent's shell, file and web
-  tools on your machine.
+- **Read-only by design.** The tool server reads only the files in the folder you give
+  it, makes no network calls and takes no credentials. The Claude Code adapter turns off
+  the agent's shell, file and web tools on your machine.
 - **Runs in Claude Code.** The core is a stdio MCP tool server plus a methodology prompt
   and output schemas. The included adapter connects them to Claude Code.
-- **Offline or live.** Investigate the bundled sample incident with no AWS account,
-  or point the agent at a live AWS account. It uses the same tools and methodology
-  either way.
+- **Works from exported logs.** Investigate the bundled sample incident, or point the
+  agent at a folder of your own exported AWS logs. Neither needs access to an AWS
+  account.
 
 ## How it works
 
@@ -83,12 +81,12 @@ and prioritized remediation.
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
-  those sources. A backend that doesn't provide a source (the live AWS backend does not
-  collect these today) reports it as a visibility gap rather than failing, so the agent
-  treats a missing source as something to flag, not as proof the environment is clean.
+  those sources. For a source the bundle leaves out, a tool returns no records rather
+  than failing. The agent treats that as a visibility gap to flag, not as proof the
+  environment is clean.
 
   Evidence results include the AWS account ID the evidence comes from, so the agent
-  can stop if it's connected to the wrong account.
+  can stop if the bundle is from the wrong account.
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
   communication guidelines.
 - **Technique catalog** (`catalog/`): public (TLP:CLEAR) entries from the Threat
@@ -115,13 +113,6 @@ and prioritized remediation.
 - [Claude Code](https://code.claude.com/docs/en/overview), to drive the investigation.
   It requires you to sign in with your own account; follow its
   [setup instructions](https://code.claude.com/docs/en/setup).
-
-For live investigation of an AWS account, you also need:
-
-- An AWS account and credentials. We recommend least-privilege, read-only credentials
-  (see [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md)).
-- The [AWS Command Line Interface (AWS CLI)](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html),
-  to set up a credentials profile and confirm which account it uses.
 
 ## Quick start
 
@@ -154,10 +145,8 @@ Claude Code (see [Run it in Claude Code](#run-it-in-claude-code)).
 
 ### Investigate your own exported logs offline (no AWS access needed)
 
-The offline backend reads any directory you point `SEC_BUNDLE` at, so you can
-investigate your **own** exported logs the same way — without giving the agent live
-AWS access. This suits teams that would rather analyze an export than connect a
-credential.
+The tool server reads any directory you point `SEC_BUNDLE` at, so you can investigate
+your **own** exported logs the same way.
 
 A bundle is a directory with these files (the bundled sample is a complete worked
 example of the format):
@@ -173,9 +162,9 @@ example of the format):
 | `s3-access.jsonl` | Amazon S3 server access log records, one per line | Optional |
 
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
-shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required; any source you
-leave out is reported as a visibility gap during the investigation rather than causing
-an error, and malformed lines are skipped. Compare any file against
+shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required. For any source
+you leave out, the tools return no records rather than an error, and the agent treats
+that as a visibility gap. Malformed lines are skipped. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
@@ -195,38 +184,9 @@ SEC_BUNDLE=/path/to/my-bundle \
   npm start
 ```
 
-Your logs stay on your machine: this backend makes no network calls and needs no
-credentials. Name the account your logs come from in your opening message, so the
+The tool server makes no network calls and takes no credentials. With an AI host, the
+tool results still go to that host's model provider. Name the account your logs come from in your opening message, so the
 agent can confirm it is investigating the account you intend.
-
-### Investigate a live AWS account
-
-First confirm which account your credentials profile uses:
-
-```bash
-aws sts get-caller-identity --profile <your-profile>
-```
-
-Then start the tool server with that profile:
-
-```bash
-export SEC_BACKEND=aws
-export AWS_REGION=us-east-1
-export AWS_PROFILE=<your-profile>
-npm start
-```
-
-The agent can do whatever its credentials allow. We recommend least-privilege,
-read-only credentials; with a read-only IAM policy, AWS denies any write. The tool
-server reads credentials from the standard AWS credential chain. Credential values are
-never passed through the conversation or written into the agent configuration. See:
-
-- [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): ways to get credentials
-  (assume a read-only role, AWS IAM Identity Center, or console sign-in), in order of
-  preference.
-- [docs/IAM-POLICY.md](./docs/IAM-POLICY.md): the least-privilege read-only IAM policy,
-  mapping each tool to the AWS API and IAM action it needs
-  ([iam-readonly-policy.json](./docs/iam-readonly-policy.json)).
 
 ## Run it in Claude Code
 
@@ -237,8 +197,7 @@ Start a session limited to the investigation tools:
 ./adapters/claude-code/start.sh
 ```
 
-It uses the bundled sample by default. For your own exported logs or a live AWS account,
-see [adapters/claude-code/README.md](./adapters/claude-code/README.md).
+It uses the bundled sample by default. For your own exported logs, see [adapters/claude-code/README.md](./adapters/claude-code/README.md).
 
 **Start a new session for each investigation** so details from an earlier case don't
 carry into this one: run `start.sh` again.
@@ -249,9 +208,9 @@ review; reply to continue.
 
 **Name the account in scope.** Every evidence result reports the account ID it comes
 from. If your opening message puts a different account in scope, the agent stops at
-Phase 1 and asks you to reconnect or change the scope. The bundled sample uses account
-`111122223333`; in live mode, it's the account `aws sts get-caller-identity` reports for
-your profile.
+Phase 1 and asks you to start a new session with the right files or change the scope.
+The bundled sample uses account `111122223333`; for your own logs, it's the account
+they were exported from.
 
 ## Connect to an MCP host
 
@@ -261,9 +220,8 @@ rather than at `node`:
 
 - Many hosts start MCP servers with a reduced environment. Desktop apps on macOS get a
   minimal `PATH` that excludes Homebrew, nvm, and Volta, and some hosts omit `HOME`.
-- The launcher finds a supported `node` (22 or later), restores `HOME` and the AWS
-  config file locations, and puts the AWS CLI on `PATH` for profiles that use
-  `credential_process`. Then it starts the built server.
+- The launcher restores `HOME`, finds a supported `node` (22 or later), and starts the
+  built server.
 - Run `npm run build` first; the launcher starts the built server.
 
 A typical entry, in the JSON format most MCP hosts use (use absolute paths):
@@ -282,12 +240,6 @@ A typical entry, in the JSON format most MCP hosts use (use absolute paths):
   }
 }
 ```
-
-For live investigation, set `env` to `SEC_BACKEND=aws`, `AWS_REGION`, and optionally
-`AWS_PROFILE`. Never put credential values in the host configuration. If your host
-passes only selected environment variables to MCP servers, use a named profile or
-forward the AWS credential variables explicitly (see
-[docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md)).
 
 ## Score an investigation
 
@@ -313,7 +265,7 @@ demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer key and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
-docs/           Architecture, authentication, IAM policy
+docs/           Architecture, manual, product plan
 ```
 
 ## Documentation
@@ -326,8 +278,6 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, and
   the limits of each evidence source
-- [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): credential options for live mode
-- [docs/IAM-POLICY.md](./docs/IAM-POLICY.md): least-privilege read-only IAM policy
 - [workflow/README.md](./workflow/README.md): the investigation workflow
 - [catalog/README.md](./catalog/README.md): the technique catalog and its sources
 - [evaluation/README.md](./evaluation/README.md): the scoring rubric
@@ -336,15 +286,12 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 
 ## Safety
 
-- **IAM is the enforcement boundary.** Run the agent with a least-privilege, read-only
-  IAM role or user ([docs/IAM-POLICY.md](./docs/IAM-POLICY.md)). AWS denies any action
-  the policy doesn't explicitly allow, independent of the agent or its code. The agent
-  does not inspect its own permissions or refuse to start, so it can do whatever the
-  credentials you supply allow. We recommend read-only credentials.
-- **Defense in depth.** On top of IAM, the live backend calls only read APIs. On your
-  machine, the Claude Code adapter turns off shell, file and web tools (see
-  [adapters/claude-code/README.md](./adapters/claude-code/README.md)). These controls
-  reduce the chance of an unintended action, but they don't replace the IAM policy.
+- **Local files only.** The tool server reads only the files in the folder you give it,
+  makes no network calls and takes no credentials, so it has no path into an AWS account.
+- **No other tools.** The Claude Code adapter turns off shell, file and web tools on your
+  machine (see [adapters/claude-code/README.md](./adapters/claude-code/README.md)).
+- **Your AI host still sees the evidence.** Tool results go to the model provider of the
+  host you use, for example Anthropic when you use Claude Code.
 - **Drafts, not actions.** The agent presents assessments and stakeholder messages as
   drafts for review. It recommends remediation; it has no tools to perform it.
 

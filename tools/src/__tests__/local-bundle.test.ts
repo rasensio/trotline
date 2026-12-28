@@ -119,9 +119,20 @@ describe("buildBackendFromEnv", () => {
     expect(() => buildBackendFromEnv({} as NodeJS.ProcessEnv)).toThrow(/No backend selected/);
   });
 
-  it("throws for aws without region", () => {
-    expect(() =>
-      buildBackendFromEnv({ SEC_BACKEND: "aws" } as NodeJS.ProcessEnv),
-    ).toThrow(/AWS_REGION/);
+  it("does not suggest live AWS when nothing is configured (20261227-remove-live-aws/AC-4)", () => {
+    expect(() => buildBackendFromEnv({} as NodeJS.ProcessEnv)).toThrow(
+      /^(?!.*aws).*SEC_BACKEND=local.*SEC_BUNDLE/i,
+    );
   });
+
+  it.each(["aws", "AWS", "Aws"])(
+    "refuses SEC_BACKEND=%s, with and without a bundle (20261227-remove-live-aws/AC-3)",
+    (value) => {
+      for (const env of [{ SEC_BACKEND: value }, { SEC_BACKEND: value, SEC_BUNDLE: BUNDLE }]) {
+        expect(() => buildBackendFromEnv(env as NodeJS.ProcessEnv)).toThrow(
+          /Live AWS access was removed.*SEC_BACKEND=local.*SEC_BUNDLE/,
+        );
+      }
+    },
+  );
 });

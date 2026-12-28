@@ -1,12 +1,10 @@
 /**
  * Shared investigation types and the evidence-backend interface.
  *
- * The tool server is backend-agnostic: the same tools run against a local
- * scrubbed evidence bundle (the bundled sample or your own exported logs) or against a
- * customer's AWS account using read-only APIs. Both backends implement
- * `EvidenceBackend`.
+ * The tools call the `EvidenceBackend` interface, not a specific source. There is one
+ * backend today: a local evidence bundle (the bundled sample or your own exported logs).
  *
- * All backends are READ-ONLY. No method mutates AWS state or local data.
+ * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
 /** A normalized CloudTrail event (management or data). */
@@ -159,12 +157,12 @@ export interface EvidenceCoverage {
  * Read-only evidence backend. Implementations must never mutate state.
  */
 export interface EvidenceBackend {
-  /** Human-readable backend name, e.g. "local-bundle" or "aws:us-east-1". */
+  /** Human-readable backend name, e.g. "local-bundle:/path/to/evidence". */
   readonly name: string;
 
   /**
-   * Optional: report whether the evidence for a query was fully loaded. Backends
-   * that can truncate (e.g. paged live APIs) implement this; others omit it.
+   * Optional: report whether the evidence for a query was fully loaded. For backends
+   * that can truncate; the local bundle reads whole files and omits it.
    */
   coverage?(query: EventQuery): Promise<EvidenceCoverage>;
 
@@ -188,8 +186,8 @@ export interface EvidenceBackend {
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
-   * (e.g. the live AWS backend today) omits these, and the tools report the
-   * source as a visibility gap rather than erroring.
+   * omits these, and the tools report the source as a visibility gap rather than
+   * erroring.
    */
   searchDnsQueries?(query: LogQuery): Promise<DnsQuery[]>;
   searchFlowLogs?(query: LogQuery): Promise<FlowLog[]>;

@@ -1,8 +1,8 @@
 # Architecture
 
-Incident Response Agent is built as layers so the investigation behavior is portable: the same
-core runs offline against bundled evidence or live against a read-only AWS account,
-and any MCP-compatible agent host can drive it. The Claude Code adapter is a consumer,
+Incident Response Agent is built as layers so the investigation behavior is portable: the
+core runs offline against a folder of exported evidence, and any MCP-compatible agent
+host can drive it. The Claude Code adapter is a consumer,
 not the foundation.
 
 ## Layers
@@ -22,21 +22,21 @@ not the foundation.
                     |
         +-----------+-----------+
         v                       v
-  Evidence backends        TTC catalog        (catalog/)
-  local-bundle | aws        public TLP:CLEAR + MITRE
+  Evidence backend         TTC catalog        (catalog/)
+  local-bundle              public TLP:CLEAR + MITRE
         |                       ^
         v                       |
   Evidence sources -------------+
-  bundle (evidence/) | live read-only AWS APIs
+  bundle: a folder of exported files (evidence/)
 ```
 
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
   neutral text.
 - **Tool server** (`tools/`) is an MCP server exposing eight read-only tools. It is
-  backend-agnostic: the tools call an `EvidenceBackend` interface, not AWS directly.
-- **Backends** implement that interface. `local-bundle` reads a scrubbed evidence
-  export; `aws-readonly` calls live read APIs. Selection is environment-driven.
+  backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
+- **Backends** implement that interface. There is one today: `local-bundle` reads a
+  folder of exported evidence, set in the environment.
 - **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
   techniques with detection and mitigation guidance.
 - **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
@@ -46,8 +46,7 @@ not the foundation.
 
 1. An analyst describes a suspected event to the agent host.
 2. The agent works the six phases, calling tools to gather and correlate evidence.
-3. Each tool call goes through the selected backend to either the local bundle or
-   live read-only AWS APIs.
+3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result includes `account`, the AWS account ID the evidence comes
    from. The agent checks it against the case scope before investigating.
 4. `catalog_lookup` resolves observed events to techniques/tactics.
@@ -58,19 +57,18 @@ not the foundation.
 
 The tool server reads its backend from the environment (see `tools/`):
 
-- `SEC_BACKEND=local` + `SEC_BUNDLE=<path>` — offline; reads an evidence bundle.
-- `SEC_BACKEND=aws` + `AWS_REGION` (+ credentials) — live; read-only AWS APIs.
+- `SEC_BUNDLE=<path>` — the folder of exported files to read. Required.
+- `SEC_BACKEND=local` — optional; it is the only backend.
 
-The server never silently reaches AWS: with nothing configured it errors and asks
-for an explicit choice.
+With nothing configured, the server stops with an error that names these settings.
 
 ## Safety model
 
-- **Read-only API calls.** The `aws-readonly` backend imports only read
-  API commands (`LookupEvents`, `Describe*`, `List*`, `Get*`, and STS
-  `GetCallerIdentity`). It has no code path that changes account state. The
-  enforcement boundary is IAM: use the least-privilege read-only policy in
-  [IAM-POLICY.md](./IAM-POLICY.md).
+- **Local files only.** The tool server reads only the files in the folder you give it,
+  makes no network calls and takes no credentials. It has no code path into an AWS
+  account.
+- **The AI host is separate.** With an AI host, tool results still go to that host's
+  model provider.
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
   it does not act on them. In the Claude Code adapter, the agent can use only the
   eight read-only tools; shell, file and web tools are turned off.
@@ -82,22 +80,16 @@ for an explicit choice.
 The agent treats missing telemetry as a visibility gap, never as proof of a clean
 environment. Known limits:
 
-- **CloudTrail management events** — region-scoped via the live backend, ~90 days of
-  history through `LookupEvents`. A single query loads at most 10,000 events; if a
-  window holds more, the result includes a `coverage` warning naming the time range
-  that wasn't loaded. The offline bundle contains whatever was exported.
+- **CloudTrail management events** — the bundle contains whatever was exported. Check
+  that the export covers the regions and the time window of the case.
 - **CloudTrail data events** (S3 object-level, Bedrock knowledge base) — only exist
-  where a trail was configured to capture them, and are **not** retrievable through
-  the live backend's event-history lookup. Investigate them from delivered logs (the
-  bundle, CloudTrail Lake, or a log store).
-- **Network telemetry (VPC Flow Logs)** (`network_search`) — offline, read from
-  `flow-logs.jsonl` when the bundle includes it. In live mode flow logs are not
-  collected, and the tool answers `available: false` with a note to treat this as a
-  visibility gap. An empty result is also a visibility gap, not proof that nothing
-  happened.
-- **Automated findings** (`list_findings`) — empty if no GuardDuty detector is
-  enabled. In live mode it returns up to 50 findings per detector in the configured
-  region.
+  where a trail was configured to capture them, and only in the bundle when they were
+  exported.
+- **Network telemetry (VPC Flow Logs)** (`network_search`) — read from
+  `flow-logs.jsonl` when the bundle includes it. An empty result is a visibility gap,
+  not proof that nothing happened.
+- **Automated findings** (`list_findings`) — empty if the bundle has no findings, for
+  example because no GuardDuty detector was enabled.
 
 ## Sample data
 
