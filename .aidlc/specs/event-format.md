@@ -19,3 +19,8 @@ _Last changed by 20261227-ocsf-types-and-validation, 2026-12-28._
 `docs/ocsf-aws-mapping.md` gives the OCSF class for each AWS event type, and an OCSF path or a reason for having none for every tool filter and returned field. `npm test` fails when a filter or returned field has no row, or when a path does not exist in the pinned schema.
 
 _Last changed by 20261227-ocsf-types-and-validation, 2026-12-28._
+
+### Requirement: Convert source records through one normalizer interface
+The code exports one vendor-neutral interface for turning source records into OCSF events. A record gives zero or more events, or is reported as unparsed or unclassified with a reason. The result can also carry the original record, the fields the source did not supply, and the scope of the evidence. Tests try the interface on synthetic Okta System Log records. The running server does not use it yet.
+
+_Last changed by 20261227-normalizer-interface, 2026-12-28._
