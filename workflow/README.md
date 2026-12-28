@@ -74,6 +74,8 @@ as proof of a clean environment. Known limits the agent should surface:
   source. Without `coverage`, every record in the files was read.
 - A value that the log did not supply is `not provided by source`, and `notProvided` names
   the field.
+- Known kinds of secret are hidden, also in original records, and `hiddenSecrets` counts them.
+  Other secrets are not found.
 
 ## Using the prompt
 

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -27,6 +28,7 @@ import {
   userManagement,
 } from "./ocsf/examples.js";
 import { storedSchema, validateEvent } from "./ocsf/validate.js";
+import { GITHUB_TOKEN, PASSWORD } from "./secret-examples.js";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const schema = storedSchema();
@@ -136,9 +138,9 @@ function follow(classUid: string, path: string): { problem?: string; steps: Step
 
 // --- What the tools take and return ---------------------------------------------
 
-/** Names of all fields: "events[].eventTime". What is under `raw` and `attributes` is free-form. */
+/** Names of all fields: "events[].eventTime". What is under `raw`, `attributes` and `hiddenSecrets` is free-form. */
 function fieldNames(value: unknown, name = ""): string[] {
-  if (/(^|\.)(raw|attributes)$/.test(name)) return [name];
+  if (/(^|\.)(raw|attributes|hiddenSecrets)$/.test(name)) return [name];
   if (Array.isArray(value)) {
     // A list of plain values, such as catalog guidance, is one field.
     return value.some((item) => typeof item === "object") ? value.flatMap((item) => fieldNames(item, `${name}[]`)) : [];
@@ -211,6 +213,27 @@ beforeAll(async () => {
     await fixture.close();
   }
 
+  // The count of hidden secrets, which every tool can return.
+  const folder = mkdtempSync(join(tmpdir(), "ocsf-mapping-"));
+  try {
+    const record = JSON.stringify({ eventName: GITHUB_TOKEN, password: PASSWORD });
+    for (const file of ["cloudtrail-mgmt", "dns-queries", "flow-logs", "s3-access"]) writeFileSync(join(folder, `${file}.jsonl`), record);
+    writeFileSync(join(folder, "findings.json"), `[${record}]`);
+    writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));
+    const secrets = await connectTo(new LocalBundleBackend(folder));
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+      addFields(name, await answerOf(secrets, name));
+    }
+    const { events } = JSON.parse(await answerOf(secrets, "evidence_search"));
+    addFields("get_original", await answerOf(secrets, "get_original", { id: events[0].original.id }));
+    addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "eventName" }));
+    addFields("query_state", await answerOf(secrets, "query_state", { kind: "iam-users" }));
+    addFields("catalog_lookup", await answerOf(secrets, "catalog_lookup", { event: GITHUB_TOKEN }));
+    await secrets.close();
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+
   // Fields that only the stand-in shows.
   const none = async () => [];
   const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
@@ -244,6 +267,7 @@ describe("the mapping document", () => {
     expect([...fields.get("evidence_search")!]).toContain("coverage.note");
     expect([...fields.get("dns_search")!]).toEqual(expect.arrayContaining(["note", "records[].rcode"]));
     expect([...fields.get("catalog_lookup")!]).toContain("error");
+    for (const [tool, names] of fields) expect([...names], tool).toContain("hiddenSecrets");
   });
 
   it("has a row for every filter, and no other (20261227-ocsf-types-and-validation/AC-9)", () => {

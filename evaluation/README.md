@@ -19,8 +19,10 @@ evaluation/
   reference-queries.ts      # the queries behind those answers
   reference-results.ts      # runs the queries and compares the answers
   update-reference-results.ts   # rewrites the answers (npm run reference:update)
+  large-bundle.ts           # generates and measures 500,000 events (npm run benchmark)
   __tests__/score.test.ts   # locks in scorer behavior
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
+  __tests__/large-bundle.test.ts        # checks the generator with a small bundle
   README.md
 ```
 
