@@ -11,4 +11,4 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 - [x] T7: Add `--scope` and `--accept-unknown-scope` to `start.sh`, check the settings before Claude Code starts, and show both settings in the MCP host set-up in `README.md` (AC-11)
 - [x] T8: Write the "Evidence scope" section of the system prompt, point Phase 1, the guardrails, "Blocked phase", the assessment and the report schema to it, rebuild the prompt, and test every rule (AC-14, AC-15, AC-16, AC-17)
 - [x] T9: Explain scopes in `README.md`, the architecture document, the adapter, the demo and the tool descriptions, say which sources of each sample bundle need accepting, and accept them in the opening message of the demo (AC-18, AC-20)
-- [ ] T10: Repeat the measurement with 500,000 events and record it in `docs/ARCHITECTURE.md` (AC-25)
+- [x] T10: Repeat the measurement with 500,000 events and record it in `docs/ARCHITECTURE.md` (AC-25)
