@@ -29,6 +29,28 @@ const NO_EFFECT: Record<string, string[]> = {
   query_state: ["region"],
 };
 
+/** The fields each tool's `contains` looks in. */
+const CONTAINS_FIELDS: Record<string, string[]> = {
+  evidence_search: ["eventName", "principal", "userAgent", "sourceIPAddress"],
+  list_findings: ["type", "title", "description"],
+  dns_search: ["queryName"],
+  network_search: ["srcAddr", "dstAddr", "dstPort"],
+  s3_access_search: ["bucket", "key", "operation"],
+};
+
+/** Filters that ignore upper and lower case. */
+const ANY_CASE: [tool: string, name: string][] = [
+  ["evidence_search", "principal"],
+  ["evidence_search", "contains"],
+  ["evidence_aggregate", "principal"],
+  ["evidence_aggregate", "contains"],
+  ["list_findings", "type"],
+  ["list_findings", "resourceType"],
+  ["list_findings", "contains"],
+  ["dns_search", "contains"],
+  ["s3_access_search", "contains"],
+];
+
 /** Answers that are empty today, and correctly so. */
 const EMPTY = [
   "demo-incident/network_search/action-reject.json",
@@ -167,6 +189,36 @@ describe("stored results", () => {
       for (const q of using(parameter)) expect(stored(q)).toEqual(await runWithout(q, parameter.name));
     },
   );
+
+  // 20261227-aws-reference-results/AC-4, code-review F2
+  it.each(Object.entries(CONTAINS_FIELDS).flatMap(([tool, fields]) => fields.map((field) => ({ tool, field, fields }))))(
+    "show $tool contains matching on $field alone",
+    ({ tool, field, fields }) => {
+      const matched = referenceQueries.some((q) => {
+        if (q.tool !== tool || typeof q.arguments.contains !== "string") return false;
+        const needle = q.arguments.contains.toLowerCase();
+        const a = stored(q);
+        const records = (a.events ?? a.findings ?? a.records ?? []) as unknown as Record<string, unknown>[];
+        return records.some((r) => fields.every((f) => String(r[f]).toLowerCase().includes(needle) === (f === field)));
+      });
+      expect(matched).toBe(true);
+    },
+  );
+
+  // 20261227-aws-reference-results/AC-4, code-review F2
+  it.each(ANY_CASE)("show %s %s ignoring upper and lower case", (tool, name) => {
+    const queries = referenceQueries.filter((q) => q.tool === tool && typeof q.arguments[name] === "string");
+    const sameButForCase = (a: ReferenceQuery, b: ReferenceQuery) =>
+      a.bundle === b.bundle &&
+      a.arguments[name] !== b.arguments[name] &&
+      JSON.stringify(a.arguments).toLowerCase() === JSON.stringify(b.arguments).toLowerCase();
+    const pairs = queries.flatMap((a) => queries.filter((b) => sameButForCase(a, b)).map((b) => [a, b]));
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const [a, b] of pairs) {
+      expect(size(stored(a))).toBeGreaterThan(0);
+      expect(stored(a)).toEqual(stored(b));
+    }
+  });
 
   // 20261227-aws-reference-results/AC-4
   it("are empty only where that is known to be right", () => {

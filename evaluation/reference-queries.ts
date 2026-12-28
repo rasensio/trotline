@@ -23,7 +23,7 @@ type NamedArguments = Record<string, Arguments>;
 
 interface BundleValues {
   cloudTrail: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
-  findings: { filters: NamedArguments; combined: Arguments };
+  findings: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
   /** State kind -> selector. */
   state: Record<string, string>;
   dns: LogValues;
@@ -79,6 +79,7 @@ const values: Record<BundleName, BundleValues> = {
         limit: { limit: 2 },
       },
       combined: { type: "S3", minSeverity: 5, resourceType: "S3Bucket" },
+      extra: {},
     },
     state: {
       "iam-users": "data-engineer",
@@ -162,6 +163,10 @@ const values: Record<BundleName, BundleValues> = {
         limit: { limit: 2 },
       },
       combined: { region: "us-east-1", minSeverity: 5, resourceType: "AccessKey" },
+      extra: {
+        "contains-title": { contains: "queried" },
+        "contains-description": { contains: "pool.coinmine" },
+      },
     },
     state: {
       "iam-users": "vendor.support",
@@ -222,6 +227,20 @@ function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
+/** The named text filters again in the other letter case, which must not change the answer. */
+function inOtherCase(filters: NamedArguments, names: string[]): NamedArguments {
+  const flip = (value: unknown) => {
+    const text = String(value);
+    return text === text.toUpperCase() ? text.toLowerCase() : text.toUpperCase();
+  };
+  return Object.fromEntries(
+    names.map((name) => [
+      `${name}-other-case`,
+      Object.fromEntries(Object.entries(filters[name]).map(([key, value]) => [key, flip(value)])),
+    ]),
+  );
+}
+
 function logQueries(v: LogValues): NamedArguments {
   return {
     all: ALL,
@@ -235,9 +254,11 @@ function logQueries(v: LogValues): NamedArguments {
 
 function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
   const iam = { eventSource: "iam.amazonaws.com" };
+  const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["principal", "contains"]);
   return {
     evidence_search: {
       ...logQueries(v.cloudTrail),
+      ...withEach(eventsInOtherCase, ALL),
       "mutating-only-true": { ...iam, mutatingOnly: true },
       "mutating-only-false": { ...iam, mutatingOnly: false },
       "errors-only": { ...iam, errorsOnly: true },
@@ -245,13 +266,20 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
     evidence_aggregate: {
       ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
       ...withEach(v.cloudTrail.filters, { mode: "eventName" }),
+      ...withEach(eventsInOtherCase, { mode: "eventName" }),
       "errors-only": { mode: "eventName", errorsOnly: true },
       "mutating-only-true": { mode: "eventName", mutatingOnly: true },
       "mutating-only-false": { mode: "eventName", mutatingOnly: false },
       "limit-3": { mode: "eventName", limit: 3 },
       combined: { mode: "principal", ...v.cloudTrail.combined },
     },
-    list_findings: { all: {}, ...v.findings.filters, combined: v.findings.combined },
+    list_findings: {
+      all: {},
+      ...v.findings.filters,
+      ...inOtherCase(v.findings.filters, ["type", "resource-type", "contains"]),
+      combined: v.findings.combined,
+      ...v.findings.extra,
+    },
     query_state: {
       ...Object.fromEntries(
         Object.entries(v.state).flatMap(([kind, selector]) => [
@@ -266,7 +294,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       "technique-id": { techniqueId: "T1496.A007" },
       "tactic-id": { tacticId: "TA0003" },
     },
-    dns_search: logQueries(v.dns),
+    dns_search: { ...logQueries(v.dns), ...withEach(inOtherCase(v.dns.filters, ["contains"]), ALL) },
     network_search: {
       ...logQueries(v.flows),
       "action-accept": { action: "ACCEPT", until: v.flows.actionUntil },
@@ -274,6 +302,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
     },
     s3_access_search: {
       ...logQueries(v.s3Access),
+      ...withEach(inOtherCase(v.s3Access.filters, ["contains"]), ALL),
       "errors-only": { errorsOnly: true, contains: v.s3Access.errorsContains },
     },
   };
