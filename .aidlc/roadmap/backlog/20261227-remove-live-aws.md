@@ -12,7 +12,7 @@ history:
 requirements: [FND-007]
 milestone: stage-0
 run: autopilot
-priority: 4
+priority: 2
 ---
 # Remove live AWS access and keep exported AWS logs
 

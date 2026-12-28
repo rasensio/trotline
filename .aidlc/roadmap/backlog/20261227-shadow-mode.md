@@ -12,7 +12,7 @@ history:
 requirements: [EVL-008, EVL-009]
 milestone: stage-6
 run: autopilot
-priority: 46
+priority: 45
 ---
 # Add shadow mode and the unattended quality tests
 

@@ -12,7 +12,7 @@ history:
 requirements: [EVL-003, EVL-004]
 milestone: stage-4
 run: autopilot
-priority: 21
+priority: 20
 ---
 # Make the scorer vendor-neutral and harder to fool
 

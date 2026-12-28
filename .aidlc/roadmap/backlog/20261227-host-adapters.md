@@ -12,7 +12,7 @@ history:
 requirements: [WRK-005, SAF-006]
 milestone: stage-2
 run: autopilot
-priority: 15
+priority: 14
 ---
 # Update the Claude Code adapter
 

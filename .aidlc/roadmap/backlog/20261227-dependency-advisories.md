@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-27 }
+  - { status: backlog, at: 2026-12-28 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 1
 ---
 # Update the two packages with known security advisories
 
@@ -41,6 +44,12 @@ Maintainers, and anyone who installs the project.
 ## What success looks like
 
 `npm audit` reports neither advisory, and `npm ci`, `npm run build` and `npm test` pass on Node 22.
+
+## Acceptance criteria
+
+- AC-1: `package-lock.json` resolves `vite` and `hono` to versions with neither advisory, and `npm audit` reports neither GHSA-p4f5-76q4-ffq7 nor GHSA-fchq-xxfc-3c5m.
+- AC-2: `npm ci`, `npm run build` and `npm test` pass on Node 22, and the pull request check is green.
+- AC-3: `package.json` changes only where an existing version range or override would block a fixed version.
 
 ## Out of scope
 
