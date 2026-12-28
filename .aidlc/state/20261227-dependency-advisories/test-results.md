@@ -19,7 +19,7 @@ The change updates installed packages and adds no code, so no test file was adde
 | Check | Result |
 |---|---|
 | `vite` and `hono` copies | one each: `vite` 8.3.8 (fixed since 8.3.7), `hono` 4.13.28 (fixed since 4.13.26) |
-| Changed lock file entries | 20 updated, 6 new, none removed. Besides version, address and hash: six Linux `rolldown` entries gained a `libc` field, and the dependency lists of `vite` and `rolldown` changed with their versions |
+| Changed lock file entries | 19 updated, 6 new, none removed. Besides version, address and hash: six Linux `rolldown` entries gained a `libc` field, and the dependency lists of `vite` and `rolldown` changed with their versions |
 | Source of changed entries | all from `https://registry.npmjs.org/` with a SHA-512 integrity hash |
 | `npm ci` | exit 0, 173 packages |
 | `npm run build` | exit 0 |

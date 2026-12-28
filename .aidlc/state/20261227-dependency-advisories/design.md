@@ -6,7 +6,7 @@ Source: `requirements.md`. The **lock file** is `package-lock.json`: it records 
 
 Only the lock file changes. `vite` moves from 8.3.5 to 8.3.8 and `hono` from 4.13.21 to 4.13.28, with the packages the new `vite` requires. `package.json`, the code, the tests and the pull request check stay as they are.
 
-This exact change was tried on 2026-12-28 on a copy outside the repository. On Node 22.24.0 in a container, `npm ci` and `npm run build` succeeded, all 158 tests passed, and `npm audit` found nothing. Implementation and testing must still repeat this on the branch.
+This change, with `@rolldown/pluginutils` still at 1.1.2, was tried on 2026-12-28 on a copy outside the repository. On Node 22.24.0 in a container, `npm ci` and `npm run build` succeeded, all 158 tests passed, and `npm audit` found nothing. Implementation and testing must still repeat this on the branch.
 
 ## Existing code this builds on
 
@@ -32,8 +32,9 @@ The lock file holds one copy of each. These entries change with `vite`:
 
 - `rolldown`, its bundler, and the `@rolldown/binding-*` packages: 1.2.15 to 1.2.19.
 - `@oxc-project/types`: 0.155.0 to 0.156.0.
-- `@rolldown/pluginutils`: 1.0.1 to 1.1.2. `rolldown` asks for `^1.0.0`, so 1.0.1 would also do; the commands below moved it within that range, and this is accepted (code-review F3).
 - Six new entries, for a WebAssembly build of `rolldown`: `@rolldown/binding-wasm32-wasi`, `@emnapi/core`, `@emnapi/runtime`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime` and `@tybys/wasm-util`.
+
+`@rolldown/pluginutils` stays at 1.0.1. The commands below move it to 1.1.2, but `rolldown` accepts 1.0.1, so `requirements.md` puts that update out of scope. Its entry is put back to the one on `main` (code-review F3 and F9).
 
 Any other changed package is unexpected and must be explained before the commit.
 

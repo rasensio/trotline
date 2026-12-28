@@ -15,7 +15,7 @@
 
 **Lock file, on this machine (Node 24.15.0, npm 12.2.2):**
 
-- The changed packages are exactly those listed in `design.md`: 20 updated, 6 new, none removed.
+- The changed packages are those listed in `design.md`: 19 updated, 6 new, none removed. Commit `fc31704` also moved `@rolldown/pluginutils` to 1.1.2; review put it back to 1.0.1 (code-review F9).
 - Each changed entry has an `https://registry.npmjs.org/` address and a SHA-512 integrity hash.
 - `npm audit` found 0 vulnerabilities, so it reports neither advisory.
 - `git diff main -- package.json` prints nothing.

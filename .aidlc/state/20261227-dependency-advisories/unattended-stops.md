@@ -65,3 +65,11 @@
 **Type:** interpretation
 **Why:** it is a dependency of `vite`'s bundler, used only in development, and the build, tests and audit pass with it. To switch, restore its entry from the lock file before this change and repeat the Node 22 run.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 9. Entry 8 reversed: the package is back at its old version — pluginutils-restored
+
+**Source:** `.aidlc/resources/rules/departures.md`, Unattended; code-review F9
+**Instruction:** "build what was agreed, even when another option looks better"
+**Decided:** put `@rolldown/pluginutils` back to 1.0.1, the version on `main`. This replaces the decision in entry 8. `design.md` had listed 1.1.2 and now says why it stays at 1.0.1.
+**Type:** interpretation
+**Why:** `requirements.md` rules out updates that the new versions do not require, and `rolldown` accepts 1.0.1. The scope boundary comes before the design's package list.
