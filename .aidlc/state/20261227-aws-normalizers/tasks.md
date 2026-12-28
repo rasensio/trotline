@@ -1,7 +1,7 @@
 # Tasks
 
 - [x] T1: Add `tools/src/aws/fields.ts`, `iam-calls.ts` and `cloudtrail.ts`, with `aws-cloudtrail.test.ts` (AC-1, AC-3, AC-4, AC-5, AC-6)
-- [ ] T2: Add `tools/src/aws/guardduty.ts` with `aws-guardduty.test.ts` (AC-1, AC-3, AC-4, AC-5) (wave: 1)
+- [x] T2: Add `tools/src/aws/guardduty.ts` with `aws-guardduty.test.ts` (AC-1, AC-3, AC-4, AC-5) (wave: 1)
 - [ ] T3: Add `tools/src/aws/dns.ts` with `aws-dns.test.ts` (AC-1, AC-3, AC-4, AC-5) (wave: 1)
 - [ ] T4: Add `tools/src/aws/flow-logs.ts` with `aws-flow-logs.test.ts` (AC-1, AC-3, AC-4, AC-5) (wave: 1)
 - [ ] T5: Add `tools/src/aws/s3-access.ts` with `aws-s3-access.test.ts` (AC-1, AC-3, AC-4, AC-5) (wave: 1)
