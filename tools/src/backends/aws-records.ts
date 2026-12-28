@@ -8,7 +8,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs";
 import { basename } from "node:path";
 import { cloudTrail } from "../aws/cloudtrail.js";
 import { resolverDns } from "../aws/dns.js";
@@ -217,7 +217,14 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
   const seen = new Map<string, number>();
   const kept = once();
   for (const place of places) {
-    const original = textAt(place.bytes, place.start, place.end);
+    let original: string;
+    try {
+      original = textAt(place.bytes, place.start, place.end);
+    } catch {
+      // It is longer than the longest text that Node.js allows.
+      counts.notParsed++;
+      continue;
+    }
     if (!original) continue;
     const raw = parse(original);
     if (!isFields(raw)) {
@@ -253,23 +260,52 @@ function parse(json: string): unknown {
 
 const LINE_BREAK = 0x0a;
 
-/** The lines of a file. A line break is one byte, which is never part of another character. */
-function* linesOf(path: string): Iterable<Place> {
-  const bytes = readFileSync(path);
-  for (let start = 0, line = 1; start < bytes.length; line++) {
-    const next = bytes.indexOf(LINE_BREAK, start);
-    const end = next < 0 ? bytes.length : next;
-    yield { bytes, start, end, name: `line ${line}` };
-    start = end + 1;
+/** A file can be larger than the longest text that Node.js allows, so it is read in parts. */
+const BLOCK_SIZE = 16 * 1024 * 1024;
+
+/** The parts of a file. Each one ends after a line break, or at the end of the file. */
+function* blocksOf(path: string, blockSize: number): Iterable<Buffer> {
+  const file = openSync(path, "r");
+  try {
+    /** The start of a line whose end was not read yet. */
+    let rest = Buffer.alloc(0);
+    for (;;) {
+      // Twice as much for a line longer than a block, so that it is not copied too often.
+      const wanted = Math.max(blockSize, rest.length);
+      const block = Buffer.allocUnsafe(rest.length + wanted);
+      rest.copy(block);
+      const count = readSync(file, block, rest.length, wanted, null);
+      if (count === 0) break;
+      const filled = block.subarray(0, rest.length + count);
+      const cut = filled.lastIndexOf(LINE_BREAK) + 1;
+      if (cut > 0) yield filled.subarray(0, cut);
+      rest = filled.subarray(cut);
+    }
+    if (rest.length > 0) yield rest;
+  } finally {
+    closeSync(file);
   }
 }
 
-/** Reads a file with one record per line. A missing file gives no records. */
-export function loadLines<V>(path: string, source: AwsSource<V>): LoadedFile<V> {
+/** The lines of a file. A line break is one byte, which is never part of another character. */
+function* linesOf(path: string, blockSize: number): Iterable<Place> {
+  let line = 1;
+  for (const bytes of blocksOf(path, blockSize)) {
+    for (let start = 0; start < bytes.length; line++) {
+      const next = bytes.indexOf(LINE_BREAK, start);
+      const end = next < 0 ? bytes.length : next;
+      yield { bytes, start, end, name: `line ${line}` };
+      start = end + 1;
+    }
+  }
+}
+
+/** Reads a file with one record per line. A missing file gives no records. Only tests give a block size. */
+export function loadLines<V>(path: string, source: AwsSource<V>, blockSize = BLOCK_SIZE): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
   // The normalizer takes the text. It is written again only for a copy with a stand-in time.
   const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
-  return loadRecords(linesOf(path), { file: basename(path), source, asGiven });
+  return loadRecords(linesOf(path, blockSize), { file: basename(path), source, asGiven });
 }
 
 /**
