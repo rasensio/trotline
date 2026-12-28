@@ -1,0 +1,13 @@
+layers:
+  - file: secure-defaults.md
+    name: secure-defaults
+  - file: accessibility.md
+    name: accessibility
+  - file: api-conventions.md
+    name: api-conventions
+  - always_pointer: true
+    file: lessons-digest.md
+    name: lessons-digest
+  - file: mermaid-diagrams.md
+    name: mermaid-diagrams
+    on_demand: true

@@ -1,0 +1,14 @@
+version: 1
+actions:
+  - id: retrospective-on-complete
+    event: on-instance-complete
+    enabled: true
+    blocking: false
+    description: Marks the instance retro-pending in the git common dir; the aidlc-retrospective skill picks it up (feedback-loop AC-23).
+    use: retro-pending
+  - id: roadmap-done-on-complete
+    event: on-instance-complete
+    enabled: true
+    blocking: false
+    description: Moves the roadmap item whose promoted_to names this instance into .aidlc/roadmap/done/ (roadmap-revamp/AC-12).
+    use: roadmap-done

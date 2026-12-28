@@ -1,0 +1,3 @@
+# AIDLC append-only logs merge cleanly across worktree branches
+.aidlc/state/**/transitions.log merge=union
+.aidlc/guidance/lessons.md merge=union

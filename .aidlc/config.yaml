@@ -1,0 +1,25 @@
+actions: []
+claim_timeout_minutes: 60
+defaults:
+  scope: standard
+  template: quick-feature
+host: github
+platforms:
+  - claude-code
+roadmap:
+  item_fields:
+    - name: requirements
+      required: true
+      default: []
+skill_tiers:
+  mechanical:
+    model: sonnet
+  reasoning:
+    model: opus
+  review:
+    model: fable
+  standard:
+    model: opus
+stalled_threshold_days: 7
+version: 1
+aidlc_version: 2.108.0
