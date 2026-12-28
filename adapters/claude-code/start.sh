@@ -77,9 +77,9 @@ else
   echo "Backend: offline bundle (${SEC_BUNDLE})" >&2
 fi
 
-# Keep this repository's own development setup out of the investigation. AGENTS.md
-# carries the same methodology with Codex-specific instructions, CLAUDE.md is for
-# people developing this project, and .claude/settings.json adds development hooks.
+# Keep this repository's own development setup out of the investigation. AGENTS.md and
+# CLAUDE.md are both for people developing this project, and .claude/settings.json adds
+# development hooks.
 cd "$REPO_ROOT"
 exec claude \
   --system-prompt-file "${ADAPTER_DIR}/prompt.md" \

@@ -1,0 +1,4 @@
+from: stale-prompt-test-in-copy
+to: generated-prompts
+type: custom:guards
+lastVerified: 2026-12-28T03:24:54.205Z

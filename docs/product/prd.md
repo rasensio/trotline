@@ -156,7 +156,7 @@ Make the repository safe to develop with agents, and record today's behaviour be
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| FND-001 | P0 | Move the investigator instructions out of the root `AGENTS.md`, so coding agents and AIDLC can use that file. | A coding agent opened at the root gets development instructions. The Codex investigation flow still works from its new documented location. |
+| FND-001 | P0 | Move the investigator instructions out of the root `AGENTS.md`, so coding agents and AIDLC can use that file. | A coding agent opened at the root gets development instructions. An investigation started with the Claude Code adapter does not load that file. |
 | FND-002 | P0 | Ensure no prompt generator overwrites a file AIDLC manages. | Running every compose script leaves AIDLC-managed files unchanged. |
 | FND-003 | P0 | Run build and tests automatically on every pull request. | A failing test blocks the check. The check is `.github/workflows/ci.yml`. |
 | FND-004 | P0 | Record reference results for the AWS sample before refactoring. | Stored results cover all eight tools, all five grouping modes and each search filter. |
@@ -392,7 +392,7 @@ The PRD assumes the proposed answer until someone decides otherwise.
 
 ## 11. Converting this to a roadmap
 
-**Install AIDLC with care.** AIDLC's Codex setup adds a managed block to the root `AGENTS.md`. In this repository, `adapters/codex/compose-agents.sh` overwrites that whole file. Its current content also tells any agent that reads it to act as a read-only investigator that must not write files. Deliver FND-001 and FND-002 first, before letting agents work unattended.
+**Install AIDLC with care.** AIDLC can add a managed block to the root `AGENTS.md`. This is safe: the root file holds development instructions, and no script writes it (FND-001 and FND-002).
 
 **Track coverage.** Declare the `requirements` field in `.aidlc/config.yaml`, so every item states what it delivers:
 

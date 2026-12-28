@@ -1,0 +1,12 @@
+id: codex-investigator-profile
+type: decision
+name: "Retired: Codex investigations load through a profile"
+description: Retired 2026-12-28. The Codex adapter was removed when Rodrigo decided to support
+  Claude Code only (Amendment 1 of 20261227-free-root-agent-instructions). The profile and its
+  prompt no longer exist.
+confidence: 0.1
+source: .aidlc/state/20261227-free-root-agent-instructions/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T13:33:26.148Z
+metadata: {}

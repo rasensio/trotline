@@ -1,9 +1,9 @@
 # Claude Code Adapter
 
 Run Incident Response Agent's AWS security investigation in
-[Claude Code](https://code.claude.com/docs/en/overview). Claude Code drives the same
-read-only MCP tool server (`tools/`) and six-phase methodology (`workflow/`) as the
-other adapters.
+[Claude Code](https://code.claude.com/docs/en/overview). Claude Code drives the
+read-only MCP tool server (`tools/`) and follows the six-phase methodology
+(`workflow/`).
 
 [`start.sh`](./start.sh) starts a Claude Code session with:
 
@@ -75,10 +75,9 @@ span). That keeps the CloudTrail load small and the run fast.
 
 ## Notes
 
-- **Starting `claude` directly doesn't apply these limits.** Recent versions of Claude
-  Code read the root `AGENTS.md`, which carries the same methodology written for Codex,
-  but without the `sec_tools` server or the tool restrictions. Use `start.sh` to
-  investigate.
+- **Starting `claude` directly doesn't apply these limits.** You get a session for
+  developing this project, without the investigation methodology, the `sec_tools` server,
+  or the tool restrictions. Use `start.sh` to investigate.
 - **Your own Claude Code configuration still applies.** Your user settings, hooks, and
   personal `CLAUDE.md` are loaded as in any session. This repository's own development
   settings, hooks, and `CLAUDE.md` are not.
