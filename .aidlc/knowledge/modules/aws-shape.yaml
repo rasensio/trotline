@@ -1,0 +1,10 @@
+id: aws-shape
+type: module
+name: The way back to the AWS shape
+description: "tools/src/backends/aws-shape.ts writes OCSF events back in the shape the tools return.
+  Temporary: Stage 2 removes it. Filters read events through event-values.ts instead."
+confidence: 0.9
+source: tools/src/backends/aws-shape.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:41:07.402Z

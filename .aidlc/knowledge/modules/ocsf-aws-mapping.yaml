@@ -2,10 +2,11 @@ id: ocsf-aws-mapping
 type: module
 name: AWS to OCSF mapping
 description: "docs/ocsf-aws-mapping.md: the OCSF class, path and fallback for every AWS event,
-  filter and returned field. ocsf-mapping.test.ts reads its tables, so a changed tool needs a
-  changed row."
+  filter and returned field, the rules the AWS normalizers follow, and the unusual inputs whose
+  answer changed. ocsf-mapping.test.ts reads its tables, so a changed tool needs a changed row."
 confidence: 0.9
 source: docs/ocsf-aws-mapping.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T15:13:14.049Z
+lastVerified: 2026-12-28T17:42:26.316Z
+metadata: {}

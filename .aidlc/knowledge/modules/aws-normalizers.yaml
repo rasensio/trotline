@@ -1,0 +1,11 @@
+id: aws-normalizers
+type: module
+name: AWS normalizers
+description: "tools/src/aws/: one normalizer each for CloudTrail, GuardDuty, Resolver DNS, VPC Flow
+  Logs and S3 access logs, with shared readers in fields.ts. They follow docs/ocsf-aws-mapping.md,
+  and tests compare the two."
+confidence: 0.9
+source: tools/src/aws/cloudtrail.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:41:07.230Z

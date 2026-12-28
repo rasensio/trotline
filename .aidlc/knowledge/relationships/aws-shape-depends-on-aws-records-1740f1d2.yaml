@@ -1,0 +1,4 @@
+from: aws-shape
+to: aws-records
+type: depends-on
+lastVerified: 2026-12-28T17:41:08.193Z
