@@ -1,0 +1,10 @@
+id: hono-latest-4-13-security-release
+type: decision
+name: Take hono 4.13.28, not the first fixed 4.13.26
+description: 4.13.27 and 4.13.28 fix further security problems in hono. The existing override range
+  allows them, so package.json is unchanged.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T13:38:18.582Z

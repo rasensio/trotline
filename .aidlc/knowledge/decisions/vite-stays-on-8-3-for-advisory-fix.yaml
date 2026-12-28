@@ -1,0 +1,10 @@
+id: vite-stays-on-8-3-for-advisory-fix
+type: decision
+name: Fix the vite advisory with 8.3.8, not 8.4.6
+description: 8.3.8 is the last fix release of the line in use and older than 8.4.6, which npm audit
+  fix picks. Both passed the trial on Node 22. Lock file only; package.json unchanged.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T13:38:18.438Z
