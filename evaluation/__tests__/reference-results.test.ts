@@ -1,8 +1,17 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, sep } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { referenceQueries, type BundleName, type ReferenceQuery } from "../reference-queries.js";
-import { RESULTS_DIR, connect, resultFile, runQueries } from "../reference-results.js";
+import {
+  RESULTS_DIR,
+  compare,
+  connect,
+  describeDifferences,
+  resultFile,
+  runQueries,
+} from "../reference-results.js";
+import { updateReferenceResults } from "../update-reference-results.js";
 
 const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 
@@ -185,6 +194,135 @@ describe("stored results", () => {
       expect(records.length, key).toBeGreaterThan(0);
       const missing = records.map((r) => JSON.stringify(r)).filter((r) => !seen.get(key)?.has(r));
       expect(missing, key).toEqual([]);
+    }
+  });
+});
+
+/** Every file in a folder with its content. */
+function filesIn(folder: string): Record<string, string> {
+  return Object.fromEntries(
+    readdirSync(folder, { recursive: true, encoding: "utf-8" })
+      .filter((f) => statSync(join(folder, f)).isFile())
+      .sort()
+      .map((f) => [f, readFileSync(join(folder, f), "utf-8")]),
+  );
+}
+
+describe("comparison", () => {
+  it("finds no difference between today's answers and the stored results", async () => {
+    const differences = compare(await runQueries());
+    if (differences.length) expect.fail(describeDifferences(differences));
+  });
+
+  describe("with a copy of the results", () => {
+    let copy: string;
+    beforeEach(() => {
+      copy = mkdtempSync(join(tmpdir(), "trotline-reference-"));
+      cpSync(RESULTS_DIR, copy, { recursive: true });
+    });
+    afterEach(() => rmSync(copy, { recursive: true, force: true }));
+
+    it("names each changed, missing and unexpected result, and writes nothing", async () => {
+      const changed = "sample-incident/evidence_search/region.json";
+      const missing = "demo-incident/dns_search/combined.json";
+      const unexpected = "demo-incident/dns_search/no-such-query.json";
+      const text = readFileSync(join(copy, changed), "utf-8");
+      writeFileSync(join(copy, changed), text.replace('"count": 5,', '"count": 6,'));
+      rmSync(join(copy, missing));
+      writeFileSync(join(copy, unexpected), "{}\n");
+      const before = filesIn(copy);
+
+      const differences = compare(await runQueries(), copy);
+
+      expect(differences.map((d) => [d.kind, d.file])).toEqual([
+        ["changed", changed],
+        ["missing", missing],
+        ["unexpected", unexpected],
+      ]);
+      const message = describeDifferences(differences);
+      expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000}');
+      expect(message).toContain(`${RESULTS_DIR}/${changed}:4\n  stored:    "count": 6,\n  current:   "count": 5,`);
+      expect(message).toContain(
+        'missing: demo-incident dns_search {"contains":"coinmine","sourceIP":"10.40.9.23","since":"2026-11-17T23:00:00Z"}',
+      );
+      expect(message).toContain(`unexpected: ${RESULTS_DIR}/${unexpected}`);
+      expect(filesIn(copy)).toEqual(before);
+    });
+
+    it("reports a changed record order", async () => {
+      const file = "sample-incident/evidence_search/region.json";
+      const result = JSON.parse(readFileSync(join(copy, file), "utf-8")) as { events: unknown[] };
+      result.events.reverse();
+      writeFileSync(join(copy, file), `${JSON.stringify(result, null, 2)}\n`);
+      expect(compare(await runQueries(), copy)).toMatchObject([{ kind: "changed", file }]);
+    });
+
+    it("reports a result that only lost its end", async () => {
+      const file = "sample-incident/evidence_search/region.json";
+      writeFileSync(join(copy, file), readFileSync(join(copy, file), "utf-8").trimEnd());
+      const differences = compare(await runQueries(), copy);
+      expect(differences).toMatchObject([{ kind: "changed", file }]);
+      expect(describeDifferences(differences)).toContain("stored:    (no such line)");
+    });
+  });
+
+  it("reports an error answer without stopping", async () => {
+    const [query] = referenceQueries;
+    const answers = await runQueries();
+    const [error] = (await runQueries([{ ...query, tool: "no_such_tool" }])).values();
+    answers.set(resultFile(query), error);
+    const differences = compare(answers);
+    expect(differences).toMatchObject([{ kind: "changed", file: resultFile(query) }]);
+  });
+
+  it("only imports functions that read, and no live backend", () => {
+    const source = readFileSync("evaluation/reference-results.ts", "utf-8");
+    const imports = [...source.matchAll(/^import (.+) from "(.+)";$/gm)].map(([, names, from]) => `${from} ${names}`);
+    expect(imports).toHaveLength(source.match(/\bimport\b/g)!.length);
+    expect(imports.filter((i) => i.startsWith("node:"))).toEqual([
+      "node:fs { existsSync, readFileSync, readdirSync }",
+      "node:path { join }",
+    ]);
+    expect(imports.join("\n")).not.toMatch(/aws-readonly|config\.js|update-reference-results/);
+  });
+});
+
+describe("answers", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it("do not depend on the time zone or the date", async () => {
+    const zone = new Date(0).getTimezoneOffset();
+    vi.stubEnv("TZ", zone === -345 ? "UTC" : "Asia/Kathmandu");
+    expect(new Date(0).getTimezoneOffset()).not.toBe(zone);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2031-02-03T04:05:06Z") });
+    expect(compare(await runQueries())).toEqual([]);
+  });
+
+  it("contain no path from the machine that stored them", () => {
+    for (const [file, text] of Object.entries(filesIn(RESULTS_DIR))) {
+      expect(text.includes(process.cwd() + sep), file).toBe(false);
+      expect(text.includes(homedir() + sep), file).toBe(false);
+    }
+  });
+
+  it("are refused when the evidence folder is not there", async () => {
+    await expect(connect("no-such-incident" as BundleName)).rejects.toThrow("Run this from the repository root");
+  });
+});
+
+describe("update command", () => {
+  it("writes the same files again and removes leftover ones", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "trotline-reference-"));
+    try {
+      await updateReferenceResults(folder);
+      writeFileSync(join(folder, "demo-incident/dns_search/leftover.json"), "{}\n");
+      await updateReferenceResults(folder);
+      expect(filesIn(folder)).toEqual(filesIn(RESULTS_DIR));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
     }
   });
 });
