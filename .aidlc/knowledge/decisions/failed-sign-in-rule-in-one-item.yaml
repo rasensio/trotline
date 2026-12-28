@@ -1,0 +1,11 @@
+id: failed-sign-in-rule-in-one-item
+type: decision
+name: State the failed-call rule in one list item
+description: workflow/system-prompt.md and workflow/schemas/timeline.md each give the whole rule for
+  failed calls and sign-ins in one list item, so guides.test.ts can reject any item that names
+  errorCode without the sign-in rule. A separate item for sign-ins was rejected.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T21:06:11.636Z
