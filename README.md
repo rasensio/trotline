@@ -18,6 +18,26 @@ This project is based on an
 [AWS sample](https://github.com/aws-samples/sample-incident-response-agent). It is not
 affiliated with, sponsored by, or endorsed by AWS.
 
+## Try it now
+
+With [Docker](https://docs.docker.com/get-started/get-docker/) you need nothing else
+installed. This runs a guided tour of a synthetic incident, with no AI, API key, or
+network access while it runs:
+
+```bash
+git clone https://github.com/rasensio/trotline.git && cd trotline && docker compose run --rm --build tour
+```
+
+To let the AI agent investigate the same incident, run this from the `trotline` folder.
+Sign in to Claude when asked, then reply `continue` after each phase. It uses your Claude
+plan or API credit:
+
+```bash
+docker compose run --rm --build investigate
+```
+
+See [demo/README.md](./demo/README.md) for API keys, your own logs, and other options.
+
 ## Why this agent
 
 - **Evidence-based, not narrative-driven.** It treats denied API calls and missing
@@ -134,18 +154,6 @@ npm test
 ```
 
 All tests should pass.
-
-### Try the demo in Docker
-
-With [Docker](https://docs.docker.com/get-started/get-docker/) you need nothing else
-installed. This runs a guided tour of a synthetic incident, with no AI, API key, or
-network access:
-
-```bash
-docker compose run --rm --build tour
-```
-
-To let the AI agent investigate the same incident, see [demo/README.md](./demo/README.md).
 
 ### Try the bundled sample (no AWS account needed)
 
@@ -387,6 +395,12 @@ docs/           Architecture, authentication, IAM policy
 
 ## Documentation
 
+Open the two HTML pages in a browser after cloning; GitHub shows only their source.
+
+- [docs/product/manual.html](./docs/product/manual.html): the manual, in plain language
+- [docs/product/architecture.html](./docs/product/architecture.html): architecture
+  diagrams, today and planned
+- [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, and
   the limits of each evidence source
 - [docs/AUTHENTICATION.md](./docs/AUTHENTICATION.md): credential options for live mode
