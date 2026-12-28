@@ -250,9 +250,14 @@ export class LocalBundleBackend implements EvidenceBackend {
   private loadState(): Record<string, unknown> {
     if (this.state) return this.state;
     const p = join(this.bundleRoot, "account-state.json");
-    this.state = existsSync(p)
-      ? (JSON.parse(readFileSync(p, "utf-8")) as Record<string, unknown>)
-      : {};
+    if (!existsSync(p)) return (this.state = {});
+    const written = readFileSync(p, "utf-8");
+    try {
+      this.state = JSON.parse(written) as Record<string, unknown>;
+    } catch {
+      // The message of the parser quotes the file, so it is not passed on.
+      throw new Error("account-state.json is not valid JSON.");
+    }
     return this.state;
   }
 

@@ -15,6 +15,7 @@ import {
   techniqueById,
   techniquesForTactic,
 } from "../../catalog/load.js";
+import { hideInJson, hideInText } from "./secrets/hide.js";
 
 /**
  * Include a coverage warning only when some evidence was NOT loaded or could not be read, so
@@ -31,8 +32,18 @@ async function source(backend: EvidenceBackend) {
   return { backend: backend.name, account: await backend.account() };
 }
 
-function json(data: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
+/** Every answer leaves through here, so that known secrets are hidden in all of it. */
+function json(data: Record<string, unknown>) {
+  const { text, hidden } = hideInJson(JSON.stringify(data, null, 2));
+  const isHidden = Object.keys(hidden).length > 0;
+  const counts = JSON.stringify(hidden, null, 2).replaceAll("\n", "\n  ");
+  return { content: [{ type: "text" as const, text: isHidden ? `{\n  "hiddenSecrets": ${counts},${text.slice(1)}` : text }] };
+}
+
+/** An error for the caller, whose message can quote what it was about. */
+function withoutSecrets(error: unknown): Error {
+  const { text, hidden } = hideInText(error instanceof Error ? error.message : String(error));
+  return new Error(Object.keys(hidden).length > 0 ? `${text} (hiddenSecrets: ${JSON.stringify(hidden)})` : text);
 }
 
 /** For the filters that also find events without the value. */
@@ -80,8 +91,20 @@ const COVERAGE =
   "time; it does not say that the files hold everything that happened.";
 
 export function registerTools(server: McpServer, backend: EvidenceBackend): void {
+  /** The only way to add a tool, so that no error leaves with a secret either. */
+  const registerTool: McpServer["registerTool"] = (name, config, answer) => {
+    const withSafeErrors = async (...args: unknown[]) => {
+      try {
+        return await (answer as (...args: unknown[]) => unknown)(...args);
+      } catch (error) {
+        throw withoutSecrets(error);
+      }
+    };
+    return server.registerTool(name, config, withSafeErrors as typeof answer);
+  };
+
   // --- evidence_search -----------------------------------------------------
-  server.registerTool(
+  registerTool(
     "evidence_search",
     {
       title: "Search CloudTrail evidence",
@@ -106,7 +129,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- evidence_aggregate --------------------------------------------------
-  server.registerTool(
+  registerTool(
     "evidence_aggregate",
     {
       title: "Aggregate CloudTrail evidence",
@@ -139,7 +162,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- list_findings -------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "list_findings",
     {
       title: "List security findings",
@@ -179,7 +202,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- get_original --------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "get_original",
     {
       title: "Get the original record behind an event",
@@ -203,7 +226,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- query_state ---------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "query_state",
     {
       title: "Query resource / identity state",
@@ -231,7 +254,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- catalog_lookup ------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "catalog_lookup",
     {
       title: "Look up threat techniques (TTC / MITRE)",
@@ -297,7 +320,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   }
 
   // --- dns_search ----------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "dns_search",
     {
       title: "Search Route 53 Resolver DNS query logs",
@@ -314,7 +337,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- network_search ------------------------------------------------------
-  server.registerTool(
+  registerTool(
     "network_search",
     {
       title: "Search VPC Flow Logs",
@@ -334,7 +357,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   );
 
   // --- s3_access_search ----------------------------------------------------
-  server.registerTool(
+  registerTool(
     "s3_access_search",
     {
       title: "Search S3 server access logs",

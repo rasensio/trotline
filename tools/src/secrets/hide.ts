@@ -205,6 +205,19 @@ function hideByName(value: View, name: string | undefined, places: Place[]): voi
   if (kind && !NOT_A_SECRET.test(value.text)) places.push({ start: value.at(0), end: value.at(value.text.length), kind });
 }
 
+/** What is known about a field name of this JSON text. Answers repeat names and values a lot. */
+interface Field {
+  namesPair: boolean;
+  isPairValue: boolean;
+  /** Values under this name that were searched, and hold no secret. */
+  clean: Set<string>;
+}
+
+function describeField(name: string | undefined): Field {
+  const plain = name === undefined ? "" : plainName(name);
+  return { namesPair: PAIR_NAMES.has(plain), isPairValue: PAIR_VALUES.has(plain), clean: new Set() };
+}
+
 /**
  * Adds the places in JSON text, which must be valid. It keeps its own list of what is open, so
  * that deeply nested evidence cannot exhaust the call stack.
@@ -212,6 +225,18 @@ function hideByName(value: View, name: string | undefined, places: Place[]): voi
 function walk(json: View, levels: number, places: Place[]): void {
   const { text } = json;
   const open: Open[] = [];
+  const fields = new Map<string | undefined, Field>();
+  /** Text that belongs to this field, or that is the name of one. */
+  const searchIn = (value: View, name: string | undefined): Field => {
+    let field = fields.get(name);
+    if (!field) fields.set(name, (field = describeField(name)));
+    if (field.clean.has(value.text)) return field;
+    const before = places.length;
+    hideByName(value, name, places);
+    search(value, name, levels, places);
+    if (places.length === before) field.clean.add(value.text);
+    return field;
+  };
   for (let i = 0; i < text.length; i++) {
     const inside = open.at(-1);
     switch (text[i]) {
@@ -244,15 +269,12 @@ function walk(json: View, levels: number, places: Place[]): void {
         if (inside?.nameIsNext) {
           inside.nameIsNext = false;
           inside.field = value.text;
-          search(value, undefined, levels, places);
+          searchIn(value, undefined);
           break;
         }
-        const field = inside?.field;
-        hideByName(value, field, places);
-        search(value, field, levels, places);
-        const pairField = field === undefined ? "" : plainName(field);
-        if (PAIR_NAMES.has(pairField) && inside!.pair.names.length < MOST_PAIR_NAMES) inside!.pair.names.push(value.text);
-        if (PAIR_VALUES.has(pairField)) inside!.pair.values.push(value);
+        const field = searchIn(value, inside?.field);
+        if (field.namesPair && inside!.pair.names.length < MOST_PAIR_NAMES) inside!.pair.names.push(value.text);
+        if (field.isPairValue) inside!.pair.values.push(value);
       }
     }
   }

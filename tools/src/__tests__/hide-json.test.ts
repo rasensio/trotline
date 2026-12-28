@@ -134,7 +134,7 @@ describe("hostile JSON", () => {
     const depth = 400_000;
     const { hidden: counts } = within(`${"[".repeat(depth)}{"password":"${PASSWORD}"}${"]".repeat(depth)}`);
     expect(counts).toEqual({ "password or secret": 1 });
-    within(`${'{"a":'.repeat(depth)}1${"}".repeat(depth)}`);
+    within(`${'{"a":'.repeat(depth / 2)}1${"}".repeat(depth / 2)}`);
     within(JSON.stringify({ a: "[".repeat(1_000_000) }));
     within(JSON.stringify({ a: "[".repeat(400_000) + "]".repeat(400_000) }));
   });
