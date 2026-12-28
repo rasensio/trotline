@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { s3Access } from "../aws/s3-access.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Json } from "./aws-convert.js";
 
 const TIME = "[28/Aug/2026:12:00:00 +0000]";
@@ -31,7 +32,7 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
         time: Date.parse("2026-08-28T12:00:00Z"),
         severity_id: 0, // Unknown
         metadata: {
-          version: "1.10.0",
+          version: OCSF_VERSION,
           product: { name: "S3", vendor_name: "AWS" },
           profiles: ["cloud"],
           original_time: TIME,

@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { resolverDns } from "../aws/dns.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Json } from "./aws-convert.js";
 
 const TIME = "2026-08-28T12:00:00Z";
@@ -29,7 +30,7 @@ describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () 
         query_time: Date.parse(TIME),
         severity_id: 0, // Unknown
         metadata: {
-          version: "1.10.0",
+          version: OCSF_VERSION,
           product: { name: "Route 53 Resolver", vendor_name: "AWS" },
           profiles: ["cloud"],
           original_time: TIME,

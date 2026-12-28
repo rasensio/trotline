@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { guardDuty } from "../aws/guardduty.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertOne, reasonOf, without, type Json } from "./aws-convert.js";
 import { read } from "./imports.js";
 
@@ -33,7 +34,7 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
         time: Date.parse(UPDATED),
         severity_id: 3, // Medium
         metadata: {
-          version: "1.10.0",
+          version: OCSF_VERSION,
           product: { name: "GuardDuty", vendor_name: "AWS" },
           profiles: ["cloud"],
           original_time: UPDATED,

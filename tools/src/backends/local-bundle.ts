@@ -14,8 +14,8 @@
  *   flow-logs.jsonl          VPC Flow Log records                       (optional)
  *   s3-access.jsonl          S3 server access log records               (optional)
  *
- * JSONL records are raw CloudTrail event JSON (the shape delivered to S3). This
- * backend normalizes them to CloudTrailEvent.
+ * JSONL records are the raw JSON that AWS writes. Every record becomes an OCSF event, and
+ * filters, groups and order read the events. Answers are written back in the AWS shape.
  */
 
 import { readFileSync, existsSync } from "node:fs";
@@ -34,106 +34,49 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
+import { CLOUDTRAIL, loadLines, type LoadedRecord } from "./aws-records.js";
+import { toCloudTrailEvent } from "./aws-shape.js";
+import {
+  accountOf,
+  callerOf,
+  errorCodeOf,
+  operationOf,
+  readOnlyOf,
+  regionOf,
+  serviceOf,
+  sourceAddressOf,
+  userAgentOf,
+} from "./event-values.js";
 
-interface RawCloudTrailRecord {
-  eventTime?: string;
-  eventSource?: string;
-  eventName?: string;
-  awsRegion?: string;
-  sourceIPAddress?: string;
-  userAgent?: string;
-  eventCategory?: string;
-  readOnly?: boolean;
-  errorCode?: string;
-  recipientAccountId?: string;
-  userIdentity?: {
-    type?: string;
-    arn?: string;
-    userName?: string;
-    principalId?: string;
-    accessKeyId?: string;
-    sessionContext?: { sessionIssuer?: { arn?: string; userName?: string } };
-  };
-  [k: string]: unknown;
-}
-
-function principalOf(rec: RawCloudTrailRecord): string {
-  const ui = rec.userIdentity ?? {};
-  return (
-    ui.arn ??
-    ui.userName ??
-    ui.sessionContext?.sessionIssuer?.arn ??
-    ui.sessionContext?.sessionIssuer?.userName ??
-    ui.principalId ??
-    ui.type ??
-    "unknown"
-  );
-}
-
-function normalize(rec: RawCloudTrailRecord): CloudTrailEvent {
-  return {
-    eventTime: rec.eventTime ?? "",
-    eventSource: rec.eventSource ?? "",
-    eventName: rec.eventName ?? "",
-    awsRegion: rec.awsRegion ?? "",
-    sourceIPAddress: rec.sourceIPAddress ?? "",
-    userAgent: rec.userAgent ?? "",
-    eventCategory: (rec.eventCategory as CloudTrailEvent["eventCategory"]) ?? "Management",
-    readOnly: typeof rec.readOnly === "boolean" ? rec.readOnly : null,
-    errorCode: rec.errorCode ?? null,
-    principal: principalOf(rec),
-    accessKeyId: rec.userIdentity?.accessKeyId ?? null,
-    recipientAccountId: rec.recipientAccountId ?? null,
-    raw: rec as Record<string, unknown>,
-  };
-}
-
-const ARN_ACCOUNT = /^arn:aws[a-z-]*:[^:]*:[^:]*:(\d{12}):/;
-
-/** The account an event was recorded in: recipientAccountId, then the caller's account. */
-function accountOf(ev: CloudTrailEvent): string | null {
-  if (ev.recipientAccountId) return ev.recipientAccountId;
-  const ui = (ev.raw.userIdentity ?? {}) as { accountId?: string; arn?: string };
-  if (ui.accountId) return ui.accountId;
-  return ARN_ACCOUNT.exec(ui.arn ?? "")?.[1] ?? null;
-}
-
-function readJsonl(path: string): RawCloudTrailRecord[] {
-  if (!existsSync(path)) return [];
-  const text = readFileSync(path, "utf-8");
-  const out: RawCloudTrailRecord[] = [];
-  for (const line of text.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    try {
-      out.push(JSON.parse(trimmed) as RawCloudTrailRecord);
-    } catch {
-      // skip malformed lines rather than failing the whole investigation
-    }
-  }
-  return out;
-}
-
-function matches(ev: CloudTrailEvent, q: EventQuery, w: TimeWindow): boolean {
-  if (!inWindow(ev.eventTime, w)) return false;
-  if (q.eventName && ev.eventName !== q.eventName) return false;
-  if (q.eventSource && ev.eventSource !== q.eventSource) return false;
-  if (q.region && ev.awsRegion !== q.region) return false;
-  if (q.sourceIP && ev.sourceIPAddress !== q.sourceIP) return false;
-  if (q.principal && !ev.principal.toLowerCase().includes(q.principal.toLowerCase())) return false;
-  if (q.mutatingOnly === true && ev.readOnly === true) return false;
-  if (q.mutatingOnly === false && ev.readOnly === false) return false;
-  if (q.errorsOnly === true && !ev.errorCode) return false;
+function matches(r: LoadedRecord, q: EventQuery, w: TimeWindow): boolean {
+  if (!inWindow(r.time, w)) return false;
+  if (q.eventName && operationOf(r) !== q.eventName) return false;
+  if (q.eventSource && serviceOf(r) !== q.eventSource) return false;
+  if (q.region && regionOf(r) !== q.region) return false;
+  if (q.sourceIP && sourceAddressOf(r) !== q.sourceIP) return false;
+  if (q.principal && !callerOf(r).toLowerCase().includes(q.principal.toLowerCase())) return false;
+  // An event that does not say whether it only reads is kept for both values.
+  if (q.mutatingOnly === true && readOnlyOf(r) === true) return false;
+  if (q.mutatingOnly === false && readOnlyOf(r) === false) return false;
+  if (q.errorsOnly === true && !errorCodeOf(r)) return false;
   if (q.contains) {
-    const hay = `${ev.eventName} ${ev.principal} ${ev.userAgent} ${ev.sourceIPAddress}`.toLowerCase();
+    const hay = `${operationOf(r)} ${callerOf(r)} ${userAgentOf(r)} ${sourceAddressOf(r)}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;
   }
   return true;
 }
 
+const GROUP_KEYS: Record<AggregationMode, (r: LoadedRecord) => string> = {
+  eventName: operationOf,
+  principal: callerOf,
+  sourceIP: sourceAddressOf,
+  region: regionOf,
+  eventSource: serviceOf,
+};
+
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
-  private events: CloudTrailEvent[] | null = null;
+  private events: LoadedRecord[] | null = null;
   private findings: SecurityFinding[] | null = null;
   private state: Record<string, unknown> | null = null;
 
@@ -141,13 +84,11 @@ export class LocalBundleBackend implements EvidenceBackend {
     this.name = `local-bundle:${bundleRoot}`;
   }
 
-  private loadEvents(): CloudTrailEvent[] {
-    if (this.events) return this.events;
-    const mgmt = readJsonl(join(this.bundleRoot, "cloudtrail-mgmt.jsonl"));
-    const data = readJsonl(join(this.bundleRoot, "cloudtrail-data.jsonl"));
-    this.events = [...mgmt, ...data]
-      .map(normalize)
-      .sort((a, b) => a.eventTime.localeCompare(b.eventTime));
+  private loadEvents(): LoadedRecord[] {
+    this.events ??= ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"]
+      .flatMap((file) => loadLines(join(this.bundleRoot, file), CLOUDTRAIL))
+      // By the text of the time, so that the order stays the same for times with an offset.
+      .sort((a, b) => a.timeText.localeCompare(b.timeText));
     return this.events;
   }
 
@@ -168,7 +109,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const w = resolveWindow(query);
     const all = this.loadEvents().filter((e) => matches(e, query, w));
     const limit = query.limit ?? 100;
-    return all.slice(0, limit);
+    return all.slice(0, limit).map(toCloudTrailEvent);
   }
 
   async aggregateEvents(
@@ -179,16 +120,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const filtered = this.loadEvents().filter((e) => matches(e, query, w));
     const counts = new Map<string, number>();
     for (const e of filtered) {
-      const key =
-        mode === "eventName"
-          ? e.eventName
-          : mode === "principal"
-            ? e.principal
-            : mode === "sourceIP"
-              ? e.sourceIPAddress
-              : mode === "region"
-                ? e.awsRegion
-                : e.eventSource;
+      const key = GROUP_KEYS[mode](e);
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return [...counts.entries()]

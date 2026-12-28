@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { cloudTrail } from "../aws/cloudtrail.js";
 import { ACTS_ON_CALLER, ROLE_CALLS, USER_CALLS } from "../aws/iam-calls.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Json } from "./aws-convert.js";
 import { read } from "./imports.js";
 
@@ -51,7 +52,7 @@ const common = (record: Json) => ({
   time: Date.parse(TIME),
   severity_id: 0, // Unknown
   metadata: {
-    version: "1.10.0",
+    version: OCSF_VERSION,
     product: { name: "CloudTrail", vendor_name: "AWS" },
     profiles: ["cloud"],
     original_time: TIME,

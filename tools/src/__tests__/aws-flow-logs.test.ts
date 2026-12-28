@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Json } from "./aws-convert.js";
 
 const START = 1787918400;
@@ -35,7 +36,7 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
         end_time: (START + 30) * 1000,
         severity_id: 0, // Unknown
         metadata: {
-          version: "1.10.0",
+          version: OCSF_VERSION,
           product: { name: "VPC Flow Logs", vendor_name: "AWS" },
           profiles: ["cloud", "host", "security_control"],
           original_time: String(START),
