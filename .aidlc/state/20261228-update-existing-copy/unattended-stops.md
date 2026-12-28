@@ -1,0 +1,26 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The section also covers the restart and stored credentials — added-details
+
+**Source:** `roadmap-item.md`, What success looks like
+**Instruction:** "Someone who reads `README.md` can update an existing copy and knows that the old AWS access stays until they do."
+**Decided:** AC-1 also asks for a restart of a server that is already running. AC-2 also asks people to remove AWS credentials from the host's settings.
+**Type:** interpretation
+**Why:** a running process keeps the old code after a rebuild, and the old `README.md` allowed forwarding AWS credential variables. Without both details, a reader could follow every step and still have the old access or a stored key. Each is a few words in the same section. To switch, drop them from AC-1 and AC-2.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 3. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
