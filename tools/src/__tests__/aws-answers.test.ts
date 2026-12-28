@@ -419,6 +419,112 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   });
 });
 
+describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/AC-8)", () => {
+  const finding: Json = {
+    AccountId: "111122223333", Region: "us-east-1", Id: "1", Type: "Recon:EC2/Portscan", Severity: 5.5, Title: "Example title",
+    Description: "Example description", CreatedAt: "2026-08-28T12:00:00Z", UpdatedAt: "2026-08-28T13:00:00Z",
+    Resource: { ResourceType: "Instance", InstanceDetails: { InstanceId: "i-example" } },
+  };
+  const list = (records: unknown[], args?: Json) => ask("findings.json", JSON.stringify(records), "list_findings", args);
+  const search = async (records: unknown[], args?: Json): Promise<Json[]> => (await list(records, args)).findings;
+  const ids = async (records: unknown[], args?: Json) => (await search(records, args)).map((f) => f.id);
+
+  it("hold every field in the AWS shape", async () => {
+    expect(await search([finding])).toEqual([
+      {
+        id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+        region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z", raw: finding,
+      },
+    ]);
+  });
+
+  it("read the names in lower case first", async () => {
+    const lower = {
+      id: "2", type: "lower type", severity: "8", title: "lower title", description: "lower description", region: "us-west-2",
+      resource: "AccessKey", createdAt: "2026-08-27T12:00:00Z",
+    };
+    const [answer] = await search([{ ...finding, ...lower }]);
+    expect(without(answer, "raw")).toEqual({ ...lower, severity: 8 });
+  });
+
+  it("are empty where the finding has a gap", async () => {
+    // Without a time as well, so this also shows that such a finding is returned.
+    expect(await search([{}])).toEqual([
+      { id: "", type: "", severity: 0, title: "", description: "", region: "", resource: null, createdAt: null, raw: {} },
+    ]);
+  });
+
+  it("come with the highest score first, and in the order of the file for the same score", async () => {
+    // 7.2 and 8.5 have the same level in OCSF.
+    const all = [["a", 7.2], ["b", 8.5], ["c", 7.2], ["d", undefined], ["e", 9]].map(([Id, Severity]) => ({ ...finding, Id, Severity }));
+    expect(await ids(all)).toEqual(["e", "b", "a", "c", "d"]);
+    expect(await ids(all, { limit: 2 })).toEqual(["e", "b"]);
+    expect(await ids(all, { minSeverity: 7.2 })).toEqual(["e", "b", "a", "c"]);
+    expect(await ids(all, { minSeverity: 0 })).toEqual(["e", "b", "a", "c", "d"]);
+  });
+
+  it("count the findings of the region in `total`, before the other filters and the limit", async () => {
+    const all = [finding, { ...finding, Id: "2" }, { ...finding, Id: "3", Region: "us-west-2" }];
+    const counts = async (args: Json) => {
+      const { total, count } = await list(all, args);
+      return [total, count];
+    };
+    expect(await counts({})).toEqual([3, 3]);
+    expect(await counts({ region: "us-east-1" })).toEqual([2, 2]);
+    expect(await counts({ region: "us-east-1", type: "none" })).toEqual([2, 0]);
+    expect(await counts({ limit: 1 })).toEqual([3, 1]);
+  });
+
+  it("stop at 100 without a limit", async () => {
+    const { total, count } = await list(Array(101).fill(finding));
+    expect([total, count]).toEqual([101, 100]);
+  });
+
+  it("find a part of the type, the title, the description or the resource, in any case", async () => {
+    const all = [finding, { ...finding, Id: "2", Type: "x", Title: "y", Description: "z", Resource: { ResourceType: "AccessKey" } }];
+    for (const args of [{ type: "PORTSCAN" }, { resourceType: "INSTANCE" }, { contains: "Portscan EXAMPLE title example d" }]) {
+      expect(await ids(all, args), JSON.stringify(args)).toEqual(["1"]);
+    }
+    expect(await ids(all, { contains: "x y z" })).toEqual(["2"]);
+  });
+
+  it("do not find the words that stand for a gap", async () => {
+    const gaps = { ...without(finding, "Resource"), Id: undefined };
+    for (const args of [{ contains: NOT_PROVIDED }, { type: NOT_PROVIDED }, { resourceType: NOT_PROVIDED }]) {
+      expect(await search([gaps], args)).toEqual([]);
+    }
+    expect(await ids([gaps, { ...finding, Id: NOT_PROVIDED }])).toEqual(["", NOT_PROVIDED]);
+  });
+
+  it("return the creation time as it was written, also when it cannot be read", async () => {
+    const times = ["2026-08-28T14:00:00+02:00", "not-a-time", ""];
+    const answers = await search(times.map((CreatedAt) => ({ ...finding, CreatedAt })));
+    expect(answers.map((f) => f.createdAt)).toEqual(times);
+  });
+
+  it.each(["{ secret", '{"secret": 1}', "null", ""])("fail for the file %j, without quoting it", async (content) => {
+    const { error } = await ask("findings.json", content, "list_findings");
+    expect(error).toBe("findings.json is not a valid JSON list.");
+  });
+
+  describe("that changed with the conversion (20261227-aws-normalizers/AC-9)", () => {
+    it("skip an item that is no object", async () => {
+      const { total, findings } = await list([null, 42, "text", [finding], finding]);
+      expect([total, findings.map((f: Json) => f.id)]).toEqual([1, ["1"]]);
+    });
+
+    it("show a score that is no number as 0", async () => {
+      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0].severity).toBe(0);
+    });
+
+    it("treat a list, an object or empty text as missing, and a number as text", async () => {
+      const broken = { ...finding, Title: ["a"], Description: {}, CreatedAt: ["2026"], Resource: { ResourceType: "" } };
+      expect((await search([broken]))[0]).toMatchObject({ title: "", description: "", createdAt: null, resource: null });
+      expect((await search([{ ...finding, CreatedAt: 2026, resource: 7 }]))[0]).toMatchObject({ createdAt: "2026", resource: "7" });
+    });
+  });
+});
+
 describe("a fault in a normalizer (20261227-aws-normalizers/AC-5)", () => {
   it("stops the search, and names the line without quoting it", () => {
     const folder = folderWith("cloudtrail-mgmt.jsonl", lines("{broken", { secret: "hunter2" }));

@@ -27,6 +27,7 @@ import type {
   DnsQuery,
   EventQuery,
   EvidenceBackend,
+  FindingQuery,
   FlowLog,
   LogQuery,
   ResourceRecord,
@@ -34,13 +35,15 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
-import { CLOUDTRAIL, FLOW_LOGS, RESOLVER_DNS, S3_ACCESS, loadLines, type LoadedRecord } from "./aws-records.js";
-import { toCloudTrailEvent, toDnsQuery, toFlowLog, toS3AccessLog } from "./aws-shape.js";
+import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS, loadLines, loadList, type LoadedRecord } from "./aws-records.js";
+import { toCloudTrailEvent, toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
 import {
   accountOf,
   bucketOf,
   callerOf,
+  descriptionOf,
   errorCodeOf,
+  findingTypeOf,
   flowActionOf,
   flowSourceOf,
   flowTargetOf,
@@ -52,10 +55,13 @@ import {
   queryNameOf,
   readOnlyOf,
   regionOf,
+  resourceTypeOf,
   s3OperationOf,
   s3SourceOf,
+  scoreOf,
   serviceOf,
   sourceAddressOf,
+  titleOf,
   userAgentOf,
 } from "./event-values.js";
 
@@ -88,7 +94,7 @@ const GROUP_KEYS: Record<AggregationMode, (r: LoadedRecord) => string> = {
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
   private events: LoadedRecord[] | null = null;
-  private findings: SecurityFinding[] | null = null;
+  private findings: LoadedRecord[] | null = null;
   private state: Record<string, unknown> | null = null;
 
   constructor(private readonly bundleRoot: string) {
@@ -139,13 +145,21 @@ export class LocalBundleBackend implements EvidenceBackend {
       .sort((a, b) => b.count - a.count);
   }
 
-  async listFindings(region?: string): Promise<SecurityFinding[]> {
-    if (this.findings === null) {
-      const p = join(this.bundleRoot, "findings.json");
-      const raw = existsSync(p) ? (JSON.parse(readFileSync(p, "utf-8")) as unknown[]) : [];
-      this.findings = raw.map(normalizeFinding);
-    }
-    return region ? this.findings.filter((f) => f.region === region) : this.findings;
+  async listFindings(query: FindingQuery = {}): Promise<{ total: number; findings: SecurityFinding[] }> {
+    this.findings ??= loadList(join(this.bundleRoot, "findings.json"), GUARDDUTY);
+    const { type, minSeverity, resourceType } = query;
+    const needle = query.contains?.toLowerCase();
+    const all = query.region ? this.findings.filter((r) => regionOf(r) === query.region) : this.findings;
+    const filtered = all.filter(
+      (r) =>
+        (!type || findingTypeOf(r).toLowerCase().includes(type.toLowerCase())) &&
+        (minSeverity === undefined || scoreOf(r) >= minSeverity) &&
+        (!resourceType || (resourceTypeOf(r) ?? "").toLowerCase().includes(resourceType.toLowerCase())) &&
+        (!needle || `${findingTypeOf(r)} ${titleOf(r)} ${descriptionOf(r)}`.toLowerCase().includes(needle)),
+    );
+    // Highest score first, so the most important alerts surface at the top.
+    filtered.sort((a, b) => scoreOf(b) - scoreOf(a));
+    return { total: all.length, findings: filtered.slice(0, query.limit ?? 100).map(toFinding) };
   }
 
   private loadState(): Record<string, unknown> {
@@ -227,21 +241,4 @@ export class LocalBundleBackend implements EvidenceBackend {
     );
     return out.slice(0, query.limit ?? 100).map(toS3AccessLog);
   }
-}
-
-/** Normalize a finding: accept both the normalized shape and raw GuardDuty JSON. */
-function normalizeFinding(r: unknown): SecurityFinding {
-  const f = r as Record<string, unknown>;
-  const res = (f.Resource as Record<string, unknown>) ?? {};
-  return {
-    id: String(f.id ?? f.Id ?? ""),
-    type: String(f.type ?? f.Type ?? ""),
-    severity: Number(f.severity ?? f.Severity ?? 0),
-    title: String(f.title ?? f.Title ?? ""),
-    description: String(f.description ?? f.Description ?? ""),
-    region: String(f.region ?? f.Region ?? ""),
-    resource: (f.resource as string) ?? (res.ResourceType as string) ?? null,
-    createdAt: (f.createdAt as string) ?? (f.CreatedAt as string) ?? null,
-    raw: f,
-  };
 }

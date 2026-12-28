@@ -107,3 +107,26 @@ export const keyOf = (record: LoadedRecord): string =>
 export const s3OperationOf = (record: LoadedRecord): string => operationOf(record) || writtenGap(record, "operation");
 
 export const isFailure = ({ event }: LoadedRecord): boolean => event.status_id === 2;
+
+// --- Findings ---
+
+const findingInfo = ({ event }: LoadedRecord) => (event.class_uid === 2004 ? event.finding_info : undefined);
+
+export const findingIdOf = (record: LoadedRecord): string =>
+  record.missing.has("finding_info.uid") ? "" : (findingInfo(record)?.uid ?? "");
+
+export const findingTypeOf = (record: LoadedRecord): string => findingInfo(record)?.types?.[0] ?? "";
+
+export const titleOf = (record: LoadedRecord): string => findingInfo(record)?.title ?? "";
+
+export const descriptionOf = (record: LoadedRecord): string => findingInfo(record)?.desc ?? "";
+
+/** The score of the source. The levels of OCSF are coarser, and would give another order. */
+export function scoreOf({ event }: LoadedRecord): number {
+  const score = event.unmapped?.Severity;
+  return typeof score === "number" ? score : 0;
+}
+
+/** Every resource of a finding has the same type. */
+export const resourceTypeOf = ({ event }: LoadedRecord): string | null =>
+  (event.class_uid === 2004 ? event.resources?.[0]?.type : undefined) ?? null;

@@ -56,7 +56,7 @@ describe("LocalBundleBackend S3 access logs", () => {
 
 describe("LocalBundleBackend findings (raw GuardDuty shape)", () => {
   it("normalizes raw GuardDuty findings and surfaces the C&C DNS finding", async () => {
-    const f = await backend().listFindings();
+    const { findings: f } = await backend().listFindings();
     expect(f.length).toBeGreaterThan(0);
     const cc = f.find((x) => x.type.includes("C&CActivity"));
     expect(cc).toBeTruthy();

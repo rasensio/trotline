@@ -161,7 +161,7 @@ const standIn: EvidenceBackend = {
   coverage: async () => ({ complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" }),
   searchEvents: async () => [],
   aggregateEvents: async () => [],
-  listFindings: async () => [],
+  listFindings: async () => ({ total: 0, findings: [] }),
   queryState: async () => [],
 };
 

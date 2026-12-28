@@ -10,13 +10,16 @@ import { get, text, wholeNumber } from "../aws/fields.js";
 import { readSeconds } from "../aws/flow-logs.js";
 import { isoOfS3Time } from "../aws/s3-access.js";
 import type { OcsfEvent } from "../ocsf/types.js";
-import type { CloudTrailEvent, DnsQuery, FlowLog, S3AccessLog } from "../types.js";
+import type { CloudTrailEvent, DnsQuery, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
 import {
   accessKeyOf,
   bucketOf,
   callerOf,
+  descriptionOf,
   errorCodeOf,
+  findingIdOf,
+  findingTypeOf,
   flowActionOf,
   flowSourceOf,
   flowTargetOf,
@@ -28,10 +31,13 @@ import {
   readOnlyOf,
   recordedAccountOf,
   regionOf,
+  resourceTypeOf,
   s3OperationOf,
   s3SourceOf,
+  scoreOf,
   serviceOf,
   sourceAddressOf,
+  titleOf,
   userAgentOf,
   writtenGap,
 } from "./event-values.js";
@@ -57,6 +63,22 @@ export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
     principal: callerOf(record),
     accessKeyId: accessKeyOf(record),
     recipientAccountId: recordedAccountOf(record),
+    raw: record.raw,
+  };
+}
+
+export function toFinding(record: LoadedRecord): SecurityFinding {
+  // The event holds this time in milliseconds, not how it was written.
+  const created = get(record.raw, "createdAt") ?? get(record.raw, "CreatedAt");
+  return {
+    id: findingIdOf(record),
+    type: findingTypeOf(record),
+    severity: scoreOf(record),
+    title: titleOf(record),
+    description: descriptionOf(record),
+    region: regionOf(record),
+    resource: resourceTypeOf(record),
+    createdAt: created === "" ? "" : (text(created) ?? null),
     raw: record.raw,
   };
 }

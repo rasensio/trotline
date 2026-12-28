@@ -10,6 +10,7 @@ import { cloudTrail } from "../aws/cloudtrail.js";
 import { resolverDns } from "../aws/dns.js";
 import { isFields, text, type Fields } from "../aws/fields.js";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
+import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
@@ -43,6 +44,12 @@ const timedBy = (normalizer: Normalizer, field: string): AwsSource => ({
   timeTextOf: (raw) => text(raw[field]) ?? "",
 });
 
+/** A finding can have two times, in either of two spellings. This one is read first. */
+export const GUARDDUTY: AwsSource = {
+  normalizer: guardDuty,
+  withStandInTime: (raw) => ({ ...raw, createdAt: STAND_IN }),
+  timeTextOf: (raw) => text(raw.createdAt) ?? text(raw.CreatedAt) ?? "",
+};
 export const CLOUDTRAIL = timedBy(cloudTrail, "eventTime");
 export const RESOLVER_DNS = timedBy(resolverDns, "query_timestamp");
 export const FLOW_LOGS = timedBy(vpcFlowLogs, "start");
@@ -88,6 +95,24 @@ export function loadLines(path: string, source: AwsSource): LoadedRecord[] {
     if (!isFields(raw)) return [];
     const loaded = loadRecord(raw, trimmed, source, JSON.stringify);
     if (!loaded) throw fault(path, `line ${i + 1}`);
+    return [loaded];
+  });
+}
+
+/** Reads findings.json. A missing file gives an empty list. */
+export function loadList(path: string, source: AwsSource): LoadedRecord[] {
+  if (!existsSync(path)) return [];
+  let items: unknown;
+  try {
+    items = JSON.parse(readFileSync(path, "utf-8"));
+  } catch {
+    // The message of the parser quotes the file, so it is not passed on.
+  }
+  if (!Array.isArray(items)) throw new Error(`${basename(path)} is not a valid JSON list.`);
+  return items.flatMap((raw: unknown, i) => {
+    if (!isFields(raw)) return [];
+    const loaded = loadRecord(raw, raw, source, (copy) => copy);
+    if (!loaded) throw fault(path, `item ${i + 1}`);
     return [loaded];
   });
 }

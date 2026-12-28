@@ -67,6 +67,22 @@ export interface SecurityFinding {
   raw: Record<string, unknown>;
 }
 
+/** Filters for listing findings. Fields combine with AND. */
+export interface FindingQuery {
+  /** Match a region (exact). */
+  region?: string;
+  /** Match a finding type substring. */
+  type?: string;
+  /** Only findings with this severity or a higher one. */
+  minSeverity?: number;
+  /** Match a resource type substring. */
+  resourceType?: string;
+  /** Free-text substring matched against type/title/description. */
+  contains?: string;
+  /** Max results to return. */
+  limit?: number;
+}
+
 /** A Route 53 Resolver DNS query-log record (normalized). */
 export interface DnsQuery {
   queryTimestamp: string;
@@ -181,8 +197,11 @@ export interface EvidenceBackend {
     query: EventQuery,
   ): Promise<AggregationBucket[]>;
 
-  /** List security findings (GuardDuty-style). Empty if unavailable. */
-  listFindings(region?: string): Promise<SecurityFinding[]>;
+  /**
+   * List security findings (GuardDuty-style), highest severity first. Empty if unavailable.
+   * `total` counts the findings of the region, before the other filters.
+   */
+  listFindings(query?: FindingQuery): Promise<{ total: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
