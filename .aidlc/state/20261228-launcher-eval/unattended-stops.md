@@ -83,3 +83,19 @@
 **Decided:** `account_home` now tries `id -P` also when `getent` fails, and reads the folder from the end of the record. `design.md` is updated.
 **Type:** deviation
 **Why:** both keep "finds the home folder as it does today" true: for an account whose full name contains a colon, and for a Mac with another `getent`. The commands, the criteria and the scope do not change. To switch, revert the fix commit that cites F3 and F4.
+
+## 11. Three minor findings accepted — accepted-minor-findings
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F12, F13 and F14
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted all three. F12 is the only one about the launcher: a lookup result that is not an absolute path is not refused.
+**Type:** interpretation
+**Why:** F12 needs an unusual `getent` on `PATH`, or a colon in an account's folder or shell, and `main` had the same exposure. F13 and F14 are a date and a comment. To switch, add `"$RESOLVED_HOME" == /*` to the folder check in `bin/sec-tools-server.sh`, with a test, and review again.
+
+## 12. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release.

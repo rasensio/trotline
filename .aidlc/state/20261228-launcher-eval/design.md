@@ -109,6 +109,7 @@ A copy of the launcher with this change ran next to the unchanged one, with a st
 | Risk | Mitigation |
 |---|---|
 | A Linux system without `getent` no longer finds the folder. Today `eval` finds it there. | Debian and Alpine include `getent` in their base system. Without it the launcher warns and still starts, and only a Node.js in the home folder is missed. |
+| A `getent` on `PATH` prints something that is not a record, or an account's folder or shell contains a colon. `HOME` could then become a relative folder (code-review F12). | Accepted: whoever controls `PATH` already chooses the `node` that runs, and `main` had the same exposure. |
 | A later edit brings `eval` back or breaks one of the two lookups. | The AC-1 test, and the AC-3 and AC-6 tests on Linux in CI and on macOS during development. |
 
 No diagram: no service, store, data flow between components or boundary changes.
