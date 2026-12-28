@@ -282,7 +282,8 @@ Today the tool takes the first of these values that the record has.
 | `userIdentity.principalId` | `actor.user.uid_alt` | `user.uid_alt` |
 | `userIdentity.type` | `actor.user.type` | `user.type` |
 
-When the record has none of them, the tool answers `unknown`. In the event, `actor.user.name`, or
+When the record has none of them, the answer says `not provided by source`. The filter `principal`
+still finds such an event by `unknown`. In the event, `actor.user.name`, or
 `user.name` for a sign-in, holds `not provided by source` when the record has neither an ARN nor
 a user name. A role, a principal ID or a type stays in its own field.
 
@@ -321,6 +322,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].principal` | `actor.user.uid` | `user.uid` | See "How `principal` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
+| `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `events[].raw` | `raw_data` | `raw_data` | The original record, as text. A later change decides how originals are kept. |
 
 ## GuardDuty: `list_findings`
@@ -352,6 +354,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `findings[].region` | `cloud.region` | |
 | `findings[].resource` | `resources[].type` | The tool returns the one `ResourceType` of the finding, such as `Instance`. Every item of `resources[]` has that type. Other details, such as the `AccessKeyDetails` of a finding about a bucket, do not become items: `resourceType` would then find the finding under a second type. They stay in `unmapped`. |
 | `findings[].createdAt` | `finding_info.created_time` | Becomes milliseconds since 1970. |
+| `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `findings[].raw` | `raw_data` | The original record, as text. |
 
 ## DNS query logs: `dns_search`
@@ -375,12 +378,13 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
-| `records[].queryName` | `query.hostname` | Without the dot at the end, as today. |
+| `records[].queryName` | `query.hostname` | Without the dot at the end. The root name stays `.`, which the event holds as empty text. |
 | `records[].queryType` | `query.type` | |
 | `records[].rcode` | `rcode_id`, `rcode` | `rcode` holds the OCSF name for the number. `NOERROR` becomes 0 and `NoError`. |
 | `records[].srcAddr` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `records[].srcInstance` | `src_endpoint.instance_uid` | |
 | `records[].region` | `cloud.region` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
 ## VPC Flow Logs: `network_search`
@@ -416,6 +420,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].bytes` | `traffic.bytes` | |
 | `records[].action` | `action_id`, `action` | `action` holds the OCSF name: Allowed or Denied. |
 | `records[].logStatus` | `status_code` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
 ## S3 server access logs: `s3_access_search`
@@ -449,6 +454,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].errorCode` | `status_code` | |
 | `records[].bytesSent` | `http_response.body_length` | S3 counts the bytes without the protocol overhead, so this is the length of the body and not of the whole response. |
 | `records[].userAgent` | `http_request.user_agent` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
 ## The original record: `get_original`
@@ -651,10 +657,28 @@ requester.
 | `api.operation` | `operation` | `not provided by source` |
 | `http_response.code` | `http_status` | Leave out `http_response`. |
 
+## Gaps in the answers
+
+An answer never shows a gap as an empty value. For each returned field, except those listed
+below, the tools look in the original record:
+
+1. **The source did not supply the value.** The field holds `not provided by source`, and its
+   name is in the list `notProvided` next to the event. An absent field, `null` and empty text
+   all count, and so does `-` in S3 access and flow logs.
+2. **The value cannot be read**, such as the port `70000`, or a list where text is expected. The
+   field holds `not readable`, and its name is in the list `notReadable`. A time that cannot be
+   read is in the list too, but is returned as written.
+
+**Only the lists prove a gap.** A log can hold the same words as a real value, and then no list
+names the field.
+
+In these fields an empty value is an answer, so they are never listed: `errorCode`,
+`accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
+
 ## Which gaps are listed
 
-Next to each event, the conversion lists the expected fields that the record did not supply.
-The words `not provided by source` do not show a gap on their own, because a log can hold them
+This section is about the OCSF events, which the tools do not return yet. Next to each event,
+the conversion lists the expected fields that the record did not supply. The words `not provided by source` do not show a gap on their own, because a log can hold them
 too: an attacker can choose a user name or a domain name.
 
 | AWS log | Fields that are listed when the record lacks them |
@@ -724,13 +748,23 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | Answer | Before | Now | Reason |
 |---|---|---|---|
 | Every event and finding | Had no ID of its own. | `original.id` names its record, and `get_original` returns that record unmodified. | An analyst can check a claim against the source. |
+| Any field with a missing value, except those that "Gaps in the answers" leaves out | Empty text, `null`, or `-` in S3 access and flow logs. | `not provided by source`, and `notProvided` names the field. | An empty value looks like a real one. |
+| `principal`, `severity`, `eventCategory` and `readOnly` without a value | `unknown`, `0`, `Management` and `null`. | `not provided by source`, and `notProvided` names the field. | Nobody recorded those values. |
+| A value that cannot be read: a port or a count that cannot be right, a score that is not a number, a list or an object | Shown as missing. | `not readable`, and `notReadable` names the field. | The source supplied something, so it is no gap in the source. |
+| A time that cannot be read | Returned as written. | The same, and `notReadable` names the field. A list or an object is `not readable`. | No time filter finds the record. |
+| An S3 access time that has the usual form and cannot be read, such as `[28/Aug/2026:99:00:00 +0000]` | Written as an ISO 8601 date with the same numbers. | Returned as written. | It is no date. |
+| `queryName` of a query for the DNS root | Empty text. | `.` | The source supplied it. |
+| `createdAt` of a finding with an empty `createdAt` and a `CreatedAt` | Empty text. | The value of `CreatedAt`. | An empty value must not hide a real one. |
 
 ### Values that come from the original record
 
 The answers take these values from the original record, because the event cannot hold them
 exactly:
 
-- Whether a missing value was written as `-` or left out, in S3 access and flow logs.
+- Whether the source supplied a value: see "Gaps in the answers".
+- Whether a missing value was written as `-` or left out, in S3 access and flow logs. The filters
+  `sourceIP` and `contains` use it.
+- The DNS root name `.`.
 - The time of a record without a usable time.
 - The text of `createdAt` in a finding.
 - The end of a flow record, when it is not in seconds since 1970.

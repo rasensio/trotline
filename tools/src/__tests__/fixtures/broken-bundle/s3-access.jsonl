@@ -6,3 +6,4 @@ true
 [{"bucket":"examplebucket"}]
 {"bucket":
 {"bucket":"examplebucket","time":"-","remote_ip":"198.51.100.10","requester":"alex","request_id":"no-time","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}
+{"bucket":"examplebucket","time":"later","remote_ip":"198.51.100.10","requester":"alex","request_id":"unreadable-time","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}

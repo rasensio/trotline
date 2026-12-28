@@ -60,6 +60,12 @@ const READ_ONLY_TOOL = {
   idempotentHint: true,
 } as const;
 
+/** For the description of every tool that returns events. */
+const GAPS =
+  " A value that the source did not supply is `not provided by source`, and the list `notProvided` " +
+  "names the field. A value that cannot be read is `not readable`, or a time as written, and " +
+  "`notReadable` names the field. Only these lists prove a gap: a log can hold the same words.";
+
 export function registerTools(server: McpServer, backend: EvidenceBackend): void {
   // --- evidence_search -----------------------------------------------------
   server.registerTool(
@@ -69,7 +75,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Search CloudTrail events (management and data events) " +
         "with combinable filters. Returns matching normalized events, plus the `account` " +
-        "the evidence comes from (check it against the case scope). Read-only.",
+        "the evidence comes from (check it against the case scope). Read-only." +
+        GAPS,
       inputSchema: eventQueryShape,
       annotations: READ_ONLY_TOOL,
     },
@@ -122,7 +129,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "List GuardDuty-style security findings, with optional filters to narrow a long " +
         "list (for example, to find the alert that opened a case). Returns an empty list " +
         "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
-        "Read-only.",
+        "Read-only." +
+        GAPS,
       inputSchema: {
         region: z.string().optional().describe("Filter findings to a region"),
         type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
@@ -270,7 +278,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Search VPC DNS resolver query logs. `contains` matches the query name " +
         "(e.g. a C2 domain); `sourceIP` matches the querying instance id or address. " +
-        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'.",
+        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
+        GAPS,
       inputSchema: logQueryShape,
       annotations: READ_ONLY_TOOL,
     },
@@ -285,7 +294,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Search VPC Flow Logs for connections. `contains` matches src/dst IP or dst " +
         "port; `sourceIP` matches either endpoint; `action` filters ACCEPT or REJECT. " +
-        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'.",
+        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
+        GAPS,
       inputSchema: {
         ...logQueryShape,
         action: z.enum(["ACCEPT", "REJECT"]).optional().describe("Only ACCEPT or only REJECT flows"),
@@ -303,7 +313,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Search S3 server access logs for object-level requests. `contains` matches " +
         "bucket, key, or operation; `sourceIP` matches the remote IP; `errorsOnly` keeps " +
-        "only HTTP errors. Read-only. Empty or unavailable results are a visibility gap.",
+        "only HTTP errors. Read-only. Empty or unavailable results are a visibility gap." +
+        GAPS,
       inputSchema: {
         ...logQueryShape,
         errorsOnly: z.boolean().optional().describe("Only requests that returned an HTTP error"),

@@ -41,9 +41,9 @@ const idsOf = ({ records }: ReturnType<typeof loadLines>) => records.map((r) => 
 const FILES: [string, AwsSource, { notParsed: number; unknownKind: number; noUsableTime: number }, number][] = [
   ["cloudtrail-mgmt.jsonl", CLOUDTRAIL, { notParsed: 2, unknownKind: 0, noUsableTime: 1 }, 3],
   ["cloudtrail-data.jsonl", CLOUDTRAIL, { notParsed: 1, unknownKind: 0, noUsableTime: 1 }, 2],
-  ["dns-queries.jsonl", RESOLVER_DNS, { notParsed: 4, unknownKind: 0, noUsableTime: 1 }, 2],
+  ["dns-queries.jsonl", RESOLVER_DNS, { notParsed: 4, unknownKind: 0, noUsableTime: 2 }, 3],
   ["flow-logs.jsonl", FLOW_LOGS, { notParsed: 1, unknownKind: 0, noUsableTime: 3 }, 4],
-  ["s3-access.jsonl", S3_ACCESS, { notParsed: 5, unknownKind: 0, noUsableTime: 1 }, 3],
+  ["s3-access.jsonl", S3_ACCESS, { notParsed: 5, unknownKind: 0, noUsableTime: 2 }, 4],
   ["findings.json", GUARDDUTY, { notParsed: 5, unknownKind: 0, noUsableTime: 2 }, 4],
 ];
 const loadBroken = (folder: string) =>
@@ -94,7 +94,7 @@ describe("counts of records that cannot be used", () => {
 describe("the ID of a record", () => {
   it(`is short, and no two records share one (${ac(1)})`, () => {
     const ids = loadBroken(BROKEN).flatMap(idsOf);
-    expect(ids).toHaveLength(18);
+    expect(ids).toHaveLength(20);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[0-9a-f]{32}$/);
   });

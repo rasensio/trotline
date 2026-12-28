@@ -7,13 +7,27 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
+import type { GapWords } from "./gap-words.js";
+
 /** The logs and findings that evidence can hold. */
 export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
 
-/** What every returned event has, whichever source it comes from. */
+/** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
+export type Gap = "notProvided" | "notReadable";
+
+/**
+ * What every returned event has, whichever source it comes from.
+ *
+ * A field with a gap holds one of the texts in gap-words.ts. Fields that can be null are the
+ * exception: null is an answer there, such as a call without an error.
+ */
 export interface ReturnedEvent {
   /** `getOriginal` returns the unmodified record for this ID. */
   original: { id: string };
+  /** Names of the fields that the source did not supply. Left out when there are none. */
+  notProvided?: string[];
+  /** Names of the fields that cannot be read. A time is still returned as written. */
+  notReadable?: string[];
   /** The parsed original, in the shape of its source. */
   raw: Record<string, unknown>;
 }
@@ -27,14 +41,14 @@ export interface CloudTrailEvent extends ReturnedEvent {
   sourceIPAddress: string;
   userAgent: string;
   eventCategory: "Management" | "Data" | string;
-  readOnly: boolean | null;
+  readOnly: boolean | GapWords;
   errorCode: string | null;
   /** Principal identifier (ARN or username) extracted from userIdentity. */
   principal: string;
   /** Access key id used, if present. */
   accessKeyId: string | null;
   /** Account id the event was recorded in. */
-  recipientAccountId: string | null;
+  recipientAccountId: string;
 }
 
 /** Filters for searching CloudTrail evidence. Fields combine with AND. */
@@ -67,12 +81,12 @@ export interface EventQuery {
 export interface SecurityFinding extends ReturnedEvent {
   id: string;
   type: string;
-  severity: number; // GuardDuty numeric severity
+  severity: number | GapWords; // GuardDuty numeric severity
   title: string;
   description: string;
   region: string;
-  resource: string | null;
-  createdAt: string | null;
+  resource: string;
+  createdAt: string;
 }
 
 /** Filters for listing findings. Fields combine with AND. */
@@ -109,11 +123,11 @@ export interface FlowLog extends ReturnedEvent {
   interfaceId: string;
   srcAddr: string;
   dstAddr: string;
-  srcPort: number | null;
-  dstPort: number | null;
+  srcPort: number | GapWords;
+  dstPort: number | GapWords;
   protocol: string;
-  packets: number | null;
-  bytes: number | null;
+  packets: number | GapWords;
+  bytes: number | GapWords;
   action: string; // ACCEPT | REJECT
   logStatus: string;
 }

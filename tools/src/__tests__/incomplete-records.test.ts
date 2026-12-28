@@ -343,7 +343,7 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
     [ac(13), "s3_access_search", UNTIL, ["complete", "no-address", "no-key"]],
 
     [ac(9), "dns_search", { contains: NOT_PROVIDED }, []],
-    // code-review F4, with the queryName test below: a missing name is an empty text.
+    // code-review F4: a missing name is an empty text for this filter.
     [ac(9), "dns_search", { contains: "example.com" }, ["i-complete", "i-unreadable-time"]],
     [ac(13), "dns_search", {}, ["i-complete", "i-no-name", "i-unreadable-time"]],
     [ac(13), "dns_search", SINCE, ["i-complete", "i-no-name"]],
@@ -353,10 +353,10 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
   });
 
   // code-review F4
-  it(`${ac(9)}: dns_search returns an empty queryName for the i-no-name record`, async () => {
+  it(`${ac(9)}: dns_search names the missing queryName of the i-no-name record`, async () => {
     const answer = await call("dns_search", {});
     const names = answer.records.map((r: Fields) => [RECORDS.dns_search.idOf(r.raw), r.queryName]);
-    expect(names).toContainEqual(["i-no-name", ""]);
+    expect(names).toContainEqual(["i-no-name", NOT_PROVIDED]);
   });
 });
 
@@ -378,7 +378,7 @@ describe("today's answers: findings", () => {
     expect(await ids("list_findings", args)).toEqual(expected);
   });
 
-  it(`${ac(11)}: list_findings returns findings without a creation time, with createdAt null`, async () => {
+  it(`${ac(11)}: list_findings returns findings without a creation time, and names the gap`, async () => {
     const answer = await call("list_findings", {});
     const createdAt = answer.findings.map((f: Fields) => [RECORDS.list_findings.idOf(f.raw), f.createdAt]);
     expect(createdAt).toEqual([
@@ -386,8 +386,8 @@ describe("today's answers: findings", () => {
       ["high-lower", "2026-08-28T12:00:00.000Z"],
       ["medium-higher", "2026-08-28T12:00:00.000Z"],
       ["medium-lower", "2026-08-28T12:00:00.000Z"],
-      ["no-created", null],
-      ["no-created-no-updated", null],
+      ["no-created", NOT_PROVIDED],
+      ["no-created-no-updated", NOT_PROVIDED],
       ["no-title", "2026-08-28T12:00:00.000Z"],
     ]);
   });
@@ -451,9 +451,9 @@ describe("today's answers: other CloudTrail fallbacks", () => {
   });
 
   it.each([
-    ["no-time", "eventTime", ""],
-    ["no-user-agent", "userAgent", ""],
-    ["no-category", "eventCategory", "Management"],
+    ["no-time", "eventTime", NOT_PROVIDED],
+    ["no-user-agent", "userAgent", NOT_PROVIDED],
+    ["no-category", "eventCategory", NOT_PROVIDED],
   ])("evidence_search returns the %s event with the %s %j", (id, field, value) => {
     expect(event(id)[field]).toBe(value);
   });

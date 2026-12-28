@@ -11,13 +11,16 @@
       "time": "2026-08-28T15:13:35Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.HEAD.OBJECT",
       "key": "analytics/customer-export-manifest.json",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-prod-data-lake-",
@@ -45,13 +48,16 @@
       "time": "2026-08-28T15:14:15Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.HEAD.OBJECT",
       "key": "analytics/customer-export-manifest.json",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 374,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-prod-data-lake-",

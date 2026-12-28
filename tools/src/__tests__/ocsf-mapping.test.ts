@@ -10,6 +10,7 @@ import { RESULTS, resolverDns } from "../aws/dns.js";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
 import type { Normalizer } from "../normalizer.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
@@ -172,6 +173,21 @@ const standIn: EvidenceBackend = {
   queryState: async () => [],
 };
 
+async function connectTo(backend: EvidenceBackend): Promise<Client> {
+  const server = new McpServer({ name: "mapping", version: "1.0.0" });
+  registerTools(server, backend);
+  const client = new Client({ name: "mapping", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  await client.connect(clientSide);
+  return client;
+}
+
+async function answerOf(client: Client, name: string, args: Record<string, unknown> = {}): Promise<string> {
+  const { content } = await client.callTool({ name, arguments: args });
+  return (content as { text: string }[])[0].text;
+}
+
 beforeAll(async () => {
   const client = await connect("sample-incident");
   for (const { name, inputSchema } of (await client.listTools()).tools) {
@@ -183,13 +199,15 @@ beforeAll(async () => {
 
   for (const [file, answer] of await runQueries()) addFields(file.split("/")[1], answer);
 
-  // Fields that the bundles never show.
-  const server = new McpServer({ name: "stand-in", version: "1.0.0" });
-  registerTools(server, standIn);
-  const other = new Client({ name: "stand-in", version: "1.0.0" });
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await server.connect(serverSide);
-  await other.connect(clientSide);
+  // Fields that the bundles never show: here records are broken, and have gaps.
+  const broken = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures/broken-bundle")));
+  for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+    addFields(name, await answerOf(broken, name));
+  }
+  await broken.close();
+
+  // Fields that only the stand-in shows.
+  const other = await connectTo(standIn);
   const calls: [string, Record<string, unknown>][] = [
     ["evidence_search", {}],
     ["evidence_aggregate", { mode: "region" }],
@@ -199,8 +217,7 @@ beforeAll(async () => {
     ["catalog_lookup", {}],
   ];
   for (const [name, args] of calls) {
-    const { content } = await other.callTool({ name, arguments: args });
-    addFields(name, (content as { text: string }[])[0].text);
+    addFields(name, await answerOf(other, name, args));
   }
   await other.close();
 });

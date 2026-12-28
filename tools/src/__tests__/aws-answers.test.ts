@@ -2,8 +2,8 @@
  * What the tools answer from OCSF events for unusual AWS records that neither the sample
  * bundles nor fixtures/incomplete-bundle hold. An MCP client asks, as an agent does.
  *
- * Answers that changed with the conversion are the rows of docs/ocsf-aws-mapping.md, "Where
- * results would differ from today".
+ * Answers that changed with the conversion, and later to report gaps, are the rows of
+ * docs/ocsf-aws-mapping.md, "Where results would differ from today".
  */
 
 import { afterAll, describe, expect, it } from "vitest";
@@ -49,6 +49,11 @@ const SINCE = { since: "1900-01-01" };
 
 /** What every event has to find its record again. */
 const original = { id: expect.stringMatching(/^[0-9a-f]{32}$/) };
+
+/** gaps.test.ts checks every field with every kind of gap. */
+const NOT_READABLE = "not readable";
+/** The answer for fields that the record lacks. */
+const lacks = (...names: string[]) => ({ ...Object.fromEntries(names.map((name) => [name, NOT_PROVIDED])), notProvided: names });
 
 describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/AC-8)", () => {
   const event: Json = {
@@ -111,7 +116,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
       [{ principalId: "c", type: "d", sessionContext: { sessionIssuer: { userName: "f" } } }, "f"],
       [{ principalId: "c", type: "d" }, "c"],
       [{ type: "d" }, "d"],
-      [{}, "unknown"],
+      [{}, NOT_PROVIDED],
     ];
     for (const [userIdentity, principal] of callers) {
       for (const kind of [signIn, event]) expect((await search([{ ...kind, userIdentity }]))[0].principal).toBe(principal);
@@ -137,7 +142,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     const get = { ...event, eventID: "4", eventName: "GetObject", readOnly: true };
     const unknown = { ...update, eventID: "5", readOnly: undefined };
     const all = [event, update, describe, get, unknown];
-    expect((await search(all)).map((e) => e.readOnly)).toEqual([false, false, true, true, null]);
+    expect((await search(all)).map((e) => e.readOnly)).toEqual([false, false, true, true, NOT_PROVIDED]);
     expect(await ids(all, { mutatingOnly: true })).toEqual(["1", "2", "5"]);
     expect(await ids(all, { mutatingOnly: false })).toEqual(["3", "4", "5"]);
   });
@@ -204,13 +209,15 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     it("return an event whose time is not text, without a usable time", async () => {
       const records = [event, { ...event, eventID: "2", eventTime: 2026 }, { ...event, eventID: "3", eventTime: ["2026"] }];
       const events = await search(records);
-      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["3", ""], ["2", "2026"], ["1", event.eventTime]]);
+      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["3", NOT_READABLE], ["2", "2026"], ["1", event.eventTime]]);
       expect(await ids(records, SINCE)).toEqual(["1"]);
     });
 
-    it("treat a list or an object as missing, and a number as text", async () => {
+    it("treat a list or an object as unreadable, and a number as text", async () => {
       const [list] = await search([{ ...event, eventName: ["a"], awsRegion: {}, userAgent: [], errorCode: {}, recipientAccountId: ["1"] }]);
-      expect(list).toMatchObject({ eventName: "", awsRegion: "", userAgent: "", errorCode: null, recipientAccountId: null });
+      expect(list).toMatchObject({
+        eventName: NOT_READABLE, awsRegion: NOT_READABLE, userAgent: NOT_READABLE, errorCode: null, recipientAccountId: NOT_READABLE,
+      });
       const [numbers] = await search([{ ...event, eventName: 42, errorCode: 403, eventCategory: 1, userIdentity: { userName: 7 } }]);
       expect(numbers).toMatchObject({ eventName: "42", errorCode: "403", eventCategory: "1", principal: "7" });
     });
@@ -219,7 +226,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
       const userIdentity = { arn: "", userName: "alex", accessKeyId: "" };
       const [answer] = await search([{ ...event, errorCode: "", recipientAccountId: "", eventCategory: "", userIdentity }]);
       expect(answer).toMatchObject({
-        errorCode: null, recipientAccountId: null, eventCategory: "Management", principal: "alex", accessKeyId: null,
+        errorCode: null, recipientAccountId: NOT_PROVIDED, eventCategory: NOT_PROVIDED, principal: "alex", accessKeyId: null,
       });
     });
   });
@@ -243,10 +250,10 @@ describe("DNS answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/A
     ]);
   });
 
-  it("are empty where the record has a gap", async () => {
+  it("name the gaps of the record", async () => {
     const [answer] = await search([{ query_timestamp: "2026-08-28T12:00:00Z" }]);
     expect(without(answer, "raw", "original", "queryTimestamp")).toEqual({
-      queryName: "", queryType: "", rcode: "", srcAddr: "", srcInstance: null, region: "",
+      ...lacks("queryName", "queryType", "rcode", "srcAddr", "region"), srcInstance: null,
     });
   });
 
@@ -287,12 +294,6 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
     start: "2026-08-28T12:00:00.000Z", end: "2026-08-28T12:00:30.000Z", interfaceId: "eni-example", srcAddr: "192.0.2.10",
     dstAddr: "203.0.113.20", srcPort: 50000, dstPort: 443, protocol: "6", packets: 5, bytes: 300, action: "ACCEPT", logStatus: "OK",
   };
-  const texts = ["interfaceId", "srcAddr", "dstAddr", "protocol", "action", "logStatus"];
-  const numbers = ["srcPort", "dstPort", "packets", "bytes"];
-  const gapsAs = (written: string) => ({
-    ...Object.fromEntries(texts.map((name) => [name, written])),
-    ...Object.fromEntries(numbers.map((name) => [name, null])),
-  });
 
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const names = ["srcport", "dstport", "protocol", "packets", "bytes", "start", "end"];
@@ -300,10 +301,11 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
     expect(await search([flow, asNumbers])).toEqual([{ ...complete, raw: flow }, { ...complete, raw: asNumbers }]);
   });
 
-  it("return a missing value as it was written: as - or not at all", async () => {
+  it("name a missing value in the same way when it was written as - and when it was left out", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(flow).map((name) => [name, "-"])), start: flow.start };
     const answers = await search([dashes, { start: flow.start }]);
-    expect(answers.map((r) => without(r, "raw", "original", "start"))).toEqual([{ ...gapsAs("-"), end: "-" }, { ...gapsAs(""), end: "" }]);
+    const gaps = lacks(...Object.keys(complete).filter((name) => name !== "original" && name !== "start"));
+    expect(answers.map((r) => without(r, "raw", "original", "start"))).toEqual([gaps, gaps]);
   });
 
   it("find - only where the record holds it", async () => {
@@ -339,18 +341,20 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
   });
 
   describe("that changed with the conversion (20261227-aws-normalizers/AC-9)", () => {
-    it("show null, blank text and true/false as missing, not as 0 or 1970", async () => {
+    it("do not show null, blank text and true/false as 0 or 1970", async () => {
       for (const value of [null, "", " ", true]) {
         const [answer] = await search([{ ...flow, srcport: value, dstport: value, packets: value, bytes: value, start: value, end: value }]);
-        const written = value === null ? "" : String(value);
-        expect(answer).toMatchObject({ srcPort: null, dstPort: null, packets: null, bytes: null, start: written, end: written });
+        const [number, time] = value ? [NOT_READABLE, String(value)] : [NOT_PROVIDED, NOT_PROVIDED];
+        expect(answer).toMatchObject({ srcPort: number, dstPort: number, packets: number, bytes: number, start: time, end: time });
       }
       expect(await search([{ ...flow, start: null }], SINCE)).toEqual([]);
     });
 
-    it("show a port or a count that cannot be right as missing", async () => {
+    it("show a port or a count that cannot be right as unreadable", async () => {
       const [answer] = await search([{ ...flow, srcport: "-1", dstport: "65536", packets: "1.5", bytes: ["300"], srcaddr: ["a"] }]);
-      expect(answer).toMatchObject({ srcPort: null, dstPort: null, packets: null, bytes: null, srcAddr: "" });
+      expect(answer).toMatchObject({
+        srcPort: NOT_READABLE, dstPort: NOT_READABLE, packets: NOT_READABLE, bytes: NOT_READABLE, srcAddr: NOT_READABLE,
+      });
     });
 
     it("return a record whose time is beyond the range of dates", async () => {
@@ -369,11 +373,6 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   };
   const search = async (records: unknown[], args?: Json): Promise<Json[]> =>
     (await ask("s3-access.jsonl", lines(...records), "s3_access_search", args)).records;
-  const gapsAs = (written: string) => ({
-    // The hyphen at the end of a bucket name is removed, so this one is always empty.
-    bucket: "", remoteIp: written, requester: written, operation: written, key: written, httpStatus: written, errorCode: null,
-    bytesSent: null, userAgent: written,
-  });
 
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const numbers = { ...request, http_status: 403, bytes_sent: 300 };
@@ -385,10 +384,14 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
     expect(await search([request, numbers])).toEqual([{ ...complete, raw: request }, { ...complete, raw: numbers }]);
   });
 
-  it("return a missing value as it was written: as - or not at all", async () => {
+  it("name a missing value in the same way when it was written as - and when it was left out", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(request).map((name) => [name, "-"])), time: request.time };
     const answers = await search([dashes, { time: request.time }]);
-    expect(answers.map((r) => without(r, "raw", "original", "time"))).toEqual([gapsAs("-"), gapsAs("")]);
+    const gaps = { ...lacks("bucket", "remoteIp", "requester", "operation", "httpStatus", "userAgent"), errorCode: null, bytesSent: null };
+    expect(answers.map((r) => without(r, "raw", "original", "time"))).toEqual([
+      { ...gaps, key: "-" },
+      { ...gaps, key: "" },
+    ]);
   });
 
   it("find - only where the record holds it", async () => {
@@ -408,15 +411,16 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   });
 
   it("keep the status and the bytes when the status is no number", async () => {
-    for (const http_status of ["-", "abc", "0403"]) {
+    for (const http_status of ["abc", "0403"]) {
       expect((await search([{ ...request, http_status }]))[0]).toMatchObject({ httpStatus: http_status, bytesSent: 300 });
     }
+    expect((await search([{ ...request, http_status: "-" }]))[0]).toMatchObject({ httpStatus: NOT_PROVIDED, bytesSent: 300 });
   });
 
   it("return a time that cannot be read, and find it by no time filter", async () => {
     const times = ["not-a-time", "[28/Aug/2026:99:00:00 +0000]", "[30/Feb/2026:12:00:00 +0000]"];
     const records = times.map((time) => ({ ...request, time }));
-    expect((await search(records)).map((r) => r.time)).toEqual(["not-a-time", "2026-08-28T99:00:00Z", "2026-02-30T12:00:00Z"]);
+    expect((await search(records)).map((r) => r.time)).toEqual(["not-a-time", times[1], "2026-02-30T12:00:00Z"]);
     expect((await search(records, SINCE)).map((r) => r.time)).toEqual(["2026-02-30T12:00:00Z"]);
   });
 
@@ -436,7 +440,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
         expect((await search([{ ...request, bytes_sent }]))[0].bytesSent).toBeNull();
         expect((await search([{ ...request, bytes_sent, http_status: "-" }]))[0].bytesSent).toBeNull();
       }
-      expect((await search([{ ...request, http_status: [403], key: { a: 1 } }]))[0]).toMatchObject({ httpStatus: "", key: "" });
+      expect((await search([{ ...request, http_status: [403], key: { a: 1 } }]))[0]).toMatchObject({ httpStatus: NOT_READABLE, key: "" });
     });
   });
 });
@@ -470,10 +474,10 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
     expect(without(answer, "raw", "original")).toEqual({ ...lower, severity: 8 });
   });
 
-  it("are empty where the finding has a gap", async () => {
+  it("name the gaps of the finding", async () => {
     // Without a time as well, so this also shows that such a finding is returned.
     expect(await search([{}])).toEqual([
-      { original, id: "", type: "", severity: 0, title: "", description: "", region: "", resource: null, createdAt: null, raw: {} },
+      { original, ...lacks("id", "type", "severity", "title", "description", "region", "resource", "createdAt"), raw: {} },
     ]);
   });
 
@@ -516,11 +520,13 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
     for (const args of [{ contains: NOT_PROVIDED }, { type: NOT_PROVIDED }, { resourceType: NOT_PROVIDED }]) {
       expect(await search([gaps], args)).toEqual([]);
     }
-    expect(await ids([gaps, { ...finding, Id: NOT_PROVIDED }])).toEqual(["", NOT_PROVIDED]);
+    // The words are the same for both, and the list tells them apart.
+    const found = await search([gaps, { ...finding, Id: NOT_PROVIDED }]);
+    expect(found.map((f) => [f.id, f.notProvided])).toEqual([[NOT_PROVIDED, ["id", "resource"]], [NOT_PROVIDED, undefined]]);
   });
 
   it("return the creation time as it was written, also when it cannot be read", async () => {
-    const times = ["2026-08-28T14:00:00+02:00", "not-a-time", ""];
+    const times = ["2026-08-28T14:00:00+02:00", "not-a-time"];
     const answers = await search(times.map((CreatedAt) => ({ ...finding, CreatedAt })));
     expect(answers.map((f) => f.createdAt)).toEqual(times);
   });
@@ -547,13 +553,15 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       }
     });
 
-    it("show a score that is no number as 0", async () => {
-      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0].severity).toBe(0);
+    it("show a score that is no number as unreadable", async () => {
+      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0].severity).toBe(NOT_READABLE);
     });
 
-    it("treat a list, an object or empty text as missing, and a number as text", async () => {
+    it("treat a list or an object as unreadable, empty text as missing, and a number as text", async () => {
       const broken = { ...finding, Title: ["a"], Description: {}, CreatedAt: ["2026"], Resource: { ResourceType: "" } };
-      expect((await search([broken]))[0]).toMatchObject({ title: "", description: "", createdAt: null, resource: null });
+      expect((await search([broken]))[0]).toMatchObject({
+        title: NOT_READABLE, description: NOT_READABLE, createdAt: NOT_READABLE, resource: NOT_PROVIDED,
+      });
       expect((await search([{ ...finding, CreatedAt: 2026, resource: 7 }]))[0]).toMatchObject({ createdAt: "2026", resource: "7" });
     });
   });

@@ -1,9 +1,10 @@
 /**
  * Reads the values that the tools filter, group and order by from OCSF events.
  *
- * A value that the source did not supply is "", as the tools have always answered. Whether it
- * was supplied is read from `missing`, never from the words that stand for a gap: a log can
- * hold the same words.
+ * A value that the source did not supply is "" here, or a stand-in such as "unknown", so that
+ * filters find the same records as always. gaps.ts names the gaps in the answers. Whether a
+ * value was supplied is read from `missing`, never from the words that stand for a gap: a log
+ * can hold the same words.
  */
 
 import { get } from "../aws/fields.js";
@@ -38,13 +39,15 @@ function callerIn(event: OcsfEvent): { user: User | undefined; path: string } {
   return event.class_uid === 3002 ? { user: event.user, path: "user" } : { user: event.actor?.user, path: "actor.user" };
 }
 
-/** The first value that names the caller. */
-export function callerOf({ event, missing }: LoadedRecord): string {
+/** The first value that names the caller, if any does. */
+export function namedCallerOf({ event, missing }: LoadedRecord): string | undefined {
   const { user, path } = callerIn(event);
   const role = event.actor?.iam_role;
   const name = missing.has(`${path}.name`) ? undefined : user?.name;
-  return user?.uid ?? name ?? role?.uid ?? role?.name ?? user?.uid_alt ?? user?.type ?? "unknown";
+  return user?.uid ?? name ?? role?.uid ?? role?.name ?? user?.uid_alt ?? user?.type;
 }
+
+export const callerOf = (record: LoadedRecord): string => namedCallerOf(record) ?? "unknown";
 
 export const accessKeyOf = ({ event }: LoadedRecord): string | null => callerIn(event).user?.credential_uid ?? null;
 
@@ -67,9 +70,9 @@ export const errorCodeOf = ({ event }: LoadedRecord): string | null => event.sta
 
 /**
  * What stands in the record for a value that it does not have. S3 and flow logs write "-",
- * which the event never holds. The tools find these records by "-", and return it.
+ * which the event never holds. The tools find these records by "-".
  */
-export const writtenGap = ({ raw }: LoadedRecord, field: string): string => (get(raw, field) === "-" ? "-" : "");
+const writtenGap = ({ raw }: LoadedRecord, field: string): string => (get(raw, field) === "-" ? "-" : "");
 
 export const queryNameOf = ({ event, missing }: LoadedRecord): string =>
   event.class_uid === 4003 && !missing.has("query.hostname") ? (event.query?.hostname ?? "") : "";
@@ -122,10 +125,12 @@ export const titleOf = (record: LoadedRecord): string => findingInfo(record)?.ti
 export const descriptionOf = (record: LoadedRecord): string => findingInfo(record)?.desc ?? "";
 
 /** The score of the source. The levels of OCSF are coarser, and would give another order. */
-export function scoreOf({ event }: LoadedRecord): number {
+export function recordedScoreOf({ event }: LoadedRecord): number | undefined {
   const score = event.unmapped?.Severity;
-  return typeof score === "number" ? score : 0;
+  return typeof score === "number" ? score : undefined;
 }
+
+export const scoreOf = (record: LoadedRecord): number => recordedScoreOf(record) ?? 0;
 
 /** Every resource of a finding has the same type. */
 export const resourceTypeOf = ({ event }: LoadedRecord): string | null =>
