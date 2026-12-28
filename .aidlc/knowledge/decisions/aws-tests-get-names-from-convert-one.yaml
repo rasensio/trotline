@@ -1,0 +1,11 @@
+id: aws-tests-get-names-from-convert-one
+type: decision
+name: AWS tests get the names of numbers from convertOne
+description: convertOne returns namesIn(event) as names, so a test that compares the whole result
+  cannot leave them out. Its schema check is soft (expect.soft), so a failure also shows the names.
+  Comparing names in a separate test file was rejected.
+confidence: 0.9
+source: .aidlc/state/20261228-aws-event-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T20:01:24.149Z
