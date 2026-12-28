@@ -29,14 +29,20 @@ function folderWith(file: string, content: string): string {
   return folder;
 }
 
-/** Ask a server that reads only this file. An error comes back as { error }. */
-async function ask(file: string, content: string, tool: string, args: Json = {}): Promise<Json> {
+/** A client of a server that reads only this file. */
+async function connect(file: string, content: string): Promise<Client> {
   const server = new McpServer({ name: "aws-answers", version: "1.0.0" });
   registerTools(server, new LocalBundleBackend(folderWith(file, content)));
   const client = new Client({ name: "aws-answers", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   await client.connect(clientSide);
+  return client;
+}
+
+/** Ask a server that reads only this file. An error comes back as { error }. */
+async function ask(file: string, content: string, tool: string, args: Json = {}): Promise<Json> {
+  const client = await connect(file, content);
   const result = await client.callTool({ name: tool, arguments: args });
   await client.close();
   const [{ text }] = result.content as { text: string }[];
@@ -160,6 +166,17 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     const noResult = { ...signIn, eventID: "4" };
     const codeAndSuccess = { ...succeeded, eventID: "5", errorCode: "Refused" };
     expect(await ids([event, failed, succeeded, noResult, codeAndSuccess], { errorsOnly: true })).toEqual(["1", "2", "5"]);
+  });
+
+  it("come with a description of `errorsOnly` that names failed sign-ins (20261228-failed-sign-ins-in-errors-only/AC-4)", async () => {
+    const client = await connect("cloudtrail-mgmt.jsonl", lines(event));
+    const { tools } = await client.listTools();
+    await client.close();
+    for (const name of ["evidence_search", "evidence_aggregate"]) {
+      const { errorsOnly } = tools.find((tool) => tool.name === name)!.inputSchema.properties as Record<string, Json>;
+      expect(errorsOnly.description, name).toContain("only events that failed, including failed sign-ins");
+      expect(errorsOnly.description, name).toContain("a missing errorCode does not mean success");
+    }
   });
 
   it("find the name of a service in the place of an address", async () => {
