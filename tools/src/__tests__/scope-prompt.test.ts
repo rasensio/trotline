@@ -33,6 +33,7 @@ const RULES: Rule[] = [
   ["20261227-typed-scopes/AC-14", "groups mix scopes when none are configured (code-review F4)", SCOPE, "a group of `evidence_aggregate` does not say which known scope its events are from,"],
   ["20261227-typed-scopes/AC-14", "no groups while a scope is left out (code-review F4)", SCOPE, "While one of them is left out, do not use the groups."],
   ["20261227-typed-scopes/AC-14", "scopes that are not listed", SCOPE, "treat those too as a mismatch, because you cannot compare them."],
+  ["20261227-typed-scopes/AC-14", "IDs that are not listed are counted (code-review F19)", SCOPE, "It also counts the entries with `idLength`."],
   ["20261227-typed-scopes/AC-14", "IDs that are not listed (code-review F11)", SCOPE, "The same holds for an entry with `idLength`: only a new session with `SEC_SCOPES` can compare it."],
   ["20261227-typed-scopes/AC-14", "Phase 1 checks and stops", "### Phase 1 — Case Intake", 'as "Evidence scope" says. On a mismatch or an unknown scope, stop: this is the blocker for the phase'],
   ["20261227-typed-scopes/AC-14", "the guardrail", "## Guardrails", 'Only investigate evidence from the scopes of the case, as "Evidence scope" says.'],

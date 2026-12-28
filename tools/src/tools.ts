@@ -99,10 +99,12 @@ async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: 
   const found = [...new Set([...largest.values(), ...all])]
     .slice(0, MAX_SCOPES)
     .sort((a, b) => STATUS_ORDER.indexOf(a.scopeStatus) - STATUS_ORDER.indexOf(b.scopeStatus) || b.records - a.records);
-  const leftOut = all.length - found.length;
+  const shown = withListedIds(found);
+  // A scope whose ID is not listed is left out too. Its entry stays, so that no status is lost.
+  const leftOut = all.length - shown.filter(({ idLength }) => idLength === undefined).length;
   return {
     ...(policy.declared === undefined ? { note: NOTHING_DECLARED } : { declared: policy.declared }),
-    found: withListedIds(found),
+    found: shown,
     ...(leftOut > 0 && { leftOut }),
   };
 }

@@ -699,7 +699,8 @@ and `account-state.json` name none.
   `records`. A record of an unknown kind is counted too, and a line that is not JSON is not. It has
   at most 20 entries, always with the largest of each status, and `scopes.leftOut` counts the rest.
   An ID of more than 256 characters is not listed, and neither are the longest ones when all IDs
-  together have more than 1,000. Such an entry keeps its status, and `idLength` gives the length.
+  together have more than 1,000. Such an entry keeps its status, `idLength` gives the length, and `scopes.leftOut`
+  counts it too.
   Without `idLength`, the ID is text of the log.
 - Two scopes are equal when the type and the whole ID are the same. Letter case does not count, and
   neither do spaces and tabs at the ends. A letter that only looks like another one, and a character

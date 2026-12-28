@@ -255,8 +255,8 @@ free disk space, and is not part of `npm test`. The last run:
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
-| Loading, until every source was read | 5.5 seconds |
-| Slowest of 31 searches | 0.23 seconds, `evidence_search` with `{"contains":"invokemodel","limit":1000}` |
+| Loading, until every source was read | 5.6 seconds |
+| Slowest of 31 searches | 0.23 seconds, `evidence_aggregate` with `{"mode":"sourceIP"}` |
 | Peak memory of the server | 1.2 GB, and 1.3 GB in an earlier run |
 
 Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The

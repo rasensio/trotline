@@ -114,9 +114,11 @@
 
 **Source:** `requirements.md`, AC-3
 **Instruction:** "list every scope found in the whole source that it read, with the number of records of each".
-**Decided:** in `scopes.found`, an ID of more than 256 characters is replaced by its length. The entry keeps its type, status and count.
-**Type:** deviation
+**Decided:** in `scopes.found`, an ID of more than 256 characters is replaced by its length. The entry keeps its type, status and count, and `scopes.leftOut` counts it.
+**Type:** interpretation
 **Why:** testing found that one planted record made every answer of its source too long to read. No real ID is that long. To switch, take `withListedIds` out of `scopesField` in `tools/src/tools.ts`.
+This was a deviation until the review: AC-3 lets a long list leave scopes out when it says how many and loses no status, and the count was missing (code-review F19).
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 15. The session ends after testing — phase-end-turn
 
@@ -138,10 +140,11 @@
 
 **Source:** `requirements.md`, AC-3 and AC-24; code-review F3
 **Instruction:** "list every scope found in the whole source that it read, with the number of records of each", and "IF the new fields make one longer, its `limit` is lowered."
-**Decided:** when the IDs in `scopes.found` have more than 1,000 characters together, the longest are replaced by their length, and `idLength` marks them. So an ID of fewer than 256 characters can be left out of the list. The `limit` in the prompt is lower for four tools: `evidence_search` 12 to 10, `s3_access_search` 25 to 24, `dns_search` 22 to 20, `list_findings` 5 to 4.
-**Type:** deviation
+**Decided:** when the IDs in `scopes.found` have more than 1,000 characters together, the longest are replaced by their length, `idLength` marks them, and `scopes.leftOut` counts them. So an ID of fewer than 256 characters can be left out of the list. The `limit` in the prompt is lower for four tools: `evidence_search` 12 to 10, `s3_access_search` 25 to 24, `dns_search` 22 to 20, `list_findings` 5 to 4.
+**Type:** interpretation
 **Why:** AC-24 names only the sample bundles. With 20 scopes in a source, planted or real, the longest answers passed the 50,000 characters that Claude Code shows. To switch, raise `MAX_LISTED_IDS` in `tools/src/tools.ts`, put the old limits back in `adapters/claude-code/prompt-preamble.md` and take `PlantedScopes` out of `answer-size.test.ts`.
-The autopilot watcher had kept this entry on 2026-12-28 as an interpretation. It was corrected to a deviation after that (code-review F15), so the mark was taken out: a person still has to look at it.
+The autopilot watcher kept this entry on 2026-12-28, before the text and the count changed (code-review F15, F19), so its mark was taken out.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 18. A warning for groups that mix scopes, not a filter by scope — groups-warning
 

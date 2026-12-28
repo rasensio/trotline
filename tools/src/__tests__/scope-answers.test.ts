@@ -240,6 +240,8 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
     expect(answer.scopes.found).toContainEqual({
       source: "cloudTrail", scope: account("[not listed: an ID of 100000 characters]"), scopeStatus: "outOfScope", records: 1, idLength: 100_000,
     });
+    // AC-3: a scope that is not listed is counted as left out (code-review F19).
+    expect(answer.scopes.leftOut).toBe(1);
     expect(JSON.stringify(answer).length).toBeLessThan(5_000);
   });
 
@@ -259,6 +261,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
       expect(scopes.found.filter((f: Json) => f.idLength === undefined).map((f: Json) => f.scope.id)).toContain(A);
       expect(scopes.found.filter((f: Json) => f.idLength === 256).length).toBeGreaterThan(15);
       expect(JSON.stringify(scopes.found.map((f: Json) => f.scope.id)).length).toBeLessThan(2_000);
+      expect(scopes.leftOut).toBe(21 - scopes.found.filter((f: Json) => f.idLength === undefined).length);
       expect(scopes.found.every((f: Json) => f.scopeStatus === "outOfScope")).toBe(true);
     }
   });
