@@ -27,10 +27,10 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
       event: {
         class_uid: 6005,
         category_uid: 6,
-        activity_id: 1, // Read
+        activity_id: 1,
         type_uid: 600501,
         time: Date.parse("2026-08-28T12:00:00Z"),
-        severity_id: 0, // Unknown
+        severity_id: 0,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "S3", vendor_name: "AWS" },
@@ -43,13 +43,21 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
         src_endpoint: { ip: "198.51.100.10" },
         databucket: {
           name: "examplebucket",
-          type_id: 1, // S3
+          type_id: 1,
           file: { name: "report.csv", path: "2026/report.csv", type_id: 0 },
         },
         http_request: { user_agent: "example-agent/1.0" },
         http_response: { code: 200, body_length: 300 },
-        status_id: 1, // Success
+        status_id: 1,
         raw_data: JSON.stringify(request),
+      },
+      names: {
+        class_uid: "Datastore Activity",
+        activity_id: "Read",
+        severity_id: "Unknown",
+        "databucket.type_id": "S3",
+        "databucket.file.type_id": "Unknown",
+        status_id: "Success",
       },
       missing: [],
       // The log names no account.

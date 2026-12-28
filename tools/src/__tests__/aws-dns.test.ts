@@ -24,11 +24,11 @@ describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () 
       event: {
         class_uid: 4003,
         category_uid: 4,
-        activity_id: 6, // Traffic
+        activity_id: 6,
         type_uid: 400306,
         time: Date.parse(TIME),
         query_time: Date.parse(TIME),
-        severity_id: 0, // Unknown
+        severity_id: 0,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "Route 53 Resolver", vendor_name: "AWS" },
@@ -42,6 +42,7 @@ describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () 
         src_endpoint: { ip: "192.0.2.10", instance_uid: "i-example" },
         raw_data: JSON.stringify(query),
       },
+      names: { class_uid: "DNS Activity", activity_id: "Traffic", severity_id: "Unknown", rcode_id: "NXDomain" },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });

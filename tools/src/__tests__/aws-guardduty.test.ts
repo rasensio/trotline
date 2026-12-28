@@ -29,10 +29,10 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
       event: {
         class_uid: 2004,
         category_uid: 2,
-        activity_id: 2, // Update
+        activity_id: 2,
         type_uid: 200402,
         time: Date.parse(UPDATED),
-        severity_id: 3, // Medium
+        severity_id: 3,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "GuardDuty", vendor_name: "AWS" },
@@ -51,6 +51,7 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
         unmapped: { Severity: 5.5, Resource: finding.Resource },
         raw_data: JSON.stringify(finding),
       },
+      names: { class_uid: "Detection Finding", activity_id: "Update", severity_id: "Medium" },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });

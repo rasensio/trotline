@@ -50,7 +50,7 @@ const kindOf = ({ event }: { event: Json }) => [event.class_uid, event.activity_
 
 const common = (record: Json) => ({
   time: Date.parse(TIME),
-  severity_id: 0, // Unknown
+  severity_id: 0,
   metadata: {
     version: OCSF_VERSION,
     product: { name: "CloudTrail", vendor_name: "AWS" },
@@ -60,7 +60,7 @@ const common = (record: Json) => ({
   cloud: { provider: "AWS", account: { uid: "111122223333" }, region: "us-east-1" },
   src_endpoint: { ip: "198.51.100.10" },
   http_request: { user_agent: "example-agent/1.0" },
-  status_id: 1, // Success
+  status_id: 1,
   unmapped: { eventCategory: "Management" },
   raw_data: JSON.stringify(record),
 });
@@ -74,7 +74,7 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
         ...common(apiCall),
         class_uid: 6003,
         category_uid: 6,
-        activity_id: 99, // Other
+        activity_id: 99,
         activity_name: "RunInstances",
         type_uid: 600399,
         api: { operation: "RunInstances", service: { name: "ec2.amazonaws.com" } },
@@ -90,49 +90,61 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
           iam_role: { uid: ROLE_ARN, name: "example-role" },
         },
       },
+      names: { class_uid: "API Activity", activity_id: "Other", severity_id: "Unknown", status_id: "Success" },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });
   });
 
   it("Authentication, for a console sign-in", () => {
-    expect(convert(signIn).event).toEqual({
+    const { event, names } = convert(signIn);
+    expect(event).toEqual({
       ...common(signIn),
       class_uid: 3002,
       category_uid: 3,
-      activity_id: 1, // Logon
+      activity_id: 1,
       type_uid: 300201,
       api: { operation: "ConsoleLogin", service: { name: "signin.amazonaws.com" } },
       user: alex,
       service: { name: "signin.amazonaws.com" },
     });
+    expect(names).toEqual({ class_uid: "Authentication", activity_id: "Logon", severity_id: "Unknown", status_id: "Success" });
   });
 
   it("User Management, for a change to a user", () => {
     const record = { ...iamCall, requestParameters: { userName: "new-user" } };
-    expect(convert(record).event).toEqual({
+    const { event, names } = convert(record);
+    expect(event).toEqual({
       ...common(record),
       class_uid: 3007,
       category_uid: 3,
-      activity_id: 1, // Create
+      activity_id: 1,
       type_uid: 300701,
       api: { operation: "CreateUser", service: { name: "iam.amazonaws.com" } },
       actor: { user: alex },
       user: { name: "new-user" },
     });
+    expect(names).toEqual({ class_uid: "User Management", activity_id: "Create", severity_id: "Unknown", status_id: "Success" });
   });
 
   it("Role Management, for a change to a role", () => {
     const record = { ...iamCall, eventName: "AttachRolePolicy", requestParameters: { roleName: "example-role" } };
-    expect(convert(record).event).toEqual({
+    const { event, names } = convert(record);
+    expect(event).toEqual({
       ...common(record),
       class_uid: 3008,
       category_uid: 3,
-      activity_id: 8, // Attach Policies
+      activity_id: 8,
       type_uid: 300808,
       api: { operation: "AttachRolePolicy", service: { name: "iam.amazonaws.com" } },
       actor: { user: alex },
       iam_role: { name: "example-role" },
+    });
+    expect(names).toEqual({
+      class_uid: "Role Management",
+      activity_id: "Attach Policies",
+      severity_id: "Unknown",
+      status_id: "Success",
     });
   });
 

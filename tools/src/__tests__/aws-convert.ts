@@ -3,6 +3,7 @@
 import { expect } from "vitest";
 import { normalizeRecord, type Normalizer, type NormalizedRecord, type SourceContext } from "../normalizer.js";
 import { read } from "./imports.js";
+import { namesIn } from "./ocsf/names.js";
 import { validateEvent } from "./ocsf/validate.js";
 
 export type Json = Record<string, any>;
@@ -13,6 +14,8 @@ const CONTEXT: SourceContext = { scope: "unknown" };
 export interface Converted {
   /** Typed loosely, because tests compare it with values written by hand. */
   event: Json;
+  /** What the numbers in the event mean, from the schema copy. Tests write the expected names by hand. */
+  names: Record<string, string>;
   missing: string[];
   scope: NormalizedRecord["scope"];
 }
@@ -23,9 +26,10 @@ export function convertOne(normalizer: Normalizer, original: unknown, context = 
   if (result.outcome !== "converted") throw new Error(`${result.outcome}: ${result.reason}`);
   expect(result.events).toHaveLength(1);
   const [{ event, missing }] = result.events;
-  expect(validateEvent(event)).toEqual([]);
+  // Soft: an invalid event fails the test, but the test goes on and also shows a wrong name.
+  expect.soft(validateEvent(event)).toEqual([]);
   expect(new Set(missing).size).toBe(missing.length);
-  return { event, missing: [...missing].sort(), scope: result.scope };
+  return { event, names: namesIn(event), missing: [...missing].sort(), scope: result.scope };
 }
 
 /** As `convertOne`, for a source that stores one record per line. */

@@ -29,12 +29,12 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
       event: {
         class_uid: 4001,
         category_uid: 4,
-        activity_id: 6, // Traffic
+        activity_id: 6,
         type_uid: 400106,
         time: START * 1000,
         start_time: START * 1000,
         end_time: (START + 30) * 1000,
-        severity_id: 0, // Unknown
+        severity_id: 0,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "VPC Flow Logs", vendor_name: "AWS" },
@@ -51,6 +51,14 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
         traffic: { packets: 5, bytes: 300 },
         status_code: "OK",
         raw_data: JSON.stringify(flow),
+      },
+      names: {
+        class_uid: "Network Activity",
+        activity_id: "Traffic",
+        severity_id: "Unknown",
+        "device.type_id": "Unknown",
+        action_id: "Allowed",
+        "connection_info.direction_id": "Unknown",
       },
       missing: [],
       scope: { type: "account", id: "111122223333" },
