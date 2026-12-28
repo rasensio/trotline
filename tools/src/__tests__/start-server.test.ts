@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, it, expect } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -152,5 +152,95 @@ describe("bin/sec-tools-server.sh", () => {
     expect(stderr).toContain("from-nvm");
     expect(stderr).toMatch(READY);
     expect(status).toBe(0);
+  });
+});
+
+describe("adapters/claude-code/start.sh", () => {
+  let standIn: string;
+  let record: string;
+
+  // A stand-in for Claude Code that records how it was started.
+  beforeAll(() => {
+    standIn = join(copy, "stand-in");
+    record = join(copy, "claude-call.txt");
+    mkdirSync(standIn);
+    writeFileSync(
+      join(standIn, "claude"),
+      `#!/bin/sh
+printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > "${record}"
+`,
+    );
+    chmodSync(join(standIn, "claude"), 0o755);
+  });
+
+  beforeEach(() => rmSync(record, { force: true }));
+
+  const start = (args: string[], env: Record<string, string> = {}) =>
+    run("/bin/bash", [join(copy, "adapters/claude-code/start.sh"), ...args], {
+      PATH: `${standIn}:/usr/bin:/bin`,
+      ...env,
+    });
+
+  /** What the script passed to Claude Code before live AWS was removed. */
+  const expected = (bundle: string, extra: string[] = []) => [
+    copy,
+    join(copy, "bin/sec-tools-server.sh"),
+    "local",
+    join(copy, bundle),
+    "--system-prompt-file",
+    join(copy, "adapters/claude-code/prompt.md"),
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--mcp-config",
+    join(copy, "adapters/claude-code/mcp.json"),
+    "--allowedTools",
+    "mcp__sec_tools__*",
+    "--setting-sources",
+    "user",
+    "--settings",
+    `{"claudeMdExcludes":["**/AGENTS.md","${copy}/CLAUDE.md"]}`,
+    ...extra,
+  ];
+
+  it.each([
+    { name: "no options", args: [], bundle: "evidence/sample-incident", extra: [] },
+    {
+      name: "--bundle DIR",
+      args: ["--bundle", "evidence/demo-incident"],
+      bundle: "evidence/demo-incident",
+      extra: [],
+    },
+    {
+      name: "arguments after --",
+      args: ["--", "--model", "opus"],
+      bundle: "evidence/sample-incident",
+      extra: ["--model", "opus"],
+    },
+  ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16)", ({ args, bundle, extra }) => {
+    // A setting left over from live AWS has no effect here, as before.
+    for (const env of [{}, { SEC_BACKEND: "aws" }]) {
+      expect(start(args, env as Record<string, string>).status).toBe(0);
+      expect(readFileSync(record, "utf8").split("\n").slice(0, -1)).toEqual(expected(bundle, extra));
+    }
+  });
+
+  it.each([
+    [["--aws"]],
+    [["--region", "us-east-1"]],
+    [["--profile", "someone"]],
+    [["--bundle", "evidence/demo-incident", "--aws"]],
+  ])("refuses %j without starting Claude Code (20261227-remove-live-aws/AC-5)", (args) => {
+    const { status, stderr } = start(args);
+    expect(status).toBe(2);
+    expect(stderr).toMatch(/live AWS access was removed.*--bundle DIR/);
+    expect(existsSync(record)).toBe(false);
+  });
+
+  it("does not list the removed options in its help (20261227-remove-live-aws/AC-5)", () => {
+    const { status, stdout } = start(["--help"]);
+    expect(status).toBe(0);
+    expect(stdout).toMatch(/^Usage.*\n.*start\.sh .*\n.*--bundle DIR.*\n\nArguments after `--`.*\n$/);
+    expect(stdout).not.toMatch(/aws|--region|--profile/i);
   });
 });

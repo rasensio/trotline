@@ -98,3 +98,25 @@ describe("AWS packages", () => {
     });
   });
 });
+
+describe("AWS settings", () => {
+  it("are read by no code, script or adapter (20261227-remove-live-aws/AC-6, 20261227-remove-live-aws/AC-7)", () => {
+    const files = ["tools/src", "bin", "adapters", "demo"].flatMap((folder) =>
+      readdirSync(join(ROOT, folder), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)))
+        .filter((file) => !file.includes("__tests__/")),
+    );
+    // Guards against passing on an empty or partial list.
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "tools/src/config.ts",
+        "bin/sec-tools-server.sh",
+        "adapters/claude-code/start.sh",
+        "demo/entrypoint.sh",
+      ]),
+    );
+    const reading = files.filter((file) => /\bAWS_[A-Z]|~\/\.aws|HOME\}?\/\.aws/.test(readFileSync(join(ROOT, file), "utf8")));
+    expect(reading).toEqual([]);
+  });
+});
