@@ -59,3 +59,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 8. The definition of a scope is in its own file — scope-definition-file
+
+**Source:** `requirements.md`, AC-1
+**Instruction:** "`tools/src/types.ts` defines a scope as a type and an ID, or unknown. [...] The normalizer interface uses the same definition."
+**Decided:** `tools/src/scope.ts` holds the definition, and `types.ts` exports it. The normalizer interface imports the same file.
+**Type:** interpretation
+**Why:** both sentences hold, with one definition. The interface cannot import `types.ts`, because `normalizer-neutral.test.ts` forbids vendor names in all that it imports. To switch, move the definition into `types.ts` and relax that test.
+
+## 9. Which records are counted — counted-records
+
+**Source:** `requirements.md`, AC-3
+**Instruction:** "list every scope found in the whole source that it read, with the number of records of each".
+**Decided:** a line that is not JSON is not counted, because no scope can be read from it; `coverage` counts it. A record of an unknown kind is counted. When `get_original` finds no record, it lists the scopes of all five sources that it searched.
+**Type:** interpretation
+**Why:** it follows the words of the criterion, and shows more rather than less. To switch, count only the records that a tool can return.
+
+## 10. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.

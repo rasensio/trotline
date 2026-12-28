@@ -1,0 +1,12 @@
+id: scopes-declared-in-two-settings
+type: decision
+name: Scopes are declared in two short settings
+description: "SEC_SCOPES (type:id, comma separated) and SEC_ACCEPT_UNKNOWN_SCOPE (source names).
+  They fit an environment variable, the env block of an MCP host and docker -e. A wrong entry stops
+  the start. Rejected: a JSON file."
+confidence: 0.9
+source: .aidlc/state/20261227-typed-scopes/design.md
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T22:58:21.830Z

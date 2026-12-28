@@ -1,0 +1,10 @@
+id: state-records-have-unknown-scope
+type: decision
+name: Every record of account-state.json has an unknown scope
+description: Also when it holds an ARN, because an ARN can name something the record only refers to.
+confidence: 0.9
+source: .aidlc/state/20261227-typed-scopes/design.md
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T22:58:22.136Z
