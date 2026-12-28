@@ -1,12 +1,12 @@
 artifacts:
   - name: deployment-record.md
-    status: not-started
-completed_at: null
-completed_by: null
+    status: complete
+completed_at: 2026-12-28T14:40:30.726Z
+completed_by: rodrigo
 entered_at: 2026-12-28T14:37:35.596Z
 metrics:
-  elapsed_seconds: 0
+  elapsed_seconds: 175
 owner: null
 phase: deployment
 skip_reason: null
-status: in-progress
+status: complete

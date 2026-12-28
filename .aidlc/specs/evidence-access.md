@@ -1,0 +1,21 @@
+# evidence-access
+
+What the system does today for `evidence-access`. Changed only by folding a finished
+instance's spec delta (`aidlc spec fold`).
+
+## Requirements
+
+### Requirement: Read exported files only
+The tool server reads evidence only from a folder of exported files, selected with `SEC_BUNDLE` and optionally `SEC_BACKEND=local`. It has no live backend, makes no network calls and uses no credentials. `npm test` fails, naming the file, when a source file imports an `@aws-sdk` package.
+
+_Last changed by 20261227-remove-live-aws, 2026-12-28._
+
+### Requirement: Refuse live AWS with an explanation
+With `SEC_BACKEND=aws`, the server exits with an error before accepting a connection, even when a bundle is also set. The message says that live AWS access was removed and that exported files still work. The Claude Code start script rejects `--aws`, `--region` and `--profile`.
+
+_Last changed by 20261227-remove-live-aws, 2026-12-28._
+
+### Requirement: Start from a reduced host environment
+`bin/sec-tools-server.sh` finds a supported Node.js and starts the server when the host gives it a minimal `PATH` and no `HOME`. It reads no AWS configuration and does not look for the `aws` command.
+
+_Last changed by 20261227-remove-live-aws, 2026-12-28._
