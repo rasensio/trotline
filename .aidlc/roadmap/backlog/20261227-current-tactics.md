@@ -12,7 +12,7 @@ history:
 requirements: [CAT-004]
 milestone: stage-3
 run: autopilot
-priority: 18
+priority: 19
 ---
 # Use the current ATT&CK tactics everywhere
 

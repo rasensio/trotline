@@ -5,7 +5,7 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-alert-grouping]
+depends_on: [item-20261227-alert-grouping, item-20261227-first-siem-connector]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
@@ -43,7 +43,7 @@ After a restart, polling continues with no missed or repeated alert.
 
 ## Acceptance criteria
 
-- AC-1: A poller in `service/` fetches GuardDuty findings through the connector interface in `tools/src/` on a configurable schedule.
+- AC-1: A poller in `service/` fetches Elastic Security alerts through the Elastic connector in `tools/src/` on a configurable schedule.
 - AC-2: Tests with a fake source stop and restart the poller at each step, and show no missed or repeated alert.
 - AC-3: A failing source is retried with increasing delay, and reported when it stays unavailable.
 
@@ -54,14 +54,14 @@ Polling raw events, which is Stage 7.
 ## Research
 
 - Requirements TRG-006: `docs/product/prd.md`, section 7, Stage 6 and "Applies to every stage". The cross-cutting safety requirements there bind this item too.
-- Start from: `tools/src/backends/aws-readonly.ts`, `service/`. Paths under folders that do not exist yet are created by the items this one depends on.
+- Start from: `tools/src/backends/`, `service/`. Paths under folders that do not exist yet are created by the items this one depends on.
 
 ## Challenge
 
-GuardDuty can send alerts through EventBridge, so AWS users may not need this. It is still the simplest setup for a small team, and the pattern other sources will copy.
+Some Elastic licences can send alerts to a webhook, so those users may not need this. It is still the simplest setup for a small team, and the pattern other sources will copy.
 
 No answer given: Rodrigo asked for the questions to be answered from the PRD.
 
 ## Decisions
 
-- First polled source — GuardDuty, because its connector exists
+- First polled source (Rodrigo, 2026-12-27) — Elastic, because its connector exists

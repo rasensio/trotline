@@ -12,7 +12,7 @@ history:
 requirements: [WRK-005, SAF-006]
 milestone: stage-2
 run: autopilot
-priority: 14
+priority: 15
 ---
 # Update every agent host adapter
 

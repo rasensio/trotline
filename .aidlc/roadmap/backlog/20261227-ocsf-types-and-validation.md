@@ -5,14 +5,14 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-aws-reference-results]
+depends_on: [item-20261227-remove-live-aws]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
 requirements: [NOR-001, NOR-002, NOR-003]
 milestone: stage-1
 run: autopilot
-priority: 4
+priority: 5
 ---
 # Define the OCSF event types and validate against the schema
 

@@ -43,7 +43,7 @@ A matching alert opens a case, and every other alert is recorded with its reason
 
 ## Acceptance criteria
 
-- AC-1: Tests show that a GuardDuty alert and an Okta alert both become a valid Detection Finding through the existing normalizers and open a case in `service/`.
+- AC-1: Tests show that an Elastic Security alert and an Okta alert both become a valid Detection Finding through normalizers and open a case in `service/`. The Elastic alert normalizer is part of this item and uses synthetic fixtures.
 - AC-2: Rules select alerts by source, type, severity and scope. An alert that matches none is recorded with the reason and starts no run.
 - AC-3: An alert from a scope that was not approved in advance never starts a run, and is reported.
 - AC-4: An invalid rule file stops the service from starting, with a clear message. `docs/alert-rules.md` documents the format.
@@ -66,3 +66,4 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 ## Decisions
 
 - Default when no rule matches — record and do not investigate
+- First alert sources (Rodrigo, 2026-12-27) — Elastic Security and Okta, in place of GuardDuty

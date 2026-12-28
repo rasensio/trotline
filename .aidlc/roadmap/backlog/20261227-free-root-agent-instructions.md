@@ -5,14 +5,14 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: []
+depends_on: [item-20261227-automated-checks]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
 requirements: [FND-001, FND-002, FND-005]
 milestone: stage-0
 run: autopilot
-priority: 1
+priority: 2
 ---
 # Free the root agent instructions
 
@@ -66,4 +66,5 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 
 ## Decisions
 
+- Order — after the automated checks, because autopilot waits for a check on every pull request and there is none before that item
 - Where the Codex instructions go — under `adapters/codex/`; the exact file is a design choice

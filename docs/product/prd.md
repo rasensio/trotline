@@ -94,7 +94,7 @@ flowchart LR
   packs[Mapping packs, one per source] --> catalog
   norm[Normalizers, one per source] --> store
   files[(Exported files)] --> norm
-  live([SIEM, data lake or AWS]) -->|read-only connector| norm
+  live([SIEM or data lake]) -->|read-only connector| norm
 ```
 
 ### Triggered and continuous investigations (Stages 6 and 7)
@@ -120,7 +120,7 @@ Existing alerts and live connectors are Stage 6. Event streams, the rolling stor
 
 ### Event classes in scope
 
-| Evidence | OCSF class | Current AWS source |
+| Evidence | OCSF class | AWS source (exported files) |
 |---|---|---|
 | Administrative and API calls | API Activity (6003) | CloudTrail |
 | Sign-ins | Authentication (3002) | CloudTrail console sign-in |
@@ -162,6 +162,7 @@ Make the repository safe to develop with agents, and record today's behaviour be
 | FND-004 | P0 | Record reference results for the AWS sample before refactoring. | Stored results cover all eight tools, all five grouping modes and each search filter. |
 | FND-005 | P1 | Fail CI when a generated prompt is out of date with its source. | Editing `workflow/system-prompt.md` without regenerating fails. |
 | FND-006 | P1 | Correct `docs/ARCHITECTURE.md` where it disagrees with the code. | It states eight tools, and describes flow-log support correctly for offline and live modes. |
+| FND-007 | P0 | Remove live AWS access, and keep support for exported AWS log files. | No code, setting or guide connects to AWS. Both AWS samples still match the reference results. |
 
 **Exit gate:** AIDLC is installed, CI passes, and reference results are committed.
 
@@ -173,7 +174,7 @@ Make the repository safe to develop with agents, and record today's behaviour be
 | NOR-002 | P0 | Validate normalized events against the pinned OCSF schema in tests. | Every event from the AWS sample validates. |
 | NOR-003 | P0 | Document the AWS-to-OCSF mapping field by field, including which class each event type uses. | Every field used by today's filters has a mapping or a recorded reason for having none. |
 | NOR-004 | P0 | Define a normalizer interface that turns source records into OCSF events. | The interface contains no vendor names. AWS normalizers implement it. |
-| NOR-005 | P0 | Normalize all current AWS inputs: CloudTrail, GuardDuty, DNS, flow logs and S3 access logs. | Both the offline and live AWS backends produce OCSF events through the same normalizers. |
+| NOR-005 | P0 | Normalize all current AWS inputs: CloudTrail, GuardDuty, DNS, flow logs and S3 access logs. | Exported AWS files produce OCSF events through the normalizers. |
 | NOR-006 | P0 | Keep the original record retrievable for every event. | Given an event ID, the analyst can get the unmodified source record. |
 | NOR-007 | P0 | Record which expected fields a source could not supply. | A missing source IP is reported as "not provided by source", not as an empty value. |
 | NOR-008 | P0 | Count and report records that could not be parsed or classified. | Malformed lines are no longer skipped silently; the count appears in coverage. |
@@ -248,10 +249,10 @@ This is the most important gate. Until it passes, the project is still AWS under
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| CON-001 | P0 | Define a read-only connector interface for live sources. | It covers time range, paging, limits, partial results and errors. |
-| CON-002 | P0 | Move the live AWS backend onto that interface. | Time-window caching, the 10,000-event cap and its coverage warning still work. |
+| CON-001 | P0 | Define a read-only connector interface for live sources. | It covers time range, paging, limits, partial results and errors. Every connector gets time-window caching, a 10,000-event cap and a coverage warning. |
+| CON-002 | Withdrawn | Move the live AWS backend onto that interface. | Withdrawn on 2026-12-27: live AWS access is removed (FND-007). CON-001 keeps the caching, the 10,000-event cap and its warning. |
 | CON-003 | P0 | Build one SIEM or data lake connector (decision D-3). | It investigates a test case end to end with a read-only credential. |
-| CON-004 | P0 | Warn when any source returns partial results. | This includes GuardDuty, which is currently capped at 50 findings per detector without a warning. |
+| CON-004 | P0 | Warn when any source returns partial results. | This includes alerts as well as events. |
 | CON-005 | P0 | Bound the time, volume and cost of each query. | A query without a time range is limited, and the limit is reported. |
 | CON-006 | P1 | Use several live sources in one case. | If one fails, the others continue and the failure is reported as a gap. |
 
@@ -264,7 +265,7 @@ An existing alert starts an investigation, and the team receives a finding. The 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
 | TRG-001 | P0 | Accept alerts through an authenticated webhook. | An unsigned, altered or replayed request is refused and recorded. |
-| TRG-002 | P0 | Convert incoming alerts to OCSF Detection Finding, using the existing normalizers. | A GuardDuty alert and one alert from a non-AWS source both open a case. |
+| TRG-002 | P0 | Convert incoming alerts to OCSF Detection Finding, using the existing normalizers. | An Elastic Security alert and an Okta alert both open a case. |
 | TRG-003 | P0 | Let an administrator choose which alerts start an investigation, by source, type, severity and scope. | An alert that matches no rule is recorded with the reason and does not start a run. |
 | TRG-004 | P0 | Investigate only scopes an administrator approved in advance. | An alert from any other scope never starts a run, and is reported. |
 | TRG-005 | P0 | Process a repeated alert once. | Sending the same alert ten times creates one case. |
@@ -302,7 +303,7 @@ Trotline watches the events itself. **Start this stage only if a real user has n
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| STR-001 | P0 | Define a stream interface for sources that send events continuously. | It contains no vendor names. AWS and one non-AWS source use it with their existing normalizers. |
+| STR-001 | P0 | Define a stream interface for sources that send events continuously. | It contains no vendor names. Okta and one other source use it with their existing normalizers. |
 | STR-002 | P0 | Handle late, repeated and out-of-order events. | Replaying a test stream in a different order, with repeats, gives the same detections. |
 | STR-003 | P0 | Continue after a restart without losing events. | Stopping the service during a test stream loses no events. |
 | STR-004 | P0 | Slow down safely when overloaded. | Under twice the target load, nothing is dropped silently, and the delay is reported. |
@@ -380,10 +381,10 @@ The PRD assumes the proposed answer until someone decides otherwise.
 |---|---|---|---|
 | D-1 | New name and repository, or keep developing here? | Separate repository or fork, with a neutral name, keeping the MIT-0 licence | Stage 0 |
 | D-2 | First non-AWS source? | Okta System Log: published examples of Okta-to-OCSF mapping exist. Microsoft Entra ID is the alternative | NOR-011 |
-| D-3 | First live connector? | Whichever SIEM or data lake the first real user already has | Stage 5 |
+| D-3 | First live connector? | **Decided 2026-12-27:** Elastic. Live AWS access is removed | Stage 5 |
 | D-4 | Keep the old tool names as aliases? | No. The project is at 0.1.0, and duplicates confuse the model | Stage 2 |
-| D-5 | Which model is used for published evaluation runs? | Not yet decided | EVL-005 |
-| D-6 | Is Stage 7 needed? | Only if a real user has no SIEM or data lake. Review after Stage 6 | Stage 7 |
+| D-5 | Which model is used for published evaluation runs? | **Decided 2026-12-27:** `claude-opus-5-6` in Claude Code | EVL-005 |
+| D-6 | Is Stage 7 needed? | Only if a real user has no SIEM or data lake. **Confirmed 2026-12-27:** decide after Stage 6 | Stage 7 |
 | D-7 | Which paging service first? | Whichever the first real user already has | NTF-005 |
 | D-8 | What rate of missed incidents and false alarms is acceptable before sending real notifications? | Not yet decided. The security lead sets it from shadow-mode results | EVL-009 |
 | D-9 | Which agent host runs unattended investigations? | Not yet decided. It must be able to run with only the investigation tools | RUN-001 |

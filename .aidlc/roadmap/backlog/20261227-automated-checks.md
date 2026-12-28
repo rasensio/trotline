@@ -12,7 +12,7 @@ history:
 requirements: [FND-003]
 milestone: stage-0
 run: autopilot
-priority: 2
+priority: 1
 ---
 # Run build and tests on every pull request
 

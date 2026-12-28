@@ -59,6 +59,6 @@ Mixing offline and live evidence in one case.
 
 ## Challenge
 
-With only AWS connected there is nothing to combine yet. AWS plus fakes proves the behaviour, and it is ready when a second connector arrives.
+With only Elastic connected there is nothing to combine yet. Two fakes prove the behaviour, and it is ready when a second connector arrives.
 
 No answer given: Rodrigo asked for the questions to be answered from the PRD.

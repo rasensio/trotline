@@ -12,13 +12,13 @@ history:
 requirements: [NOR-002, NOR-005, NOR-009, NOR-010]
 milestone: stage-1
 run: autopilot
-priority: 6
+priority: 7
 ---
 # Move all AWS evidence onto OCSF with matching results
 
 ## Executive Summary
 
-- **What it is** — Convert CloudTrail, GuardDuty, DNS, flow-log and S3 records to OCSF through shared normalizers, in both the offline and the live backend.
+- **What it is** — Convert CloudTrail, GuardDuty, DNS, flow-log and S3 records to OCSF through normalizers that follow the shared interface.
 - **Who benefits** — Incident analysts using the tool on AWS today.
 - **Customer value** — They see the same answers while the tool becomes able to hold other vendors' events.
 - **Revenue** — None. The PRD sets no revenue goal; this is needed to deliver Stage 1.
@@ -31,7 +31,7 @@ This switches all the Amazon evidence to the common format. Nothing should look 
 
 ## Problem
 
-The two backends convert records separately and into AWS-only types, so the tools cannot read anything else.
+The offline backend converts records into AWS-only types, so the tools cannot read anything else.
 
 ## Who it's for
 
@@ -39,11 +39,11 @@ Incident analysts using the tool on AWS today.
 
 ## What success looks like
 
-Both backends produce OCSF events through the same normalizers, and results match the stored reference.
+Exported AWS files produce OCSF events through the normalizers, and results match the stored reference.
 
 ## Acceptance criteria
 
-- AC-1: AWS normalizers under `tools/src/` implement the interface for CloudTrail, GuardDuty, DNS, flow logs and S3 access logs, and both files in `tools/src/backends/` use them.
+- AC-1: AWS normalizers under `tools/src/` implement the interface for CloudTrail, GuardDuty, DNS, flow logs and S3 access logs, and `tools/src/backends/local-bundle.ts` uses them.
 - AC-2: Every event from `evidence/sample-incident/` and `evidence/demo-incident/` validates against the pinned OCSF schema in tests.
 - AC-3: Both bundles load with no change to their files.
 - AC-4: Event counts, order, filter matches and group totals match the Stage 0 reference results. Every difference is listed with its reason in `docs/ocsf-aws-mapping.md`.
@@ -51,12 +51,12 @@ Both backends produce OCSF events through the same normalizers, and results matc
 
 ## Out of scope
 
-Renaming tools or filters, which is Stage 2. Testing against a live AWS account; the live path is tested with stubbed responses.
+Renaming tools or filters, which is Stage 2. Live AWS access, which was removed in Stage 0.
 
 ## Research
 
 - Requirements NOR-002, NOR-005, NOR-009, NOR-010: `docs/product/prd.md`, section 7, Stage 1 and "Applies to every stage". The cross-cutting safety requirements there bind this item too.
-- Start from: `tools/src/backends/local-bundle.ts`, `tools/src/backends/aws-readonly.ts`, `tools/src/tools.ts`. Paths under folders that do not exist yet are created by the items this one depends on.
+- Start from: `tools/src/backends/local-bundle.ts`, `tools/src/tools.ts`. Paths under folders that do not exist yet are created by the items this one depends on.
 
 ## Challenge
 
@@ -66,4 +66,4 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 
 ## Decisions
 
-- Live backend checking — stubbed AWS responses, because an unattended run must not use real credentials
+- AWS support (Rodrigo, 2026-12-27) — exported files only

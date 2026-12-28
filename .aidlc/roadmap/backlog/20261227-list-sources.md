@@ -12,7 +12,7 @@ history:
 requirements: [TOL-003]
 milestone: stage-2
 run: autopilot
-priority: 12
+priority: 13
 ---
 # Add a tool that lists the available evidence and its gaps
 
@@ -45,7 +45,7 @@ One call shows all evidence and its limits.
 
 - AC-1: `list_sources` in `tools/src/tools.ts` returns scope, time range, event count, unparsed count and missing fields for each source.
 - AC-2: A source that is absent, a source that is empty and a source that failed to load are three different results. Tests in `tools/src/__tests__/` cover all three.
-- AC-3: In live mode, a source whose size is not known says so instead of returning zero.
+- AC-3: A source whose size is not known, as a live source may be, says so instead of returning zero. A stub source in the tests covers it.
 - AC-4: The tool is marked read-only like the others.
 
 ## Out of scope

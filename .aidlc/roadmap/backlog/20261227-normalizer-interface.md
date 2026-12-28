@@ -12,7 +12,7 @@ history:
 requirements: [NOR-004, NOR-011]
 milestone: stage-1
 run: autopilot
-priority: 5
+priority: 6
 ---
 # Define the normalizer interface and try it on non-AWS events
 
@@ -31,7 +31,7 @@ Each log source needs a translator into the common format. This defines what a t
 
 ## Problem
 
-Record conversion is written inside each backend today, in `tools/src/backends/local-bundle.ts` and `tools/src/backends/aws-readonly.ts`, with no shared contract.
+Record conversion is written inside the offline backend today, in `tools/src/backends/local-bundle.ts`, with no contract another source could follow.
 
 ## Who it's for
 
@@ -55,7 +55,7 @@ A complete Okta source, which is Stage 4. Moving AWS onto the interface.
 ## Research
 
 - Requirements NOR-004, NOR-011: `docs/product/prd.md`, section 7, Stage 1 and "Applies to every stage". The cross-cutting safety requirements there bind this item too.
-- Start from: `tools/src/backends/local-bundle.ts`, `tools/src/backends/aws-readonly.ts`. Paths under folders that do not exist yet are created by the items this one depends on.
+- Start from: `tools/src/backends/local-bundle.ts`. Paths under folders that do not exist yet are created by the items this one depends on.
 
 ## Challenge
 

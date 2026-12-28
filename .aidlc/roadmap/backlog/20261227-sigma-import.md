@@ -12,7 +12,7 @@ history:
 requirements: [CAT-010]
 milestone: stage-3
 run: autopilot
-priority: 19
+priority: 20
 ---
 # Import technique links from Sigma rules
 

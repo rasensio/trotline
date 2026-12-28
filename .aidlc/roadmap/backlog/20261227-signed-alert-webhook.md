@@ -11,7 +11,7 @@ history:
   - { status: backlog, at: 2026-12-28 }
 requirements: [TRG-001]
 milestone: stage-6
-run: attended
+run: autopilot
 priority: 34
 ---
 # Accept alerts through a signed webhook
@@ -66,4 +66,4 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 ## Decisions
 
 - Signature — HMAC-SHA256 over a timestamp and the body, with a five-minute window
-- Why attended — it is authentication code on a network boundary, so a person should review each step
+- Run mode (Rodrigo, 2026-12-27) — autopilot, merged like any other item; building this code unattended is approved. Tests create their own secrets, and no real credential is used

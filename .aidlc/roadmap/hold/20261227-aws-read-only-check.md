@@ -9,6 +9,8 @@ depends_on: [item-20261227-connector-interface]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: hold, at: 2026-12-28, reason: "parked — live AWS access is being removed" }
+  - { status: hold, at: 2026-12-28, reason: "declined — live AWS access is being removed; the Elastic connector item carries its own read-only guide and write-refused check (SAF-002)" }
 requirements: [SAF-002]
 milestone: stage-5
 run: attended

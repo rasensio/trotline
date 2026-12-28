@@ -45,7 +45,7 @@ The need is confirmed in writing, and a test stream gives the same result in any
 ## Acceptance criteria
 
 - AC-1: `docs/product/prd.md` records decision D-6, naming the kind of user who needs this, before any code is written.
-- AC-2: A stream interface under `tools/src/` names no vendor. AWS and Okta use it with their existing normalizers.
+- AC-2: A stream interface under `tools/src/` names no vendor. Okta and one other source use it with their existing normalizers; it needs no live AWS access.
 - AC-3: Replaying a test stream in another order, with repeats, gives the same stored events.
 - AC-4: Stopping the service during a test stream loses no event.
 - AC-5: Under twice the target load nothing is dropped silently, and the delay is reported.
@@ -67,6 +67,7 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 
 ## Decisions
 
+- When to decide (Rodrigo, 2026-12-27) — after Stage 6, so these items stay in the backlog behind the go-live item
 - Why attended — every other Stage 7 item waits for this decision, so autopilot cannot start Stage 7 by itself
 
 ## Open questions for a person

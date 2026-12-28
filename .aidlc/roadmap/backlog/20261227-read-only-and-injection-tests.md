@@ -12,7 +12,7 @@ history:
 requirements: [SAF-001, SAF-003]
 milestone: stage-2
 run: autopilot
-priority: 15
+priority: 16
 ---
 # Prove tools are read-only and logs are treated as data
 

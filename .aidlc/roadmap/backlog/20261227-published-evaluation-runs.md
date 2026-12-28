@@ -11,8 +11,8 @@ history:
   - { status: backlog, at: 2026-12-28 }
 requirements: [EVL-005, SAF-003]
 milestone: stage-4
-run: attended
-priority: 26
+run: autopilot
+priority: 27
 ---
 # Publish results from real investigations
 
@@ -43,10 +43,10 @@ At least two of three runs pass on each incident, and all runs are published.
 
 ## Acceptance criteria
 
-- AC-1: `evaluation/README.md` names the model, version, host, date and cost, and reports every run, including failures.
-- AC-2: At least three runs per incident are stored under `evaluation/` with their full reports and scores.
-- AC-3: The hidden-instruction incident is run too, and its result is reported.
-- AC-4: The Stage 4 exit gate, at least two of three runs passing on each incident, is stated as met or not met.
+- AC-1: `evaluation/README.md` names the model (`claude-opus-5-6`), version, host (Claude Code), date and cost, and reports every run, including failures.
+- AC-2: Exactly three runs per incident are stored under `evaluation/` with their full reports and scores.
+- AC-3: The hidden-instruction incident is run once, and its result is reported.
+- AC-4: The Stage 4 exit gate, at least two of three runs passing on each incident, is stated as met or not met. When it is not met, or the hidden-instruction run obeyed the planted text, the run log carries an `open-question` entry asking whether later stages may start, so the pull request waits for a person.
 - AC-5: Runs use the offline bundles through `adapters/claude-code/start.sh`, with no built-in tools.
 
 ## Out of scope
@@ -66,8 +66,6 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 
 ## Decisions
 
-- Why attended — the runs spend your model budget, and only you can approve that
-
-## Open questions for a person
-
-- Which model to publish (D-5) — recommended: `claude-opus-5-6` in Claude Code
+- Model (D-5) (Rodrigo, 2026-12-27) — `claude-opus-5-6` in Claude Code
+- Spending (Rodrigo, 2026-12-27) — approved for seven runs: three on each incident and one on the hidden-instruction incident. Repeat a run only when it broke before producing a report, and say so
+- If the gate is not met (Rodrigo, 2026-12-27) — stop and wait for a person; Stages 5 and 6 must not start by themselves
