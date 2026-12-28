@@ -4,13 +4,14 @@
 open, vendor-neutral format for security events. This page says which OCSF field each AWS
 log field becomes. It covers every filter and every returned field of the eight tools.
 
-**No record is converted yet.** The tools still read and return the AWS shape. This page is
-the plan for the conversion. A test, `tools/src/__tests__/ocsf-mapping.test.ts`, compares
-it with the tools, the sample evidence and the OCSF schema.
+**Every AWS record is converted to OCSF when it is loaded.** The tools filter, group and
+order the converted events, and still answer in the AWS shape. The code that converts is in
+`tools/src/aws/`. Tests compare this page with the tools, the sample evidence, the OCSF
+schema and that code.
 
 The OCSF version is 1.10.0. The event types are in `tools/src/ocsf/types.ts`, and
 [third_party/ocsf/README.md](../third_party/ocsf/README.md) describes the schema copy.
-The contract for the code that will convert the records is described in
+The contract for the code that converts the records is described in
 [ARCHITECTURE.md](./ARCHITECTURE.md#converting-log-records-to-ocsf).
 
 ## How to read this page
@@ -47,15 +48,17 @@ and requests about a whole bucket have none.
 
 ### The rule for CloudTrail
 
-The first line that fits decides. Only the source and the name of the event count, so a
-refused attempt gets the same class as a successful one.
+The first line that fits decides. The result of the call does not count, so a refused
+attempt gets the same class as a successful one.
 
-1. `ConsoleLogin` from `signin.amazonaws.com` is Authentication (3002).
-2. A call from `iam.amazonaws.com` in the first table below is User Management (3007).
-3. A call from `iam.amazonaws.com` in the second table below is Role Management (3008).
-4. Everything else is API Activity (6003).
+1. A record with `readOnly: true` is API Activity (6003), also for a sign-in or an IAM call
+   that is listed below. A call that changed nothing is no change to a user or a role.
+2. `ConsoleLogin` from `signin.amazonaws.com` is Authentication (3002).
+3. A call from `iam.amazonaws.com` in the first table below is User Management (3007).
+4. A call from `iam.amazonaws.com` in the second table below is Role Management (3008).
+5. Everything else is API Activity (6003).
 
-Rule 4 includes:
+Rule 5 includes:
 
 - IAM calls that only read.
 - Changes to groups, managed policies, instance profiles and identity providers.
@@ -138,9 +141,11 @@ Neither bundle holds a change to a role.
   - `readOnly` is true: List (5) for names that start with `List` or `Describe`, and Read (2)
     for the rest. Such a call is always API Activity.
   - `readOnly` is false: this depends on the class. In API Activity it is Create (1), Update
-    (3) or Delete (4) when the verb in the name says so, and Other (99) if not. In User
-    Management and Role Management it is the value in the two lists of IAM calls above, and
-    never follows from the verb. A sign-in is Logon (1).
+    (3) or Delete (4) when the verb in the name says so, and Other (99) if not. `Create…` is
+    Create, `Update…` and `Modify…` are Update, and `Delete…` is Delete. `Put…` is Other,
+    because it can create or replace. In User Management and Role Management it is the value
+    in the two lists of IAM calls above, and never follows from the verb. A sign-in is
+    Logon (1).
   - `readOnly` is missing: Unknown (0).
 
   **The number alone does not say whether a call only reads.** Read and List exist in API
@@ -150,10 +155,17 @@ Neither bundle holds a change to a role.
   - `activity_id` is 0, in any class: not known.
   - Everything else is a change.
 - **GuardDuty** is Create (1), or Update (2) when the finding was updated after it was created.
+  It is Unknown (0) when only the time of the update can be read.
 - **DNS** is Traffic (6), because one record holds both the question and the answer.
 - **Flow logs** are Traffic (6), because a record is a summary of a connection over a period.
-- **S3 access logs** follow the operation: Read (1), List (8) for listing a bucket, Write (5),
-  Delete (7), and Other (99) for the rest.
+- **S3 access logs** follow the operation. The first line that fits decides:
+  - `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8).
+  - `REST.POST.MULTI_OBJECT_DELETE` is Delete (7).
+  - The second part of the name is the method. `GET` and `HEAD` are Read (1), `PUT`, `POST`
+    and `COPY` are Write (5), and `DELETE` is Delete (7), also in `BATCH.DELETE.OBJECT`.
+  - Any other operation is Other (99), and a missing one is Unknown (0).
+
+When the activity is Other (99), `activity_name` holds the name of the event or the operation.
 
 ### What `status_id` says
 
@@ -163,6 +175,60 @@ Neither bundle holds a change to a role.
   `signin.amazonaws.com` that shows neither a failure nor the value `Success` is Unknown (0).
   Every other record is Success (1). The `errorMessage` goes to `status_detail`.
 - **S3 access logs** are Failure (2) when the record has an error code, and Success (1) if not.
+
+### What `severity_id` says
+
+Only GuardDuty gives a severity. Its score becomes the level that AWS documents for it: Low (2)
+from 1.0, Medium (3) from 4.0, High (4) from 7.0 and Critical (5) from 9.0. Without a score, or
+with one below 1.0, it is Unknown (0).
+
+### What `rcode_id` says
+
+| Result in the DNS log | `rcode_id` | `rcode` |
+|---|---|---|
+| `NOERROR` | 0 | `NoError` |
+| `FORMERR` | 1 | `FormError` |
+| `SERVFAIL` | 2 | `ServError` |
+| `NXDOMAIN` | 3 | `NXDomain` |
+| `NOTIMP` | 4 | `NotImp` |
+| `REFUSED` | 5 | `Refused` |
+| `YXDOMAIN` | 6 | `YXDomain` |
+| `YXRRSET` | 7 | `YXRRSet` |
+| `NXRRSET` | 8 | `NXRRSet` |
+| `NOTAUTH` | 9 | `NotAuth` |
+| `NOTZONE` | 10 | `NotZone` |
+| `DSOTYPENI` | 11 | `DSOTYPENI` |
+| `BADVERS` | 16 | `BADVERS` |
+| `BADKEY` | 17 | `BADKEY` |
+| `BADTIME` | 18 | `BADTIME` |
+| `BADMODE` | 19 | `BADMODE` |
+| `BADNAME` | 20 | `BADNAME` |
+| `BADALG` | 21 | `BADALG` |
+| `BADTRUNC` | 22 | `BADTRUNC` |
+| `BADCOOKIE` | 23 | `BADCOOKIE` |
+
+Any other text is Other (99), and `rcode` holds that text. When the log has no result, both
+fields are left out, because 0 would say that there was no error.
+
+### How values are read
+
+- **Text.** A number, `true` or `false` where text is expected becomes text. `null`, empty text,
+  a list and an object count as missing. In flow logs and S3 access logs, `-` does too.
+- **Numbers.** Text that holds a number is read as one. A port has to be between 0 and 65535,
+  and a count has to be a whole number. Otherwise the value counts as missing.
+- **Times.** A time can be used when the time filters of the tools can read it. The start and
+  end of a flow record are seconds since 1970, and any other text is read as a date. A
+  CloudTrail time has to be text. `metadata.original_time` holds the time as the record wrote
+  it. A time without a zone is read in the time zone of the computer. AWS writes UTC in all
+  five logs.
+- **Addresses.** `ip` accepts addresses only. Other text goes to `src_endpoint.svc_name` in
+  CloudTrail, and to the `name` of the endpoint in the other logs. It does not count as missing.
+- **Protocol.** Text that is no plain number goes to `connection_info.protocol_name`.
+- **Action of a flow record.** Text other than `ACCEPT` or `REJECT` is Other (99), and `action`
+  holds that text. A missing action is Unknown (0).
+- **Findings.** Names in lower case, such as `id` and `createdAt`, are read before `Id` and
+  `CreatedAt`. The details in `Resource` and the score stay in `unmapped`.
+- **Values without a row on this page** stay in `raw_data` only.
 
 ## Profiles
 
@@ -195,7 +261,7 @@ in `user`. All other paths are the same.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
 | `region` | `cloud.region` | `cloud.region` | |
 | `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
-| `errorsOnly` | `status_id` | `status_id` | Failure (2). See "What `status_id` says" and "Where results would differ from today". |
+| `errorsOnly` | `status_id` | `status_id` | Failure (2). For now the tools read `status_code` instead, which gives the answers from before the conversion. See "What `status_id` says" and "Where results would differ from today". |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `principal` paths. |
 | `limit` | None | None | Limits how many results come back. It is not part of an event. |
 
@@ -212,8 +278,9 @@ Today the tool takes the first of these values that the record has.
 | `userIdentity.principalId` | `actor.user.uid_alt` | `user.uid_alt` |
 | `userIdentity.type` | `actor.user.type` | `user.type` |
 
-When the record has none of them, the tool answers `unknown`. With OCSF, `actor.user.name`, or
-`user.name` for a sign-in, holds `not provided by source`.
+When the record has none of them, the tool answers `unknown`. In the event, `actor.user.name`, or
+`user.name` for a sign-in, holds `not provided by source` when the record has neither an ARN nor
+a user name. A role, a principal ID or a type stays in its own field.
 
 ### Grouping in `evidence_aggregate`
 
@@ -489,6 +556,10 @@ named, `CreateAccessKey`, `UpdateAccessKey`, `DeleteAccessKey`, `CreateLoginProf
 `DeleteLoginProfile`, `DeactivateMFADevice`, and the calls for signing certificates and
 service-specific credentials, except `CreateServiceSpecificCredential`.
 
+When such a call was refused and the record has no request parameters, the changed user is
+`not provided by source`. Refused calls can lack their parameters, so their absence does not
+prove that the call named no user.
+
 ### Role Management (3008)
 
 | Required field | Filled with | When the record does not have it |
@@ -506,7 +577,7 @@ service-specific credentials, except `CreateServiceSpecificCredential`.
 | Required field | Filled with | When the record does not have it |
 |---|---|---|
 | `finding_info`, `finding_info.uid` | The ID of the finding | `not provided by source` |
-| `resources[].name` | The ID of the resource, such as the instance ID, or the bucket name | `not provided by source`. The type of the resource alone is not enough for OCSF. |
+| `resources[].name` | `InstanceId` for the type `Instance`, `AccessKeyId` for `AccessKey`, and the `Name` of each bucket for `S3Bucket`, with one item for each bucket. No other type gets a name. | `not provided by source`. The type of the resource alone is not enough for OCSF. |
 
 ### DNS Activity (4003)
 
@@ -541,26 +612,86 @@ requester.
 | `api.operation` | `operation` | `not provided by source` |
 | `http_response.code` | `http_status` | Leave out `http_response`. |
 
+## Which gaps are listed
+
+Next to each event, the conversion lists the expected fields that the record did not supply.
+The words `not provided by source` do not show a gap on their own, because a log can hold them
+too: an attacker can choose a user name or a domain name.
+
+| AWS log | Fields that are listed when the record lacks them |
+|---|---|
+| CloudTrail | `activity_id`, `api.operation`, `api.service.name`, `cloud.region`, `cloud.account.uid`, `src_endpoint.ip`, the `uid` of the caller, and the `name` of the caller when the ARN is absent too. `status_id` for a sign-in event that shows no result. `user.name` or `iam_role.name` when the changed user or role is not known. |
+| GuardDuty | `finding_info.uid`, `finding_info.types`, `finding_info.created_time`, `severity_id`, `cloud.region`, `cloud.account.uid`, `resources[].name` |
+| DNS | `query.hostname`, `rcode_id`, `src_endpoint.ip`, `cloud.region`, `cloud.account.uid` |
+| Flow logs | `src_endpoint.ip`, `dst_endpoint.ip`, `dst_endpoint.port`, `action_id`, `device.interface_uid`, `cloud.account.uid` |
+| S3 access | `src_endpoint.ip`, `actor.user.uid`, `actor.user.name`, `databucket.name`, `api.operation`, `http_response.code` |
+
+A value that a log never has is not listed for each record: the account in S3 access logs, the
+region in S3 access and flow logs, and a severity in any log other than GuardDuty.
+
 ## Where results would differ from today
 
-The conversion has to handle these points, or list them as approved differences.
+The tools answer as they did before the conversion, except for the inputs in the second table.
 
-| Tool and filter | Today | With OCSF |
-|---|---|---|
-| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Finds events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it misses them. | `status_id` is Failure (2) for them too, so it finds them. |
-| `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values, and look at `class_uid` as well as `activity_id`, to give the same result. |
-| `evidence_search`, `evidence_aggregate`: `principal` | An event that names no caller has the principal `unknown`. That text finds it, and is its key when grouping. | The name is `not provided by source`. `unknown` finds nothing, and the key changes. |
-| `evidence_aggregate`: `eventName`, `region`, `eventSource` | Events without the value are counted under an empty value. | An event without a name is counted under `not provided by source`. A missing region or service is left out of the event, so the grouping has to count those events under a key of its own, or they disappear from the answer. |
-| `evidence_aggregate`: `sourceIP` | Events without an address are counted under an empty value. | They are counted under `not provided by source`. |
-| `s3_access_search`, `network_search`: `sourceIP` | The value `-` finds the records without an address. In flow logs, those are records with the status `NODATA` or `SKIPDATA`. | It finds nothing, because `-` is not stored. |
-| `evidence_search`, `evidence_aggregate`, `list_findings`, `dns_search`, `network_search`, `s3_access_search`: `contains` | Where a tool searches several values, it joins them with spaces first, so a text can match across two of them. A missing value is empty, or `-` in S3 access and flow logs, and `-` finds it. | The filter has to join the values in the same order. `-` no longer finds a missing value. The words `not provided by source` are text too: the filter has to skip them, or `source` finds every event with such a gap. The same holds for `principal`. |
-| `list_findings`: `limit` | The findings are sorted by score, highest first, and then cut to `limit`. | Sorted by `severity_id`, findings with different scores can have the same level, so other findings can be left out. The order needs the original score in `unmapped` too. |
-| `list_findings`: `createdAt` | A finding without a creation time is returned, and `createdAt` is empty. | It becomes an event only if it has the time of its last update, and `finding_info.created_time` is then left out. Without both times it is counted instead. |
-| `list_findings`: `minSeverity` | Compares scores, such as 5.5. | Levels are coarser. The result is the same only if the filter reads the original score in `unmapped`. |
-| `network_search`: `contains` | Searches the port as text, so `44` finds port 443. | The port is a number. It has to be turned into text first to give the same result. |
-| All log tools, with no time filter | A record with an unreadable time is returned. | It cannot become an event. It is counted instead. |
+### Points that the conversion handles
 
-Some values also look different, in every answer:
+The third column says what would happen if the tools used the events without more care. The last
+column says what they do.
+
+| Tool and filter | Before | With OCSF alone | Since the conversion |
+|---|---|---|---|
+| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Finds events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it misses them. | `status_id` is Failure (2) for them too, so it finds them. | No difference. The filter reads `status_code`, so it still misses them. Their events are marked as failures. |
+| `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values, and look at `class_uid` as well as `activity_id`, to give the same result. | No difference. The filter does both. |
+| `evidence_search`, `evidence_aggregate`: `principal` | An event that names no caller has the principal `unknown`. That text finds it, and is its key when grouping. | The name is `not provided by source`. `unknown` finds nothing, and the key changes. | No difference. The filter and the grouping use `unknown` when the caller is listed as missing. |
+| `evidence_aggregate`: `eventName`, `region`, `eventSource` | Events without the value are counted under an empty value. | An event without a name is counted under `not provided by source`. A missing region or service is left out of the event, so the grouping has to count those events under a key of its own, or they disappear from the answer. | No difference. A missing value is counted under an empty value. |
+| `evidence_aggregate`: `sourceIP` | Events without an address are counted under an empty value. | They are counted under `not provided by source`. | No difference. A missing address is counted under an empty value. |
+| `s3_access_search`, `network_search`: `sourceIP` | The value `-` finds the records without an address. In flow logs, those are records with the status `NODATA` or `SKIPDATA`. | It finds nothing, because `-` is not stored. | No difference. For a missing address, the filter looks in the original record for `-`. |
+| `evidence_search`, `evidence_aggregate`, `list_findings`, `dns_search`, `network_search`, `s3_access_search`: `contains` | Where a tool searches several values, it joins them with spaces first, so a text can match across two of them. A missing value is empty, or `-` in S3 access and flow logs, and `-` finds it. | The filter has to join the values in the same order. `-` no longer finds a missing value. The words `not provided by source` are text too: the filter has to skip them, or `source` finds every event with such a gap. The same holds for `principal`. | No difference. The values are joined in the same order. A missing one is empty, or `-` when the original record holds that. |
+| `list_findings`: `limit` | The findings are sorted by score, highest first, and then cut to `limit`. | Sorted by `severity_id`, findings with different scores can have the same level, so other findings can be left out. The order needs the original score in `unmapped` too. | No difference. The order comes from the score in `unmapped`. |
+| `list_findings`: `createdAt` | A finding without a creation time is returned, and `createdAt` is empty. | It becomes an event only if it has the time of its last update, and `finding_info.created_time` is then left out. Without both times it is counted instead. | No difference. A finding without any usable time is still returned. |
+| `list_findings`: `minSeverity` | Compares scores, such as 5.5. | Levels are coarser. The result is the same only if the filter reads the original score in `unmapped`. | No difference. The filter reads the score in `unmapped`. |
+| `network_search`: `contains` | Searches the port as text, so `44` finds port 443. | The port is a number. It has to be turned into text first to give the same result. | No difference. The filter turns the port into text. |
+| All log tools, with no time filter | A record with an unreadable time is returned. | It cannot become an event. It is counted instead. | No difference. The record is still returned, and no time filter finds it. |
+
+### Answers that did change
+
+No AWS log should hold any of these values, and neither sample bundle does. Before the
+conversion, some of them were shown as values that nobody had recorded, such as port `0`.
+
+| Input | Before | Since the conversion | Reason |
+|---|---|---|---|
+| A line of a log, or an item in `findings.json`, that is JSON but not an object | `null` made the search fail. Others became a record of empty values. | Skipped, like a line that is not JSON. | It is no log record, and must not stop the search. |
+| `null`, blank text, `true` or `false` for a number in flow logs, or for `bytes_sent` in S3 access logs | Shown as `0` or `1`. | Shown as `null`. | Nobody recorded that number. |
+| `null`, blank text, `true` or `false` for the start or end of a flow record | Shown as a time in 1970. | `null` is shown as empty text, and the others as written. No time filter finds a record by such a start. | Nobody recorded that time. |
+| A port that is not a whole number between 0 and 65535, or a count that is not a whole number | Returned as it was. | Shown as `null`. | OCSF does not accept it. |
+| A list or an object where one value is expected | Returned as it was, or as `[object Object]`. Some filters failed. | Missing. | It cannot be read as one value. |
+| A number, `true` or `false` in a CloudTrail text field, or for the instance of a DNS record, or for the resource type or creation time of a finding | Returned as it was. | Returned as text. | The fields are text in OCSF. |
+| Empty text for part of a CloudTrail caller | The caller was empty. | The next value that names the caller is used, or `unknown`. | Empty text names nobody. |
+| Empty text for an error code, a key ID, an account, the instance of a DNS record or the resource type of a finding | Returned as empty text. | `null` | Empty text is a missing value. |
+| Empty text for `eventCategory` | Returned as empty text. | `Management`, as for a record without it. | Empty text is a missing value. |
+| Empty text for a lower-case name in a finding that also has the usual name, such as `id` and `Id` | Returned as empty text. | The usual name is used. | Empty text is a missing value. |
+| A finding whose score is not a number | The severity was `null`, and `minSeverity` never found it. `true` counted as 1. | The severity is `0`, as for a finding without a score. | It has no score that can be compared. |
+| An S3 access time with an unknown month | Read as January. | Returned as written. No time filter finds it. | January was a guess. |
+| A CloudTrail time that is not text | The search failed when there was more than one event. | A number is returned as text, and a list or an object as empty text. No time filter finds it. | One record must not stop the search. |
+| The start or end of a flow record beyond the range of dates | The search failed. | Returned as written. No time filter finds a record by such a start. | One record must not stop the search. |
+| A `findings.json` that is not a valid JSON list | The search failed with a message that could quote the file. | It fails with a fixed message. | An error must not show content of the evidence. |
+
+### Values that come from the original record
+
+The answers take these values from the original record, because the event cannot hold them
+exactly:
+
+- Whether a missing value was written as `-` or left out, in S3 access and flow logs.
+- The time of a record without a usable time.
+- The text of `createdAt` in a finding.
+- The end of a flow record, when it is not in seconds since 1970.
+- The HTTP status of an S3 request, when it is not a plain number, and then the bytes sent. OCSF
+  accepts a response only with a status that is a number.
+- `raw`, which is the original record.
+
+### Values that look different in the events
+
+The answers keep the AWS form until the tools return events. The events differ from them:
 
 - Times are numbers in milliseconds, not text.
 - A `-` that stands for a missing value in S3 access and flow logs is left out.
