@@ -130,8 +130,9 @@ AWS field becomes, and which answers changed with the conversion.
 ## Hiding secrets
 
 Tool results go to a model provider, so known kinds of secret are hidden in them first. All tools
-write their answers through one function in `tools/src/tools.ts`, and it hides secrets in the
-finished text. So a new field or a new tool cannot be forgotten. Errors are treated the same way.
+are added through one function in `tools/src/tools.ts`. A tool gives its data to that function,
+which writes the answer and hides secrets in the finished text. So a new field or a new tool cannot
+be forgotten. Errors are treated the same way.
 
 A secret is replaced by a marker that names its kind, such as `[hidden: private key]`. The field
 `hiddenSecrets` counts the places in the answer, by kind. A log can hold the words of a marker, so
@@ -152,10 +153,13 @@ Names count in any letter case, with or without `_`, `-` and dots. Secrets are a
 inside a text, behind JSON escapes, and percent-encoded.
 
 - **Other secrets are not found.** This includes a 40-character text without a name, because it
-  looks like a checksum, and anything in base64 or compressed.
+  looks like a checksum, and anything in base64 or compressed. In a URL, a password of digits
+  before a `/`, `?` or `#` is taken for a port.
 - **Access key IDs and user names are kept,** and so are ARNs and addresses: they are evidence.
 - **The files on disk are not changed,** and filters read the original values. So a search can
-  still tell whether a known secret is in a log.
+  still tell whether a known secret is in a log. Filters such as `contains` also match a part of a
+  value. With many searches, a caller can work out a hidden value in a field that they search, such
+  as the user agent, one character at a time.
 
 **To add a kind,** add one entry to `SECRET_KINDS` in `tools/src/secrets/kinds.ts`, with the names
 or a function that finds the secret. Add its examples to `tools/src/__tests__/secret-examples.ts`,

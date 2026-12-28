@@ -38,6 +38,20 @@ describe("a secret in plain text", () => {
     }
   });
 
+  it(`is hidden once, however often its quote is escaped (${ac(1, 3)}, code-review F1)`, () => {
+    const marker = "[hidden: password or secret]";
+    for (const quote of ['"', "'"]) {
+      for (let escapes = 0; escapes <= 63; escapes = 2 * escapes + 1) {
+        const written = "\\".repeat(escapes) + quote;
+        for (const [before, after] of [["password=", " x"], [`{${written}password${written}: `, "}"]]) {
+          expect(hideInText(`${before}${written}${PASSWORD}${written}${after}`), before + written).toEqual({
+            text: `${before}${written}${marker}${written}${after}`, hidden: { "password or secret": 1 },
+          });
+        }
+      }
+    }
+  });
+
   it(`is counted once for each place (${ac(4)})`, () => {
     const text = `password=${PASSWORD} ${GITHUB_TOKEN} passwd=${PASSWORD}`;
     expect(hideInText(text).hidden).toEqual({ "password or secret": 2, "GitHub or Slack token": 1 });
@@ -82,8 +96,8 @@ describe("one million characters that almost match", () => {
     "AWS session token": ["session-token ", "sessiontoken=,a", "security-token:", "session_token "],
     "presigned URL signature": ["AWSAccessKeyId=", "?AWSAccessKeyId=&Signature=", "Signature= ", "&Signature"],
     authorization: ["authorization: ", "Bearer ", "Bearer a", "Basic ", "eyJ", "-eyJ", "eyJ.", "-eyJaaaaaaa", "authorization:Bearer "],
-    "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@"],
-    "password or secret": ["password", "password=,", "password:", "--password ", "password='", "password=\\\"", "password=a,", "pass_"],
+    "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@", "a://a:b/", "a://a:b/ ", "a://a:b/@"],
+    "password or secret": ["password", "password=,", "password:", "--password ", "password='", "password=\\\"", "password=a,", "pass_", "password=\\'", "password=[", "password=[\"", "password=[[ ", '"name":"', '"value":"', '"name":"password","value":"', "value=\\'"],
     "GitHub or Slack token": ["ghp_", "xoxb-", "-ghp_", "github_pat_ "],
   };
   const SHARED = ["\\", "%25", "\\u005c", "[hidden: ", "[hidden: authorization]", "a", " ", "-", "arn:aws:", '"', "%5Cu0025"];

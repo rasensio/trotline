@@ -97,17 +97,21 @@ const HIDDEN =
   "a marker is text of the log. Other secrets are not found.";
 
 export function registerTools(server: McpServer, backend: EvidenceBackend): void {
-  /** The only way to add a tool, so that no error leaves with a secret either. */
-  const registerTool: McpServer["registerTool"] = (name, config, answer) => {
-    const withSafeErrors = async (...args: unknown[]) => {
+  /** The only way to add a tool. A tool gives its data, so that nothing leaves without `json`. */
+  function registerTool<Shape extends z.ZodRawShape>(
+    name: string,
+    config: { title: string; description: string; inputSchema: Shape; annotations: typeof READ_ONLY_TOOL },
+    answer: (args: z.infer<z.ZodObject<Shape>>) => Promise<Record<string, unknown>>,
+  ): void {
+    const safely = async (args: z.infer<z.ZodObject<Shape>>) => {
       try {
-        return await (answer as (...args: unknown[]) => unknown)(...args);
+        return json(await answer(args));
       } catch (error) {
         throw withoutSecrets(error);
       }
     };
-    return server.registerTool(name, config, withSafeErrors as typeof answer);
-  };
+    server.registerTool(name, config, safely as never);
+  }
 
   // --- evidence_search -----------------------------------------------------
   registerTool(
@@ -126,12 +130,12 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     },
     async (args) => {
       const events = await backend.searchEvents(args as EventQuery);
-      return json({
+      return {
         ...(await source(backend)),
         ...(await coverageField(backend, "cloudTrail", args as EventQuery)),
         count: events.length,
         events,
-      });
+      };
     },
   );
 
@@ -160,12 +164,12 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     async (args) => {
       const { mode, ...query } = args as { mode: AggregationMode } & EventQuery;
       const buckets = await backend.aggregateEvents(mode, query);
-      return json({
+      return {
         ...(await source(backend)),
         ...(await coverageField(backend, "cloudTrail", query)),
         mode,
         buckets,
-      });
+      };
     },
   );
 
@@ -200,13 +204,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     },
     async (args) => {
       const { total, findings } = await backend.listFindings(args as FindingQuery);
-      return json({
+      return {
         ...(await source(backend)),
         ...(await coverageField(backend, "findings", args as FindingQuery)),
         total,
         count: findings.length,
         findings,
-      });
+      };
     },
   );
 
@@ -230,8 +234,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const record = await backend.getOriginal(id);
       const base = await source(backend);
       // The ID is not repeated, because it can be any text.
-      if (!record) return json({ ...base, found: false, note: "No record in this evidence has this ID." });
-      return json({ ...base, found: true, file: record.file, original: record.original });
+      if (!record) return { ...base, found: false, note: "No record in this evidence has this ID." };
+      return { ...base, found: true, file: record.file, original: record.original };
     },
   );
 
@@ -260,7 +264,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         region?: string;
       };
       const records = await backend.queryState(kind, selector, region);
-      return json({ ...(await source(backend)), kind, count: records.length, records });
+      return { ...(await source(backend)), kind, count: records.length, records };
     },
   );
 
@@ -286,13 +290,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         techniqueId?: string;
         tacticId?: string;
       };
-      if (event) return json({ query: { event }, techniques: techniquesForEvent(event) });
+      if (event) return { query: { event }, techniques: techniquesForEvent(event) };
       if (techniqueId) {
         const t = techniqueById(techniqueId);
-        return json({ query: { techniqueId }, technique: t ?? null });
+        return { query: { techniqueId }, technique: t ?? null };
       }
-      if (tacticId) return json({ query: { tacticId }, techniques: techniquesForTactic(tacticId) });
-      return json({ error: "Provide exactly one of: event, techniqueId, tacticId" });
+      if (tacticId) return { query: { tacticId }, techniques: techniquesForTactic(tacticId) };
+      return { error: "Provide exactly one of: event, techniqueId, tacticId" };
     },
   );
 
@@ -318,16 +322,16 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   ) {
     const base = await source(backend);
     if (!fn) {
-      return json({
+      return {
         ...base,
         available: false,
         note: `${sourceName} is not available from this backend. Treat as a visibility gap.`,
         count: 0,
         records: [],
-      });
+      };
     }
     const records = await fn(q);
-    return json({ ...base, ...(await coverageField(backend, from, q)), available: true, count: records.length, records });
+    return { ...base, ...(await coverageField(backend, from, q)), available: true, count: records.length, records };
   }
 
   // --- dns_search ----------------------------------------------------------

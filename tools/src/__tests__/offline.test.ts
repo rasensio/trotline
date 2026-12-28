@@ -96,6 +96,10 @@ describe("the check for connections", () => {
     ["reverse lookup", "GETNAMEINFOREQWRAP"],
     ["name server", "QUERYWRAP"],
     ["process", "PROCESSWRAP"],
+    // Node.js does not announce these three (code-review F6).
+    ["process, waiting", "spawnSync"],
+    ["shell, waiting", "execSync"],
+    ["file, waiting", "execFileSync"],
     ["thread", "WORKER"],
   ])(`reports an attempt over %s (${ac(10)})`, async (attempt, type) => {
     const report = await watch((client) => client.listTools(), attempt);

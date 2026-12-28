@@ -57,12 +57,25 @@ function kindOfName(name: string): SecretKind | undefined {
   return SECRET_KINDS.find((kind) => kind.fields?.some((field) => plain.endsWith(field)));
 }
 
+/** Fields that name the value beside them, as in `{"name": "DB_PASSWORD", "value": "…"}`. */
+const PAIR_NAMES = new Set(["name", "key", "parametername", "parameterkey", "optionname"]);
+const PAIR_VALUES = new Set(["value", "parametervalue"]);
+
 /** An ARN is one word here, so that a name inside it is not taken for a setting. */
 const WORD = /\barn:aws[\w-]*:[\w.:/*+@-]+|[\w.-]+/g;
-const BEFORE_VALUE = /["']?[ \t]{0,20}(?:=>?|:=?)(?:\s{0,20}(?=["'])|[ \t]{0,20})/y;
+const BEFORE_VALUE = /(?:\\{0,63}["'])?[ \t]{0,20}(?:=>?|:=?)(?:\s{0,20}(?=\\{0,63}["'])|[ \t]{0,20})/y;
 const AFTER_OPTION = /[ \t]{1,20}(?!--[a-z])/iy;
 /** What follows a comma that ends a value. */
 const NEXT_SETTING = /\s|$|["']?[\w.-]+["']?[ \t]{0,20}[=:]/y;
+/** A quote with the backslashes before it. Six levels of text inside text write at most 63. */
+const QUOTE = /(\\{0,63})(["'])/y;
+/** The start of a list or an object, and not of a value that begins with a bracket. */
+const STRUCTURE = /[[{][\s[\]{}]{0,20}(?=\\{0,63}["']|[,;\s]|$)/y;
+/** Values that are no text. A number is one only in JSON: `password=123456` holds a password. */
+const NO_TEXT = /^(?:null|true|false)[[\]{},]*$/i;
+const NUMBER = /^-?\d[\d.eE+-]*[[\]{},]*$/;
+/** Between the two fields of a pair, from the end of the first value to the second name. */
+const BETWEEN_FIELDS = /^\\{0,63}["']\s{0,20},\s{0,20}\\{0,63}["']$/;
 const LEADING_MARKERS = new RegExp(`(?:${MARKER})?`, "y");
 
 /** Where `pattern` ends when it matches exactly here. */
@@ -71,14 +84,39 @@ function endOf(pattern: RegExp, text: string, from: number): number | undefined 
   return pattern.test(text) ? pattern.lastIndex : undefined;
 }
 
-/** The value of a setting that starts here, without its quotes. */
-function valueAt(text: string, from: number): Span {
-  const quote = text[from];
-  if (quote === '"' || quote === "'") {
-    let end = from + 1;
+/** A string that starts here, without its quotes, and where the text goes on after it. */
+interface Quoted extends Span {
+  next: number;
+}
+
+/**
+ * The string that starts here. "later" when its quote is escaped, and is read once the text is
+ * decoded. Decoding knows no `\'`, which PHP, Python and JavaScript write, so that is read here.
+ */
+function quotedAt(text: string, from: number, canDecode: boolean): Quoted | "later" | undefined {
+  QUOTE.lastIndex = from;
+  const opening = QUOTE.exec(text);
+  if (!opening) return undefined;
+  const [{ length }, { length: escapes }, quote] = opening;
+  if (canDecode && escapes > 0 && !(escapes === 1 && quote === "'")) return "later";
+  const start = from + length;
+  let end = start;
+  if (escapes === 0) {
     while (end < text.length && text[end] !== quote) end += text[end] === "\\" ? 2 : 1;
-    return { start: from + 1, end: Math.min(end, text.length) };
+    end = Math.min(end, text.length);
+    return { start, end, next: end + 1 };
   }
+  // A quote with more backslashes than the first one belongs to the value.
+  for (let backslashes = 0; end < text.length; end++) {
+    if (text[end] === "\\") backslashes++;
+    else if (text[end] === quote && backslashes <= escapes) return { start, end: end - backslashes, next: end + 1 };
+    else backslashes = 0;
+  }
+  return { start, end, next: end };
+}
+
+/** The value of a setting that starts here and has no quotes. */
+function wordAt(text: string, from: number): Span {
   // A marker holds spaces, and is read as one piece.
   let end = endOf(LEADING_MARKERS, text, from) ?? from;
   for (; end < text.length; end++) {
@@ -89,20 +127,71 @@ function valueAt(text: string, from: number): Span {
   return { start: from, end };
 }
 
-/** The values of settings in plain text, such as `password=…`, whose name says that they are secret. */
-function* secretSettings(text: string): Iterable<Place> {
+/**
+ * The strings of the list that starts here, also of lists in it. An object ends the search: its
+ * fields have names of their own, as in `walk`.
+ */
+function stringsOfList(text: string, from: number, canDecode: boolean): { strings: Span[]; next: number } {
+  const strings: Span[] = [];
+  let depth = 0;
+  let next = from;
+  while (next < text.length) {
+    const quoted = quotedAt(text, next, canDecode);
+    if (quoted === "later") break;
+    if (quoted) {
+      strings.push(quoted);
+      next = quoted.next;
+      continue;
+    }
+    if (!/[\s,[\]\w.+-]/.test(text[next])) break;
+    if (text[next] === "[") depth++;
+    if (text[next] === "]") depth--;
+    next++;
+    if (depth === 0) break;
+  }
+  return { strings, next };
+}
+
+/**
+ * The values of settings in plain text, such as `password=…`, whose name says that they are secret.
+ * This also reads JSON that is cut off, which `walk` cannot.
+ */
+function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
   if (!/[=:]|--/.test(text)) return;
   const words = new RegExp(WORD);
+  /** The last field that can be one half of a pair. */
+  let half: { isName: boolean; value: Span } | undefined;
   for (let word = words.exec(text); word; word = words.exec(text)) {
     const [name] = word;
-    const from = endOf(BEFORE_VALUE, text, words.lastIndex) ?? (name.startsWith("--") ? endOf(AFTER_OPTION, text, words.lastIndex) : undefined);
+    const afterName = words.lastIndex;
+    const from = endOf(BEFORE_VALUE, text, afterName) ?? (name.startsWith("--") ? endOf(AFTER_OPTION, text, afterName) : undefined);
     if (from === undefined) continue;
     const kind = kindOfName(name);
-    // An escaped quote is read once the text is decoded.
-    if (!kind || /^\\["']/.test(text.slice(from, from + 2))) continue;
-    const value = valueAt(text, from);
-    if (!NOT_A_SECRET.test(text.slice(value.start, value.end))) yield { ...value, kind };
-    words.lastIndex = Math.max(value.end, words.lastIndex);
+    const quoted = quotedAt(text, from, canDecode);
+    if (quoted === "later") continue;
+    if (!kind) {
+      const isName = PAIR_NAMES.has(plainName(name));
+      if (!quoted || !(isName || PAIR_VALUES.has(plainName(name)))) continue;
+      const other = half;
+      half = { isName, value: quoted };
+      const isPair = other && other.isName !== isName && word.index - other.value.end < 200 && BETWEEN_FIELDS.test(text.slice(other.value.end, word.index));
+      if (!isPair) continue;
+      const [named, value] = isName ? [quoted, other.value] : [other.value, quoted];
+      const kindOfPair = kindOfName(text.slice(named.start, named.end));
+      if (kindOfPair && !NOT_A_SECRET.test(text.slice(value.start, value.end))) yield { start: value.start, end: value.end, kind: kindOfPair };
+      continue;
+    }
+    if (!quoted && endOf(STRUCTURE, text, from) !== undefined) {
+      const { strings, next } = stringsOfList(text, from, canDecode);
+      for (const { start, end } of strings) if (!NOT_A_SECRET.test(text.slice(start, end))) yield { start, end, kind };
+      words.lastIndex = Math.max(next, afterName);
+      continue;
+    }
+    const { start, end } = quoted ?? wordAt(text, from);
+    const value = text.slice(start, end);
+    const isNoText = !quoted && (NO_TEXT.test(value) || (/[\\"']/.test(text[afterName]) && NUMBER.test(value)));
+    if (!isNoText && !NOT_A_SECRET.test(value)) yield { start, end, kind };
+    words.lastIndex = Math.max(end, afterName);
   }
 }
 
@@ -145,10 +234,10 @@ function decode(view: View, escapes: RegExp): View | undefined {
 
 // --- Search and replace ------------------------------------------------------
 
-/** Adds the places that this text shows as it is written. */
-function searchAsWritten(view: View, name: string | undefined, places: Place[]): void {
+/** Adds the places that this text shows as it is written. `canDecode`: it is searched again, decoded. */
+function searchAsWritten(view: View, name: string | undefined, canDecode: boolean, places: Place[]): void {
   const { text } = view;
-  const found = [...secretSettings(text)];
+  const found = [...secretSettings(text, canDecode)];
   for (const kind of SECRET_KINDS) {
     if (kind.find) for (const { start, end } of kind.find(text, name)) found.push({ start, end, kind });
   }
@@ -158,7 +247,7 @@ function searchAsWritten(view: View, name: string | undefined, places: Place[]):
 /** Adds the places in this text, and in what it holds in another form. */
 function search(view: View, name: string | undefined, levels: number, places: Place[]): void {
   if (levels > 0 && isObjectOrList(view.text)) return walk(view, levels - 1, places);
-  searchAsWritten(view, name, places);
+  searchAsWritten(view, name, levels > 0, places);
   if (levels === 0 || !/[\\%]/.test(view.text)) return;
   const decoded = decode(view, ESCAPED_OR_ENCODED);
   if (decoded) search(decoded, name, levels - 1, places);
@@ -166,9 +255,6 @@ function search(view: View, name: string | undefined, levels: number, places: Pl
 
 // --- JSON --------------------------------------------------------------------
 
-/** Fields that name the value beside them, as in `{"name": "DB_PASSWORD", "value": "…"}`. */
-const PAIR_NAMES = new Set(["name", "key", "parametername", "parameterkey"]);
-const PAIR_VALUES = new Set(["value", "parametervalue"]);
 /** An object has one or two of them. The limit is for hostile records. */
 const MOST_PAIR_NAMES = 4;
 
@@ -255,7 +341,7 @@ function walk(json: View, levels: number, places: Place[]): void {
         for (const name of inside!.pair.names) {
           for (const value of inside!.pair.values) {
             hideByName(value, name, places);
-            searchAsWritten(value, name, places);
+            searchAsWritten(value, name, true, places);
           }
         }
         open.pop();

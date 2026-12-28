@@ -118,6 +118,8 @@ describe("a secret in the evidence", () => {
     expect(tools.map((tool) => tool.name).sort()).toEqual(Object.keys(CALLS).sort());
     // Each of them hides secrets in its errors too, because this is the only way to add one.
     expect(read("tools/src/tools.ts").match(/server\.(registerTool|tool)\(/g)).toEqual(["server.registerTool("]);
+    // A tool only gives its data. One place turns it into an answer (code-review F5).
+    expect(read("tools/src/tools.ts").match(/\bjson\(|content:/g)).toEqual(["json(", "content:", "json("]);
   });
 
   it.each(Object.keys(CALLS))(`leaves %s in no part of its answer (${ac(2, 3, 4, 5)})`, async (tool) => {

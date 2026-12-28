@@ -47,5 +47,5 @@ None changes a criterion.
 
 - **Very long answers.** The MCP client in the TypeScript SDK closes the connection at an answer over 10 MB. `list_findings` with `limit: 1000` can exceed that with large findings. The tools behaved like this before, and nothing here changes it. The benchmark raises the limit of its own client.
 - **Hiding too much.** In plain text, the word after `password:` is hidden, also in a sentence such as "Invalid password: must have …". The design accepts this, and the marker shows it.
-- **A URL password with `/`, `?` or `#`** that is not percent-encoded is not recognized, because the address ends there. AC-1 defines the place as the part before `@` in `scheme://user:password@host`.
+- **A URL password with `/`, `?` or `#`** that is not percent-encoded was not recognized here. The review fixed this (code-review F2). Still not recognized: such a password when only digits stand before that character, because it looks like a port.
 - `workflow/system-prompt.md` is also being changed on `feat/20261228-agent-reads-failed-sign-ins`. Run `adapters/claude-code/compose-prompt.sh` again after a merge.

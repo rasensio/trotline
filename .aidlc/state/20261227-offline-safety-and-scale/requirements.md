@@ -135,7 +135,7 @@ AC-18 to AC-20 keep existing answers and limits true.
 
 - **Useful evidence is hidden.** This is the item's main risk. AC-16 to AC-18 test what must stay, and AC-4 makes every hidden value visible.
 - **A secret of an unlisted format gets through.** This will happen. AC-21 says so to users, and AC-7 keeps the list easy to extend.
-- **A search can still confirm a secret.** Filters read the original values (AC-19), so someone who already knows a secret can check whether it is in a searched field. This is accepted: an analyst needs it to ask whether a leaked value was used.
+- **A search can still confirm a secret.** Filters read the original values (AC-19), so someone who already knows a secret can check whether it is in a searched field. Some filters match a part of a value, so with many searches a caller can also work out an unknown one, one character at a time. This is accepted: an analyst needs it to ask whether a leaked value was used.
 - **Lower memory use changes an answer.** The loader has to keep less for each event. AC-18 and AC-19 compare the answers.
 - **The times differ on a slower machine.** AC-13 names the machine, and the script lets anyone repeat the measurement.
 

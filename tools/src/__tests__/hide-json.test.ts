@@ -31,7 +31,7 @@ describe("a secret in JSON", () => {
     expect(hidden({ [field!]: secret, user: "bob" })).toEqual({ data: { [field!]: marker, user: "bob" }, counts: { [kind]: 1 } });
     // Also in a list, and in the forms in which requests are logged.
     expect(hidden({ [field!]: [secret, [secret]], user: ["bob"] }).data).toEqual({ [field!]: [marker, [marker]], user: ["bob"] });
-    for (const [name, value] of [["name", "value"], ["Key", "Value"], ["ParameterKey", "ParameterValue"], ["parameter_name", "parameter_value"]]) {
+    for (const [name, value] of [["name", "value"], ["Key", "Value"], ["ParameterKey", "ParameterValue"], ["parameter_name", "parameter_value"], ["optionName", "value"]]) {
       expect(hidden([{ [name]: field, [value]: secret }]).data).toEqual([{ [name]: field, [value]: marker }]);
       expect(hidden([{ [value]: [secret], [name]: field }]).data).toEqual([{ [value]: [marker], [name]: field }]);
     }

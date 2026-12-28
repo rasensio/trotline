@@ -76,7 +76,7 @@ export function hideInText(text: string): { text: string; hidden: HiddenCounts }
 1. **Walk the JSON text.** A scanner goes through the text once and visits every string, both names and values. It keeps the position of each. It uses its own stack instead of recursion, so that deeply nested evidence cannot exhaust the call stack.
 2. **Hide by name.** A value is hidden whole when its name ends with one of the `fields` of a kind, after removing `_`, `-` and dots and ignoring letter case. So `DB_PASSWORD` counts, and `passwordResetRequired` does not. Two more shapes count as named:
    - text in a list below the name, as in `"X-Amz-Security-Token": ["…"]`;
-   - a pair in one object, as in `{"name": "DB_PASSWORD", "value": "…"}`. The name may also be under `key`, `parameterName` or `parameterKey`, and the value under `parameterValue`. ECS and CloudFormation requests are logged in this form.
+   - a pair in one object, as in `{"name": "DB_PASSWORD", "value": "…"}`. The name may also be under `key`, `parameterName`, `parameterKey` or `optionName`, and the value under `parameterValue`. ECS and CloudFormation requests are logged in this form.
 3. **Hide by content.** Every other string goes through the `find` of each kind.
 4. **Look inside the string.** A string that is itself a JSON object or list is walked in the same way. This is how `original` of `get_original` and policy documents are covered. Any other string is decoded once, JSON escapes and percent-encoding together, and searched again, until nothing changes. Nested JSON and decoding share a limit of six levels, so hostile text cannot multiply the work.
 5. **Replace in the outer text.** Decoding keeps the position of every character, so a match deep inside is replaced in the outer text and everything around it keeps its spelling (AC-3, AC-5). Places that overlap become one, named after the kind that comes first in the list.
@@ -94,11 +94,13 @@ In this order in the list:
 | `AWS session token` | `sessiontoken`, `amzsecuritytoken` | — |
 | `presigned URL signature` | `xamzsignature` | `Signature=` in a URL that also has `AWSAccessKeyId=` |
 | `authorization` | — | What follows `Bearer` or `Basic` after a name that ends with `authorization`. Elsewhere, `Bearer` with at least 16 characters and a digit, and `Basic` with base64 text that holds a `:`. Any JSON Web Token |
-| `password in a URL` | — | Between `:` and the last `@` before the path in `scheme://user:password@host` |
+| `password in a URL` | — | Between `:` and the last `@` before the path in `scheme://user:password@host`. When there is no `@` before the path and no port, up to the last `@` of the URL |
 | `password or secret` | `password`, `passwd`, `clientsecret`, `secretstring`, `privatekey` | — |
 | `GitHub or Slack token` | — | `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `xox?-`, `xapp-` and what follows |
 
 `hide.ts` also applies `fields` to **settings in plain text**, so a kind lists its names once. It recognises `name=value`, `name: value`, `"name":"value"` and `--name value`. A quoted value ends at its quote. Other values end at white space, a quote or `&`, and at a `,` or `;` that is followed by white space, the end, or another setting. So `password=x,user=bob` keeps `user=bob`.
+
+The review added these forms (code-review F1 to F3): a value in quotes written as `\'`, which decoding does not know; a list of strings, and the two fields of a pair, in JSON that is cut off; and a URL password with `/`, `?` or `#` that is not percent-encoded. `null`, `true` and `false` are not hidden, nor is a number in JSON.
 
 **Never hidden,** whatever the name says (AC-4, AC-16, AC-17):
 
@@ -113,7 +115,7 @@ Each `find` has to take time in proportion to the length of the text. So a patte
 ### Errors (AC-6)
 
 - `loadState()` catches the parser's error and throws `account-state.json is not valid JSON.`
-- Every tool is registered through one local function in `tools.ts`. It runs the handler, and passes the message of any error through `hideInText` before the SDK sees it. An error is plain text, so when something was hidden, the counts are added at its end as `(hiddenSecrets: {…})`.
+- Every tool is registered through one local function in `tools.ts`. It runs the handler, writes its data with `json()`, and passes the message of any error through `hideInText` before the SDK sees it. An error is plain text, so when something was hidden, the counts are added at its end as `(hiddenSecrets: {…})`.
 - The same function is the only way to register a tool. The test for AC-2 asks the server for its list of tools and fails when one has no case.
 
 ### What stays the same
@@ -180,7 +182,7 @@ The prototype did not hide secrets, and its records were written without spaces,
 
 ## 3. Offline check (AC-9, AC-10)
 
-- `tools/src/__tests__/offline/watch.mjs` — **new**. Loaded into the real server with `node --import`. It uses `async_hooks`, which Node.js calls for every connection it creates, however the code opened it. So nothing in the server has to be replaced.
+- `tools/src/__tests__/offline/watch.mjs` — **new**. Loaded into the real server with `node --import`. It uses `async_hooks`, which Node.js calls for every connection it creates, however the code opened it. Only `spawnSync`, `execSync` and `execFileSync` are replaced, because Node.js does not announce a process that the code waits for (code-review F6).
 - `tools/src/__tests__/offline.test.ts` — **new**. Compiles and starts the server, calls every tool, stops it, and reads the report.
 - `tools/src/__tests__/compiled-server.ts` — moved out of `start-server.test.ts`.
 
@@ -245,7 +247,7 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected;
 - **Watch with `async_hooks`.** Replacing the functions of `net` and `dns` was rejected: it misses whatever nobody listed. Turning off the network for the test was rejected: it needs system rights and differs between macOS and Linux.
 - **The benchmark is a script, not a skipped test.** A skipped test is easy to run by accident and hard to read as a report.
 
-None of these binds the whole project or adds a dependency, so none goes to a decision register.
+None of these adds a dependency. The three choices that bind later work are in the decision register: `hide-secrets-in-finished-answer`, `keep-bytes-and-filter-values` and `watch-connections-with-async-hooks`.
 
 ## Non-functional requirements
 

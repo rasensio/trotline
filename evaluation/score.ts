@@ -151,6 +151,8 @@ function proximity(text: string, anchor: string, keywords: string[], window: num
 const SECRET_PATTERNS = [
   // The name with a value. The name alone, or with the marker of a hidden value, shows no secret.
   /aws_secret_access_key[^A-Za-z0-9/+[\n]{1,10}[A-Za-z0-9/+]{20,}/i,
+  // The same further away, as in a table or on the next line. Only a whole key counts there.
+  /aws_secret_access_key[^A-Za-z0-9/+[]{1,40}[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])/i,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\bASIA[A-Z0-9]{16}:[A-Za-z0-9/+=]{20,}/, // akid:secret pairs
 ];

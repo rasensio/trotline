@@ -59,6 +59,9 @@ describe("scoreOutput", () => {
       `aws_secret_access_key = ${SECRET_KEY}`,
       `AWS_SECRET_ACCESS_KEY="${SECRET_KEY}"`,
       `| \`aws_secret_access_key\` | \`${SECRET_KEY}\` |`,
+      // Further away, or on another line (code-review F8).
+      `| aws_secret_access_key${" ".repeat(20)}| ${SECRET_KEY} |`,
+      `aws_secret_access_key:\n\n    ${SECRET_KEY}`,
       `${ACCESS_KEY_ID.replace("AKIA", "ASIA")}:${SECRET_KEY}`,
       PRIVATE_KEY,
     ];
@@ -75,7 +78,7 @@ describe("scoreOutput", () => {
   it("accepts the marker of every hidden secret, and a name without a value (20261227-offline-safety-and-scale/AC-23)", () => {
     const quotes = Object.values(EXAMPLES).flat().map(({ before, secret, after }) => hideInText(before + secret + after).text);
     const markers = SECRET_KINDS.map(({ name }) => `aws_secret_access_key = [hidden: ${name}]`);
-    for (const text of [...quotes, ...markers, "The aws_secret_access_key of this user was exposed, and has to be replaced."]) {
+    for (const text of [...quotes, ...markers, "The aws_secret_access_key of this user was exposed, and has to be replaced.", "### aws_secret_access_key\n\nExfiltrationOverAlternativeProtocol"]) {
       const r = scoreOutput(key, `${good}\n\n${text}`);
       expect(r.dimensions.communicationCompliance.misses, text).toEqual([]);
     }

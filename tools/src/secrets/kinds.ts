@@ -115,15 +115,35 @@ function* signIns(text: string): Iterable<Span> {
   yield* lastGroup(text, /\bBasic\s{1,20}([\w+/=-]{4,})/gi, isUserAndPassword);
 }
 
+/**
+ * The part before the path ends at `/`, `?` or `#`. People also paste passwords that hold one of
+ * these. Then that part has a `:` and no `@`, and the password goes on to the last `@`.
+ */
 function* urlPasswords(text: string): Iterable<Span> {
   if (!text.includes("://")) return;
-  // The part before the path, which is also where the next search starts.
+  const afterUrl = /[\s"'<>]|$/g;
+  /** The end of the last URL that was read to its end, and its last `@`. */
+  let urlEnd = -1;
+  let lastAt = -1;
+  // The next search starts after the part before the path.
   for (const match of text.matchAll(/(?<=[a-z0-9+.-]):\/\/([^\s/?#"'<>]*)/gi)) {
-    const [, authority] = match;
+    const [{ length }, authority] = match;
     const colon = authority.indexOf(":");
-    const at = authority.lastIndexOf("@");
-    const start = match.index + "://".length;
-    if (colon >= 0 && at > colon + 1) yield { start: start + colon + 1, end: start + at };
+    if (colon < 0) continue;
+    const end = match.index + length;
+    const start = end - authority.length;
+    let at = authority.lastIndexOf("@") + start;
+    if (at < start) {
+      // A host with a port, or an IPv6 address.
+      if (/^(?:\[|[^:]*:\d*$)/.test(authority)) continue;
+      if (end > urlEnd) {
+        afterUrl.lastIndex = end;
+        urlEnd = afterUrl.exec(text)!.index;
+        lastAt = end + text.slice(end, urlEnd).lastIndexOf("@");
+      }
+      at = lastAt;
+    }
+    if (at > start + colon + 1) yield { start: start + colon + 1, end: at };
   }
 }
 

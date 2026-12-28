@@ -3,7 +3,7 @@
  * computer and is expected to fail, so no network is needed.
  */
 
-import { spawn } from "node:child_process";
+import { execFileSync, execSync, spawn, spawnSync } from "node:child_process";
 import dgram from "node:dgram";
 import dns from "node:dns";
 import http from "node:http";
@@ -34,6 +34,9 @@ const attempts = {
     resolver.resolve4("name.invalid", ignore);
   },
   process: () => spawn(process.execPath, ["--version"], { stdio: "ignore" }).on("error", ignore),
+  "process, waiting": () => spawnSync(process.execPath, ["--version"]),
+  "shell, waiting": () => execSync("exit 0"),
+  "file, waiting": () => execFileSync(process.execPath, ["--version"]),
   thread: () => new Worker("", { eval: true }).on("error", ignore),
 };
 
