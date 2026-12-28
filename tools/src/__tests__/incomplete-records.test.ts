@@ -11,7 +11,8 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -57,6 +58,7 @@ const findings: Fields[] = JSON.parse(read("findings.json"));
 
 const NO_FLOW_DATA = ["srcaddr", "dstaddr", "srcport", "dstport", "protocol", "packets", "bytes", "action"];
 
+// 20261228-incomplete-record-answers/AC-1, 20261228-incomplete-record-answers/AC-2
 describe("the incomplete-records fixture", () => {
   it.each<[string, Fields[], (r: Fields) => string, Record<string, string[]>]>([
     [
@@ -168,15 +170,21 @@ describe("the incomplete-records fixture", () => {
 
 type Args = Record<string, unknown>;
 
+/** A client of a server that reads the bundle in `root`. */
+async function connect(root: string): Promise<Client> {
+  const server = new McpServer({ name: "incomplete-records", version: "1.0.0" });
+  registerTools(server, new LocalBundleBackend(root));
+  const connected = new Client({ name: "incomplete-records", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  await connected.connect(clientSide);
+  return connected;
+}
+
 let client: Client;
 
 beforeAll(async () => {
-  const server = new McpServer({ name: "incomplete-records", version: "1.0.0" });
-  registerTools(server, new LocalBundleBackend(BUNDLE));
-  client = new Client({ name: "incomplete-records", version: "1.0.0" });
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await server.connect(serverSide);
-  await client.connect(clientSide);
+  client = await connect(BUNDLE);
 });
 
 afterAll(() => client.close());
@@ -218,6 +226,7 @@ const UNTIL = { until: "2026-08-31" };
 const ALL_EVENTS = cloudTrail.map((r) => r.eventID as string);
 const READABLE_EVENTS = ALL_EVENTS.filter((id) => id !== "unreadable-time");
 
+// 20261228-incomplete-record-answers/AC-3, 20261228-incomplete-record-answers/AC-4, 20261228-incomplete-record-answers/AC-5, 20261228-incomplete-record-answers/AC-6, 20261228-incomplete-record-answers/AC-7, 20261228-incomplete-record-answers/AC-9, 20261228-incomplete-record-answers/AC-13
 describe("today's answers: CloudTrail events", () => {
   const cases: [string, Args, string[]][] = [
     [ac(3), { principal: "unknown" }, ["no-caller"]],
@@ -303,6 +312,7 @@ describe("today's answers: CloudTrail events", () => {
   });
 });
 
+// 20261228-incomplete-record-answers/AC-8, 20261228-incomplete-record-answers/AC-9, 20261228-incomplete-record-answers/AC-10, 20261228-incomplete-record-answers/AC-13
 describe("today's answers: flow, S3 access and DNS logs", () => {
   it.each<[string, string, Args, string[]]>([
     [ac(8), "network_search", { sourceIP: "-" }, ["eni-nodata", "eni-skipdata"]],
@@ -340,6 +350,7 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
   });
 });
 
+// 20261228-incomplete-record-answers/AC-9, 20261228-incomplete-record-answers/AC-11, 20261228-incomplete-record-answers/AC-12
 describe("today's answers: findings", () => {
   it.each<[string, Args, string[]]>([
     [ac(9), { contains: "portscan  example" }, ["no-title"]],
@@ -369,5 +380,61 @@ describe("today's answers: findings", () => {
       ["no-created-no-updated", null],
       ["no-title", "2026-08-28T12:00:00.000Z"],
     ]);
+  });
+});
+
+// Fallbacks of an event that the records above do not reach. They are built here, so that
+// the counts of the fixture stay as they are.
+describe("today's answers: other CloudTrail fallbacks", () => {
+  const ARN = "arn:aws:iam::111122223333:role/example";
+  const complete = {
+    eventTime: "2026-08-28T12:00:00Z",
+    eventName: "ListUsers",
+    userAgent: "example-agent",
+    eventCategory: "Data",
+    sourceIPAddress: "198.51.100.10",
+    userIdentity: { arn: ARN },
+  };
+  // Each caller has one field only, so the principal shows that the field was read.
+  const callers: [string, Fields, string][] = [
+    ["only-user-name", { userName: "alex" }, "alex"],
+    ["only-issuer-arn", { sessionContext: { sessionIssuer: { arn: ARN } } }, ARN],
+    ["only-issuer-name", { sessionContext: { sessionIssuer: { userName: "example-role" } } }, "example-role"],
+    ["only-principal-id", { principalId: "EXAMPLEID" }, "EXAMPLEID"],
+    ["only-type", { type: "AWSService" }, "AWSService"],
+  ];
+  const records = [
+    ...callers.map(([eventID, userIdentity]) => ({ ...complete, eventID, userIdentity })),
+    { ...complete, eventID: "no-time", eventTime: undefined },
+    { ...complete, eventID: "no-user-agent", userAgent: undefined },
+    { ...complete, eventID: "no-category", eventCategory: undefined },
+  ];
+
+  let dir: string;
+  let events: Fields[];
+
+  beforeAll(async () => {
+    dir = mkdtempSync(join(tmpdir(), "incomplete-records-"));
+    writeFileSync(join(dir, "cloudtrail-mgmt.jsonl"), records.map((r) => JSON.stringify(r)).join("\n"));
+    const other = await connect(dir);
+    const result = await other.callTool({ name: "evidence_search", arguments: {} });
+    events = JSON.parse((result.content as { text: string }[])[0].text).events;
+    await other.close();
+  });
+
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const event = (id: string) => events.find((e) => e.raw.eventID === id)!;
+
+  it.each(callers)("the principal of the %s caller", (id, _userIdentity, principal) => {
+    expect(event(id).principal).toBe(principal);
+  });
+
+  it.each([
+    ["no-time", "eventTime", ""],
+    ["no-user-agent", "userAgent", ""],
+    ["no-category", "eventCategory", "Management"],
+  ])("the %s event has the %s %j", (id, field, value) => {
+    expect(event(id)[field]).toBe(value);
   });
 });
