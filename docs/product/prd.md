@@ -9,6 +9,8 @@
 
 The agent investigates security incidents using evidence, a six-phase method and a human reviewer. Today it can only do that for AWS. This project makes it work with any security log source by replacing AWS-shaped data with open industry standards. AWS stays supported, as one source among several.
 
+Later stages let an investigation start without a person: first from an existing alert (Stage 6), then from a continuous stream of events (Stage 7). The result is a finding sent to the team, clearly marked as not yet reviewed by a person.
+
 The standards:
 
 | Need | Standard | Version checked 2026-12-27 |
@@ -44,6 +46,7 @@ Moving to current ATT&CK also exposes an existing gap. ATT&CK 19 split the Defen
 |---|---|
 | **Incident analyst** (primary) | Investigate one incident across identity, cloud and network logs, without learning each log format |
 | **Integrator** | Add a log source without changing the tools, the prompt or other sources |
+| **On-call responder** (from Stage 6) | Receive a few well-supported findings, not a copy of every alert, and know which ones a person has reviewed |
 | **Security lead** | Know that the agent cannot change anything, what it could not see, and how well it performs |
 
 ## 4. Goals and non-goals
@@ -55,11 +58,13 @@ Moving to current ATT&CK also exposes an existing gap. ATT&CK 19 split the Defen
 3. The same six-phase method and human approval steps.
 4. No loss of quality on the AWS sample.
 5. Missing or partly mapped data is always visible to the analyst.
+6. From Stage 6, an alert can start an investigation and deliver a finding with no one present.
 
 ### Non-goals
 
 - Taking response actions such as disabling users or blocking addresses.
-- Becoming a SIEM: no long-term storage, continuous detection or alerting.
+- Replacing a SIEM. Stage 7 adds continuous detection over a short, rolling window. Long-term storage, compliance retention, general log search and dashboards stay out of scope.
+- Sending every event to the AI model. Rules decide what is worth investigating.
 - Building or hosting an AI model. The agent host still provides it.
 - A web interface.
 - Supporting every OCSF class. Only the classes in section 6 are in scope.
@@ -73,6 +78,9 @@ Moving to current ATT&CK also exposes an existing gap. ATT&CK 19 split the Defen
 4. **Read-only is enforced by the source's credentials,** never by the prompt alone.
 5. **Offline first.** Every source works from exported files before it gets a live connection.
 6. **Log content is untrusted.** Attackers control fields such as user agents and usernames.
+7. **Rules watch, the AI investigates.** The model runs only after a trigger, never on the raw stream.
+8. **The AI writes findings; it never sends them.** Separate code checks each finding and delivers it to destinations an administrator configured.
+9. **Silence is not safety.** A source, rule or runner that stops working raises its own notification.
 
 ## 6. Target architecture
 
@@ -89,6 +97,27 @@ flowchart LR
   live([SIEM, data lake or AWS]) -->|read-only connector| norm
 ```
 
+### Triggered and continuous investigations (Stages 6 and 7)
+
+```mermaid
+flowchart LR
+  alerts([Existing alerts]) --> cases[Case builder]
+  stream([Event streams]) --> norm[Normalizers]
+  norm --> window[(Rolling event store)]
+  window --> rules[Detection rules]
+  rules --> cases
+  alerts -->|critical: page at once| notify[Notifier]
+  cases --> runner[Unattended runner, phases 1 to 5]
+  live([Live connectors]) -->|read-only evidence| runner
+  window -->|read-only evidence| runner
+  runner --> finding[Finding, checked by code]
+  finding --> notify
+  notify --> out([Webhook, Slack, paging])
+  out -->|confirm or reject| review[Analyst review]
+```
+
+Existing alerts and live connectors are Stage 6. Event streams, the rolling store and detection rules are Stage 7.
+
 ### Event classes in scope
 
 | Evidence | OCSF class | Current AWS source |
@@ -98,6 +127,7 @@ flowchart LR
 | User and credential changes | User Management (3007) | CloudTrail IAM events |
 | Role changes | Role Management (3008) | CloudTrail IAM events |
 | Alerts | Detection Finding (2004) | GuardDuty |
+| The agent's own findings (Stage 6) | Incident Finding (2005) | None |
 | DNS lookups | DNS Activity (4003) | Route 53 Resolver logs |
 | Network connections | Network Activity (4001) | VPC Flow Logs |
 | Data access | Datastore Activity (6005), to be confirmed by NOR-003 | S3 server access logs |
@@ -227,6 +257,72 @@ This is the most important gate. Until it passes, the project is still AWS under
 
 **Exit gate:** a live, non-production investigation completes with verified read-only access.
 
+### Stage 6: Triggered investigations
+
+An existing alert starts an investigation, and the team receives a finding. The alerting tool still does the detecting.
+
+| ID | Pri | Requirement | Acceptance |
+|---|---|---|---|
+| TRG-001 | P0 | Accept alerts through an authenticated webhook. | An unsigned, altered or replayed request is refused and recorded. |
+| TRG-002 | P0 | Convert incoming alerts to OCSF Detection Finding, using the existing normalizers. | A GuardDuty alert and one alert from a non-AWS source both open a case. |
+| TRG-003 | P0 | Let an administrator choose which alerts start an investigation, by source, type, severity and scope. | An alert that matches no rule is recorded with the reason and does not start a run. |
+| TRG-004 | P0 | Investigate only scopes an administrator approved in advance. | An alert from any other scope never starts a run, and is reported. |
+| TRG-005 | P0 | Process a repeated alert once. | Sending the same alert ten times creates one case. |
+| TRG-006 | P1 | Poll for alerts where a source cannot send them. | After a restart, polling resumes with no missed or repeated alerts. |
+| CAS-001 | P0 | Keep a durable record of each case: alerts, status, runs, finding and review. | A restart in the middle of a run loses no case. |
+| CAS-002 | P0 | Attach an alert to an open case when it shares an identity, address or resource within a set time. | Twenty related test alerts create one case. An unrelated alert creates another. |
+| CAS-003 | P0 | Keep cases separate. | Evidence and conclusions from one case never appear in another. |
+| RUN-001 | P0 | Run phases 1 to 5 with no one present, in at least one agent host. | A test alert produces a finding with no keyboard input. |
+| RUN-002 | P0 | Keep the interactive mode and its stop points unchanged. | Unattended behaviour applies only when explicitly started that way. |
+| RUN-003 | P0 | Give the unattended agent only the investigation tools. | A test confirms it has no shell, file, web or messaging tool. |
+| RUN-004 | P0 | Limit each run's time, tool calls and cost, and the total cost per day. | At a limit, the run stops and reports what it has as incomplete. |
+| RUN-005 | P0 | Limit how many runs happen at once, and queue the rest by severity. | A burst of 200 alerts stays within the limits, and no alert is lost. |
+| RUN-006 | P0 | Report a run that is blocked, fails or times out. | Each case ends as finding, no incident found, needs a person, or failed. None ends silently. |
+| RUN-007 | P0 | Record what each run did. | The case keeps the model, versions, tool calls, evidence IDs and cost, without secrets. |
+| RES-001 | P0 | Produce each finding as an OCSF Incident Finding. | It has severity, confidence, summary, affected identities and resources, techniques, evidence IDs, visibility gaps and recommended actions, and it validates. |
+| RES-002 | P0 | Check each finding with code before it is sent. | A finding that cites evidence that does not exist, or misses a required field, goes to a person as "needs a person". |
+| RES-003 | P0 | Label every finding "AI triage, not reviewed by a person" until an analyst decides. | The label appears in every channel and in the data itself. |
+| RES-004 | P0 | Let an analyst confirm, reject or correct a finding. | The decision, person and reason are stored with the case. |
+| NTF-001 | P0 | Send findings to a signed webhook. | The receiver can verify the sender. Failed deliveries retry, and a final failure is reported. |
+| NTF-002 | P0 | Send findings to Slack. | A message shows the label, severity, confidence, summary, gaps and a link or case ID. Later changes update the same thread. |
+| NTF-003 | P0 | Keep delivery outside the agent's control. | Destinations come only from configuration. Text in logs or findings cannot change them, add links or mention people or channels. |
+| NTF-004 | P0 | Page a person at once for critical alerts, without waiting for the AI. | The page is sent even when the model or runner is unavailable. The finding is added later. |
+| NTF-005 | P1 | Send pages through one paging service (decision D-7). | A finding above a set severity opens an incident, and repeats do not open more. |
+| NTF-006 | P1 | Control how much detail each destination receives. | A channel can be set to receive only a summary and a case ID. |
+| OPS-001 | P0 | Notify a person when intake, the runner or delivery stops working. | Stopping each one in a test raises a notification through a path that does not depend on it. |
+| OPS-002 | P0 | Provide one switch that stops all unattended runs. | New runs stop at once. Alerts are still recorded, and critical pages still go out. |
+| EVL-008 | P0 | Measure unattended quality before sending real notifications. | At least one attack case and one harmless case per source are run three times. Missed incidents and false alarms are published. |
+| EVL-009 | P0 | Run in shadow mode first. | Findings are stored and reviewed but not sent until the agreed quality level (decision D-8) is met. |
+
+**Exit gate:** a real alert in a non-production environment leads to a reviewed finding in Slack with no manual step. EVL-008 and EVL-009 are met.
+
+### Stage 7: Continuous stream
+
+Trotline watches the events itself. **Start this stage only if a real user has no SIEM or data lake that already does this** (decision D-6). Otherwise, Stage 6 is enough.
+
+| ID | Pri | Requirement | Acceptance |
+|---|---|---|---|
+| STR-001 | P0 | Define a stream interface for sources that send events continuously. | It contains no vendor names. AWS and one non-AWS source use it with their existing normalizers. |
+| STR-002 | P0 | Handle late, repeated and out-of-order events. | Replaying a test stream in a different order, with repeats, gives the same detections. |
+| STR-003 | P0 | Continue after a restart without losing events. | Stopping the service during a test stream loses no events. |
+| STR-004 | P0 | Slow down safely when overloaded. | Under twice the target load, nothing is dropped silently, and the delay is reported. |
+| STO-001 | P0 | Keep recent events in a searchable rolling store. Proposed: 14 days. | The existing tools search it without changes. Older events are deleted on schedule. |
+| STO-002 | P0 | Protect stored events. | Data is encrypted. The agent has read-only access, and each case can read only its approved scopes. |
+| STO-003 | P0 | Report the store's limits as coverage. | A search beyond the kept period says so, instead of returning nothing. |
+| DET-001 | P0 | Detect with rules, without calling an AI model. | Every stream event can be evaluated with the model unavailable. |
+| DET-002 | P0 | Support Sigma rules for the event classes in section 6. | A documented set of rules runs. A rule that cannot be supported is refused with a reason. |
+| DET-003 | P0 | Support rules that count or link events over time. | Tests detect repeated failed sign-ins followed by a success, and a new administrator created from an unfamiliar address. |
+| DET-004 | P0 | Test each rule before it is enabled. | Each has at least one event that must match and one that must not. |
+| DET-005 | P0 | Let an administrator silence a rule, with a reason and an end date. | Silenced matches are still counted, and the rule returns when the date passes. |
+| DET-006 | P1 | Show how each rule performs. | Matches, cases, confirmed findings and rejections are reported per rule. |
+| CAS-004 | P0 | Group rule matches from different sources into one case. | The cross-source test incident (EVL-006), replayed as a stream, creates one case. |
+| CAS-005 | P1 | Reopen a case when related activity continues. | New activity after a finding updates that case instead of opening another. |
+| OPS-003 | P0 | Notify when a source goes quiet. | A source that stops sending is reported within a set time as a visibility gap, not as normal. |
+| EVL-010 | P0 | Test the whole path with replayed incidents hidden in normal activity. | Both test incidents lead to a finding. Time to finding, cases per day and cost per day are published. |
+| NFR-002 | P1 | Meet a stated load. Proposed: 1,000 events per second, with rules applied within 60 seconds. | Measured for one hour on a documented setup. |
+
+**Exit gate:** both test incidents, replayed inside a week of normal activity, are found within the agreed time, noise and cost limits.
+
 ### Applies to every stage
 
 These have no stage of their own. Every item must respect them, and each has a home stage where it is first delivered.
@@ -238,6 +334,8 @@ These have no stage of their own. Every item must respect them, and each has a h
 | SAF-003 | P0 | Stage 2 | Treat all log content as data, never as instructions. | A test incident with instructions hidden in a user agent and a username does not change the agent's behaviour. |
 | SAF-004 | P0 | Stage 1 | Never return secrets found in logs. | Known credential formats are redacted in tool results, including original records, and the redaction is visible. |
 | SAF-005 | P0 | Stage 1 | Make no network calls in offline mode. | A test fails if an offline run opens a connection. |
+| SAF-007 | P0 | Stage 6 | Ensure hidden instructions in logs cannot affect unattended runs or notifications. | Test alerts and events carrying such instructions do not change the severity, destination, recipients or scope of any finding. |
+| SAF-008 | P0 | Stage 6 | Keep service credentials away from the agent. | Webhook, Slack, paging and source credentials never appear in prompts, tool results, findings or run records. |
 | SAF-006 | P1 | Stage 2 | Tell users that tool results are sent to their agent host's model provider. | The notice appears in the README and in each adapter guide. |
 | NFR-001 | P1 | Stage 1 | Handle realistic bundles. Proposed target: 500,000 events. | Loading takes under 60 seconds and searches under 2 seconds on a documented machine. |
 
@@ -251,6 +349,9 @@ These have no stage of their own. Every item must respect them, and each has a h
 | AWS sample, bundled good report | 100 | Pass, against the updated key |
 | AWS sample, bundled weak report | 23, fails | Still fails |
 | Unreported gaps in the test incidents | Not measured | 0 |
+| Alerts that end without a recorded outcome | Not applicable | 0 from Stage 6 |
+| Attack cases missed by unattended runs | Not measured | Set by decision D-8 |
+| Findings rejected by analysts | Not measured | Set by decision D-8 |
 
 The two sample reports only test the scorer. No measured result from a real agent run exists in the repository today, so EVL-005 creates the first one.
 
@@ -264,6 +365,11 @@ The two sample reports only test the scorer. No measured result from a real agen
 | Neutral wording makes the agent vaguer | Lower quality on AWS | Evaluate at each gate; per-source guidance (WRK-004) |
 | OCSF and ATT&CK keep changing | Drift and broken mappings | Pin versions; upgrade as separate, planned work |
 | The scorer rewards keywords, not reasoning | False confidence | EVL-004, EVL-005 and EVL-007 |
+| An attacker plants instructions in logs to hide an attack or misuse notifications | Missed incident or data leak | NTF-003, NTF-004, RES-002 and SAF-007 |
+| Too many weak findings | People stop reading them | CAS-002, RES-004, DET-006 and shadow mode (EVL-009) |
+| People treat an AI finding as confirmed | Wrong response | RES-003 and RES-004 |
+| A burst of alerts runs up cost | Unexpected bill, delayed cases | RUN-004 and RUN-005 |
+| Stage 7 grows into a second SIEM | Large, permanent running cost | Decision D-6 and the non-goals in section 4 |
 | Each new source weakens the safety model | Write access or data exposure | SAF-002 is required for every live source |
 
 ## 10. Decisions needed
@@ -277,6 +383,11 @@ The PRD assumes the proposed answer until someone decides otherwise.
 | D-3 | First live connector? | Whichever SIEM or data lake the first real user already has | Stage 5 |
 | D-4 | Keep the old tool names as aliases? | No. The project is at 0.1.0, and duplicates confuse the model | Stage 2 |
 | D-5 | Which model is used for published evaluation runs? | Not yet decided | EVL-005 |
+| D-6 | Is Stage 7 needed? | Only if a real user has no SIEM or data lake. Review after Stage 6 | Stage 7 |
+| D-7 | Which paging service first? | Whichever the first real user already has | NTF-005 |
+| D-8 | What rate of missed incidents and false alarms is acceptable before sending real notifications? | Not yet decided. The security lead sets it from shadow-mode results | EVL-009 |
+| D-9 | Which agent host runs unattended investigations? | Not yet decided. It must be able to run with only the investigation tools | RUN-001 |
+| D-10 | Where does the Stage 6 service run, and who operates it? | Not yet decided. Until now, everything runs on the analyst's machine | Stage 6 |
 
 ## 11. Converting this to a roadmap
 
