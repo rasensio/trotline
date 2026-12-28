@@ -14,6 +14,10 @@ export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeT
 /** The logs and findings that evidence can hold. */
 export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
 
+/** What scopes are counted for, and what an analyst can accept: the logs, the findings and the resource snapshot. */
+export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"] as const;
+export type ScopedSource = (typeof SCOPED_SOURCES)[number];
+
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
 

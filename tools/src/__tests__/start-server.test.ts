@@ -73,6 +73,17 @@ describe("the server", () => {
     expect(stderr).toMatch(/SEC_BACKEND=local.*SEC_BUNDLE/);
     expect(stderr).not.toMatch(/aws/i);
   });
+
+  it.each([
+    [{ SEC_SCOPES: "account:111122223333,acount:444455556666" }, 'SEC_SCOPES, entry 2 ("acount:444455556666")'],
+    [{ SEC_ACCEPT_UNKNOWN_SCOPE: "s3" }, 'SEC_ACCEPT_UNKNOWN_SCOPE, entry 1 ("s3")'],
+  ])("refuses to start with %j (20261227-typed-scopes/AC-6, 20261227-typed-scopes/AC-12)", (settings, message) => {
+    const { status, stdout, stderr } = start({ SEC_BUNDLE: join(copy, "evidence/sample-incident"), ...settings });
+    expect(status).toBe(1);
+    expect(stdout).toBe("");
+    expect(stderr).toContain(message);
+    expect(stderr).not.toContain("ready");
+  });
 });
 
 describe("bin/sec-tools-server.sh", () => {
