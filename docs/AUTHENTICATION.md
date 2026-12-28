@@ -30,7 +30,7 @@ Everything here applies only to live mode.
 Two rules, and they are the whole security story for credentials:
 
 1. **The agent file never contains credential values.** The generated Crew agent (or
-   the Codex `config.toml`) carries only `AWS_REGION` and, optionally, `AWS_PROFILE`.
+   the Codex profile) carries only `AWS_REGION` and, optionally, `AWS_PROFILE`.
    No access keys, no session tokens.
 2. **The AWS SDK credential chain resolves credentials at runtime**, from the
    environment the tool server is launched in — a named profile in `~/.aws/config`,

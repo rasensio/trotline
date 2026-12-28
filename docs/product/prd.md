@@ -392,7 +392,7 @@ The PRD assumes the proposed answer until someone decides otherwise.
 
 ## 11. Converting this to a roadmap
 
-**Install AIDLC with care.** AIDLC's Codex setup adds a managed block to the root `AGENTS.md`. In this repository, `adapters/codex/compose-agents.sh` overwrites that whole file. Its current content also tells any agent that reads it to act as a read-only investigator that must not write files. Deliver FND-001 and FND-002 first, before letting agents work unattended.
+**Install AIDLC with care.** AIDLC's Codex setup adds a managed block to the root `AGENTS.md`. This is now safe: the root file holds development instructions, and no script writes it. The Codex investigator prompt that used to be there is generated into `adapters/codex/prompt.md` (FND-001 and FND-002).
 
 **Track coverage.** Declare the `requirements` field in `.aidlc/config.yaml`, so every item states what it delivers:
 
