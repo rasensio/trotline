@@ -12,7 +12,7 @@ history:
 requirements: [TOL-001, TOL-002, TOL-006, TOL-007]
 milestone: stage-2
 run: autopilot
-priority: 9
+priority: 6
 ---
 # Give the tools neutral names, filters and cross-class search
 
