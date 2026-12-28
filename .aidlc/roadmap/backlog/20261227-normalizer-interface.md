@@ -12,7 +12,7 @@ history:
 requirements: [NOR-004, NOR-011]
 milestone: stage-1
 run: autopilot
-priority: 5
+priority: 4
 ---
 # Define the normalizer interface and try it on non-AWS events
 

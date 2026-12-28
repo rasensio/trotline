@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-28 }
+  - { status: backlog, at: 2026-12-28 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 1
 ---
 # Tell people with an existing copy to rebuild it
 

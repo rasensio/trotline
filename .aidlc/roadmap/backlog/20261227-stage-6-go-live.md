@@ -13,7 +13,7 @@ requirements: [EVL-008, EVL-009]
 milestone: stage-6
 decide: ask
 run: attended
-priority: 46
+priority: 45
 ---
 # Measure unattended quality and approve real notifications
 

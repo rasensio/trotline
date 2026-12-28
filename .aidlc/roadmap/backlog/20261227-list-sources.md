@@ -12,7 +12,7 @@ history:
 requirements: [TOL-003]
 milestone: stage-2
 run: autopilot
-priority: 12
+priority: 11
 ---
 # Add a tool that lists the available evidence and its gaps
 

@@ -12,7 +12,7 @@ history:
 requirements: [SRC-003, SRC-004]
 milestone: stage-4
 run: autopilot
-priority: 21
+priority: 20
 ---
 # Describe bundles with a manifest and accept OCSF files
 

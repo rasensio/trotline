@@ -12,7 +12,7 @@ history:
 requirements: [TRG-005, CAS-002]
 milestone: stage-6
 run: autopilot
-priority: 34
+priority: 33
 ---
 # Process repeated alerts once and group related ones
 
