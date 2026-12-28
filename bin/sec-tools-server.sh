@@ -19,22 +19,28 @@ if [[ ! -f "$SERVER" ]]; then
   exit 1
 fi
 
+# Print the home folder of the account named $1, or nothing. The name comes from the
+# environment, so it is only ever passed on as data. The lookup commands would read a
+# leading "-" as an option and a number as a user ID, so those are not looked up.
+account_home() {
+  local home=""
+  if [[ "$1" != -* && "$1" == *[!0-9+[:space:]-]* ]]; then
+    if command -v getent >/dev/null 2>&1; then
+      IFS=: read -r _ _ _ _ _ home _ < <(getent passwd "$1" 2>/dev/null) || true
+    else
+      # macOS has no getent. Its id prints the same record with three more fields.
+      IFS=: read -r _ _ _ _ _ _ _ _ home _ < <(/usr/bin/id -P "$1" 2>/dev/null) || true
+    fi
+  fi
+  printf '%s\n' "$home"
+}
+
 # Some MCP hosts spawn the server subprocess with a stripped
 # environment that omits HOME. Without HOME, the search below cannot find a node
 # installed in the home folder (nvm, Volta, asdf). Resolve HOME ourselves so the
 # server is self-sufficient regardless of how the host launches it.
 if [[ -z "${HOME:-}" || ! -d "${HOME:-/nonexistent}" ]]; then
-  RESOLVED_HOME=""
-  if [[ -n "${USER:-}" ]]; then
-    # `eval echo ~user` expands the login directory from the password database.
-    RESOLVED_HOME="$(eval echo "~${USER}" 2>/dev/null || true)"
-    if [[ -z "$RESOLVED_HOME" || ! -d "$RESOLVED_HOME" ]] && command -v getent >/dev/null 2>&1; then
-      RESOLVED_HOME="$(getent passwd "$USER" 2>/dev/null | cut -d: -f6)"
-    fi
-    if [[ -z "$RESOLVED_HOME" || ! -d "$RESOLVED_HOME" ]] && [[ -d "/Users/$USER" ]]; then
-      RESOLVED_HOME="/Users/$USER"
-    fi
-  fi
+  RESOLVED_HOME="$(account_home "${USER:-}")"
   if [[ -n "$RESOLVED_HOME" && -d "$RESOLVED_HOME" ]]; then
     export HOME="$RESOLVED_HOME"
     echo "[sec-tools] HOME was unset; resolved to $HOME" >&2

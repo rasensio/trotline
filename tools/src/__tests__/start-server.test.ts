@@ -133,6 +133,57 @@ describe("bin/sec-tools-server.sh", () => {
     expect(status).toBe(0);
   });
 
+  it("contains no eval (20261228-launcher-eval/AC-1)", () => {
+    expect(readFileSync(join(ROOT, "bin/sec-tools-server.sh"), "utf8")).not.toMatch(/\beval\b/);
+  });
+
+  describe("looks up the home folder of the account in USER", () => {
+    const { username, uid, homedir } = userInfo();
+    const PATH = () => `${nodeOnly}:/usr/bin:/bin`;
+    const resolvedTo = (home: string) => `[sec-tools] HOME was unset; resolved to ${home}`;
+
+    // FILE stands for the path of a file that must never be created.
+    it.each([
+      `${username};touch FILE`,
+      "$(touch FILE)",
+      "`touch FILE`",
+      "no-such-account",
+      "-x",
+      `${username}/..`,
+      "Shared",
+      String(uid),
+    ])("runs nothing, warns and starts when USER is %j (20261228-launcher-eval/AC-2)", (user) => {
+      const file = join(copy, "created-by-user");
+      rmSync(file, { force: true });
+      const { status, stderr } = launch({ PATH: PATH(), USER: user.replace("FILE", file) });
+      expect(existsSync(file)).toBe(false);
+      expect(stderr).toContain("HOME is unset and could not be resolved");
+      expect(stderr).toMatch(READY);
+      expect(status).toBe(0);
+    });
+
+    it("finds the current user's folder when HOME is missing (20261228-launcher-eval/AC-3)", () => {
+      const { status, stderr } = launch({ PATH: PATH(), USER: username });
+      expect(stderr.split("\n")).toContain(resolvedTo(homedir));
+      expect(stderr).toMatch(READY);
+      expect(status).toBe(0);
+    });
+
+    it("finds the current user's folder when HOME is not a folder (20261228-launcher-eval/AC-5)", () => {
+      const { status, stderr } = launch({ PATH: PATH(), USER: username, HOME: join(copy, "no-such-folder") });
+      expect(stderr.split("\n")).toContain(resolvedTo(homedir));
+      expect(stderr).toMatch(READY);
+      expect(status).toBe(0);
+    });
+
+    it("finds the folder of another account (20261228-launcher-eval/AC-6)", () => {
+      const { status, stderr } = launch({ PATH: PATH(), USER: "root" });
+      expect(stderr.split("\n")).toContain(resolvedTo(process.platform === "darwin" ? "/var/root" : "/root"));
+      expect(stderr).toMatch(READY);
+      expect(status).toBe(0);
+    });
+  });
+
   it("finds a Node.js that only nvm provides (20261227-remove-live-aws/AC-15)", () => {
     // Hide every other Node.js: only these commands on PATH, and no system locations.
     const commands = join(copy, "commands-only");
