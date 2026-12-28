@@ -101,3 +101,19 @@
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. The previous items decided the same. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 13. A blank reason is left as it is — blank-reason
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F19
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** a normalizer that gives a blank reason is reported as failed, and neither a comment nor a test says so yet.
+**Type:** interpretation
+**Why:** nothing is lost, because the record is still counted and kept, and nothing uses the interface yet. To switch, add "never blank" to the comment on `Conversion` in `tools/src/normalizer.ts` and one test case.
+
+## 14. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed the review, committed on the instance branch and ended the session. Nothing was pushed, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns the push, the pull request, the merge and the release.
