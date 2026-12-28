@@ -151,6 +151,8 @@ AC-8. Small functions that read one value from a `LoadedRecord`, for the filters
 
 `contains` joins the values in today's order, with a space between them.
 
+**Since implementation:** wherever this table names an address, the filter also reads the `name` of that endpoint, which holds text that is not an address (code-review F14, F19). The current paths are in the filter tables of the mapping document.
+
 **Values that come from the original record instead (AC-8):**
 
 | Value | Used for | Why the event cannot give it |

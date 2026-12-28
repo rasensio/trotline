@@ -166,3 +166,66 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F17: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** `git diff main...HEAD` at 237f00f, read again from the merge base: `tools/src/aws/`, `tools/src/backends/`, `tools/src/tools.ts`, `tools/src/types.ts`, `tools/src/time-window.ts`; `git diff 59ab432 19a876e` for the second fix
+- **Issue:** Nothing to report. Read again in this pass, not carried over from F1 or F11:
+  - **Log content.** Record values reach the events only through `get` (own names), `text`, `logText`, `number`, `wholeNumber`, `plainNumber` and `port` in `fields.ts`. Lookups by record text use `Map` or `Set`. The stand-in copy in `aws-records.ts:48` and `:55` is an object spread with a fixed field name, so a `__proto__` key in a record stays an own property.
+  - **Regular expressions.** The one pattern that 19a876e adds, `/^REST\.COPY\..*_GET$/` in `s3-access.ts:67`, is anchored at the start and has one `.*`, so it runs in linear time. The ARN, S3 time, trailing-dot and trailing-hyphen patterns are unchanged and linear.
+  - **Errors.** `fault()` and the `findings.json` error name a base name and a line or item number only. `normalizeRecord` drops what a normalizer throws. I looked again for a record that fails both conversions and would stop every search of its file, and found none: the stand-in copy is always a JSON object with a readable time, and `toISOString` is called only on times that were read as valid.
+  - **Tool arguments.** `list_findings` passes on arguments that its zod schema checked. `GROUP_KEYS[mode]` is reached only through the zod enum.
+  - **Secrets, sign-in, subprocess, queries, file paths, network, packages.** None added or changed. No secret is in the diff. `node:net` is imported for `isIP` only.
+  - This rests on reading and on the brief's results on 237f00f: `npm run build` exit 0 and `npm test` exit 0 (macOS Node 24.15.0; Linux Node 22.24.0 with one older macOS-only test skipped), `npm audit` 0 vulnerabilities, and an empty `git diff --stat main...HEAD` over `evidence`, `evaluation`, the package files, `third_party`, `tools/src/ocsf`, `normalizer.ts` and `incomplete-records.test.ts`. The reviewer shell runs no code.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: Third pass — the resolved findings hold [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff 59ab432 19a876e`; F2 to F9, F13 and F14 above; the whole change at 237f00f
+- **Issue:** Each `resolved` finding was checked by reading its commit and the files at 237f00f. `git diff --stat 19a876e 237f00f` shows only this findings file, so the checked code is the fixed code.
+  - **F13 holds.** `readActivity` in `s3-access.ts:67` returns Read for any `REST.COPY.…` operation that ends in `_GET`, before the method is looked at. The test cases `["REST.COPY.PART_GET", 1]`, which cites `code-review F13`, and `["REST.COPY.PART", 5]` are in `aws-s3-access.test.ts:71-72`. Before 19a876e, `OPERATIONS` held only `REST.COPY.OBJECT_GET`, so `PART_GET` fell to `COPY`, which is Write (5). The brief reports that run on the earlier file: expected 1, got 5. The mapping document (lines 164-166) and `design.md:84` state the rule. `git diff main...HEAD -G"COPY" --stat` names no other record that repeats the old rule.
+  - **F14 holds, with one part left over: see F19.** The filter and returned-field rows of `dns_search`, `network_search` and `s3_access_search` now name `src_endpoint.name`, `dst_endpoint.name` and `connection_info.protocol_name`. Each matches the code: `addressIn` in `event-values.ts:30`, and `aws-shape.ts:125`. The code block in `design.md:96` carries the corrected comment. Documentation only, and the reason given for no test is right.
+  - **F2 holds.** `REST.COPY.OBJECT_GET` fits the new pattern, and its test case, which cites `code-review F2`, is still at `aws-s3-access.test.ts:70`.
+  - **F3 holds.** The comment on `LoadedRecord.event` (`aws-records.ts:20-25`) names every invented value.
+  - **F4 holds.** The four time rows name `metadata.original_time`, the `query.hostname` row states the root name, and "Addresses" states the zone.
+  - **F6 holds.** `ocsf-isolation.test.ts:12` exempts only the first comment of `tools/src/ocsf/types.ts`.
+  - **F7 holds.** Both "Since implementation" lines are in `design.md` (lines 167 and 208).
+  - **F5, accepted-risk: the reworded reason is exact now.** It no longer says that the repository loses the earlier build. I compared the removed functions with the new path once more, per returned field and per filter, for `null`, empty and blank text, `-`, numbers, `true` and `false`, lists, objects and values out of range. I found no changed answer without a row in "Answers that did change". That is a reading, not a run.
+  - **F8 and F9, accepted-risk:** unchanged, and the reasons stand.
+  - **Criteria.** AC-7: the five functions are gone from `local-bundle.ts`. AC-8: every use of `raw` in `aws-shape.ts` and `event-values.ts` matches a line of "Values that come from the original record". AC-9: `aws-records.ts:100` and `:118` skip what is no object. AC-10 to AC-13 rest on the brief's empty `git diff --stat`, test and scorer results on 237f00f. AC-14: tool names, filters and answer fields are unchanged; `list_findings` keeps its fields and their order. The test count fits the records: 962 after testing, one case added for F2 and two for F13, 965 now.
+  - **Tracing.** The hunks of 19a876e trace to F13 and F14. The `action` filter row, which F14 did not name, is the same kind of gap and is right: `flowActionOf` reads `action_id` and then `action`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: Two copies of what F14 corrected still name the address only [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-aws-normalizers/design.md:148 and :150 (table "Filter, group or order"); docs/ocsf-aws-mapping.md:413 (`records[].action`)
+- **Issue:** Both confirmed by reading. Neither changes an answer or an event.
+  - **The design's filter table.** F14 corrected the mapping document: `sourceIP` in `dns_search` and `s3_access_search` also reads `src_endpoint.name`. The same claim is in `design.md`. Line 148 gives `query.hostname`, `src_endpoint.ip`, `src_endpoint.instance_uid` for DNS, and line 150 gives `src_endpoint.ip` for S3. The code reads `name` too (`event-values.ts:30`). Step 4 of the review skill asks that every copy of a corrected claim in the instance's records is corrected in the same commit. 19a876e changed two other lines of `design.md`, but not these. The flow row says "both addresses" and is not wrong.
+  - **Two rows about the same field now differ.** 19a876e changed the filter row for `action` (line 393) to say "`action` holds any other text". The returned-field row at line 413 still says "`action` holds the OCSF name: Allowed or Denied". Both are half of the rule: the event holds the OCSF name for `ACCEPT` and `REJECT`, and the text of any other action, which the tool returns (`flowActionOf`, `event-values.ts:91-96`). "How values are read" has the whole rule.
+- **Suggestion:** Add a "Since implementation" line under the design's filter table that points to the mapping document for the current paths, as F7 did. Add "or any other text of the record" to the note of line 413. Docs-only, so no test can show it. Or mark `accepted-risk`: the mapping document is the reference, its filter rows are right, and the inputs are ones no AWS log should hold.
+- **Status:** accepted-risk — the design's filter table is corrected with this status. The row for `records[].action` stays: it is true for `ACCEPT` and `REJECT`, the only values AWS writes, and "How values are read" on the same page has the whole rule
+
+## F20: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change at 237f00f; `.aidlc/guidance/index.yaml`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`
+- **Issue:** Nothing new.
+  - **Style guide.** 19a876e adds no identifier. Indentation is 2 spaces throughout the new files. F9 still describes the snake_case locals, and its accepted reason stands.
+  - **Always-read layers,** each read again in this pass. `secure-defaults.md`: see F17. `api-conventions.md` is about REST endpoints and `accessibility.md` about user interfaces; the change has neither. `lessons-digest.md` has no entries.
+  - **Decisions.** There is no constitution. The three decision records this change adds (`aws-filters-read-events`, `aws-read-only-is-api-activity`, `undated-records-stand-in-time`) match the code at 237f00f. I did not read the older decision records in this pass; F9 records that the first pass found no conflict in them.
+  - **Review skill, step 4.** One corrected claim has a copy left in `design.md`: see F19.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
