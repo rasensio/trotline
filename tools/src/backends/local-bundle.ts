@@ -42,7 +42,6 @@ import {
   bucketOf,
   callerOf,
   descriptionOf,
-  errorCodeOf,
   findingTypeOf,
   flowActionOf,
   flowSourceOf,
@@ -75,7 +74,7 @@ function matches(r: LoadedRecord, q: EventQuery, w: TimeWindow): boolean {
   // An event that does not say whether it only reads is kept for both values.
   if (q.mutatingOnly === true && readOnlyOf(r) === true) return false;
   if (q.mutatingOnly === false && readOnlyOf(r) === false) return false;
-  if (q.errorsOnly === true && !errorCodeOf(r)) return false;
+  if (q.errorsOnly === true && !isFailure(r)) return false;
   if (q.contains) {
     const hay = `${operationOf(r)} ${callerOf(r)} ${userAgentOf(r)} ${sourceAddressOf(r)}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;

@@ -153,12 +153,13 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     }
   });
 
-  it("leave failed sign-ins without an error code out of `errorsOnly`", async () => {
-    const failed = {
-      ...without(event, "errorCode"), eventID: "2", eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin",
-      responseElements: { ConsoleLogin: "Failure" },
-    };
-    expect(await ids([event, failed], { errorsOnly: true })).toEqual(["1"]);
+  it("find failed sign-ins with `errorsOnly`, with or without an error code (20261228-failed-sign-ins-in-errors-only/AC-2, 20261228-failed-sign-ins-in-errors-only/AC-6, 20261228-failed-sign-ins-in-errors-only/AC-7)", async () => {
+    const signIn = { ...without(event, "errorCode"), eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const failed = { ...signIn, eventID: "2", responseElements: { ConsoleLogin: "Failure" } };
+    const succeeded = { ...signIn, eventID: "3", responseElements: { ConsoleLogin: "Success" } };
+    const noResult = { ...signIn, eventID: "4" };
+    const codeAndSuccess = { ...succeeded, eventID: "5", errorCode: "Refused" };
+    expect(await ids([event, failed, succeeded, noResult, codeAndSuccess], { errorsOnly: true })).toEqual(["1", "2", "5"]);
   });
 
   it("find the name of a service in the place of an address", async () => {
