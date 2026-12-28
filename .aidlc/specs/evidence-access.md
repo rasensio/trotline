@@ -19,3 +19,8 @@ _Last changed by 20261227-remove-live-aws, 2026-12-28._
 `bin/sec-tools-server.sh` finds a supported Node.js and starts the server when the host gives it a minimal `PATH` and no `HOME`. When `HOME` is missing or is not a folder, it looks up the home folder of the account named in `USER`. It treats `USER` only as a name and never executes its content. When no home folder is found, it prints a warning and still starts the server. It reads no AWS configuration and does not look for the `aws` command.
 
 _Last changed by 20261228-launcher-eval, 2026-12-28._
+
+### Requirement: Answer from OCSF events in the AWS shape
+The tools filter, group and order AWS evidence by its OCSF events, and return it with the same field names and values as before the conversion. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is skipped. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
+
+_Last changed by 20261227-aws-normalizers, 2026-12-28._
