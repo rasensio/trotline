@@ -1,0 +1,51 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "InvokeModel",
+      "count": 6
+    },
+    {
+      "key": "HeadObject",
+      "count": 3
+    },
+    {
+      "key": "RunInstances",
+      "count": 3
+    },
+    {
+      "key": "DeleteGuardrail",
+      "count": 2
+    },
+    {
+      "key": "DescribeOrganization",
+      "count": 1
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "AssumeRole",
+      "count": 1
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    },
+    {
+      "key": "GetSecretValue",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    },
+    {
+      "key": "RetrieveAndGenerate",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "kind": "s3-buckets",
+  "count": 1,
+  "records": [
+    {
+      "kind": "s3-buckets",
+      "id": "riverbend-reports",
+      "region": "us-east-1",
+      "attributes": {
+        "id": "riverbend-reports",
+        "region": "us-east-1",
+        "classification": "internal",
+        "objectLogging": true
+      }
+    }
+  ]
+}

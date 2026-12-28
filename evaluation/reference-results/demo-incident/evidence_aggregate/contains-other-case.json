@@ -1,0 +1,19 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "GetCallerIdentity",
+      "count": 8
+    },
+    {
+      "key": "UpdateFunctionCode",
+      "count": 8
+    },
+    {
+      "key": "PublishVersion",
+      "count": 8
+    }
+  ]
+}

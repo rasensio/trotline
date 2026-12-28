@@ -12,7 +12,7 @@ history:
 requirements: [NOR-001, NOR-002, NOR-003]
 milestone: stage-1
 run: autopilot
-priority: 5
+priority: 4
 ---
 # Define the OCSF event types and validate against the schema
 

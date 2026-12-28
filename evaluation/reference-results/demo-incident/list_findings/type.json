@@ -1,0 +1,34 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "total": 3,
+  "count": 1,
+  "findings": [
+    {
+      "id": "29bf011220d55f180abcf91e00bc4001",
+      "type": "InitialAccess:IAMUser/AnomalousBehavior",
+      "severity": 2,
+      "title": "Sign-in from a new address.",
+      "description": "A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.",
+      "region": "us-east-1",
+      "resource": "AccessKey",
+      "createdAt": "2026-11-17T21:05:00Z",
+      "raw": {
+        "Id": "29bf011220d55f180abcf91e00bc4001",
+        "AccountId": "444455556666",
+        "Region": "us-east-1",
+        "Type": "InitialAccess:IAMUser/AnomalousBehavior",
+        "Severity": 2,
+        "Title": "Sign-in from a new address.",
+        "Description": "A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.",
+        "CreatedAt": "2026-11-17T21:05:00Z",
+        "Resource": {
+          "ResourceType": "AccessKey",
+          "AccessKeyDetails": {
+            "UserName": "sam.okafor"
+          }
+        }
+      }
+    }
+  ]
+}

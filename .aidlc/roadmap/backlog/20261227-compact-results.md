@@ -12,7 +12,7 @@ history:
 requirements: [TOL-004, TOL-005]
 milestone: stage-2
 run: autopilot
-priority: 12
+priority: 11
 ---
 # Return compact results and say when they are cut
 

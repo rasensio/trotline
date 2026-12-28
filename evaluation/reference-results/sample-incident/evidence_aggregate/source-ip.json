@@ -1,0 +1,23 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "DescribeOrganization",
+      "count": 1
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "AssumeRole",
+      "count": 1
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    }
+  ]
+}

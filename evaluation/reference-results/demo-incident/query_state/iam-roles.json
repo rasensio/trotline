@@ -1,0 +1,35 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "kind": "iam-roles",
+  "count": 3,
+  "records": [
+    {
+      "kind": "iam-roles",
+      "id": "web-app",
+      "region": null,
+      "attributes": {
+        "id": "web-app",
+        "created": "2024-01-15T12:00:00Z"
+      }
+    },
+    {
+      "kind": "iam-roles",
+      "id": "nightly-backup",
+      "region": null,
+      "attributes": {
+        "id": "nightly-backup",
+        "created": "2024-01-15T12:00:00Z"
+      }
+    },
+    {
+      "kind": "iam-roles",
+      "id": "release-pipeline",
+      "region": null,
+      "attributes": {
+        "id": "release-pipeline",
+        "created": "2024-01-15T12:00:00Z"
+      }
+    }
+  ]
+}

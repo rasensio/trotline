@@ -4,11 +4,13 @@ title: "Record reference results for the AWS evidence"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-aws-reference-results
 depends_on: [item-20261227-automated-checks]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: [FND-004, FND-006]
 milestone: stage-0
 run: autopilot

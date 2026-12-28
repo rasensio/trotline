@@ -1,0 +1,52 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "count": 1,
+  "events": [
+    {
+      "eventTime": "2026-08-28T16:14:38Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "ListUsers",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "198.51.100.42",
+      "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users",
+      "eventCategory": "Management",
+      "readOnly": true,
+      "errorCode": null,
+      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
+      "recipientAccountId": "111122223333",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "IAMUser",
+          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
+          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+          "accountId": "111122223333",
+          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
+          "userName": "ci-deploy-svc"
+        },
+        "eventTime": "2026-08-28T16:14:38Z",
+        "eventSource": "iam.amazonaws.com",
+        "eventName": "ListUsers",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "198.51.100.42",
+        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users",
+        "requestParameters": null,
+        "responseElements": null,
+        "requestID": "dcf82541-ae35-4324-b16f-dccf694c0b89",
+        "eventID": "de16fa3c-b28b-482a-a208-9dd64565f690",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "111122223333",
+        "eventCategory": "Management",
+        "tlsDetails": {
+          "tlsVersion": "TLSv1.3",
+          "cipherSuite": "TLS_AES_128_GCM_SHA256",
+          "clientProvidedHostHeader": "iam.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

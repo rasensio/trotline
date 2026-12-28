@@ -12,7 +12,7 @@ history:
 requirements: [SRC-001, SRC-002]
 milestone: stage-4
 run: autopilot
-priority: 23
+priority: 22
 ---
 # Support Okta System Log exports
 

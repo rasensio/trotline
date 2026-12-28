@@ -12,7 +12,7 @@ history:
 requirements: [FND-007]
 milestone: stage-0
 run: autopilot
-priority: 4
+priority: 2
 ---
 # Remove live AWS access and keep exported AWS logs
 
@@ -45,8 +45,8 @@ No code, setting or guide connects to AWS, and both AWS sample incidents give th
 
 - AC-1: `tools/src/backends/aws-readonly.ts` is deleted, `package.json` has no `@aws-sdk` dependency, and a test in `tools/src/__tests__/` fails if any source file imports one.
 - AC-2: Setting `SEC_BACKEND=aws` stops the server with a message that live AWS was removed and that exported files still work. A test covers it.
-- AC-3: The live AWS options are gone from `adapters/claude-code/start.sh`, `adapters/kiro-crew/install.sh` and `adapters/codex/config.toml`, and `bin/sec-tools-server.sh` no longer reads AWS configuration or looks for the `aws` command.
-- AC-4: `docs/IAM-POLICY.md`, `docs/iam-readonly-policy.json` and `docs/AUTHENTICATION.md` are deleted. No link to them remains, and `README.md`, `docs/ARCHITECTURE.md` and the adapter guides describe offline use only.
+- AC-3: The live AWS options are gone from `adapters/claude-code/start.sh`, and `bin/sec-tools-server.sh` no longer reads AWS configuration or looks for the `aws` command.
+- AC-4: `docs/IAM-POLICY.md`, `docs/iam-readonly-policy.json` and `docs/AUTHENTICATION.md` are deleted. No link to them remains, and `README.md`, `docs/ARCHITECTURE.md` and the Claude Code adapter guide describe offline use only.
 - AC-5: The Stage 0 reference results still match for both bundles under `evidence/`. Only tests of the live backend are removed; the offline cases in the same test files stay.
 
 ## Out of scope

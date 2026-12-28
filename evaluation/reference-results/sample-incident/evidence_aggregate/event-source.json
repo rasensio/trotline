@@ -1,0 +1,43 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "CreateAccessKey",
+      "count": 3
+    },
+    {
+      "key": "CreateUser",
+      "count": 2
+    },
+    {
+      "key": "AttachUserPolicy",
+      "count": 2
+    },
+    {
+      "key": "ListUsers",
+      "count": 1
+    },
+    {
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "ListAccessKeys",
+      "count": 1
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    },
+    {
+      "key": "PutUserPolicy",
+      "count": 1
+    }
+  ]
+}

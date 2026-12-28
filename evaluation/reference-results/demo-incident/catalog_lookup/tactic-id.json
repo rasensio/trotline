@@ -1,0 +1,685 @@
+{
+  "query": {
+    "tacticId": "TA0003"
+  },
+  "techniques": [
+    {
+      "id": "AT1667",
+      "name": "Application API Abuse",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "",
+      "mitigation": "",
+      "description": "Application API Abuse refers to techniques that leverage vulnerabilities or misconfigurations in application APIs to gain unauthorized access and establish persistence within a target environment. This can include abusing authentication/authorization mechanisms, exploiting API design flaws, or misusing API functionality to achieve malicious objectives.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "AT1667.001",
+      "name": "API Gateway",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "AT1667",
+      "cloudtrailEvents": [
+        "apigateway:CreateDeployment",
+        "apigateway:CreateResource",
+        "apigateway:CreateRestApi",
+        "apigateway:PutIntegration"
+      ],
+      "awsServices": [
+        "Amazon API Gateway"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as apigateway:CreateDeployment or apigateway:CreateResource . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm.",
+      "mitigation": "AWS Specific Content Review and remove unauthorized resources in your AWS account, specifically Lambda functions and the resources that support AWS API gateways that appear suspicious. You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the actions in the AWS CloudTrail Event Name(s) section. With access to an AWS identity that has the appropriate permissions, threat actors may add unauthorized resources that support Amazon API Gateways and associate them with other adversary-controlled resources, such as Lambda functions, within the AWS account. This allows the threat actor to maintain access by invoking the API Gateway endpoint to activate the other AWS resources. Upon activation, the Lambda functions can then be used to perform actions such as starting EC2 instances or creating new users with administrative privileges. The new users created with this technique are fully controlled by the threat actor and provide them with a method of persistent access.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.001.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1053",
+      "name": "Scheduled Task/Job",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor for creation of scheduling mechanisms (for example EventBridge rules or scheduled Lambda triggers) that can re-establish access, particularly with names suggesting maintenance or backup.",
+      "mitigation": "Review and restrict permissions to create scheduling rules and function triggers; alert on new rules created by unexpected identities.",
+      "description": "Adversaries abuse task scheduling to gain execution and establish persistence. In cloud environments this includes scheduled event rules that re-invoke attacker code.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1053",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1078",
+      "name": "Valid Accounts",
+      "tactics": [
+        {
+          "shortName": "defense-evasion",
+          "name": "Defense Evasion",
+          "id": "TA0005"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        },
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "",
+      "mitigation": "",
+      "description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop.(Citation: volexity_0day_sophos_FW) Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provide to make it harder to detect their presence. In some cases, adversaries may abuse inactive accounts: for example, those belonging to individuals who are no longer part of an organization. Using these accounts may allow the adversary to evade detection, as the original account user will not be present to identify any anomalous activity taking place on their account.(Citation: CISA MFA PrintNightmare) The overlap of permissions for local, domain, and cloud accounts across a network of systems is of concern because the adversary may be able to pivot across accounts and systems to reach a high level of access (i.e., domain or enterprise administrator) to bypass access controls set within the enterprise.(Citation: TechNet Credential Theft)",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1078",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1078.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1078.004",
+      "name": "Valid Accounts: Cloud Accounts",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        },
+        {
+          "shortName": "defense-evasion",
+          "name": "Defense Evasion",
+          "id": "TA0005"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1078",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor for use of cloud credentials from unfamiliar source IPs, user agents, geographies, or at unusual times. Compare against each identity's established baseline of legitimate usage.",
+      "mitigation": "Enforce MFA, rotate and scope credentials to least privilege, and prefer short-lived role credentials over long-lived access keys.",
+      "description": "Adversaries obtain and abuse credentials of a cloud account as a means of gaining initial access, persistence, privilege escalation, or defense evasion.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1078/004",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1078.A001",
+      "name": "IAM Users",
+      "tactics": [
+        {
+          "shortName": "defense-evasion",
+          "name": "Defense Evasion",
+          "id": "TA0005"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        },
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        }
+      ],
+      "parentId": "T1078",
+      "cloudtrailEvents": [],
+      "awsServices": [
+        "AWS Identity and Access Management (IAM)"
+      ],
+      "detection": "AWS Specific Content Amazon GuardDuty has detections and finding types for when the credentials of an IAM user are used to perform suspicious actions. An example of this is when an API is invoked from a known malicious IP address . When the credentials of an IAM user are utilized, actions for which they are used are logged in AWS CloudTrail . For each event logged in CloudTrail for the IAM user, the ARN (Amazon Resource Name) may look like the following example: arn:aws:iam::111111111111:user/Richard The User Guide for IAM users provides additional information on how IAM users are presented.",
+      "mitigation": "AWS Specific Content Where possible, we recommend relying on temporary credentials instead of creating long-term credentials such as access keys. The security best practices in IAM will also help to mitigate the compromise and unauthorized use of IAM user credentials by threat actors. Requiring the use of multi-factor authentication (MFA), rotating and updating access keys when needed, and applying least-privilege permissions to IAM users can also be beneficial for mitigation. The following Service Control Policy can be used to limit the IP addresses that IAM users can make requests from to a trusted range. This helps prevent access key use by unauthorized parties from unexpected IP addresses: { \"Version\": \"2012-10-17\", \"Statement\": { \"Sid\": \"RestrictIAMBySourceIp\", \"Effect\": \"Deny\", \"Action\": \"*\", \"Resource\": \"*\", \"Condition\": { \"NotIpAddress\": { \"aws:SourceIp\": [ \"192.0.2.0/24\", \"203.0.113.0/24\" ] }, \"BoolIfExists\": { \"aws:ViaAWSService\": \"false\" }, \"ArnLike\": { \"aws:PrincipalArn\": \"arn:aws:iam::*:user/*\" } } } } While the SCP above can be used to restrict the use of IAM user credentials to trusted IP networks, a similar restriction can be applied to IAM roles using the SCP available here . You can use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS IAM user. This technique identifies when a threat actor uses an IAM user to perform unauthorized actions through either long-term credentials or through the AWS Management Console . An IAM user is an entity that you create in your AWS account. The IAM user represents the human user or workload who uses the IAM user to interact with AWS resources. An IAM user consists of a name and credentials. An IAM user with administrator permissions is not the same as the AWS account root user. For more information about the root user, see AWS account root user",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1078.A001.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1078.A002",
+      "name": "Account Root User",
+      "tactics": [
+        {
+          "shortName": "defense-evasion",
+          "name": "Defense Evasion",
+          "id": "TA0005"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        },
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        }
+      ],
+      "parentId": "T1078",
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "AWS Specific Content Amazon GuardDuty has detections in place for when the credentials of a root user are used to perform an action within an AWS account. You can also follow AWS Prescriptive Guidance to configure workflows to monitor for root user activity in an AWS account. In some instances, threat actors have created IAM users with the name root - this is not the same as the account root user and is a different user type .",
+      "mitigation": "AWS Specific Content Follow the root user best practices for your AWS account , which include securing your root user credentials to help prevent unauthorized use , using a strong password to help protect access, and using multi-factor authentication (MFA) to sign in. You can use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities. For root users accounts that are members of AWS Organizations, you can centralize root access to help prevent root user credential access at scale. After centralizing root access, you can choose to delete root user credentials from member accounts in your organization. You can remove the root user password, access keys, signing certificates, and deactivate multi-factor authentication (MFA). New accounts you create in AWS Organizations have no root user credentials by default and member accounts can't sign in to their root user or perform password recovery for their root user. You can also use an SCP to restrict what the root user in your member accounts can do. For example, the following SCP blocks the root user in member account from making AWS service API calls except “Updating a S3 bucket policy that was misconfigured and denies access to principals” (one of the actions that requires root credentials): { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Deny\", \"NotAction\":[ \"s3:GetBucketPolicy\", \"s3:PutBucketPolicy\", \"s3:DeleteBucketPolicy\" ], \"Resource\": \"*\", \"Condition\": { \"StringLike\": { \"aws:PrincipalArn\": \"arn:aws:iam::*:root\" } } } ] }",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS account root user. This technique identifies when a threat actor uses the root user to perform unauthorized actions. When you first create an Amazon Web Services (AWS) account, you begin with an identity that has complete access to the AWS services and resources in the account. This identity is called the AWS account root user. The email address and password that you used to create your AWS account are the credentials you use to sign in as your root user. The account root user has complete access to the AWS services and resources in the account, and if compromised by a threat actor, would give the adversary complete access to the AWS account.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1078.A002.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1098",
+      "name": "Account Manipulation",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "",
+      "mitigation": "",
+      "description": "Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. Account manipulation may consist of any action that preserves or modifies adversary access to a compromised account, such as modifying credentials or permission groups.(Citation: FireEye SMOKEDHAM June 2021) These actions could also include account activity designed to subvert security policies, such as performing iterative password updates to bypass password duration policies and preserve the life of compromised credentials. In order to create or manipulate accounts, the adversary must already have sufficient permissions on systems or the domain. However, account manipulation may also lead to privilege escalation where modifications grant access to additional roles, permissions, or higher-privileged [Valid Accounts](https://attack.mitre.org/techniques/T1078).",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1098",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1098.001",
+      "name": "Additional Cloud Credentials",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1098",
+      "cloudtrailEvents": [
+        "ec2:CreateKeyPair",
+        "ec2:ImportKeyPair",
+        "ec2-instance-connect:SendSSHPublicKey",
+        "iam:CreateAccessKey",
+        "iam:UpdateAccessKey",
+        "iam:CreateLoginProfile",
+        "iam:UpdateLoginProfile",
+        "sts:GetFederationToken",
+        "sts:GetSessionToken"
+      ],
+      "awsServices": [
+        "Amazon Elastic Compute Cloud (EC2)",
+        "AWS Identity and Access Management (IAM)",
+        "AWS Security Token Service (STS)"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event History page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as iam:CreateAccessKey or iam:UpdateAccessKey . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. If Amazon GuardDuty is configured within the AWS account, an IAMUser/AnomalousBehavior finding may be created if this technique is used. This finding is presented in GuardDuty when actions commonly used to maintain unauthorized access to an AWS environment are invoked in an anomalous way.",
+      "mitigation": "AWS Specific Content You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities. In the event that a threat actor uses an IAM user to perform the sts:GetFederationToken or sts:GetSessionToken actions, the temporary credentials that are created remain valid for their specified duration - even if the original compromised credentials that are used to create the temporary credentials are deactivated or deleted. To revoke these temporary credentials, an inline policy denying actions should be applied to the IAM user whose credentials were originally compromised. In the example inline policy below, the value of the aws:TokenIssueTime parameter should be the same value as the eventTime field of the sts:GetFederationToken or sts:GetSessionToken event logged in CloudTrail. { \"Version\": \"2012-10-17\", \"Statement\": { \"Effect\": \"Deny\", \"Action\": \"*\", \"Resource\": \"*\", \"Condition\": { \"DateLessThan\": {\"aws:TokenIssueTime\": \"2014-05-07T23:47:00Z\"} } } } Additional information on the policy is available here . For steps on how to create an inline policy for an IAM user, click here . Take note that an inline policy cannot be applied to an account root user, and if the root user credentials for a standalone AWS account are compromised by a threat actor and used to create temporary credentials using sts:GetFederationToken or sts:GetSessionToken then the credentials will remain valid for 1 hour (if the AWS account is a member of AWS Organizations, then actions taken by the root user can be denied through the use of a Service Control Policy). Incident responders should delete the compromised root user credentials and actively review the account for unauthorized activity until the temporary credentials expire.",
+      "description": "Adversaries may add adversary-controlled credentials to a cloud account to maintain persistent access to victim accounts and instances within the environment. For example, adversaries may add credentials for Service Principals and Applications in addition to existing legitimate credentials in Azure AD.(Citation: Microsoft SolarWinds Customer Guidance)(Citation: Blue Cloud of Death)(Citation: Blue Cloud of Death Video) These credentials include both x509 keys and passwords.(Citation: Microsoft SolarWinds Customer Guidance) With sufficient permissions, there are a variety of ways to add credentials including the Azure Portal, Azure command line interface, and Azure or Az PowerShell modules.(Citation: Demystifying Azure AD Service Principals) In infrastructure-as-a-service (IaaS) environments, after gaining access through [Cloud Accounts](https://attack.mitre.org/techniques/T1078/004), adversaries may generate or import their own SSH keys using either the CreateKeyPair or ImportKeyPair API in AWS or the gcloud compute os-login ssh-keys add command in GCP.(Citation: GCP SSH Key Add) This allows persistent access to instances within the cloud environment without further usage of the compromised cloud accounts.(Citation: Expel IO Evil in AWS)(Citation: Expel Behind the Scenes) Adversaries may also use the CreateAccessKey API in AWS or the gcloud iam service-accounts keys create command in GCP to add access keys to an account. If the target account has different permissions from the requesting account, the adversary may also be able to escalate their privileges in the environment (i.e. [Cloud Accounts](https://attack.mitre.org/techniques/T1078/004)).(Citation: Rhino Security Labs AWS Privilege Escalation)(Citation: Sysdig ScarletEel 2.0) For example, in Azure AD environments, an adversary with the Application Administrator role can add a new set of credentials to their application's service principal. In doing so the adversary would be able to access the service principal’s roles and permissions, which may be different from those of the Application Administrator.(Citation: SpecterOps Azure Privilege Escalation) In AWS environments, adversaries with the appropriate permissions may also use the `sts:GetFederationToken` API call to create a temporary set of credentials to [Forge Web Credentials](https://attack.mitre.org/techniques/T1606) tied to the permissions of the original user account. These temporary credentials may remain valid for the duration of their lifetime even if the original account’s API credentials are deactivated. (Citation: Crowdstrike AWS User Federation Persistence) AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the actions in the AWS CloudTrail Event Name(s) section. With access to an AWS identity that has the appropriate permissions, threat actors may add adversary-controlled credentials to maintain persistent access to compromised AWS resources or IAM users, and import or create SSH keys for EC2 instances within the account. Actions that threat actors take against IAM users with this technique include creating an additional access key, or updating an access key . Up to a maximum of two access keys can be configured for an IAM user. Additional IAM user actions include the creation of a login profile to allow a user to connect to an AWS account using the AWS Management Console. Actions that threat actors take against EC2 instances with this technique include the import or the creation of key pairs , as well as the use of the ec2-instance-connect:SendSSHPublicKey CLI command using EC2 Instance Connect. With the appropriate permissions, threat actors can also use the sts:GetFederationToken (or sts:GetSessionToken ) action to create a temporary set of credentials tied to the permissions of the IAM user invoking the sts:GetFederationToken (or sts:GetSessionToken ) command. These temporary credentials remain valid for the specified duration, from 900 seconds (15 minutes) up to a maximum of 129,600 seconds (36 hours). The default session duration is 43,200 seconds (12 hours). The credentials remain valid for the duration of their lifetime even if the original access keys for the IAM user are deactivated or deleted. Temporary credentials can be obtained using sts:GetFederationToken (or sts:GetSessionToken ) for the root user, and in this case, the credentials are valid for a maximum duration of 3,600 seconds (1 hour) and cannot be revoked during that time.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1098/001",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1098.003",
+      "name": "Additional Cloud Roles",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1098",
+      "cloudtrailEvents": [
+        "iam:AttachRolePolicy",
+        "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:UpdateAssumeRolePolicy",
+        "sso:CreateAccountAssignment",
+        "sso:AttachManagedPolicyToPermissionSet",
+        "sso-directory:CreateGroup",
+        "sso-directory:AddMemberToGroup",
+        "sso-directory:CreatePermissionSet"
+      ],
+      "awsServices": [
+        "AWS Identity and Access Management (IAM)",
+        "AWS IAM Identity Center"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event History page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as such as iam:CreateRole . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. If Amazon GuardDuty is configured within the AWS account, an IAMUser/AnomalousBehavior finding may be created if this technique is used (note - this finding can also be created for identities that add and then assume roles). This finding is presented in GuardDuty when actions commonly used to obtain additional permissions in an AWS environment were invoked in an anomalous way.",
+      "mitigation": "AWS Specific Content You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "An adversary may add additional roles or permissions to an adversary-controlled cloud account to maintain persistent access to a tenant. For example, adversaries may update IAM policies in cloud-based environments or add a new global administrator in Office 365 environments.(Citation: AWS IAM Policies and Permissions)(Citation: Google Cloud IAM Policies)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: Microsoft O365 Admin Roles) With sufficient permissions, a compromised account can gain almost unlimited access to data and settings (including the ability to reset the passwords of other admins).(Citation: Expel AWS Attacker) (Citation: Microsoft O365 Admin Roles) This account modification may immediately follow [Create Account](https://attack.mitre.org/techniques/T1136) or other malicious account activity. Adversaries may also modify existing [Valid Accounts](https://attack.mitre.org/techniques/T1078) that they have compromised. This could lead to privilege escalation, particularly if the roles added allow for lateral movement to additional accounts. For example, in AWS environments, an adversary with appropriate permissions may be able to use the CreatePolicyVersion API to define a new version of an IAM policy or the AttachUserPolicy API to attach an IAM policy with additional or distinct permissions to a compromised user account.(Citation: Rhino Security Labs AWS Privilege Escalation) In some cases, adversaries may add roles to adversary-controlled accounts outside the victim cloud tenant. This allows these external accounts to perform actions inside the victim tenant without requiring the adversary to [Create Account](https://attack.mitre.org/techniques/T1136) or modify a victim-owned account.(Citation: Invictus IR DangerDev 2024) AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the actions in the AWS CloudTrail Event Name(s) section. With access to an AWS identity that has the appropriate permissions, threat actors may add IAM Roles to the AWS account or add IAM policies to identities that the threat actor has control over in order to provide persistent access to a threat actor, or alter the level and type of access previously granted. Threat actors may also use UpdateAssumeRolePolicy to modify the trust policy of existing IAM roles, allowing identities under threat actor's control, or external accounts to assume roles with elevated privileges without creating new roles.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1098/003",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1098.A001",
+      "name": "AWS Support Case Closure",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1098",
+      "cloudtrailEvents": [
+        "support:ResolveCase"
+      ],
+      "awsServices": [],
+      "detection": "When this technique is used, support case modifications will be logged in CloudTrail. You can use the Event history page in the AWS CloudTrail console to view the past 90 days of events related to AWS Support actions such as support:ResolveCase . A separate CloudTrail trail will provide an ongoing record of support case activities. Key events to monitor include case closure events, particularly those occurring shortly after case creation or outside normal business hours. You can create CloudWatch metric filters to detect patterns such as support cases being closed without customer communication or cases being closed by newly created IAM users. Amazon GuardDuty may generate findings related to the initial account compromise or suspicious IAM activity preceding the support case closure. See a full list of IAM GuardDuty findings here .",
+      "mitigation": "Restrict access to AWS Support Center by implementing strict IAM policies that limit support case management to authorized personnel and established IAM roles. Configure notifications for all support case updates to be sent to multiple trusted email addresses outside of the AWS account. For more information about managing AWS Support cases, see the Support AWS documentation .",
+      "description": "A prerequisite for this technique is that a threat actor has already gained access to AWS account credentials with permissions to view and modify AWS Support cases. Threat actors can attempt to maintain persistence by closing AWS Support cases that may alert account owners to unintended activity. This technique can be particularly challenging when the Support case was automatically generated for security-related issues, such as potential inappropriate account access or unusual resource usage. By closing these cases, threat actors aim to prevent detection and extend their unauthorized access.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.A001.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1098.A006",
+      "name": "Cognito Refresh Token Abuse",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "T1098",
+      "cloudtrailEvents": [
+        "cognito-idp:GetTokensFromRefreshToken"
+      ],
+      "awsServices": [
+        "Cognito"
+      ],
+      "detection": "When this technique is used by the threat actor, actions taken will be logged in CloudTrail . The cognito-idp:GetTokensFromRefreshToken API call issues a new ID, access, and optionally additional refresh tokens. You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in your AWS Region. Each CloudTrail event will include details such as the source IP address, user agent, timestamp, and the client ID. A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. Ensure that application logging is configured to log events such as refresh attempts, success events, failure events, and user identifiers (note: avoid logging the refresh token itself). It is also possible to create CloudWatch metric filters to monitor for anomalous patterns in GetTokensFromRefreshToken API usage, such as many concurrent sessions from different IP addresses using the same refresh token, or abnormally frequent calls to refresh tokens. You can configure alerts when unusual patterns are detected.",
+      "mitigation": "Enable refresh token rotation to automatically replace existing refresh tokens with new ones at regular intervals, which can strengthen your application's security posture. Manage token lifetime durations by setting refresh token expiration to the minimum duration necessary for your application's user experience requirements. If using unauthenticated users (anonymous or \"guest\" access), enforce the principle of least privilege and use enhanced authentication flow to manage the logic of IAM role selection. If there is not a use case for unauthenticated users, it is recommended to disable unauthenticated users. You can use Amazon CloudWatch alarms and EventBridge rules to detect anomalous patterns in GetTokensFromRefreshToken API usage, such as requests from new geographic regions or unusual request frequencies, and configure automated remediation workflows to respond to detected threats.",
+      "description": "A prerequisite for this technique is that a threat actor has already gained initial access into an environment and control of a valid Amazon Cognito refresh token, typically through credential theft, elevated permissions, or compromise of client-side storage. With access to a valid Amazon Cognito refresh token, threat actors can maintain persistent access to an application by continuously obtaining new ID and access tokens without re-entering credentials. Amazon Cognito refresh tokens are long-lived credentials (default 30 days, configurable from 60 minutes to 10 years) that allow users to obtain new authentication tokens. When a threat actor possesses a valid refresh token, they can call the cognito-idp:GetTokensFromRefreshToken API to generate fresh ID and access tokens, effectively maintaining unauthorized access to the application and its resources even after the original access tokens have expired. Unlike short-lived access tokens that expire within minutes or hours, refresh tokens provide an extended window of opportunity for threat actors to maintain persistence. This is particularly concerning in environments where refresh token rotation is not enabled, as the same refresh token can be reused indefinitely within its validity period.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.A006.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1136",
+      "name": "Create Account",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "",
+      "mitigation": "",
+      "description": "A threat actor using credentials with appropriate permissions is able to create an account within an AWS organization that will use the payment method registered to the management or payer account. The theat actor will then be able to create resources and workloads within the newly created account that may not be subject to existing detections. By default, Service Control Policies are not assigned to new accounts during the creation of the account within an organization.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1136",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1136.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1136.001",
+      "name": "Create Account: Local Account",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "T1136",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor for newly created IAM users, especially with names designed to appear legitimate. Correlate creation with the creating identity, source IP, and subsequent policy attachments.",
+      "mitigation": "Restrict IAM user creation to a small set of trusted principals and alert on new-user creation outside approved workflows.",
+      "description": "Adversaries create an account to maintain access to victim systems. In cloud environments this includes creating IAM users that persist beyond the initial credential compromise.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1136/001",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1136.003",
+      "name": "Create Cloud Account",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "T1136",
+      "cloudtrailEvents": [
+        "iam:CreateUser",
+        "sso-directory:CreateUser"
+      ],
+      "awsServices": [
+        "AWS Identity and Access Management (IAM)",
+        "AWS IAM Identity Center"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as iam:CreateUser . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm.",
+      "mitigation": "AWS Specific Content Review and remove unauthorized IAM or AWS IAM Identity Center users in your AWS account that may have been created by a threat actor. You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "Adversaries may create a cloud account to maintain access to victim systems. With a sufficient level of access, such accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.(Citation: Microsoft O365 Admin Roles)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: AWS Create IAM User)(Citation: GCP Create Cloud Identity Users)(Citation: Microsoft Azure AD Users) In addition to user accounts, cloud accounts may be associated with services. Cloud providers handle the concept of service accounts in different ways. In Azure, service accounts include service principals and managed identities, which can be linked to various resources such as OAuth applications, serverless functions, and virtual machines in order to grant those resources permissions to perform various activities in the environment.(Citation: Microsoft Entra ID Service Principals) In GCP, service accounts can also be linked to specific resources, as well as be impersonated by other accounts for [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005).(Citation: GCP Service Accounts) While AWS has no specific concept of service accounts, resources can be directly granted permission to assume roles.(Citation: AWS Instance Profiles)(Citation: AWS Lambda Execution Role) Adversaries may create accounts that only have access to specific cloud services, which can reduce the chance of detection. Once an adversary has created a cloud account, they can then manipulate that account to ensure persistence and allow access to additional resources - for example, by adding [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) or assigning [Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003). AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the actions in the AWS CloudTrail Event Name(s) section. In AWS, an AWS account is a container where you can create and manage your AWS resources. An account is also a unique identity, typically associated with a user, that grants access to a specific system or resource, for example, an IAM user or an AWS IAM Identity Center user. With access to an AWS identity that has the appropriate permissions, threat actors may create additional IAM users within an AWS account. The threat actor will then use the new IAM user to perform unauthorized activity to limit defenders from being alerted to evidence of the original user being compromised.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1136/003",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1136.003.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1199",
+      "name": "Trusted Relationship",
+      "tactics": [
+        {
+          "shortName": "lateral-movement",
+          "name": "Lateral Movement",
+          "id": "TA0008"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        ""
+      ],
+      "detection": "",
+      "mitigation": "",
+      "description": "Adversaries may breach or otherwise leverage organizations who have access to intended victims. Access through trusted third party relationship abuses an existing connection that may not be protected or receives less scrutiny than standard mechanisms of gaining access to a network. Organizations often grant elevated access to second or third-party external providers in order to allow them to manage internal systems as well as cloud-based environments. Some examples of these relationships include IT services contractors, managed security providers, infrastructure contractors (e.g. HVAC, elevators, physical security). The third-party provider's access may be intended to be limited to the infrastructure being maintained, but may exist on the same network as the rest of the enterprise. As such, [Valid Accounts](https://attack.mitre.org/techniques/T1078) used by the other party for access to internal network systems may be compromised and used.(Citation: CISA IT Service Providers) In Office 365 environments, organizations may grant Microsoft partners or resellers delegated administrator permissions. By compromising a partner or reseller account, an adversary may be able to leverage existing delegated administrator relationships or send new delegated administrator offers to clients in order to gain administrative control over the victim tenant.(Citation: Office 365 Delegated Administration)",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1199",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1199.A002",
+      "name": "Role Assumption and Federated Access",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "lateral-movement",
+          "name": "Lateral Movement",
+          "id": "TA0008"
+        }
+      ],
+      "parentId": "T1199",
+      "cloudtrailEvents": [
+        "sts:AssumeRole",
+        "sts:AssumeRoleWithSAML",
+        "sts:AssumeRoleWithWebIdentity",
+        "sso:Federate",
+        "sts:SwitchRole"
+      ],
+      "awsServices": [
+        "AWS Security Token Service (STS)",
+        "AWS IAM Identity Center"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event History page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as sts:AssumeRole or sts:AssumeRoleWithSAML indicating that a role has been assumed within the AWS account or federated access has been obtained. Be aware that the sts:AssumeRole* events in CloudTrail are quite common and detection strategies would need to consider additional context to help you isolate unauthorized activity from authorized activity. A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . When looking through Event history for events related to this technique, you should note that the actions are non-mutable and are therefore listed as readOnly , which means that the Events will not be visible if there are filters set to show only mutable actions. It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm.",
+      "mitigation": "AWS Specific Content While it may be possible to use Resource Control Policies to restrict the ability to assume roles within the AWS account, this may be counter-productive to an organization’s goals. You can also make sure that roles are scoped with the least-privileged permissions necessary to perform duties, limiting the ability for principals that assume the role to perform unauthorized actions within the AWS account when the role is assumed. You can use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities. Additionally, to restrict the use of IAM roles to trusted IP networks, you can apply the Service Control Policy available here .",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the actions in the AWS CloudTrail Event Name(s) section, and that the AWS identity is permitted by the role it is attempting to assume. A role is an IAM identity that you can create in your account that has specific permissions. Roles and users are both AWS identities with permissions policies that determine what the identity can and cannot do in AWS. However, instead of being uniquely associated with one person, a role is intended to be assumed by anyone who needs it. Also, a role does not have standard long-term credentials such as a password or access keys associated with it. Instead, when you assume a role, it provides you with temporary security credentials for your role session. With access to an AWS identity that has the appropriate permissions, threat actors can use the sts:AssumeRole action to get credentials in another AWS account if cross account roles are present. When using AWS Organizations , the management account creates one of these cross account roles in the member account by default. The AssumeRole action is also performed when an identity is provided federated access into an AWS account, for example, through AWS Identity Center",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1538",
+      "name": "Cloud Service Dashboard",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "discovery",
+          "name": "Discovery",
+          "id": "TA0007"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [
+        "signin:ConsoleLogin",
+        "signin:SwitchRole"
+      ],
+      "awsServices": [
+        "AWS Sign-In"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as signin:ConsoleLogin . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. Amazon GuardDuty has detections in place for when multiple successful console logins for the same IAM user were observed around the same time in various geographical locations.",
+      "mitigation": "AWS Specific Content The following security best practices will help to mitigate the compromise and unauthorized use of user credentials by threat actors. You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "An adversary may use a cloud service dashboard GUI with stolen credentials to gain useful information from an operational cloud environment, such as specific services, resources, and features. For example, the GCP Command Center can be used to view all assets, review findings of potential security risks, and run additional queries, such as finding public IP addresses and open ports.(Citation: Google Command Center Dashboard) Depending on the configuration of the environment, an adversary may be able to enumerate more information via the graphical dashboard than an API. This also allows the adversary to gain information without manually making any API requests. AWS Specific Content A prerequisite for this technique is that a threat actor has already compromised the login credentials and gained control of an AWS identity with a login profile configured. Alternatively, a threat actor with control over long-term credentials can also generate a URL for access to the AWS Management Console for an IAM user without a login profile configured A Cloud Service Dashboard is a GUI that provides access to cloud services. In AWS, the Cloud Service Dashboard is the AWS Management Console. Using a compromised AWS identity, threat actors can access the identity’s AWS account using the AWS Management Console which provides a threat actor with a more intuitive way of navigating the AWS account and a more efficient way to view and interact with resources than with the AWS CLI. Note that the ability to view and access resources are still restricted to the permissions granted to the AWS identity that the threat actor has control over. In some cases, accessing the AWS Management Console will be the Initial Access vector that the threat actor has used to attempt to gain access to the AWS account by obtaining the credentials for a root user , an IAM User , or an AWS IAM Identity Center user. Access to log in to the console is typically granted to an IAM user by creating a login profile and enabling console access , however, threat actors can also utilize scripts to create a URL for IAM users to log on to the AWS Management Console without a login profile. In this scenario, while it is still possible to log in to the AWS Management Console, the ability to view and edit resources in the AWS account is still bound by the permissions granted to the IAM or Identity Center user.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1538",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1538.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1648",
+      "name": "Serverless Execution",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "",
+      "mitigation": "",
+      "description": "Adversaries may abuse serverless computing, integration, and automation services to execute arbitrary code in cloud environments. Many cloud providers offer a variety of serverless resources, including compute engines, application integration services, and web servers. Adversaries may abuse these resources in various ways as a means of executing arbitrary commands. For example, adversaries may use serverless functions to execute malicious code, such as crypto-mining malware (i.e. [Resource Hijacking](https://attack.mitre.org/techniques/T1496)).(Citation: Cado Security Denonia) Adversaries may also create functions that enable further compromise of the cloud environment. For example, an adversary may use the `IAM:PassRole` permission in AWS or the `iam.serviceAccounts.actAs` permission in Google Cloud to add [Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003) to a serverless cloud function, which may then be able to perform actions the original user cannot.(Citation: Rhino Security Labs AWS Privilege Escalation)(Citation: Rhingo Security Labs GCP Privilege Escalation) Serverless functions can also be invoked in response to cloud events (i.e. [Event Triggered Execution](https://attack.mitre.org/techniques/T1546)), potentially enabling persistent execution over time. For example, in AWS environments, an adversary may create a Lambda function that automatically adds [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) to a user and a corresponding CloudWatch events rule that invokes that function whenever a new user is created.(Citation: Backdooring an AWS account) Similarly, an adversary may create a Power Automate workflow in Office 365 environments that forwards all emails a user receives or creates anonymous sharing links whenever a user is granted access to a document in SharePoint.(Citation: Varonis Power Automate Data Exfiltration)(Citation: Microsoft DART Case Report 001)",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1648",
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1648.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1648.A001",
+      "name": "Invoking Lambda Function",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "T1648",
+      "cloudtrailEvents": [
+        "lambda:Invoke"
+      ],
+      "awsServices": [
+        "AWS Lambda"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event History page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as lambda:Invoke . To view object-level API activity such as lambda:Invoke , you will need to log data events with a separate CloudTrail trail as object-level API activity will not show up in CloudTrail Event history. A separate CloudTrail trail will also give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. If a Lambda function gets invoked in your environment and Amazon GuardDuty is configured within the AWS account, a GuardDuty finding may be created when the Lambda function is invoked. For example, the Backdoor:Lambda/C&CActivity.B finding is used to identify when a Lambda function in the environment is querying an IP address associated with a known command and control server. To view additional information on the GuardDuty Lambda Protection finding types, click here , and for more information on GuardDuty Lambda Protection, click here .",
+      "mitigation": "AWS Specific Content The security best practices for using Lambda include monitoring the usage of Lambda and reviewing network activity logs for potential threats. AWS Security Hub controls for Lambda provide additional detailed guidance on how to configure Lambda securely. You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained control of an AWS identity with the permissions to perform the action in the Event Name(s) section. AWS Lambda is a compute service that provides a way to run code without provisioning or managing servers. You can invoke Lambda functions directly with the Lambda console, the Lambda API, the AWS SDK, the AWS CLI, and AWS toolkits. You can also configure other AWS services to invoke a Lambda function, or Lambda can be configured to read from a stream or queue and invoke a function. With access to an AWS identity that has the appropriate permissions, threat actors may use Lambda to run code in response to events, such as changes to data in an Amazon S3 bucket or an Amazon DynamoDB table; to run code in response to HTTP requests using Amazon API Gateway; or invoke code using API calls made using AWS SDKs.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1648.A001.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1648.A002",
+      "name": "Malicious code from Compromised Third Party Packages",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": "T1648",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region. Additionally, GuardDuty Lambda Protection can be used to identify potential security threats when an AWS Lambda function gets invoked in your AWS environment. For more information, see the GuardDuty Lambda Protection finding types . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI .",
+      "mitigation": "Audit dependencies by removing or upgrading any potentially compromised packages from AWS Lambda function deployment packages. Rotate all Lambda execution role credentials, AWS credentials stored in environment variables, and any secrets stored in AWS Secrets Manager or Systems Manager Parameter Store that were accessible to affected functions. For in-depth mitigation recommendations, see the AWS Security Blog on Defending against Supply Chain Attacks . You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "A prerequisite for this technique is that a threat actor has already gained the ability to modify deployment packages for serverless functions, either through inappropriately accessed CI/CD pipelines, poisoned dependencies, or direct access to function code. Use of compromised third-party software can introduce malicious code through compromised third-party packages or dependencies. This can occur when AWS Lambda functions include external dependencies that have been compromised, or when package managers are configured to pull from untrusted sources. Once executed, the malicious code runs with the permissions assigned to the function's execution role, potentially resulting in unauthorized activity.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1648.A002.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1666.A001",
+      "name": "Create or Invite AWS Account",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "defense-evasion",
+          "name": "Defense Evasion",
+          "id": "TA0005"
+        },
+        {
+          "shortName": "lateral-movement",
+          "name": "Lateral Movement",
+          "id": "TA0008"
+        }
+      ],
+      "parentId": "T1666",
+      "cloudtrailEvents": [
+        "organizations:CreateAccount",
+        "organizations:InviteAccountToOrganization"
+      ],
+      "awsServices": [
+        "AWS Organizations"
+      ],
+      "detection": "AWS Specific Content When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event History page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for the events listed in the AWS CloudTrail Event Name(s) section, such as organizations:CreateAccount . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI . It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. You can also regularly audit the AWS Organizations console for suspicious or unauthorized accounts.",
+      "mitigation": "AWS Specific Content You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production). You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
+      "description": "AWS Specific Content A prerequisite for this technique is that a threat actor has already gained access to the Management account within in AWS Organization as well as control of an AWS identity with the permissions to perform the actions in the Management account in the Event Name(s) section. With access to an AWS identity that has the appropriate permissions, threat actors may create an account within an AWS organization that will use the payment method registered to the management or payer account. Alternatively, the threat actor can invite a separate AWS account under their control to the AWS Organization. The threat actor will then be able to create resources and workloads within the newly created account that may not be subject to existing detections. By default, Service Control Policies are not assigned to new accounts during the creation of the account within an organization.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1666.A001.html",
+      "source": "aws-ttc"
+    }
+  ]
+}

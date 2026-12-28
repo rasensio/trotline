@@ -1,0 +1,19 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "region",
+  "buckets": [
+    {
+      "key": "us-east-1",
+      "count": 536
+    },
+    {
+      "key": "us-west-2",
+      "count": 7
+    },
+    {
+      "key": "eu-west-1",
+      "count": 2
+    }
+  ]
+}

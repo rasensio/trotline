@@ -12,7 +12,7 @@ history:
 requirements: [NOR-006, NOR-007, NOR-008]
 milestone: stage-1
 run: autopilot
-priority: 8
+priority: 7
 ---
 # Report originals, missing fields and unreadable records
 

@@ -1,0 +1,23 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "ListMFADevices",
+      "count": 12
+    },
+    {
+      "key": "ListUsers",
+      "count": 9
+    },
+    {
+      "key": "GetUser",
+      "count": 7
+    },
+    {
+      "key": "ConsoleLogin",
+      "count": 2
+    }
+  ]
+}

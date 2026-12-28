@@ -12,7 +12,7 @@ history:
 requirements: [CON-001, CON-004, CON-005]
 milestone: stage-5
 run: autopilot
-priority: 29
+priority: 28
 ---
 # Define the live connector interface
 
