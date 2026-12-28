@@ -33,45 +33,45 @@ Result of this pass:
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The pull request check and the x64 Linux install are not shown yet [minor] [open]
+## F2: The pull request check and the x64 Linux install are not shown yet [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-dependency-advisories/requirements.md (AC-2); .aidlc/state/20261227-dependency-advisories/test-results.md:49-52; package-lock.json:758-776
 - **Issue:** Unconfirmed: the "Build and test" check on the pull request settles it. AC-2 has two halves. The Node 22 half is met: `npm ci`, `npm run build` and `npm test` each exit 0 on `e4316ab` (brief). The other half, a green pull request check, cannot be met before a pull request exists. That check runs on x64 Linux, so it will be the first download of `@rolldown/binding-linux-x64-gnu` 1.2.19 against its hash and the first run of the native bundler on that architecture. Every result so far is arm64. The records say this openly and claim no result. Task T2 is ticked, which is correct, because T2 asks only for the container run.
 - **Suggestion:** Keep step 2 of the release plan as the gate: do not merge until "Build and test" passes. No code change is needed. `accepted-risk` with that reason is appropriate.
-- **Status:** open
+- **Status:** accepted-risk — the check cannot run before the pull request exists; step 2 of the release plan forbids merging until it passes
 
-## F3: `@rolldown/pluginutils` moves to 1.1.2 although nothing requires it [minor] [open]
+## F3: `@rolldown/pluginutils` moves to 1.1.2 although nothing requires it [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** package-lock.json:868-872 (hunk `@@ -773,9 +866,9 @@`); .aidlc/state/20261227-dependency-advisories/requirements.md:55; .aidlc/state/20261227-dependency-advisories/design.md:35
 - **Issue:** `requirements.md` puts out of scope "Updating packages other than `vite`, `hono` and those that their new versions require". The lock file moves `@rolldown/pluginutils` from 1.0.1 to 1.1.2, a minor-version step. The only range for it in the changed entries is `rolldown`'s `"@rolldown/pluginutils": "^1.0.0"`, an unchanged context line in the `rolldown` hunk, and 1.0.1 meets it. `design.md` lists the step under "These entries change with `vite`" but does not say it is optional or why it was taken. So the hunk traces to the design's list, not to a need. It is a development-only package from the same project, the build and all 158 tests pass with it, and `npm audit` is clean, so the effect is small. I could not tell from the files which of the four commands in `design.md` moved it.
 - **Suggestion:** Either put the entry back to 1.0.1 (version, address and hash from `main`) and repeat the Node 22 run, or keep 1.1.2 and add one sentence to `design.md` saying that the commands also moved this package within its range and that this is accepted. Keeping it is reasonable: `accepted-risk` with that reason is enough.
-- **Status:** open
+- **Status:** accepted-risk — a development-only package inside the range `rolldown` accepts; build, tests and audit pass with it; `design.md` now says so (8a5f28b)
 
-## F4: `test-results.md` says no other field changed, but several did [minor] [open]
+## F4: `test-results.md` says no other field changed, but several did [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-dependency-advisories/test-results.md:22; package-lock.json:686-688, 706-708, 726-728, 746-748, 766-768, 786-788, 2807-2808, 2435, 2458
 - **Issue:** The row "Changed lock file entries" says "20 updated, 6 new, none removed; no other field changed in any entry". The counts are right. The last part is not, in two ways. (1) Six `@rolldown/binding-linux-*` entries gain a `libc` field (`glibc` or `musl`) that they did not have. The `lightningcss-linux-*` entries in the same file (`package-lock.json:1959-2063`), which this change does not touch, have no `libc` field, so the file now holds entries written in two styles. `code-complete.md` says the lock file was produced with npm 12.2.2, which may be the cause; the files do not show which npm wrote the earlier entries. (2) Inside the updated entries, `vite`'s `postcss` and `rolldown` ranges change, and `rolldown`'s `@oxc-project/types` pin and optional package list change. These follow from the new versions and are expected, but they are changed fields. Nothing here breaks: `npm ci` exit 0 with npm 10.9.9 shows that the older npm accepts the `libc` field. The cost is a record that overstates what was checked, and a later lock file rewrite by another npm version may add or drop these fields again.
 - **Suggestion:** Correct the row, for example: "20 updated, 6 new, none removed. Besides version, address and hash: six Linux `rolldown` entries gained a `libc` field, and the dependency lists of `vite` and `rolldown` changed with their versions." Search the instance's other records for the same claim, as step 4 of the review skill says; I found it only in this row. No test can show it: it changes a document.
-- **Status:** open
+- **Status:** resolved (8a5f28b) — no test: it corrects a document; the fields were compared again between the two lock files
 
-## F5: The demo image build with the new lock file has not been run [minor] [open]
+## F5: The demo image build with the new lock file has not been run [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-dependency-advisories/deployment-record.md:27, 31, 44-50; Dockerfile:6-13
 - **Issue:** Unconfirmed: `docker compose build tour` on HEAD settles it. The release plan says the documented command `docker compose run --rm --build tour` "rebuilds it from the new lock file". That is true of the mechanism: `Dockerfile:8-9` copies `package-lock.json` and runs `npm ci`, and `.dockerignore` lets the file through. But the image builds on `node:24-bookworm-slim`, and every recorded install, build and test of the new lock file ran on Node 22. The brief lists the Docker build as not run. Three gaps follow in the plan: the checklist has no row for the image, so it does not show as "not seen yet" the way the GitHub check does; "Post-deployment verification" does not include it; and "Rollback" says to run `npm ci` in each copy but not that an image someone already built needs `--build` again to go back. The risk is low, since `vite` 8.3.8 supports Node 24 and the image's final stage drops development packages, so of the changed packages only `hono` remains in it.
 - **Suggestion:** Run `docker compose build tour` once on HEAD and record the exit code in `test-results.md`; or add a checklist row "Demo image builds on Node 24 — not run" and one line under "Rollback" saying that a built image is rebuilt with `--build`. Either is a change to records only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (8a5f28b) — no test: records only; the image was built and its tool server started, see `test-results.md`
 
-## F6: `design.md` says no decision goes to a register, but the same commit adds two [minor] [open]
+## F6: `design.md` says no decision goes to a register, but the same commit adds two [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-dependency-advisories/design.md:86; .aidlc/knowledge/decisions/vite-stays-on-8-3-for-advisory-fix.yaml; .aidlc/knowledge/decisions/hono-latest-4-13-security-release.yaml
 - **Issue:** Rule: the decision register in `.aidlc/knowledge/decisions/`, which every later instance reads as project-wide decisions. `design.md` ends its decisions with "None of these is project-wide, so none goes to a decision register". Commit `957f259`, which adds that sentence, also adds two decision files to the register, for design decisions 1 and 2. The two statements cannot both be right. The entries also differ from the six already there: their `source` is `agent-inferred`, where the others name the `design.md` they come from. If they stay, "Fix the vite advisory with 8.3.8, not 8.4.6" reads to a later instance as a standing rule to keep `vite` on 8.3, while `design.md` says a later update can take 8.4.6. The content of both entries matches the design, and nothing else in the register is contradicted by this change.
 - **Suggestion:** Make the two agree. Either remove the two files, as the design sentence intends, or keep them, set `source` to `.aidlc/state/20261227-dependency-advisories/design.md`, word the `vite` entry so that it is clearly about this one fix, and change the sentence in `design.md`. No test can show it: it changes records only.
-- **Status:** open
+- **Status:** resolved (8a5f28b) — no test: records only. The sentence in `design.md` stays: it means `.aidlc/decisions/decision-register.md`, for project-wide decisions, while `.aidlc/resources/rules/decision-register.md` sends all others to `.aidlc/knowledge/`. The two entries now name `design.md` as source, and the `vite` one covers this fix only
 
 ## F7: No other findings — project rules [info] [open]
 - **Lens:** project rules

@@ -64,3 +64,4 @@
 **Decided:** kept `@rolldown/pluginutils` 1.1.2, which the design lists, although `rolldown` would also accept 1.0.1. `design.md` now says so.
 **Type:** interpretation
 **Why:** it is a dependency of `vite`'s bundler, used only in development, and the build, tests and audit pass with it. To switch, restore its entry from the lock file before this change and repeat the Node 22 run.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
