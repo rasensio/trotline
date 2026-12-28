@@ -208,8 +208,9 @@ review; reply to continue.
 
 **Name the account in scope.** Every evidence result reports the account ID it comes
 from. If your opening message puts a different account in scope, the agent stops at
-Phase 1 and asks you to reconnect or change the scope. The bundled sample uses account
-`111122223333`; for your own logs, it's the account they were exported from.
+Phase 1 and asks you to start a new session with the right files or change the scope.
+The bundled sample uses account `111122223333`; for your own logs, it's the account
+they were exported from.
 
 ## Connect to an MCP host
 

@@ -27,13 +27,13 @@ No step needs a person: `test-results.md` records the real Claude Code session.
 
 ### After the merge
 
-- An existing copy gets the change with `git pull`, `npm ci` and `npm run build`. `npm ci` also removes the AWS packages.
+- An existing copy gets the change with `git pull`, `npm ci`, `npm run clean` and `npm run build`, in that order. **Until it is rebuilt, live AWS keeps working there,** because the launcher runs the old compiled server. `npm run clean` deletes the old compiled backend, which a build alone leaves on disk unused.
 - A Docker image is built on each user's machine and changes only when it is built again.
-- Someone who used live AWS exports the logs to a folder and sets `SEC_BUNDLE` to it. If they created an AWS role or policy only for this tool, they can delete it.
+- Someone who used live AWS exports the logs to a folder and sets `SEC_BUNDLE` to it. They remove `SEC_BACKEND=aws`, `AWS_REGION` and `AWS_PROFILE` from the tool's entry in their MCP host. If they created an AWS role, policy, profile or access key only for this tool, they can delete it.
 
 ## Rollback
 
-Revert the merge commit through a pull request, then run `npm ci` and `npm run build` in each copy. That restores the live backend, its packages and the guides. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
+Revert the merge commit through a pull request, then run `npm ci`, `npm run clean` and `npm run build` in each copy. That restores the live backend, its packages and the guides. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
 
 ## Post-deployment verification
 
@@ -57,7 +57,8 @@ There is nothing else to monitor.
 
 ## Docs
 
-- Updated: `README.md`, `docs/ARCHITECTURE.md`, `adapters/claude-code/README.md`, `workflow/README.md`, `docs/product/manual.html` and `docs/product/architecture.html`.
+- Updated: `README.md`, `docs/ARCHITECTURE.md`, `AGENTS.md`, `adapters/claude-code/README.md`, `workflow/README.md`, `docs/product/manual.html`, `docs/product/architecture.html` and the `package.json` description.
+- Agent prompt updated: `workflow/system-prompt.md` and `adapters/claude-code/prompt-preamble.md`, with `prompt.md` generated from them.
 - Deleted: `docs/AUTHENTICATION.md`, `docs/IAM-POLICY.md` and `docs/iam-readonly-policy.json`.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.

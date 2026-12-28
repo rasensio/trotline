@@ -34,7 +34,8 @@ prompt is out of date.
 
 ## Safety
 
-- Keep the investigation tools read-only. Never add a call that changes an AWS account.
+- Keep the investigation tools read-only. The tool server reads local files only: never
+  add a call to AWS, and do not add network access or credentials.
 - Never commit credentials or real case data. Sample evidence uses placeholder values.
 
 ## Contributing

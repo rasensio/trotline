@@ -118,3 +118,12 @@
 **Decided:** wrote the release plan and no blog post.
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. The previous items decided the same. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 15. The agent's instructions for a blocked phase change — prompt-blocked-phase
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F3
+**Instruction:** "Fix every `critical` and `major` finding, whatever its lens."
+**Decided:** when the evidence comes from the wrong account, the agent now asks for a new session with the right files. It no longer asks the analyst to reconnect the tool server and reply "retry".
+**Type:** interpretation
+**Why:** AC-10 covers `prompt.md`. The server reads the files once and keeps them, so "reconnect, then retry" cannot work without live AWS. `AGENTS.md` also changes: its safety rule now forbids any call to AWS, not only one that changes an account.

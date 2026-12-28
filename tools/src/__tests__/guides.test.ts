@@ -58,6 +58,7 @@ describe("guides", () => {
     { file: "adapters/claude-code/prompt-preamble.md" },
     { file: "adapters/claude-code/prompt.md" },
     { file: "workflow/README.md" },
+    { file: "workflow/system-prompt.md" },
     { file: "docs/product/manual.html" },
     { file: "docs/product/architecture.html", text: architectureToday },
     { file: "tools/src/tools.ts" },
@@ -74,6 +75,10 @@ describe("guides", () => {
     /\bread-only (aws|iam|role|credential|profile)/i,
     /credential_process|credential chain|get-caller-identity|aws cli\b/i,
     /enforced by (the )?(aws|iam)|\biam( is|'s)? .{0,20}(boundary|policy)/i,
+    // code-review F3: wording that only makes sense with a choice of live accounts.
+    /\breconnect/i,
+    /\bfor (the )?(bundled evidence|local bundle)\b/i,
+    /missing file is reported/i,
   ];
 
   it.each(GUIDES)(
