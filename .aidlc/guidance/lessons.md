@@ -29,3 +29,11 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A guide told people to confirm that a new profile was loaded by checking that its tools were listed. An older setup listed the same tools, so the check would have passed without the profile, and the program gave no error for a missing one. Checking for output that only the new instructions produce closed the gap. [observation] — from 20261227-free-root-agent-instructions, 2026-12-28
 - A change of scope after the review replaced much of what had been reviewed, and it was merged without being reviewed again. The tests passed and the review record still said there were no open problems, because it named an earlier commit. Comparing the reviewed commit with the one being merged would have shown the gap. [observation] — from 20261227-free-root-agent-instructions, 2026-12-28
+
+## 20261227-remove-live-aws — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- After a feature was removed, a test that searched the guides for known wording passed while the agent's prompt still told people to use the feature in other words. The list of files to correct had named the generated prompt but not the source that held the text. Reading the prompt in full found it. [guidance: .aidlc/guidance/removing-a-feature.md] — from 20261227-remove-live-aws, 2026-12-28
+  repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
+- A review finding was marked resolved because the release plan told whoever opened the pull request to include a warning for users. The pull request was opened without it, and nothing compared the two. Reading the published description showed the gap. [observation] — from 20261227-remove-live-aws, 2026-12-28
