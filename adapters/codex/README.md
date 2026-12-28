@@ -3,11 +3,13 @@
 Run Incident Response Agent's AWS security investigation in the
 [OpenAI Codex CLI](https://github.com/openai/codex). Codex drives the same read-only
 MCP tool server (`tools/`) and six-phase methodology (`workflow/`) as the other
-adapters. It uses the standard Codex setup:
+adapters. Both parts load through a Codex profile, a settings file that applies only when
+you ask for it by name:
 
-- **Instructions:** `AGENTS.md` at the repo root. Codex loads it automatically when
-  you run `codex` from your clone.
-- **Tools:** an `[mcp_servers.sec_tools]` entry in `~/.codex/config.toml`.
+- **Instructions:** [`prompt.md`](./prompt.md) in this folder. The profile loads it in
+  place of Codex's built-in instructions, and skips the root `AGENTS.md`, which is for
+  developing this project.
+- **Tools:** the `sec_tools` MCP server.
 
 ## Prerequisites
 
@@ -15,7 +17,7 @@ adapters. It uses the standard Codex setup:
 - Codex CLI, installed and signed in. Follow the
   [official install instructions](https://github.com/openai/codex#quickstart), for
   example `npm install -g @openai/codex` or `brew install --cask codex`, then run
-  `codex` and sign in.
+  `codex` and sign in. This guide was tested with Codex CLI 0.179.0.
 - For live investigation only: read-only AWS credentials (see
   [docs/AUTHENTICATION.md](../../docs/AUTHENTICATION.md))
 
@@ -28,14 +30,21 @@ adapters. It uses the standard Codex setup:
    npm run build
    ```
 
-2. **Add the MCP server to Codex.** Open [`config.toml`](./config.toml) in this
-   folder, copy one `[mcp_servers.sec_tools]` block into `~/.codex/config.toml`, and
-   replace `/ABSOLUTE/PATH/TO/REPO` with the absolute path to your clone (run `pwd`
-   from the repo root to get it).
+2. **Create the profile.** From the repo root, copy [`config.toml`](./config.toml) to
+   `~/.codex/investigator.config.toml`:
+
+   ```bash
+   cp adapters/codex/config.toml ~/.codex/investigator.config.toml
+   ```
+
+   In the copy, replace every `/ABSOLUTE/PATH/TO/REPO` with the absolute path to your
+   clone (run `pwd` from the repo root to get it). Then choose where the evidence comes
+   from:
 
    - **Option 1, offline:** investigates the bundled sample incident. No AWS needed.
-     Start here.
+     This is the default. Start here.
    - **Option 2, live:** investigates a real AWS account through an AWS profile.
+     Comment out the Option 1 blocks and uncomment the Option 2 blocks.
      Credentials are resolved from the AWS credential chain and are never written
      into the config. The agent can do whatever the credentials allow, so we
      recommend a least-privilege read-only role. Codex passes only a fixed set of
@@ -45,30 +54,42 @@ adapters. It uses the standard Codex setup:
      [docs/AUTHENTICATION.md](../../docs/AUTHENTICATION.md) and
      [docs/IAM-POLICY.md](../../docs/IAM-POLICY.md).
 
-3. **Start Codex from the repo root, in a read-only sandbox.**
+   **If you set this up before the profile existed,** remove the old
+   `[mcp_servers.sec_tools]` and `[mcp_servers.sec_tools.env]` blocks from
+   `~/.codex/config.toml`. Without the profile, Codex no longer loads the investigator
+   instructions.
+
+3. **Start Codex with the profile, in a read-only sandbox.**
 
    ```bash
-   cd /path/to/your/clone
-   codex --sandbox read-only
+   codex --profile investigator --sandbox read-only --cd /path/to/your/clone/workflow
    ```
 
-   Unlike the Kiro Crew adapter, Codex can run shell commands. `AGENTS.md` tells it not to
-   change anything, and `--sandbox read-only` enforces that for the commands it
-   runs: it can read files (such as the output schemas under `workflow/`) but can't
-   write them. The sandbox covers shell commands, not MCP tools; the investigation
-   tools are read-only on their own, and AWS access is limited by your IAM policy.
+   Keep `workflow` at the end of the path: the instructions refer to the output schemas
+   relative to that folder.
 
-4. **Check the tools are connected.** Type `/mcp` in Codex. You should see
+   Unlike the Kiro Crew adapter, Codex can run shell commands. The instructions tell it
+   not to change anything, and `--sandbox read-only` enforces that for the commands it
+   runs: it can read files (such as the output schemas) but can't write them. The sandbox
+   covers shell commands, not MCP tools; the investigation tools are read-only on their
+   own, and AWS access is limited by your IAM policy.
+
+4. **Check that the profile was loaded.** Type `/mcp` in Codex. You should see
    `sec_tools` with eight tools: `evidence_search`, `evidence_aggregate`,
    `list_findings`, `query_state`, `dns_search`, `network_search`,
    `s3_access_search`, and `catalog_lookup`.
 
+   If `sec_tools` is missing, stop: Codex gives no error when it can't find a profile, and
+   starts with the development instructions instead. Check that the file is named exactly
+   `~/.codex/investigator.config.toml`.
+
 ## Run an investigation
 
-Start a new `codex` session for each investigation. Describe the suspected event:
-what was reported, the time window, and the account in scope. Name the account the
-tool server is connected to (`111122223333` for the bundled sample, or your live
-profile's account); otherwise the agent stops at Phase 1 and asks about scope. Codex works through the six phases, calls the `mcp__sec_tools__*` tools for
+Start a new session with the command above for each investigation. Describe the
+suspected event: what was reported, the time window, and the account in scope. Name the
+account the tool server is connected to (`111122223333` for the bundled sample, or your
+live profile's account); otherwise the agent stops at Phase 1 and asks about scope. Codex
+works through the six phases, calls the `mcp__sec_tools__*` tools for
 evidence, and stops at the end of each phase for you to review before it continues.
 
 To try it on the bundled sample (Option 1), see the scenario description in
@@ -88,21 +109,20 @@ setting.
 
 ## Notes
 
-- **Repo-wide instructions.** `AGENTS.md` applies to every Codex session started in
-  this repo. If you open the repo in Codex to work on the code itself, the agent
-  will still have the investigator instructions loaded.
-- **Methodology adherence.** Codex follows `AGENTS.md` as project instructions rather
-  than a bound agent prompt, so it may follow the six-phase pacing slightly less
-  strictly than the Kiro Crew adapter. A specific opening request helps.
+- **Without the profile, you get a development session.** Codex then reads the root
+  `AGENTS.md`, which is for working on the code, and has no investigation tools.
+- **Your personal instructions still apply.** Codex loads `~/.codex/AGENTS.md` in every
+  session, including investigations.
 
-## For maintainers: keeping AGENTS.md in sync
+## For maintainers: keeping prompt.md in sync
 
-The root `AGENTS.md` is generated from `workflow/system-prompt.md` plus the
-Codex-specific preamble in [`agents-preamble.md`](./agents-preamble.md). After
+`prompt.md` is generated from `workflow/system-prompt.md` plus the Codex-specific
+preamble in [`agents-preamble.md`](./agents-preamble.md). After
 changing either file, regenerate it and commit the result:
 
 ```bash
 ./adapters/codex/compose-agents.sh
 ```
 
-Do not edit `AGENTS.md` by hand; the compose step overwrites it.
+Do not edit `prompt.md` by hand; the compose step overwrites it. `npm test` fails when it is
+out of date.

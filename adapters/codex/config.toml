@@ -1,18 +1,25 @@
-# Codex MCP configuration for Incident Response Agent's investigation tools.
+# Codex profile for investigations with Incident Response Agent.
 #
-# Copy ONE of the [mcp_servers.sec_tools] blocks below into your Codex config file,
-# ~/.codex/config.toml, and replace /ABSOLUTE/PATH/TO/REPO with the absolute path to
-# your clone of this repository.
+# Copy this file to ~/.codex/investigator.config.toml and replace every
+# /ABSOLUTE/PATH/TO/REPO with the absolute path to your clone of this repository.
+# Codex applies it only when you start it with `--profile investigator`; other Codex
+# sessions are not affected. See README.md in this folder for the full command.
 #
-# Codex exposes the tools to its agent as mcp__sec_tools__<tool>, for example
-# mcp__sec_tools__evidence_search. The investigation methodology lives in AGENTS.md
-# at the repo root, which Codex loads automatically when you run `codex` from the
-# clone.
+# Keep the three settings below above the first [table].
+
+# The investigator instructions, in place of Codex's built-in coding instructions.
+model_instructions_file = "/ABSOLUTE/PATH/TO/REPO/adapters/codex/prompt.md"
+# Load no AGENTS.md from the repository: the root one is for developing this project.
+project_doc_max_bytes = 0
+# Shell commands can read files but not write them.
+sandbox_mode = "read-only"
+
+# The investigation tools. Use ONE of the two options below. Codex exposes the tools to
+# its agent as mcp__sec_tools__<tool>, for example mcp__sec_tools__evidence_search.
 #
 # `command` points at the shared launcher (bin/sec-tools-server.sh) rather than a
-# bare `node`. The same config.toml is used by the Codex CLI, the IDE extension, and
-# the desktop app, and desktop apps on macOS start with a minimal PATH that may not
-# include your Node install. The launcher finds a supported node either way.
+# bare `node`. The launcher finds a supported node even when Codex starts with a
+# minimal PATH.
 
 # ---------------------------------------------------------------------------
 # Option 1 - Offline: investigate the bundled sample incident.
@@ -32,7 +39,8 @@ SEC_BACKEND = "local"
 SEC_BUNDLE = "/ABSOLUTE/PATH/TO/REPO/evidence/sample-incident"
 
 # ---------------------------------------------------------------------------
-# Option 2 - Live AWS. Use this block INSTEAD of Option 1.
+# Option 2 - Live AWS. Use these blocks INSTEAD of Option 1: comment out the two
+# Option 1 blocks and uncomment these.
 #
 # Credentials come from the standard AWS credential chain. Never write credential
 # values into this file. The agent can do whatever the credentials allow; we
