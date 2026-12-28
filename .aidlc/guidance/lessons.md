@@ -66,3 +66,12 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A test collected the file paths named in a text with a pattern and checked that each one existed. It passed although the pattern had skipped a file named without its folder, because it only required that at least one path was found. Comparing the collected paths with the expected list exposed the gap. [test: tools/src/__tests__/guidance.test.ts] — from 20261228-feature-removal-guidance, 2026-12-28
   repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
+
+## 20261228-launcher-eval — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Tests for a check that refuses unsafe input passed although parts of the check could be removed. One value was harmless without the check, because the command behind it rejected that value itself, and the numbers tried were only plain digits. Removing each part of the check in turn, and adding values that then do harm, closed the gaps. [test: tools/src/__tests__/start-server.test.ts] — from 20261228-launcher-eval, 2026-12-28
+  repeats: "Stored results that used every search filter still missed part of one: its queries all matched on the same field, so dropping the other two fields would have gone unnoticed." — from 20261227-aws-reference-results, 2026-12-27
+- An `eval` that found a home folder was replaced by a command whose output the script splits into fields. Old and new gave the same folder for the real accounts tried on three systems, yet the new one failed for a full name with a colon and for another version of the command on `PATH`. Reading the code for what each field can hold and which command answers found both. [test: tools/src/__tests__/start-server.test.ts] — from 20261228-launcher-eval, 2026-12-28
+  repeats: "A list of the ways a new format would change today's answers missed six cases, such as events without a caller and the order of findings before a limit. The stored results could show only one of them, because the sample data held no records of the other kinds." — from 20261227-ocsf-types-and-validation, 2026-12-28
