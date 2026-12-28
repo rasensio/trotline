@@ -337,6 +337,38 @@ describe("records with other content than the fixtures", () => {
     }
   });
 
+  it.each<[string, unknown]>([
+    ["nothing at all", ""],
+    ["blank space", "   "],
+    ["JSON null", "null"],
+    ["a JSON number", "7"],
+    ["no value", undefined],
+    ["a parsed record instead of its text", JSON.parse(events[0])],
+    ["very deep nesting that never closes", "[".repeat(100_000)],
+  ])("reports %s as unparsed, without crashing", (_name, record) => {
+    const result = convert(record);
+    expect(result.outcome).toBe("unparsed");
+    // The reason of a crash. The converter has to find the problem itself.
+    expect(result).not.toHaveProperty("reason", "the normalizer failed on this record");
+  });
+
+  it.each([0, 1, 2, 3, 4, 5, 6])("survives fields of the wrong type in fixture %i", (line) => {
+    const fields = ["actor", "client", "authenticationContext", "outcome", "target", "severity", "uuid", "displayMessage"];
+    for (const field of fields) {
+      for (const value of [null, 7, true, "planted", [], [null, 7, "planted"], { id: {}, ipAddress: 7, result: [] }]) {
+        const result = single(convert(changed(line, { [field]: value })));
+        expect(validateEvent(result.event), `${field}: ${JSON.stringify(value)}`).toEqual([]);
+      }
+    }
+  });
+
+  it("converts a record with a very long text", () => {
+    const long = "x".repeat(1_000_000);
+    const { event } = single(convert(changed(0, { displayMessage: long })));
+    expect(event.message).toBe(long);
+    expect(validateEvent(event)).toEqual([]);
+  });
+
   it("reads only what the record itself holds", () => {
     const record = JSON.stringify({ eventType: "user.session.start", published: "2026-01-15T10:00:00Z" });
     // Stands in for a value that every object inherits, as "constructor" is.

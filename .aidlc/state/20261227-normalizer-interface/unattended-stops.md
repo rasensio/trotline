@@ -75,6 +75,7 @@
 **Decided:** when a normalizer returns the scope `"unknown"`, the scope from the context is used, as if the normalizer had returned none.
 **Type:** interpretation
 **Why:** "unknown" names no scope, so it should not hide one that the caller knows. The result is still never empty. To switch, change `isStated` in `tools/src/normalizer.ts` and one test case.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 10. Session ends after implementation — phase-end-turn
 
