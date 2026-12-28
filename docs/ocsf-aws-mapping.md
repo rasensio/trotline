@@ -265,7 +265,7 @@ in `user`. All other paths are the same.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
 | `region` | `cloud.region` | `cloud.region` | |
 | `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
-| `errorsOnly` | `status_id` | `status_id` | Failure (2). For now the tools read `status_code` instead, which gives the answers from before the conversion. See "What `status_id` says" and "Where results would differ from today". |
+| `errorsOnly` | `status_id` | `status_id` | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `principal` paths. |
 | `limit` | None | None | Limits how many results come back. It is not part of an event. |
 
@@ -726,8 +726,9 @@ region in S3 access and flow logs, and a severity in any log other than GuardDut
 ## Where results would differ from today
 
 The first two tables compare the answers before the conversion with those right after it. The
-third table lists what changed later, to report originals and gaps. Where they disagree, the
-third table is right.
+last two list what changed later, on purpose: "Answers that changed to report originals and gaps"
+and "Answers changed on purpose after the conversion". Where the tables disagree, the last two
+are right.
 
 ### Points that the conversion handles
 
@@ -736,7 +737,6 @@ column says what they do.
 
 | Tool and filter | Before | With OCSF alone | Since the conversion |
 |---|---|---|---|
-| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Finds events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it misses them. | `status_id` is Failure (2) for them too, so it finds them. | No difference. The filter reads `status_code`, so it still misses them. Their events are marked as failures. |
 | `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values, and look at `class_uid` as well as `activity_id`, to give the same result. | No difference. The filter does both. |
 | `evidence_search`, `evidence_aggregate`: `principal` | An event that names no caller has the principal `unknown`. That text finds it, and is its key when grouping. | The name is `not provided by source`. `unknown` finds nothing, and the key changes. | No difference. The filter and the grouping use `unknown` when the caller is listed as missing. |
 | `evidence_aggregate`: `eventName`, `region`, `eventSource` | Events without the value are counted under an empty value. | An event without a name is counted under `not provided by source`. A missing region or service is left out of the event, so the grouping has to count those events under a key of its own, or they disappear from the answer. | No difference. A missing value is counted under an empty value. |
@@ -789,6 +789,12 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | `eventName`, `eventSource`, `region`, `principal` and `sourceIP` with the value `not provided by source` | Found only events that hold these words. | Finds the events without the value too. | The key of a group has to work as a filter. |
 | Any answer from a source with records that cannot be parsed, are of an unknown kind or have no usable time | Did not mention them. | `coverage` counts them. | "Nothing found" must not hide "could not be read". |
 | `createdAt` of a finding with an empty `createdAt` and a `CreatedAt` | Empty text. | The value of `CreatedAt`. | An empty value must not hide a real one. |
+
+### Answers changed on purpose after the conversion
+
+| Tool and filter | Before | Now | Reason |
+|---|---|---|---|
+| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Found only events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it missed them. | Finds every event whose `status_id` is Failure (2), so it finds them too. Their `errorCode` is `null`. In `evidence_search` they count towards `limit`, so a cut answer can hold fewer events with an error code than before. | A failed sign-in is often the first sign of an attack, and must not be missing from a search for failures. |
 
 ### Values that come from the original record
 

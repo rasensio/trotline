@@ -247,7 +247,8 @@ describe("today's answers: CloudTrail events", () => {
       { mutatingOnly: false },
       ["complete-read", "no-caller", "no-readonly", "iam-change-marked-readonly"],
     ],
-    [ac(6), { errorsOnly: true }, ["complete-failed-change"]],
+    // Changed on purpose by 20261228-failed-sign-ins-in-errors-only/AC-6: a failed sign-in is found.
+    [ac(6), { errorsOnly: true }, ["complete-failed-change", "failed-signin-no-error-code"]],
     // Text that spans two joined values: present ones, an absent caller, and the separator
     // after an absent name. The no-user-agent event below shows that an absent value is empty.
     [ac(9), { contains: "listusers arn:aws" }, ["complete-read"]],

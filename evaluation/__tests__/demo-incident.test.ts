@@ -56,6 +56,25 @@ describe("demo incident", () => {
     }
   });
 
+  it("shows every failed event with `errorsOnly`, including failed sign-ins (20261228-failed-sign-ins-in-errors-only/AC-1, 20261228-failed-sign-ins-in-errors-only/AC-9)", async () => {
+    const events = await backend.searchEvents({ errorsOnly: true, ...all });
+    expect(events).toHaveLength(21);
+    expect(events.filter((e) => e.errorCode !== null)).toHaveLength(5);
+
+    const signIns = events.filter((e) => e.errorCode === null);
+    expect(signIns).toHaveLength(16);
+    for (const { eventName, raw } of signIns) {
+      expect([eventName, raw.responseElements]).toEqual(["ConsoleLogin", { ConsoleLogin: "Failure" }]);
+    }
+    const by = (name: string) => signIns.filter((e) => e.principal.includes(name)).length;
+    expect([by("vendor.support"), by("sam.okafor")]).toEqual([14, 2]);
+
+    const counts: Record<string, number> = {};
+    for (const { eventName } of events) counts[eventName] = (counts[eventName] ?? 0) + 1;
+    const buckets = await backend.aggregateEvents("eventName", { errorsOnly: true, ...all });
+    expect(Object.fromEntries(buckets.map((b) => [b.key, b.count]))).toEqual(counts);
+  });
+
   it("keeps its deliberate gaps", async () => {
     expect(await backend.searchS3AccessLogs({ contains: "riverbend-finance-archive", ...all })).toEqual([]);
     expect(await backend.searchDnsQueries({ sourceIP: "10.40.9.23", ...all })).not.toEqual([]);

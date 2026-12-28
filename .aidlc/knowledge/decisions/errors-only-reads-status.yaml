@@ -1,0 +1,12 @@
+id: errors-only-reads-status
+type: decision
+name: errorsOnly reads status_id, not the error code
+description: "For CloudTrail, errorsOnly keeps events whose status_id is Failure (2), through
+  isFailure in event-values.ts, so failed sign-ins without an error code are found. A second check
+  for sign-ins beside the error code was rejected: it would repeat the rule of readStatus in
+  tools/src/aws/cloudtrail.ts."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T18:44:15.980Z

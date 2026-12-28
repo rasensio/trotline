@@ -29,14 +29,20 @@ function folderWith(file: string, content: string): string {
   return folder;
 }
 
-/** Ask a server that reads only this file. An error comes back as { error }. */
-async function ask(file: string, content: string, tool: string, args: Json = {}): Promise<Json> {
+/** A client of a server that reads only this file. */
+async function connect(file: string, content: string): Promise<Client> {
   const server = new McpServer({ name: "aws-answers", version: "1.0.0" });
   registerTools(server, new LocalBundleBackend(folderWith(file, content)));
   const client = new Client({ name: "aws-answers", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   await client.connect(clientSide);
+  return client;
+}
+
+/** Ask a server that reads only this file. An error comes back as { error }. */
+async function ask(file: string, content: string, tool: string, args: Json = {}): Promise<Json> {
+  const client = await connect(file, content);
   const result = await client.callTool({ name: tool, arguments: args });
   await client.close();
   const [{ text }] = result.content as { text: string }[];
@@ -168,12 +174,86 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     }
   });
 
-  it("leave failed sign-ins without an error code out of `errorsOnly`", async () => {
-    const failed = {
-      ...without(event, "errorCode"), eventID: "2", eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin",
-      responseElements: { ConsoleLogin: "Failure" },
-    };
-    expect(await ids([event, failed], { errorsOnly: true })).toEqual(["1"]);
+  it("find failed sign-ins with `errorsOnly`, with or without an error code (20261228-failed-sign-ins-in-errors-only/AC-2, 20261228-failed-sign-ins-in-errors-only/AC-6, 20261228-failed-sign-ins-in-errors-only/AC-7)", async () => {
+    const signIn = { ...without(event, "errorCode"), eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const failed = { ...signIn, eventID: "2", responseElements: { ConsoleLogin: "Failure" } };
+    const succeeded = { ...signIn, eventID: "3", responseElements: { ConsoleLogin: "Success" } };
+    const noResult = { ...signIn, eventID: "4" };
+    const codeAndSuccess = { ...succeeded, eventID: "5", errorCode: "Refused" };
+    expect(await ids([event, failed, succeeded, noResult, codeAndSuccess], { errorsOnly: true })).toEqual(["1", "2", "5"]);
+  });
+
+  it("come with a description of `errorsOnly` that names failed sign-ins (20261228-failed-sign-ins-in-errors-only/AC-4)", async () => {
+    const client = await connect("cloudtrail-mgmt.jsonl", lines(event));
+    const { tools } = await client.listTools();
+    await client.close();
+    for (const name of ["evidence_search", "evidence_aggregate"]) {
+      const { errorsOnly } = tools.find((tool) => tool.name === name)!.inputSchema.properties as Record<string, Json>;
+      expect(errorsOnly.description, name).toContain("only events that failed, including failed sign-ins");
+      expect(errorsOnly.description, name).toContain("a missing errorCode does not mean success");
+    }
+  });
+
+  // Passes before and after the change: every event below has an error code.
+  it("keep events with an error code in `errorsOnly` (20261228-failed-sign-ins-in-errors-only/AC-7)", async () => {
+    const signIn = { ...event, eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const records = [
+      event,
+      { ...signIn, eventID: "2", responseElements: { ConsoleLogin: "Failure" } },
+      { ...signIn, eventID: "3", responseElements: { ConsoleLogin: "Success" } },
+      { ...signIn, eventID: "4" },
+    ];
+    expect(await ids(records, { errorsOnly: true })).toEqual(["1", "2", "3", "4"]);
+  });
+
+  // Passes before and after the change.
+  it("keep every event without `errorsOnly`, and the returned fields (20261228-failed-sign-ins-in-errors-only/AC-8, 20261228-failed-sign-ins-in-errors-only/AC-9)", async () => {
+    const signIn = { ...without(event, "errorCode"), eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const failed = { ...signIn, eventID: "2", responseElements: { ConsoleLogin: "Failure" } };
+    const succeeded = { ...signIn, eventID: "3", responseElements: { ConsoleLogin: "Success" } };
+    const records = [event, failed, succeeded];
+    for (const args of [{}, { errorsOnly: false }]) expect(await ids(records, args)).toEqual(["1", "2", "3"]);
+
+    const [first, second] = await search(records);
+    expect(Object.keys(second)).toEqual(Object.keys(first));
+    expect([second.errorCode, second.raw]).toEqual([null, failed]);
+  });
+
+  // Only a sign-in response can turn an event without an error code into a failure.
+  it("do not take other text in a record for a failed sign-in (20261228-failed-sign-ins-in-errors-only/AC-2)", async () => {
+    const signIn = { ...without(event, "errorCode"), eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const failure = { ConsoleLogin: "Failure" };
+    const records = [
+      { ...signIn, eventID: "2", eventSource: "signin.amazonaws.com.example.net", responseElements: failure },
+      { ...signIn, eventID: "3", responseElements: "Failure" },
+      { ...signIn, eventID: "4", responseElements: null },
+      { ...signIn, eventID: "5", responseElements: ["failure"] },
+      { ...signIn, eventID: "6", responseElements: { nested: failure } },
+      { ...signIn, eventID: "7", errorMessage: "Failure" },
+      { ...signIn, eventID: "8", requestParameters: failure },
+    ];
+    expect(await ids(records, { errorsOnly: true })).toEqual([]);
+  });
+
+  // Passes before and after the change. It guards the input check, not a criterion.
+  it("refuse an `errorsOnly` that is no boolean, without internals", async () => {
+    for (const tool of ["evidence_search", "evidence_aggregate"]) {
+      for (const errorsOnly of ["true", 1, null, { status_id: 2 }]) {
+        const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "eventName", errorsOnly });
+        expect(error, `${tool} ${JSON.stringify(errorsOnly)}`).toContain("errorsOnly");
+        expect(error).not.toMatch(/node_modules|\n\s+at /);
+      }
+    }
+  });
+
+  // Passes before and after the change.
+  it("leave `errorsOnly` of `s3_access_search` to the HTTP error (20261228-failed-sign-ins-in-errors-only/AC-10)", async () => {
+    const request = (request_id: string, http_status: string, error_code: string) => ({
+      time: "[16/Nov/2026:00:00:03 +0000]", bucket: "example", operation: "REST.GET.OBJECT", request_id, http_status, error_code,
+    });
+    const log = lines(request("ok", "200", "-"), request("denied", "403", "AccessDenied"));
+    const { records } = await ask("s3-access.jsonl", log, "s3_access_search", { errorsOnly: true });
+    expect(records.map((r: Json) => r.raw.request_id)).toEqual(["denied"]);
   });
 
   it("find the name of a service in the place of an address", async () => {
