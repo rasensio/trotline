@@ -36,7 +36,7 @@ Whatever runs this instance does these, not the review session.
 
 `main` was 20 commits ahead when this plan was written. `20261228-agent-reads-failed-sign-ins` changed `workflow/system-prompt.md` and the generated `adapters/claude-code/prompt.md`, as this branch does.
 
-Tried on 2026-12-28 in a separate copy, with `main` at `204d104`: git merged both files without a conflict, and the build and all 1669 tests passed. One of them checks that the generated prompt is up to date. If a later merge fails that test, run `adapters/claude-code/compose-prompt.sh` and commit the result.
+Tried on 2026-12-28 in a separate copy, with `main` at `204d104`: git merged both files without a conflict, and the build and all 1736 tests passed, with the fixes of the review. One of them checks that the generated prompt is up to date. If a later merge fails that test, run `adapters/claude-code/compose-prompt.sh` and commit the result.
 
 ## Rollback
 
@@ -55,7 +55,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 | Check | State |
 |---|---|
 | Build and tests on macOS (Node 24) and Linux (Node 22) | see `code-review.md` for the final code |
-| 500,000 events within the targets | done in testing, `test-results.md` |
+| 500,000 events within the targets | done in testing, and again after the fixes of the review, `code-review.md` |
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | see `code-review.md` |
 | Code review, security included | see `code-review.md` |
