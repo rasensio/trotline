@@ -1,0 +1,31 @@
+# Trotline demo. See demo/README.md.
+services:
+  # Guided tour: no AI, no key, no network.
+  tour:
+    build: { context: ., target: demo }
+    image: trotline-demo
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stdin_open: true
+    tty: true
+
+  # AI investigation with Claude Code. Needs a Claude account or API key.
+  investigate:
+    build: { context: ., target: agent }
+    image: trotline-agent
+    profiles: [ai]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # Passed through from your shell only if set there.
+      - ANTHROPIC_API_KEY
+      - CLAUDE_CODE_OAUTH_TOKEN
+    volumes:
+      - claude-config:/home/node/.claude
+    stdin_open: true
+    tty: true
+
+volumes:
+  claude-config:

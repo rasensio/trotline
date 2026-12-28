@@ -79,8 +79,9 @@ span). That keeps the CloudTrail load small and the run fast.
   Code read the root `AGENTS.md`, which carries the same methodology written for Codex,
   but without the `sec_tools` server or the tool restrictions. Use `start.sh` to
   investigate.
-- **Your own Claude Code configuration still applies.** Your settings, hooks, and
-  personal `CLAUDE.md` are loaded as in any session.
+- **Your own Claude Code configuration still applies.** Your user settings, hooks, and
+  personal `CLAUDE.md` are loaded as in any session. This repository's own development
+  settings, hooks, and `CLAUDE.md` are not.
 - **Sessions are saved locally.** Claude Code keeps transcripts, including tool results,
   under `~/.claude/projects/`. Handle them as case data.
 - **Large results.** Claude Code saves a tool result longer than about 50,000 characters

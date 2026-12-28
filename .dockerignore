@@ -1,0 +1,19 @@
+# Only what the image needs. Anything not listed here is never sent to Docker.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!LICENSE
+!NOTICE
+!tools
+!catalog
+!evaluation
+!workflow
+!bin
+!demo
+!evidence
+!adapters
+adapters/*
+!adapters/claude-code
+**/.env*
+**/.DS_Store

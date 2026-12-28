@@ -81,6 +81,8 @@ severity, root cause, visibility gaps, and prioritized remediation.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
   placeholders or reserved documentation values.
+- **Demo** (`demo/`, `evidence/demo-incident/`): a fully synthetic incident, a guided
+  tour of it, and a Docker image to run both.
 - **Evaluation** (`evaluation/`): an expert answer key and a scorer that grades an
   investigation report on four dimensions.
 - **Host adapters** (`adapters/`): setup for Kiro Crew (`adapters/kiro-crew/`), the
@@ -132,6 +134,18 @@ npm test
 ```
 
 All tests should pass.
+
+### Try the demo in Docker
+
+With [Docker](https://docs.docker.com/get-started/get-docker/) you need nothing else
+installed. This runs a guided tour of a synthetic incident, with no AI, API key, or
+network access:
+
+```bash
+docker compose run --rm --build tour
+```
+
+To let the AI agent investigate the same incident, see [demo/README.md](./demo/README.md).
 
 ### Try the bundled sample (no AWS account needed)
 
@@ -363,7 +377,8 @@ tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines
 catalog/        Technique catalog (TLP:CLEAR) and its loader
-evidence/       Bundled sample incident (scrubbed, offline)
+evidence/       Bundled sample incident (scrubbed) and synthetic demo incident
+demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer key and scorer
 adapters/       Host adapters: Kiro Crew, OpenAI Codex CLI, Claude Code
 AGENTS.md       Codex project instructions (generated from workflow/system-prompt.md)

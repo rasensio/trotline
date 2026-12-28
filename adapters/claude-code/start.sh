@@ -77,13 +77,15 @@ else
   echo "Backend: offline bundle (${SEC_BUNDLE})" >&2
 fi
 
-# Skip AGENTS.md, which Claude Code would otherwise load from the repo root: it
-# carries the same methodology with Codex-specific instructions.
+# Keep this repository's own development setup out of the investigation. AGENTS.md
+# carries the same methodology with Codex-specific instructions, CLAUDE.md is for
+# people developing this project, and .claude/settings.json adds development hooks.
 cd "$REPO_ROOT"
 exec claude \
   --system-prompt-file "${ADAPTER_DIR}/prompt.md" \
   --tools "" \
   --strict-mcp-config --mcp-config "${ADAPTER_DIR}/mcp.json" \
   --allowedTools "mcp__sec_tools__*" \
-  --settings '{"claudeMdExcludes":["**/AGENTS.md"]}' \
+  --setting-sources user \
+  --settings "{\"claudeMdExcludes\":[\"**/AGENTS.md\",\"${REPO_ROOT}/CLAUDE.md\"]}" \
   "$@"
