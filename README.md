@@ -275,12 +275,17 @@ A typical entry, in the JSON format most MCP hosts use (use absolute paths):
       "args": [],
       "env": {
         "SEC_BACKEND": "local",
-        "SEC_BUNDLE": "/absolute/path/to/repo/evidence/sample-incident"
+        "SEC_BUNDLE": "/absolute/path/to/repo/evidence/sample-incident",
+        "SEC_SCOPES": "account:111122223333",
+        "SEC_ACCEPT_UNKNOWN_SCOPE": "dns,s3Access,accountState"
       }
     }
   }
 }
 ```
+
+`SEC_SCOPES` and `SEC_ACCEPT_UNKNOWN_SCOPE` are optional. They say which evidence belongs to the
+case. A wrong entry stops the server, with a message that names the entry.
 
 ## Score an investigation
 
