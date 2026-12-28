@@ -5,6 +5,9 @@
   "count": 1,
   "findings": [
     {
+      "original": {
+        "id": "3f77a94b2f280f73bb996bc054235244"
+      },
       "id": "6ec9dac8e32e4930e06b509b66d96f50",
       "type": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B",
       "severity": 5,

@@ -4,6 +4,9 @@
   "count": 7,
   "events": [
     {
+      "original": {
+        "id": "35b601b926f2bb5ced9cf0b9928787b8"
+      },
       "eventTime": "2026-11-17T21:20:38Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -39,6 +42,9 @@
       }
     },
     {
+      "original": {
+        "id": "36fe77d60d4c5e2b0246542bdbe34b0e"
+      },
       "eventTime": "2026-11-17T21:33:10Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstanceTypeOfferings",
@@ -75,6 +81,9 @@
       }
     },
     {
+      "original": {
+        "id": "b37b4f50619f8c258dd2dbb43e4087a0"
+      },
       "eventTime": "2026-11-17T21:33:17Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSecurityGroup",
@@ -114,6 +123,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e74548166f8672f937e278eef7deb70"
+      },
       "eventTime": "2026-11-17T21:33:24Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "AuthorizeSecurityGroupIngress",
@@ -162,6 +174,9 @@
       }
     },
     {
+      "original": {
+        "id": "f4c7d9eda1a10bc3e443238391d4859b"
+      },
       "eventTime": "2026-11-17T21:33:29Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -213,6 +228,9 @@
       }
     },
     {
+      "original": {
+        "id": "6c374f66bd2edc645a25dd163212c415"
+      },
       "eventTime": "2026-11-17T21:33:38Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -264,6 +282,9 @@
       }
     },
     {
+      "original": {
+        "id": "0a3cb01952e3ac283675ba4b233345e9"
+      },
       "eventTime": "2026-11-17T21:33:48Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",

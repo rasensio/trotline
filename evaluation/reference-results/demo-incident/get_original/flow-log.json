@@ -1,0 +1,7 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "found": true,
+  "file": "flow-logs.jsonl",
+  "original": "{\"version\":\"2\",\"account-id\":\"444455556666\",\"interface-id\":\"eni-0demo0000000web1\",\"srcaddr\":\"10.20.1.15\",\"dstaddr\":\"192.0.2.51\",\"srcport\":\"38142\",\"dstport\":\"443\",\"protocol\":\"6\",\"packets\":\"17\",\"bytes\":\"13507\",\"start\":\"1794787203\",\"end\":\"1794787263\",\"action\":\"ACCEPT\",\"log-status\":\"OK\"}"
+}

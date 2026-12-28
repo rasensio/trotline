@@ -4,6 +4,9 @@
   "count": 2,
   "events": [
     {
+      "original": {
+        "id": "0d7579083e6942decd7bf5f7e89daa29"
+      },
       "eventTime": "2026-08-28T15:13:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",
@@ -90,6 +93,9 @@
       }
     },
     {
+      "original": {
+        "id": "c58426870c3580cc63c863206d22f9e6"
+      },
       "eventTime": "2026-08-28T15:14:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",

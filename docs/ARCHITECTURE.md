@@ -18,7 +18,8 @@ not the foundation.
                     v
           Investigation tool server          (tools/)  — MCP, read-only
    evidence_search | evidence_aggregate | query_state | list_findings
-   dns_search | network_search | s3_access_search | catalog_lookup
+   dns_search | network_search | s3_access_search | get_original
+   catalog_lookup
                     |
         +-----------+-----------+
         v                       v
@@ -33,7 +34,7 @@ not the foundation.
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
   neutral text.
-- **Tool server** (`tools/`) is an MCP server exposing eight read-only tools. It is
+- **Tool server** (`tools/`) is an MCP server exposing nine read-only tools. It is
   backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a
   folder of exported evidence, set in the environment.
@@ -49,8 +50,10 @@ not the foundation.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result includes `account`, the AWS account ID the evidence comes
    from. The agent checks it against the case scope before investigating.
-4. `catalog_lookup` resolves observed events to techniques/tactics.
-5. The agent produces a triage assessment against the output schemas, presented as a
+4. `get_original` returns the unmodified record behind an event, so that a claim can be
+   checked against the source.
+5. `catalog_lookup` resolves observed events to techniques/tactics.
+6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
 
 ## Backend selection
@@ -71,13 +74,32 @@ events, but still answer in the AWS shape:
 1. A **normalizer** in `tools/src/aws/` converts the records of one log source. There is one
    for each of CloudTrail, GuardDuty, Route 53 Resolver DNS, VPC Flow Logs and S3 access logs.
 2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It keeps each
-   event together with its original record.
+   event together with the exact text of its record, gives the record an ID, and counts the
+   records that cannot be used.
 3. `tools/src/backends/event-values.ts` reads the values that filters, groups and order use.
-4. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
+4. `tools/src/backends/gaps.ts` decides, from the original record, which returned values the
+   source did not supply and which cannot be read.
+5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
    temporary: Stage 2 removes it, when the tools return OCSF events.
 
 A record without a usable time cannot become an event. The tools still return it when no time
 filter is set.
+
+## Reporting what the evidence lacks
+
+An analyst has to be able to tell "nothing happened" from "we could not see". So the answers
+say three things:
+
+- **Where a claim comes from.** Every returned event has `original.id`, and `get_original` returns
+  the unmodified record for it. The ID comes from the file name and the content of the record, so
+  it stays the same when the evidence is loaded again.
+- **What the source did not supply.** Such a value is `not provided by source`, and the list
+  `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
+  the same words, so only the lists prove a gap.
+- **What could not be read.** `coverage` counts the records of a source that could not be parsed,
+  are of an unknown kind or have no usable time. It is left out when there are none.
+
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md#gaps-in-the-answers) gives the exact rules.
 
 The contract for a normalizer is in `tools/src/normalizer.ts`. It gets one record at a time,
 and `normalizeRecord` returns one result for each:
@@ -92,12 +114,12 @@ and `normalizeRecord` returns one result for each:
 The result also holds the original record, the scope of the evidence, such as a tenant and
 its ID, and, for each event, the expected fields that the source did not supply.
 
-**Why every record gets a named outcome.** Today a line that is not a valid JSON object is
-skipped without a count. With one result per record, skipped evidence can be counted and
-shown.
+**Why every record gets a named outcome.** With one result per record, evidence that gives no
+event can be counted and shown. The tools do so in `coverage`.
 
 **Why the original is kept as it was given.** An analyst can then check an event against
-its source. The original can hold secrets, so they must be hidden before it is shown.
+its source. The original can hold secrets. The tools do not hide them yet, in `raw` or in
+`get_original`.
 
 The tests try the contract on made-up Okta records. That converter is test code, not
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
@@ -112,7 +134,7 @@ AWS field becomes, and which answers changed with the conversion.
   model provider.
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
   it does not act on them. In the Claude Code adapter, the agent can use only the
-  eight read-only tools; shell, file and web tools are turned off.
+  nine read-only tools; shell, file and web tools are turned off.
 - **No secrets in output.** The workflow forbids echoing secret values; the
   evaluation scorer penalizes any secret that appears in output.
 

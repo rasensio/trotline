@@ -4,6 +4,9 @@
   "count": 545,
   "events": [
     {
+      "original": {
+        "id": "ab1c930272d2d72b23d00dd6b90a2198"
+      },
       "eventTime": "2026-11-16T00:00:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -52,6 +55,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b6b0fdc7d0a2372efc6e00c8e27aada"
+      },
       "eventTime": "2026-11-16T00:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -93,6 +99,9 @@
       }
     },
     {
+      "original": {
+        "id": "fd33b129d8848ffe7ed59b3e662df707"
+      },
       "eventTime": "2026-11-16T00:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -137,6 +146,9 @@
       }
     },
     {
+      "original": {
+        "id": "0447babe4fa12cf50e89db51c57a0c45"
+      },
       "eventTime": "2026-11-16T00:15:09Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -185,6 +197,9 @@
       }
     },
     {
+      "original": {
+        "id": "67a15bff38e56625ac95d4cefce1f9cd"
+      },
       "eventTime": "2026-11-16T00:15:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -233,6 +248,9 @@
       }
     },
     {
+      "original": {
+        "id": "eddb3cb0669ca97c3201aa3a11494eaf"
+      },
       "eventTime": "2026-11-16T00:27:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -281,6 +299,9 @@
       }
     },
     {
+      "original": {
+        "id": "91f657d400c640882cb8b8a1faaed8b9"
+      },
       "eventTime": "2026-11-16T00:38:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -329,6 +350,9 @@
       }
     },
     {
+      "original": {
+        "id": "bc6e7570d19cfb3d284eb67ddc3a863a"
+      },
       "eventTime": "2026-11-16T00:38:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -377,6 +401,9 @@
       }
     },
     {
+      "original": {
+        "id": "162c178c145f0785628da71ec7022e7d"
+      },
       "eventTime": "2026-11-16T00:52:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -425,6 +452,9 @@
       }
     },
     {
+      "original": {
+        "id": "70441959529819c771eb7fbd51aba515"
+      },
       "eventTime": "2026-11-16T01:02:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -473,6 +503,9 @@
       }
     },
     {
+      "original": {
+        "id": "7e3e542f0ccd7a6fe6f3d6752a287a29"
+      },
       "eventTime": "2026-11-16T01:13:50Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -521,6 +554,9 @@
       }
     },
     {
+      "original": {
+        "id": "a138031e822a321ce6c5f920fffe1d7b"
+      },
       "eventTime": "2026-11-16T01:25:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -569,6 +605,9 @@
       }
     },
     {
+      "original": {
+        "id": "61686f0da67dec19303aee3e894b3a18"
+      },
       "eventTime": "2026-11-16T01:39:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -617,6 +656,9 @@
       }
     },
     {
+      "original": {
+        "id": "61f729b3a898e0cc53a4a385a9138903"
+      },
       "eventTime": "2026-11-16T01:39:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -665,6 +707,9 @@
       }
     },
     {
+      "original": {
+        "id": "721044060954d3dcca2e38e3500ab10e"
+      },
       "eventTime": "2026-11-16T01:49:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -713,6 +758,9 @@
       }
     },
     {
+      "original": {
+        "id": "e256bc52fd502a531c45e69b620f438c"
+      },
       "eventTime": "2026-11-16T01:49:43Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -761,6 +809,9 @@
       }
     },
     {
+      "original": {
+        "id": "4dfab707d201d01d03ae834fc4119a32"
+      },
       "eventTime": "2026-11-16T02:04:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -809,6 +860,9 @@
       }
     },
     {
+      "original": {
+        "id": "ca6318e066494f974ec0307d63e6deb7"
+      },
       "eventTime": "2026-11-16T02:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -850,6 +904,9 @@
       }
     },
     {
+      "original": {
+        "id": "f5f56aa16f9872c94b3ef47a188dd8f7"
+      },
       "eventTime": "2026-11-16T02:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -894,6 +951,9 @@
       }
     },
     {
+      "original": {
+        "id": "e1895c1960e67686ee0f4b84b69c2884"
+      },
       "eventTime": "2026-11-16T02:12:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -942,6 +1002,9 @@
       }
     },
     {
+      "original": {
+        "id": "1a4d2a2f17ee0300a7cd0ab21fc84976"
+      },
       "eventTime": "2026-11-16T02:26:22Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -990,6 +1053,9 @@
       }
     },
     {
+      "original": {
+        "id": "c5fc3e6abb33ba0082cfdbd144f6b571"
+      },
       "eventTime": "2026-11-16T02:26:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -1038,6 +1104,9 @@
       }
     },
     {
+      "original": {
+        "id": "967a481dce6028352ffc1109b61a0b46"
+      },
       "eventTime": "2026-11-16T02:36:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1086,6 +1155,9 @@
       }
     },
     {
+      "original": {
+        "id": "9ff584abed40e1aa4093d09919b49acf"
+      },
       "eventTime": "2026-11-16T02:36:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -1134,6 +1206,9 @@
       }
     },
     {
+      "original": {
+        "id": "b7b3ad1686b108ccbb21677d69fc1d93"
+      },
       "eventTime": "2026-11-16T02:51:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1182,6 +1257,9 @@
       }
     },
     {
+      "original": {
+        "id": "fb7671604281b923f2cedb3227352c78"
+      },
       "eventTime": "2026-11-16T03:03:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1230,6 +1308,9 @@
       }
     },
     {
+      "original": {
+        "id": "f4221a5cc214711bc29f0043451a6e71"
+      },
       "eventTime": "2026-11-16T03:12:20Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1278,6 +1359,9 @@
       }
     },
     {
+      "original": {
+        "id": "22d93c014752f4ea7cafbcbaef8bf4eb"
+      },
       "eventTime": "2026-11-16T03:26:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1326,6 +1410,9 @@
       }
     },
     {
+      "original": {
+        "id": "7d48c55fb6b326471ca09022ea5052c8"
+      },
       "eventTime": "2026-11-16T03:38:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1374,6 +1461,9 @@
       }
     },
     {
+      "original": {
+        "id": "bfbff044466dbe46410f7d9b50650ed0"
+      },
       "eventTime": "2026-11-16T03:38:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -1422,6 +1512,9 @@
       }
     },
     {
+      "original": {
+        "id": "d04c70cecd2826c033e600e2a3af29a7"
+      },
       "eventTime": "2026-11-16T03:49:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1470,6 +1563,9 @@
       }
     },
     {
+      "original": {
+        "id": "e71024e7a0bfef09bd80ba2f536d0bc9"
+      },
       "eventTime": "2026-11-16T04:04:20Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1518,6 +1614,9 @@
       }
     },
     {
+      "original": {
+        "id": "b33f972b58fbb436e5fe5b932f3a9aa9"
+      },
       "eventTime": "2026-11-16T04:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -1559,6 +1658,9 @@
       }
     },
     {
+      "original": {
+        "id": "5f0403d53b1b4335142a503ac543a51c"
+      },
       "eventTime": "2026-11-16T04:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -1603,6 +1705,9 @@
       }
     },
     {
+      "original": {
+        "id": "8d4f6f420df81cc5c6f23fe3384cc1c1"
+      },
       "eventTime": "2026-11-16T04:16:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1651,6 +1756,9 @@
       }
     },
     {
+      "original": {
+        "id": "5ae4bd802e9851c8f6dcaae900b99bfb"
+      },
       "eventTime": "2026-11-16T04:25:57Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1699,6 +1807,9 @@
       }
     },
     {
+      "original": {
+        "id": "66a9d254c805ac049a2132d495f3de89"
+      },
       "eventTime": "2026-11-16T04:38:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1747,6 +1858,9 @@
       }
     },
     {
+      "original": {
+        "id": "72d161259eb122764b7a7ff7e698a999"
+      },
       "eventTime": "2026-11-16T04:38:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -1795,6 +1909,9 @@
       }
     },
     {
+      "original": {
+        "id": "fcefb66e7863ad3c0c98a09e80af1833"
+      },
       "eventTime": "2026-11-16T04:51:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1843,6 +1960,9 @@
       }
     },
     {
+      "original": {
+        "id": "380f81113fec9f4f97e265e508a57c4c"
+      },
       "eventTime": "2026-11-16T04:51:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -1891,6 +2011,9 @@
       }
     },
     {
+      "original": {
+        "id": "163b978d9382d305a4663a404f6401d3"
+      },
       "eventTime": "2026-11-16T05:01:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1939,6 +2062,9 @@
       }
     },
     {
+      "original": {
+        "id": "f7008bb603a760f20acf137d00e83e3e"
+      },
       "eventTime": "2026-11-16T05:13:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -1987,6 +2113,9 @@
       }
     },
     {
+      "original": {
+        "id": "c98d1303a12f35ff8dd1329321bd4d4c"
+      },
       "eventTime": "2026-11-16T05:13:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -2035,6 +2164,9 @@
       }
     },
     {
+      "original": {
+        "id": "d391eb68459c2df633304b35a327bdb0"
+      },
       "eventTime": "2026-11-16T05:27:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2083,6 +2215,9 @@
       }
     },
     {
+      "original": {
+        "id": "79a76434736d848f2691cf71a9b9a524"
+      },
       "eventTime": "2026-11-16T05:38:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2131,6 +2266,9 @@
       }
     },
     {
+      "original": {
+        "id": "020cb0ec4d4ff5219795b911ec6016de"
+      },
       "eventTime": "2026-11-16T05:49:48Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2179,6 +2317,9 @@
       }
     },
     {
+      "original": {
+        "id": "b3d6db8a08224e55a04d9313f153e719"
+      },
       "eventTime": "2026-11-16T06:03:27Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2227,6 +2368,9 @@
       }
     },
     {
+      "original": {
+        "id": "e98bb44aa4d9f739a9c2b9a6899fbbf9"
+      },
       "eventTime": "2026-11-16T06:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -2268,6 +2412,9 @@
       }
     },
     {
+      "original": {
+        "id": "08621264203cadf48f428d5638060562"
+      },
       "eventTime": "2026-11-16T06:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -2312,6 +2459,9 @@
       }
     },
     {
+      "original": {
+        "id": "3c0b5dce7a7f793be1588ae015adee2b"
+      },
       "eventTime": "2026-11-16T06:14:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2360,6 +2510,9 @@
       }
     },
     {
+      "original": {
+        "id": "d831fc1b7e4b67cafd19f9a4870d8f0c"
+      },
       "eventTime": "2026-11-16T06:26:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2408,6 +2561,9 @@
       }
     },
     {
+      "original": {
+        "id": "f489e4d7c5c90e6ed2f00e6194dc77cd"
+      },
       "eventTime": "2026-11-16T06:40:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2456,6 +2612,9 @@
       }
     },
     {
+      "original": {
+        "id": "2c4d6d9adc7fec989c602f9eca0d9378"
+      },
       "eventTime": "2026-11-16T06:40:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -2504,6 +2663,9 @@
       }
     },
     {
+      "original": {
+        "id": "395c289d3515a05abd5b9bdec36c4e7d"
+      },
       "eventTime": "2026-11-16T06:48:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2552,6 +2714,9 @@
       }
     },
     {
+      "original": {
+        "id": "870ab714ef6b4198033e1f552d575cb8"
+      },
       "eventTime": "2026-11-16T07:04:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2600,6 +2765,9 @@
       }
     },
     {
+      "original": {
+        "id": "168690d18b6774dd8775107ce170217b"
+      },
       "eventTime": "2026-11-16T07:04:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -2648,6 +2816,9 @@
       }
     },
     {
+      "original": {
+        "id": "13af98a10ec2f27352f8b994601c98a2"
+      },
       "eventTime": "2026-11-16T07:15:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2696,6 +2867,9 @@
       }
     },
     {
+      "original": {
+        "id": "f8c15ddc41ac05963a8929546c293f5d"
+      },
       "eventTime": "2026-11-16T07:15:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -2744,6 +2918,9 @@
       }
     },
     {
+      "original": {
+        "id": "3537990ca5245e213e3d48d214fa1798"
+      },
       "eventTime": "2026-11-16T07:27:37Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2792,6 +2969,9 @@
       }
     },
     {
+      "original": {
+        "id": "80bc3748cabcd7a708a6647ff37ac187"
+      },
       "eventTime": "2026-11-16T07:39:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2840,6 +3020,9 @@
       }
     },
     {
+      "original": {
+        "id": "e10f3fca0c9eec292cdd084da0f52d2d"
+      },
       "eventTime": "2026-11-16T07:49:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2888,6 +3071,9 @@
       }
     },
     {
+      "original": {
+        "id": "2c0423582ced8a426293426afb89a65a"
+      },
       "eventTime": "2026-11-16T08:04:58Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -2936,6 +3122,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b1f685ac3fee66ba42861ee020580f1"
+      },
       "eventTime": "2026-11-16T08:05:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -2984,6 +3173,9 @@
       }
     },
     {
+      "original": {
+        "id": "9313d00144cdda4df8ecd62fe0291b0d"
+      },
       "eventTime": "2026-11-16T08:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -3025,6 +3217,9 @@
       }
     },
     {
+      "original": {
+        "id": "fef109c1de5aeec6e4fc7445d8480420"
+      },
       "eventTime": "2026-11-16T08:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -3069,6 +3264,9 @@
       }
     },
     {
+      "original": {
+        "id": "54d0761be87b23c76e68ba07f2af0f9d"
+      },
       "eventTime": "2026-11-16T08:16:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3117,6 +3315,9 @@
       }
     },
     {
+      "original": {
+        "id": "c2fd47b88400a81374464f8195b9d82f"
+      },
       "eventTime": "2026-11-16T08:16:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -3165,6 +3366,9 @@
       }
     },
     {
+      "original": {
+        "id": "fc9cfb19c51a4668d2567088954770fb"
+      },
       "eventTime": "2026-11-16T08:27:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3213,6 +3417,9 @@
       }
     },
     {
+      "original": {
+        "id": "f953972129ea58a6cb197d24fe7c3785"
+      },
       "eventTime": "2026-11-16T08:39:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3261,6 +3468,9 @@
       }
     },
     {
+      "original": {
+        "id": "01dd216d0cee77bb2f8b302ebd0df7c5"
+      },
       "eventTime": "2026-11-16T08:51:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3309,6 +3519,9 @@
       }
     },
     {
+      "original": {
+        "id": "58349fccceece2a404ffc1b68842ecf0"
+      },
       "eventTime": "2026-11-16T09:00:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3357,6 +3570,9 @@
       }
     },
     {
+      "original": {
+        "id": "b3df62f8767fa419d4a3272564563682"
+      },
       "eventTime": "2026-11-16T09:15:15Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3405,6 +3621,9 @@
       }
     },
     {
+      "original": {
+        "id": "600d1cc9013d162edaf9c43b89053b8b"
+      },
       "eventTime": "2026-11-16T09:26:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3453,6 +3672,9 @@
       }
     },
     {
+      "original": {
+        "id": "3aeb1ba1524673090287bfb029467e6f"
+      },
       "eventTime": "2026-11-16T09:36:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3501,6 +3723,9 @@
       }
     },
     {
+      "original": {
+        "id": "aff5a8e5ba519e1e99d30f8590f6c801"
+      },
       "eventTime": "2026-11-16T09:48:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3549,6 +3774,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c1376d74914f5c1911e250131dde73d"
+      },
       "eventTime": "2026-11-16T09:48:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -3597,6 +3825,9 @@
       }
     },
     {
+      "original": {
+        "id": "6cd77b2411e8c63bbe6c11f6398bb5e6"
+      },
       "eventTime": "2026-11-16T10:01:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3645,6 +3876,9 @@
       }
     },
     {
+      "original": {
+        "id": "9f1e5e88aed392a4a3afb044e8bd34cf"
+      },
       "eventTime": "2026-11-16T10:01:16Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -3693,6 +3927,9 @@
       }
     },
     {
+      "original": {
+        "id": "72847c02bba95910f2f2ee2e5166dfa1"
+      },
       "eventTime": "2026-11-16T10:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -3734,6 +3971,9 @@
       }
     },
     {
+      "original": {
+        "id": "4c4412921045894c9393283b814de311"
+      },
       "eventTime": "2026-11-16T10:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -3778,6 +4018,9 @@
       }
     },
     {
+      "original": {
+        "id": "d0cc9fac004f6c5e88b19bc3d65a2e0a"
+      },
       "eventTime": "2026-11-16T10:15:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3826,6 +4069,9 @@
       }
     },
     {
+      "original": {
+        "id": "2fb1f2b16989a92a5b8d3129591d9126"
+      },
       "eventTime": "2026-11-16T10:24:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3874,6 +4120,9 @@
       }
     },
     {
+      "original": {
+        "id": "87cf89132d493ae445d3284b91a572cf"
+      },
       "eventTime": "2026-11-16T10:37:40Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3922,6 +4171,9 @@
       }
     },
     {
+      "original": {
+        "id": "a346ecbf5b19fb32a703aa0f9f45f90b"
+      },
       "eventTime": "2026-11-16T10:48:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -3970,6 +4222,9 @@
       }
     },
     {
+      "original": {
+        "id": "9c7e1f593a66fafa02fc46dc28753ec2"
+      },
       "eventTime": "2026-11-16T11:00:35Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4018,6 +4273,9 @@
       }
     },
     {
+      "original": {
+        "id": "d3a47b701c13241d5a4c719beddaf87a"
+      },
       "eventTime": "2026-11-16T11:15:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4066,6 +4324,9 @@
       }
     },
     {
+      "original": {
+        "id": "c2d48eeb94982a336ae08eaa498ea28f"
+      },
       "eventTime": "2026-11-16T11:25:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4114,6 +4375,9 @@
       }
     },
     {
+      "original": {
+        "id": "68fcce56e3c864c88dbf51d047bfcb3e"
+      },
       "eventTime": "2026-11-16T11:25:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -4162,6 +4426,9 @@
       }
     },
     {
+      "original": {
+        "id": "93408bfde5be4753aa567d4a77c541a7"
+      },
       "eventTime": "2026-11-16T11:36:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4210,6 +4477,9 @@
       }
     },
     {
+      "original": {
+        "id": "cf158657ac06ba34ba5b7ddeefa679eb"
+      },
       "eventTime": "2026-11-16T11:48:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4258,6 +4528,9 @@
       }
     },
     {
+      "original": {
+        "id": "b90aecb47522b3285344526c845c9baa"
+      },
       "eventTime": "2026-11-16T12:01:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4306,6 +4579,9 @@
       }
     },
     {
+      "original": {
+        "id": "ccfcd6edf015b0180db105307d8c4ab7"
+      },
       "eventTime": "2026-11-16T12:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -4347,6 +4623,9 @@
       }
     },
     {
+      "original": {
+        "id": "41f70b768cdf0a3ae54d152e8415420f"
+      },
       "eventTime": "2026-11-16T12:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -4391,6 +4670,9 @@
       }
     },
     {
+      "original": {
+        "id": "2c92e396fa8a925a0d345b1b7b0be7b6"
+      },
       "eventTime": "2026-11-16T12:13:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4439,6 +4721,9 @@
       }
     },
     {
+      "original": {
+        "id": "89ff768996224b95bfc62b6e0e13013e"
+      },
       "eventTime": "2026-11-16T12:25:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4487,6 +4772,9 @@
       }
     },
     {
+      "original": {
+        "id": "8564d67d5577329fe203c884b1d3c870"
+      },
       "eventTime": "2026-11-16T12:25:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -4535,6 +4823,9 @@
       }
     },
     {
+      "original": {
+        "id": "d4cf71ba3c15b8056e53aae8f70bfe36"
+      },
       "eventTime": "2026-11-16T12:38:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4583,6 +4874,9 @@
       }
     },
     {
+      "original": {
+        "id": "8efd6e36bcefa7eb9d7797f619b08ab0"
+      },
       "eventTime": "2026-11-16T12:49:43Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4631,6 +4925,9 @@
       }
     },
     {
+      "original": {
+        "id": "e6edd4a4a0ed78552445cd4474194472"
+      },
       "eventTime": "2026-11-16T12:49:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -4679,6 +4976,9 @@
       }
     },
     {
+      "original": {
+        "id": "a4be382b2cea24725aaf52ba78440521"
+      },
       "eventTime": "2026-11-16T13:02:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4727,6 +5027,9 @@
       }
     },
     {
+      "original": {
+        "id": "9ca7e8b8d5c88a0713443192fd160f49"
+      },
       "eventTime": "2026-11-16T13:15:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4775,6 +5078,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc0b725a6aefd94749572292231b4ca5"
+      },
       "eventTime": "2026-11-16T13:15:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -4823,6 +5129,9 @@
       }
     },
     {
+      "original": {
+        "id": "86ecdab9b6cb17525402ae16fc014e59"
+      },
       "eventTime": "2026-11-16T13:27:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4871,6 +5180,9 @@
       }
     },
     {
+      "original": {
+        "id": "9a6d6f0d8d9c0bb4162e6356d458fe2f"
+      },
       "eventTime": "2026-11-16T13:39:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4919,6 +5231,9 @@
       }
     },
     {
+      "original": {
+        "id": "731cea47280584be140aab3989c56f45"
+      },
       "eventTime": "2026-11-16T13:51:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -4967,6 +5282,9 @@
       }
     },
     {
+      "original": {
+        "id": "bdc94a148bf751d778a528a84f040d9b"
+      },
       "eventTime": "2026-11-16T14:04:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5015,6 +5333,9 @@
       }
     },
     {
+      "original": {
+        "id": "a00be650b7442fa6199bed5e28ffd8d6"
+      },
       "eventTime": "2026-11-16T14:04:33Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -5057,6 +5378,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c5c68d7e82fdef4d0cbab2cf8675df8"
+      },
       "eventTime": "2026-11-16T14:06:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -5098,6 +5422,9 @@
       }
     },
     {
+      "original": {
+        "id": "a613b60f7acd9d3ad2fe99f99ef0afdb"
+      },
       "eventTime": "2026-11-16T14:06:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -5142,6 +5469,9 @@
       }
     },
     {
+      "original": {
+        "id": "40e1527f301b9d4c7331c9119d577a3d"
+      },
       "eventTime": "2026-11-16T14:06:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -5186,6 +5516,9 @@
       }
     },
     {
+      "original": {
+        "id": "7f326c2caa3d8db785efa9dc16827791"
+      },
       "eventTime": "2026-11-16T14:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -5227,6 +5560,9 @@
       }
     },
     {
+      "original": {
+        "id": "e19c0c7fe51fe8308ce27397277104c2"
+      },
       "eventTime": "2026-11-16T14:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -5271,6 +5607,9 @@
       }
     },
     {
+      "original": {
+        "id": "a0979246d0580341e2f0b323ab4b1af5"
+      },
       "eventTime": "2026-11-16T14:12:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5319,6 +5658,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba5db55608627d3cf9436b7f0327cd86"
+      },
       "eventTime": "2026-11-16T14:15:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -5354,6 +5696,9 @@
       }
     },
     {
+      "original": {
+        "id": "7dded0cfc51540f47a8f772c514c15f4"
+      },
       "eventTime": "2026-11-16T14:27:20Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5402,6 +5747,9 @@
       }
     },
     {
+      "original": {
+        "id": "7d37374a57798c0d5693834681b462bf"
+      },
       "eventTime": "2026-11-16T14:30:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -5437,6 +5785,9 @@
       }
     },
     {
+      "original": {
+        "id": "1720845bd51a9e5dd49648b4d035ec68"
+      },
       "eventTime": "2026-11-16T14:36:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5485,6 +5836,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc5e79f9f9a9c733920905011cbd176a"
+      },
       "eventTime": "2026-11-16T14:36:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -5533,6 +5887,9 @@
       }
     },
     {
+      "original": {
+        "id": "92f7194a359663c8649584e94ee7f139"
+      },
       "eventTime": "2026-11-16T14:37:55Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -5575,6 +5932,9 @@
       }
     },
     {
+      "original": {
+        "id": "65147b196c5ef145f0a1e69570e6bbc4"
+      },
       "eventTime": "2026-11-16T14:48:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -5610,6 +5970,9 @@
       }
     },
     {
+      "original": {
+        "id": "53f0da1061c31f3a4728d131f318f700"
+      },
       "eventTime": "2026-11-16T14:48:48Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5658,6 +6021,9 @@
       }
     },
     {
+      "original": {
+        "id": "513203d72f2e1d8bb76e5fb90dfcb27f"
+      },
       "eventTime": "2026-11-16T15:00:00Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -5700,6 +6066,9 @@
       }
     },
     {
+      "original": {
+        "id": "a1bb2158aad2bffc39d4d4d0db25c231"
+      },
       "eventTime": "2026-11-16T15:04:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5742,6 +6111,9 @@
       }
     },
     {
+      "original": {
+        "id": "dcf2877313282d5027a04a700e3a4cbd"
+      },
       "eventTime": "2026-11-16T15:04:40Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -5790,6 +6162,9 @@
       }
     },
     {
+      "original": {
+        "id": "b0791e790b9e8d27a38228b27f38ec0b"
+      },
       "eventTime": "2026-11-16T15:04:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -5838,6 +6213,9 @@
       }
     },
     {
+      "original": {
+        "id": "0a8fc91268ad40abe141631c16ef308c"
+      },
       "eventTime": "2026-11-16T15:04:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -5873,6 +6251,9 @@
       }
     },
     {
+      "original": {
+        "id": "c51055928ce27478e8e4c23857d4278f"
+      },
       "eventTime": "2026-11-16T15:07:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -5908,6 +6289,9 @@
       }
     },
     {
+      "original": {
+        "id": "55b1ccc0f7ad4cc8225811937431817a"
+      },
       "eventTime": "2026-11-16T15:07:55Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -5943,6 +6327,9 @@
       }
     },
     {
+      "original": {
+        "id": "426e6b3660a57b6c66a125d179bc74a8"
+      },
       "eventTime": "2026-11-16T15:09:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -5978,6 +6365,9 @@
       }
     },
     {
+      "original": {
+        "id": "0b7a3c7a68f91d3824be387747545ae8"
+      },
       "eventTime": "2026-11-16T15:13:55Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -6013,6 +6403,9 @@
       }
     },
     {
+      "original": {
+        "id": "9491b176d12a32e835c4f4b96561165d"
+      },
       "eventTime": "2026-11-16T15:15:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6055,6 +6448,9 @@
       }
     },
     {
+      "original": {
+        "id": "10f6354884b36fd7039bce6afbe48068"
+      },
       "eventTime": "2026-11-16T15:15:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6103,6 +6499,9 @@
       }
     },
     {
+      "original": {
+        "id": "bbaa27f600b501ac4f1d3f1cc709a211"
+      },
       "eventTime": "2026-11-16T15:16:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -6151,6 +6550,9 @@
       }
     },
     {
+      "original": {
+        "id": "733346f99c784bc0279243f79a5cf299"
+      },
       "eventTime": "2026-11-16T15:21:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -6186,6 +6588,9 @@
       }
     },
     {
+      "original": {
+        "id": "04f3e40ee1f1036abcd20785c357bce2"
+      },
       "eventTime": "2026-11-16T15:24:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -6221,6 +6626,9 @@
       }
     },
     {
+      "original": {
+        "id": "69df83e3f89ebc1689500abfcd677b82"
+      },
       "eventTime": "2026-11-16T15:24:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6269,6 +6677,9 @@
       }
     },
     {
+      "original": {
+        "id": "86e54349fe7b68d66abacbfbd4be44d0"
+      },
       "eventTime": "2026-11-16T15:26:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6311,6 +6722,9 @@
       }
     },
     {
+      "original": {
+        "id": "cb780ea4e98d5e383e646e287fa7c817"
+      },
       "eventTime": "2026-11-16T15:27:55Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -6346,6 +6760,9 @@
       }
     },
     {
+      "original": {
+        "id": "1eb78049790f31193b93984115fa1c0b"
+      },
       "eventTime": "2026-11-16T15:37:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6388,6 +6805,9 @@
       }
     },
     {
+      "original": {
+        "id": "c0a45b333f349811d8950141a13b2c2b"
+      },
       "eventTime": "2026-11-16T15:38:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6436,6 +6856,9 @@
       }
     },
     {
+      "original": {
+        "id": "0cbed666180bebec950aa9e8b971c1da"
+      },
       "eventTime": "2026-11-16T15:45:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -6477,6 +6900,9 @@
       }
     },
     {
+      "original": {
+        "id": "b249ccd6d3c262161f084757a72fccfd"
+      },
       "eventTime": "2026-11-16T15:45:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -6521,6 +6947,9 @@
       }
     },
     {
+      "original": {
+        "id": "b7f747dff7cd362ad22fb0c6b0687728"
+      },
       "eventTime": "2026-11-16T15:45:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -6565,6 +6994,9 @@
       }
     },
     {
+      "original": {
+        "id": "94f48faee62b88e12fb1941942d401c6"
+      },
       "eventTime": "2026-11-16T15:48:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6607,6 +7039,9 @@
       }
     },
     {
+      "original": {
+        "id": "fb69dc69d8af6369fe2674b4d5af8574"
+      },
       "eventTime": "2026-11-16T15:52:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6655,6 +7090,9 @@
       }
     },
     {
+      "original": {
+        "id": "37002d249a38471c429b7ae9967071ec"
+      },
       "eventTime": "2026-11-16T15:53:55Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -6690,6 +7128,9 @@
       }
     },
     {
+      "original": {
+        "id": "6491574d3257491c271b8729e6b6a962"
+      },
       "eventTime": "2026-11-16T15:54:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -6725,6 +7166,9 @@
       }
     },
     {
+      "original": {
+        "id": "26d9c50d3e92b773754b551703b96aac"
+      },
       "eventTime": "2026-11-16T15:59:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6767,6 +7211,9 @@
       }
     },
     {
+      "original": {
+        "id": "db9bede709dfcf8f6ef2629ac1a79381"
+      },
       "eventTime": "2026-11-16T16:02:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6815,6 +7262,9 @@
       }
     },
     {
+      "original": {
+        "id": "b8334d4c76cba8c583ec67c5783042cd"
+      },
       "eventTime": "2026-11-16T16:02:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -6863,6 +7313,9 @@
       }
     },
     {
+      "original": {
+        "id": "babb4162fda704f0e897aca33fc8dfe8"
+      },
       "eventTime": "2026-11-16T16:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -6904,6 +7357,9 @@
       }
     },
     {
+      "original": {
+        "id": "787750f0c01323cae83e7983cd927379"
+      },
       "eventTime": "2026-11-16T16:10:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -6946,6 +7402,9 @@
       }
     },
     {
+      "original": {
+        "id": "8091c7cc20d7c6529f9a6c80c12baaaa"
+      },
       "eventTime": "2026-11-16T16:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -6990,6 +7449,9 @@
       }
     },
     {
+      "original": {
+        "id": "0ef87bf7ddcd7c10be3679193e7572f9"
+      },
       "eventTime": "2026-11-16T16:12:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7038,6 +7500,9 @@
       }
     },
     {
+      "original": {
+        "id": "dd9a35dd73c13a4b6a4ded14459c19dc"
+      },
       "eventTime": "2026-11-16T16:16:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -7073,6 +7538,9 @@
       }
     },
     {
+      "original": {
+        "id": "b54c90bd84f1bb56d0ec1827bbe5e1f8"
+      },
       "eventTime": "2026-11-16T16:21:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7115,6 +7583,9 @@
       }
     },
     {
+      "original": {
+        "id": "4e6afb68b33350d7faa426863e1fd972"
+      },
       "eventTime": "2026-11-16T16:24:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -7150,6 +7621,9 @@
       }
     },
     {
+      "original": {
+        "id": "63232da1699d562cd1874e12f4b980ca"
+      },
       "eventTime": "2026-11-16T16:28:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7198,6 +7672,9 @@
       }
     },
     {
+      "original": {
+        "id": "756cda1f887aeab69c41591fde037f6b"
+      },
       "eventTime": "2026-11-16T16:29:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -7233,6 +7710,9 @@
       }
     },
     {
+      "original": {
+        "id": "6eef23a9b31140c23fc41522b8fd799a"
+      },
       "eventTime": "2026-11-16T16:32:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7275,6 +7755,9 @@
       }
     },
     {
+      "original": {
+        "id": "4bd6f46c0c598ec143b129d40a250d77"
+      },
       "eventTime": "2026-11-16T16:38:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7323,6 +7806,9 @@
       }
     },
     {
+      "original": {
+        "id": "444aa93951ebcb9759131554436507cb"
+      },
       "eventTime": "2026-11-16T16:38:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -7358,6 +7844,9 @@
       }
     },
     {
+      "original": {
+        "id": "d72551d3f5507816be03b0646d13dc61"
+      },
       "eventTime": "2026-11-16T16:43:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7400,6 +7889,9 @@
       }
     },
     {
+      "original": {
+        "id": "66c02cee52a9a643f6b73cfb8e6965eb"
+      },
       "eventTime": "2026-11-16T16:50:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7448,6 +7940,9 @@
       }
     },
     {
+      "original": {
+        "id": "edd30098169eee6ea68679830302f3ea"
+      },
       "eventTime": "2026-11-16T16:54:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7490,6 +7985,9 @@
       }
     },
     {
+      "original": {
+        "id": "bdf5214912db542444376add28438b90"
+      },
       "eventTime": "2026-11-16T16:55:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -7525,6 +8023,9 @@
       }
     },
     {
+      "original": {
+        "id": "5cd4544a46d69f4920eabd35cdefff1a"
+      },
       "eventTime": "2026-11-16T16:58:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -7560,6 +8061,9 @@
       }
     },
     {
+      "original": {
+        "id": "4b58445cd484c7515ed37efcddd723fc"
+      },
       "eventTime": "2026-11-16T17:04:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7608,6 +8112,9 @@
       }
     },
     {
+      "original": {
+        "id": "1460a2ec7c4a29cab670df8be5c6896d"
+      },
       "eventTime": "2026-11-16T17:05:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7650,6 +8157,9 @@
       }
     },
     {
+      "original": {
+        "id": "a309f08f4f8ce3d3381ea3f9f7eabc63"
+      },
       "eventTime": "2026-11-16T17:16:49Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7698,6 +8208,9 @@
       }
     },
     {
+      "original": {
+        "id": "70aea3aad113bd3b461146c71a33ff76"
+      },
       "eventTime": "2026-11-16T17:27:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -7739,6 +8252,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b195ac6047afd590ae9d88fdd83c183"
+      },
       "eventTime": "2026-11-16T17:27:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -7783,6 +8299,9 @@
       }
     },
     {
+      "original": {
+        "id": "6b4c50d97032fa2be8da074c40726650"
+      },
       "eventTime": "2026-11-16T17:27:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -7827,6 +8346,9 @@
       }
     },
     {
+      "original": {
+        "id": "9241cc4eb71d0caed33ac3d0201a6dc2"
+      },
       "eventTime": "2026-11-16T17:27:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7875,6 +8397,9 @@
       }
     },
     {
+      "original": {
+        "id": "04d0c19c5492a342ed7397be9db7518c"
+      },
       "eventTime": "2026-11-16T17:37:55Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -7910,6 +8435,9 @@
       }
     },
     {
+      "original": {
+        "id": "f8fd783fba65561d5d8e1f461fb28dbd"
+      },
       "eventTime": "2026-11-16T17:40:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -7958,6 +8486,9 @@
       }
     },
     {
+      "original": {
+        "id": "47dc924e6e17bbaab05d47ac7ae71df6"
+      },
       "eventTime": "2026-11-16T17:40:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -8006,6 +8537,9 @@
       }
     },
     {
+      "original": {
+        "id": "00a81cb0ac428845ad1b45c5807e1e8f"
+      },
       "eventTime": "2026-11-16T17:51:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8054,6 +8588,9 @@
       }
     },
     {
+      "original": {
+        "id": "bc796d7c6a15804c805b3b8f8d1cf16e"
+      },
       "eventTime": "2026-11-16T17:57:55Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -8089,6 +8626,9 @@
       }
     },
     {
+      "original": {
+        "id": "0d97cfae3f6646d01ad02bf8f60d296b"
+      },
       "eventTime": "2026-11-16T18:01:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8137,6 +8677,9 @@
       }
     },
     {
+      "original": {
+        "id": "640f20e587a3c4b7793b8860500cd34e"
+      },
       "eventTime": "2026-11-16T18:01:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -8185,6 +8728,9 @@
       }
     },
     {
+      "original": {
+        "id": "076a89570f4d617cbca7ffc115af51aa"
+      },
       "eventTime": "2026-11-16T18:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -8226,6 +8772,9 @@
       }
     },
     {
+      "original": {
+        "id": "5474d95006b2024c5bcf9384f552c026"
+      },
       "eventTime": "2026-11-16T18:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -8270,6 +8819,9 @@
       }
     },
     {
+      "original": {
+        "id": "5538bbc478c130eae6f075c11893ac6a"
+      },
       "eventTime": "2026-11-16T18:13:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8318,6 +8870,9 @@
       }
     },
     {
+      "original": {
+        "id": "00d0cd2ed03730eed40eb8aa58a2073f"
+      },
       "eventTime": "2026-11-16T18:13:55Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -8353,6 +8908,9 @@
       }
     },
     {
+      "original": {
+        "id": "62d821508bd971821fa2665511385229"
+      },
       "eventTime": "2026-11-16T18:28:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8401,6 +8959,9 @@
       }
     },
     {
+      "original": {
+        "id": "71bf50b23d08fb01ca30d667f50ade8a"
+      },
       "eventTime": "2026-11-16T18:37:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -8436,6 +8997,9 @@
       }
     },
     {
+      "original": {
+        "id": "f640601061aae0ef55eefea1f31bc261"
+      },
       "eventTime": "2026-11-16T18:39:27Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8484,6 +9048,9 @@
       }
     },
     {
+      "original": {
+        "id": "8e5eda968bfd47740540bb280c82e590"
+      },
       "eventTime": "2026-11-16T18:48:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8532,6 +9099,9 @@
       }
     },
     {
+      "original": {
+        "id": "070235dd32c2734db96db545e3bb7e46"
+      },
       "eventTime": "2026-11-16T19:04:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8580,6 +9150,9 @@
       }
     },
     {
+      "original": {
+        "id": "4915b8a653c5f6ef5c8bff886107293f"
+      },
       "eventTime": "2026-11-16T19:15:58Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8628,6 +9201,9 @@
       }
     },
     {
+      "original": {
+        "id": "c2550a62537bb0d6447692a63e118416"
+      },
       "eventTime": "2026-11-16T19:16:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -8663,6 +9239,9 @@
       }
     },
     {
+      "original": {
+        "id": "ad69c3b2ff2727014cf38815b8eb83ad"
+      },
       "eventTime": "2026-11-16T19:24:50Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8711,6 +9290,9 @@
       }
     },
     {
+      "original": {
+        "id": "4a2f2057dca2cb46df98355b495b30cf"
+      },
       "eventTime": "2026-11-16T19:36:55Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -8746,6 +9328,9 @@
       }
     },
     {
+      "original": {
+        "id": "879b0b1193d8b7c4e78fae97181912fe"
+      },
       "eventTime": "2026-11-16T19:36:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8794,6 +9379,9 @@
       }
     },
     {
+      "original": {
+        "id": "dbbe07f20f7220c0dd1c7f4e33ea322c"
+      },
       "eventTime": "2026-11-16T19:37:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -8842,6 +9430,9 @@
       }
     },
     {
+      "original": {
+        "id": "ae0ae11a0f83b75685cd9f9c3d42c832"
+      },
       "eventTime": "2026-11-16T19:40:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -8877,6 +9468,9 @@
       }
     },
     {
+      "original": {
+        "id": "fb12960ab3ba5f4de0489cb92ebf3eb2"
+      },
       "eventTime": "2026-11-16T19:40:33Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -8912,6 +9506,9 @@
       }
     },
     {
+      "original": {
+        "id": "2380f62a9c688506b27fbadf56e104cb"
+      },
       "eventTime": "2026-11-16T19:49:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -8960,6 +9557,9 @@
       }
     },
     {
+      "original": {
+        "id": "13a964f81ca219143a419ba9421b5427"
+      },
       "eventTime": "2026-11-16T19:54:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -9001,6 +9601,9 @@
       }
     },
     {
+      "original": {
+        "id": "c5a99abe2c3fd9b7d4482af14a199c53"
+      },
       "eventTime": "2026-11-16T19:54:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -9045,6 +9648,9 @@
       }
     },
     {
+      "original": {
+        "id": "bb6c1e6759bdc2cc920c07e53e1f94c3"
+      },
       "eventTime": "2026-11-16T19:54:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -9089,6 +9695,9 @@
       }
     },
     {
+      "original": {
+        "id": "ca6d10e9ec677315f2e74bffbfbe5bef"
+      },
       "eventTime": "2026-11-16T20:00:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9137,6 +9746,9 @@
       }
     },
     {
+      "original": {
+        "id": "6256f2ecab2bf78a27ec63e154cf3d20"
+      },
       "eventTime": "2026-11-16T20:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -9178,6 +9790,9 @@
       }
     },
     {
+      "original": {
+        "id": "bdaf768958b5e4fe6ef3bb3c17c8094b"
+      },
       "eventTime": "2026-11-16T20:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -9222,6 +9837,9 @@
       }
     },
     {
+      "original": {
+        "id": "c52449d77e3e5cb331adcc0a40c1b5bb"
+      },
       "eventTime": "2026-11-16T20:12:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9270,6 +9888,9 @@
       }
     },
     {
+      "original": {
+        "id": "e69c3f4cf70e7e8365f797e96ff8a225"
+      },
       "eventTime": "2026-11-16T20:13:55Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -9305,6 +9926,9 @@
       }
     },
     {
+      "original": {
+        "id": "174805f8d60b44b24762776c30c286aa"
+      },
       "eventTime": "2026-11-16T20:28:31Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9353,6 +9977,9 @@
       }
     },
     {
+      "original": {
+        "id": "c1985045096051e27f8dda0d6a5a4200"
+      },
       "eventTime": "2026-11-16T20:40:37Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9401,6 +10028,9 @@
       }
     },
     {
+      "original": {
+        "id": "e25ec1cbe3c878a045f002cc8eecae5e"
+      },
       "eventTime": "2026-11-16T20:40:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -9449,6 +10079,9 @@
       }
     },
     {
+      "original": {
+        "id": "cf3b5ea7cb534cb72482cec0f13955a0"
+      },
       "eventTime": "2026-11-16T20:48:37Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9497,6 +10130,9 @@
       }
     },
     {
+      "original": {
+        "id": "8857dba3c496171c9952b60cc73c1028"
+      },
       "eventTime": "2026-11-16T21:00:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9545,6 +10181,9 @@
       }
     },
     {
+      "original": {
+        "id": "52ae57615406019b8d3a69e1cf217a66"
+      },
       "eventTime": "2026-11-16T21:00:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -9593,6 +10232,9 @@
       }
     },
     {
+      "original": {
+        "id": "f6807f6091bf5a5b35eac7fbc63a10de"
+      },
       "eventTime": "2026-11-16T21:12:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9641,6 +10283,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b12a33c6939707c7eaa743141fdfe93"
+      },
       "eventTime": "2026-11-16T21:27:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9689,6 +10334,9 @@
       }
     },
     {
+      "original": {
+        "id": "7908dde9772d8e56368738f5199d4b27"
+      },
       "eventTime": "2026-11-16T21:37:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9737,6 +10385,9 @@
       }
     },
     {
+      "original": {
+        "id": "4c55599d08c5974a1e7b9302933440f7"
+      },
       "eventTime": "2026-11-16T21:50:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9785,6 +10436,9 @@
       }
     },
     {
+      "original": {
+        "id": "3f75c64cb2c4aeaa5eb876407f37f6af"
+      },
       "eventTime": "2026-11-16T22:00:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9833,6 +10487,9 @@
       }
     },
     {
+      "original": {
+        "id": "dbfc1fb84274d0bd75002f8d78279998"
+      },
       "eventTime": "2026-11-16T22:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -9874,6 +10531,9 @@
       }
     },
     {
+      "original": {
+        "id": "947f03977cc33908d526601ed60bfaed"
+      },
       "eventTime": "2026-11-16T22:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -9918,6 +10578,9 @@
       }
     },
     {
+      "original": {
+        "id": "6050af8ff59a374298b8ffd6ac80c425"
+      },
       "eventTime": "2026-11-16T22:15:43Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -9966,6 +10629,9 @@
       }
     },
     {
+      "original": {
+        "id": "5de181a9f30db097916fbc52aa68eca8"
+      },
       "eventTime": "2026-11-16T22:24:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10014,6 +10680,9 @@
       }
     },
     {
+      "original": {
+        "id": "901a787aa56ab0e1642f4aa23c73fbca"
+      },
       "eventTime": "2026-11-16T22:24:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10062,6 +10731,9 @@
       }
     },
     {
+      "original": {
+        "id": "12d2ff3002f1b45f3497df0661b03686"
+      },
       "eventTime": "2026-11-16T22:39:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10110,6 +10782,9 @@
       }
     },
     {
+      "original": {
+        "id": "edeeab37ac71877c8ff392af1d60338a"
+      },
       "eventTime": "2026-11-16T22:39:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10158,6 +10833,9 @@
       }
     },
     {
+      "original": {
+        "id": "177593e3b185a1830398c218d7c6600e"
+      },
       "eventTime": "2026-11-16T22:52:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10206,6 +10884,9 @@
       }
     },
     {
+      "original": {
+        "id": "dabfafe9c17dca544144e2652ec69747"
+      },
       "eventTime": "2026-11-16T23:03:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10254,6 +10935,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc73e8a6f93e168ee9fa8e348e373d4f"
+      },
       "eventTime": "2026-11-16T23:12:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10302,6 +10986,9 @@
       }
     },
     {
+      "original": {
+        "id": "978963886ab0e986672581ef97672662"
+      },
       "eventTime": "2026-11-16T23:25:37Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10350,6 +11037,9 @@
       }
     },
     {
+      "original": {
+        "id": "05585b238b8de83cccc35975676f1d91"
+      },
       "eventTime": "2026-11-16T23:40:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10398,6 +11088,9 @@
       }
     },
     {
+      "original": {
+        "id": "52ca139a81cf58d9a925dee5236ebdf3"
+      },
       "eventTime": "2026-11-16T23:49:43Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10446,6 +11139,9 @@
       }
     },
     {
+      "original": {
+        "id": "4a382d8399fe27a0197363a30ca5c3de"
+      },
       "eventTime": "2026-11-16T23:49:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10494,6 +11190,9 @@
       }
     },
     {
+      "original": {
+        "id": "f633176c582ebf5990b9a10ab3c28c05"
+      },
       "eventTime": "2026-11-17T00:01:51Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10542,6 +11241,9 @@
       }
     },
     {
+      "original": {
+        "id": "6d28406208f565ccd2bd899c4f8291c8"
+      },
       "eventTime": "2026-11-17T00:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -10583,6 +11285,9 @@
       }
     },
     {
+      "original": {
+        "id": "d702d139abbf3d046bab94a9a6fccc40"
+      },
       "eventTime": "2026-11-17T00:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -10627,6 +11332,9 @@
       }
     },
     {
+      "original": {
+        "id": "a99020dbab697616cacd640ae2724b2a"
+      },
       "eventTime": "2026-11-17T00:13:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10675,6 +11383,9 @@
       }
     },
     {
+      "original": {
+        "id": "2be58ee809ecf733f7c644bf0b3625a6"
+      },
       "eventTime": "2026-11-17T00:13:20Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10723,6 +11434,9 @@
       }
     },
     {
+      "original": {
+        "id": "f65d5c7ef6cb48a1bebb808c2f09059f"
+      },
       "eventTime": "2026-11-17T00:25:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10771,6 +11485,9 @@
       }
     },
     {
+      "original": {
+        "id": "71148f6d9e08409ad4984ae57e7f975a"
+      },
       "eventTime": "2026-11-17T00:25:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10819,6 +11536,9 @@
       }
     },
     {
+      "original": {
+        "id": "780bdb8130ecd78cb73315a9912571e1"
+      },
       "eventTime": "2026-11-17T00:37:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10867,6 +11587,9 @@
       }
     },
     {
+      "original": {
+        "id": "a7633019f0646aa42ef2066fb1498348"
+      },
       "eventTime": "2026-11-17T00:52:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -10915,6 +11638,9 @@
       }
     },
     {
+      "original": {
+        "id": "1f13403ad2e0753aad162ce024283bd8"
+      },
       "eventTime": "2026-11-17T00:52:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -10963,6 +11689,9 @@
       }
     },
     {
+      "original": {
+        "id": "a97938aa95aa5b0659aaf6d820d3c511"
+      },
       "eventTime": "2026-11-17T01:02:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11011,6 +11740,9 @@
       }
     },
     {
+      "original": {
+        "id": "1376f50a9ca06ed32cd70e558a3991a3"
+      },
       "eventTime": "2026-11-17T01:02:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -11059,6 +11791,9 @@
       }
     },
     {
+      "original": {
+        "id": "cfe74c701f29f047c09a33d06468d385"
+      },
       "eventTime": "2026-11-17T01:12:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11107,6 +11842,9 @@
       }
     },
     {
+      "original": {
+        "id": "b637d8aefcff1f4f7610967585bb6e41"
+      },
       "eventTime": "2026-11-17T01:24:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11155,6 +11893,9 @@
       }
     },
     {
+      "original": {
+        "id": "da50ee779f69db77daa83958085fe4a6"
+      },
       "eventTime": "2026-11-17T01:24:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -11203,6 +11944,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8d0c87617897bf480176ab33a1c7b0a"
+      },
       "eventTime": "2026-11-17T01:40:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11251,6 +11995,9 @@
       }
     },
     {
+      "original": {
+        "id": "694cc338b026b7f71cd3d68a98e58ed0"
+      },
       "eventTime": "2026-11-17T01:40:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -11299,6 +12046,9 @@
       }
     },
     {
+      "original": {
+        "id": "bfa73415fee2a499baeaf108eb387926"
+      },
       "eventTime": "2026-11-17T01:49:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11347,6 +12097,9 @@
       }
     },
     {
+      "original": {
+        "id": "03cd84828bfc48c8e9a66a4ae15cfff6"
+      },
       "eventTime": "2026-11-17T02:03:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11395,6 +12148,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc5ba90ae21639e1ded62325bd0eb292"
+      },
       "eventTime": "2026-11-17T02:03:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -11443,6 +12199,9 @@
       }
     },
     {
+      "original": {
+        "id": "590eedf6d545f894a921774d831ddf42"
+      },
       "eventTime": "2026-11-17T02:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -11484,6 +12243,9 @@
       }
     },
     {
+      "original": {
+        "id": "5f4a55a0dd17a8044aad6763f1542b97"
+      },
       "eventTime": "2026-11-17T02:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -11528,6 +12290,9 @@
       }
     },
     {
+      "original": {
+        "id": "ef6cf5e462aa6326d3d2a4dc8882072e"
+      },
       "eventTime": "2026-11-17T02:13:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11576,6 +12341,9 @@
       }
     },
     {
+      "original": {
+        "id": "57dd93a3f9a47d326cf17f16c4f0c37c"
+      },
       "eventTime": "2026-11-17T02:28:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11624,6 +12392,9 @@
       }
     },
     {
+      "original": {
+        "id": "6e97dcb7ea7bfa04d352dca4a7210931"
+      },
       "eventTime": "2026-11-17T02:37:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11672,6 +12443,9 @@
       }
     },
     {
+      "original": {
+        "id": "e3932b74e71f8dd6d2b1923ee0bd3c1e"
+      },
       "eventTime": "2026-11-17T02:37:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -11720,6 +12494,9 @@
       }
     },
     {
+      "original": {
+        "id": "00bb8cc1e556c693dd427da0286e1af0"
+      },
       "eventTime": "2026-11-17T02:49:29Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11768,6 +12545,9 @@
       }
     },
     {
+      "original": {
+        "id": "54181d1faf1539f3c73faa5b0a0dd73e"
+      },
       "eventTime": "2026-11-17T03:02:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11816,6 +12596,9 @@
       }
     },
     {
+      "original": {
+        "id": "56cc30c4638002b221f86acd72ff8c80"
+      },
       "eventTime": "2026-11-17T03:12:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11864,6 +12647,9 @@
       }
     },
     {
+      "original": {
+        "id": "6088828b9e9a9370c990ab6ddba39d76"
+      },
       "eventTime": "2026-11-17T03:25:29Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11912,6 +12698,9 @@
       }
     },
     {
+      "original": {
+        "id": "0cc8c253999c7eb66d62b597d77e8293"
+      },
       "eventTime": "2026-11-17T03:40:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -11960,6 +12749,9 @@
       }
     },
     {
+      "original": {
+        "id": "6fd86f707023f1b07cc9c1ca8341bc15"
+      },
       "eventTime": "2026-11-17T03:48:15Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12008,6 +12800,9 @@
       }
     },
     {
+      "original": {
+        "id": "590f16072f47e23d90b8111968cef1dd"
+      },
       "eventTime": "2026-11-17T04:02:49Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12056,6 +12851,9 @@
       }
     },
     {
+      "original": {
+        "id": "fbf3006790cd8121bb675c5d8e5873a8"
+      },
       "eventTime": "2026-11-17T04:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -12097,6 +12895,9 @@
       }
     },
     {
+      "original": {
+        "id": "40182f285f9cf24771d8cd07c3e4dbbc"
+      },
       "eventTime": "2026-11-17T04:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -12141,6 +12942,9 @@
       }
     },
     {
+      "original": {
+        "id": "9695bfd4ebb90de4fcbd04c763b880b7"
+      },
       "eventTime": "2026-11-17T04:15:51Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12189,6 +12993,9 @@
       }
     },
     {
+      "original": {
+        "id": "3a6c2489404062f9aa6cdb277361d7a0"
+      },
       "eventTime": "2026-11-17T04:27:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12237,6 +13044,9 @@
       }
     },
     {
+      "original": {
+        "id": "c9ce64f44eb627cdc5efb92f792e22f5"
+      },
       "eventTime": "2026-11-17T04:27:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -12285,6 +13095,9 @@
       }
     },
     {
+      "original": {
+        "id": "37eb76b5c3a8c45a2931d1be2dc35757"
+      },
       "eventTime": "2026-11-17T04:36:55Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12333,6 +13146,9 @@
       }
     },
     {
+      "original": {
+        "id": "e4c51f8b86ac0d2cc9d2afe8b01e91ef"
+      },
       "eventTime": "2026-11-17T04:51:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12381,6 +13197,9 @@
       }
     },
     {
+      "original": {
+        "id": "ef0f5eb5f89d881f6ab480a394d1acc8"
+      },
       "eventTime": "2026-11-17T05:04:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12429,6 +13248,9 @@
       }
     },
     {
+      "original": {
+        "id": "827801c9683467b5681abb5a32589acc"
+      },
       "eventTime": "2026-11-17T05:14:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12477,6 +13299,9 @@
       }
     },
     {
+      "original": {
+        "id": "f984e3befe688db5a8e3e229df8cf07b"
+      },
       "eventTime": "2026-11-17T05:27:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12525,6 +13350,9 @@
       }
     },
     {
+      "original": {
+        "id": "2de809dce8dbf01c8b34eae069cccf78"
+      },
       "eventTime": "2026-11-17T05:27:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -12573,6 +13401,9 @@
       }
     },
     {
+      "original": {
+        "id": "ec9ef8be004c69d831256908b283aa22"
+      },
       "eventTime": "2026-11-17T05:37:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12621,6 +13452,9 @@
       }
     },
     {
+      "original": {
+        "id": "e632f86c5d698e23cf0f078daad26e9f"
+      },
       "eventTime": "2026-11-17T05:50:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12669,6 +13503,9 @@
       }
     },
     {
+      "original": {
+        "id": "4bc5e3ed851d9e5a20f689b53bab1153"
+      },
       "eventTime": "2026-11-17T06:02:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12717,6 +13554,9 @@
       }
     },
     {
+      "original": {
+        "id": "0988d2aca8b2ef56a2c63846b886c551"
+      },
       "eventTime": "2026-11-17T06:02:49Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -12765,6 +13605,9 @@
       }
     },
     {
+      "original": {
+        "id": "08987dc1f63f9037e367a64e514dd211"
+      },
       "eventTime": "2026-11-17T06:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -12806,6 +13649,9 @@
       }
     },
     {
+      "original": {
+        "id": "e9d1dcd14c602384cdca34cd231c4683"
+      },
       "eventTime": "2026-11-17T06:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -12850,6 +13696,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc49d90a085c2605a32a7e96c9acd694"
+      },
       "eventTime": "2026-11-17T06:13:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12898,6 +13747,9 @@
       }
     },
     {
+      "original": {
+        "id": "cdad8686b28ba469fbf41fd8cf29bc8e"
+      },
       "eventTime": "2026-11-17T06:13:15Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -12946,6 +13798,9 @@
       }
     },
     {
+      "original": {
+        "id": "d3d466540337e99232b5632f9757824e"
+      },
       "eventTime": "2026-11-17T06:28:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -12994,6 +13849,9 @@
       }
     },
     {
+      "original": {
+        "id": "402d6d88a1c508175b236655a81b684f"
+      },
       "eventTime": "2026-11-17T06:38:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13042,6 +13900,9 @@
       }
     },
     {
+      "original": {
+        "id": "fc3c788c288dd503e4fbd859d097fbe8"
+      },
       "eventTime": "2026-11-17T06:38:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13090,6 +13951,9 @@
       }
     },
     {
+      "original": {
+        "id": "32b83fb4014619c8616bf6486737422d"
+      },
       "eventTime": "2026-11-17T06:48:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13138,6 +14002,9 @@
       }
     },
     {
+      "original": {
+        "id": "068b806e866b7d594b672613016df3a3"
+      },
       "eventTime": "2026-11-17T07:01:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13186,6 +14053,9 @@
       }
     },
     {
+      "original": {
+        "id": "eadbc435e8fd79b7816515d8b5e608a7"
+      },
       "eventTime": "2026-11-17T07:01:40Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13234,6 +14104,9 @@
       }
     },
     {
+      "original": {
+        "id": "320eec817b9fd221be2bc03be124953c"
+      },
       "eventTime": "2026-11-17T07:15:22Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13282,6 +14155,9 @@
       }
     },
     {
+      "original": {
+        "id": "185e8a530dcee9a246178759e4a8b206"
+      },
       "eventTime": "2026-11-17T07:15:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13330,6 +14206,9 @@
       }
     },
     {
+      "original": {
+        "id": "c2db986280c11acdea8c35e1844e57c6"
+      },
       "eventTime": "2026-11-17T07:28:54Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13378,6 +14257,9 @@
       }
     },
     {
+      "original": {
+        "id": "4bbc82a290e6b66ad6d0ff56ded5b427"
+      },
       "eventTime": "2026-11-17T07:36:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13426,6 +14308,9 @@
       }
     },
     {
+      "original": {
+        "id": "2b60feb926d3add776d61243a8dae256"
+      },
       "eventTime": "2026-11-17T07:36:27Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13474,6 +14359,9 @@
       }
     },
     {
+      "original": {
+        "id": "5f9aff542861e15fbd8d556d93e50617"
+      },
       "eventTime": "2026-11-17T07:51:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13522,6 +14410,9 @@
       }
     },
     {
+      "original": {
+        "id": "5de0e57676f532628cf5a2da246b32e2"
+      },
       "eventTime": "2026-11-17T08:04:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13570,6 +14461,9 @@
       }
     },
     {
+      "original": {
+        "id": "af57a6fc58fd38348239356f751303eb"
+      },
       "eventTime": "2026-11-17T08:04:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13618,6 +14512,9 @@
       }
     },
     {
+      "original": {
+        "id": "70f7cc6e28b7d6ec82087e5e3348611d"
+      },
       "eventTime": "2026-11-17T08:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -13659,6 +14556,9 @@
       }
     },
     {
+      "original": {
+        "id": "9034c69468fac66f8d8c8bdceac759ab"
+      },
       "eventTime": "2026-11-17T08:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -13703,6 +14603,9 @@
       }
     },
     {
+      "original": {
+        "id": "1e375a8652b72e5042affdf147186121"
+      },
       "eventTime": "2026-11-17T08:12:22Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13751,6 +14654,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc26b2fe6e3501fe88ea053bbc65c2ca"
+      },
       "eventTime": "2026-11-17T08:12:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -13799,6 +14705,9 @@
       }
     },
     {
+      "original": {
+        "id": "7e30fd966c425b609723c89f7877a124"
+      },
       "eventTime": "2026-11-17T08:28:58Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13847,6 +14756,9 @@
       }
     },
     {
+      "original": {
+        "id": "ed326d9ed787915d74ebc9ea537a3e90"
+      },
       "eventTime": "2026-11-17T08:39:08Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13895,6 +14807,9 @@
       }
     },
     {
+      "original": {
+        "id": "b1f4de4bf598382ae13c26cb9e7f379d"
+      },
       "eventTime": "2026-11-17T08:52:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13943,6 +14858,9 @@
       }
     },
     {
+      "original": {
+        "id": "d9df6491681d4f03f31bce9ef1e406b9"
+      },
       "eventTime": "2026-11-17T09:02:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -13991,6 +14909,9 @@
       }
     },
     {
+      "original": {
+        "id": "13c14c2df242e27f62fd28a21a3df35b"
+      },
       "eventTime": "2026-11-17T09:14:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14039,6 +14960,9 @@
       }
     },
     {
+      "original": {
+        "id": "187e1ebd544141d787ffe134fa9dbcf6"
+      },
       "eventTime": "2026-11-17T09:25:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14087,6 +15011,9 @@
       }
     },
     {
+      "original": {
+        "id": "d1c43f41d75e39d0206fe2f229ae3322"
+      },
       "eventTime": "2026-11-17T09:25:48Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -14135,6 +15062,9 @@
       }
     },
     {
+      "original": {
+        "id": "e480aa754287a46fc94a646f6d56a85b"
+      },
       "eventTime": "2026-11-17T09:37:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14183,6 +15113,9 @@
       }
     },
     {
+      "original": {
+        "id": "b555c2912f40b0a14fef6d860c505b7e"
+      },
       "eventTime": "2026-11-17T09:51:48Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14231,6 +15164,9 @@
       }
     },
     {
+      "original": {
+        "id": "338c0c776cfd70c823bd309baa8cbca6"
+      },
       "eventTime": "2026-11-17T10:02:27Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14279,6 +15215,9 @@
       }
     },
     {
+      "original": {
+        "id": "58e832649e0b9adf378da505bd47288a"
+      },
       "eventTime": "2026-11-17T10:02:29Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -14327,6 +15266,9 @@
       }
     },
     {
+      "original": {
+        "id": "3531b20990ed65c24e59248be8ac6e5e"
+      },
       "eventTime": "2026-11-17T10:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -14368,6 +15310,9 @@
       }
     },
     {
+      "original": {
+        "id": "e028073cb3c7bcf30a4e494d8d884f4e"
+      },
       "eventTime": "2026-11-17T10:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -14412,6 +15357,9 @@
       }
     },
     {
+      "original": {
+        "id": "dec94767ce642c6ed51eb1a8a52eec61"
+      },
       "eventTime": "2026-11-17T10:16:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14460,6 +15408,9 @@
       }
     },
     {
+      "original": {
+        "id": "34b0c7013a57d06637c20e7b7708bb2b"
+      },
       "eventTime": "2026-11-17T10:24:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14508,6 +15459,9 @@
       }
     },
     {
+      "original": {
+        "id": "8957e849b4ddf715fed4aeef764cb787"
+      },
       "eventTime": "2026-11-17T10:38:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14556,6 +15510,9 @@
       }
     },
     {
+      "original": {
+        "id": "b1d860a184925d5924269b54aa4e7a94"
+      },
       "eventTime": "2026-11-17T10:51:40Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14604,6 +15561,9 @@
       }
     },
     {
+      "original": {
+        "id": "1cb6d67975b4da962ffd7b59773a6549"
+      },
       "eventTime": "2026-11-17T11:00:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14652,6 +15612,9 @@
       }
     },
     {
+      "original": {
+        "id": "4e2806a074d30c8f2413dd6cbcd2320b"
+      },
       "eventTime": "2026-11-17T11:16:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14700,6 +15663,9 @@
       }
     },
     {
+      "original": {
+        "id": "b0678538190b35bfa67cf84b36fa0664"
+      },
       "eventTime": "2026-11-17T11:16:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -14748,6 +15714,9 @@
       }
     },
     {
+      "original": {
+        "id": "df7e5a8f46862104354712766ebf8500"
+      },
       "eventTime": "2026-11-17T11:24:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14796,6 +15765,9 @@
       }
     },
     {
+      "original": {
+        "id": "d767fb606dd54f0607eb8455e88a0a9a"
+      },
       "eventTime": "2026-11-17T11:38:55Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14844,6 +15816,9 @@
       }
     },
     {
+      "original": {
+        "id": "5c1c0fb7e1cb99059dffe00ef58e53ad"
+      },
       "eventTime": "2026-11-17T11:48:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14892,6 +15867,9 @@
       }
     },
     {
+      "original": {
+        "id": "c782cab7adf0d37b8a5e52bb8a49a5d4"
+      },
       "eventTime": "2026-11-17T11:48:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -14940,6 +15918,9 @@
       }
     },
     {
+      "original": {
+        "id": "34ec2d3f43bb8f6fdf7e2ff862aa5cf8"
+      },
       "eventTime": "2026-11-17T12:00:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -14988,6 +15969,9 @@
       }
     },
     {
+      "original": {
+        "id": "f2cf9cc895ac1dd6ec94f64097bf12b6"
+      },
       "eventTime": "2026-11-17T12:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -15029,6 +16013,9 @@
       }
     },
     {
+      "original": {
+        "id": "2967e9f5e66b9c2363d74faac89017eb"
+      },
       "eventTime": "2026-11-17T12:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -15073,6 +16060,9 @@
       }
     },
     {
+      "original": {
+        "id": "318897019c3cc2f25b41a05bd6045c3b"
+      },
       "eventTime": "2026-11-17T12:15:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15121,6 +16111,9 @@
       }
     },
     {
+      "original": {
+        "id": "649efa3e39b00f2e47d876e713724ab6"
+      },
       "eventTime": "2026-11-17T12:24:58Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15169,6 +16162,9 @@
       }
     },
     {
+      "original": {
+        "id": "0820b8b85185f7a1b60ba9b796c17c14"
+      },
       "eventTime": "2026-11-17T12:38:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15217,6 +16213,9 @@
       }
     },
     {
+      "original": {
+        "id": "1f8e9794949613cb1ff6c474cdfe5251"
+      },
       "eventTime": "2026-11-17T12:38:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -15265,6 +16264,9 @@
       }
     },
     {
+      "original": {
+        "id": "f18240759d6ae4bb4af35f803a44cf5d"
+      },
       "eventTime": "2026-11-17T12:48:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15313,6 +16315,9 @@
       }
     },
     {
+      "original": {
+        "id": "447bde3a28d0043403c5e48d4228e7aa"
+      },
       "eventTime": "2026-11-17T13:03:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15361,6 +16366,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c2061a29bf08e377da2a24e95d10223"
+      },
       "eventTime": "2026-11-17T13:13:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15409,6 +16417,9 @@
       }
     },
     {
+      "original": {
+        "id": "4d0f275e679f95dc9cc705c4cff41055"
+      },
       "eventTime": "2026-11-17T13:27:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15457,6 +16468,9 @@
       }
     },
     {
+      "original": {
+        "id": "9989865733d1045657a957aa96ae866c"
+      },
       "eventTime": "2026-11-17T13:36:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15505,6 +16519,9 @@
       }
     },
     {
+      "original": {
+        "id": "14b5af45df4d4a6c069fbd23947552a6"
+      },
       "eventTime": "2026-11-17T13:51:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15553,6 +16570,9 @@
       }
     },
     {
+      "original": {
+        "id": "14119adda0bbfc4457e0f3b236010073"
+      },
       "eventTime": "2026-11-17T14:01:05Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15601,6 +16621,9 @@
       }
     },
     {
+      "original": {
+        "id": "ef1125d01073dfa92289963b6f77b6da"
+      },
       "eventTime": "2026-11-17T14:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -15642,6 +16665,9 @@
       }
     },
     {
+      "original": {
+        "id": "1e451af42bd21fb92eb8df31c12ba8c9"
+      },
       "eventTime": "2026-11-17T14:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -15686,6 +16712,9 @@
       }
     },
     {
+      "original": {
+        "id": "0599d8f196b713fbcb7287089f0ab155"
+      },
       "eventTime": "2026-11-17T14:11:49Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -15728,6 +16757,9 @@
       }
     },
     {
+      "original": {
+        "id": "cb026e34acb31128d6965c43537c3057"
+      },
       "eventTime": "2026-11-17T14:12:59Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -15770,6 +16802,9 @@
       }
     },
     {
+      "original": {
+        "id": "2942d39872d5f82af9dcd802f9461ce9"
+      },
       "eventTime": "2026-11-17T14:14:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15818,6 +16853,9 @@
       }
     },
     {
+      "original": {
+        "id": "c4abf174937bd2b1a70104c581fa4a98"
+      },
       "eventTime": "2026-11-17T14:21:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -15853,6 +16891,9 @@
       }
     },
     {
+      "original": {
+        "id": "45c09d076c4cc86bcdfe8dd02ee1dcc2"
+      },
       "eventTime": "2026-11-17T14:25:35Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15901,6 +16942,9 @@
       }
     },
     {
+      "original": {
+        "id": "36526908f965b4a7a86668f6b79a954d"
+      },
       "eventTime": "2026-11-17T14:36:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -15936,6 +16980,9 @@
       }
     },
     {
+      "original": {
+        "id": "6b12608e214fa540b7421e0d97938405"
+      },
       "eventTime": "2026-11-17T14:38:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -15984,6 +17031,9 @@
       }
     },
     {
+      "original": {
+        "id": "ae45a2ff81db107923e616ca8ba0bd19"
+      },
       "eventTime": "2026-11-17T14:39:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -16025,6 +17075,9 @@
       }
     },
     {
+      "original": {
+        "id": "ac426811ac86b2b30d7aa8d06ed1e7f4"
+      },
       "eventTime": "2026-11-17T14:39:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -16069,6 +17122,9 @@
       }
     },
     {
+      "original": {
+        "id": "2d38e7522c23ef44ece033ac54601b0a"
+      },
       "eventTime": "2026-11-17T14:39:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -16113,6 +17169,9 @@
       }
     },
     {
+      "original": {
+        "id": "b572d84e2fb4452a6cc90cca7afd0aa9"
+      },
       "eventTime": "2026-11-17T14:48:44Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16161,6 +17220,9 @@
       }
     },
     {
+      "original": {
+        "id": "96fd8835fd36463742a465f6633485e8"
+      },
       "eventTime": "2026-11-17T14:48:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -16209,6 +17271,9 @@
       }
     },
     {
+      "original": {
+        "id": "673b12d9a867b750428a3e31b26854e8"
+      },
       "eventTime": "2026-11-17T14:50:49Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -16244,6 +17309,9 @@
       }
     },
     {
+      "original": {
+        "id": "eac631188c1ef3f16c30761568e6d1c2"
+      },
       "eventTime": "2026-11-17T14:52:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -16279,6 +17347,9 @@
       }
     },
     {
+      "original": {
+        "id": "ff62d070be23237b222de03865f0d571"
+      },
       "eventTime": "2026-11-17T15:01:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -16314,6 +17385,9 @@
       }
     },
     {
+      "original": {
+        "id": "ad3a7cbd4bd342ffbffc6dc9b2183fdf"
+      },
       "eventTime": "2026-11-17T15:03:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16362,6 +17436,9 @@
       }
     },
     {
+      "original": {
+        "id": "2c3e0a413eb3b1aa1c52c10708b61e81"
+      },
       "eventTime": "2026-11-17T15:03:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -16397,6 +17474,9 @@
       }
     },
     {
+      "original": {
+        "id": "7f4dc21d8ceaf71ca9da78726049b7db"
+      },
       "eventTime": "2026-11-17T15:16:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16445,6 +17525,9 @@
       }
     },
     {
+      "original": {
+        "id": "e5d19303ed06235bab7ccfd24289be93"
+      },
       "eventTime": "2026-11-17T15:24:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -16480,6 +17563,9 @@
       }
     },
     {
+      "original": {
+        "id": "53521897b1004d3539944b41716b459b"
+      },
       "eventTime": "2026-11-17T15:26:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16528,6 +17614,9 @@
       }
     },
     {
+      "original": {
+        "id": "2db25f53d626318a729f5fcc352e5611"
+      },
       "eventTime": "2026-11-17T15:40:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16576,6 +17665,9 @@
       }
     },
     {
+      "original": {
+        "id": "3c9859c4cd5b54b7e61e5439eb0c3425"
+      },
       "eventTime": "2026-11-17T15:41:49Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -16611,6 +17703,9 @@
       }
     },
     {
+      "original": {
+        "id": "629772b345e807ba0f780615b7d8b3c9"
+      },
       "eventTime": "2026-11-17T15:47:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -16646,6 +17741,9 @@
       }
     },
     {
+      "original": {
+        "id": "10e3835e8e0fddaa993bbd822bf09722"
+      },
       "eventTime": "2026-11-17T15:52:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16694,6 +17792,9 @@
       }
     },
     {
+      "original": {
+        "id": "8e6b4fbb1c59f0f489688b752ed55af5"
+      },
       "eventTime": "2026-11-17T15:54:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -16729,6 +17830,9 @@
       }
     },
     {
+      "original": {
+        "id": "5f5c73ee0e17bcd418d1c38eb6bd39a6"
+      },
       "eventTime": "2026-11-17T15:59:49Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -16764,6 +17868,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e46c82f07b84811fbcdc17aafcd76d1"
+      },
       "eventTime": "2026-11-17T16:00:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -16799,6 +17906,9 @@
       }
     },
     {
+      "original": {
+        "id": "d64e082aa3a9784d1adc8787956692f2"
+      },
       "eventTime": "2026-11-17T16:03:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -16847,6 +17957,9 @@
       }
     },
     {
+      "original": {
+        "id": "f97a8a77fc56e7ee73d5c7f1222f4522"
+      },
       "eventTime": "2026-11-17T16:04:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -16888,6 +18001,9 @@
       }
     },
     {
+      "original": {
+        "id": "8c5f3d22f90508f11cbaefab62e0eb1c"
+      },
       "eventTime": "2026-11-17T16:04:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -16932,6 +18048,9 @@
       }
     },
     {
+      "original": {
+        "id": "25ddfc56237d4930448aeaebd9ed4d4b"
+      },
       "eventTime": "2026-11-17T16:04:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -16976,6 +18095,9 @@
       }
     },
     {
+      "original": {
+        "id": "235d0b29d71a657af00629fc789f0707"
+      },
       "eventTime": "2026-11-17T16:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -17017,6 +18139,9 @@
       }
     },
     {
+      "original": {
+        "id": "1b35c59243258ab3882dda2b9d29e582"
+      },
       "eventTime": "2026-11-17T16:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -17061,6 +18186,9 @@
       }
     },
     {
+      "original": {
+        "id": "955dcaad386b33edd1fd86ad4e108978"
+      },
       "eventTime": "2026-11-17T16:15:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17109,6 +18237,9 @@
       }
     },
     {
+      "original": {
+        "id": "b5e70796bd0fa8873dc24552a4e101f2"
+      },
       "eventTime": "2026-11-17T16:23:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -17144,6 +18275,9 @@
       }
     },
     {
+      "original": {
+        "id": "5e1699ca022aabb6fb5c83333cbe30e2"
+      },
       "eventTime": "2026-11-17T16:27:42Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17192,6 +18326,9 @@
       }
     },
     {
+      "original": {
+        "id": "868bd4067e829f355b83d76ef6db36fe"
+      },
       "eventTime": "2026-11-17T16:27:49Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -17227,6 +18364,9 @@
       }
     },
     {
+      "original": {
+        "id": "04ff940e0958d3da97388a93cbf9d64c"
+      },
       "eventTime": "2026-11-17T16:36:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -17262,6 +18402,9 @@
       }
     },
     {
+      "original": {
+        "id": "c6a3b0d9a79ec9bd734078a905d65ec9"
+      },
       "eventTime": "2026-11-17T16:38:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17310,6 +18453,9 @@
       }
     },
     {
+      "original": {
+        "id": "8beb86991cfec41f47096818fe4f5525"
+      },
       "eventTime": "2026-11-17T16:42:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -17345,6 +18491,9 @@
       }
     },
     {
+      "original": {
+        "id": "184bf7b346feee398cfe73ee75371fd4"
+      },
       "eventTime": "2026-11-17T16:47:49Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -17380,6 +18529,9 @@
       }
     },
     {
+      "original": {
+        "id": "fe0c2466de39d03d5f66796fea6d1204"
+      },
       "eventTime": "2026-11-17T16:48:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -17415,6 +18567,9 @@
       }
     },
     {
+      "original": {
+        "id": "2e0121d46d5caaf957ade52927d79d38"
+      },
       "eventTime": "2026-11-17T16:51:36Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17463,6 +18618,9 @@
       }
     },
     {
+      "original": {
+        "id": "fdce98f2d2a14b393df531f3e7d0d541"
+      },
       "eventTime": "2026-11-17T16:53:49Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -17498,6 +18656,9 @@
       }
     },
     {
+      "original": {
+        "id": "415056ab00f12910ad5106c8a11a2a0e"
+      },
       "eventTime": "2026-11-17T16:59:49Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "ListFunctions",
@@ -17533,6 +18694,9 @@
       }
     },
     {
+      "original": {
+        "id": "509a6b4368bd2b938547b4c97c2226f5"
+      },
       "eventTime": "2026-11-17T17:04:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17581,6 +18745,9 @@
       }
     },
     {
+      "original": {
+        "id": "0bbadbe4ec6a42b5757618c45a63f2d1"
+      },
       "eventTime": "2026-11-17T17:04:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -17629,6 +18796,9 @@
       }
     },
     {
+      "original": {
+        "id": "8279f630cc28bd294fbf8ff1492a7523"
+      },
       "eventTime": "2026-11-17T17:12:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "GetUser",
@@ -17664,6 +18834,9 @@
       }
     },
     {
+      "original": {
+        "id": "e53780c88561dd656b77ebc8f944c11e"
+      },
       "eventTime": "2026-11-17T17:16:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17712,6 +18885,9 @@
       }
     },
     {
+      "original": {
+        "id": "1295b7e68b6f8dcd2d5365f3845a2487"
+      },
       "eventTime": "2026-11-17T17:21:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -17747,6 +18923,9 @@
       }
     },
     {
+      "original": {
+        "id": "4d6446ae5fbe487a1224c48e62340b3d"
+      },
       "eventTime": "2026-11-17T17:25:08Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17795,6 +18974,9 @@
       }
     },
     {
+      "original": {
+        "id": "f5043318ac1ad53303787367763d8ba7"
+      },
       "eventTime": "2026-11-17T17:25:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -17843,6 +19025,9 @@
       }
     },
     {
+      "original": {
+        "id": "220fc4a41b492008f8d806d3de67d39d"
+      },
       "eventTime": "2026-11-17T17:31:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -17878,6 +19063,9 @@
       }
     },
     {
+      "original": {
+        "id": "6f7550966a46a983b67ae0ca10eb3626"
+      },
       "eventTime": "2026-11-17T17:37:29Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -17926,6 +19114,9 @@
       }
     },
     {
+      "original": {
+        "id": "df948fc4845277d7b64eae79685dedbf"
+      },
       "eventTime": "2026-11-17T17:42:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListMFADevices",
@@ -17961,6 +19152,9 @@
       }
     },
     {
+      "original": {
+        "id": "1aecf194e8ae1fda4ff6cf4d2bd27405"
+      },
       "eventTime": "2026-11-17T17:47:49Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -17996,6 +19190,9 @@
       }
     },
     {
+      "original": {
+        "id": "90fad4222d7ea84722a9666790c15455"
+      },
       "eventTime": "2026-11-17T17:52:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18044,6 +19241,9 @@
       }
     },
     {
+      "original": {
+        "id": "28e19ca34ea0219e5d90dcc912a30fbb"
+      },
       "eventTime": "2026-11-17T17:52:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -18092,6 +19292,9 @@
       }
     },
     {
+      "original": {
+        "id": "673f10ee1bea43414a53a0de25ee84b8"
+      },
       "eventTime": "2026-11-17T17:53:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -18133,6 +19336,9 @@
       }
     },
     {
+      "original": {
+        "id": "25597222164a2914969b88f40aa9d07b"
+      },
       "eventTime": "2026-11-17T17:53:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -18177,6 +19383,9 @@
       }
     },
     {
+      "original": {
+        "id": "213706f39f8fde2423f1c60de4f6d1f4"
+      },
       "eventTime": "2026-11-17T17:53:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -18221,6 +19430,9 @@
       }
     },
     {
+      "original": {
+        "id": "2419670ab0fa6daaf8419113249b30b0"
+      },
       "eventTime": "2026-11-17T18:04:53Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18269,6 +19481,9 @@
       }
     },
     {
+      "original": {
+        "id": "70c02c6bf68848883d3461c372eacb1b"
+      },
       "eventTime": "2026-11-17T18:04:55Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -18317,6 +19532,9 @@
       }
     },
     {
+      "original": {
+        "id": "f29956b3bd13301f76729858b63003d4"
+      },
       "eventTime": "2026-11-17T18:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -18358,6 +19576,9 @@
       }
     },
     {
+      "original": {
+        "id": "1840a4082de9b77d40682cadbad77b98"
+      },
       "eventTime": "2026-11-17T18:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -18402,6 +19623,9 @@
       }
     },
     {
+      "original": {
+        "id": "e2f8c72ac75f5f967c6cf5d6b553d3d8"
+      },
       "eventTime": "2026-11-17T18:15:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18450,6 +19674,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8f665f78fabb7e049e33ec4b91ccb2b"
+      },
       "eventTime": "2026-11-17T18:15:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -18498,6 +19725,9 @@
       }
     },
     {
+      "original": {
+        "id": "91be07a4f74ecd51dc817013e83c223b"
+      },
       "eventTime": "2026-11-17T18:24:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18546,6 +19776,9 @@
       }
     },
     {
+      "original": {
+        "id": "81cb40dab08b8ccc5d9cdf1a0454ffa8"
+      },
       "eventTime": "2026-11-17T18:37:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18594,6 +19827,9 @@
       }
     },
     {
+      "original": {
+        "id": "316611544d1b9b87097f8aaf4c49940d"
+      },
       "eventTime": "2026-11-17T18:48:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18642,6 +19878,9 @@
       }
     },
     {
+      "original": {
+        "id": "72a38e0b3002c90df6b4d79c65126d94"
+      },
       "eventTime": "2026-11-17T18:51:49Z",
       "eventSource": "logs.amazonaws.com",
       "eventName": "DescribeLogGroups",
@@ -18677,6 +19916,9 @@
       }
     },
     {
+      "original": {
+        "id": "d3668284b798b8e376ebe4f54922a7f3"
+      },
       "eventTime": "2026-11-17T18:58:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -18712,6 +19954,9 @@
       }
     },
     {
+      "original": {
+        "id": "4f96c6eaffd1f1a78a5fa9b824664e0b"
+      },
       "eventTime": "2026-11-17T19:02:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18760,6 +20005,9 @@
       }
     },
     {
+      "original": {
+        "id": "da8f570477e93abf79f730be71b1e9aa"
+      },
       "eventTime": "2026-11-17T19:02:30Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -18808,6 +20056,9 @@
       }
     },
     {
+      "original": {
+        "id": "c40b0fbf1d151c8d291ac9e5a95442f0"
+      },
       "eventTime": "2026-11-17T19:15:24Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -18856,6 +20107,9 @@
       }
     },
     {
+      "original": {
+        "id": "ecb7a07f33245a5ca4b7bd6156b7b522"
+      },
       "eventTime": "2026-11-17T19:23:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -18897,6 +20151,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e7fd0b43d4cbc2eb950eb1a23f4d277"
+      },
       "eventTime": "2026-11-17T19:23:05Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "UpdateFunctionCode",
@@ -18941,6 +20198,9 @@
       }
     },
     {
+      "original": {
+        "id": "75bc098393d5820c8b003ae926d83b31"
+      },
       "eventTime": "2026-11-17T19:23:09Z",
       "eventSource": "lambda.amazonaws.com",
       "eventName": "PublishVersion",
@@ -18985,6 +20245,9 @@
       }
     },
     {
+      "original": {
+        "id": "78eeed41a66d7ae3af32b213509b0371"
+      },
       "eventTime": "2026-11-17T19:28:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19033,6 +20296,9 @@
       }
     },
     {
+      "original": {
+        "id": "3178f3f8b99397344170241ac38fa9f1"
+      },
       "eventTime": "2026-11-17T19:28:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -19081,6 +20347,9 @@
       }
     },
     {
+      "original": {
+        "id": "65c1805ca7eab75a1bf83900477a83f8"
+      },
       "eventTime": "2026-11-17T19:39:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19129,6 +20398,9 @@
       }
     },
     {
+      "original": {
+        "id": "c46207ff7e034e2e34df90835eb189e9"
+      },
       "eventTime": "2026-11-17T19:39:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -19177,6 +20449,9 @@
       }
     },
     {
+      "original": {
+        "id": "cc9afcffcf0f55b728649d3949299941"
+      },
       "eventTime": "2026-11-17T19:51:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19225,6 +20500,9 @@
       }
     },
     {
+      "original": {
+        "id": "039f1d8e6381dc1c125415e5af512765"
+      },
       "eventTime": "2026-11-17T20:00:53Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19273,6 +20551,9 @@
       }
     },
     {
+      "original": {
+        "id": "da2e6891024064287f755f02e4857261"
+      },
       "eventTime": "2026-11-17T20:02:59Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -19308,6 +20589,9 @@
       }
     },
     {
+      "original": {
+        "id": "2f3e0e9075bd2338a962c97263a90583"
+      },
       "eventTime": "2026-11-17T20:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -19349,6 +20633,9 @@
       }
     },
     {
+      "original": {
+        "id": "034942b2273eb48defc9c8179f22161d"
+      },
       "eventTime": "2026-11-17T20:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -19393,6 +20680,9 @@
       }
     },
     {
+      "original": {
+        "id": "96be81d461a3c811b4ea6e80b501d743"
+      },
       "eventTime": "2026-11-17T20:14:31Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19441,6 +20731,9 @@
       }
     },
     {
+      "original": {
+        "id": "e941b5b44191fe207842fc2853e8a0dc"
+      },
       "eventTime": "2026-11-17T20:26:16Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19489,6 +20782,9 @@
       }
     },
     {
+      "original": {
+        "id": "5100ebe13fa0fcbb1096f0e59a2e4517"
+      },
       "eventTime": "2026-11-17T20:38:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19537,6 +20833,9 @@
       }
     },
     {
+      "original": {
+        "id": "31b3e560936ca0d35255ee1538c94209"
+      },
       "eventTime": "2026-11-17T20:50:00Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -19580,6 +20879,9 @@
       }
     },
     {
+      "original": {
+        "id": "16a2110a5f1bc3cd39a62d2c4e2e8837"
+      },
       "eventTime": "2026-11-17T20:50:25Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -19623,6 +20925,9 @@
       }
     },
     {
+      "original": {
+        "id": "dfae8cca74639f60813794a4f6440c83"
+      },
       "eventTime": "2026-11-17T20:50:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19671,6 +20976,9 @@
       }
     },
     {
+      "original": {
+        "id": "ff17492e80f0ae5ec338134193940f29"
+      },
       "eventTime": "2026-11-17T20:51:10Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -19713,6 +21021,9 @@
       }
     },
     {
+      "original": {
+        "id": "4308c23a880a99e40c28b0c7ba32e3df"
+      },
       "eventTime": "2026-11-17T20:53:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19755,6 +21066,9 @@
       }
     },
     {
+      "original": {
+        "id": "2b8f5747ef3ac8a1187562acf5772247"
+      },
       "eventTime": "2026-11-17T20:59:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19797,6 +21111,9 @@
       }
     },
     {
+      "original": {
+        "id": "86ef25661998952e5c94cfc5fce0b75d"
+      },
       "eventTime": "2026-11-17T21:03:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19845,6 +21162,9 @@
       }
     },
     {
+      "original": {
+        "id": "78573a64fabf4f81972bd987bc26a5ff"
+      },
       "eventTime": "2026-11-17T21:03:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -19893,6 +21213,9 @@
       }
     },
     {
+      "original": {
+        "id": "14e7c27f4526c71b19412d41c8340bad"
+      },
       "eventTime": "2026-11-17T21:05:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19935,6 +21258,9 @@
       }
     },
     {
+      "original": {
+        "id": "34b68c1360fcbf63dd50f0ccf4e2923f"
+      },
       "eventTime": "2026-11-17T21:11:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -19977,6 +21303,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b209f09cc414668390d5f32d8e2abd8"
+      },
       "eventTime": "2026-11-17T21:12:00Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20020,6 +21349,9 @@
       }
     },
     {
+      "original": {
+        "id": "f08e1e9e3480465563d5f69a5580391b"
+      },
       "eventTime": "2026-11-17T21:12:21Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20063,6 +21395,9 @@
       }
     },
     {
+      "original": {
+        "id": "0e02d6b72e691d0248ecfcc36250d396"
+      },
       "eventTime": "2026-11-17T21:12:42Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20106,6 +21441,9 @@
       }
     },
     {
+      "original": {
+        "id": "14f044621ca3b79715143684cead1082"
+      },
       "eventTime": "2026-11-17T21:13:03Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20149,6 +21487,9 @@
       }
     },
     {
+      "original": {
+        "id": "87dc1262f5505fe8d773a446d6c422b4"
+      },
       "eventTime": "2026-11-17T21:13:24Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20192,6 +21533,9 @@
       }
     },
     {
+      "original": {
+        "id": "7a7d0087beb8779dfd6ae180737b3e63"
+      },
       "eventTime": "2026-11-17T21:13:37Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -20240,6 +21584,9 @@
       }
     },
     {
+      "original": {
+        "id": "4aa5124bb69b45cf3b69744e85b1e601"
+      },
       "eventTime": "2026-11-17T21:13:45Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20283,6 +21630,9 @@
       }
     },
     {
+      "original": {
+        "id": "3d3f789dcec8c5346a9f54bddcfa259d"
+      },
       "eventTime": "2026-11-17T21:14:06Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20326,6 +21676,9 @@
       }
     },
     {
+      "original": {
+        "id": "4f1135a6df85b8669d1b1be30d6668d0"
+      },
       "eventTime": "2026-11-17T21:14:27Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20369,6 +21722,9 @@
       }
     },
     {
+      "original": {
+        "id": "8593a17c384c57bf509806a42e719383"
+      },
       "eventTime": "2026-11-17T21:14:48Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20412,6 +21768,9 @@
       }
     },
     {
+      "original": {
+        "id": "99f1c23968e42558dcf2199679d39287"
+      },
       "eventTime": "2026-11-17T21:15:09Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20455,6 +21814,9 @@
       }
     },
     {
+      "original": {
+        "id": "296b824c6626a47c2d228f275cc11992"
+      },
       "eventTime": "2026-11-17T21:15:30Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20498,6 +21860,9 @@
       }
     },
     {
+      "original": {
+        "id": "926e31468c2a23d9f97c1f02b4fe0c19"
+      },
       "eventTime": "2026-11-17T21:15:51Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20541,6 +21906,9 @@
       }
     },
     {
+      "original": {
+        "id": "578da7689cf22b0ea3fff89da223e427"
+      },
       "eventTime": "2026-11-17T21:16:12Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20584,6 +21952,9 @@
       }
     },
     {
+      "original": {
+        "id": "dcd02d89dd317ce799ca679ba8089fbb"
+      },
       "eventTime": "2026-11-17T21:16:33Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20627,6 +21998,9 @@
       }
     },
     {
+      "original": {
+        "id": "2475022039806d0bbb095c80558fa41f"
+      },
       "eventTime": "2026-11-17T21:17:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -20669,6 +22043,9 @@
       }
     },
     {
+      "original": {
+        "id": "e06067404e300658fe71572d5155d5ea"
+      },
       "eventTime": "2026-11-17T21:18:00Z",
       "eventSource": "signin.amazonaws.com",
       "eventName": "ConsoleLogin",
@@ -20711,6 +22088,9 @@
       }
     },
     {
+      "original": {
+        "id": "e7c7c158fbcc4edd0c3e9c1f7862efb4"
+      },
       "eventTime": "2026-11-17T21:19:20Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -20746,6 +22126,9 @@
       }
     },
     {
+      "original": {
+        "id": "961c6aa240f0d379bdf6b330c865f936"
+      },
       "eventTime": "2026-11-17T21:19:42Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListRoles",
@@ -20781,6 +22164,9 @@
       }
     },
     {
+      "original": {
+        "id": "89f857df0dfcdae6b8f0c4532e08d8d9"
+      },
       "eventTime": "2026-11-17T21:19:55Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListAttachedUserPolicies",
@@ -20819,6 +22205,9 @@
       }
     },
     {
+      "original": {
+        "id": "54f36edef623092dd077d7a5e4439021"
+      },
       "eventTime": "2026-11-17T21:20:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "ListBuckets",
@@ -20854,6 +22243,9 @@
       }
     },
     {
+      "original": {
+        "id": "37ea2ac71460bdd4d7b572a7aae4e31d"
+      },
       "eventTime": "2026-11-17T21:20:20Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -20889,6 +22281,9 @@
       }
     },
     {
+      "original": {
+        "id": "35b601b926f2bb5ced9cf0b9928787b8"
+      },
       "eventTime": "2026-11-17T21:20:38Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -20924,6 +22319,9 @@
       }
     },
     {
+      "original": {
+        "id": "7199c75ee29e46fa00081b42f209ffcf"
+      },
       "eventTime": "2026-11-17T21:20:56Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetBucketPolicy",
@@ -20962,6 +22360,9 @@
       }
     },
     {
+      "original": {
+        "id": "8b2c5b4cee658810fd075dafcddb4a9e"
+      },
       "eventTime": "2026-11-17T21:21:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetBucketPolicy",
@@ -21000,6 +22401,9 @@
       }
     },
     {
+      "original": {
+        "id": "c3d44c78b9d7b6bd77a8cd4b9009d6d0"
+      },
       "eventTime": "2026-11-17T21:21:25Z",
       "eventSource": "organizations.amazonaws.com",
       "eventName": "ListAccounts",
@@ -21037,6 +22441,9 @@
       }
     },
     {
+      "original": {
+        "id": "9ee537e9b27fd89c6add0d1af271c04a"
+      },
       "eventTime": "2026-11-17T21:21:34Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateUser",
@@ -21077,6 +22484,9 @@
       }
     },
     {
+      "original": {
+        "id": "cd2629fc0a9bb006e221a842761a7943"
+      },
       "eventTime": "2026-11-17T21:21:45Z",
       "eventSource": "cloudtrail.amazonaws.com",
       "eventName": "StopLogging",
@@ -21117,6 +22527,9 @@
       }
     },
     {
+      "original": {
+        "id": "0921ce3f6be66019eb60658d2ba0f30a"
+      },
       "eventTime": "2026-11-17T21:22:00Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateAccessKey",
@@ -21162,6 +22575,9 @@
       }
     },
     {
+      "original": {
+        "id": "fc6f176026b54c1678bdd59393ef540b"
+      },
       "eventTime": "2026-11-17T21:23:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21204,6 +22620,9 @@
       }
     },
     {
+      "original": {
+        "id": "5bb16d294757183d674013582a8ba569"
+      },
       "eventTime": "2026-11-17T21:27:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21252,6 +22671,9 @@
       }
     },
     {
+      "original": {
+        "id": "8c03bde3c2a03f949a53bdb862b1906f"
+      },
       "eventTime": "2026-11-17T21:28:00Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "GetCallerIdentity",
@@ -21288,6 +22710,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c621570cbe570f699a072f05e805a60"
+      },
       "eventTime": "2026-11-17T21:28:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21331,6 +22756,9 @@
       }
     },
     {
+      "original": {
+        "id": "66b8f1ed5222dadb1260d41eba86d24d"
+      },
       "eventTime": "2026-11-17T21:28:04Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21374,6 +22802,9 @@
       }
     },
     {
+      "original": {
+        "id": "33048ad862f0dfb920d7a452a43ba1f8"
+      },
       "eventTime": "2026-11-17T21:28:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21417,6 +22848,9 @@
       }
     },
     {
+      "original": {
+        "id": "9bc52d9a7051b688b63239a37734f8f6"
+      },
       "eventTime": "2026-11-17T21:28:08Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21460,6 +22894,9 @@
       }
     },
     {
+      "original": {
+        "id": "9d2a56c830f03e03b8be00b5c34b7232"
+      },
       "eventTime": "2026-11-17T21:28:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21503,6 +22940,9 @@
       }
     },
     {
+      "original": {
+        "id": "91c9ed16ffa1f97f8ecf45451bbabb68"
+      },
       "eventTime": "2026-11-17T21:28:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21546,6 +22986,9 @@
       }
     },
     {
+      "original": {
+        "id": "eedc74c937200b5f5461583e839c790e"
+      },
       "eventTime": "2026-11-17T21:28:14Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21589,6 +23032,9 @@
       }
     },
     {
+      "original": {
+        "id": "5dfbfc0156467fbc77776fe66f34e0c3"
+      },
       "eventTime": "2026-11-17T21:28:17Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21632,6 +23078,9 @@
       }
     },
     {
+      "original": {
+        "id": "c870228e7958361da7903d9885ec5486"
+      },
       "eventTime": "2026-11-17T21:28:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21675,6 +23124,9 @@
       }
     },
     {
+      "original": {
+        "id": "f9f6e914169accc664d8706d5ab0ecd2"
+      },
       "eventTime": "2026-11-17T21:28:22Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21718,6 +23170,9 @@
       }
     },
     {
+      "original": {
+        "id": "0d2a27a501e99800e109efe5203b1490"
+      },
       "eventTime": "2026-11-17T21:28:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21761,6 +23216,9 @@
       }
     },
     {
+      "original": {
+        "id": "264bc8030c9102dcba662733d3b5c9d0"
+      },
       "eventTime": "2026-11-17T21:28:26Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21804,6 +23262,9 @@
       }
     },
     {
+      "original": {
+        "id": "48754b7ba647beaa0d31aeeb10086c16"
+      },
       "eventTime": "2026-11-17T21:28:28Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21847,6 +23308,9 @@
       }
     },
     {
+      "original": {
+        "id": "395a2fc7622d3701c037b0cd16cbd14d"
+      },
       "eventTime": "2026-11-17T21:28:29Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21890,6 +23354,9 @@
       }
     },
     {
+      "original": {
+        "id": "d947339f9e073ba46115fd8208e92def"
+      },
       "eventTime": "2026-11-17T21:28:32Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21933,6 +23400,9 @@
       }
     },
     {
+      "original": {
+        "id": "4201dc29e34824d6b196dd38841fbf71"
+      },
       "eventTime": "2026-11-17T21:28:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -21976,6 +23446,9 @@
       }
     },
     {
+      "original": {
+        "id": "7b11cf892a95e62182826aef1d9c76b9"
+      },
       "eventTime": "2026-11-17T21:28:35Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22019,6 +23492,9 @@
       }
     },
     {
+      "original": {
+        "id": "c94132e231fb8f9763ac49ef9e8e281f"
+      },
       "eventTime": "2026-11-17T21:28:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22062,6 +23538,9 @@
       }
     },
     {
+      "original": {
+        "id": "63c0187b2f1c6327c092433b30267b38"
+      },
       "eventTime": "2026-11-17T21:28:41Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22105,6 +23584,9 @@
       }
     },
     {
+      "original": {
+        "id": "6f0525e18566db717e3a45e8913cfb50"
+      },
       "eventTime": "2026-11-17T21:28:43Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22148,6 +23630,9 @@
       }
     },
     {
+      "original": {
+        "id": "518c940fa550fa7e31be8ac44c096fcd"
+      },
       "eventTime": "2026-11-17T21:28:46Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22191,6 +23676,9 @@
       }
     },
     {
+      "original": {
+        "id": "68dc849ab3e40590d98e310b82b3fc0a"
+      },
       "eventTime": "2026-11-17T21:28:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22234,6 +23722,9 @@
       }
     },
     {
+      "original": {
+        "id": "27410ace62ef043fb6be0eb82463bf2a"
+      },
       "eventTime": "2026-11-17T21:28:50Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22277,6 +23768,9 @@
       }
     },
     {
+      "original": {
+        "id": "b57facd86eb67c0397dc9bc6a6ad8187"
+      },
       "eventTime": "2026-11-17T21:28:52Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22320,6 +23814,9 @@
       }
     },
     {
+      "original": {
+        "id": "4dd41a589a187fcff8e87aa144f6ba6b"
+      },
       "eventTime": "2026-11-17T21:28:55Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22363,6 +23860,9 @@
       }
     },
     {
+      "original": {
+        "id": "5c12c90cf66fe4fe76893b5f4b5afc89"
+      },
       "eventTime": "2026-11-17T21:28:56Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22406,6 +23906,9 @@
       }
     },
     {
+      "original": {
+        "id": "c2c008bd1eacfc8eec4ed5b26541fa3b"
+      },
       "eventTime": "2026-11-17T21:28:57Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22449,6 +23952,9 @@
       }
     },
     {
+      "original": {
+        "id": "e7d948e22cf52f9f23861f955ba8befc"
+      },
       "eventTime": "2026-11-17T21:28:59Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22492,6 +23998,9 @@
       }
     },
     {
+      "original": {
+        "id": "864acfc4d56008805b5a1382e7d2c8c0"
+      },
       "eventTime": "2026-11-17T21:29:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22534,6 +24043,9 @@
       }
     },
     {
+      "original": {
+        "id": "4ba91c6e5f39235d736331d381352f5b"
+      },
       "eventTime": "2026-11-17T21:29:01Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22577,6 +24089,9 @@
       }
     },
     {
+      "original": {
+        "id": "622b52ca09165a1543e8413a3943ae7b"
+      },
       "eventTime": "2026-11-17T21:29:02Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22620,6 +24135,9 @@
       }
     },
     {
+      "original": {
+        "id": "3245369e1765290be105404c2553ea76"
+      },
       "eventTime": "2026-11-17T21:29:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22663,6 +24181,9 @@
       }
     },
     {
+      "original": {
+        "id": "5114ac8381cc5bddc0ce059c9e2bff98"
+      },
       "eventTime": "2026-11-17T21:29:06Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22706,6 +24227,9 @@
       }
     },
     {
+      "original": {
+        "id": "bae37b06f3d7aa20826a2ba54b1666fc"
+      },
       "eventTime": "2026-11-17T21:29:07Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22749,6 +24273,9 @@
       }
     },
     {
+      "original": {
+        "id": "a158449c9d0354e4139aa981b5f1057e"
+      },
       "eventTime": "2026-11-17T21:29:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22792,6 +24319,9 @@
       }
     },
     {
+      "original": {
+        "id": "2006e473efc683558737a69f6e3dfabe"
+      },
       "eventTime": "2026-11-17T21:29:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22835,6 +24365,9 @@
       }
     },
     {
+      "original": {
+        "id": "f0dd6e55acb268bc9bc48d3e06f27b6f"
+      },
       "eventTime": "2026-11-17T21:29:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22878,6 +24411,9 @@
       }
     },
     {
+      "original": {
+        "id": "6ae8c60fd82ef81aa2541667b3ce7b3c"
+      },
       "eventTime": "2026-11-17T21:29:16Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22921,6 +24457,9 @@
       }
     },
     {
+      "original": {
+        "id": "9fde6346b9f4c4b5709d1cef81158d9b"
+      },
       "eventTime": "2026-11-17T21:29:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -22964,6 +24503,9 @@
       }
     },
     {
+      "original": {
+        "id": "4a17bac6765eac2aa2366a517a3a8485"
+      },
       "eventTime": "2026-11-17T21:29:19Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23007,6 +24549,9 @@
       }
     },
     {
+      "original": {
+        "id": "b6ae0b12615e0915b8ae37e917677795"
+      },
       "eventTime": "2026-11-17T21:29:20Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23050,6 +24595,9 @@
       }
     },
     {
+      "original": {
+        "id": "36fe77d60d4c5e2b0246542bdbe34b0e"
+      },
       "eventTime": "2026-11-17T21:33:10Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstanceTypeOfferings",
@@ -23086,6 +24634,9 @@
       }
     },
     {
+      "original": {
+        "id": "b37b4f50619f8c258dd2dbb43e4087a0"
+      },
       "eventTime": "2026-11-17T21:33:17Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSecurityGroup",
@@ -23125,6 +24676,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e74548166f8672f937e278eef7deb70"
+      },
       "eventTime": "2026-11-17T21:33:24Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "AuthorizeSecurityGroupIngress",
@@ -23173,6 +24727,9 @@
       }
     },
     {
+      "original": {
+        "id": "f4c7d9eda1a10bc3e443238391d4859b"
+      },
       "eventTime": "2026-11-17T21:33:29Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -23224,6 +24781,9 @@
       }
     },
     {
+      "original": {
+        "id": "6c374f66bd2edc645a25dd163212c415"
+      },
       "eventTime": "2026-11-17T21:33:38Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -23275,6 +24835,9 @@
       }
     },
     {
+      "original": {
+        "id": "0a3cb01952e3ac283675ba4b233345e9"
+      },
       "eventTime": "2026-11-17T21:33:48Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -23326,6 +24889,9 @@
       }
     },
     {
+      "original": {
+        "id": "3e4b5e54023c364377954e831af657ec"
+      },
       "eventTime": "2026-11-17T21:33:52Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -23369,6 +24935,9 @@
       }
     },
     {
+      "original": {
+        "id": "8266b4ca066234ea9265ee8617287cc5"
+      },
       "eventTime": "2026-11-17T21:33:59Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -23412,6 +24981,9 @@
       }
     },
     {
+      "original": {
+        "id": "c68d38dbbfbda39cdc4818fa6952cd1c"
+      },
       "eventTime": "2026-11-17T21:35:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23454,6 +25026,9 @@
       }
     },
     {
+      "original": {
+        "id": "76e628094a1f72ecd477ef75506929c1"
+      },
       "eventTime": "2026-11-17T21:36:08Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23502,6 +25077,9 @@
       }
     },
     {
+      "original": {
+        "id": "0a4a86d8b217e9b35446f2e251edeb81"
+      },
       "eventTime": "2026-11-17T21:41:00Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23544,6 +25122,9 @@
       }
     },
     {
+      "original": {
+        "id": "214ca570fb82d10f642dac2e73c38816"
+      },
       "eventTime": "2026-11-17T21:51:55Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23592,6 +25173,9 @@
       }
     },
     {
+      "original": {
+        "id": "f89394654ce52960098bd5f4ea753d64"
+      },
       "eventTime": "2026-11-17T21:51:57Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -23640,6 +25224,9 @@
       }
     },
     {
+      "original": {
+        "id": "d90e0209730bf459d47c2e5eb9886102"
+      },
       "eventTime": "2026-11-17T22:02:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23688,6 +25275,9 @@
       }
     },
     {
+      "original": {
+        "id": "40500a8d6ca8c4456749f92cc1c8afaa"
+      },
       "eventTime": "2026-11-17T22:02:15Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -23736,6 +25326,9 @@
       }
     },
     {
+      "original": {
+        "id": "1eaf067fabe6c95a3d685bcdfcef1ec5"
+      },
       "eventTime": "2026-11-17T22:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -23777,6 +25370,9 @@
       }
     },
     {
+      "original": {
+        "id": "611f08557d3baeeec7822b08330e2311"
+      },
       "eventTime": "2026-11-17T22:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -23821,6 +25417,9 @@
       }
     },
     {
+      "original": {
+        "id": "004ec76214f0d75f093c50800eb9349c"
+      },
       "eventTime": "2026-11-17T22:14:09Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23869,6 +25468,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b3bee66b8d95189cb4e522dd6caa073"
+      },
       "eventTime": "2026-11-17T22:24:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23917,6 +25519,9 @@
       }
     },
     {
+      "original": {
+        "id": "bc43b77eb0e23314413cbad28828531b"
+      },
       "eventTime": "2026-11-17T22:38:10Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -23965,6 +25570,9 @@
       }
     },
     {
+      "original": {
+        "id": "f6cd0110367c194c52767271afc10cf9"
+      },
       "eventTime": "2026-11-17T22:38:12Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -24013,6 +25621,9 @@
       }
     },
     {
+      "original": {
+        "id": "a654d6fa1b343c5ee3b85d47607fdb7f"
+      },
       "eventTime": "2026-11-17T22:49:38Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -24061,6 +25672,9 @@
       }
     },
     {
+      "original": {
+        "id": "ca6027bc91e76caa03b10bde156b2d40"
+      },
       "eventTime": "2026-11-17T23:01:32Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -24109,6 +25723,9 @@
       }
     },
     {
+      "original": {
+        "id": "4370859b567160f5d8814c4f32263cd9"
+      },
       "eventTime": "2026-11-17T23:01:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -24157,6 +25774,9 @@
       }
     },
     {
+      "original": {
+        "id": "445521f49320744fd150abc08986089f"
+      },
       "eventTime": "2026-11-17T23:12:45Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -24205,6 +25825,9 @@
       }
     },
     {
+      "original": {
+        "id": "ae6b0fa840d4ef37b778fec6c7e97eca"
+      },
       "eventTime": "2026-11-17T23:12:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -24253,6 +25876,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e0ab2ccb6cc65d36dcd98a41361694a"
+      },
       "eventTime": "2026-11-17T23:28:23Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -24301,6 +25927,9 @@
       }
     },
     {
+      "original": {
+        "id": "b2615b55a7f2a449008398ca720418ab"
+      },
       "eventTime": "2026-11-17T23:28:25Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",
@@ -24349,6 +25978,9 @@
       }
     },
     {
+      "original": {
+        "id": "143f39bca60c0597d0f6d088059b8964"
+      },
       "eventTime": "2026-11-17T23:36:39Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -24397,6 +26029,9 @@
       }
     },
     {
+      "original": {
+        "id": "449d9b853e52e349fed6e0d1ec8eefb8"
+      },
       "eventTime": "2026-11-17T23:48:21Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",

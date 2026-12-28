@@ -4,6 +4,9 @@
   "count": 5,
   "events": [
     {
+      "original": {
+        "id": "dd9373b9e582c75952fae47f38cfcf5c"
+      },
       "eventTime": "2026-08-28T16:14:54Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateLoginProfile",
@@ -54,6 +57,9 @@
       }
     },
     {
+      "original": {
+        "id": "5d3c03e843619c1fddede8d16038e308"
+      },
       "eventTime": "2026-08-28T16:15:10Z",
       "eventSource": "cloudtrail.amazonaws.com",
       "eventName": "StopLogging",
@@ -110,6 +116,9 @@
       }
     },
     {
+      "original": {
+        "id": "4916ed8708059ae30f4681780cdec8f3"
+      },
       "eventTime": "2026-08-28T16:16:14Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "RetrieveAndGenerate",
@@ -172,6 +181,9 @@
       }
     },
     {
+      "original": {
+        "id": "d60e012fb16b38441ce704ecc7ac33ce"
+      },
       "eventTime": "2026-08-28T16:16:16Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "DeleteGuardrail",
@@ -219,6 +231,9 @@
       }
     },
     {
+      "original": {
+        "id": "000f9852fbb928fa2bf4f4bf24f99bd3"
+      },
       "eventTime": "2026-08-28T16:19:36Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "DeleteGuardrail",

@@ -1,0 +1,11 @@
+id: evidence-gaps
+type: module
+name: Gaps in the answers
+description: tools/src/backends/gaps.ts holds one table of returned fields for each answer and
+  decides from the original record whether a value is missing or unreadable. aws-shape.ts, the
+  groups and the gap filters all use it. Filters with other values keep reading event-values.ts.
+confidence: 0.9
+source: tools/src/backends/gaps.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T19:00:45.158Z

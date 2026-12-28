@@ -1,0 +1,6 @@
+{"eventID":"good-1","eventTime":"2026-08-28T12:00:00Z","eventSource":"iam.amazonaws.com","eventName":"ListUsers","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.10","userAgent":"example-agent","eventCategory":"Management","readOnly":true,"recipientAccountId":"111122223333","userIdentity":{"arn":"arn:aws:iam::111122223333:user/alex"}}
+{"eventID":"cut-off","eventTime":"2026-08-28T12:00:00Z","eventSource":"iam.amazonaws.com","eventName":"ListUsers","awsRe
+
+null
+{"eventID":"no-time","eventSource":"iam.amazonaws.com","eventName":"ListUsers","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.10","userAgent":"example-agent","eventCategory":"Management","readOnly":true,"recipientAccountId":"111122223333","userIdentity":{"arn":"arn:aws:iam::111122223333:user/alex"}}
+{"eventID":"good-2","eventTime":"2026-08-28T12:00:00Z","eventSource":"iam.amazonaws.com","eventName":"ListUsers","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.10","userAgent":"example-agent","eventCategory":"Management","readOnly":true,"recipientAccountId":"111122223333","userIdentity":{"arn":"arn:aws:iam::111122223333:user/alex"}}

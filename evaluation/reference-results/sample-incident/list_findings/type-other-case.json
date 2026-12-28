@@ -5,6 +5,9 @@
   "count": 2,
   "findings": [
     {
+      "original": {
+        "id": "581c7e7069bea02a55a37fe5879d78b0"
+      },
       "id": "4ad0f404384abdfc608c3161ebbaaef4",
       "type": "Backdoor:Runtime/C&CActivity.B!DNS",
       "severity": 8,
@@ -184,6 +187,9 @@
       }
     },
     {
+      "original": {
+        "id": "8dccf6f0b227024a6f0706d567c24be5"
+      },
       "id": "32d0f4047eefa0fee987c8c295b2f72d",
       "type": "Backdoor:EC2/C&CActivity.B!DNS",
       "severity": 8,

@@ -19,6 +19,7 @@ const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 /** Parameters that choose what to look up. They do not narrow a result. */
 const CHOICES: Record<string, string[]> = {
   evidence_aggregate: ["mode"],
+  get_original: ["id"],
   query_state: ["kind"],
   catalog_lookup: ["event", "techniqueId", "tacticId"],
 };
@@ -53,8 +54,10 @@ const ANY_CASE: [tool: string, name: string][] = [
 
 /** Answers that are empty today, and correctly so. */
 const EMPTY = [
+  "demo-incident/get_original/unknown-id.json",
   "demo-incident/network_search/action-reject.json",
   "demo-incident/s3_access_search/errors-only.json",
+  "sample-incident/get_original/unknown-id.json",
   "sample-incident/query_state/ec2-instances-selector.json",
   "sample-incident/query_state/ec2-instances.json",
   "sample-incident/query_state/iam-access-keys-selector.json",
@@ -68,6 +71,7 @@ interface Answer {
   buckets?: { count: number }[];
   techniques?: unknown[];
   technique?: unknown;
+  found?: boolean;
   events?: { raw: unknown }[];
   findings?: { raw: unknown }[];
   records?: { raw?: unknown; attributes?: unknown }[];
@@ -82,6 +86,7 @@ function size(a: Answer): number {
   if (a.buckets) return a.buckets.reduce((sum, b) => sum + b.count, 0);
   if (a.techniques) return a.techniques.length;
   if (a.technique !== undefined) return a.technique === null ? 0 : 1;
+  if (a.found !== undefined) return a.found ? 1 : 0;
   return a.count!;
 }
 

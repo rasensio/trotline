@@ -5,6 +5,9 @@
   "count": 1,
   "findings": [
     {
+      "original": {
+        "id": "52b6126ea0ab899313d561b62fa34a01"
+      },
       "id": "29bf011220d55f180abcf91e00bc4001",
       "type": "InitialAccess:IAMUser/AnomalousBehavior",
       "severity": 2,

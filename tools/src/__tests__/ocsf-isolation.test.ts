@@ -18,8 +18,8 @@ describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227
     const normalizers = ["cloudtrail", "dns", "fields", "flow-logs", "guardduty", "iam-calls", "s3-access"].map((name) => `tools/src/aws/${name}.ts`);
     const backend = ["aws-records", "aws-shape", "event-values"].map((name) => `tools/src/backends/${name}.ts`);
     expect(files).toEqual(expect.arrayContaining(["tools/src/normalizer.ts", ...normalizers, ...backend]));
-    // node:net is used to recognize an address. Nothing opens a connection.
-    expect(packages.filter((name) => name.startsWith("node:"))).toEqual(["node:fs", "node:net", "node:path", "node:url"]);
+    // node:crypto makes the ID of a record, and node:net is used to recognize an address. Nothing opens a connection.
+    expect(packages.filter((name) => name.startsWith("node:"))).toEqual(["node:crypto", "node:fs", "node:net", "node:path", "node:url"]);
     expect(files.filter((file) => /from "node:net"/.test(read(file)))).toEqual(["tools/src/aws/fields.ts"]);
     expect(read("tools/src/aws/fields.ts")).toContain('import { isIP } from "node:net";');
     for (const file of files) expect(read(file), file).not.toMatch(/\bfetch\s*\(|WebSocket|EventSource\s*\(/);

@@ -10,6 +10,7 @@ import { RESULTS, resolverDns } from "../aws/dns.js";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
 import type { Normalizer } from "../normalizer.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
@@ -160,16 +161,34 @@ function addFields(tool: string, answer: string): void {
   fields.set(tool, known);
 }
 
+const notAllLoaded = { complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" };
+
 /** A backend without the optional log sources, whose evidence was not all loaded. */
 const standIn: EvidenceBackend = {
   name: "stand-in",
   account: async () => "111122223333",
-  coverage: async () => ({ complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" }),
+  coverage: async () => notAllLoaded,
+  getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
   listFindings: async () => ({ total: 0, findings: [] }),
   queryState: async () => [],
 };
+
+async function connectTo(backend: EvidenceBackend): Promise<Client> {
+  const server = new McpServer({ name: "mapping", version: "1.0.0" });
+  registerTools(server, backend);
+  const client = new Client({ name: "mapping", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  await client.connect(clientSide);
+  return client;
+}
+
+async function answerOf(client: Client, name: string, args: Record<string, unknown> = {}): Promise<string> {
+  const { content } = await client.callTool({ name, arguments: args });
+  return (content as { text: string }[])[0].text;
+}
 
 beforeAll(async () => {
   const client = await connect("sample-incident");
@@ -182,24 +201,33 @@ beforeAll(async () => {
 
   for (const [file, answer] of await runQueries()) addFields(file.split("/")[1], answer);
 
-  // Fields that the bundles never show.
-  const server = new McpServer({ name: "stand-in", version: "1.0.0" });
-  registerTools(server, standIn);
-  const other = new Client({ name: "stand-in", version: "1.0.0" });
-  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  await server.connect(serverSide);
-  await other.connect(clientSide);
+  // Fields that the bundles never show: here records are broken, and have gaps.
+  for (const bundle of ["broken-bundle", "incomplete-bundle"]) {
+    const fixture = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures", bundle)));
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+      addFields(name, await answerOf(fixture, name));
+    }
+    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "eventName" }));
+    await fixture.close();
+  }
+
+  // Fields that only the stand-in shows.
+  const none = async () => [];
+  const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
+  for (const name of ["dns_search", "network_search", "s3_access_search"]) addFields(name, await answerOf(withLogs, name));
+  await withLogs.close();
+  const other = await connectTo(standIn);
   const calls: [string, Record<string, unknown>][] = [
     ["evidence_search", {}],
     ["evidence_aggregate", { mode: "region" }],
+    ["list_findings", {}],
     ["dns_search", {}],
     ["network_search", {}],
     ["s3_access_search", {}],
     ["catalog_lookup", {}],
   ];
   for (const [name, args] of calls) {
-    const { content } = await other.callTool({ name, arguments: args });
-    addFields(name, (content as { text: string }[])[0].text);
+    addFields(name, await answerOf(other, name, args));
   }
   await other.close();
 });
@@ -210,7 +238,7 @@ describe("the mapping document", () => {
     expect(documented("Filter").length).toBeGreaterThan(40);
     expect(documented("Returned field").length).toBeGreaterThan(90);
     expect(pathsInTables().length).toBeGreaterThan(200);
-    expect(filters.size).toBe(8);
+    expect(filters.size).toBe(9);
     expect([...fields.values()].reduce((sum, names) => sum + names.size, 0)).toBeGreaterThan(90);
     // Fields that only the stand-in backend shows.
     expect([...fields.get("evidence_search")!]).toContain("coverage.note");

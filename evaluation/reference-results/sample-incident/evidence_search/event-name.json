@@ -4,6 +4,9 @@
   "count": 13,
   "events": [
     {
+      "original": {
+        "id": "81c3538f99fcfc06a94667f89ad49984"
+      },
       "eventTime": "2026-08-28T16:18:39Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -62,6 +65,9 @@
       }
     },
     {
+      "original": {
+        "id": "8131a2b2ef4e84a45749d044bf2e9ebf"
+      },
       "eventTime": "2026-08-28T16:19:09Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -120,6 +126,9 @@
       }
     },
     {
+      "original": {
+        "id": "3580a1107123cbff1d3facdb45e61210"
+      },
       "eventTime": "2026-08-28T16:19:11Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -178,6 +187,9 @@
       }
     },
     {
+      "original": {
+        "id": "bfa76b076eee087e44ddac58076ee5ad"
+      },
       "eventTime": "2026-08-28T16:19:13Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -236,6 +248,9 @@
       }
     },
     {
+      "original": {
+        "id": "b924195e94eadfdf86a1d1fc2db9600e"
+      },
       "eventTime": "2026-08-28T16:19:14Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -292,6 +307,9 @@
       }
     },
     {
+      "original": {
+        "id": "9d8aa8e4208683247862e3a32900524c"
+      },
       "eventTime": "2026-08-28T16:19:15Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -348,6 +366,9 @@
       }
     },
     {
+      "original": {
+        "id": "c653fa0bb15b481a42d8bd6838ec71ab"
+      },
       "eventTime": "2026-08-28T16:19:17Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -404,6 +425,9 @@
       }
     },
     {
+      "original": {
+        "id": "ec602f4d33a9fb6ca233f863445694f0"
+      },
       "eventTime": "2026-08-28T16:19:18Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -460,6 +484,9 @@
       }
     },
     {
+      "original": {
+        "id": "dcfb7a5161308d536bc7f36de2462e7d"
+      },
       "eventTime": "2026-08-28T16:19:19Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -516,6 +543,9 @@
       }
     },
     {
+      "original": {
+        "id": "31a356fdc0a797cbded4e7bc4790d4fe"
+      },
       "eventTime": "2026-08-28T16:19:21Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -572,6 +602,9 @@
       }
     },
     {
+      "original": {
+        "id": "968bf0b41b2ce33109c7680b751ed7f8"
+      },
       "eventTime": "2026-08-28T16:19:22Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -630,6 +663,9 @@
       }
     },
     {
+      "original": {
+        "id": "afe36e5f65722b23e1c08a8b1e84baaf"
+      },
       "eventTime": "2026-08-28T16:19:24Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -688,6 +724,9 @@
       }
     },
     {
+      "original": {
+        "id": "f659cff0f62f42824ef62bc26ae85232"
+      },
       "eventTime": "2026-08-28T16:19:26Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",

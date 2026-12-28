@@ -4,6 +4,9 @@
   "count": 5,
   "events": [
     {
+      "original": {
+        "id": "ab1c930272d2d72b23d00dd6b90a2198"
+      },
       "eventTime": "2026-11-16T00:00:03Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -52,6 +55,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b6b0fdc7d0a2372efc6e00c8e27aada"
+      },
       "eventTime": "2026-11-16T00:10:00Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeVolumes",
@@ -93,6 +99,9 @@
       }
     },
     {
+      "original": {
+        "id": "fd33b129d8848ffe7ed59b3e662df707"
+      },
       "eventTime": "2026-11-16T00:10:04Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "CreateSnapshot",
@@ -137,6 +146,9 @@
       }
     },
     {
+      "original": {
+        "id": "0447babe4fa12cf50e89db51c57a0c45"
+      },
       "eventTime": "2026-11-16T00:15:09Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -185,6 +197,9 @@
       }
     },
     {
+      "original": {
+        "id": "67a15bff38e56625ac95d4cefce1f9cd"
+      },
       "eventTime": "2026-11-16T00:15:11Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "PutObject",

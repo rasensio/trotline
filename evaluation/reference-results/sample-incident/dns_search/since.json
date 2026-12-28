@@ -5,6 +5,9 @@
   "count": 1,
   "records": [
     {
+      "original": {
+        "id": "ea93f9aeaf2c162f769a1d6e001ef2ac"
+      },
       "queryTimestamp": "2026-08-28T16:29:35Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",

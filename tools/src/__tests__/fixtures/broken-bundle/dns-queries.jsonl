@@ -1,0 +1,8 @@
+{"account_id":"111122223333","region":"us-east-1","query_timestamp":"2026-08-28T12:00:00Z","query_name":"example.com.","query_type":"A","rcode":"NOERROR","srcaddr":"192.0.2.10","srcids":{"instance":"i-good-1"}}
+[]
+42
+{"account_id":"111122223333","region":"us-east-1","query_tim
+"text"
+
+{"account_id":"111122223333","region":"us-east-1","query_timestamp":"","query_name":"example.com.","query_type":"A","rcode":"NOERROR","srcaddr":"192.0.2.10","srcids":{"instance":"i-no-time"}}
+{"account_id":"111122223333","region":"us-east-1","query_timestamp":"later","query_name":"example.com.","query_type":"A","rcode":"NOERROR","srcaddr":"192.0.2.10","srcids":{"instance":"i-unreadable-time"}}

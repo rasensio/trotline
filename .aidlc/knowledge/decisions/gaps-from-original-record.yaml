@@ -1,0 +1,11 @@
+id: gaps-from-original-record
+type: decision
+name: Read gaps in answers from the original record
+description: A field table for each answer checks the original record, because the missing list of
+  the normalizers leaves out detail fields and does not tell missing from unreadable. Filters keep
+  their own reading, where unknown, - and 0 still work.
+confidence: 0.9
+source: .aidlc/state/20261227-evidence-honesty/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T18:47:41.271Z

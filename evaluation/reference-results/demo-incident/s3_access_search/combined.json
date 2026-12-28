@@ -5,6 +5,9 @@
   "count": 9,
   "records": [
     {
+      "original": {
+        "id": "16eebb7c530f15dc5fa4406a52dbdae8"
+      },
       "time": "2026-11-17T20:53:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -30,6 +33,9 @@
       }
     },
     {
+      "original": {
+        "id": "919d16cdb885a1d5cba488cd45561270"
+      },
       "time": "2026-11-17T20:59:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -55,6 +61,9 @@
       }
     },
     {
+      "original": {
+        "id": "9aa5db9b58e7715de142068149d62218"
+      },
       "time": "2026-11-17T21:05:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -80,6 +89,9 @@
       }
     },
     {
+      "original": {
+        "id": "017b1dcaac71771e423678ab15275115"
+      },
       "time": "2026-11-17T21:11:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -105,6 +117,9 @@
       }
     },
     {
+      "original": {
+        "id": "38bede6abc512ac60bf83e16daf00d80"
+      },
       "time": "2026-11-17T21:17:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -130,6 +145,9 @@
       }
     },
     {
+      "original": {
+        "id": "e1d253e3f6b04fbbf74ab1a86a9ebe9b"
+      },
       "time": "2026-11-17T21:23:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -155,6 +173,9 @@
       }
     },
     {
+      "original": {
+        "id": "80d411daa88d9fc018a7354f5c76bd8a"
+      },
       "time": "2026-11-17T21:29:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -180,6 +201,9 @@
       }
     },
     {
+      "original": {
+        "id": "4125c8767d2491d291fab0a5067bda61"
+      },
       "time": "2026-11-17T21:35:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",
@@ -205,6 +229,9 @@
       }
     },
     {
+      "original": {
+        "id": "87e619a120cc3cd64fa28dbec25b891f"
+      },
       "time": "2026-11-17T21:41:00Z",
       "bucket": "riverbend-reports",
       "remoteIp": "192.0.2.201",

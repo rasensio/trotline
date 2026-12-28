@@ -1,0 +1,7 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "found": true,
+  "file": "flow-logs.jsonl",
+  "original": "{\"version\": \"2\", \"account-id\": \"111122223333\", \"interface-id\": \"eni-0b1a2b3c4d5e6f708\", \"srcaddr\": \"10.0.3.14\", \"dstaddr\": \"98.87.173.113\", \"srcport\": \"42696\", \"dstport\": \"443\", \"protocol\": \"6\", \"packets\": \"5\", \"bytes\": \"297\", \"start\": \"1787931923\", \"end\": \"1787931948\", \"action\": \"ACCEPT\", \"log-status\": \"OK\"}"
+}
