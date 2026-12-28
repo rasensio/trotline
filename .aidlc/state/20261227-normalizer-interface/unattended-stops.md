@@ -109,6 +109,7 @@
 **Decided:** a normalizer that gives a blank reason is reported as failed, and neither a comment nor a test says so yet.
 **Type:** interpretation
 **Why:** nothing is lost, because the record is still counted and kept, and nothing uses the interface yet. To switch, add "never blank" to the comment on `Conversion` in `tools/src/normalizer.ts` and one test case.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 14. Session ends at the release boundary — release-boundary
 
