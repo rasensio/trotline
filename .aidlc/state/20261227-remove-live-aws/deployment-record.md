@@ -19,7 +19,7 @@ The GitHub repository `rasensio/trotline`. People get the change when they pull 
 
 ### Steps, in order
 
-1. Open the pull request from `feat/20261227-remove-live-aws` to `main`. Whatever runs this instance does this, not the review session.
+1. Open the pull request from `feat/20261227-remove-live-aws` to `main`. Whatever runs this instance does this, not the review session. Put the lines under "After the merge" in its description, because people who pull `main` do not read this file.
 2. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on x64 Linux.
 3. Merge.
 
