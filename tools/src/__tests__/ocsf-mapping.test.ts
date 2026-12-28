@@ -298,6 +298,24 @@ describe("the class of each CloudTrail event (20261227-ocsf-types-and-validation
     expect(rows.map((row) => row.event).sort()).toEqual([...events].sort());
   });
 
+  it.each([
+    ["3007", ["CreateUser"], ["DeleteUser"]],
+    ["3008", ["CreateRole", "CreateServiceLinkedRole"], ["DeleteRole", "DeleteServiceLinkedRole"]],
+  ])("gives each IAM call of class %s an activity that is true of it (code-review F13)", (classUid, creates, deletes) => {
+    const activities = tablesOf("What changes")
+      .filter((table) => classesIn(table.heading).includes(classUid))
+      .flatMap((table) => table.rows.flatMap((row) => codes(row[1]).map((call) => ({ call, activity: row[2] }))));
+    const numbers = schema.classes[classUid].attributes.activity_id.enum;
+    for (const { call, activity } of activities) {
+      expect(activity, call).toMatch(/^[A-Z][A-Za-z ]+ \(\d+\)$/);
+      expect(numbers, call).toContain(Number(/\((\d+)\)/.exec(activity)![1]));
+    }
+    // In these classes, Create and Delete are about the user or the role itself.
+    const callsWith = (activity: string) => activities.filter((a) => a.activity === activity).map((a) => a.call).sort();
+    expect(callsWith("Create (1)")).toEqual(creates);
+    expect(callsWith("Delete (3)")).toEqual(deletes);
+  });
+
   it("follows the rule in the document", () => {
     const [user, role] = [iamCalls("3007"), iamCalls("3008")];
     expect([user.length, role.length]).toEqual([33, 15]);
@@ -363,6 +381,7 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
     ["network_search", "sourceIP"],
     ["s3_access_search", "sourceIP"],
     ["list_findings", "createdAt"],
+    ["list_findings", "limit"], // code-review F15
   ])("include %s: %s", (tool, filter) => {
     const row = rows.find(([where]) => codes(where).includes(tool) && codes(where).includes(filter));
     expect(row?.[2]).toBeTruthy();
@@ -386,8 +405,20 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
     for (const cell of row.slice(1, 3)) expect(codes(cell)).toContain("src_endpoint.name");
   });
 
-  it("give the rule for a failed event without an error code (code-review F4)", () => {
-    expect(section("What `status_id` says")).toContain("`responseElements.ConsoleLogin` is `Failure`");
+  it("give the rule for a failed event without an error code (code-review F4, F14)", () => {
+    const rule = section("What `status_id` says").replace(/\s+/g, " ");
+    expect(rule).toContain("any event from `signin.amazonaws.com` whose `responseElements` holds the value `Failure`");
+  });
+
+  it("keep the bucket name as the tool returns it (code-review F15)", () => {
+    const row = tablesOf("Returned field").flatMap((table) => table.rows).find(([name]) => name === "`records[].bucket`");
+    expect(row?.[2]).toContain("Without the hyphen at the end");
+  });
+
+  it("say that `account` is one value for the whole answer (code-review F16)", () => {
+    const found = tablesOf("Returned field").flatMap((table) => table.rows).filter(([name]) => name === "`account`");
+    expect(found).toHaveLength(5);
+    for (const row of found) expect(row.at(-1)).toContain("One value for the whole answer");
   });
 
   it("count the S3 records without an address or requester as the sample bundle holds them (code-review F7)", () => {

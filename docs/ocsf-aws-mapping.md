@@ -64,23 +64,43 @@ Rule 4 includes:
 
 #### IAM calls that are User Management (3007)
 
-| What changes | IAM calls |
-|---|---|
-| The user | `CreateUser`, `UpdateUser`, `DeleteUser`, `TagUser`, `UntagUser` |
-| Password | `CreateLoginProfile`, `UpdateLoginProfile`, `DeleteLoginProfile`, `ChangePassword` |
-| Access keys | `CreateAccessKey`, `UpdateAccessKey`, `DeleteAccessKey` |
-| Other credentials | `CreateServiceSpecificCredential`, `UpdateServiceSpecificCredential`, `ResetServiceSpecificCredential`, `DeleteServiceSpecificCredential`, `UploadSigningCertificate`, `UpdateSigningCertificate`, `DeleteSigningCertificate`, `UploadSSHPublicKey`, `UpdateSSHPublicKey`, `DeleteSSHPublicKey` |
-| MFA devices | `EnableMFADevice`, `ResyncMFADevice`, `DeactivateMFADevice` |
-| Policies | `AttachUserPolicy`, `DetachUserPolicy`, `PutUserPolicy`, `DeleteUserPolicy`, `PutUserPermissionsBoundary`, `DeleteUserPermissionsBoundary` |
-| Group membership | `AddUserToGroup`, `RemoveUserFromGroup` |
+| What changes | IAM calls | `activity_id` |
+|---|---|---|
+| The user | `CreateUser` | Create (1) |
+| The user | `UpdateUser`, `TagUser`, `UntagUser` | Update (2) |
+| The user | `DeleteUser` | Delete (3) |
+| Password | `ChangePassword` | Password Change (8) |
+| Password | `UpdateLoginProfile` | Password Reset (9) |
+| Password | `CreateLoginProfile`, `DeleteLoginProfile` | Update (2) |
+| Access keys | `CreateAccessKey` | Add Programmatic Credentials (18) |
+| Access keys | `DeleteAccessKey` | Remove Programmatic Credentials (19) |
+| Access keys | `UpdateAccessKey` | Update (2) |
+| Other credentials | `CreateServiceSpecificCredential`, `UploadSigningCertificate`, `UploadSSHPublicKey` | Add Programmatic Credentials (18) |
+| Other credentials | `DeleteServiceSpecificCredential`, `DeleteSigningCertificate`, `DeleteSSHPublicKey` | Remove Programmatic Credentials (19) |
+| Other credentials | `UpdateServiceSpecificCredential`, `ResetServiceSpecificCredential`, `UpdateSigningCertificate`, `UpdateSSHPublicKey` | Update (2) |
+| MFA devices | `EnableMFADevice` | Enable MFA Factors (12) |
+| MFA devices | `DeactivateMFADevice` | Disable MFA Factors (13) |
+| MFA devices | `ResyncMFADevice` | Update (2) |
+| Policies | `AttachUserPolicy`, `PutUserPolicy` | Attach Policies (10) |
+| Policies | `DetachUserPolicy`, `DeleteUserPolicy` | Detach Policies (11) |
+| Permissions boundary | `PutUserPermissionsBoundary`, `DeleteUserPermissionsBoundary` | Update (2) |
+| Group membership | `AddUserToGroup`, `RemoveUserFromGroup` | Update (2) |
 
 #### IAM calls that are Role Management (3008)
 
-| What changes | IAM calls |
-|---|---|
-| The role | `CreateRole`, `UpdateRole`, `UpdateRoleDescription`, `DeleteRole`, `TagRole`, `UntagRole`, `CreateServiceLinkedRole`, `DeleteServiceLinkedRole` |
-| Who may use the role | `UpdateAssumeRolePolicy` |
-| Policies | `AttachRolePolicy`, `DetachRolePolicy`, `PutRolePolicy`, `DeleteRolePolicy`, `PutRolePermissionsBoundary`, `DeleteRolePermissionsBoundary` |
+| What changes | IAM calls | `activity_id` |
+|---|---|---|
+| The role | `CreateRole`, `CreateServiceLinkedRole` | Create (1) |
+| The role | `UpdateRole`, `UpdateRoleDescription`, `TagRole`, `UntagRole` | Update (2) |
+| The role | `DeleteRole`, `DeleteServiceLinkedRole` | Delete (3) |
+| Who may use the role | `UpdateAssumeRolePolicy` | Update (2) |
+| Policies | `AttachRolePolicy`, `PutRolePolicy` | Attach Policies (8) |
+| Policies | `DetachRolePolicy`, `DeleteRolePolicy` | Detach Policies (9) |
+| Permissions boundary | `PutRolePermissionsBoundary`, `DeleteRolePermissionsBoundary` | Update (2) |
+
+In both classes, Create and Delete are about the user or the role itself. So
+`CreateAccessKey` is not Create: it adds a key to a user, and creates no user. "What
+`activity_id` says" gives the exception for records without a `readOnly` value.
 
 Both lists were checked on 2026-12-28 against the IAM actions that AWS publishes. A call that
 AWS adds later becomes API Activity until it is added here.
@@ -111,13 +131,14 @@ Neither bundle holds a change to a role.
 
 `activity_id` says what kind of action an event is. Each class has its own numbers.
 
-- **CloudTrail** follows the `readOnly` value of the record first, and the verb in the event
-  name second, so it never contradicts `readOnly`:
+- **CloudTrail** follows the `readOnly` value of the record first, and the name of the event
+  second, so it never contradicts `readOnly`:
   - `readOnly` is true: List (5) for names that start with `List` or `Describe`, and Read (2)
     for the rest. Such a call is always API Activity.
-  - `readOnly` is false: Create, Update or Delete when the verb says so. A sign-in is Logon
-    (1). User Management and Role Management have more exact values for some calls, such as
-    Attach Policies. Anything else is Other (99).
+  - `readOnly` is false: this depends on the class. In API Activity it is Create (1), Update
+    (3) or Delete (4) when the verb in the name says so, and Other (99) if not. In User
+    Management and Role Management it is the value in the two lists of IAM calls above, and
+    never follows from the verb. A sign-in is Logon (1).
   - `readOnly` is missing: Unknown (0).
 
   **The number alone does not say whether a call only reads.** Read and List exist in API
@@ -134,10 +155,11 @@ Neither bundle holds a change to a role.
 
 ### What `status_id` says
 
-- **CloudTrail** is Failure (2) when the record has an `errorCode`, and also for a
-  `ConsoleLogin` whose `responseElements.ConsoleLogin` is `Failure`: a failed sign-in often
-  has no error code. Every other record is Success (1). The `errorMessage` goes to
-  `status_detail`.
+- **CloudTrail** is Failure (2) when the record has an `errorCode`, and also for any event
+  from `signin.amazonaws.com` whose `responseElements` holds the value `Failure`, such as
+  `"ConsoleLogin": "Failure"`: a failed sign-in often has no error code. An event from
+  `signin.amazonaws.com` that shows neither a failure nor the value `Success` is Unknown (0).
+  Every other record is Success (1). The `errorMessage` goes to `status_detail`.
 - **S3 access logs** are Failure (2) when the record has an error code, and Success (1) if not.
 
 ## Profiles
@@ -209,7 +231,7 @@ When the record has none of them, the tool answers `unknown`. With OCSF, `actor.
 
 | Returned field | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
 |---|---|---|---|
-| `account` | `cloud.account.uid` | `cloud.account.uid` | The account found most often in the bundle. The tool takes it from `recipientAccountId`, then from the account of the caller. |
+| `account` | `cloud.account.uid`, `actor.user.account.uid` | `cloud.account.uid`, `user.account.uid` | One value for the whole answer, not for each event: the account found most often among the CloudTrail events, or `unknown`. For an event without `cloud.account.uid`, the tool counts the account of the caller, which is the second path. |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
@@ -244,7 +266,7 @@ When the record has none of them, the tool answers `unknown`. With OCSF, `actor.
 
 | Returned field | Detection Finding (2004) | Notes |
 |---|---|---|
-| `account` | `cloud.account.uid` | Today it comes from the CloudTrail events in the same bundle. |
+| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `total`, `count` | None | Describe the answer, not an event. |
 | `findings[].id` | `finding_info.uid` | |
@@ -273,7 +295,7 @@ When the record has none of them, the tool answers `unknown`. With OCSF, `actor.
 
 | Returned field | DNS Activity (4003) | Notes |
 |---|---|---|
-| `account` | `cloud.account.uid` | Today it comes from the CloudTrail events in the same bundle. |
+| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].queryTimestamp` | `time`, `query_time` | The same value in both. Becomes milliseconds since 1970. |
@@ -302,7 +324,7 @@ When the record has none of them, the tool answers `unknown`. With OCSF, `actor.
 
 | Returned field | Network Activity (4001) | Notes |
 |---|---|---|
-| `account` | `cloud.account.uid` | Today it comes from the CloudTrail events in the same bundle. |
+| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].start` | `time`, `start_time` | The same value in both. Becomes milliseconds since 1970. |
@@ -336,11 +358,11 @@ When the record has none of them, the tool answers `unknown`. With OCSF, `actor.
 
 | Returned field | Datastore Activity (6005) | Notes |
 |---|---|---|
-| `account` | `cloud.account.uid` | Today it comes from the CloudTrail events in the same bundle. |
+| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].time` | `time` | Becomes milliseconds since 1970. |
-| `records[].bucket` | `databucket.name` | |
+| `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
 | `records[].remoteIp` | `src_endpoint.ip` | |
 | `records[].requester` | `actor.user.uid` | |
 | `records[].operation` | `api.operation` | |
@@ -423,7 +445,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 | `metadata`, `metadata.version` | The OCSF version | Always known. |
 | `metadata.product`, `metadata.product.name` | The AWS service that wrote the log, such as `CloudTrail` | Always known from the source. |
 | `cloud`, `cloud.provider` | `AWS` | Always known from the source. |
-| `cloud.account.uid` | The account of the record | Leave out `cloud.account`. |
+| `cloud.account.uid` | The account where it happened: `recipientAccountId` in CloudTrail, `AccountId` in GuardDuty, `account_id` in DNS logs, `account-id` in flow logs. S3 access logs have none. | Leave out `cloud.account`. The account of the caller does not go here, because a caller can come from another account. |
 
 ### API Activity (6003)
 
@@ -432,6 +454,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 | `api`, `api.operation` | `eventName` | `not provided by source` |
 | `api.service.name` | `eventSource` | Leave out `api.service`. |
 | `actor`, `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint`, `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
 
@@ -443,6 +466,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 | `service`, `service.name` | `eventSource`. OCSF requires `service` or `dst_endpoint`. | Always known: the class depends on it. |
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
+| `user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor`. |
 | `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
 
@@ -454,6 +478,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
 | `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
 
@@ -470,6 +495,7 @@ service-specific credentials, except `CreateServiceSpecificCredential`.
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
 | `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
 
@@ -506,7 +532,7 @@ requester.
 |---|---|---|
 | `actor`, `actor.user.uid` | `requester` | `actor.user.name` is `not provided by source`. S3 writes `-` when it does not know the caller, for example for a request without a valid sign-in. |
 | `src_endpoint`, `src_endpoint.ip` | `remote_ip` | `src_endpoint.name` is `not provided by source`, and there is no `src_endpoint.ip`. |
-| `databucket`, `databucket.name` | `bucket`. OCSF requires `database`, `databucket` or `table`. | `not provided by source` |
+| `databucket`, `databucket.name` | `bucket`, without a hyphen at the end. OCSF requires `database`, `databucket` or `table`. | `not provided by source` |
 | `databucket.type_id` | S3 (1) | Always known from the source. |
 | `databucket.file.name` | The part of the key after the last `/`, or the whole key when nothing follows it | Leave out `databucket.file` when there is no key. |
 | `databucket.file.type_id` | Nothing in the record says it | Unknown (0) |
@@ -526,6 +552,7 @@ The conversion has to handle these points, or list them as approved differences.
 | `evidence_aggregate`: `sourceIP` | Events without an address are counted under an empty value. | They are counted under `not provided by source`. |
 | `s3_access_search`, `network_search`: `sourceIP` | The value `-` finds the records without an address. In flow logs, those are records with the status `NODATA` or `SKIPDATA`. | It finds nothing, because `-` is not stored. |
 | `evidence_search`, `evidence_aggregate`, `list_findings`, `dns_search`, `network_search`, `s3_access_search`: `contains` | Where a tool searches several values, it joins them with spaces first, so a text can match across two of them. A missing value is empty, or `-` in S3 access and flow logs, and `-` finds it. | The filter has to join the values in the same order. `-` no longer finds a missing value. The words `not provided by source` are text too: the filter has to skip them, or `source` finds every event with such a gap. The same holds for `principal`. |
+| `list_findings`: `limit` | The findings are sorted by score, highest first, and then cut to `limit`. | Sorted by `severity_id`, findings with different scores can have the same level, so other findings can be left out. The order needs the original score in `unmapped` too. |
 | `list_findings`: `createdAt` | A finding without a creation time is returned, and `createdAt` is empty. | It becomes an event only if it has the time of its last update, and `finding_info.created_time` is then left out. Without both times it is counted instead. |
 | `list_findings`: `minSeverity` | Compares scores, such as 5.5. | Levels are coarser. The result is the same only if the filter reads the original score in `unmapped`. |
 | `network_search`: `contains` | Searches the port as text, so `44` finds port 443. | The port is a number. It has to be turned into text first to give the same result. |
@@ -534,6 +561,7 @@ The conversion has to handle these points, or list them as approved differences.
 Some values also look different, in every answer:
 
 - Times are numbers in milliseconds, not text.
+- A `-` that stands for a missing value in S3 access and flow logs is left out.
 - `rcode` is `NoError` instead of `NOERROR`.
 - The protocol and the HTTP status are numbers, not text.
 - `ACCEPT` and `REJECT` become Allowed and Denied.

@@ -33,7 +33,7 @@ The AC-11, AC-13 and AC-15 tests were each made to fail once, on a changed copy 
 
 ## Tests added in review
 
-The review phase added 22 tests for the reviewer's findings, so `npm test` now runs 428. Seventeen of them failed before the fix. The others check things that were already true: the `__proto__` field, the S3 record counts below, and rows the document already had. The table above shows the runs before the review; `code-review.md` has the later ones.
+The review phase added 27 tests for the reviewer's findings, so `npm test` now runs 433. Twenty-two of them failed before the fix. The others check things that were already true: the `__proto__` field, the S3 record counts below, and rows the document already had. The table above shows the runs before the review; `code-review.md` has the later ones.
 
 ## Security tests
 

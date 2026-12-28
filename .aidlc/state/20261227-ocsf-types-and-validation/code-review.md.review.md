@@ -5,6 +5,8 @@ reviewer: aidlc-reviewer
 
 Whole-change review of `main...HEAD` at 76ab6d67219cd44b451a14deec4772ba38905897, first pass.
 
+Re-review of `main...HEAD` at 4da595f, whose code is that of f3fb18b: the whole change was read again from the merge base. F1 to F11 are kept as they were. F12 to F19 are new.
+
 ## F1: The update command trusts paths and names from the OCSF checkout [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -91,6 +93,90 @@ Whole-change review of `main...HEAD` at 76ab6d67219cd44b451a14deec4772ba38905897
 - **Status:** open
 
 ## F11: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole diff; tools/src/__tests__/ocsf/build-schema.ts:80-83, :134-136, :216-219
+- **Issue:** Read again from the merge base. Trust boundaries the change touches: the OCSF checkout that `npm run ocsf:update` reads (file paths, names that become TypeScript), the `git` subprocess in `update.ts`, and the event a test hands to `validateEvent`. No tool, backend or running-server file changes, so no boundary that log or evidence data reaches is touched. F1 is fixed in f3fb18b: a `$include` that leaves the folder throws, and every class, object and field name must match `^[a-z][a-z0-9_]*$` before it reaches `generateTypes`. Enumeration values are written with `JSON.stringify`, and the commit comes from `git rev-parse`. Three cases in `ocsf-schema.test.ts` cite `code-review F1`. The rebuild on the pinned commit with the changed `build-schema.ts` gave identical files, so the new checks refuse nothing in the real source. `git` still runs through `execFileSync` with fixed arguments and no shell. The diff holds no secret; the key identifiers in `examples.ts` and the demo data are placeholders. `npm audit` on f3fb18b reports 0 vulnerabilities and `dependencies` is unchanged. One observation below a finding: the path check is lexical (`relative` of a `join`), so a symbolic link inside the checkout is still followed. Its target would have to be JSON marked `"meta": "profile"`, and its content would reach only `schema.json`, which the maintainer reads as a diff.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The verb rule gives credential and policy calls an activity that says a user or role was created or deleted [major] [open]
+- **Lens:** adversarial
+- **Severity:** major
+- **Section:** docs/ocsf-aws-mapping.md:118-120 ("What `activity_id` says", `readOnly` is false), :65-83 (the two IAM lists), :97 (bundle row)
+- **Issue:** For a CloudTrail call that changes something, the document says: "Create, Update or Delete when the verb says so", and "User Management and Role Management have more exact values for some calls, such as Attach Policies." It names no call beyond that example. In API Activity the verb rule is right: Create (1), Update (3) and Delete (4) there describe the call. In User Management and Role Management the same captions describe the user or the role: at the pinned commit 1 is Create, 2 is Update and 3 is Delete of the user (3007) or the role (3008). The rule read as written therefore gives:
+  - `CreateAccessKey`, `CreateLoginProfile`, `CreateServiceSpecificCredential`: User Management Create (300701), which says a user was created. A key or a password was added to an existing user.
+  - `DeleteAccessKey`, `DeleteLoginProfile`, `DeleteUserPolicy`, `DeleteUserPermissionsBoundary`, `DeleteSSHPublicKey`, `DeleteSigningCertificate`, `DeleteServiceSpecificCredential`: User Management Delete (300703), which says a user was deleted.
+  - `DeleteRolePolicy`, `DeleteRolePermissionsBoundary`: Role Management Delete (300803), which says a role was deleted.
+  Two of the five User Management events in the bundles are affected, and both are steps of the attack: `CreateAccessKey` in the demo incident and `CreateLoginProfile` in the sample. No filter result changes, because every non-zero activity in these classes is a change (F2), and no test can see it: the path test proves only that `activity_id` exists. But `activity_id` and `type_uid` are what a reader of the event, or a query on another system, uses to tell "a user was created" from "a key was added". The document is the plan the AWS conversion will follow, so the wrong meaning would be built in. Calls whose verb is none of the three (`Put…`, `Tag…`, `Enable…`, `Deactivate…`, `AddUserToGroup`) have no stated value either, except by the fallback Other (99).
+- **Suggestion:** Give the activity for each listed call, for example as a third column in the two IAM tables. In 3007, Create and Delete only for `CreateUser` and `DeleteUser`; Password Change (8) for `ChangePassword`; Attach Policies (10) for `AttachUserPolicy`; every other credential, policy, tag or group call Update (2) or a more exact value where the class has one, else Other (99). In 3008, Create and Delete only for `CreateRole`, `CreateServiceLinkedRole`, `DeleteRole` and `DeleteServiceLinkedRole`; Attach Policies (8) for `AttachRolePolicy`; Update (2), Remove Privileges (5) or Other (99) for the rest. State that the verb rule holds for API Activity only. A test citing `code-review F13` can check that each of the 48 calls has an activity in its class's enumeration, and that Create and Delete appear only on the calls named above.
+- **Status:** open
+
+## F14: "Every other record is Success" marks failed sign-in steps other than `ConsoleLogin` as succeeded [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md:137-140 ("What `status_id` says")
+- **Issue:** The rule added for F4 is: Failure (2) with an `errorCode`, or for a `ConsoleLogin` whose `responseElements.ConsoleLogin` is `Failure`; "Every other record is Success (1)." `signin.amazonaws.com` writes other events that report their result the same way and carry no `errorCode`, for example `SwitchRole` and `CheckMfa`, with `responseElements` holding the event name and `Failure`. Rule 1 of the class rule sends only `ConsoleLogin` to Authentication, so these are API Activity, and the status rule calls a failed one Success. Today `errorsOnly` misses them as well, so no filter result differs; the harm is an event that states a success the record denies. Unconfirmed against a record: neither bundle holds such an event, and this rests on the shape of AWS sign-in events as I know them.
+- **Suggestion:** Widen the second condition to any `signin.amazonaws.com` event whose `responseElements` value is `Failure`, or say that an event from that source without a clear result gets Unknown (0), not Success. Keep "Success (1)" for records that give no sign of failure.
+- **Status:** open
+
+## F15: Two more differences from today are not in the list (AC-15) [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md:530 (`minSeverity` row), :343 and :509 (`records[].bucket`, `databucket.name`); tools/src/tools.ts:163-164; tools/src/backends/local-bundle.ts:381
+- **Issue:** Both follow from today's code and are not said:
+  1. **`list_findings`, `limit`.** The tool sorts by the score, highest first, and then cuts to `limit` (`tools.ts:163-164`). The `minSeverity` row says the filter needs the original score in `unmapped`. The order needs it too: sorted by `severity_id`, findings with scores 7.0 and 8.9 are the same level, so a `limit` can return other findings than today, in another order.
+  2. **`s3_access_search`, `bucket`.** `normalizeS3Access` removes a hyphen at the end of the bucket name (`local-bundle.ts:381`); the sample records hold `example-prod-data-lake-`, and the tool returns and searches the name without it. The document fills `databucket.name` with `bucket` and says nothing of this, while it does say so for the dot at the end of a DNS name. With the raw value, `contains: "lake-"` finds the records and the returned name changes.
+  Neither shows in the reference results until a record is converted.
+- **Suggestion:** Add "and the order before `limit`" to the `minSeverity` row of the differences table. Add "Without the hyphen at the end, as today" to the notes of `records[].bucket`, or a row to the differences table.
+- **Status:** open
+
+## F16: The answer's `account` is mapped to a field of each event, and the fill rule for that field is not the tool's [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md:212, :247, :276, :305, :339 (rows `account`), :426 (`cloud.account.uid`); tools/src/backends/local-bundle.ts:93-99, :155-165
+- **Issue:** `account` is one value per answer: the account found most often among the bundle's CloudTrail events, or `unknown`. The agent checks it against the case scope (`tools.ts:6-7`). The document maps it to `cloud.account.uid`, a field of each event, in all six event tools. Three things are then left open:
+  - Events of one answer can carry different accounts, so the path does not give the answer's value. The document does not say that the value stays a count over the CloudTrail events.
+  - The required-field table fills `cloud.account.uid` with "The account of the record". The tool falls back to the caller's account (`accountOf`). For a call from another account, the caller's account is not the account the event happened in, which is what `cloud.account` is for.
+  - Flow, DNS and GuardDuty records carry their own account, and S3 access records carry none, so `cloud.account` is left out there. The rows say only "Today it comes from the CloudTrail events in the same bundle".
+  No filter reads the account, so AC-15 is not broken; the risk is a scope check that reads a different account after the conversion.
+- **Suggestion:** In the `account` rows, say that the value describes the answer and how it is derived from the events' `cloud.account.uid`, or map it to None with that reason, as `backend` is. In the required-field table, say which record value fills `cloud.account.uid` for each source, and that the caller's account is not used for it.
+- **Status:** open
+
+## F17: Earlier findings confirmed, and the fix hunks trace [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit f3fb18b; whole diff, 51 files
+- **Issue:** Each `resolved` finding was checked against f3fb18b and its test.
+  - **F1:** fixed in `build-schema.ts`; three "stops on" cases cite `code-review F1`.
+  - **F2:** the rule is in "What `activity_id` says", `class_uid` is in the `mutatingOnly` and `events[].readOnly` rows of all four classes, and the differences row names it; a test cites `code-review F2`. The captions in the brief agree with the text: 2 and 5 are Read and List in API Activity, Update and Disable in User Management, Update and Remove Privileges in Role Management, Logoff and Service Ticket Renew in Authentication. A `ConsoleLogin` has `readOnly` false in the demo bundle (`demo/generate.mjs:74`), so Logon (1) counts as a change, as today.
+  - **F3:** all four rows are present and match `principalOf`, `normalize`, `normalizeFlow`, `normalizeFinding` and `inWindow`; the row test names each tool and filter.
+  - **F4:** the rule is written and a test cites it; F14 is about its last sentence.
+  - **F5:** `src_endpoint.name` is in the grouping row, with a test.
+  - **F6:** the note is in `findings[].resource`; the reason given for having no test holds.
+  - **F7:** the `__proto__` case and the S3 count test exist, so both lines of `test-results.md` are now true.
+  - **F8, rejected:** the reason holds. This pass's brief gives `npm run build` exit 0 on f3fb18b, on macOS and Linux, so the `@ts-expect-error` checks of AC-1 and AC-2 are confirmed.
+  The figures in `test-results.md` agree with the diff: 22 tests added, 17 of which could not pass before the fix, 428 in all, and `npm test` exit 0 on f3fb18b. The hunks of f3fb18b trace to F1 to F7; the edits to `design.md`, `test-results.md` and `unattended-stops.md` are record corrections of the same claims. 4da595f changes only this file. The gap F9 left is closed for the four CloudTrail classes by the captions in the brief. Not confirmed from the source: the captions the document names for Detection Finding, DNS Activity, Network Activity and Datastore Activity, and for `action_id` and `rcode`. Their numbers exist in the schema copy and the names agree with OCSF as I know it. The tests were not run on a merge with `main` in this pass; `main` is still at 8401823, the commit of the earlier trial merge, and `git merge-tree` reports no conflict.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — project rules, re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole diff
+- **Issue:** Checked again against secure-defaults, accessibility, api-conventions, the lessons digest (no entries), the style guide and the decision register; there is no `constitution.md`. The code added by the fix uses 2-space indentation and camelCase. The new section "What `status_id` says" keeps the heading order, and the new table rows have their header rows. The five decisions of this change still match the code, and none of the earlier register entries is contradicted. No lint or docs check exists to cite.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance, re-review [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a
