@@ -2,6 +2,8 @@
 
 Reviewer: aidlc-reviewer. First pass. Range: `git diff main...HEAD`, read at `8a20dd146fba51a03d1961401eea88238493d0d3`. Lenses in order: security, adversarial, project rules, compliance.
 
+Re-review, second pass: the same range, read again from the merge base at `a85e0d8c801c2bf1b2833e961c9d4829b575ff91`. F1 to F5 are kept as written; F6 to F10 are new.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -85,5 +87,83 @@ Reviewer: aidlc-reviewer. First pass. Range: `git diff main...HEAD`, read at `8a
 - **Severity:** info
 - **Section:** whole change
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows none, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F6: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, read again at `a85e0d8`; the fix in `2185f82`
+- **Issue:** Checked the whole diff again against `.aidlc/guidance/secure-defaults.md`; nothing new.
+  - **The fix:** `2185f82` changes one test helper and adds one `it.each` in `tools/src/__tests__/guides.test.ts`. The helper works on fixed strings and two fixed repository paths. It adds no path from input, subprocess, query, secret, authentication or deserialization.
+  - **Dependencies:** `git diff --stat` from the merge base shows no package file changed, and `npm audit` at `a85e0d8` reports 0 vulnerabilities.
+  - **Secrets:** none in the diff, the records included.
+  - **Instruction texts:** `workflow/system-prompt.md`, `workflow/schemas/timeline.md` and `adapters/claude-code/prompt.md` are unchanged since the first pass, so F1 still describes them.
+- **Suggestion:** None.
+- **Status:** open
+
+## F7: F2 is fixed by 2185f82, with its test [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** tools/src/__tests__/guides.test.ts:186-193 (`errorCodeOnly`) and :220-224 (the F2 test); commit `2185f82`
+- **Issue:** Confirmed against the commit and the check results; F2 stays `resolved`.
+  - **The fix:** `errorCodeOnly` now removes each sentence of the rule from a block and reports the block when the rest still names the error code. A sentence added to the rule's own list item is therefore left over and reported.
+  - **The test:** "finds a wrong sentence inside the rule's own list item in $file (code-review F2)" runs once per file, and cites the finding. It also asserts that the rule item alone is not reported.
+  - **It fails without the fix:** in the brief's fix trial, with the earlier `errorCodeOnly`, exactly these 2 cases fail.
+  - **It works on the real files:** in the same trial, "A call without an `errorCode` succeeded." appended to the rule item of each real file fails that file's AC-5 test. The text from `78d3a0f` put back in each file fails 2 tests each.
+  - **Checks at `a85e0d8`:** `npm run build` exit 0; `npm test` exit 0 with 31 files and 1029 tests, which is the 1027 of the first pass plus these 2.
+  - **Records corrected in the same commit:** `design.md` component 4, `deployment-record.md` ("Nine new tests", which is 2 + 2 + 3 + 2), `test-results.md` (Test plan and "Added in review"), `code-complete.md` and the decision register entry. `requirements.md`, Spec delta, is unchanged and now holds for any text that uses the words "error code". What the commit left behind is in F8.
+  - **Whole change, read again:**
+    - **Hunk tracing:** the hunk in `guides.test.ts` is now @@ -161,6 +161,69, and traces to T1 and to this fix. Every other hunk traces as F3 says. Outside `.aidlc/`, the three texts and `guides.test.ts`, nothing differs from the merge base.
+    - **Criteria:** AC-1 to AC-7 are met. AC-4: `compose-prompt.sh` run again at `a85e0d8` changes nothing. AC-7: `git diff --stat` from the merge base shows only `guides.test.ts` under the tools, evidence, evaluation, catalog, docs and package files.
+    - **Trial merge:** with `origin/main` (`f03c682`) in a temporary clone there is no conflict, the rebuilt prompt does not differ, the build exits 0 and all 1278 tests pass. This was "not rechecked" in F3.
+    - **Working copy:** the `**Review:** kept` line of `unattended-stops.md` entry 9, noted in F3, is committed in `28689bc`. The tree is clean.
+  - **Limits that remain, both already recorded:**
+    - A contradiction without the words "error code" is not found (`design.md`, Risks; `test-results.md`, Not covered).
+    - Linux with Node 22 is not run; the pull request's CI run is the first to show it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: The fix left the earlier reasoning and test counts in three records [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** `.aidlc/state/20261228-agent-reads-failed-sign-ins/design.md:86`; `test-results.md:11`, `:33` and `:41`; `.aidlc/knowledge/decisions/failed-sign-in-rule-in-one-item.yaml`
+- **Issue:** Commit `2185f82` corrected most copies of the claim it changed, but not these. None affects code or a test result.
+  - **`design.md`, decision 1:** "The test can then require that every mention of the error code comes with the sign-in rule." That describes the first version of `errorCodeOnly`, which component 4 of the same file now says was replaced. The new check does not depend on the layout: with the rule's sentences split over two list items, each item would still be cleared. The other reason given there still holds: an item read alone would name only the error code.
+  - **The decision register entry:** it says the one-item layout exists "so `guides.test.ts` can reject any item that names errorCode outside the sentences of the rule". The test rejects such an item whatever the layout, so the entry gives the wrong reason for the decision.
+  - **`test-results.md`:**
+    - Line 41, the `ac-coverage` block, shows AC-7 by "npm test passes (1,027 tests)". The count at `a85e0d8` is 1029.
+    - Line 11 says "No test was added", and "Added in review" in the same file says two were.
+    - Line 33 gives the trial merge with `main` as 1,276 tests and does not say that it was repeated after the fix. The repeated trial passed with 1278.
+  - **Rule:** `.aidlc/skills/aidlc-code-review.md`, step 4: a fix that corrects a claim "corrects every copy in the same commit".
+- **Suggestion:** Do one of these.
+  - **Correct them in one commit:**
+    - In `design.md`, decision 1, and in the register entry, give the reason that still holds: each item is correct when read alone.
+    - In `test-results.md`, put 1,029 in the `ac-coverage` line, say on line 11 that the testing phase added none, and add the repeated trial merge (1,278 tests) to "Added in review".
+    - The register entry is outside `.aidlc/state/20261228-agent-reads-failed-sign-ins/`, so changing it means steps 6 to 9 of the skill again. The two state files do not.
+  - **Mark it `accepted-risk`:** "Added in review" in `test-results.md` and component 4 of `design.md` already give the current facts.
+- **Status:** open
+
+## F9: No findings — project rules, re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change, read again at `a85e0d8`; the fix in `2185f82`
+- **Issue:** Checked the always-read layers, the style guide and the decision register again; nothing new is broken.
+  - **`secure-defaults.md`:** see F6.
+  - **`accessibility.md` and `api-conventions.md`:** no user interface and no API in the change.
+  - **`lessons-digest.md`:** read as F4 reports it; nothing in it applies to the fix.
+  - **`.aidlc/context/style-guide.md`:** the changed helper and the new test keep 2-space indentation and camelCase. The new test name cites `code-review F2`, the form that the earlier fix tests in the same file use (`code-review F3`, `F4`, `F8`).
+  - **Decision register:** the entry `failed-sign-in-rule-in-one-item` describes what the test does correctly. The reason it gives for the layout is in F8. Nothing contradicts another entry.
+  - **Constitution:** `.aidlc/context/constitution.md` does not exist.
+  - **`unattended-stops.md`:** 9 entries, no hard stop and no `open-question`. Entries 2, 3 and 9 are marked as kept by the autopilot watcher, not a person.
+  - **The fix rule of the review skill:** the commit names the finding, adds its test and is named on the Status line of F2.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief reports again that `aidlc compliance list` shows none, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
