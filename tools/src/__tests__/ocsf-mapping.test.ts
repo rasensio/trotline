@@ -343,10 +343,63 @@ describe("the class of S3 access logs (20261227-ocsf-types-and-validation/AC-13)
 });
 
 describe("results that would differ from today (20261227-ocsf-types-and-validation/AC-15)", () => {
-  it.each(["errorsOnly", "mutatingOnly"])("include %s", (filter) => {
-    const rows = section("Where results would differ from today").split("\n").filter((line) => line.startsWith("|"));
-    const row = rows.find((line) => codes(line.split("|")[1]).includes(filter));
-    expect(row?.split("|")[3]?.trim()).toBeTruthy();
+  const rows = tablesOf("Tool and filter").flatMap((table) => table.rows);
+
+  // code-review F3 added every row after the first two.
+  it.each([
+    ["evidence_search", "errorsOnly"],
+    ["evidence_search", "mutatingOnly"],
+    ["evidence_search", "principal"],
+    ["evidence_aggregate", "principal"],
+    ["evidence_aggregate", "eventName"],
+    ["evidence_aggregate", "region"],
+    ["evidence_aggregate", "eventSource"],
+    ["evidence_aggregate", "sourceIP"],
+    ["evidence_search", "contains"],
+    ["list_findings", "contains"],
+    ["dns_search", "contains"],
+    ["network_search", "contains"],
+    ["s3_access_search", "contains"],
+    ["network_search", "sourceIP"],
+    ["s3_access_search", "sourceIP"],
+    ["list_findings", "createdAt"],
+  ])("include %s: %s", (tool, filter) => {
+    const row = rows.find(([where]) => codes(where).includes(tool) && codes(where).includes(filter));
+    expect(row?.[2]).toBeTruthy();
+  });
+
+  it("tell reading from changing by the class and the activity (code-review F2)", () => {
+    // 2 and 5 are Read and List in API Activity, and are changes in the two other classes.
+    for (const classUid of ["3007", "3008", "6003"]) {
+      expect(schema.classes[classUid].attributes.activity_id.enum).toEqual(expect.arrayContaining([2, 5]));
+    }
+    const paths = pathsInTables().filter(({ where }) => /`(mutatingOnly|events\[\]\.readOnly)`/.test(where));
+    for (const name of ["class_uid", "activity_id"]) {
+      expect(paths.filter(({ path }) => path === name).map(({ classUid }) => classUid).sort()).toEqual(
+        ["3002", "3002", "3007", "3007", "3008", "3008", "6003", "6003"],
+      );
+    }
+  });
+
+  it("have a key for grouping events without an address (code-review F5)", () => {
+    const row = tablesOf("Grouping mode").flatMap((table) => table.rows).find(([mode]) => mode === "`sourceIP`")!;
+    for (const cell of row.slice(1, 3)) expect(codes(cell)).toContain("src_endpoint.name");
+  });
+
+  it("give the rule for a failed event without an error code (code-review F4)", () => {
+    expect(section("What `status_id` says")).toContain("`responseElements.ConsoleLogin` is `Failure`");
+  });
+
+  it("count the S3 records without an address or requester as the sample bundle holds them (code-review F7)", () => {
+    const records = readFileSync(join(ROOT, "evidence/sample-incident/s3-access.jsonl"), "utf8")
+      .split("\n")
+      .filter((line) => line.trim())
+      .map((line) => JSON.parse(line));
+    const noAddress = records.filter((r) => r.remote_ip === "-");
+    const noRequester = records.filter((r) => r.remote_ip !== "-" && r.requester === "-");
+    expect(section("Datastore Activity (6005)").replace(/\s+/g, " ")).toContain(
+      `${noAddress.length} of ${records.length} S3 records have no source address, and another ${noRequester.length} have no requester`,
+    );
   });
 
   it("count the failed console sign-ins without an error code as the demo bundle holds them", () => {

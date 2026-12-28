@@ -8,7 +8,7 @@
  */
 
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative } from "node:path";
 
 export interface OcsfSchema {
   source: { repository: string; commit: string };
@@ -77,6 +77,11 @@ function checkKeys(value: Json, kind: keyof typeof KNOWN, where: string): void {
   }
 }
 
+/** Names become TypeScript in types.ts, so a name can hold nothing that is code. */
+function checkName(name: string, where: string): void {
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Error(`${where}: "${name}" is not a plain name`);
+}
+
 const isObject = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -127,6 +132,8 @@ export function buildSchema(folder: string, commit: string): OcsfSchema {
     const { $include = [], ...own } = (definition.attributes ?? {}) as Record<string, Json>;
     let included: Json = {};
     for (const path of $include as unknown as string[]) {
+      const inside = relative(folder, join(folder, path));
+      if (inside.startsWith("..") || isAbsolute(inside)) throw new Error(`${where}: "${path}" is outside the source`);
       const profile = read(path);
       checkKeys(profile, "profile", path);
       if (profile.meta !== "profile") throw new Error(`${where}: "${path}" is not a profile`);
@@ -206,8 +213,10 @@ export function buildSchema(folder: string, commit: string): OcsfSchema {
   const queue: string[] = [];
 
   function toShape(flat: Flat, name: string): Shape {
+    checkName(name, "class or object");
     const attributes: Record<string, Attribute> = {};
     for (const [key, own] of Object.entries(flat.attributes)) {
+      checkName(key, name);
       const attribute = toAttribute(key, own, `${name}.${key}`);
       attributes[key] = attribute;
       if (objects.has(attribute.type)) queue.push(attribute.type);

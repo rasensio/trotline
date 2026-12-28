@@ -114,16 +114,31 @@ Neither bundle holds a change to a role.
 - **CloudTrail** follows the `readOnly` value of the record first, and the verb in the event
   name second, so it never contradicts `readOnly`:
   - `readOnly` is true: List (5) for names that start with `List` or `Describe`, and Read (2)
-    for the rest. Both exist in API Activity only, which holds every call that only reads.
+    for the rest. Such a call is always API Activity.
   - `readOnly` is false: Create, Update or Delete when the verb says so. A sign-in is Logon
     (1). User Management and Role Management have more exact values for some calls, such as
     Attach Policies. Anything else is Other (99).
   - `readOnly` is missing: Unknown (0).
+
+  **The number alone does not say whether a call only reads.** Read and List exist in API
+  Activity only. In the other classes, 2 and 5 mean something else: in User Management they
+  are Update and Disable, which are changes. So a filter has to look at the class too:
+  - `class_uid` is 6003 and `activity_id` is 2 or 5: the call only reads.
+  - `activity_id` is 0, in any class: not known.
+  - Everything else is a change.
 - **GuardDuty** is Create (1), or Update (2) when the finding was updated after it was created.
 - **DNS** is Traffic (6), because one record holds both the question and the answer.
 - **Flow logs** are Traffic (6), because a record is a summary of a connection over a period.
 - **S3 access logs** follow the operation: Read (1), List (8) for listing a bucket, Write (5),
   Delete (7), and Other (99) for the rest.
+
+### What `status_id` says
+
+- **CloudTrail** is Failure (2) when the record has an `errorCode`, and also for a
+  `ConsoleLogin` whose `responseElements.ConsoleLogin` is `Failure`: a failed sign-in often
+  has no error code. Every other record is Success (1). The `errorMessage` goes to
+  `status_detail`.
+- **S3 access logs** are Failure (2) when the record has an error code, and Success (1) if not.
 
 ## Profiles
 
@@ -155,8 +170,8 @@ in `user`. All other paths are the same.
 | `principal` | `actor.user.uid`, `actor.user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `actor.user.uid_alt`, `actor.user.type` | `user.uid`, `user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `user.uid_alt`, `user.type` | The first path holds the ARN. The others are for records without one. See "How `principal` is filled". |
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
 | `region` | `cloud.region` | `cloud.region` | |
-| `mutatingOnly` | `activity_id` | `activity_id` | See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
-| `errorsOnly` | `status_id` | `status_id` | Failure (2). See "Where results would differ from today". |
+| `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
+| `errorsOnly` | `status_id` | `status_id` | Failure (2). See "What `status_id` says" and "Where results would differ from today". |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `principal` paths. |
 | `limit` | None | None | Limits how many results come back. It is not part of an event. |
 
@@ -173,6 +188,9 @@ Today the tool takes the first of these values that the record has.
 | `userIdentity.principalId` | `actor.user.uid_alt` | `user.uid_alt` |
 | `userIdentity.type` | `actor.user.type` | `user.type` |
 
+When the record has none of them, the tool answers `unknown`. With OCSF, `actor.user.name`, or
+`user.name` for a sign-in, holds `not provided by source`.
+
 ### Grouping in `evidence_aggregate`
 
 | Filter | API Activity (6003), User Management (3007), Role Management (3008), Authentication (3002) | Notes |
@@ -183,7 +201,7 @@ Today the tool takes the first of these values that the record has.
 |---|---|---|---|
 | `eventName` | `api.operation` | `api.operation` | |
 | `principal` | `actor.user.uid` | `user.uid` | For records without an ARN, the first other `principal` path that has a value. |
-| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | An event has one or the other. |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | An event has one of them: an address, the name of a service, or `not provided by source` in `name`. |
 | `region` | `cloud.region` | `cloud.region` | |
 | `eventSource` | `api.service.name` | `api.service.name` | |
 
@@ -202,8 +220,8 @@ Today the tool takes the first of these values that the record has.
 | `events[].sourceIPAddress` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | As for the filter `sourceIP`. |
 | `events[].userAgent` | `http_request.user_agent` | `http_request.user_agent` | |
 | `events[].eventCategory` | None | None | OCSF does not separate management events from data events. The value stays in `unmapped`. |
-| `events[].readOnly` | `activity_id` | `activity_id` | See "What `activity_id` says". |
-| `events[].errorCode` | `status_code` | `status_code` | `status_id` is Failure (2) when there is an error code. |
+| `events[].readOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | As for the filter `mutatingOnly`. |
+| `events[].errorCode` | `status_code` | `status_code` | See "What `status_id` says" for how a failure is marked. |
 | `events[].principal` | `actor.user.uid` | `user.uid` | See "How `principal` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
@@ -218,7 +236,7 @@ Today the tool takes the first of these values that the record has.
 | `region` | `cloud.region` | |
 | `type` | `finding_info.types[]` | |
 | `minSeverity` | `severity_id`, `unmapped` | OCSF has levels, not scores. `severity_id` holds the level. The original score stays in `unmapped`, and this filter needs it to give the same result. |
-| `resourceType` | `resources[].type` | |
+| `resourceType` | `resources[].type` | Searches part of the text. See `findings[].resource` for what the list holds. |
 | `contains` | `finding_info.types[]`, `finding_info.title`, `finding_info.desc` | Searches all three. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
 
@@ -235,7 +253,7 @@ Today the tool takes the first of these values that the record has.
 | `findings[].title` | `finding_info.title` | |
 | `findings[].description` | `finding_info.desc` | |
 | `findings[].region` | `cloud.region` | |
-| `findings[].resource` | `resources[].type` | The tool returns the type of the resource, such as `Instance`. |
+| `findings[].resource` | `resources[].type` | The tool returns the one `ResourceType` of the finding, such as `Instance`. Every item of `resources[]` has that type. Other details, such as the `AccessKeyDetails` of a finding about a bucket, do not become items: `resourceType` would then find the finding under a second type. They stay in `unmapped`. |
 | `findings[].createdAt` | `finding_info.created_time` | Becomes milliseconds since 1970. |
 | `findings[].raw` | `raw_data` | The original record, as text. |
 
@@ -502,9 +520,13 @@ The conversion has to handle these points, or list them as approved differences.
 | Tool and filter | Today | With OCSF |
 |---|---|---|
 | `evidence_search`, `evidence_aggregate`: `errorsOnly` | Finds events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it misses them. | `status_id` is Failure (2) for them too, so it finds them. |
-| `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values to give the same result. |
+| `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values, and look at `class_uid` as well as `activity_id`, to give the same result. |
+| `evidence_search`, `evidence_aggregate`: `principal` | An event that names no caller has the principal `unknown`. That text finds it, and is its key when grouping. | The name is `not provided by source`. `unknown` finds nothing, and the key changes. |
+| `evidence_aggregate`: `eventName`, `region`, `eventSource` | Events without the value are counted under an empty value. | An event without a name is counted under `not provided by source`. A missing region or service is left out of the event, so the grouping has to count those events under a key of its own, or they disappear from the answer. |
 | `evidence_aggregate`: `sourceIP` | Events without an address are counted under an empty value. | They are counted under `not provided by source`. |
-| `s3_access_search`: `sourceIP` | The value `-` finds the records without an address. | It finds nothing, because `-` is not stored. |
+| `s3_access_search`, `network_search`: `sourceIP` | The value `-` finds the records without an address. In flow logs, those are records with the status `NODATA` or `SKIPDATA`. | It finds nothing, because `-` is not stored. |
+| `evidence_search`, `evidence_aggregate`, `list_findings`, `dns_search`, `network_search`, `s3_access_search`: `contains` | Where a tool searches several values, it joins them with spaces first, so a text can match across two of them. A missing value is empty, or `-` in S3 access and flow logs, and `-` finds it. | The filter has to join the values in the same order. `-` no longer finds a missing value. The words `not provided by source` are text too: the filter has to skip them, or `source` finds every event with such a gap. The same holds for `principal`. |
+| `list_findings`: `createdAt` | A finding without a creation time is returned, and `createdAt` is empty. | It becomes an event only if it has the time of its last update, and `finding_info.created_time` is then left out. Without both times it is counted instead. |
 | `list_findings`: `minSeverity` | Compares scores, such as 5.5. | Levels are coarser. The result is the same only if the filter reads the original score in `unmapped`. |
 | `network_search`: `contains` | Searches the port as text, so `44` finds port 443. | The port is a number. It has to be turned into text first to give the same result. |
 | All log tools, with no time filter | A record with an unreadable time is returned. | It cannot become an event. It is counted instead. |

@@ -187,6 +187,16 @@ describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
     ["a constraint on an unknown field", (f) => (f[API].constraints = { just_one: ["novel"] }), 'unknown field "novel"'],
     ["an unknown requirement", (f) => (f[API].attributes.actor.requirement = "novel"), 'unknown requirement "novel"'],
     ["an unknown kind of observable", (f) => (f["objects/actor.json"].observable = { color: 1 }), "unknown observable"],
+    // code-review F1
+    ["a profile outside the source", (f) => (f["events/base_event.json"].attributes.$include = ["../host.json"]), '"../host.json" is outside the source'],
+    ["a field name that is no plain name", (f) => {
+      f["dictionary.json"].attributes["a: 1 }"] = { type: "string_t" };
+      f[API].attributes["a: 1 }"] = {};
+    }, '"a: 1 }" is not a plain name'],
+    ["an object name that is no plain name", (f) => {
+      f["dictionary.json"].attributes.actor.type = "actor {}";
+      f["objects/actor.json"].name = "actor {}";
+    }, '"actor {}" is not a plain name'],
     ["a missing class", (f) => delete f[API], '"api_activity" is not defined'],
   ])("stops on %s", (_name, change, message) => {
     expect(() => build(change)).toThrow(message);

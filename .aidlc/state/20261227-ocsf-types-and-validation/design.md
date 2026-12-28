@@ -204,12 +204,12 @@ The document prints both lists in full. Implementation checks them against the I
 | `userAgent` | `http_request.user_agent` | same | same |
 | `errorCode` | `status_code` | `status_code` | `status_code` |
 | `errorsOnly` | `status_id` | `status_id` | `status_id` |
-| `mutatingOnly`, `readOnly` | `activity_id` | `activity_id` | `activity_id` |
+| `mutatingOnly`, `readOnly` | `class_uid`, `activity_id` | same | same |
 
 - All four classes use the `cloud` profile. It is what gives Authentication, User Management and Role Management their `api` and `cloud` fields, so most filters read the same path in every class. `principal` and `accessKeyId` differ for sign-ins only, because there the person signing in is the `user`.
 - `user.uid` holds the ARN; the schema gives "AWS user ARN" as an example. `principal` falls back to other identifiers today when there is no ARN. The document gives the OCSF place for each fallback.
 - `sourceIPAddress` can hold a service name instead of an address. That goes to `src_endpoint.svc_name`, because `ip` accepts addresses only.
-- `activity_id` follows `readOnly` first and the verb in the event name second, so it never contradicts `readOnly`: Read or List when true; Create, Update, Delete or Other when false. With no `readOnly` value it is Unknown (0).
+- `activity_id` follows `readOnly` first and the verb in the event name second, so it never contradicts `readOnly`: Read or List when true; Create, Update, Delete or Other when false. With no `readOnly` value it is Unknown (0). The numbers 2 and 5 mean Read and List in API Activity only, so `mutatingOnly` needs `class_uid` as well (corrected in review, `code-review.md.review.md` F2).
 - `eventCategory` has no OCSF field. The value stays in `unmapped`, and the document gives the reason.
 
 ### Other sources

@@ -90,6 +90,7 @@ describe("wrong content (20261227-ocsf-types-and-validation/AC-6)", () => {
     ["an unknown field", 6003, (e) => (e.sourceIPAddress = "x"), "sourceIPAddress: is not a field of the schema"],
     ["an unknown field in a list", 6003, (e) => (e.resources[0].arn = "x"), "resources[0].arn: is not a field of the schema"],
     ["an unknown field with the name of a built-in", 6003, (e) => (e.actor.user.constructor = 1), "actor.user.constructor: is not a field of the schema"],
+    ["an unknown field called __proto__", 6003, (e) => (e.actor.user = JSON.parse('{"uid":"x","__proto__":1}')), "actor.user.__proto__: is not a field of the schema"],
     ["a field of a profile that is not listed", 6003, (e) => (e.device = { type_id: 0, uid: "x" }), 'device: needs the profile "host", which metadata.profiles does not list'],
     ["an address that is no address", 6003, (e) => (e.src_endpoint.ip = "-"), 'src_endpoint.ip: "-" is not a valid ip_t'],
     ["a number outside its range", 4001, (e) => (e.dst_endpoint.port = 65536), "dst_endpoint.port: 65536 is not between 0 and 65535"],
