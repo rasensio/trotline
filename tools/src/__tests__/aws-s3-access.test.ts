@@ -65,32 +65,35 @@ describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-
     });
   });
 
-  it.each<[string, number]>([
-    ["REST.GET.OBJECT", 1], // Read
-    ["REST.HEAD.BUCKET", 1], // Read
-    ["WEBSITE.GET.OBJECT", 1], // Read
-    ["REST.GET.BUCKET", 8], // List
-    ["REST.GET.BUCKETVERSIONS", 8], // List
-    ["REST.GET.BUCKETPOLICY", 1], // Read
-    ["REST.PUT.OBJECT", 5], // Write
-    ["REST.POST.UPLOAD", 5], // Write
-    ["REST.COPY.OBJECT", 5], // Write
-    ["REST.COPY.OBJECT_GET", 1], // Read: the source of a copy (code-review F2)
-    ["REST.COPY.PART_GET", 1], // Read: the source of one part of a copy (code-review F13)
-    ["REST.COPY.PART", 5], // Write
-    ["REST.DELETE.OBJECT", 7], // Delete
-    ["BATCH.DELETE.OBJECT", 7], // Delete
-    ["REST.POST.MULTI_OBJECT_DELETE", 7], // Delete
-    ["REST.OPTIONS.PREFLIGHT", 99], // Other
-    ["S3.EXPIRE.OBJECT", 99], // Other
-    ["unusual", 99], // Other
-  ])("with the activity of %s", (operation, activity) => {
-    const { event } = convert({ ...request, operation });
+  it.each<[string, number, string]>([
+    ["REST.GET.OBJECT", 1, "Read"],
+    ["REST.HEAD.BUCKET", 1, "Read"],
+    ["WEBSITE.GET.OBJECT", 1, "Read"],
+    ["REST.GET.BUCKET", 8, "List"],
+    ["REST.GET.BUCKETVERSIONS", 8, "List"],
+    ["REST.GET.BUCKETPOLICY", 1, "Read"],
+    ["REST.PUT.OBJECT", 5, "Write"],
+    ["REST.POST.UPLOAD", 5, "Write"],
+    ["REST.COPY.OBJECT", 5, "Write"],
+    ["REST.COPY.OBJECT_GET", 1, "Read"], // the source of a copy (code-review F2)
+    ["REST.COPY.PART_GET", 1, "Read"], // the source of one part of a copy (code-review F13)
+    ["REST.COPY.PART", 5, "Write"],
+    ["REST.DELETE.OBJECT", 7, "Delete"],
+    ["BATCH.DELETE.OBJECT", 7, "Delete"],
+    ["REST.POST.MULTI_OBJECT_DELETE", 7, "Delete"],
+    ["REST.OPTIONS.PREFLIGHT", 99, "Other"],
+    ["S3.EXPIRE.OBJECT", 99, "Other"],
+    ["unusual", 99, "Other"],
+  ])("with the activity of %s", (operation, activity, name) => {
+    const { event, names } = convert({ ...request, operation });
     expect([event.activity_id, event.activity_name]).toEqual([activity, activity === 99 ? operation : undefined]);
+    expect(names.activity_id).toBe(name);
   });
 
   it("as a Failure when it has an error code", () => {
-    expect(convert({ ...request, error_code: "AccessDenied" }).event).toMatchObject({ status_id: 2, status_code: "AccessDenied" });
+    const { event, names } = convert({ ...request, error_code: "AccessDenied" });
+    expect(event).toMatchObject({ status_id: 2, status_code: "AccessDenied" });
+    expect(names.status_id).toBe("Failure");
   });
 
   it("names a folder by its whole key", () => {
@@ -124,11 +127,11 @@ describe("an S3 request with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
     ["written as -", Object.fromEntries(Object.keys(request).map((name) => [name, "-"]))],
     ["left out", {}],
   ])("states the gaps in required fields and leaves out the others, when values are %s", (_name, gaps) => {
-    const { event, missing } = convert({ ...gaps, time: TIME });
+    const { event, names, missing } = convert({ ...gaps, time: TIME });
     expect(without(event, "metadata", "raw_data", "time")).toEqual({
       class_uid: 6005,
       category_uid: 6,
-      activity_id: 0, // Unknown
+      activity_id: 0,
       type_uid: 600500,
       severity_id: 0,
       cloud: { provider: "AWS" },
@@ -138,6 +141,7 @@ describe("an S3 request with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
       databucket: { name: NOT_PROVIDED, type_id: 1 },
       status_id: 1,
     });
+    expect(names.activity_id).toBe("Unknown");
     expect(missing).toEqual([
       "actor.user.name", "actor.user.uid", "api.operation", "databucket.name", "http_response.code", "src_endpoint.ip",
     ]);

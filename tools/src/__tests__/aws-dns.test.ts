@@ -48,8 +48,10 @@ describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () 
     });
   });
 
-  // The names of the numbers are the captions in events/network/dns_activity.json at 2d20903.
-  it.each<[string, number, string]>([
+  // The third value is the text in the event. It is also the official name of the number, except
+  // where a fourth value gives that name. Both are written by hand, and the name is compared
+  // with the schema copy.
+  it.each<[string, number, string, string?]>([
     ["NOERROR", 0, "NoError"],
     ["FORMERR", 1, "FormError"],
     ["SERVFAIL", 2, "ServError"],
@@ -70,11 +72,13 @@ describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () 
     ["BADALG", 21, "BADALG"],
     ["BADTRUNC", 22, "BADTRUNC"],
     ["BADCOOKIE", 23, "BADCOOKIE"],
-    ["BADSIG", 99, "BADSIG"], // Other
-    ["noerror", 99, "noerror"], // Other
-    ["constructor", 99, "constructor"], // Other
-  ])("with the result %s as %i, %s", (rcode, rcode_id, name) => {
-    expect(convert({ ...query, rcode }).event).toMatchObject({ rcode_id, rcode: name });
+    ["BADSIG", 99, "BADSIG", "Other"],
+    ["noerror", 99, "noerror", "Other"],
+    ["constructor", 99, "constructor", "Other"],
+  ])("with the result %s as %i, %s", (rcode, rcode_id, text, name = text) => {
+    const { event, names } = convert({ ...query, rcode });
+    expect(event).toMatchObject({ rcode_id, rcode: text });
+    expect(names.rcode_id).toBe(name);
   });
 
   it("without the one dot at the end of the name", () => {

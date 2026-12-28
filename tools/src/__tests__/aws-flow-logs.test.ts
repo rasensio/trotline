@@ -71,12 +71,13 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
     expect(without(convert(numbers).event, "raw_data")).toEqual(without(convert(flow).event, "raw_data"));
   });
 
-  it.each<[string, Json]>([
-    ["REJECT", { action_id: 2, action: "Denied" }],
-    ["accept", { action_id: 99, action: "accept" }], // Other
-  ])("with the action %s", (action, expected) => {
-    const { event, missing } = convert({ ...flow, action });
+  it.each<[string, Json, string]>([
+    ["REJECT", { action_id: 2, action: "Denied" }, "Denied"],
+    ["accept", { action_id: 99, action: "accept" }, "Other"],
+  ])("with the action %s", (action, expected, name) => {
+    const { event, names, missing } = convert({ ...flow, action });
     expect(event).toMatchObject(expected);
+    expect(names.action_id).toBe(name);
     expect(missing).toEqual([]);
   });
 
@@ -106,7 +107,7 @@ describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
     ["written as -", Object.fromEntries(Object.keys(flow).map((name) => [name, "-"]))],
     ["left out", {}],
   ])("states the gaps in required fields and leaves out the others, when values are %s", (_name, gaps) => {
-    const { event, missing, scope } = convert({ ...gaps, start: START });
+    const { event, names, missing, scope } = convert({ ...gaps, start: START });
     expect(without(event, "metadata", "raw_data", "time", "start_time")).toEqual({
       class_uid: 4001,
       category_uid: 4,
@@ -115,11 +116,12 @@ describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
       severity_id: 0,
       cloud: { provider: "AWS" },
       device: { type_id: 0, name: NOT_PROVIDED },
-      action_id: 0, // Unknown
+      action_id: 0,
       src_endpoint: { name: NOT_PROVIDED },
       dst_endpoint: { name: NOT_PROVIDED },
       connection_info: { direction_id: 0 },
     });
+    expect(names.action_id).toBe("Unknown");
     expect(missing).toEqual(["action_id", "cloud.account.uid", "device.interface_uid", ...noTraffic.slice(1)]);
     expect(scope).toBe("unknown");
   });

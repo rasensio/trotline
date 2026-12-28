@@ -57,42 +57,42 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
     });
   });
 
-  it.each<[number | string | undefined, number]>([
-    [undefined, 0], // Unknown
-    [0.9, 0], // Unknown
-    [1, 2], // Low
-    [3.9, 2], // Low
-    [4, 3], // Medium
-    [6.9, 3], // Medium
-    [7, 4], // High
-    [8.9, 4], // High
-    [9, 5], // Critical
-    [10, 5], // Critical
-    ["7.5", 4], // High
-    ["high", 0], // Unknown
-  ])("with the level of the score %s", (Severity, level) => {
-    const { event, missing } = convert({ ...finding, Severity });
-    expect(event.severity_id).toBe(level);
+  it.each<[number | string | undefined, number, string]>([
+    [undefined, 0, "Unknown"],
+    [0.9, 0, "Unknown"],
+    [1, 2, "Low"],
+    [3.9, 2, "Low"],
+    [4, 3, "Medium"],
+    [6.9, 3, "Medium"],
+    [7, 4, "High"],
+    [8.9, 4, "High"],
+    [9, 5, "Critical"],
+    [10, 5, "Critical"],
+    ["7.5", 4, "High"],
+    ["high", 0, "Unknown"],
+  ])("with the level of the score %s", (Severity, level, name) => {
+    const { event, names, missing } = convert({ ...finding, Severity });
+    expect([event.severity_id, names.severity_id]).toEqual([level, name]);
     const score = Number(Severity);
     expect(event.unmapped.Severity).toBe(Number.isNaN(score) ? undefined : score);
     expect(missing).toEqual(Number.isNaN(score) ? ["severity_id"] : []);
   });
 
-  it.each<[string, Json, number, string]>([
-    ["updated later", {}, 2, UPDATED], // Update
-    ["never updated", { UpdatedAt: undefined }, 1, CREATED], // Create
-    ["updated when it was created", { UpdatedAt: CREATED }, 1, CREATED], // Create
-    ["with an unreadable update", { UpdatedAt: "not-a-time" }, 1, CREATED], // Create
-  ])("with the activity and time of a finding %s", (_name, more, activity, time) => {
-    const { event } = convert({ ...finding, ...more });
-    expect([event.activity_id, event.time]).toEqual([activity, Date.parse(time)]);
+  it.each<[string, Json, number, string, string]>([
+    ["updated later", {}, 2, "Update", UPDATED],
+    ["never updated", { UpdatedAt: undefined }, 1, "Create", CREATED],
+    ["updated when it was created", { UpdatedAt: CREATED }, 1, "Create", CREATED],
+    ["with an unreadable update", { UpdatedAt: "not-a-time" }, 1, "Create", CREATED],
+  ])("with the activity and time of a finding %s", (_name, more, activity, name, time) => {
+    const { event, names } = convert({ ...finding, ...more });
+    expect([event.activity_id, names.activity_id, event.time]).toEqual([activity, name, Date.parse(time)]);
     expect(event.metadata.original_time).toBe(time);
     expect(event.finding_info.created_time).toBe(Date.parse(CREATED));
   });
 
   it.each([undefined, "not-a-time"])("with an Unknown activity when the creation time is %s", (CreatedAt) => {
-    const { event, missing } = convert({ ...finding, CreatedAt });
-    expect([event.activity_id, event.time]).toEqual([0, Date.parse(UPDATED)]);
+    const { event, names, missing } = convert({ ...finding, CreatedAt });
+    expect([event.activity_id, names.activity_id, event.time]).toEqual([0, "Unknown", Date.parse(UPDATED)]);
     expect(event.finding_info).not.toHaveProperty("created_time");
     expect(missing).toEqual(["finding_info.created_time"]);
   });
