@@ -47,3 +47,19 @@
 **Decided:** ended the session once implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 7. AC-4 does not reach numbers taken from the mapping document — ac4-iam-calls
+
+**Source:** `requirements.md`, AC-4; `design.md`, decision 3
+**Instruction:** "IF a number is changed to another valid one with a different name, in both the normalizer and the expected number of its test"
+**Decided:** read "the expected number of its test" as a number written in a test. For 32 of the 48 IAM calls the number comes from `docs/ocsf-aws-mapping.md`, and changing it there and in the normalizer passes. No test was added; `test-results.md` states the limit.
+**Type:** interpretation
+**Why:** the design chose one call for each activity, and comparing the document with the names is out of scope. To switch, add the 32 other calls with their names to the table in `aws-cloudtrail.test.ts`.
+
+## 8. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once testing was complete; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.

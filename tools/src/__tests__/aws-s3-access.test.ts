@@ -21,6 +21,7 @@ const request: Json = {
 };
 const convert = (record: Json) => convertLine(s3Access, record);
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("an S3 request becomes Datastore Activity (20261227-aws-normalizers/AC-3)", () => {
   it("with every value that the document names", () => {
     expect(convert(request)).toEqual({

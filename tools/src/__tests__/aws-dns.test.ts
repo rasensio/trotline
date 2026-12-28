@@ -18,6 +18,7 @@ const query: Json = {
 };
 const convert = (record: Json) => convertLine(resolverDns, record);
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a DNS query becomes DNS Activity (20261227-aws-normalizers/AC-3)", () => {
   it("with every value that the document names", () => {
     expect(convert(query)).toEqual({

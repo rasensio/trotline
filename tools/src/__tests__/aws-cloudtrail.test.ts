@@ -67,6 +67,7 @@ const common = (record: Json) => ({
 });
 const alex = { uid: user.arn, name: "alex", type: "IAMUser", account: { uid: "111122223333" } };
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-3
 describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
   it("API Activity", () => {
     const result = convert(apiCall);
@@ -223,6 +224,7 @@ describe("the class of a CloudTrail event (20261227-aws-normalizers/AC-3, 202612
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the activity of an API call (20261227-aws-normalizers/AC-3)", () => {
   it.each<[boolean, string, number, string]>([
     [true, "ListBuckets", 5, "List"],
@@ -242,6 +244,7 @@ describe("the activity of an API call (20261227-aws-normalizers/AC-3)", () => {
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the status of a CloudTrail event (20261227-aws-normalizers/AC-3)", () => {
   it("is Failure with the code and message of an error", () => {
     const { event, names } = convert({ ...apiCall, errorCode: "AccessDenied", errorMessage: "Not allowed" });

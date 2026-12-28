@@ -23,6 +23,7 @@ const finding: Json = {
 };
 const convert = (record: Json) => convertOne(guardDuty, record);
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normalizers/AC-3)", () => {
   it("with every value that the document names", () => {
     expect(convert(finding)).toEqual({
