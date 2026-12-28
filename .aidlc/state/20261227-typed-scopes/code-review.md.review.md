@@ -11,6 +11,8 @@ Second pass: the same range, HEAD `3205749`, read again from the merge base. The
 
 Third pass: the same range, HEAD `84da080`, read again from the merge base `380f771`. The fixes are in `74bdba7`. F17 to F20 are new.
 
+Fourth pass: the same range, HEAD `652e5e0`, read again from the merge base `380f771`. The fix is in `def4fc3`. F21 to F24 are new.
+
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -298,9 +300,84 @@ Third pass: the same range, HEAD `84da080`, read again from the merge base `380f
   - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
   - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
 - **Suggestion:** Do not change AC-3 in place. Give entries 14 and 17 the type `open-question`: both already say how to switch, and autopilot then waits at the pull request until a person has answered, whatever `stop_at` says. I could not read `stop_at` for this run. The person then keeps the behaviour and amends AC-3 through the amendment of the requirements skill, or has it changed. Or set this finding to `accepted-risk` with the reason, and have `code-review.md` say that AC-3 is narrowed and not amended. Records only, so no test can show it.
-- **Status:** resolved (def4fc3). AC-3 is kept in place of being narrowed: `scopes.leftOut` now counts every scope whose ID is not listed, and its entry stays, so no status is lost. Entries 14 and 17 say so and are interpretations again. Tests in `scope-answers.test.ts` and `scope-prompt.test.ts`.
+- **Status:** resolved (def4fc3). AC-3 is kept in place of being narrowed: `scopes.leftOut` now counts every scope whose ID is not listed, and its entry stays, so no status is lost. Entries 14 and 17 say so and are interpretations again. Tests in `scope-answers.test.ts` and `scope-prompt.test.ts`. Fourth pass: confirmed. `tools/src/tools.ts:102-104` counts as left out every scope without a listed ID, with or without an entry. AC-3 allows that for a list that is too long: the answer says how many, and every entry keeps its status. `requirements.md` still has one commit, `5d5426b`, so no criterion was rewritten. The checks at `scope-answers.test.ts:244` and `:264` and the phrase at `scope-prompt.test.ts:36` test it, and the first and the last cite `code-review F19`. The brief says that four tests fail with the code and prompts of `84da080`. `npm test` on `652e5e0`, exit 0, 2,029 of 2,029. No stop is weaker: `leftOut` can only grow, and without configured scopes the prompt treats it as a mismatch. The type `interpretation` is right for both entries: "too long to return in full" names no size, and the entries choose one. One reading is left for a person: an ID of 257 to 1,000 characters is not listed also when it is the only long one, where the limit for all IDs together would still hold it. "Again" holds only for entry 17; entry 14 was a deviation from the start. For the `Review:` lines of both entries, see F23.
 
 ## F20: No pack installed — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows six packs, all "not installed". The brief carries no compliance check result, so no control was judged, and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: The new prompt sentence stands between a stop rule and what it refers to [minor] [resolved]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** workflow/system-prompt.md:152-156, adapters/claude-code/prompt.md:205-209
+- **Issue:** No vulnerability found. One wording point is new, from `def4fc3`.
+  - **The sentence.** The prompt now reads: "`scopes.leftOut` means that more scopes were found than are listed: say how many. It also counts the entries with `idLength`. When no scopes are configured, treat those too as a mismatch, because you cannot compare them." Before the fix, "those" could only be the scopes that are not listed. Now the nearest noun is "the entries with `idLength`".
+  - **The state.** No `SEC_SCOPES`. A source holds 25 accounts. The analyst has added the 20 listed ones to the case by replies, which the prompt allows. Five have no entry, and `leftOut` is 5. The stop for those five rests on this one sentence. A model that reads "those" as the `idLength` entries finds none and goes on.
+  - **Why minor.** The sentence after it, "The same holds for an entry with `idLength`", only makes sense when "those" are the scopes that are not listed. So the stricter reading is also the more natural one. In most states the listed scopes are a mismatch already. The phrase in `scope-prompt.test.ts:35` holds the words, not what they refer to. Not confirmed by reading: how a model reads it.
+
+  Checked again from `380f771`, with nothing found:
+  - **`leftOut` (F19).** It is `all.length` minus the entries with a listed ID, so it only grows. A replaced entry keeps its source, type, status and count. `statusOf` still runs on the real ID, at `tools/src/tools.ts:91`, before `withListedIds` at `:102`. A log cannot write `idLength` or `leftOut`.
+  - **With configured scopes.** `leftOut` asks the agent only to say a number. Every status of every source still has an entry, so nothing that stops the agent is hidden.
+  - **The old stops.** Each stop sentence of `main` about `account` has a successor: the Phase 1 check, the guardrail, "Blocked phase" and "Never resolve a blocker by silently investigating". `def4fc3` removes no sentence. All 38 phrases of `RULES` are in both prompts.
+  - **Trust boundaries.** Settings are read once and a wrong entry stops the start. `start.sh` quotes its values and never evaluates them. A scope comes only from the record's own field. Unknown is `blocked`, no configuration is `notCompared`, a missing policy is the strict one. No tool has a new parameter; the test of AC-13 is unchanged. All fields leave through `json()`.
+  - **Secrets and dependencies.** No secret is in the diff; all IDs are invented. `def4fc3` changes no package file. `npm audit` on `652e5e0`: 0 vulnerabilities.
+  - **Check results.** `npm run build` exit 0 and `npm test` exit 0 (2,029 of 2,029) on `652e5e0`, macOS, Node 24.15.0. Linux, Node 22.24.0: 2,028 passed, 1 skipped.
+- **Suggestion:** Name the noun, or move the new sentence behind the rule for `idLength`. For example: "When no scopes are configured, treat every scope that is not listed as a mismatch, because you cannot compare it." Update the phrases in `RULES` and rebuild the generated prompt. Or set this to `accepted-risk`, with the reason that the next sentence fixes the reading.
+- **Status:** resolved (ad842d3). The rule names its noun: "treat every scope that is not listed as a mismatch". The sentence about the count stands behind both rules. `RULES` holds both phrases.
+
+## F22: No findings — adversarial, fourth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** def4fc3, whole diff
+- **Issue:** What was checked, and what could not be:
+  - **Trace of `def4fc3`.**
+    - `tools/src/tools.ts:102-107` (`shown` and the new `leftOut`): F19.
+    - The sentence in `workflow/system-prompt.md` and `adapters/claude-code/prompt.md`, and its phrase in `scope-prompt.test.ts:36`: F19.
+    - Two added checks in `scope-answers.test.ts:243-244` and `:264`: F19.
+    - `docs/ocsf-aws-mapping.md:702-703`: F19, and AC-19.
+    - Entries 14 and 17 in `unattended-stops.md`: F19. See F23.
+    - `docs/ARCHITECTURE.md:258-259`: the commit message does not name it. It traces to T10 and AC-25, and it closes the open point of F18 about which run the document holds. The figures match the brief: 5.6 s, 0.23 s, 1.2 GB.
+    - `652e5e0` changes only the findings file.
+  - **The count.** Traced by hand for three states. One ID of 100,000 characters beside one account: `leftOut` 1. Twenty-one scopes of which 19 are long: one has no entry, and `leftOut` is 21 minus the listed ones. Thirty short accounts: `leftOut` stays 12, as before the fix. `found.length` plus `leftOut` is no longer the number of scopes; the mapping document says so in words.
+  - **Tests.** The brief says that four tests fail with the code and prompts of `84da080`. I found no test that passes with the code removed.
+  - **AC-24.** `leftOut` is now in more answers and costs about 20 characters. `answer-size.test.ts` passes in `npm test` on `652e5e0`, exit 0.
+  - **Stored results.** `def4fc3` changes none. Four read this pass: the deleted line is `account`, and the added lines are scope fields.
+  - **Docs against code.** `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, both prompts and the deployment record match the code at `652e5e0`. One stale line in `design.md` is in F23.
+  - **The rest of the change.** Read again from `380f771`. Nothing new. The traces of F7, F14 and F18 stand.
+  - **Not confirmed:**
+    - `npm run benchmark` on a commit. It ran on the tree of `def4fc3` before the commit existed.
+    - Which search was the slowest in that run. The document names `evidence_aggregate` with `{"mode":"sourceIP"}`.
+    - A build or test on the tree merged with `origin/main`. `git merge-tree` shows no conflict.
+    - The Docker images of the demo, a real session with the new prompt, and the check on GitHub.
+- **Suggestion:** None.
+- **Status:** open
+
+## F23: Entries 14 and 17 carry a watcher's mark from the fix commit, and entry 17 says its mark was taken out [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-typed-scopes/unattended-stops.md:118-121, .aidlc/state/20261227-typed-scopes/unattended-stops.md:144-147, .aidlc/state/20261227-typed-scopes/design.md:147
+- **Issue:** `def4fc3` changes both entries from `deviation` to `interpretation`. The same commit adds to each "**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)".
+  1. **Entry 17 contradicts itself.** Line 146 says: "so its mark was taken out." Line 147 is the mark.
+  2. **Entry 14 has its first mark.** It was a deviation since `58d00f7` and had none. The autopilot skill lets the watcher keep only routine entries. So the change of type is what moved both entries from "a person looks" to "kept by the watcher", in the commit that changed their text. I agree with the type (F19). But these two entries decide how a safeguard lists what it found. Not confirmed: who wrote the two lines, and whether `aidlc autopilot pending` listed the entries first. I cannot run it.
+  3. **The accepted risk of F15 now rests on `code-review.md` alone.** It does not exist at `652e5e0`. It must name entries 12, 14, 17 and 18 for a person, as the brief says it will.
+  4. **Entry 14 does not quote the words it rests on.** `unattended.md` asks for "the exact text" under **Instruction:**. The entry quotes the first sentence of AC-3 and paraphrases the IF clause. Entry 17 does the same.
+  5. **`design.md:147`** says that `leftOut` "gives the number of scopes that are not shown". It now also counts scopes that have an entry without their ID. Step 4 of the review skill asks a fix to correct every copy of a claim.
+
+  Other rules, checked again with no rule broken:
+  - `departures.md`: AC-3 is unchanged, and the code now does what its IF clause says. No criterion was narrowed or rewritten in place.
+  - `secure-defaults.md`: see F21. The list keeps its length limits.
+  - `accessibility.md`: no user interface. `api-conventions.md`: REST only; `def4fc3` adds no field.
+  - `lessons-digest.md`: no entries. `style-guide.md`: 2-space indentation and camelCase are kept.
+  - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
+  - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
+- **Suggestion:** In entry 17, say what happened: the mark was taken out, and the watcher kept the entry again after the change. Quote the IF clause of AC-3 in both entries. Correct `design.md:147`. In `code-review.md`, say that entries 14 and 17 were deviations until `def4fc3`, that only the watcher kept them, and that `aidlc autopilot review 20261227-typed-scopes` overturns a keep before the merge. Name the one reading from the status of F19. Records only, so no test can show it.
+- **Status:** resolved (ad842d3). Entry 17 says what happened to its mark, both entries quote the IF clause of AC-3, and `design.md` has a dated note. `code-review.md` names the entries for a person. Records only, so no test can show it.
+
+## F24: No pack installed — compliance, fourth pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a
