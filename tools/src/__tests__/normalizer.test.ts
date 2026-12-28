@@ -27,7 +27,7 @@ const standIn: Normalizer = {
 };
 
 describe("normalizeRecord", () => {
-  it("carries several events from one record, each with its own missing fields (AC-1, AC-6)", () => {
+  it("carries several events from one record, each with its own missing fields (20261227-normalizer-interface/AC-1, 20261227-normalizer-interface/AC-6)", () => {
     const events: [NormalizedEvent, NormalizedEvent] = [
       { event: authentication, missing: ["src_endpoint.ip"] },
       { event: apiActivity, missing: ["actor.user.uid", "resources[].name"] },
@@ -36,19 +36,19 @@ describe("normalizeRecord", () => {
     expect(result).toEqual({ outcome: "converted", events, original: "record", scope: TENANT });
   });
 
-  it("does not let a converted record have no event (AC-1, AC-2)", () => {
+  it("does not let a converted record have no event (20261227-normalizer-interface/AC-1, 20261227-normalizer-interface/AC-2)", () => {
     // The build fails when this stops being an error.
     // @ts-expect-error an empty list is not allowed
     const empty: Conversion = { outcome: "converted", events: [] };
     expect(empty.outcome).toBe("converted");
   });
 
-  it.each(["no-event", "unparsed", "unclassified"] as const)("carries the reason for %s (AC-2)", (outcome) => {
+  it.each(["no-event", "unparsed", "unclassified"] as const)("carries the reason for %s (20261227-normalizer-interface/AC-2)", (outcome) => {
     const result = normalizeRecord(returning({ outcome, reason: "fixed text" }), "record", { scope: TENANT });
     expect(result).toEqual({ outcome, reason: "fixed text", original: "record", scope: TENANT });
   });
 
-  it("accounts for every record of a set, also after a crash (AC-3)", () => {
+  it("accounts for every record of a set, also after a crash (20261227-normalizer-interface/AC-3)", () => {
     const records = ['{"kind":"sign-in"}', "{ broken", '{"kind":"heartbeat"}', '{"kind":"new"}', 7, '{"kind":"sign-in"}'];
     const results = records.map((record) => normalizeRecord(standIn, record, { scope: TENANT }));
     expect(results.map(({ outcome }) => outcome)).toEqual([
@@ -62,7 +62,7 @@ describe("normalizeRecord", () => {
     expect(results.map(({ original }) => original)).toEqual(records);
   });
 
-  it("does not repeat the text of a crash (AC-2)", () => {
+  it("does not repeat the text of a crash (20261227-normalizer-interface/AC-2)", () => {
     const record = "planted-secret";
     // Guards against a runtime that no longer puts the record into the message.
     expect(() => JSON.parse(record)).toThrow(/planted/);
@@ -75,7 +75,7 @@ describe("normalizeRecord", () => {
     });
   });
 
-  it("returns the original as the same value (AC-5)", () => {
+  it("returns the original as the same value (20261227-normalizer-interface/AC-5)", () => {
     const record = { nested: { list: [1, null] } };
     const before = structuredClone(record);
     for (const conversion of [
@@ -97,7 +97,7 @@ describe("normalizeRecord", () => {
     ["the context, when the record has a blank type", { type: "", id: "example-tenant-2" }, TENANT, TENANT],
     ["nobody", undefined, "unknown", "unknown"],
     ["nobody, when the context has a blank ID", undefined, { type: "tenant", id: "" }, "unknown"],
-  ])("takes the scope from %s (AC-7)", (_from, fromRecord, given, expected) => {
+  ])("takes the scope from %s (20261227-normalizer-interface/AC-7)", (_from, fromRecord, given, expected) => {
     for (const conversion of [
       { scope: fromRecord, outcome: "converted", events: [signIn] },
       { scope: fromRecord, outcome: "unclassified", reason: "fixed text" },
@@ -106,7 +106,7 @@ describe("normalizeRecord", () => {
     }
   });
 
-  it("gives the context to the normalizer (AC-7)", () => {
+  it("gives the context to the normalizer (20261227-normalizer-interface/AC-7)", () => {
     const seen: unknown[] = [];
     const normalizer: Normalizer = {
       convert(original, context) {

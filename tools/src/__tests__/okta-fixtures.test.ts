@@ -43,7 +43,7 @@ const realIds = (text: string) =>
   [...text.matchAll(/"(?:id|uuid|externalSessionId)":"([^"]*)"/g)].map(([, id]) => id).filter((id) => !id.startsWith("example-"));
 
 describe("the Okta fixtures", () => {
-  it("cover the five event types, with a failed and a successful sign-in (AC-9)", () => {
+  it("cover the five event types, with a failed and a successful sign-in (20261227-normalizer-interface/AC-9)", () => {
     const records = lines(events).map((line) => JSON.parse(line));
     expect([...new Set(records.map(({ eventType }) => eventType))].sort()).toEqual(TYPES);
     const signIns = records.filter(({ eventType }) => eventType === "user.session.start");
@@ -52,7 +52,7 @@ describe("the Okta fixtures", () => {
     expect(results).toContain("FAILURE");
   });
 
-  it("hold the records that the trial must not convert (AC-14)", () => {
+  it("hold the records that the trial must not convert (20261227-normalizer-interface/AC-14)", () => {
     const [broken, list, unknown, badTime, ...rest] = lines(unusable);
     expect(rest).toEqual([]);
     expect(() => JSON.parse(broken)).toThrow();
@@ -65,7 +65,7 @@ describe("the Okta fixtures", () => {
   it.each([
     ["events.jsonl", events],
     ["unusable.jsonl", unusable],
-  ])("hold only fictional identifiers and no secret in %s (AC-10)", (_name, text) => {
+  ])("hold only fictional identifiers and no secret in %s (20261227-normalizer-interface/AC-10)", (_name, text) => {
     // Guards against passing because nothing was found.
     expect(addresses(text)).not.toEqual([]);
     expect(domains(text)).not.toEqual([]);

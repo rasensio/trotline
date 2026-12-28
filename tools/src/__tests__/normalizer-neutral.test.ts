@@ -38,7 +38,7 @@ const ALLOWED = new Set(
 const unknownNames = (text: string) =>
   (text.match(/\p{Lu}+(?!\p{Ll})|\p{Lu}\p{Ll}+/gu) ?? []).filter((word) => !ALLOWED.has(word));
 
-describe("the normalizer interface names no vendor (AC-4)", () => {
+describe("the normalizer interface names no vendor (20261227-normalizer-interface/AC-4)", () => {
   const { files, packages } = reachedFrom(INTERFACE);
 
   it("is checked together with everything it imports", () => {

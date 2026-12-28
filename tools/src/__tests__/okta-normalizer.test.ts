@@ -201,7 +201,7 @@ describe("the trial on Okta events", () => {
   });
 
   it.each(EXPECTED.map((expected, i) => ({ ...expected, line: events[i] })))(
-    "converts $name (AC-11, AC-12, AC-14)",
+    "converts $name (20261227-normalizer-interface/AC-11, 20261227-normalizer-interface/AC-12, 20261227-normalizer-interface/AC-14)",
     ({ line, event, missing }) => {
       const result = convert(line);
       expect(single(result)).toEqual({ event, missing });
@@ -216,11 +216,11 @@ describe("the trial on Okta events", () => {
     ["a JSON list", 1, "unparsed", "the record is not a JSON object"],
     ["an unknown event type", 2, "unclassified", "the event type is missing or not known"],
     ["an unreadable time", 3, "unparsed", "the record has no usable time"],
-  ])("reports %s with fixed text, and keeps the original (AC-14)", (_name, i, outcome, reason) => {
+  ])("reports %s with fixed text, and keeps the original (20261227-normalizer-interface/AC-14)", (_name, i, outcome, reason) => {
     expect(convert(unusable[i])).toEqual({ outcome, reason, original: unusable[i], scope: TENANT });
   });
 
-  it("accounts for every record of both files (AC-3)", () => {
+  it("accounts for every record of both files (20261227-normalizer-interface/AC-3)", () => {
     const outcomes = [...events, ...unusable].map((line) => convert(line).outcome);
     expect(outcomes.filter((outcome) => outcome === "converted")).toHaveLength(events.length);
     expect(outcomes).toHaveLength(events.length + unusable.length);
@@ -305,7 +305,7 @@ describe("records with other content than the fixtures", () => {
     ],
     ["a scope that is no tenant", events[0], { type: "account", id: "example-account" }, { user: alex }, ["metadata.tenant_uid"]],
     ["a time with an offset", changed(0, { published: "2026-01-15T12:00:00+02:00" }), TENANT, { time: Date.UTC(2026, 0, 15, 10) }, []],
-  ])("converts %s (AC-6, AC-12)", (_name, record, scope, event, missing) => {
+  ])("converts %s (20261227-normalizer-interface/AC-6, 20261227-normalizer-interface/AC-12)", (_name, record, scope, event, missing) => {
     const result = single(convert(record, scope));
     expect(result.event).toMatchObject(event);
     expect(result.missing).toEqual(missing);
@@ -331,7 +331,7 @@ describe("records with other content than the fixtures", () => {
     },
   );
 
-  it("calls a record of an unknown type unclassified, even without a time (AC-2)", () => {
+  it("calls a record of an unknown type unclassified, even without a time (20261227-normalizer-interface/AC-2)", () => {
     for (const eventType of ["planted-type", "constructor", "", null, undefined]) {
       expect(convert(JSON.stringify({ eventType })).outcome).toBe("unclassified");
     }
@@ -348,7 +348,7 @@ describe("records with other content than the fixtures", () => {
     }
   });
 
-  it("never quotes a record in a reason (AC-2)", () => {
+  it("never quotes a record in a reason (20261227-normalizer-interface/AC-2)", () => {
     for (const record of ["planted", '"planted"', '{"eventType":"planted"}', changed(0, { published: "planted" }), 7]) {
       const result = convert(record);
       if (result.outcome === "converted") throw new Error("must not be converted");
@@ -357,7 +357,7 @@ describe("records with other content than the fixtures", () => {
   });
 });
 
-describe("the converter uses the interface as it is (AC-13)", () => {
+describe("the converter uses the interface as it is (20261227-normalizer-interface/AC-13)", () => {
   /** Ways around the type checker: casts, non-null assertions, `any`, and compiler overrides. */
   function workarounds(source: string): string[] {
     const file = ts.createSourceFile("converter.ts", source, ts.ScriptTarget.ES2022, true);
