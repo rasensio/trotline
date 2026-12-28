@@ -82,3 +82,11 @@
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances, such as `20261227-aws-reference-results`, made the same choice. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 11. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** closed the review phase, committed on the instance branch and ended the session. Nothing was pushed, merged or released, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns those steps.

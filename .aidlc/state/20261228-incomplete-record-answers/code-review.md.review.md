@@ -155,3 +155,50 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows all six packs as "not installed". No check was run, no control applies, and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F15: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (head e29f065), read again in full; the fix commit 449c098
+- **Issue:** Checked again against `.aidlc/guidance/secure-defaults.md`; nothing to report. What F1 and F9 say still holds at this head. What 449c098 changes at the trust boundaries:
+  - **File paths:** the temporary folder still comes from `mkdtempSync` (`incomplete-records.test.ts:435`) and is removed in `afterAll` (`:441-445`), now also when no client was made. No path comes from input.
+  - **Deserialization, subprocess, query construction, network, authentication:** nothing added. The commit changes a type, an optional call, and three comments in the test file, and one table row in `test-results.md`.
+  - **Secrets:** none added. The fixture and the built records hold the same placeholder values as before.
+  - **Dependencies:** `package.json` and `package-lock.json` do not change in `git diff main...HEAD`. `npm audit` on e29f065 reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings — adversarial, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (head e29f065); the fix commits a9870f4 and 449c098; the instance records
+- **Issue:** Nothing new to report, and no resolved finding is reopened. What was checked:
+  - **F2 (a9870f4): holds.** The comment at `incomplete-records.test.ts:396-399` names what the block traces to and says the mapping document does not list these answers. The test names at `:449` and `:457` name `evidence_search`. `tasks.md` has the note after T4, `design.md` the table of the eight answers, and `requirements.md`, "Out of scope", the hand-over. Wording only; the status line says why no test can show it.
+  - **F3 (a9870f4): holds.** The tests at `:464-472` cite `code-review F3` (`:461`) and search for the role ARN, two spaces and the address. With `matches` (`local-bundle.ts:128`) only the `no-user-agent` event has nothing between the two; every other built event has `example-agent` there.
+  - **F4 (a9870f4, 449c098): holds.** The row at `:347` and the test at `:356-360` are there, and both now cite `code-review F4` (`:346`, `:355`). The `queryName` test is the one that pins the empty text of `normalizeDns` (`local-bundle.ts:330`).
+  - **F10 (449c098): holds.** `afterAll` at `:441-445` calls `other?.close()` and then `rmSync`, so a missing client no longer stops the removal. The status line gives the reason for no lasting test. The brief's result confirms both points left unconfirmed in the block: with `connect(dir)` replaced by a throw in a temporary copy, Vitest reported "setup fails", 71 passed and 10 skipped, no TypeError, and no `incomplete-records-*` folder was left. The 10 skipped tests are the 10 of that block.
+  - **F11 (449c098): holds.** The row "AC-9, AC-13" of `test-results.md`, "Coverage", now names the fourth block. Docs only.
+  - **F5:** this pass has a Linux result on the head commit; see the check results below.
+  - **The whole change, again.** The expected answers of all five describe blocks follow from `local-bundle.ts`, `tools.ts` and `time-window.ts` as read at this head: sorting by `eventTime` puts `unreadable-time` last, `num("-")` gives the `null` port, findings are sorted by score before `limit`, and `inWindow` drops an unreadable time only with a bound. AC-1 to AC-13 each have their tests; the six tools and `principal` are covered for `not provided by source`. The differences table in `docs/ocsf-aws-mapping.md` (`:542-559`) has a test for each of its twelve rows, as the coverage table in `requirements.md` says.
+  - **Counts.** The test file has 81 tests (8, 31, 24, 8 and 10 by block). 449c098 adds none, so the 533 in `test-results.md` and `deployment-record.md` stands.
+  - **Hunk tracing.** 449c098: the two comments trace to F4, the `Client | undefined` type, the `other!` in `callOther` and the `afterAll` change to F10, the table row to F11. `git diff 449c098 e29f065 --stat` lists only `code-review.md.review.md`. Outside `.aidlc/`, the change is still the five fixture files and the test file (AC-14).
+  - **Small remains in `afterAll`, not findings.** If `other.close()` itself rejects, `rmSync` is skipped, because it is not in a `finally`. If `mkdtempSync` throws, `dir` is undefined and `rmSync` throws a second error. Both need a run that already fails, and the first leaves one file of made-up records.
+  - **Check results this pass rests on, all on e29f065 with a clean tree.** `npm run build`, macOS, Node 24.15.0, exit 0. `npm test`, same machine, 19 files and 533 tests passed. The same two commands in a `node:22-bookworm` container (Node v22.24.0), from `git archive HEAD`: build exit 0, 19 files and 533 tests passed. The count "45 of 47" breakages in `test-results.md` still cannot be checked from the files.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/context/style-guide.md; .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md
+- **Issue:** Nothing to report. The lines 449c098 changes keep 2-space indentation, camelCase names and ungrouped imports, and add no import. Accessibility and API conventions do not apply: there is no user interface and no REST endpoint. The lessons digest has no entries. `.aidlc/context/constitution.md` and `.aidlc/context/decisions.md` do not exist, as read in this pass. Lint was not run; the project has no lint command.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows all six packs (aspice, gdpr, gxp, iso27001, soc2, sox) as "not installed". No check was run, no control applies, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
