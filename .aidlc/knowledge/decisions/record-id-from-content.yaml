@@ -1,0 +1,11 @@
+id: record-id-from-content
+type: decision
+name: Make record IDs from content, not position
+description: First 32 hexadecimal characters of SHA-256 over the file name, the number of equal
+  records before it in that file, and the exact text. A line number would change when records are
+  added, and flow logs have no ID of their own.
+confidence: 0.9
+source: .aidlc/state/20261227-evidence-honesty/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T18:47:41.094Z

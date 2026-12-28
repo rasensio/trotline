@@ -47,3 +47,27 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 7. The new ID is returned as `original.id` — id-placement
+
+**Source:** `requirements.md`, AC-1, AC-5 and AC-16; `design.md`, Decisions
+**Instruction:** "THE SYSTEM SHALL include an `id` of at most 40 characters that no other record in the bundle has"
+**Decided:** every event has `original: { "id": … }`, in all five tools. The `id` of a finding stays the ID that GuardDuty wrote.
+**Type:** interpretation
+**Why:** AC-1 does not say where in the event the `id` stands. A finding already has an `id`, which AC-5 keeps and AC-16 does not allow to move. This placement keeps all three criteria. To switch, change one line in each of the five functions of `aws-shape.ts`, and update the stored answers.
+
+## 8. The words for a gap also find records that hold them as a real value — gap-filter
+
+**Source:** `requirements.md`, AC-9
+**Instruction:** "THE SYSTEM SHALL find the events that lack that value."
+**Decided:** the filter finds those events, and also events whose real value is `not provided by source`. The list next to each event tells them apart.
+**Type:** interpretation
+**Why:** those events are found by these words today. Leaving them out would let an attacker hide behind that name. To switch, match only the gap in `local-bundle.ts`.
+
+## 9. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
