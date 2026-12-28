@@ -11,4 +11,4 @@
 - [x] T9: Move findings onto events, with the filters, order and limit of `list_findings` in the backend, and remove the last old conversion function (AC-7, AC-8, AC-9, AC-11, AC-12, AC-14)
 - [x] T10: Update `docs/ocsf-aws-mapping.md` and its test: the new rules, the new rows, and the column "Since the conversion" (AC-3, AC-6, AC-9, AC-16)
 - [x] T11: Update `docs/ARCHITECTURE.md`, and extend `ocsf-isolation.test.ts` to the normalizers (AC-15, AC-17)
-- [ ] T12: Run the build, all tests and the scorer samples, and confirm with `git diff` that `evidence/`, `evaluation/reference-results/`, the reference queries and `incomplete-records.test.ts` are unchanged (AC-10, AC-11, AC-12, AC-13)
+- [x] T12: Run the build, all tests and the scorer samples, and confirm with `git diff` that `evidence/`, `evaluation/reference-results/`, the reference queries and `incomplete-records.test.ts` are unchanged (AC-10, AC-11, AC-12, AC-13)

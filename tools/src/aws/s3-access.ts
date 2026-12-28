@@ -109,7 +109,7 @@ function convertRequest(record: Fields, line: string, time: number, original_tim
 }
 
 export const s3Access: Normalizer = {
-  convert(original, context) {
+  convert(original) {
     const read = readLine(original);
     if ("problem" in read) return read.problem;
     const { record, line } = read;
