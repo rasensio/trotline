@@ -141,3 +141,14 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A test that looks for wrong statements skipped every list item that held the parts of the right rule, so a wrong sentence added to that same item passed. The wrong sentences tried had all stood in items of their own. Removing only the exact sentences of the rule, and checking all the text that is left, closed the gap. [test: tools/src/__tests__/guides.test.ts] — from 20261228-agent-reads-failed-sign-ins, 2026-12-28
   repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
+
+## 20261227-offline-safety-and-scale — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A pattern that finds secrets was widened for one missed form, and it then also hid the port of ordinary URLs without a password. All tests passed, because every harmless URL with a port had a path or a query right after it. Two other pattern changes in the same work lost secrets that the older version had caught. A review that read the patterns found all three, and examples in both directions now cover them. [test: tools/src/__tests__/hide-text.test.ts] — from 20261227-offline-safety-and-scale, 2026-12-28
+  repeats: "A text check was narrowed because it rejected a harmless phrase, and it then missed two wrong phrases it had caught before." — from 20261227-correct-tool-docs, 2026-12-28
+- One of two overlapping rules for finding secrets could be turned off without a failing test, because the other rule also found the simple examples. Turning off each rule alone showed it. Examples that only the one rule can find closed the gap. [test: tools/src/__tests__/hide-json.test.ts] — from 20261227-offline-safety-and-scale, 2026-12-28
+  repeats: "Tests for a check that refuses unsafe input passed although parts of the check could be removed." — from 20261228-launcher-eval, 2026-12-28
+- A check that reports every process a server starts did not see the ones started with `spawnSync`, `execSync` or `execFileSync`, because Node.js does not announce these through `async_hooks`. The only planted attempt used `spawn`, so the test passed. Replacing the three functions in the check, with a planted attempt for each, closed the gap. [test: tools/src/__tests__/offline.test.ts] — from 20261227-offline-safety-and-scale, 2026-12-28
+  repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
