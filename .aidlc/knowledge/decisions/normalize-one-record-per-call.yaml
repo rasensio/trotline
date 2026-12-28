@@ -1,0 +1,10 @@
+id: normalize-one-record-per-call
+type: decision
+name: Normalize one record per call
+description: Callers loop over any source, so no whole file has to be in memory and one bad record
+  cannot stop the rest.
+confidence: 0.9
+source: .aidlc/state/20261227-normalizer-interface/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:01:37.856Z
