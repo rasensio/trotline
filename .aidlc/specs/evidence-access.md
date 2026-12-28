@@ -6,9 +6,9 @@ instance's spec delta (`aidlc spec fold`).
 ## Requirements
 
 ### Requirement: Read exported files only
-The tool server reads evidence only from a folder of exported files, selected with `SEC_BUNDLE` and optionally `SEC_BACKEND=local`. It has no live backend, makes no network calls and uses no credentials. `npm test` fails, naming the file, when a source file imports an `@aws-sdk` package.
+The tool server reads evidence only from a folder of exported files, selected with `SEC_BUNDLE` and optionally `SEC_BACKEND=local`. It has no live backend, makes no network calls and uses no credentials. `npm test` fails when a run of the server that calls every tool tries to open a network connection, and, naming the file, when a source file imports an `@aws-sdk` package.
 
-_Last changed by 20261227-remove-live-aws, 2026-12-28._
+_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
 
 ### Requirement: Refuse live AWS with an explanation
 With `SEC_BACKEND=aws`, the server exits with an error before accepting a connection, even when a bundle is also set. The message says that live AWS access was removed and that exported files still work. The Claude Code start script rejects `--aws`, `--region` and `--profile`.
@@ -31,9 +31,9 @@ With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the eve
 _Last changed by 20261228-failed-sign-ins-in-errors-only, 2026-12-28._
 
 ### Requirement: Look up the original of any event
-Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the unmodified source record for an ID: the exact text of a log line, or the item of `findings.json`. For an unknown ID it says that no record was found.
+Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the source record for an ID: the exact text of a log line, or the item of `findings.json`. Only known secrets in it are replaced by a marker. For an unknown ID it says that no record was found.
 
-_Last changed by 20261227-evidence-honesty, 2026-12-28._
+_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
 
 ### Requirement: Say which values the source did not supply
 A returned value that the source did not supply is shown as `not provided by source`, and its field is named in a list next to the event. A value that is present but cannot be read is shown as not readable. `evidence_aggregate` counts events without the grouped value in a group of their own, and the filters for name, service, region, caller and address find such events by those words. Fields where an empty value is an answer, such as an error code, are not reported.
@@ -44,3 +44,13 @@ _Last changed by 20261227-evidence-honesty, 2026-12-28._
 When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
 
 _Last changed by 20261227-evidence-honesty, 2026-12-28._
+
+### Requirement: Hide known secrets in every tool result
+Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
+
+_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
+
+### Requirement: Answer from large bundles
+A bundle of 500,000 events, most of them in one CloudTrail file, loads in under 60 seconds and answers each search in under 2 seconds on the machine named in `docs/ARCHITECTURE.md`. A script under `evaluation/` generates the bundle and repeats the measurement. It is not part of `npm test`.
+
+_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
