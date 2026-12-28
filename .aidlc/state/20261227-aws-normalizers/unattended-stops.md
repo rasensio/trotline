@@ -111,3 +111,11 @@
 **Decided:** ended the session once the implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 14. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/skills/aidlc-testing.md`, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** moved the instance to review and ended the session; review starts in a fresh session.
+**Type:** default
+**Why:** review follows testing, and the launch prompt asks for the testing phase only.
