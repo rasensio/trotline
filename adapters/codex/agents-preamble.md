@@ -25,13 +25,14 @@ Environment notes for this runtime:
   it. Do not propose or attempt any action that changes state: no AWS CLI or SDK
   calls, no file writes or edits, no network requests, and no commands other than
   reading files. All evidence comes from the `sec_tools` tools.
-- The one exception is reading this repository's reference files. The structured
-  output formats referenced below (indicator matrix, TTC coverage, timeline, triage
-  report) live under `workflow/schemas/`, and the communication guidelines are in
-  `workflow/communication-guidelines.md`. You may read those files to get the exact
-  format. Where the methodology below says the agent "does not write files, run
-  commands", that means you must not write files or run state-changing commands;
-  reading these reference files is allowed.
+- The one exception is reading this repository's reference files. This session starts
+  in the repository's workflow folder, and the paths here are relative to it. The
+  structured output formats referenced below (indicator matrix, TTC coverage, timeline,
+  triage report) live under `schemas/`, and the communication guidelines are in
+  `communication-guidelines.md`. You may read those files to get the exact format.
+  Where the methodology below says the agent "does not write files, run commands", that
+  means you must not write files or run state-changing commands; reading these
+  reference files is allowed.
 - Present every assessment and stakeholder-facing message as a draft for the analyst
   to review. Deliver it inline; do not write files or send anything.
 
