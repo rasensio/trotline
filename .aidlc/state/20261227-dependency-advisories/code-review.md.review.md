@@ -5,25 +5,40 @@ reviewer: aidlc-reviewer
 
 # Whole-change review: update the two packages with known security advisories
 
-First pass. Range: `git diff main...HEAD`, HEAD `e4316ab9a7bc7eefc3daf1b46805f2ccda3f2fe6`, `main` at `a2c239e`.
+Second pass (re-review of the whole change). Range: `git diff main...HEAD`, HEAD `fe2d1cb897466590db3ce9f4eb569e011dfa6546`. The first pass read `e4316ab9a7bc7eefc3daf1b46805f2ccda3f2fe6`. Since then, two commits changed files under `.aidlc/` only: `8a5f28b` (the fixes) and `fe2d1cb` (the statuses and the review line on stop 8).
 
-Check results from the brief, all on HEAD with a clean tree, in a new `node:22-bookworm-slim` container (Node 22.24.0, arm64):
+Check results from the brief, all on `fe2d1cb` with a clean tree, in a new `node:22-bookworm-slim` container (Node 22.24.0, arm64):
 
 - `npm ci`: exit 0, 173 packages added.
 - `npm run build` (`tsc`, also the typecheck): exit 0.
 - `npm test` (`vitest run`): exit 0, 9 files, 158 tests passed.
 - `npm audit`: exit 0, 0 vulnerabilities.
 - `git diff main -- package.json`, on the host: prints nothing.
-- Not run: a lint or docs check (the project has none), the GitHub pull request check (no pull request yet), x64 Linux, and a Docker build of the demo image.
+- `git diff e4316ab -- . ':!.aidlc'`, on the host: prints nothing. My own `git diff --stat e4316ab HEAD` lists seven files, all under `.aidlc/`.
+- On `e4316ab`, not repeated since: `docker build --target demo` exits 0 (Node 24.24.0, arm64); the image's `server` command, run with `--network none`, answers `initialize` and lists 7 tools; the image has `hono` 4.13.28 and no `vite`.
+- Field comparison of the two lock files: 20 updated, 6 new, 0 removed. Apart from version, resolved and integrity, only `libc` on six `@rolldown/binding-linux-*` entries, `dependencies` and `optionalDependencies` of `rolldown`, and `dependencies` of `vite` changed.
+- Not run: a lint or docs check (the project has none), the GitHub pull request check (no pull request yet), x64 Linux.
 - No test receipt: `.aidlc/config.yaml` has no `verify.command`.
 
 Result of this pass:
 
-- **Verdict:** no `critical` or `major` finding. There are five `minor` findings: two are checks nobody has run yet, one is a package updated beyond the stated scope, and two are records that do not match the repository.
-- **Scope:** outside `.aidlc/`, the change touches only `package-lock.json`. `package.json`, the code, the tests, the workflow and the `Dockerfile` are unchanged.
-- **Hunk tracing:** every `package-lock.json` hunk traces to T1 and the package list in `design.md`, except the size of the `@rolldown/pluginutils` step (F3). The files under `.aidlc/state/` and `.aidlc/knowledge/` are lifecycle records; `deployment-record.md` traces to step 1 of the review skill.
-- **Counts:** the diff shows 20 updated entries and 6 new ones, none removed, as the records say.
-- **Limit of this review:** I had no registry access. I did not compare any integrity hash with the registry, or confirm the advisory ids and the "fixed since" versions; `npm audit` exit 0 is the evidence for the latter.
+- **Verdict:** no `critical` or `major` finding, so nothing goes back to step 4. There is one new `minor` finding, F9, which is open.
+- **Resolved findings (F4, F5, F6):** all three are confirmed against `8a5f28b`. Each has a line saying why no test can show it, and each reason holds, because each fix changes records only.
+  - **F4:** the row in `test-results.md:22` now matches the diff and the brief's field comparison. I found no other copy of the old claim in the instance's records.
+  - **F5:** `test-results.md:32-42` records the image build and the server start, and says what was not run. `deployment-record.md` has the checklist row and the rollback line. `compose.yaml:5` builds the `tour` service from the same `demo` target that was built. The result is from `e4316ab`, and nothing outside `.aidlc/` has changed since.
+  - **F6:** the status line is right and my first-pass wording was loose. `.aidlc/resources/rules/decision-register.md` gives the name "register" to `.aidlc/decisions/decision-register.md` and sends every other decision to the knowledge entries. No register file exists in this repository, so the sentence in `design.md:86` and the two entries agree. Both entries now name `design.md` as source, and the `vite` entry begins "For this fix only". The two entries also gained `metadata: {}`, which the other six lack; this is harmless.
+- **Accepted-risk findings (F2, F3):**
+  - **F2:** the reason holds. Step 2 of the release plan still requires "Build and test" to pass before the merge.
+  - **F3:** the technical reason holds, and `design.md:35` now states it. Who may accept it is a separate question, raised in F9.
+- **Whole change, read again:**
+  - **Security:** nothing new. The lock file is identical to the one F1 describes.
+  - **Adversarial:** nothing new. Every hunk outside `.aidlc/` is in `package-lock.json` and traces as in the first pass. The 20 and 6 counts are right, and the new record rows match the brief.
+  - **Project rules:** F9.
+  - **Compliance:** no pack installed.
+- **Limits of this review:**
+  - I had no registry access, so I did not compare any integrity hash with the registry or confirm the advisory ids.
+  - I did not see the output of any command in the brief, only its summary.
+  - I cannot search files, so "no other copy" covers only the records I read in full: `requirements.md`, `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `unattended-stops.md` and `roadmap-item.md`.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security
@@ -87,4 +102,22 @@ Result of this pass:
 - **Section:** whole change
 - **Issue:** No pack installed. `aidlc compliance list` shows all six packs as "not installed", so there is no control to apply and no compliance file.
 - **Suggestion:** None.
+- **Status:** open
+
+## F9: The `@rolldown/pluginutils` scope question was settled without the owner [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-dependency-advisories/unattended-stops.md:60-67; .aidlc/state/20261227-dependency-advisories/requirements.md:55; .aidlc/state/20261227-dependency-advisories/design.md:35
+- **Issue:** Rule: `.aidlc/resources/rules/departures.md`. It says a change that widens "a scope boundary in `requirements.md`" is a departure, that "Changing it is the owner's call, never the agent's", and that unattended the run must "build what was agreed". New in this pass: stop 8 logs the kept 1.1.2 as an `interpretation`, and its review line reads "kept by the autopilot watcher, not a person". Three things do not fit the rule.
+  1. The entry does not say how the out-of-scope sentence was read. Its title and `design.md:35` both state that nothing requires the step, which is the reading under which it crosses the boundary.
+  2. `.aidlc/resources/rules/unattended.md` makes the pull request wait for a person only for an `open-question`. As an `interpretation`, nothing makes the owner see this choice before the merge.
+  3. The run could keep to the boundary: the entry itself says how to restore 1.0.1.
+
+  The effect on the product is as small as F3 says, and F3's risk reasoning stands. My first-pass suggestion in F3, that `accepted-risk` "is enough", did not weigh this rule; that was my omission. A second reading exists under which there is no departure: "those that their new versions require" can mean the packages the new versions depend on, and `@rolldown/pluginutils` is one. Nobody has recorded that reading.
+- **Suggestion:** Choose one, in records only where possible.
+  1. Change stop 8's **Type** to `open-question`, so that the pull request waits for the owner's answer. 1.1.2 stays as the built option, and the entry already says how to switch.
+  2. If the second reading is the intended one, say so in stop 8's **Why**, so that the `interpretation` type is accurate.
+  3. Restore the 1.0.1 entry from `main`. This changes `package-lock.json`, so the Node 22 run and this review repeat.
+
+  No test can show the first two: they change a record.
 - **Status:** open
