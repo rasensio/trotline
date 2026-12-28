@@ -1,0 +1,105 @@
+/** The real server opens no network connection while it reads exported files. */
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type { Json } from "./aws-convert.js";
+import { ROOT, compileCopy } from "./compiled-server.js";
+
+const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
+
+let copy: string;
+beforeAll(() => {
+  copy = compileCopy("offline");
+}, 60_000);
+afterAll(() => {
+  if (copy) rmSync(copy, { recursive: true, force: true });
+});
+
+let runs = 0;
+
+/** Starts the server with the watcher, uses it, stops it, and gives the lines of the report. */
+async function watch(use: (client: Client) => Promise<unknown>, attempt?: string): Promise<string[]> {
+  const report = join(copy, `report-${runs++}.txt`);
+  const imported = (file: string) => ["--import", pathToFileURL(join(ROOT, "tools/src/__tests__/offline", file)).href];
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [...imported("watch.mjs"), ...(attempt ? imported("attempt.mjs") : []), join(copy, "dist/tools/src/index.js")],
+    env: {
+      SEC_BACKEND: "local", SEC_BUNDLE: join(copy, "evidence/sample-incident"), OFFLINE_REPORT: report,
+      ...(attempt && { OFFLINE_ATTEMPT: attempt }),
+    },
+    stderr: "ignore",
+  });
+  const client = new Client({ name: "offline", version: "1.0.0" });
+  await client.connect(transport);
+  try {
+    await use(client);
+  } finally {
+    // This waits until the server has ended.
+    await client.close();
+  }
+  return readFileSync(report, "utf8").trim().split("\n");
+}
+
+/** A call of each tool that reads evidence, and what its answer must hold. */
+const CALLS: Record<string, { args: Json; list: string }> = {
+  evidence_search: { args: { limit: 5 }, list: "events" },
+  evidence_aggregate: { args: { mode: "principal" }, list: "buckets" },
+  list_findings: { args: {}, list: "findings" },
+  query_state: { args: { kind: "iam-users" }, list: "records" },
+  catalog_lookup: { args: { event: "iam:CreateAccessKey" }, list: "techniques" },
+  dns_search: { args: { limit: 5 }, list: "records" },
+  network_search: { args: { limit: 5 }, list: "records" },
+  s3_access_search: { args: { limit: 5 }, list: "records" },
+};
+
+describe("a run of the server with exported files", () => {
+  it(`opens no connection while every tool answers (${ac(9)})`, async () => {
+    const answered: string[] = [];
+    let tools: string[] = [];
+    const report = await watch(async (client) => {
+      tools = (await client.listTools()).tools.map((tool) => tool.name);
+      const call = async (name: string, args: Json): Promise<Json> => {
+        const result = await client.callTool({ name, arguments: args });
+        const [{ text }] = result.content as { text: string }[];
+        expect(result.isError, text).toBeFalsy();
+        answered.push(name);
+        return JSON.parse(text);
+      };
+      let id = "";
+      for (const [name, { args, list }] of Object.entries(CALLS)) {
+        const answer = await call(name, args);
+        expect(answer[list].length, name).toBeGreaterThan(0);
+        id = answer[list][0].original?.id ?? id;
+      }
+      expect(await call("get_original", { id })).toMatchObject({ found: true });
+    });
+    expect(answered.sort()).toEqual(tools.sort());
+    // The first line shows that the watcher was there.
+    expect(report).toEqual(["watching"]);
+  }, 30_000);
+});
+
+describe("the check for connections", () => {
+  it.each([
+    ["tcp", "TCPCONNECTWRAP"],
+    ["tcp server", "TCPSERVERWRAP"],
+    ["tls", "TLSWRAP"],
+    ["http", "HTTPCLIENTREQUEST"],
+    ["fetch", "TCPCONNECTWRAP"],
+    ["udp", "UDPWRAP"],
+    ["lookup", "GETADDRINFOREQWRAP"],
+    ["reverse lookup", "GETNAMEINFOREQWRAP"],
+    ["name server", "QUERYWRAP"],
+    ["process", "PROCESSWRAP"],
+    ["thread", "WORKER"],
+  ])(`reports an attempt over %s (${ac(10)})`, async (attempt, type) => {
+    const report = await watch((client) => client.listTools(), attempt);
+    expect(report[0]).toBe("watching");
+    expect(report).toContain(type);
+  }, 30_000);
+});
