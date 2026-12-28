@@ -42,6 +42,19 @@ async function coverageField(backend: EvidenceBackend, from: EvidenceSource, q: 
 /** An organization's log can hold thousands of accounts, and an answer has to stay short. */
 const MAX_SCOPES = 20;
 
+/** No real ID is longer. A domain name has at most 253 characters. */
+const MAX_LISTED_ID = 256;
+
+/**
+ * The list of scopes is in every answer of its source, so one planted record must not be able to
+ * make it long. A longer ID is left out whole: a part of it could look like another ID, or hold a
+ * part of a secret that is then not recognized.
+ */
+const listable = (scope: EvidenceScope): EvidenceScope =>
+  scope === "unknown" || scope.id.length <= MAX_LISTED_ID
+    ? scope
+    : { type: scope.type, id: `[not listed: an ID of ${scope.id.length} characters]` };
+
 /** The order of the scopes in an answer: first what the agent has to stop for. */
 const STATUS_ORDER: ScopeStatus[] = ["outOfScope", "blocked", "accepted", "notCompared", "inScope"];
 
@@ -54,7 +67,7 @@ async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: 
   const counts = await Promise.all(from.map(async (source) => (await backend.scopes(source)).map((count) => ({ source, ...count }))));
   const all = counts
     .flat()
-    .map(({ source, scope, records }) => ({ source, scope, scopeStatus: policy.statusOf(source, scope), records }))
+    .map(({ source, scope, records }) => ({ source, scope: listable(scope), scopeStatus: policy.statusOf(source, scope), records }))
     .sort((a, b) => b.records - a.records);
   // The largest of each status in each source comes first, so that no status is ever left out.
   const largest = new Map<string, (typeof all)[number]>();

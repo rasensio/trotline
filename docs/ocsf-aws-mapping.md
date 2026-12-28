@@ -697,6 +697,8 @@ and `account-state.json` name none.
 - `scopes.found` lists every scope in the whole source, whatever the filters, with its number of
   `records`. A record of an unknown kind is counted too, and a line that is not JSON is not. It has
   at most 20 entries, always with the largest of each status, and `scopes.leftOut` counts the rest.
+  An ID of more than 256 characters is not listed: the entry says how long it is, and keeps its
+  status.
 - `scopeStatus` compares the scope with `scopes.declared`, the scopes in the server configuration:
   `inScope`, `outOfScope`, or `notCompared` when none are declared. `scopes.note` then says so. An
   unknown scope is `blocked`, or `accepted` when the configuration accepts its source.

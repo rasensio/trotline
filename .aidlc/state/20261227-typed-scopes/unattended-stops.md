@@ -109,3 +109,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 14. A very long scope ID is not listed — long-scope-id
+
+**Source:** `requirements.md`, AC-3
+**Instruction:** "list every scope found in the whole source that it read, with the number of records of each".
+**Decided:** in `scopes.found`, an ID of more than 256 characters is replaced by its length. The entry keeps its type, status and count.
+**Type:** deviation
+**Why:** testing found that one planted record made every answer of its source too long to read. No real ID is that long. To switch, remove `listable` in `tools/src/tools.ts`.
+
+## 15. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** review follows testing, and the launch prompt names one phase, testing.

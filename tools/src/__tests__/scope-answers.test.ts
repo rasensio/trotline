@@ -214,6 +214,27 @@ describe("a long list of scopes (20261227-typed-scopes/AC-3)", () => {
   });
 });
 
+describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 20261227-typed-scopes/AC-24)", () => {
+  // Planted in one record, it would be in every answer of its source, also when the filters leave the record out.
+  const listed = async (id: string) => {
+    const folder = folderWith({ "cloudtrail-mgmt.jsonl": lines(event(A), event(id, { eventName: "ListRoles" })) });
+    return ask(backendFor(folder), readScopePolicy(SCOPES), "evidence_search", { eventName: "ListUsers" });
+  };
+
+  it("is replaced by its length, and keeps its status", async () => {
+    const answer = await listed("9".repeat(100_000));
+    expect(answer.scopes.found).toContainEqual({
+      source: "cloudTrail", scope: account("[not listed: an ID of 100000 characters]"), scopeStatus: "outOfScope", records: 1,
+    });
+    expect(JSON.stringify(answer).length).toBeLessThan(5_000);
+  });
+
+  it("is listed in full up to 256 characters", async () => {
+    const id = "9".repeat(256);
+    expect((await listed(id)).scopes.found.map((f: Json) => f.scope.id)).toContain(id);
+  });
+});
+
 describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
   it("cannot declare a scope or accept evidence", async () => {
     const { tools } = await withClient(backendFor(folderWith({})), undefined, (client) => client.listTools());
