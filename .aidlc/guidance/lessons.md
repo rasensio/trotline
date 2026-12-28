@@ -22,3 +22,10 @@ Drafted by the agent from the record; not reviewed by a person.
 Drafted by the agent from the record; not reviewed by a person.
 
 - Updating one package with npm also moved a package it depends on to a newer version, although the old version still met the required range. Comparing the lock file with the design's package list did not reveal it, because the list had been taken from the same result. Comparing each moved package with the range that asks for it did. [observation] — from 20261227-dependency-advisories, 2026-12-28
+
+## 20261227-free-root-agent-instructions — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A guide told people to confirm that a new profile was loaded by checking that its tools were listed. An older setup listed the same tools, so the check would have passed without the profile, and the program gave no error for a missing one. Checking for output that only the new instructions produce closed the gap. [observation] — from 20261227-free-root-agent-instructions, 2026-12-28
+- A change of scope after the review replaced much of what had been reviewed, and it was merged without being reviewed again. The tests passed and the review record still said there were no open problems, because it named an earlier commit. Comparing the reviewed commit with the one being merged would have shown the gap. [observation] — from 20261227-free-root-agent-instructions, 2026-12-28
