@@ -12,7 +12,7 @@ history:
 requirements: [NTF-001, NTF-003, NTF-006]
 milestone: stage-6
 run: autopilot
-priority: 36
+priority: 33
 ---
 # Deliver findings through a signed webhook
 

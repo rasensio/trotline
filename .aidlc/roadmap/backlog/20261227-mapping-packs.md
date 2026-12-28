@@ -12,7 +12,7 @@ history:
 requirements: [CAT-005, CAT-006, CAT-007, CAT-008, CAT-009]
 milestone: stage-3
 run: autopilot
-priority: 13
+priority: 10
 ---
 # Move event-to-technique links into mapping packs
 
