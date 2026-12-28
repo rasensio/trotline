@@ -11,4 +11,4 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 - [x] T7: Add the script that generates and measures the large bundle, `npm run benchmark`, and its small test (AC-11, AC-12, AC-14)
 - [x] T8: Let the scorer accept a marker and the name of a secret without a value, and still find real ones (AC-23)
 - [x] T9: Describe hiding in the README, the architecture document, the mapping document, the tool descriptions, the workflow and the adapter, rebuild the prompt, and test that the documents name every kind (AC-21, AC-22)
-- [ ] T10: Run the measurement and record the machine and the results in `docs/ARCHITECTURE.md` (AC-12, AC-13)
+- [x] T10: Run the measurement and record the machine and the results in `docs/ARCHITECTURE.md` (AC-12, AC-13)

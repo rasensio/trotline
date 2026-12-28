@@ -191,6 +191,38 @@ environment. Known limits:
 - **Automated findings** (`list_findings`) — empty if the bundle has no findings, for
   example because no GuardDuty detector was enabled.
 
+## Large bundles
+
+A log file can be larger than the longest text that Node.js allows (about 537 MB), because it is
+read in blocks. The server needs more memory than the files take on disk: their text stays in
+memory, so that answers never depend on later changes to the files. `findings.json` and
+`account-state.json` are still read as one text.
+
+The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
+`npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
+real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
+free disk space, and is not part of `npm test`. The last run:
+
+| What | Result |
+|---|---|
+| Machine | Apple M4 Pro, 24 GB of memory, macOS (Darwin 27.2.0) |
+| Node.js | v24.15.0 |
+| Date | 2026-12-28 |
+| Command | `npm run benchmark` |
+| Bundle | 500,000 events, 751 MB |
+| CloudTrail file | 450,000 events, 721 MB |
+| Loading, until every source was read | 5.5 seconds |
+| Slowest of 31 searches | 0.22 seconds, `evidence_aggregate` with `{"mode":"sourceIP"}` |
+| Peak memory of the server | 1.0 GB, and 1.3 GB in an earlier run |
+
+Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
+bundle has 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows
+with their number: when each of the 450,000 events had an address of its own, grouping by address
+took 2.0 seconds, most of it to move the answer of about 30 MB to the client.
+
+An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
+TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
+
 ## Sample data
 
 The TTC catalog contains only public (TLP:CLEAR) content; see

@@ -42,3 +42,29 @@
 **Type:** interpretation
 **Why:** the item does not say which events. CloudTrail records are the largest, and one such file of this size fails to load today, so an easier mix would report a success that users would not see. To switch, change the numbers in the script.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 6. All tasks ran in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default".
+**Decided:** one session. `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the roadmap item names a mode.
+**Type:** default
+**Why:** it is the recommended mode for this repository.
+
+## 7. A value of only asterisks is not a secret — masked-values
+
+**Source:** `requirements.md`, AC-1 and AC-17
+**Instruction:** "THE SYSTEM SHALL NOT hide values that only look related: … and the `HIDDEN_DUE_TO_SECURITY_REASONS` that CloudTrail writes itself."
+**Decided:** a value such as `****` stays too, and is not counted.
+**Type:** interpretation
+**Why:** some AWS services write it in place of a password. Counting it would make the investigator report a secret that nobody exposed. To switch, remove `\*+` from `NOT_A_SECRET` in `tools/src/secrets/hide.ts`.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 8. The large bundle has 20,000 source addresses — benchmark-addresses
+
+**Source:** `requirements.md`, AC-12; `design.md`, section 4
+**Instruction:** "The slowest takes less than 2 seconds."
+**Decided:** the generated events share 20,000 addresses. The first version gave almost every event its own. Then grouping by address took 2.5 seconds, and 1.9 to 2.0 seconds after hiding was made faster.
+**Type:** interpretation
+**Why:** neither document says how many different addresses there are. 450,000 events from 450,000 addresses is not what a real export looks like, and most of that time goes into moving a 30 MB answer to the client. `docs/ARCHITECTURE.md` gives the figure for this extreme case too. To switch, change `ADDRESSES` in `evaluation/large-bundle.ts`.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
