@@ -12,6 +12,7 @@ import {
   runQueries,
 } from "../reference-results.js";
 import { updateReferenceResults } from "../update-reference-results.js";
+import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 
 const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 
@@ -110,6 +111,7 @@ describe("reference queries", () => {
     for (const q of referenceQueries) expect(q.name).toMatch(/^[a-z0-9-]+$/);
   });
 
+  // 20261227-aws-reference-results/AC-1, 20261227-aws-reference-results/AC-2, 20261227-aws-reference-results/AC-3
   it.each(bundles)("use every tool, parameter and listed value on %s", (bundle) => {
     const queries = referenceQueries.filter((q) => q.bundle === bundle);
     expect([...new Set(queries.map((q) => q.tool))].sort()).toEqual(tools.map((t) => t.name).sort());
@@ -121,6 +123,7 @@ describe("reference queries", () => {
     }
   });
 
+  // 20261227-aws-reference-results/AC-2
   it.each(bundles)("group events by every mode without a filter on %s", (bundle) => {
     const modes = parameters.find((p) => p.tool === "evidence_aggregate" && p.name === "mode")!.values!;
     expect(modes).toHaveLength(5);
@@ -130,6 +133,7 @@ describe("reference queries", () => {
     }
   });
 
+  // 20261227-aws-reference-results/AC-3
   it.each(bundles)("combine filters of every tool that has several on %s", (bundle) => {
     for (const { name: tool } of tools) {
       const names = filters.filter((f) => f.tool === tool && f.name !== "limit").map((f) => f.name);
@@ -143,6 +147,7 @@ describe("reference queries", () => {
 });
 
 describe("stored results", () => {
+  // 20261227-aws-reference-results/AC-4
   it.each(filters.flatMap((f) => (f.values ?? [undefined]).map((value) => ({ ...f, value }))))(
     "show $tool $name $value keeping some records and dropping others",
     async ({ value, ...filter }) => {
@@ -155,6 +160,7 @@ describe("stored results", () => {
     },
   );
 
+  // 20261227-aws-reference-results/AC-4
   it.each(parameters.filter((p) => NO_EFFECT[p.tool]?.includes(p.name)))(
     "show $tool $name changing nothing",
     async (parameter) => {
@@ -162,10 +168,12 @@ describe("stored results", () => {
     },
   );
 
+  // 20261227-aws-reference-results/AC-4
   it("are empty only where that is known to be right", () => {
     expect(referenceQueries.filter((q) => size(stored(q)) === 0).map(resultFile).sort()).toEqual(EMPTY);
   });
 
+  // 20261227-aws-reference-results/AC-5
   it.each(bundles)("contain every record of %s", (bundle) => {
     const seen = new Map<string, Set<string>>();
     for (const q of referenceQueries.filter((q) => q.bundle === bundle)) {
@@ -209,6 +217,7 @@ function filesIn(folder: string): Record<string, string> {
 }
 
 describe("comparison", () => {
+  // 20261227-aws-reference-results/AC-6, 20261227-aws-reference-results/AC-7
   it("finds no difference between today's answers and the stored results", async () => {
     const differences = compare(await runQueries());
     if (differences.length) expect.fail(describeDifferences(differences));
@@ -222,6 +231,7 @@ describe("comparison", () => {
     });
     afterEach(() => rmSync(copy, { recursive: true, force: true }));
 
+    // 20261227-aws-reference-results/AC-7, 20261227-aws-reference-results/AC-8, 20261227-aws-reference-results/AC-9
     it("names each changed, missing and unexpected result, and writes nothing", async () => {
       const changed = "sample-incident/evidence_search/region.json";
       const missing = "demo-incident/dns_search/combined.json";
@@ -249,6 +259,7 @@ describe("comparison", () => {
       expect(filesIn(copy)).toEqual(before);
     });
 
+    // 20261227-aws-reference-results/AC-6, 20261227-aws-reference-results/AC-7
     it("reports a changed record order", async () => {
       const file = "sample-incident/evidence_search/region.json";
       const result = JSON.parse(readFileSync(join(copy, file), "utf-8")) as { events: unknown[] };
@@ -275,6 +286,7 @@ describe("comparison", () => {
     expect(differences).toMatchObject([{ kind: "changed", file: resultFile(query) }]);
   });
 
+  // 20261227-aws-reference-results/AC-9, 20261227-aws-reference-results/AC-10
   it("only imports functions that read, and no live backend", () => {
     const source = readFileSync("evaluation/reference-results.ts", "utf-8");
     const imports = [...source.matchAll(/^import (.+) from "(.+)";$/gm)].map(([, names, from]) => `${from} ${names}`);
@@ -293,6 +305,7 @@ describe("answers", () => {
     vi.unstubAllEnvs();
   });
 
+  // 20261227-aws-reference-results/AC-10
   it("do not depend on the time zone or the date", async () => {
     const zone = new Date(0).getTimezoneOffset();
     vi.stubEnv("TZ", zone === -345 ? "UTC" : "Asia/Kathmandu");
@@ -301,6 +314,7 @@ describe("answers", () => {
     expect(compare(await runQueries())).toEqual([]);
   });
 
+  // 20261227-aws-reference-results/AC-10
   it("contain no path from the machine that stored them", () => {
     for (const [file, text] of Object.entries(filesIn(RESULTS_DIR))) {
       expect(text.includes(process.cwd() + sep), file).toBe(false);
@@ -314,6 +328,7 @@ describe("answers", () => {
 });
 
 describe("update command", () => {
+  // 20261227-aws-reference-results/AC-11
   it("writes the same files again and removes leftover ones", async () => {
     const folder = mkdtempSync(join(tmpdir(), "trotline-reference-"));
     try {
@@ -322,6 +337,19 @@ describe("update command", () => {
       await updateReferenceResults(folder);
       expect(filesIn(folder)).toEqual(filesIn(RESULTS_DIR));
     } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  // 20261227-aws-reference-results/AC-11: a broken tool must not replace good results with its error.
+  it("writes nothing when a tool returns an error", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "trotline-reference-"));
+    const broken = vi.spyOn(LocalBundleBackend.prototype, "searchDnsQueries").mockRejectedValue(new Error("broken on purpose"));
+    try {
+      await expect(updateReferenceResults(folder)).rejects.toThrow("Nothing was written");
+      expect(filesIn(folder)).toEqual({});
+    } finally {
+      broken.mockRestore();
       rmSync(folder, { recursive: true, force: true });
     }
   });
