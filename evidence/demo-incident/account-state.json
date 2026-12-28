@@ -1,0 +1,111 @@
+{
+  "iam-users": [
+    {
+      "id": "dana.reyes",
+      "type": "employee, IT administrator",
+      "created": "2023-02-06T15:00:00Z",
+      "mfa_enabled": true,
+      "password_last_used_before_export_window": "2026-11-13T14:09:00Z"
+    },
+    {
+      "id": "lee.morgan",
+      "type": "employee, developer",
+      "created": "2024-05-20T15:00:00Z",
+      "mfa_enabled": true,
+      "password_last_used_before_export_window": "2026-11-13T14:21:00Z"
+    },
+    {
+      "id": "sam.okafor",
+      "type": "employee, sales analyst",
+      "created": "2024-09-03T15:00:00Z",
+      "mfa_enabled": true,
+      "password_last_used_before_export_window": "2026-11-13T15:02:00Z"
+    },
+    {
+      "id": "vendor.support",
+      "type": "contractor, engagement ended 2026-03-31",
+      "created": "2025-10-01T15:00:00Z",
+      "mfa_enabled": false,
+      "password_last_used_before_export_window": "2026-03-27T18:40:00Z"
+    }
+  ],
+  "iam-access-keys": [
+    {
+      "id": "vendor.support",
+      "accessKeyId": "AKIAEXAMPLE0VENDOR01",
+      "status": "Active",
+      "created": "2026-11-17T21:22:00Z"
+    }
+  ],
+  "iam-roles": [
+    {
+      "id": "web-app",
+      "created": "2024-01-15T12:00:00Z"
+    },
+    {
+      "id": "nightly-backup",
+      "created": "2024-01-15T12:00:00Z"
+    },
+    {
+      "id": "release-pipeline",
+      "created": "2024-01-15T12:00:00Z"
+    }
+  ],
+  "ec2-instances": [
+    {
+      "id": "i-0demo0000000web1",
+      "region": "us-east-1",
+      "type": "t3.large",
+      "state": "running",
+      "privateIp": "10.20.1.15",
+      "launched": "2026-08-04T12:00:00Z"
+    },
+    {
+      "id": "i-0demo00000000001",
+      "region": "us-west-2",
+      "type": "g5.12xlarge",
+      "state": "running",
+      "privateIp": "10.40.2.21",
+      "launched": "2026-11-17T21:33:29Z",
+      "subnetFlowLogs": true
+    },
+    {
+      "id": "i-0demo00000000002",
+      "region": "us-west-2",
+      "type": "g5.12xlarge",
+      "state": "running",
+      "privateIp": "10.40.2.22",
+      "launched": "2026-11-17T21:33:38Z",
+      "subnetFlowLogs": true
+    },
+    {
+      "id": "i-0demo00000000003",
+      "region": "us-west-2",
+      "type": "g5.12xlarge",
+      "state": "running",
+      "privateIp": "10.40.9.23",
+      "launched": "2026-11-17T21:33:48Z",
+      "subnetFlowLogs": false
+    }
+  ],
+  "s3-buckets": [
+    {
+      "id": "riverbend-customer-exports",
+      "region": "us-east-1",
+      "classification": "confidential",
+      "objectLogging": true
+    },
+    {
+      "id": "riverbend-finance-archive",
+      "region": "us-east-1",
+      "classification": "confidential",
+      "objectLogging": false
+    },
+    {
+      "id": "riverbend-reports",
+      "region": "us-east-1",
+      "classification": "internal",
+      "objectLogging": true
+    }
+  ]
+}
