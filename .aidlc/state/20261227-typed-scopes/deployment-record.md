@@ -61,6 +61,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 ## Docs
 
 - Updated during implementation: `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `workflow/`, the guides of the demo, and the Claude Code adapter with its generated prompt.
+- Updated during the review: `docs/product/manual.html`, with the first message and the new stop, and parts of the others above.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 

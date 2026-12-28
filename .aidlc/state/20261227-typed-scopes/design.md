@@ -176,7 +176,7 @@ All are from the sample bundle, except `network_search`, which is from the demo.
 ```
 
 - They are joined with commas into the two settings. An option replaces the setting from the environment. Without the option, a setting from the environment passes through, so the demo image takes them with `-e`.
-- Before it starts Claude Code, the script reads the settings with the built `config.js`, and stops with its message. Otherwise a typing error would show only as a tool server that failed to connect.
+- Before it starts Claude Code, the script reads the settings with the built `config.js`, and stops with its message. *Built on 2026-12-28 by starting the tool server without a client: it reads the settings with `config.js` and then ends.* Otherwise a typing error would show only as a tool server that failed to connect.
 - `README.md` shows both settings in the `env` block of the MCP host set-up. They are optional.
 
 ## 5. The prompt (AC-14 to AC-17)

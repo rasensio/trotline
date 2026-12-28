@@ -24,7 +24,8 @@ async function unknownSources(bundle: string): Promise<string[]> {
 
 describe.each([
   { bundle: "sample-incident", account: "111122223333", messages: ["README.md", "adapters/claude-code/README.md"] },
-  { bundle: "demo-incident", account: "444455556666", messages: ["demo/entrypoint.sh"] },
+  // The manual is code-review F27.
+  { bundle: "demo-incident", account: "444455556666", messages: ["demo/entrypoint.sh", "docs/product/manual.html"] },
 ])("$bundle", ({ bundle, account, messages }) => {
   it(`has the sources to accept that the README lists (${ac(18)})`, async () => {
     const row = read("README.md").split("\n").find((line) => line.startsWith(`| \`evidence/${bundle}\` |`))!;
