@@ -126,3 +126,11 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A test took its expected numbers from the document that the code follows, so the same mistake in both would pass. Changing one entry in both places showed it. Names written by hand for one call of each activity now catch a wrong number for an activity. A call placed under the wrong activity in both places still passes for the calls without such a name, which was accepted. [test: tools/src/__tests__/aws-cloudtrail.test.ts] — from 20261228-aws-event-names, 2026-12-28
   repeats: "A test proved that every field and number in a mapping document existed in the schema, but not that they meant the right thing." — from 20261227-ocsf-types-and-validation, 2026-12-28
+
+## 20261227-evidence-honesty — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- The number of records an answer may hold was chosen by measuring runs of neighbouring records, and the longest fitted. A search by a part of a name picks out the longest records, and its answer was too long even before the change. Measuring searches that a user would type, with missing values included, showed it. The test covers one of the five tools. [test: tools/src/__tests__/answer-size.test.ts] — from 20261227-evidence-honesty, 2026-12-28
+- After a tool was added, a diagram, its text alternative and a knowledge entry still gave the old number of tools. The test for the number read only the files that the task had listed, so it passed. Reading the other places that describe the tools found them. The test now reads the product pages too, but not the knowledge entries. [test: tools/src/__tests__/evidence-honesty-docs.test.ts] — from 20261227-evidence-honesty, 2026-12-28
+  repeats: "After a feature was removed, a test that searched the guides for known wording passed while the agent's prompt still told people to use the feature in other words. The list of files to correct had named the generated prompt but not the source that held the text." — from 20261227-remove-live-aws, 2026-12-28
