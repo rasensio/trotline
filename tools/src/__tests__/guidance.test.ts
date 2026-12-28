@@ -1,0 +1,66 @@
+import { describe, it, expect } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "..", "..", "..");
+const FILE = "removing-a-feature.md";
+
+const read = (name: string) => readFileSync(join(ROOT, ".aidlc/guidance", name), "utf8");
+const oneLine = (text: string) => text.replace(/\s+/g, " ");
+
+describe("the guidance for removing a feature", () => {
+  // These phrases are checked word for word. After a rewording, confirm that each
+  // instruction is still there, then update the phrase.
+  it.each([
+    "list every file that describes the feature",
+    "For each generated file, also list every source it is built from.",
+    "Read every listed file from start to end",
+    "Compare with an expected or allowed list where one is possible",
+    "Otherwise, treat a word search as a safety net only.",
+  ])("says: %s (20261228-feature-removal-guidance/AC-1)", (instruction) => {
+    expect(oneLine(read(FILE))).toContain(instruction);
+  });
+
+  it("names only repository files that exist (20261228-feature-removal-guidance/AC-1)", () => {
+    const paths = [...read(FILE).matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((match) => match[1]);
+    // The whole list, so that a file named without its folder is noticed (code-review F3).
+    expect(paths).toEqual([
+      "adapters/claude-code/compose-prompt.sh",
+      "adapters/claude-code/prompt.md",
+      "workflow/system-prompt.md",
+      "tools/src/__tests__/ci-workflow.test.ts",
+      "tools/src/__tests__/guides.test.ts",
+    ]);
+    expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
+  });
+
+  it("is in the index once, as an on-demand layer (20261228-feature-removal-guidance/AC-2)", () => {
+    // The index is read as text: the project has no YAML parser.
+    const entries = read("index.yaml")
+      .split(/^ {2}- /m)
+      .slice(1)
+      .map((entry) => entry.trimEnd().split(/\n\s*/));
+    const entriesFor = (file: string) => entries.filter((entry) => entry.includes(`file: ${file}`));
+    const fields = (entry: string[]) => entry.map((line) => line.split(":")[0]);
+
+    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature", "on_demand: true"]]);
+    expect(entriesFor("mermaid-diagrams.md").map(fields)).toEqual(entriesFor(FILE).map(fields));
+  });
+
+  it("fits on one page (20261228-feature-removal-guidance/AC-3)", () => {
+    const text = read(FILE);
+    // Counted as `wc` counts them.
+    expect(text.split("\n").length - 1).toBeLessThanOrEqual(50);
+    expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(450);
+  });
+
+  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4)", () => {
+    const frontMatter = read(FILE).match(/^---\n([\s\S]*?)\n---\n/)?.[1].split("\n");
+    expect(frontMatter).toContain("name: removing-a-feature");
+    expect(frontMatter).toContainEqual(
+      expect.stringMatching(/^description: .*\bRead when a feature is removed or renamed\./),
+    );
+  });
+});
