@@ -65,3 +65,11 @@
 **Decided:** ended the session once testing was complete; review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 9. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed the review, committed on the instance branch and ended the session. Nothing was pushed, and no pull request was opened. The release plan says that there is no blog post, because this project does not write them.
+**Type:** default
+**Why:** whatever runs the agent owns the push, the pull request, the merge and the release.

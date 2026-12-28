@@ -106,3 +106,71 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed, per the brief for this pass. No control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F13: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff main...HEAD at 30047d0
+- **Issue:** Nothing to report. The whole change was read again from the merge base. Since the second pass, two commits were added: d9543a4 changes the text of two knowledge entries, and 30047d0 adds the second pass's findings. Neither adds an input, a file path, a subprocess, a query, a network call, a secret, or authentication or authorization code. The trust boundaries are those F1 names, and they read the same at 30047d0:
+  - **File input:** `captionOf` (tools/src/__tests__/ocsf/build-schema.ts:105-109) refuses a caption that is absent, blank or not text. Names reach only `third_party/ocsf/schema.json`, through `JSON.stringify`, and never `types.ts`.
+  - **Object lookups:** `namesIn` (tools/src/__tests__/ocsf/names.ts) reads classes, fields, objects and names by own property only. `names` is built with `Object.fromEntries` and computed keys, so a key from the source cannot reach a prototype.
+  - **Deserialization:** `storedSchema` still parses only the repository's own file.
+  - **Scope of the change:** `git diff --numstat main...HEAD` over `tools`, `third_party`, `NOTICE`, `package.json`, the lock file, `docs`, the `Dockerfile` and `.github` lists only test files, the schema copy and its two documents. No server code and no dependency changed.
+  - **Schema copy:** all 210 hunks of `schema.json` were read; they add only `names` blocks of short caption text. No secret is in the diff.
+  - **Check result at 30047d0:** `npm audit`, 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: F2 and F9 confirmed: the fixes in 588659c and d9543a4 hold [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 588659c and d9543a4; third_party/ocsf/README.md:23-27; NOTICE:71-75; tools/src/__tests__/ocsf-isolation.test.ts:47-59; .aidlc/knowledge/modules/ocsf-test-tools.yaml; .aidlc/knowledge/decisions/ocsf-names-beside-enum.yaml
+- **Issue:** Both findings stay `resolved`.
+  - **F2 (588659c), the fix:** at 30047d0 the README lists only enumeration values, classes and categories as kept, and says in its own bullet that the names of `type_uid` are put together by the build script. NOTICE says the names of event types "are put together from them". Both match `buildSchema` (build-schema.ts:266-274). `design.md` (component 2) and `deployment-record.md` ("What is released") carry the same correction, from the same commit.
+  - **F2, the test:** the commit changes the AC-5 test in `ocsf-isolation.test.ts` to expect the new sentences. The NOTICE and README from before the commit do not contain them, so the test fails on the documents before the fix. It passes at 30047d0 (`npm test`, 747 passed). The citation `code-review F2` is in the commit message, not in the test, whose title names AC-5. F2 is `minor`, so this does not reopen it.
+  - **F9 (d9543a4), the fix:** the module entry now says "the official names of allowed values ... the values of observable.type_id other than 0 and 99 have none". The decision entry now says that the names of `type_uid` are put together from the class and the activity, and that those values of `observable.type_id` have no name. Both agree with the stored copy: `observable.type_id` lists 48 values and names only 0 and 99 (schema.json:12473-12526). The commit message cites `code-review F9`.
+  - **F9, no test:** the status line gives the reason, a change to records only. That is right: no test reads the knowledge entries.
+  - **F9, other changes in the commit:** it also changes `lastVerified` in both entries and adds `metadata: {}` to the decision entry. These are fields of the record, with no effect on behaviour.
+  - **F9, other copies of the claim:** none is left without its exception. The spec delta in `requirements.md` says "except most observable types". `design.md` names the gap in its table and in "What was checked first".
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: Correctness, criteria, tests, records and hunk tracing, third pass: nothing else to report [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff main...HEAD at 30047d0
+- **Issue:** The whole change was read again from the merge base; nothing new to report.
+  - **`schema.json`:** the whole `-U0` diff was read this time, all 210 hunks. Each one changes `]` to `],` and adds one `names` block; no other line is removed or changed. The names of every `type_uid` block agree with the class and activity names of the same class, for example `400306` "DNS Activity: Traffic" beside activity 6 "Traffic", and `600502` "Datastore Activity: Update" beside activity 2 "Update". Fields with text values, such as the HTTP method and the TLP colour, have names too.
+  - **Rebuild (AC-3):** `npm run ocsf:update -- <checkout at 2d209039d9c476ab76e83fb58b6f99374d40a994>` at 30047d0, in a clean clone: exit 0, and `git status --short` empty afterwards.
+  - **Criteria:** AC-1, AC-2 and AC-4 (build-schema.ts:214-223 and 266-274, with their tests on the made-up source and the stored copy); AC-5 (F14); AC-6 (7 rows and 14 rows in `okta-normalizer.test.ts`, each with names written by hand, compared with `toEqual` before the validator, so a number the converter starts to fill fails until its name is stated); AC-7 and AC-8 (`ocsf-names.test.ts`); AC-9 to AC-11 (the validator, the type generator, `types.ts` and every server file do not differ from `main`).
+  - **Expected names against the converter:** the names in both tables were compared with `tools/src/__tests__/okta/normalizer.ts` and the stored copy. They agree, for example `WARN` gives severity 99 "Other", a factor check gives activity 99 "Other", and `OTP` gives factor 7 "OTP".
+  - **Edge cases looked at again in `namesIn`:** a class given as text finds the class but gives no `class_uid` entry, so the comparison fails; a number that is not allowed gives `NO_NAME`; text values are left out, as the doc comment says ("each number").
+  - **Tests that would pass with the code removed:** none found.
+  - **Check results at 30047d0, clean tree:** `npm run clean` and `npm run build` exit 0, and `npm test` 24 files, 747 tests passed (macOS, Node 24.15.0); `npm ci` exit 0, `npm run build` exit 0, and `npm test` 24 files passed, 746 tests passed, 1 skipped (Linux arm64, Node 22.24.0). Linux x64 was not run; `deployment-record.md` leaves it to the pull request's check and says so.
+  - **Record claims:** `code-complete.md`, `test-results.md` and `deployment-record.md` match the brief and the code (24 files, 747 tests, 46 values without a name, no dependency added).
+  - **Hunk tracing:** as in F4 and F10, plus d9543a4, which traces to F9, and 30047d0, which is the record of the second pass. No untraced hunk.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** git diff main...HEAD at 30047d0
+- **Issue:** Nothing to report.
+  - **`secure-defaults.md`:** see F13; the lock file is unchanged and the audit is clean.
+  - **`accessibility.md` and `api-conventions.md`:** not opened in this pass; the change has no user interface and no REST API.
+  - **`lessons-digest.md`:** no entries yet.
+  - **Style guide:** 2-space indentation, and camelCase for the project's own names; snake_case appears only for OCSF field names.
+  - **Decision register:** `ocsf-names-beside-enum` and `ocsf-names-of-whole-event` now describe what the code does (F14). The other decisions were not opened in this pass. The diff still writes both generated files with one command, keeps `enum` a list, adds no extension and does not touch the validator.
+  - **The two commits since the second pass** change records only and break no rule.
+  - There is no `constitution.md`, and the project has no lint or docs check.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack installed, per the brief for this pass. No control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
