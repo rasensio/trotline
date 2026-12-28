@@ -10,14 +10,20 @@
  * unusual about it.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { registerTools } from "../tools.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BUNDLE = join(HERE, "fixtures", "incomplete-bundle");
-const SPEC = "20261228-incomplete-record-answers";
+/** The criteria a test covers, as they appear in its name. */
+const ac = (...numbers: number[]) => numbers.map((n) => `20261228-incomplete-record-answers/AC-${n}`).join(", ");
 
 type Fields = Record<string, any>;
 
@@ -51,7 +57,7 @@ const findings: Fields[] = JSON.parse(read("findings.json"));
 
 const NO_FLOW_DATA = ["srcaddr", "dstaddr", "srcport", "dstport", "protocol", "packets", "bytes", "action"];
 
-describe(`the incomplete-records fixture (${SPEC})`, () => {
+describe("the incomplete-records fixture", () => {
   it.each<[string, Fields[], (r: Fields) => string, Record<string, string[]>]>([
     [
       "CloudTrail",
@@ -100,12 +106,12 @@ describe(`the incomplete-records fixture (${SPEC})`, () => {
         "no-title": ["Title"],
       },
     ],
-  ])("has the %s records, each with only its own gap (AC-1)", (_source, records, idOf, expected) => {
+  ])(`has the %s records, each with only its own gap (${ac(1)})`, (_source, records, idOf, expected) => {
     // The first record of every file is a complete one.
     expect(records.map((r) => [idOf(r), gaps(r, records[0])])).toEqual(Object.entries(expected));
   });
 
-  it("has the unusual values that are not gaps (AC-1)", () => {
+  it(`has the unusual values that are not gaps (${ac(1)})`, () => {
     const event = (id: string) => cloudTrail.find((r) => r.eventID === id)!;
     const failedSignin = event("failed-signin-no-error-code");
     expect(gaps(failedSignin, event("complete-failed-change"))).toEqual(["errorCode"]);
@@ -129,7 +135,7 @@ describe(`the incomplete-records fixture (${SPEC})`, () => {
     expect(findings.map((r) => r.Severity)).toEqual([4.5, 6.5, 7.2, 8.5, 3, 2, 1]);
   });
 
-  it("has one unreadable time in each log, and no other (AC-1)", () => {
+  it(`has one unreadable time in each log, and no other (${ac(1)})`, () => {
     const isReadable = (time: string) => !Number.isNaN(Date.parse(time));
     const s3Time = (time: string) => time.replace(/^\[(\d+)\/(\w+)\/(\d+):(.+)\]$/, "$1 $2 $3 $4");
     const epoch = (seconds: string) => (/^\d+$/.test(seconds) ? new Date(Number(seconds) * 1000).toISOString() : seconds);
@@ -145,7 +151,7 @@ describe(`the incomplete-records fixture (${SPEC})`, () => {
     expect(findingTimes.filter((time) => !isReadable(time))).toEqual([]);
   });
 
-  it("holds fictional identifiers only (AC-2)", () => {
+  it(`holds fictional identifiers only (${ac(2)})`, () => {
     const text = FILES.map(read).join("\n");
     const found = (pattern: RegExp) => [...new Set(text.match(pattern))].sort();
 
@@ -157,5 +163,138 @@ describe(`the incomplete-records fixture (${SPEC})`, () => {
     // Everything written like a domain name. Only example.com is one.
     const dotted = found(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi).filter((name) => !name.endsWith(".amazonaws.com"));
     expect(dotted).toEqual(["REST.GET.BUCKET", "REST.GET.OBJECT", "example.com", "report.csv"]);
+  });
+});
+
+type Args = Record<string, unknown>;
+
+let client: Client;
+
+beforeAll(async () => {
+  const server = new McpServer({ name: "incomplete-records", version: "1.0.0" });
+  registerTools(server, new LocalBundleBackend(BUNDLE));
+  client = new Client({ name: "incomplete-records", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  await client.connect(clientSide);
+});
+
+afterAll(() => client.close());
+
+/** Call a tool as a client does and return the parsed answer. An error fails the test. */
+async function call(tool: string, args: Args): Promise<any> {
+  const result = await client.callTool({ name: tool, arguments: args });
+  const [{ text }] = result.content as { text: string }[];
+  if (result.isError) throw new Error(`${tool} ${JSON.stringify(args)}: ${text}`);
+  return JSON.parse(text);
+}
+
+/** Where each tool lists its records, and where a record holds its ID. */
+const RECORDS: Record<string, { list: string; idOf: (raw: Fields) => string }> = {
+  evidence_search: { list: "events", idOf: (raw) => raw.eventID },
+};
+
+/** The IDs of the returned records, in the order of the answer. */
+async function ids(tool: string, args: Args): Promise<string[]> {
+  const { list, idOf } = RECORDS[tool];
+  const answer = await call(tool, args);
+  return answer[list].map((record: Fields) => idOf(record.raw));
+}
+
+/** evidence_aggregate as { key: count }. */
+async function groups(mode: string, args: Args = {}): Promise<Record<string, number>> {
+  const { buckets } = await call("evidence_aggregate", { mode, ...args });
+  return Object.fromEntries(buckets.map((b: { key: string; count: number }) => [b.key, b.count]));
+}
+
+const NOT_PROVIDED = "not provided by source";
+const SINCE = { since: "2026-08-01" };
+const UNTIL = { until: "2026-08-31" };
+
+const ALL_EVENTS = cloudTrail.map((r) => r.eventID as string);
+const READABLE_EVENTS = ALL_EVENTS.filter((id) => id !== "unreadable-time");
+
+describe("today's answers: CloudTrail events", () => {
+  const cases: [string, Args, string[]][] = [
+    [ac(3), { principal: "unknown" }, ["no-caller"]],
+    [ac(3), { contains: "unknown" }, ["no-caller"]],
+    [
+      ac(5, 7),
+      { mutatingOnly: true },
+      [
+        "complete-failed-change",
+        "no-name-region-service-address",
+        "no-readonly",
+        "failed-signin-no-error-code",
+        "unreadable-time",
+      ],
+    ],
+    [
+      ac(5, 7),
+      { mutatingOnly: false },
+      ["complete-read", "no-caller", "no-readonly", "iam-change-marked-readonly"],
+    ],
+    [ac(6), { errorsOnly: true }, ["complete-failed-change"]],
+    // Text that spans two joined values: present ones, an absent caller, an absent name.
+    [ac(9), { contains: "listusers arn:aws" }, ["complete-read"]],
+    [ac(9), { contains: "listbuckets unknown example-agent" }, ["no-caller"]],
+    [ac(9), { contains: " arn:aws:iam::111122223333:user/robin" }, ["no-name-region-service-address"]],
+    [ac(9), { contains: NOT_PROVIDED }, []],
+    [ac(9), { principal: NOT_PROVIDED }, []],
+    [ac(13), {}, ALL_EVENTS],
+    [ac(13), SINCE, READABLE_EVENTS],
+    [ac(13), UNTIL, READABLE_EVENTS],
+  ];
+
+  it.each(cases)("%s: evidence_search %j", async (_criteria, args, expected) => {
+    expect(await ids("evidence_search", args)).toEqual(expected);
+  });
+
+  it.each(cases)("%s: evidence_aggregate %j", async (_criteria, args, expected) => {
+    // Every event has its own name, so the names show which events were counted.
+    const nameOf = (id: string) => cloudTrail.find((r) => r.eventID === id)!.eventName ?? "";
+    expect(await groups("eventName", args)).toEqual(Object.fromEntries(expected.map((id) => [nameOf(id), 1])));
+  });
+
+  it.each<[string, string, Record<string, number>]>([
+    [
+      ac(3),
+      "principal",
+      {
+        "arn:aws:iam::111122223333:user/alex": 6,
+        "arn:aws:iam::111122223333:user/robin": 1,
+        unknown: 1,
+      },
+    ],
+    [
+      ac(4),
+      "eventName",
+      {
+        "": 1,
+        ListUsers: 1,
+        CreateAccessKey: 1,
+        ListBuckets: 1,
+        DescribeInstances: 1,
+        CheckMfa: 1,
+        AttachUserPolicy: 1,
+        StopLogging: 1,
+      },
+    ],
+    [ac(4), "region", { "": 1, "us-east-1": 7 }],
+    [
+      ac(4),
+      "eventSource",
+      {
+        "": 1,
+        "iam.amazonaws.com": 3,
+        "s3.amazonaws.com": 1,
+        "ec2.amazonaws.com": 1,
+        "signin.amazonaws.com": 1,
+        "cloudtrail.amazonaws.com": 1,
+      },
+    ],
+    [ac(4), "sourceIP", { "": 1, "198.51.100.10": 7 }],
+  ])("%s: evidence_aggregate groups by %s", async (_criteria, mode, expected) => {
+    expect(await groups(mode)).toEqual(expected);
   });
 });
