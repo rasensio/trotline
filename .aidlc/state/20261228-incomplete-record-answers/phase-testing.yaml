@@ -1,12 +1,12 @@
 artifacts:
   - name: test-results.md
-    status: not-started
-completed_at: null
-completed_by: null
+    status: complete
+completed_at: 2026-12-28T16:39:08.370Z
+completed_by: 9d870073-0282-48bc-9d02-bb3569613b77
 entered_at: 2026-12-28T16:35:22.012Z
 metrics:
-  elapsed_seconds: 0
+  elapsed_seconds: 226
 owner: null
 phase: testing
 skip_reason: null
-status: in-progress
+status: complete

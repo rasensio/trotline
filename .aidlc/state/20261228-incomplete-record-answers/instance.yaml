@@ -2,7 +2,7 @@ branch: feat/20261228-incomplete-record-answers
 claim: null
 created_at: 2026-12-28T16:25:17.147Z
 created_by: rodrigo
-current_phase: testing
+current_phase: review
 name: 20261228-incomplete-record-answers
 review_after_testing: true
 scope: standard

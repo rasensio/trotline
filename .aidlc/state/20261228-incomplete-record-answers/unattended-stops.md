@@ -57,3 +57,19 @@
 **Decided:** ended the session once the implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 8. Tests for eight fallbacks that nothing caught — fallback-tests
+
+**Source:** `design.md`, Non-functional requirements, Tests that can fail
+**Instruction:** "The changes: each fallback in `principalOf` and `normalize`"
+**Decided:** added eight tests for the fallbacks that no test caught, with events built in a temporary folder by the test itself, not added to the fixture.
+**Type:** deviation
+**Why:** the design expects a failure for each of these changes. The tests record today's answers and change no tool. To switch, delete the last block of the test file.
+
+## 9. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once testing was complete; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
