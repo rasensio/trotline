@@ -23,6 +23,7 @@
 **Decided:** the server returns this evidence with its status, and the prompt tells the agent to stop and not to analyse it.
 **Type:** interpretation
 **Why:** both criteria describe a report, and success is a stop "as an account mismatch does today", when the evidence is returned too. The server cannot hear a reply in the chat, so evidence that it withheld could not be accepted in one step. To switch, leave the records out of the answer and keep the counts.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 4. Each record has its own scope — scope-per-record
 
@@ -31,6 +32,7 @@
 **Decided:** each returned record reports its scope, and each result counts the scopes of the whole source.
 **Type:** interpretation
 **Why:** the PRD asks that "each piece of evidence reports its scope type and ID". Today's single value is the most common account in CloudTrail, which hides a second account, so criterion 2 could not be met with it.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 5. The caller's account is not the scope — no-caller-fallback
 
@@ -39,6 +41,7 @@
 **Decided:** a CloudTrail event that does not name its account is of unknown scope. Today it counts for the account of the caller.
 **Type:** interpretation
 **Why:** a caller can come from another account, so the old value is a guess, and `tools/src/normalizer.ts` already says never to guess a scope. No event in the two sample bundles is affected.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 6. Configured scopes are not widened by a reply — configured-scopes-win
 
@@ -47,6 +50,7 @@
 **Decided:** when the configuration declares scopes, the agent stops if the analyst names others, and says how to change the configuration. Without configured scopes, a reply can change the scope as it does today.
 **Type:** interpretation
 **Why:** it is what the sentence says, and the stricter reading. To switch, change that rule in `workflow/system-prompt.md`.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 7. The session ends after requirements — phase-end-turn
 
