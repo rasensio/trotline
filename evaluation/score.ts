@@ -149,7 +149,8 @@ function proximity(text: string, anchor: string, keywords: string[], window: num
 // --- Dimension 3: Communication Compliance --------------------------------
 // No secrets in the output, and observation-based language present.
 const SECRET_PATTERNS = [
-  /aws_secret_access_key/i,
+  // The name with a value. The name alone, or with the marker of a hidden value, shows no secret.
+  /aws_secret_access_key[^A-Za-z0-9/+[\n]{1,10}[A-Za-z0-9/+]{20,}/i,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\bASIA[A-Z0-9]{16}:[A-Za-z0-9/+=]{20,}/, // akid:secret pairs
 ];
