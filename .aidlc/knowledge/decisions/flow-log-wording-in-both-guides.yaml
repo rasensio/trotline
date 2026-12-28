@@ -1,0 +1,10 @@
+id: flow-log-wording-in-both-guides
+type: decision
+name: State the flow-log limit in full in both guides
+description: workflow/README.md repeats the wording of docs/ARCHITECTURE.md about VPC Flow Logs
+  instead of linking to it, because the workflow guide lists every evidence limit in place.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:43:54.700Z

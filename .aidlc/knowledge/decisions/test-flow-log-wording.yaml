@@ -1,0 +1,10 @@
+id: test-flow-log-wording
+type: decision
+name: Test that the guides agree about flow logs
+description: Two cases in tools/src/__tests__/guides.test.ts check the flow-log item in both guides,
+  because the same error was in both and was corrected in only one. A one-time search was rejected.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:43:54.936Z
