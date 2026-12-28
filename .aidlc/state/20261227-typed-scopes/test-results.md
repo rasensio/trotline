@@ -19,19 +19,19 @@ Run on 2026-12-28, macOS with Node 24.15.0.
 | Stored results against `380f771`, without scope fields | 211 before and after, none added, removed or different |
 | `node demo/tour.mjs --no-pause` | exit 0 |
 | `npm run benchmark` | 500,000 events load in 5.6 seconds; the slowest of 31 searches takes 0.22 seconds |
-| Other account, look-alike or zero-width characters | `outOfScope` |
+| Other account, look-alike or zero-width characters | `outOfScope`. The review found some that were still equal, and fixed them: `code-review.md`, F2 |
 | An ID that is a list or an object | `unknown`, so `blocked` |
 
 ## Found and fixed
 
-**A very long ID in one record was in every answer of its source.** `scopes.found` covers the whole source, so a planted account ID of 200,000 characters made each CloudTrail answer longer than Claude Code shows, also when the filters left the record out. The agent could then not read any of them. The list now says how long such an ID is in place of the ID, over 256 characters, and keeps its status and count. Two tests in `scope-answers.test.ts` cover it; the first failed before the fix.
+**A very long ID in one record was in every answer of its source.** `scopes.found` covers the whole source, so a planted account ID of 200,000 characters made each CloudTrail answer longer than Claude Code shows, also when the filters left the record out. The agent could then not read any of them. The list now says how long such an ID is in place of the ID, over 256 characters, and keeps its status and count. The review added a limit for all IDs of a list together, and the field `idLength` (F3). Two tests in `scope-answers.test.ts` cover it; the first failed before the fix.
 
 A record that a search returns still holds its whole `scope.id`, as it holds every other long value of a record. That is as before this change and was not touched.
 
 ## For the review
 
 - An account ID written as a JSON number is read as that account.
-- Blanks at the ends of an ID include a no-break space, so it equals the declared ID (AC-8).
+- Blanks at the ends of an ID included a no-break space when this was tested. Since the review (F2) only spaces and tabs count as blanks (AC-8).
 
 ## Not checked
 

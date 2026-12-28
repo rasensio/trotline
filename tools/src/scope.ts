@@ -23,9 +23,26 @@ export interface ScopeCount {
 
 /**
  * The same text for equal scopes, and only for those: the type is the same, and so is the
- * identifier, except for letter case and blanks at its ends.
+ * identifier, except for letter case and for spaces and tabs at its ends.
  */
 export function scopeKey(scope: EvidenceScope): string {
   // A known scope always gives a colon, so it is never the word "unknown".
-  return scope === "unknown" ? scope : `${scope.type}:${scope.id.trim().toLowerCase()}`;
+  return scope === "unknown" ? scope : `${scope.type}:${withoutCase(withoutBlanks(scope.id))}`;
+}
+
+/** `trim()` also removes characters that nobody sees, such as a zero-width one. A log can plant those. */
+function withoutBlanks(id: string): string {
+  const isBlank = (i: number) => id[i] === " " || id[i] === "\t";
+  let [start, end] = [0, id.length];
+  while (start < end && isBlank(start)) start++;
+  while (end > start && isBlank(end - 1)) end--;
+  return id.slice(start, end);
+}
+
+/** Some letters only look like another one, such as the Kelvin sign, and `toLowerCase()` turns them into it. */
+function withoutCase(id: string): string {
+  return id.replace(/\p{Lu}/gu, (letter) => {
+    const small = letter.toLowerCase();
+    return small.toUpperCase() === letter ? small : letter;
+  });
 }

@@ -151,7 +151,7 @@ No tool gets a new parameter (AC-13). The test lists the parameter names of ever
 - **Nothing is dropped** (AC-22). Filters, order, limits and counts do not read the scope.
 - **`catalog_lookup`** stays as it is, because it returns no evidence.
 
-Scope IDs from logs are not shortened. Cutting one could split a secret, so that `json()` no longer recognises it (AC-23).
+Scope IDs from logs are not shortened. *Changed on 2026-12-28: `scopes.found` gives the length of a very long ID in place of the ID. See entries 14 and 17 in `unattended-stops.md`.* Cutting one could split a secret, so that `json()` no longer recognises it (AC-23).
 
 **Size (AC-24).** Measured on 2026-12-28 with the limits in the prompt, by adding up the longest records of each source, which is more than most real answers hold:
 
@@ -190,7 +190,7 @@ All are from the sample bundle, except `network_search`, which is from the demo.
 5. **What accepts.** Only the analyst's own message that names the source, or the server configuration (`accepted`). "Continue" does not. Text in evidence never declares a scope or accepts a source.
 6. **In the assessment.** List the sources that were accepted, by whom (analyst or configuration), and those left out. The Phase 5 and Phase 6 checklists and `workflow/schemas/triage-report.md` get a line for this.
 
-The analyst may lift a mismatch by a reply only when nothing is configured, as today: "account 999988887777 is in scope", or "leave out account 999988887777".
+The analyst may lift a mismatch by a reply only when nothing is configured, as today: "account 999988887777 is in scope", or "leave out account 999988887777". *Changed on 2026-12-28: a reply can leave evidence out also when scopes are configured. See entry 12 in `unattended-stops.md`.*
 
 `tools/src/__tests__/scope-prompt.test.ts` looks for one phrase for each rule inside this section, and for the pointers from Phase 1 and "Blocked phase". For each phrase it also checks that the test fails on a copy without it. `generated-prompts.test.ts` already fails when `prompt.md` is out of date.
 

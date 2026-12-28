@@ -7,7 +7,8 @@
 - **Every record says where it comes from.** A `scope`, such as `account:111122223333`, and a `scopeStatus` replace the single `account` of an answer. `scopes.found` lists every scope in the whole source that was read.
 - **A case can have several scopes**, of the types account, subscription, project, tenant and domain. The analyst names them in the opening message, or the server configuration does: `SEC_SCOPES`, or `--scope` in `start.sh`.
 - **Evidence from an unknown place is blocked** until the analyst accepts its source, in one reply or in the configuration: `SEC_ACCEPT_UNKNOWN_SCOPE`, or `--accept-unknown-scope`.
-- **The agent's prompt** keeps the stop on evidence from the wrong place, and adds a stop on evidence from an unknown one.
+- **Groups.** `evidence_aggregate` counts the events of a group that are out of scope or blocked. When the logs hold several accounts and none is configured, it warns that a group can mix them.
+- **The agent's prompt** keeps the stop on evidence from the wrong place, and adds a stop on evidence from an unknown one. It also asks for fewer records at a time from four tools, so that an answer with many scopes stays short enough.
 - **Tests, docs, the demo and the stored answers** for all of this.
 
 There is no new dependency, version number, package or published image, so nothing is deployed.
@@ -49,7 +50,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 | Check | State |
 |---|---|
 | Build and tests on macOS (Node 24) and Linux (Node 22) | see `code-review.md` for the final code |
-| 500,000 events within the targets | done in testing, `test-results.md` |
+| 500,000 events within the targets | done in testing, and again after the fixes of the review, `code-review.md` |
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | see `code-review.md` |
 | Code review, security included | see `code-review.md` |

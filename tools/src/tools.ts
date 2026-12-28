@@ -45,15 +45,31 @@ const MAX_SCOPES = 20;
 /** No real ID is longer. A domain name has at most 253 characters. */
 const MAX_LISTED_ID = 256;
 
+/** For all IDs in one list. It holds 20 tenants, whose IDs have 36 characters. */
+const MAX_LISTED_IDS = 1000;
+
 /**
- * The list of scopes is in every answer of its source, so one planted record must not be able to
- * make it long. A longer ID is left out whole: a part of it could look like another ID, or hold a
- * part of a secret that is then not recognized.
+ * The list of scopes is in every answer of its source, so planted records must not be able to
+ * make it long. The shortest IDs are listed first, so that long ones cannot displace a real one.
+ * Any other is left out whole: a part of it could look like another ID, or hold a part of a secret
+ * that is then not recognized. `idLength` proves it, because a log can hold the same words.
  */
-const listable = (scope: EvidenceScope): EvidenceScope =>
-  scope === "unknown" || scope.id.length <= MAX_LISTED_ID
-    ? scope
-    : { type: scope.type, id: `[not listed: an ID of ${scope.id.length} characters]` };
+function withListedIds<T extends { scope: EvidenceScope }>(entries: T[]): (T & { idLength?: number })[] {
+  // As written in the answer, where one character can take six.
+  const size = ({ scope }: T) => (scope === "unknown" ? 0 : JSON.stringify(scope.id).length - 2);
+  const listed = new Set<T>();
+  let total = 0;
+  for (const entry of [...entries].sort((a, b) => size(a) - size(b))) {
+    total += size(entry);
+    if (size(entry) <= MAX_LISTED_ID && total <= MAX_LISTED_IDS) listed.add(entry);
+  }
+  return entries.map((entry) => {
+    const { scope } = entry;
+    if (scope === "unknown" || listed.has(entry)) return entry;
+    const { length } = scope.id;
+    return { ...entry, scope: { type: scope.type, id: `[not listed: an ID of ${length} characters]` }, idLength: length };
+  });
+}
 
 /** The order of the scopes in an answer: first what the agent has to stop for. */
 const STATUS_ORDER: ScopeStatus[] = ["outOfScope", "blocked", "accepted", "notCompared", "inScope"];
@@ -62,12 +78,17 @@ const NOTHING_DECLARED =
   "No scopes are declared in the server configuration, so nothing was compared. " +
   "Compare each scope with the scopes that the analyst declared.";
 
+const GROUPS_NOT_SPLIT =
+  "The evidence is from several known scopes, and the server configuration declares none. So a group does not say " +
+  "which of them its events are from. Do not use the groups while one of these scopes is not in the case: read the " +
+  "`scope` of each event of evidence_search, or declare the scopes in the server configuration.";
+
 /** Every scope in the whole of these sources, whatever the filters, with its status. */
 async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: readonly ScopedSource[]) {
   const counts = await Promise.all(from.map(async (source) => (await backend.scopes(source)).map((count) => ({ source, ...count }))));
   const all = counts
     .flat()
-    .map(({ source, scope, records }) => ({ source, scope: listable(scope), scopeStatus: policy.statusOf(source, scope), records }))
+    .map(({ source, scope, records }) => ({ source, scope, scopeStatus: policy.statusOf(source, scope), records }))
     .sort((a, b) => b.records - a.records);
   // The largest of each status in each source comes first, so that no status is ever left out.
   const largest = new Map<string, (typeof all)[number]>();
@@ -81,7 +102,7 @@ async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: 
   const leftOut = all.length - found.length;
   return {
     ...(policy.declared === undefined ? { note: NOTHING_DECLARED } : { declared: policy.declared }),
-    found,
+    found: withListedIds(found),
     ...(leftOut > 0 && { leftOut }),
   };
 }
@@ -136,7 +157,7 @@ const SCOPES =
   " `scopes.found` lists every scope in the whole source, whatever the filters, with a status: `inScope`, " +
   "`outOfScope`, `notCompared` (the server configuration declares no scopes, so compare it with those that the " +
   "analyst declared), `blocked` (unknown scope) or `accepted` (unknown scope, accepted in the server " +
-  "configuration). Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
+  "configuration). `idLength` means that an ID is too long to list. Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
 
 /** For the description of every tool that returns records. */
 const SCOPE_OF_RECORD = " Each record has its own `scope` and `scopeStatus`; an unknown scope is never a match.";
@@ -225,7 +246,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
         "is not a filter value. A group with such a key and no `gap` holds a real value." +
         SCOPES +
-        " `outOfScope` and `blocked` in a group count its events with that status, and are left out when there are none." +
+        " `outOfScope` and `blocked` in a group count its events with that status, and are left out when there are none. " +
+        "`note` is present when the evidence is from several known scopes and none are declared in the server " +
+        "configuration: then a group can mix them without a count." +
         COVERAGE +
         HIDDEN,
       inputSchema: {
@@ -238,11 +261,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     },
     async (args) => {
       const { mode, ...query } = args as { mode: AggregationMode } & EventQuery;
+      const known = (await backend.scopes("cloudTrail")).filter(({ scope }) => scope !== "unknown");
       const buckets = await backend.aggregateEvents(mode, query, (scope) => policy.statusOf("cloudTrail", scope));
       return {
         ...(await source("cloudTrail")),
         ...(await coverageField(backend, "cloudTrail", query)),
         mode,
+        ...(policy.declared === undefined && known.length > 1 && { note: GROUPS_NOT_SPLIT }),
         buckets,
       };
     },

@@ -306,9 +306,10 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
 |---|---|---|---|
 | `hiddenSecrets` | None | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
+| `note` | None | None | Describes the answer. Returned by `evidence_aggregate` when the evidence is from several known scopes and none are declared, because a group then mixes them without a count. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `buckets[].outOfScope`, `buckets[].blocked` | None | None | How many events of the group have that `scopeStatus`. Left out when there are none. |
@@ -348,7 +349,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Detection Finding (2004) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
@@ -383,7 +384,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | DNS Activity (4003) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
@@ -418,7 +419,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Network Activity (4001) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
@@ -458,7 +459,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Datastore Activity (6005) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
@@ -494,7 +495,7 @@ Only known kinds of secret in it are replaced by a marker.
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `backend` | None | Names the evidence folder. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". When no record has the ID, it covers all five logs. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". When no record has the ID, it covers all five logs. |
 | `scope`, `scope.type`, `scope.id`, `scopeStatus` | None | The scope of the record, as in the tool that returned the event. |
 | `found`, `note` | None | Describe the answer. `note` is returned only when no record has the ID. |
 | `file` | None | The name of the evidence file that holds the record. |
@@ -529,7 +530,7 @@ happened, so neither has a path in the classes used here.
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `backend` | None | Names the evidence folder. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". It covers all five kinds of resource. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". It covers all five kinds of resource. |
 | `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because `account-state.json` names no account. An ARN in a record is not read as its scope. |
 | `kind`, `count` | None | Describe the answer. |
 | `records[].kind`, `records[].id`, `records[].region`, `records[].attributes` | None | Describe a resource as it was when the snapshot was taken, not something that happened. |
@@ -697,8 +698,12 @@ and `account-state.json` name none.
 - `scopes.found` lists every scope in the whole source, whatever the filters, with its number of
   `records`. A record of an unknown kind is counted too, and a line that is not JSON is not. It has
   at most 20 entries, always with the largest of each status, and `scopes.leftOut` counts the rest.
-  An ID of more than 256 characters is not listed: the entry says how long it is, and keeps its
-  status.
+  An ID of more than 256 characters is not listed, and neither are the longest ones when all IDs
+  together have more than 1,000. Such an entry keeps its status, and `idLength` gives the length.
+  Without `idLength`, the ID is text of the log.
+- Two scopes are equal when the type and the whole ID are the same. Letter case does not count, and
+  neither do spaces and tabs at the ends. A letter that only looks like another one, and a character
+  that nobody sees, make another ID.
 - `scopeStatus` compares the scope with `scopes.declared`, the scopes in the server configuration:
   `inScope`, `outOfScope`, or `notCompared` when none are declared. `scopes.note` then says so. An
   unknown scope is `blocked`, or `accepted` when the configuration accepts its source.

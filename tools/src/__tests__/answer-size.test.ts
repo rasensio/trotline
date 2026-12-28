@@ -23,9 +23,16 @@ function limitInPrompt(tool: string): number {
   return Number(row[1]);
 }
 
-async function ask(bundle: string, name: string, args: Record<string, unknown>, policy?: ScopePolicy): Promise<string> {
+/** As many scopes as an answer lists, with IDs as long as it lists. Anyone who can write to a log can plant them. */
+class PlantedScopes extends LocalBundleBackend {
+  override async scopes() {
+    return Array.from({ length: 30 }, (_, i) => ({ scope: { type: "subscription" as const, id: `${"9".repeat(254)}${10 + i}` }, records: 100_000 }));
+  }
+}
+
+async function ask(bundle: string, name: string, args: Record<string, unknown>, policy?: ScopePolicy, Backend = LocalBundleBackend): Promise<string> {
   const server = new McpServer({ name: "answer-size", version: "1.0.0" });
-  registerTools(server, new LocalBundleBackend(bundle), policy);
+  registerTools(server, new Backend(bundle), policy);
   const client = new Client({ name: "answer-size", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
@@ -73,8 +80,9 @@ describe("the longest answer with the limit in the prompt (20261227-typed-scopes
 
   it.each(cases)("of $tool on $bundle is short enough, whatever the filters", async ({ bundle, tool, list }) => {
     const limit = limitInPrompt(tool);
-    for (const policy of POLICIES) {
-      const text = await ask(evidence(bundle), tool, { limit: 1000 }, policy);
+    // The planted scopes are code-review F3.
+    for (const [policy, Backend] of POLICIES.flatMap((policy) => [[policy, LocalBundleBackend], [policy, PlantedScopes]] as const)) {
+      const text = await ask(evidence(bundle), tool, { limit: 1000 }, policy, Backend);
       const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
       expect(records.length).toBeLessThan(1000);
       // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.

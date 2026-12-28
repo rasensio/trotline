@@ -289,8 +289,12 @@ scope in the whole source, whatever the filters:
 | `blocked` | The record does not say where it comes from. | Stops, and asks you to accept the source or leave it out. |
 | `accepted` | As `blocked`, but the configuration accepts this source. | Uses it, and says so in the assessment. |
 
-IDs are compared whole, so a part of an ID is not equal. Letter case and blanks at the ends do not
-count.
+IDs are compared whole, so a part of an ID is not equal. Letter case does not count, and neither do
+spaces and tabs at the ends.
+
+**When your logs hold several accounts and only some belong to the case**, declare the scopes in the
+configuration. Then each group of `evidence_aggregate` counts its events from other scopes. Without
+it, a group cannot tell them apart, and the agent does not use the groups while a scope is left out.
 
 **Some sources never name their account.** S3 server access logs have no field for it, and neither
 has `account-state.json`. So you meet this stop with real exports too. Accept a source only when

@@ -260,8 +260,11 @@ beforeAll(async () => {
   addFields("evidence_aggregate", await answerOf(group, "evidence_aggregate", { mode: "region" }));
   await group.close();
 
-  // More scopes than an answer lists, compared with declared ones.
-  const scopes = Array.from({ length: 21 }, (_, i) => ({ scope: { type: "account" as const, id: String(i) }, records: 1 }));
+  // More scopes than an answer lists, one with an ID that is too long to list. First nothing is declared, then one is.
+  const scopes = Array.from({ length: 21 }, (_, i) => ({ scope: { type: "account" as const, id: i ? String(i) : "9".repeat(300) }, records: 1 }));
+  const undeclared = await connectTo({ ...standIn, scopes: async () => scopes });
+  addFields("evidence_aggregate", await answerOf(undeclared, "evidence_aggregate", { mode: "region" }));
+  await undeclared.close();
   const many = await connectTo({ ...standIn, scopes: async () => scopes }, readScopePolicy("account:1"));
   for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["query_state", { kind: "iam-users" }]] as typeof calls) {
     addFields(name, await answerOf(many, name, args));

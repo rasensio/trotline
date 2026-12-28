@@ -185,6 +185,20 @@ describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () =>
   });
 });
 
+describe("groups that can mix scopes (20261227-typed-scopes/AC-10, code-review F4)", () => {
+  const noteFor = async (policy: ScopePolicy | undefined, ...records: Json[]) =>
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", eventName: "None" })).note;
+
+  it("say so when several scopes are known and none are declared, whatever the filters", async () => {
+    expect(await noteFor(undefined, event(A), event(B))).toContain("a group does not say which of them");
+  });
+
+  it("say nothing when the groups count such events, or when there is one known scope", async () => {
+    expect(await noteFor(readScopePolicy(SCOPES), event(A), event(B))).toBeUndefined();
+    expect(await noteFor(undefined, event(A), event(undefined))).toBeUndefined();
+  });
+});
+
 describe("a long list of scopes (20261227-typed-scopes/AC-3)", () => {
   // 30 accounts that are not declared, each larger than the declared one and the unknown one.
   const many = lines(
@@ -224,9 +238,29 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
   it("is replaced by its length, and keeps its status", async () => {
     const answer = await listed("9".repeat(100_000));
     expect(answer.scopes.found).toContainEqual({
-      source: "cloudTrail", scope: account("[not listed: an ID of 100000 characters]"), scopeStatus: "outOfScope", records: 1,
+      source: "cloudTrail", scope: account("[not listed: an ID of 100000 characters]"), scopeStatus: "outOfScope", records: 1, idLength: 100_000,
     });
     expect(JSON.stringify(answer).length).toBeLessThan(5_000);
+  });
+
+  it("cannot be imitated by a log (code-review F3)", async () => {
+    const id = "[not listed: an ID of 300 characters]";
+    const entry = (await listed(id)).scopes.found.find((f: Json) => f.scope.id === id);
+    expect(entry).not.toHaveProperty("idLength");
+  });
+
+  it("cannot make the list long together with others, or displace a short one (code-review F3)", async () => {
+    // Each control character takes six in the answer.
+    for (const long of ["9".repeat(253), "\u0001".repeat(253)]) {
+      const planted = Array.from({ length: 19 }, (_, i) => [1, 2].map(() => event(`${long}${100 + i}`))).flat();
+      const backend = backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(event(A), event(B), ...planted) }));
+      const { scopes } = await ask(backend, readScopePolicy("account:1"), "evidence_search", { limit: 1 });
+      expect(scopes.found).toHaveLength(20);
+      expect(scopes.found.filter((f: Json) => f.idLength === undefined).map((f: Json) => f.scope.id)).toContain(A);
+      expect(scopes.found.filter((f: Json) => f.idLength === 256).length).toBeGreaterThan(15);
+      expect(JSON.stringify(scopes.found.map((f: Json) => f.scope.id)).length).toBeLessThan(2_000);
+      expect(scopes.found.every((f: Json) => f.scopeStatus === "outOfScope")).toBe(true);
+    }
   });
 
   it("is listed in full up to 256 characters", async () => {

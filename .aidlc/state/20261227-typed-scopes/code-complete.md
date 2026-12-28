@@ -9,7 +9,7 @@
 | T3 | `tools/src/backends/aws-records.ts`, `local-bundle.ts` | AC-3, AC-4 |
 | T4 | `tools/src/tools.ts`, `index.ts`, the 211 stored results, `docs/ocsf-aws-mapping.md`, `demo/tour.mjs` | AC-2 to AC-5, AC-7, AC-9, AC-12, AC-13, AC-19 to AC-23 |
 | T5 | `tools.ts`, `local-bundle.ts`, `docs/ocsf-aws-mapping.md` | AC-10, AC-19 |
-| T6 | `answer-size.test.ts`; no limit had to be lowered | AC-24 |
+| T6 | `answer-size.test.ts`; no limit had to be lowered then; the review lowered four | AC-24 |
 | T7 | `adapters/claude-code/start.sh`, `README.md` | AC-11 |
 | T8 | `workflow/system-prompt.md`, `workflow/schemas/triage-report.md`, the generated `prompt.md` | AC-14 to AC-17 |
 | T9 | `README.md`, `docs/ARCHITECTURE.md`, the adapter and demo guides, `demo/entrypoint.sh` | AC-18, AC-20 |
@@ -22,6 +22,7 @@ New tests are in `tools/src/__tests__/scope*.test.ts`. Existing tests that expec
 ## Differences from the design
 
 - **Leaving evidence out.** A reply can leave the evidence of a scope out also when scopes are configured. The design allowed it only without configured scopes. See entry 12 in `unattended-stops.md`, which says how to switch.
+- **Very long IDs.** The design says that IDs from logs are not shortened. Since testing, `scopes.found` gives the length of a very long ID in place of the ID. See entries 14 and 17.
 - **Stored results.** The design says that all 211 stored results held `account`. 205 did; the other six are answers of `catalog_lookup`, which reads no evidence.
 
 ## What was checked
