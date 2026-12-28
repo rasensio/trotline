@@ -56,7 +56,7 @@ AC-4, AC-6, AC-12.
 
 - **Setup:** copy the profile, replace the placeholder, choose offline or live. Anyone with the earlier setup removes the old `[mcp_servers.sec_tools]` block from `~/.codex/config.toml`.
 - **Start:** the full command shown in the summary.
-- **Check:** `/mcp` must list `sec_tools` with eight tools. If it does not, the profile was not loaded: stop and check the file name. Codex gives no error for a missing profile.
+- **Check:** `/mcp` must list `sec_tools` with eight tools, and the first reply must contain the `=== PHASE 1:` header. The tools alone do not prove that the profile was loaded, because an old `sec_tools` block also provides them. If either is missing, stop and check the command and the file name. Codex gives no error for a missing profile.
 - **Notes:** opening Codex in the repository without the profile gives a development session. Personal instructions in `~/.codex/AGENTS.md` still apply to investigations.
 - **Maintainers:** where `prompt.md` comes from and how to regenerate it.
 
@@ -160,7 +160,7 @@ Accessibility and API conventions do not apply: there is no user interface or AP
 
 | Risk | Mitigation |
 |---|---|
-| The profile file is missing or misnamed. Codex says nothing and loads the root instructions. | `--sandbox read-only` in the command still applies. The README's `/mcp` check shows the missing tools before any investigation starts. |
+| The profile file is missing or misnamed. Codex says nothing and loads the root instructions. | `--sandbox read-only` in the command still applies. The README's checks catch it: `/mcp` shows missing tools, and the first reply lacks the `=== PHASE 1:` header. |
 | The placeholder path is not replaced | Codex stops with an error naming the file |
 | Existing Codex users keep the old setup and get development instructions | The README says what to remove and what to copy |
 | The Codex IDE extension and desktop app may not be able to use the profile. This was not checked. | The guide covers the CLI only, as today. `config.toml` stops mentioning the other two. |

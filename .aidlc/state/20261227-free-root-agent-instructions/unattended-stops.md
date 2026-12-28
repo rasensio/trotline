@@ -66,7 +66,7 @@
 **Decided:** not run. Loading was checked with `codex debug prompt-input`, which calls no model.
 **Type:** open-question
 **Why:** a real start needs the owner's Codex sign-in, and unattended sessions use no real credentials.
-**Check:** In a terminal run `cd /Users/rodrigo/projects/trotline-20261227-free-root-agent-instructions && npm ci && npm run build && test ! -e ~/.codex/investigator.config.toml && sed "s#/ABSOLUTE/PATH/TO/REPO#$PWD#g" adapters/codex/config.toml > ~/.codex/investigator.config.toml && codex --profile investigator --sandbox read-only --cd "$PWD/workflow"` (run `codex login` first if signed out; if it stops because that profile file already exists, send its contents instead). In Codex type `/mcp`, then send: `GuardDuty raised a command-and-control DNS finding in account 111122223333 and the ci-deploy-svc key may be compromised. Investigate the whole period of the evidence.` Afterwards remove the profile with `rm ~/.codex/investigator.config.toml`, since it points at this worktree. Pass: `/mcp` lists sec_tools with eight tools, and Codex begins Phase 1 (Case Intake) as an investigator with no error about the model instructions; send back that first reply, or the error.
+**Check:** In a terminal run `cd /Users/rodrigo/projects/trotline-20261227-free-root-agent-instructions && npm ci && npm run build && test ! -e ~/.codex/investigator.config.toml && sed "s#/ABSOLUTE/PATH/TO/REPO#$PWD#g" adapters/codex/config.toml > ~/.codex/investigator.config.toml && codex --profile investigator --sandbox read-only --cd "$PWD/workflow"` (run `codex login` first if signed out; if it stops because that profile file already exists, send its contents instead). In Codex type `/mcp`, then send: `GuardDuty raised a command-and-control DNS finding in account 111122223333 and the ci-deploy-svc key may be compromised. Investigate the whole period of the evidence.` Afterwards, only if this command created it, remove the profile with `rm ~/.codex/investigator.config.toml`, since it points at this worktree. Pass: `/mcp` lists sec_tools with eight tools, and the first reply contains a header starting `=== PHASE 1:`, with no error about the model instructions; send back that first reply, or the error.
 
 ## 9. Stop after the testing phase — phase-end-turn
 
@@ -83,3 +83,4 @@
 **Decided:** wrote the release plan and no blog post.
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them, and starting one would go beyond the roadmap item. The previous item decided the same. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)

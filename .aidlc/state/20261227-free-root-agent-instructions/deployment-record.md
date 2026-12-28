@@ -38,6 +38,8 @@ This proves that the documented Codex command works with a real model. It needs 
      && codex --profile investigator --sandbox read-only --cd "$PWD/workflow"
    ```
 
+   If it stops without a message after the build, `~/.codex/investigator.config.toml` already exists. Stop here, do not delete that file, and send back that it exists.
+
 3. In Codex, type `/mcp`. It must list `sec_tools` with eight tools.
 4. Send this message:
 
@@ -45,11 +47,11 @@ This proves that the documented Codex command works with a real model. It needs 
    GuardDuty raised a command-and-control DNS finding in account 111122223333 and the ci-deploy-svc key may be compromised. Investigate the whole period of the evidence.
    ```
 
-5. Leave Codex and run `rm ~/.codex/investigator.config.toml`. That profile points at this worktree, which is removed later.
+5. Only if step 2 started Codex: leave Codex and run `rm ~/.codex/investigator.config.toml`. That profile points at this worktree, which is removed later.
 
-**Success:** Codex begins Phase 1 (Case Intake) as an investigator, with no error about the model instructions. Send back that first reply.
+**Success:** the first reply contains a header that starts with `=== PHASE 1:`, and there is no error about the model instructions. The tool list alone is not enough, because an old `sec_tools` block in `~/.codex/config.toml` also provides the tools. Send back that first reply.
 
-**If it does not match:** do not merge. Send back the error, or the first reply and what `/mcp` listed. If the command stops without a message after the build, `~/.codex/investigator.config.toml` already exists: do not delete it, and say so instead.
+**If it does not match:** do not merge. Send back the error, or the first reply and what `/mcp` listed.
 
 ## Rollback
 

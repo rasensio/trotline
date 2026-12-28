@@ -74,13 +74,19 @@ you ask for it by name:
    covers shell commands, not MCP tools; the investigation tools are read-only on their
    own, and AWS access is limited by your IAM policy.
 
-4. **Check that the profile was loaded.** Type `/mcp` in Codex. You should see
+4. **Check that the tools are connected.** Type `/mcp` in Codex. You should see
    `sec_tools` with eight tools: `evidence_search`, `evidence_aggregate`,
    `list_findings`, `query_state`, `dns_search`, `network_search`,
    `s3_access_search`, and `catalog_lookup`.
 
-   If `sec_tools` is missing, stop: Codex gives no error when it can't find a profile, and
-   starts with the development instructions instead. Check that the file is named exactly
+5. **Check that the investigator instructions were loaded.** After you describe the event
+   (see the next section), the first reply must contain a header that starts with
+   `=== PHASE 1:`. The tool list does not prove this: an old `sec_tools` block in
+   `~/.codex/config.toml` provides the tools without the profile.
+
+   If the tools or the header are missing, stop. Codex gives no error when it can't find a
+   profile, and starts with the development instructions instead. Check that the command
+   includes `--profile investigator`, and that the file is named exactly
    `~/.codex/investigator.config.toml`.
 
 ## Run an investigation
@@ -110,7 +116,8 @@ setting.
 ## Notes
 
 - **Without the profile, you get a development session.** Codex then reads the root
-  `AGENTS.md`, which is for working on the code, and has no investigation tools.
+  `AGENTS.md`, which is for working on the code. It also has no investigation tools,
+  unless an old `sec_tools` block is still in `~/.codex/config.toml`.
 - **Your personal instructions still apply.** Codex loads `~/.codex/AGENTS.md` in every
   session, including investigations.
 

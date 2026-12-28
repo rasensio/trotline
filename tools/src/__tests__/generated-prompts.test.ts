@@ -137,6 +137,12 @@ describe("Codex investigation", () => {
     );
   });
 
+  it("tells the analyst to look for a header that only the investigator prints (code-review F1)", () => {
+    expect(guide).toContain("`=== PHASE 1:`");
+    expect(prompt).toContain("Before each response, print your current phase:\n\n```\n=== PHASE X: <PHASE NAME> ===");
+    expect(read("AGENTS.md")).not.toContain("=== PHASE");
+  });
+
   it(`documents the start command and where the prompt comes from (20261227-free-root-agent-instructions/AC-4, 20261227-free-root-agent-instructions/AC-6, 20261227-free-root-agent-instructions/AC-12)`, () => {
     expect(guide).toContain(
       "codex --profile investigator --sandbox read-only --cd /path/to/your/clone/workflow\n",
