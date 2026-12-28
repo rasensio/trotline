@@ -55,13 +55,13 @@ const MAX_LISTED_IDS = 1000;
  * that is then not recognized. `idLength` proves it, because a log can hold the same words.
  */
 function withListedIds<T extends { scope: EvidenceScope }>(entries: T[]): (T & { idLength?: number })[] {
-  // As written in the answer, where one character can take six.
-  const size = ({ scope }: T) => (scope === "unknown" ? 0 : JSON.stringify(scope.id).length - 2);
+  // As written in the answer, where one character can take six. Once for each entry, because an ID can be huge.
+  const sizes = entries.map((entry) => ({ entry, size: entry.scope === "unknown" ? 0 : JSON.stringify(entry.scope.id).length - 2 }));
   const listed = new Set<T>();
   let total = 0;
-  for (const entry of [...entries].sort((a, b) => size(a) - size(b))) {
-    total += size(entry);
-    if (size(entry) <= MAX_LISTED_ID && total <= MAX_LISTED_IDS) listed.add(entry);
+  for (const { entry, size } of sizes.sort((a, b) => a.size - b.size)) {
+    total += size;
+    if (size <= MAX_LISTED_ID && total <= MAX_LISTED_IDS) listed.add(entry);
   }
   return entries.map((entry) => {
     const { scope } = entry;
@@ -157,7 +157,7 @@ const SCOPES =
   " `scopes.found` lists every scope in the whole source, whatever the filters, with a status: `inScope`, " +
   "`outOfScope`, `notCompared` (the server configuration declares no scopes, so compare it with those that the " +
   "analyst declared), `blocked` (unknown scope) or `accepted` (unknown scope, accepted in the server " +
-  "configuration). `idLength` means that an ID is too long to list. Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
+  "configuration). `idLength` means that an ID is not listed, because it or the list is too long; without declared scopes, treat it as a mismatch. Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
 
 /** For the description of every tool that returns records. */
 const SCOPE_OF_RECORD = " Each record has its own `scope` and `scopeStatus`; an unknown scope is never a match.";

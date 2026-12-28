@@ -188,7 +188,7 @@ A scope says where evidence comes from: a type (`account`, `subscription`, `proj
 `scopeStatus` and its number of records. Each returned record has its own `scope` and
 `scopeStatus` too. In `evidence_aggregate`, `outOfScope` and `blocked` in a group count its
 events with that status, so do not read the whole group as in scope. `idLength` in
-`scopes.found` means that an ID is too long to list. These rules hold in every phase, also when you run without stopping.
+`scopes.found` means that an ID is not listed, because it or the list is too long. These rules hold in every phase, also when you run without stopping.
 
 **Who declares the scopes.**
 
@@ -204,7 +204,8 @@ for a scope that is not one of the analyst's. The type and the whole ID must bot
 equal; letter case does not matter, and a part of an ID is not enough. Stop, name the
 declared scopes and the found ones, and do not analyze that evidence. `scopes.leftOut`
 means that more scopes were found than are listed: say how many. When no scopes are
-configured, treat those too as a mismatch, because you cannot compare them. The analyst
+configured, treat those too as a mismatch, because you cannot compare them. The same holds
+for an entry with `idLength`: only a new session with `SEC_SCOPES` can compare it. The analyst
 can reply that you leave the evidence of a found scope out. Only when no scopes are
 configured can a reply add a found scope to the case.
 

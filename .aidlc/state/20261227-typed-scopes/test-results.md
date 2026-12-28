@@ -24,7 +24,7 @@ Run on 2026-12-28, macOS with Node 24.15.0.
 
 ## Found and fixed
 
-**A very long ID in one record was in every answer of its source.** `scopes.found` covers the whole source, so a planted account ID of 200,000 characters made each CloudTrail answer longer than Claude Code shows, also when the filters left the record out. The agent could then not read any of them. The list now says how long such an ID is in place of the ID, over 256 characters, and keeps its status and count. The review added a limit for all IDs of a list together, and the field `idLength` (F3). Two tests in `scope-answers.test.ts` cover it; the first failed before the fix.
+**A very long ID in one record was in every answer of its source.** `scopes.found` covers the whole source, so a planted account ID of 200,000 characters made each CloudTrail answer longer than Claude Code shows, also when the filters left the record out. The agent could then not read any of them. The list now says how long such an ID is in place of the ID, over 256 characters, and keeps its status and count. The review added a limit for all IDs of a list together, and the field `idLength` (F3). Two tests in `scope-answers.test.ts` covered it at that time, and the first failed before the fix. The review added more.
 
 A record that a search returns still holds its whole `scope.id`, as it holds every other long value of a record. That is as before this change and was not touched.
 

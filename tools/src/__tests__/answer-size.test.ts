@@ -23,10 +23,13 @@ function limitInPrompt(tool: string): number {
   return Number(row[1]);
 }
 
-/** As many scopes as an answer lists, with IDs as long as it lists. Anyone who can write to a log can plant them. */
+/**
+ * The longest list of scopes that an answer can have: four IDs that fill what it lists, and others that it gives
+ * the length of (code-review F12). Anyone who can write to a log can plant them.
+ */
 class PlantedScopes extends LocalBundleBackend {
   override async scopes() {
-    return Array.from({ length: 30 }, (_, i) => ({ scope: { type: "subscription" as const, id: `${"9".repeat(254)}${10 + i}` }, records: 100_000 }));
+    return Array.from({ length: 30 }, (_, i) => ({ scope: { type: "subscription" as const, id: `${"9".repeat(i < 4 ? 248 : 100_000)}${10 + i}` }, records: 100_000 }));
   }
 }
 
