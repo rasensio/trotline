@@ -91,8 +91,8 @@ and prioritized remediation.
   `not provided by source`, never as an empty value. When records of a source could not be
   read, every answer from it includes `coverage`, with their number.
 
-  Evidence results include the AWS account ID the evidence comes from, so the agent
-  can stop if the bundle is from the wrong account.
+  Every record says which account, tenant or other [scope](#evidence-scope) it comes from, so the
+  agent can stop when evidence is from the wrong place, or does not say where it is from.
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
   communication guidelines.
 - **Technique catalog** (`catalog/`): public (TLP:CLEAR) entries from the Threat
@@ -197,8 +197,8 @@ SEC_BUNDLE=/path/to/my-bundle \
 ```
 
 The tool server makes no network calls and takes no credentials. With an AI host, the
-tool results still go to that host's model provider. Name the account your logs come from in your opening message, so the
-agent can confirm it is investigating the account you intend.
+tool results still go to that host's model provider. Name the account your logs come from in
+your opening message, and accept the sources that name none: see [Evidence scope](#evidence-scope).
 
 ## Update an existing copy
 
@@ -243,15 +243,67 @@ It uses the bundled sample by default. For your own exported logs, see [adapters
 **Start a new session for each investigation** so details from an earlier case don't
 carry into this one: run `start.sh` again.
 
-Describe the suspected event: what was reported, the time window, and the account in
-scope. The agent works one phase per turn and pauses at each phase boundary for you to
+Describe the suspected event: what was reported, the time window, and the scopes of the
+case. The agent works one phase per turn and pauses at each phase boundary for you to
 review; reply to continue.
 
-**Name the account in scope.** Every evidence result reports the account ID it comes
-from. If your opening message puts a different account in scope, the agent stops at
-Phase 1 and asks you to start a new session with the right files or change the scope.
-The bundled sample uses account `111122223333`; for your own logs, it's the account
-they were exported from.
+**Name the scopes, and accept the sources that name none.** For the bundled sample, put this in
+your opening message:
+
+> Account 111122223333 is in scope. I accept the DNS logs, the S3 access logs and the account
+> state snapshot, which name no account.
+
+Without it, the agent stops at Phase 1 and asks. [Evidence scope](#evidence-scope) explains why.
+
+## Evidence scope
+
+A **scope** says where evidence comes from: a type and an ID. The types are `account`,
+`subscription`, `project`, `tenant` and `domain`. A case can have several scopes, such as one
+identity tenant and one cloud account. The agent stops when evidence comes from anywhere else,
+and when it does not say where it comes from.
+
+**Declare the scopes** in one of two ways:
+
+- **In your opening message**, such as "Account 111122223333 and tenant example-org are in scope."
+- **In the server configuration.** Then the server compares every record itself, and a message
+  cannot add another scope:
+
+  ```bash
+  ./adapters/claude-code/start.sh --bundle /path/to/my-bundle \
+    --scope tenant:example-org --scope account:111122223333 \
+    --accept-unknown-scope s3Access --accept-unknown-scope accountState
+  ```
+
+  Any other host uses two settings, with commas between the entries:
+  `SEC_SCOPES=tenant:example-org,account:111122223333` and
+  `SEC_ACCEPT_UNKNOWN_SCOPE=s3Access,accountState`. To change them, start a new session.
+
+**What the results say.** Each record has a `scope` and a `scopeStatus`. `scopes.found` lists every
+scope in the whole source, whatever the filters:
+
+| `scopeStatus` | Meaning | What the agent does |
+|---|---|---|
+| `inScope` | The type and the ID equal those of a configured scope. | Uses it. |
+| `outOfScope` | No configured scope is equal. | Stops, and names both. |
+| `notCompared` | No scopes are configured. | Compares it with the scopes in your message, and stops when none is equal. |
+| `blocked` | The record does not say where it comes from. | Stops, and asks you to accept the source or leave it out. |
+| `accepted` | As `blocked`, but the configuration accepts this source. | Uses it, and says so in the assessment. |
+
+IDs are compared whole, so a part of an ID is not equal. Letter case and blanks at the ends do not
+count.
+
+**Some sources never name their account.** S3 server access logs have no field for it, and neither
+has `account-state.json`. So you meet this stop with real exports too. Accept a source only when
+you know where the file came from. One step is enough: reply "I accept the S3 access logs and the
+account state snapshot", or put them in the configuration. The names in the configuration are
+`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access` and `accountState`.
+
+| Bundle | Scope | Sources to accept |
+|---|---|---|
+| `evidence/sample-incident` | `account:111122223333` | `dns`, `s3Access`, `accountState` |
+| `evidence/demo-incident` | `account:444455556666` | `s3Access`, `accountState` |
+
+A record can lie about its scope: a forged log can name any account.
 
 ## Connect to an MCP host
 
@@ -285,7 +337,8 @@ A typical entry, in the JSON format most MCP hosts use (use absolute paths):
 ```
 
 `SEC_SCOPES` and `SEC_ACCEPT_UNKNOWN_SCOPE` are optional. They say which evidence belongs to the
-case. A wrong entry stops the server, with a message that names the entry.
+case: see [Evidence scope](#evidence-scope). A wrong entry stops the server, with a message that
+names the entry.
 
 ## Score an investigation
 

@@ -48,8 +48,8 @@ not the foundation.
 1. An analyst describes a suspected event to the agent host.
 2. The agent works the six phases, calling tools to gather and correlate evidence.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
-   Every evidence result includes `account`, the AWS account ID the evidence comes
-   from. The agent checks it against the case scope before investigating.
+   Every evidence result says which account, tenant or other scope each record comes from.
+   The agent stops when one is not in the case, or is unknown: see [Evidence scope](#evidence-scope).
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
 5. `catalog_lookup` resolves observed events to techniques/tactics.
@@ -62,8 +62,40 @@ The tool server reads its backend from the environment (see `tools/`):
 
 - `SEC_BUNDLE=<path>` — the folder of exported files to read. Required.
 - `SEC_BACKEND=local` — optional; it is the only backend.
+- `SEC_SCOPES=<type:id,...>` — optional; the scopes of the case.
+- `SEC_ACCEPT_UNKNOWN_SCOPE=<source,...>` — optional; the sources that the analyst accepts although
+  their records do not say where they come from.
 
-With nothing configured, the server stops with an error that names these settings.
+Without a bundle, the server stops with an error that names the first two settings. A wrong entry in
+the last two stops it too.
+
+## Evidence scope
+
+A scope is a type (`account`, `subscription`, `project`, `tenant` or `domain`) and an ID, or
+unknown. It keeps evidence of another customer out of a case.
+
+1. **The record says it.** A normalizer reads the scope from the record. Nothing else fills it in:
+   not the caller, not another record, not another log. S3 access logs and `account-state.json`
+   name no account, so their scope is always unknown.
+2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
+   cannot hide one. It does not judge.
+3. **One policy judges it.** `tools/src/scope-policy.ts` is made once, from the two settings, and only
+   `tools/src/tools.ts` applies it. A later backend cannot weaken it, and no tool has a parameter
+   that reaches it. So neither the agent nor text in a log can change what the server reports.
+4. **The agent stops.** The server flags evidence and still returns it, because it cannot hear the
+   analyst's reply. The system prompt says when to stop, and who can lift a stop.
+
+| Scope | Scopes configured | Status |
+|---|---|---|
+| Known, and equal to a configured one | Yes | `inScope` |
+| Known, and equal to none | Yes | `outOfScope` |
+| Known | No | `notCompared` |
+| Unknown, and the source is not accepted in the configuration | Either | `blocked` |
+| Unknown, and the source is accepted | Either | `accepted` |
+
+Each case that is not certain gets a status of its own, and none of them looks like a match. The
+README says [how to declare scopes and accept sources](../README.md#evidence-scope), and
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md#where-evidence-comes-from) gives the exact rules.
 
 ## Converting log records to OCSF
 
@@ -178,6 +210,9 @@ fail until all of these are there.
   account. A test runs the real server, calls every tool, and fails when a connection is opened.
 - **The AI host is separate.** With an AI host, tool results still go to that host's
   model provider.
+- **Only evidence of the case.** Evidence from another account or tenant, or from an unknown one,
+  is flagged by the server, and the agent stops: see [Evidence scope](#evidence-scope). Whether an
+  agent follows its prompt is not proven by a test.
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
   it does not act on them. In the Claude Code adapter, the agent can use only the
   nine read-only tools; shell, file and web tools are turned off.
