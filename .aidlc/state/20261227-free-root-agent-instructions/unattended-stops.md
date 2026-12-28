@@ -25,3 +25,19 @@
 **Type:** interpretation
 **Why:** the item's success needs a "documented new location", and these files would otherwise send readers to the wrong place. It changes wording only.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 4. The documented Codex start covers the CLI only — codex-cli-only
+
+**Source:** `roadmap-item.md`, `## What success looks like`
+**Instruction:** "the Codex investigation still works from its documented new location"
+**Decided:** the documented way is the Codex CLI with a profile. The IDE extension and desktop app are not covered. `adapters/codex/config.toml` mentions them today, but only to explain the launcher; the Codex guide has always described the CLI alone.
+**Type:** interpretation
+**Why:** both would read the root `AGENTS.md`, which is now for development, and whether they can use a profile was not checked. Existing CLI users must redo a short setup, which the guide will explain.
+
+## 5. Stop after the design phase — phase-end-turn
+
+**Source:** aidlc-design, Completion, and the launch prompt
+**Instruction:** "Complete the design phase only, commit on this branch, and stop."
+**Decided:** complete the design, commit, release the claim and end the session.
+**Type:** default
+**Why:** the launch prompt names one phase.

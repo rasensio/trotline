@@ -1,0 +1,10 @@
+id: stale-prompt-test-in-copy
+type: decision
+name: Check generated prompts in a temporary copy
+description: The stale-prompt test runs the real compose scripts in a temporary copy and compares,
+  so it never overwrites the committed files and also shows which files the scripts write.
+confidence: 0.9
+source: .aidlc/state/20261227-free-root-agent-instructions/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T03:20:28.037Z
