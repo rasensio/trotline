@@ -21,7 +21,7 @@ Run on commit `05aa0d8`. The later commit holds only this instance's records.
 
 ### Run again in review
 
-The review changed the guidance text and one test, so these were run again on commit `69b228e`, which holds both fixes. This also answers `code-review F4`. The runs left no log in the repository.
+The review changed the guidance text and one test, so these were run again on commit `69b228e`, which holds both fixes, except where a row names another commit. Only this instance's records changed after `69b228e`. This also answers `code-review F4`. The runs left no log in the repository.
 
 | Command | Where | Result |
 |---|---|---|
@@ -29,6 +29,7 @@ The review changed the guidance text and one test, so these were run again on co
 | `npm ci`, `npm run build`, `npm test` | `node:22-bookworm-slim` (Node 22.24.0, arm64), from `git archive HEAD` | exit 0 for each; 13 files, 216 tests |
 | `npm audit` | macOS | exit 0; 0 vulnerabilities |
 | `npm ci`, `npm run build`, `npm test` on a merge with `main` at `f147482` | a temporary clone, macOS | merge has no conflict; exit 0 for each; 18 files, 450 tests |
+| `npm ci`, `npm run build`, `npm test` on commit `db672f7` merged with `main` at `9fdbdf5`, after `main` moved (`code-review F9`) | a temporary clone, macOS | merge has no conflict; exit 0 for each; 18 files, 452 tests |
 
 ## Coverage
 
@@ -43,7 +44,7 @@ The review changed the guidance text and one test, so these were run again on co
 
 - The AC-1 test checks exact phrases, so it shows that the wording is there, not that the guidance is clear or gets followed. `design.md` accepts this.
 - `.aidlc/config.yaml` sets no `verify.baseline.command`, so `aidlc verify --baseline` was not run. The same check was made by hand, as in the table.
-- The merge with `main` was checked at `5d98907` and, in review, at `f147482`. The branch itself was not updated.
+- The merge with `main` was checked at `5d98907` and, in review, at `f147482` and `9fdbdf5`. The branch itself was not updated.
 
 ## System diagram
 
