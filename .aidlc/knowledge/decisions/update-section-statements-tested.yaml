@@ -1,0 +1,10 @@
+id: update-section-statements-tested
+type: decision
+name: Test the main statements of the update section
+description: guides.test.ts pins the update steps, the AWS warning and the clean-up in README.md.
+  The steps were lost once, when they were left out of a pull request description.
+confidence: 0.9
+source: .aidlc/state/20261228-update-existing-copy/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T15:50:10.453Z

@@ -1,0 +1,10 @@
+id: update-section-after-quick-start
+type: decision
+name: Put the update section after Quick start
+description: Someone who installed the project earlier looks near the install steps in README.md. At
+  the end of the file the AWS warning is easy to miss.
+confidence: 0.9
+source: .aidlc/state/20261228-update-existing-copy/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T15:50:10.156Z

@@ -205,9 +205,9 @@ started it.
 
 ### If your copy was set up for AWS
 
-This project no longer connects to AWS. A copy set up for AWS before 2026-12-28 can still
-reach the account until you rebuild it. After the build, and before you restart the MCP
-host, clean up:
+This project stopped connecting to AWS on 2026-12-28. A copy that was set up for AWS and
+built before that change can still reach the account until you rebuild it and restart the
+tool server. After the build, and before you restart the MCP host, clean up:
 
 1. In the MCP host, open the tool's entry. Remove `SEC_BACKEND` if it is set to `aws`, and
    every setting whose name starts with `AWS_`. These are the old backend, region and

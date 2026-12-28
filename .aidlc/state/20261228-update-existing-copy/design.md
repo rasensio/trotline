@@ -42,9 +42,9 @@ started it.
 
 ### If your copy was set up for AWS
 
-This project no longer connects to AWS. A copy set up for AWS before 2026-12-28 can still
-reach the account until you rebuild it. After the build, and before you restart the MCP
-host, clean up:
+This project stopped connecting to AWS on 2026-12-28. A copy that was set up for AWS and
+built before that change can still reach the account until you rebuild it and restart the
+tool server. After the build, and before you restart the MCP host, clean up:
 
 1. In the MCP host, open the tool's entry. Remove `SEC_BACKEND` if it is set to `aws`, and
    every setting whose name starts with `AWS_`. These are the old backend, region and
@@ -77,9 +77,13 @@ describe("the update steps in README.md", () => {
 
   it("says what to clean up after AWS access (20261228-update-existing-copy/AC-2)", () => {
     const section = oneLine(updateSection());
+    // code-review F2, F3: a server that is already running keeps the old code, and the build decides, not the setup date.
     expect(section).toContain(
-      "A copy set up for AWS before 2026-12-28 can still reach the account until you rebuild it.",
+      "This project stopped connecting to AWS on 2026-12-28. A copy that was set up for AWS and built before that change can still reach the account until you rebuild it and restart the tool server.",
     );
+    // code-review F4: where the settings are, and the limit on what to delete.
+    expect(section).toContain("In the MCP host, open the tool's entry.");
+    expect(section).toContain("Keep anything that something else uses.");
     expect(section).toContain("Remove `SEC_BACKEND` if it is set to `aws`, and every setting whose name starts with `AWS_`.");
     expect(section).toContain("the old backend, region and profile settings, and any AWS credentials");
     expect(section).toContain("If you made an AWS role, policy, profile or access key only for this tool, you can delete it.");
