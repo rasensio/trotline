@@ -308,7 +308,7 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, and
   the limits of each evidence source
-- [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields will map to
+- [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow
 - [catalog/README.md](./catalog/README.md): the technique catalog and its sources
