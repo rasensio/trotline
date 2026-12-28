@@ -1,0 +1,12 @@
+id: normalizer-interface
+type: module
+name: Normalizer interface
+description: "tools/src/normalizer.ts: the vendor-neutral contract that turns one source record into
+  OCSF events, and normalizeRecord, which runs it and always gives one result. Only tests use it
+  yet: the trial converter for made-up Okta records is tools/src/__tests__/okta/normalizer.ts.
+  normalizer-neutral.test.ts keeps vendor names out of it."
+confidence: 0.9
+source: tools/src/normalizer.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:09:05.797Z

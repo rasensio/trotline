@@ -59,3 +59,27 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 8. All tasks in one session — task-agents-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, because `.aidlc/config.yaml` does not set `task_agents`, and neither the prompt nor the roadmap item names a mode.
+**Type:** default
+**Why:** it is the named default. The review phase still looks at the whole change with a fresh context.
+
+## 9. A record that says its scope is unknown — record-scope-unknown
+
+**Source:** `design.md`, "What `normalizeRecord` does", step 3
+**Instruction:** "Sets the scope: the one from the record, else the one from the context, else `"unknown"`."
+**Decided:** when a normalizer returns the scope `"unknown"`, the scope from the context is used, as if the normalizer had returned none.
+**Type:** interpretation
+**Why:** "unknown" names no scope, so it should not hide one that the caller knows. The result is still never empty. To switch, change `isStated` in `tools/src/normalizer.ts` and one test case.
+
+## 10. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
