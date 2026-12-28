@@ -56,6 +56,10 @@ const SINCE = { since: "1900-01-01" };
 /** What every event has to find its record again. */
 const original = { id: expect.stringMatching(/^[0-9a-f]{32}$/) };
 
+/** The scope of a record that names no account, or this one. scope-answers.test.ts checks the others. */
+const UNKNOWN_SCOPE = { scope: "unknown", scopeStatus: "blocked" };
+const ACCOUNT_SCOPE = { scope: { type: "account", id: "111122223333" }, scopeStatus: "notCompared" };
+
 /** gaps.test.ts checks every field with every kind of gap. */
 const NOT_READABLE = "not readable";
 /** The answer for fields that the record lacks. */
@@ -85,6 +89,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   it("hold every field in the AWS shape", async () => {
     expect(await search([event])).toEqual([
       {
+        ...ACCOUNT_SCOPE,
         original,
         eventTime: "2026-08-28T12:00:00Z",
         eventSource: "ec2.amazonaws.com",
@@ -159,12 +164,12 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await ids(all, { mutatingOnly: false })).toEqual(["3", "4", "5"]);
   });
 
-  it("name the account that recorded an event before the account of the caller", async () => {
+  // Changed on purpose by 20261227-typed-scopes/AC-4: the caller no longer stands in for the account.
+  it("take the scope from the account that recorded an event, and never from the caller", async () => {
     // A caller from another account: the trail is that of the account that recorded the call.
     const userIdentity = { arn: "arn:aws:iam::999988887777:user/sam", accountId: "999988887777" };
-    const account = async (record: Json) => (await askEvents(lines(record))).account;
-    expect(await account({ ...event, userIdentity })).toBe("111122223333");
-    expect(await account({ ...without(event, "recipientAccountId"), userIdentity })).toBe("999988887777");
+    expect((await search([{ ...event, userIdentity }]))[0]).toMatchObject(ACCOUNT_SCOPE);
+    expect((await search([{ ...without(event, "recipientAccountId"), userIdentity }]))[0]).toMatchObject(UNKNOWN_SCOPE);
   });
 
   it("find an error code that is a number or true/false (20261227-aws-normalizers/AC-9)", async () => {
@@ -279,16 +284,16 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await ids(records, { until: "2026-08-28T12:00:00Z" })).toEqual(["3"]);
   });
 
-  it("take the account from the record, and then from the caller", async () => {
-    const accountOf = async (...records: Json[]) => (await askEvents(lines(...records))).account;
+  // Changed on purpose by 20261227-typed-scopes/AC-3 and AC-4: every account is listed, and no caller is.
+  it("list the account of each event, not only the most common one", async () => {
+    const found = async (...records: Json[]) => (await askEvents(lines(...records))).scopes.found.map((f: Json) => [f.scope.id ?? f.scope, f.records]);
     const other = { ...event, recipientAccountId: undefined, userIdentity: { arn: "arn:aws:iam::444455556666:user/robin" } };
-    const third = { ...other, userIdentity: { ...other.userIdentity, accountId: "777788889999" } };
-    expect(await accountOf(event)).toBe("111122223333");
-    expect(await accountOf(event, other, other)).toBe("444455556666");
-    expect(await accountOf(event, third, third)).toBe("777788889999");
-    expect(await accountOf({ ...other, userIdentity: {} })).toBe("unknown");
-    // A sign-in keeps the account in another place.
-    expect(await accountOf({ ...other, eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" })).toBe("444455556666");
+    const third = { ...event, recipientAccountId: "777788889999" };
+    expect(await found(event)).toEqual([["111122223333", 1]]);
+    expect(await found(event, other, other)).toEqual([["unknown", 2], ["111122223333", 1]]);
+    expect(await found(event, third, third)).toEqual([["777788889999", 2], ["111122223333", 1]]);
+    // A sign-in keeps the caller in another place.
+    expect(await found({ ...other, eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" })).toEqual([["unknown", 1]]);
   });
 
   describe("that changed with the conversion (20261227-aws-normalizers/AC-9)", () => {
@@ -329,6 +334,7 @@ describe("DNS answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/A
   it("hold every field in the AWS shape", async () => {
     expect(await search([query])).toEqual([
       {
+        ...ACCOUNT_SCOPE,
         original,
         queryTimestamp: "2026-08-28T12:00:00Z", queryName: "www.example.com", queryType: "A", rcode: "NOERROR", srcAddr: "192.0.2.10",
         srcInstance: "i-example", region: "us-east-1", raw: query,
@@ -339,7 +345,7 @@ describe("DNS answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/A
   it("name the gaps of the record", async () => {
     const [answer] = await search([{ query_timestamp: "2026-08-28T12:00:00Z" }]);
     expect(without(answer, "raw", "original", "queryTimestamp")).toEqual({
-      ...lacks("queryName", "queryType", "rcode", "srcAddr", "region"), srcInstance: null,
+      ...UNKNOWN_SCOPE, ...lacks("queryName", "queryType", "rcode", "srcAddr", "region"), srcInstance: null,
     });
   });
 
@@ -376,6 +382,7 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
   const search = async (records: unknown[], args?: Json): Promise<Json[]> =>
     (await ask("flow-logs.jsonl", lines(...records), "network_search", args)).records;
   const complete = {
+    ...UNKNOWN_SCOPE,
     original,
     start: "2026-08-28T12:00:00.000Z", end: "2026-08-28T12:00:30.000Z", interfaceId: "eni-example", srcAddr: "192.0.2.10",
     dstAddr: "203.0.113.20", srcPort: 50000, dstPort: 443, protocol: "6", packets: 5, bytes: 300, action: "ACCEPT", logStatus: "OK",
@@ -390,7 +397,8 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
   it("name a missing value in the same way when it was written as - and when it was left out", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(flow).map((name) => [name, "-"])), start: flow.start };
     const answers = await search([dashes, { start: flow.start }]);
-    const gaps = lacks(...Object.keys(complete).filter((name) => name !== "original" && name !== "start"));
+    const names = Object.keys(complete).filter((name) => !["scope", "scopeStatus", "original", "start"].includes(name));
+    const gaps = { ...UNKNOWN_SCOPE, ...lacks(...names) };
     expect(answers.map((r) => without(r, "raw", "original", "start"))).toEqual([gaps, gaps]);
   });
 
@@ -463,6 +471,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const numbers = { ...request, http_status: 403, bytes_sent: 300 };
     const complete = {
+      ...UNKNOWN_SCOPE,
       original,
       time: "2026-08-28T12:00:00Z", bucket: "examplebucket", remoteIp: "198.51.100.10", requester: "alex", operation: "REST.GET.OBJECT",
       key: "report.csv", httpStatus: "403", errorCode: "AccessDenied", bytesSent: 300, userAgent: "example-agent",
@@ -473,7 +482,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   it("name a missing value in the same way when it was written as - and when it was left out", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(request).map((name) => [name, "-"])), time: request.time };
     const answers = await search([dashes, { time: request.time }]);
-    const gaps = { ...lacks("bucket", "remoteIp", "requester", "operation", "httpStatus", "userAgent"), errorCode: null, bytesSent: null };
+    const gaps = { ...UNKNOWN_SCOPE, ...lacks("bucket", "remoteIp", "requester", "operation", "httpStatus", "userAgent"), errorCode: null, bytesSent: null };
     expect(answers.map((r) => without(r, "raw", "original", "time"))).toEqual([
       { ...gaps, key: "-" },
       { ...gaps, key: "" },
@@ -544,6 +553,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
   it("hold every field in the AWS shape", async () => {
     expect(await search([finding])).toEqual([
       {
+        ...ACCOUNT_SCOPE,
         original,
         id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
         region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z", raw: finding,
@@ -557,13 +567,13 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       resource: "AccessKey", createdAt: "2026-08-27T12:00:00Z",
     };
     const [answer] = await search([{ ...finding, ...lower }]);
-    expect(without(answer, "raw", "original")).toEqual({ ...lower, severity: 8 });
+    expect(without(answer, "raw", "original")).toEqual({ ...ACCOUNT_SCOPE, ...lower, severity: 8 });
   });
 
   it("name the gaps of the finding", async () => {
     // Without a time as well, so this also shows that such a finding is returned.
     expect(await search([{}])).toEqual([
-      { original, ...lacks("id", "type", "severity", "title", "description", "region", "resource", "createdAt"), raw: {} },
+      { ...UNKNOWN_SCOPE, original, ...lacks("id", "type", "severity", "title", "description", "region", "resource", "createdAt"), raw: {} },
     ]);
   });
 
@@ -633,7 +643,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
         const lower = { id: gap, type: gap, severity: gap, title: gap, description: gap, region: gap, resource: gap };
         const [answer] = await search([{ ...finding, ...lower }]);
         expect(without(answer, "raw", "original"), JSON.stringify(gap)).toEqual({
-          id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+          ...ACCOUNT_SCOPE, id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
           region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z",
         });
       }

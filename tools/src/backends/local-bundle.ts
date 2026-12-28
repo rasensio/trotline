@@ -30,6 +30,7 @@ import type {
   EventQuery,
   EvidenceBackend,
   EvidenceCoverage,
+  EvidenceScope,
   EvidenceSource,
   FindingQuery,
   FlowLog,
@@ -129,9 +130,8 @@ function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
   private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
-  /** The records of the loaded sources, by ID. */
-  private readonly byId = new Map<string, StoredRecord<unknown>>();
-  private accountId: string | undefined;
+  /** The records of the loaded sources, by ID, with the source that each one is from. */
+  private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
   private state: Record<string, unknown> | null = null;
 
   /** Only tests give other sources. */
@@ -153,7 +153,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     if (name === "cloudTrail") records.sort((a, b) => a.timeText.localeCompare(b.timeText));
     for (const record of records) {
       if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
-      this.byId.set(record.id, record);
+      this.byId.set(record.id, { source: name, record });
     }
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
@@ -181,27 +181,19 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   /** The ID is only compared with known IDs. */
-  async getOriginal(id: string): Promise<{ file: string; original: string } | undefined> {
+  async getOriginal(
+    id: string,
+  ): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined> {
     for (const name of Object.keys(this.sources) as EvidenceSource[]) {
       this.load(name);
-      const record = this.byId.get(id);
-      if (record) return { file: record.file, original: record.original };
+      // It can be from another source, which was loaded before.
+      const found = this.byId.get(id);
+      if (found) {
+        const { scope, file, original } = found.record;
+        return { source: found.source, scope, file, original };
+      }
     }
     return undefined;
-  }
-
-  /** The most common account across the bundle's events, or "unknown". Every tool asks for it. */
-  async account(): Promise<string> {
-    if (this.accountId !== undefined) return this.accountId;
-    const counts = new Map<string, number>();
-    for (const { values } of this.loadEvents()) {
-      const a = values.account;
-      if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
-    }
-    let best = "unknown";
-    let max = 0;
-    for (const [a, n] of counts) if (n > max) [best, max] = [a, n];
-    return (this.accountId = best);
   }
 
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
@@ -279,6 +271,7 @@ export class LocalBundleBackend implements EvidenceBackend {
       const id = String(item.id ?? item.name ?? "");
       if (selector && id !== selector) continue;
       list.push({
+        scope: "unknown",
         kind,
         id,
         region: (item.region as string) ?? null,

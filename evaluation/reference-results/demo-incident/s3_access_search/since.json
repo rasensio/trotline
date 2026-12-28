@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
   "available": true,
   "count": 8,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "2e9cab5cfdb88afded423451ed9a4bdf"
       },
@@ -33,6 +45,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0531e4915e66cfe45d817d0662e8ff66"
       },
@@ -61,6 +75,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "59b467133dd629e55ed0e458c33fdc9f"
       },
@@ -89,6 +105,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d38a4d737ae1e58a945da635cab2c174"
       },
@@ -117,6 +135,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e29b27950b4338f6540672270882e60d"
       },
@@ -145,6 +165,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "32efaf8f4fa4b76ef9bb581184d8dc1b"
       },
@@ -173,6 +195,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "1eb0745a0f25a3a19b47346dbe233097"
       },
@@ -201,6 +225,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "63a18b3a5d1d845b37d4ad1484884dea"
       },

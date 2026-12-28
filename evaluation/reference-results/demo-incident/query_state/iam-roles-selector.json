@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "accountState",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 15
+      }
+    ]
+  },
   "kind": "iam-roles",
   "count": 1,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "iam-roles",
       "id": "web-app",
       "region": null,

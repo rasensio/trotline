@@ -1,9 +1,27 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
   "count": 5,
   "events": [
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7ebf58aa7f21c39045bb6b4963e4b4c5"
       },
@@ -55,6 +73,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "4403ac3f113e6ca3c4646c447e913446"
       },
@@ -123,6 +146,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8131a2b2ef4e84a45749d044bf2e9ebf"
       },
@@ -184,6 +212,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "3580a1107123cbff1d3facdb45e61210"
       },
@@ -245,6 +278,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "bfa76b076eee087e44ddac58076ee5ad"
       },

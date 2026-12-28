@@ -1,10 +1,28 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "findings",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 16
+      }
+    ]
+  },
   "total": 16,
   "count": 2,
   "findings": [
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "581c7e7069bea02a55a37fe5879d78b0"
       },
@@ -187,6 +205,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8dccf6f0b227024a6f0706d567c24be5"
       },

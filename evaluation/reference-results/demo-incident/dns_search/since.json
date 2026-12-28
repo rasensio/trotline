@@ -1,10 +1,28 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "dns",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 312
+      }
+    ]
+  },
   "available": true,
   "count": 17,
   "records": [
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "d00eafb84e40536df71b1bd0dce6fa63"
       },
@@ -35,6 +53,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "0802a8edad47704526909d25cf0270da"
       },
@@ -65,6 +88,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "37680b8a4ebec1c511fade4acd4ef6d3"
       },
@@ -95,6 +123,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5606c5d24dd7b83e3935c8ab227e5e29"
       },
@@ -125,6 +158,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9558d2663c1f40659fd5bfc16b9bdd0d"
       },
@@ -155,6 +193,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "37deddde1694e98fabac48a912c392f1"
       },
@@ -185,6 +228,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "88ca4b4391c557872e9d00b2281a2899"
       },
@@ -215,6 +263,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "2095e229345585a42a9a1f03847d36f3"
       },
@@ -245,6 +298,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "6273aa60f862036f6204fa93b0be7344"
       },
@@ -275,6 +333,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "dc818487f664910714fd9b95202ddca0"
       },
@@ -305,6 +368,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9a96db6a92f4238008aaa3983cbbdab4"
       },
@@ -335,6 +403,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "1c3444ae0dfba819c8d0a332efcbd2a5"
       },
@@ -365,6 +438,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5496ed62761c3d706d1ea9a6ceba6251"
       },
@@ -395,6 +473,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "e49689aa87cb4b292e870465f502a55f"
       },
@@ -425,6 +508,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "863171b747e398f46bdb687933e351b1"
       },
@@ -455,6 +543,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "d4d3242ea20501f3e65e93f66fb7bb9f"
       },
@@ -485,6 +578,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c55fc1a6a1e5ad4efacc7bfa109d278b"
       },

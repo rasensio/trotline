@@ -1,7 +1,25 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "dns",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 312
+      }
+    ]
+  },
   "found": true,
+  "scope": {
+    "type": "account",
+    "id": "444455556666"
+  },
+  "scopeStatus": "notCompared",
   "file": "dns-queries.jsonl",
   "original": "{\"version\":\"1.100000\",\"account_id\":\"444455556666\",\"region\":\"us-west-2\",\"vpc_id\":\"vpc-0demo0000000002\",\"query_timestamp\":\"2026-11-17T21:37:48Z\",\"query_name\":\"pool.coinmine.example.\",\"query_type\":\"A\",\"query_class\":\"IN\",\"rcode\":\"NOERROR\",\"answers\":[],\"srcaddr\":\"10.40.2.21\",\"srcport\":\"53195\",\"transport\":\"UDP\",\"srcids\":{\"instance\":\"i-0demo00000000001\"}}"
 }

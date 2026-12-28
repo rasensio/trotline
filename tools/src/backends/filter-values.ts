@@ -9,7 +9,6 @@ import type { GapWords } from "../gap-words.js";
 import type { AggregationMode, Gap } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
 import {
-  accountOf,
   bucketOf,
   callerOf,
   descriptionOf,
@@ -74,7 +73,6 @@ export interface CloudTrailValues {
   userAgent: string;
   readOnly: boolean | null;
   failed: boolean;
-  account: string | null;
   /** The group that the event is in, for each field to group by. */
   groups: Record<AggregationMode, Shown>;
 }
@@ -88,7 +86,6 @@ export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): C
   userAgent: text(userAgentOf(record)),
   readOnly: readOnlyOf(record),
   failed: isFailure(record),
-  account: text(accountOf(record)),
   groups: {
     eventName: shown(readField<string>(record, CLOUDTRAIL_FIELDS.eventName)),
     principal: shown(readField<string>(record, CLOUDTRAIL_FIELDS.principal)),

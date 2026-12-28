@@ -306,11 +306,13 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
 |---|---|---|---|
 | `hiddenSecrets` | None | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `account` | `cloud.account.uid`, `actor.user.account.uid` | `cloud.account.uid`, `user.account.uid` | One value for the whole answer, not for each event: the account found most often among the CloudTrail events, or `unknown`. For an event without `cloud.account.uid`, the tool counts the account of the caller, which is the second path. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
+| `events[].scope`, `events[].scope.type`, `events[].scopeStatus` | None | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
+| `events[].scope.id` | `cloud.account.uid` | `cloud.account.uid` | The account that recorded the event, never that of the caller. |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
 | `events[].eventSource` | `api.service.name` | `api.service.name` | |
@@ -345,10 +347,12 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Detection Finding (2004) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
+| `findings[].scope`, `findings[].scope.type`, `findings[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
+| `findings[].scope.id` | `cloud.account.uid` | |
 | `findings[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `findings[].id` | `finding_info.uid` | |
 | `findings[].type` | `finding_info.types[]` | A list with one item. |
@@ -378,10 +382,12 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | DNS Activity (4003) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
+| `records[].scope.id` | `cloud.account.uid` | |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
 | `records[].queryName` | `query.hostname` | Without the dot at the end. The root name stays `.`, which the event holds as empty text. |
@@ -411,10 +417,12 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Network Activity (4001) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
+| `records[].scope.id` | `cloud.account.uid` | |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
 | `records[].end` | `end_time` | Becomes milliseconds since 1970. |
@@ -449,10 +457,11 @@ a user name. A role, a principal ID or a type stays in its own field.
 | Returned field | Datastore Activity (6005) | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because the log names no account. The requester can come from another account. |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
 | `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
@@ -483,7 +492,9 @@ Only known kinds of secret in it are replaced by a marker.
 | Returned field | OCSF path | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `backend`, `account` | None | Say where the evidence comes from, as in the other tools. |
+| `backend` | None | Names the evidence folder. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". When no record has the ID, it covers all five logs. |
+| `scope`, `scope.type`, `scope.id`, `scopeStatus` | None | The scope of the record, as in the tool that returned the event. |
 | `found`, `note` | None | Describe the answer. `note` is returned only when no record has the ID. |
 | `file` | None | The name of the evidence file that holds the record. |
 | `original` | None | The record as the source wrote it, always as text, with known secrets hidden. It is not taken from `raw_data`, which holds a finding as it was written again after parsing. |
@@ -516,7 +527,9 @@ happened, so neither has a path in the classes used here.
 | Returned field | OCSF path | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
-| `backend`, `account` | None | Say where the snapshot comes from. There is no event to carry them. |
+| `backend` | None | Names the evidence folder. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". It covers all five kinds of resource. |
+| `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because `account-state.json` names no account. An ARN in a record is not read as its scope. |
 | `kind`, `count` | None | Describe the answer. |
 | `records[].kind`, `records[].id`, `records[].region`, `records[].attributes` | None | Describe a resource as it was when the snapshot was taken, not something that happened. |
 
@@ -671,6 +684,24 @@ requester.
 | `api.operation` | `operation` | `not provided by source` |
 | `http_response.code` | `http_status` | Leave out `http_response`. |
 
+## Where evidence comes from
+
+A **scope** is a type (`account`, `subscription`, `project`, `tenant` or `domain`) and an ID. AWS
+records have the type `account`. The ID comes from `recipientAccountId` in CloudTrail,
+`AccountId` in GuardDuty, `account_id` in DNS logs and `account-id` in flow logs. S3 access logs
+and `account-state.json` name none.
+
+- Each record has its own `scope`, from that record only. It is the text `unknown` when the record
+  names none. It is never taken from the caller, from another record or from another log.
+- `scopes.found` lists every scope in the whole source, whatever the filters, with its number of
+  `records`. A record of an unknown kind is counted too, and a line that is not JSON is not. It has
+  at most 20 entries, always with the largest of each status, and `scopes.leftOut` counts the rest.
+- `scopeStatus` compares the scope with `scopes.declared`, the scopes in the server configuration:
+  `inScope`, `outOfScope`, or `notCompared` when none are declared. `scopes.note` then says so. An
+  unknown scope is `blocked`, or `accepted` when the configuration accepts its source.
+
+OCSF has no path for a status, because it depends on the case and not on the event.
+
 ## Gaps in the answers
 
 An answer never shows a gap as an empty value. For each returned field, except those listed
@@ -735,9 +766,7 @@ region in S3 access and flow logs, and a severity in any log other than GuardDut
 ## Where results would differ from today
 
 The first two tables compare the answers before the conversion with those right after it. The
-last two list what changed later, on purpose: "Answers that changed to report originals and gaps"
-and "Answers changed on purpose after the conversion". Where the tables disagree, the last two
-are right.
+others list what changed later, on purpose. Where the tables disagree, the later ones are right.
 
 ### Points that the conversion handles
 
@@ -811,6 +840,14 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 |---|---|---|---|
 | Any answer that holds a known kind of secret, also in `raw`, `original` and names of fields | Returned the secret. | A marker such as `[hidden: AWS secret key]` stands in its place, and `hiddenSecrets` counts the places. | Answers go to a model provider. |
 | `query_state` with an `account-state.json` that is not valid JSON | Failed with a message that could quote the file. | Fails with a fixed message. | An error must not show content of the evidence. |
+
+### Answers that changed to report scopes
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Every answer from evidence | `account` held one value for the whole answer: the account found most often among the CloudTrail events, also in answers from other logs. | `account` is gone. `scopes` lists every scope in the source, and each record has `scope` and `scopeStatus`. | A second account was hidden, and other logs were never checked. |
+| A CloudTrail event without `recipientAccountId` | Counted for the account of the caller. | Its scope is `unknown`. | A caller can come from another account, so this was a guess. |
+| S3 access logs and `query_state` | Showed the account of the CloudTrail events. | The scope is `unknown`, and `blocked` until it is accepted. | These sources name no account. |
 
 ### Values that come from the original record
 

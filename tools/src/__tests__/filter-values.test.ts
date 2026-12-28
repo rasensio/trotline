@@ -24,7 +24,7 @@ const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((fiel
 const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
     eventName: read.operationOf(r), eventSource: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
-    principal: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r), account: read.accountOf(r),
+    principal: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
     groups: {
       eventName: readField(r, CLOUDTRAIL_FIELDS.eventName), principal: readField(r, CLOUDTRAIL_FIELDS.principal),
       sourceIP: readField(r, CLOUDTRAIL_FIELDS.sourceIPAddress), region: readField(r, CLOUDTRAIL_FIELDS.awsRegion),

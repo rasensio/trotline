@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
   "available": true,
   "count": 100,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "de178d0cb8c857240d3eefec0d6f990c"
       },
@@ -33,6 +45,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "5887b7e00c28fd8fad70683ea5d4e130"
       },
@@ -61,6 +75,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b78648d6f9a46da3b0283aa4e7e069f4"
       },
@@ -89,6 +105,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "cf6c316a31ca6dd08af19bc9e514a5d9"
       },
@@ -117,6 +135,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0843b018abd94743b78cb8a71680a09e"
       },
@@ -145,6 +165,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "8349f3f9213a506af861e3f479c01b3f"
       },
@@ -173,6 +195,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "c37931170ce0c254e7fb49df9865a53a"
       },
@@ -201,6 +225,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4c2a8821b7bec6d835481ee966f2c181"
       },
@@ -229,6 +255,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "092abc0b8b698518c941634687f07794"
       },
@@ -257,6 +285,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "506fc769dd679aaf06a762d723b28a06"
       },
@@ -285,6 +315,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "222596b7ddd1ed9db93ffaf4f20828be"
       },
@@ -313,6 +345,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "92bfa2c1e359b01349c07b1de0252c95"
       },
@@ -341,6 +375,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "3c2ed7cf3d0395cb87e56ccdd41c8c64"
       },
@@ -369,6 +405,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f5dc987edc6d50337e7f8faf829d0f83"
       },
@@ -397,6 +435,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d430f2aea5fa107a96f893f0e8c81dad"
       },
@@ -425,6 +465,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "c20e953a56fa05d995b21ce73a522368"
       },
@@ -453,6 +495,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9bfb13f9740c1bfd4d2a4dc17f6f59e0"
       },
@@ -481,6 +525,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "82d41fe7f9dd4e664d0943d55176dcef"
       },
@@ -509,6 +555,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f45ed8d39ee6e7da0d0de81d930febf5"
       },
@@ -537,6 +585,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e2c7c3ebc2ee7855cf61ebb67f891a8d"
       },
@@ -565,6 +615,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "7ccca8273833eff1d2c511c701ec2828"
       },
@@ -593,6 +645,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "ada69859b04ae75f61296f6853276716"
       },
@@ -621,6 +675,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "6329023f95fd875be96510642ebc9a21"
       },
@@ -649,6 +705,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d6b1137f30da6c43557382962166d045"
       },
@@ -677,6 +735,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "3ed06fadc8c0ae2f26874c4fb9c5fc8e"
       },
@@ -705,6 +765,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "3957a9a04f1de9cdfba90b1c9181dbf5"
       },
@@ -733,6 +795,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "064f617758e35219fa087f84fe353031"
       },
@@ -761,6 +825,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a7989981c0349a94502d0e54ad4cecfc"
       },
@@ -789,6 +855,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "660de32d93ee7fa0fb569b2ec051d44e"
       },
@@ -817,6 +885,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a4c12bf8250826d78f1fc89cadc614e7"
       },
@@ -845,6 +915,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "76792b9b2b67ee6780fa0289412cc8cf"
       },
@@ -873,6 +945,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4dd7ddedf129628554b08f690b87ad9b"
       },
@@ -901,6 +975,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "cdf3fd275450c58a31a05ca1092e7399"
       },
@@ -929,6 +1005,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "fe1d57fdef2170cddfee7216c99ec8b1"
       },
@@ -957,6 +1035,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "274bac9d25ac454564c2672f85d7fdb0"
       },
@@ -985,6 +1065,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "7c6772b590b7661d662aa75d2835dfa4"
       },
@@ -1013,6 +1095,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "8fc5db7e17239d1487738e9ec329c48a"
       },
@@ -1041,6 +1125,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "225b432fb0eea571f5615974305eddec"
       },
@@ -1069,6 +1155,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "ebebdc46520b19edf6d0bcae4109e85f"
       },
@@ -1097,6 +1185,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "61000eda9367d06024c67fb81822f8a0"
       },
@@ -1125,6 +1215,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "012f56e10e46bd7c0e5864b9ae199eca"
       },
@@ -1153,6 +1245,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4b73742784488cb64782ca28f4d16993"
       },
@@ -1181,6 +1275,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f4b2cb6539b1a33610ac673bc52b4a5a"
       },
@@ -1209,6 +1305,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f46c66fb3a829372986c71ce444259f9"
       },
@@ -1237,6 +1335,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "bb13ec096c167b344bfb52fd9d842123"
       },
@@ -1265,6 +1365,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "c19ac959f790218cb632b21a38ec0493"
       },
@@ -1293,6 +1395,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "828cf39869770c1f4f191da9c7dea108"
       },
@@ -1321,6 +1425,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "823226e6d213a4bf90ff3388e6940201"
       },
@@ -1349,6 +1455,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "2d3d7c1347da463cc8a625404331f856"
       },
@@ -1377,6 +1485,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "05f18918608ba498a6dc1e8c3a47f986"
       },
@@ -1405,6 +1515,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f890790397c2265c85d50fc27df08a58"
       },
@@ -1433,6 +1545,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9baecbbbbd26b89fae060740d0308275"
       },
@@ -1461,6 +1575,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0b373dd6f15c2895fc0d5f9f0d675c71"
       },
@@ -1489,6 +1605,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0357a0db33f609b0d1e9e7a3e7329c78"
       },
@@ -1517,6 +1635,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b255081d6b7e24a380bc9b198072a879"
       },
@@ -1545,6 +1665,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b09d948018490a322c6378a8a0de5329"
       },
@@ -1573,6 +1695,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "31cdc57ac17b71984010531efc5c2e4b"
       },
@@ -1601,6 +1725,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "5f418ac8f1e9f23b32f87731a67721ba"
       },
@@ -1629,6 +1755,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b1f550607c3faf9e0a0d1ecb8fb9b1d0"
       },
@@ -1657,6 +1785,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "7787c0a00d0c62f7e9ad8226266d4059"
       },
@@ -1685,6 +1815,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "ebbce54a6457a9e2539b4c572c59613b"
       },
@@ -1713,6 +1845,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "c990ad05a072f69f73ef6818c6cba4af"
       },
@@ -1741,6 +1875,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f06b1662723a94a50802a68c75619771"
       },
@@ -1769,6 +1905,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4655a965491bd22b765747254f7f63e2"
       },
@@ -1797,6 +1935,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "6d12fa30ccd4b67e137305cd6409124a"
       },
@@ -1825,6 +1965,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "504da9758a3916e9f807a67aad2ffb7d"
       },
@@ -1853,6 +1995,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "acf69baf4501fc94b2c2cc3c00c3080d"
       },
@@ -1881,6 +2025,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "8463340b73ec39bd1aca02391c65851d"
       },
@@ -1909,6 +2055,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "1d8b7fe2449f617653509feb98e12125"
       },
@@ -1937,6 +2085,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9a8020b199f2ad76feae28b15382a226"
       },
@@ -1965,6 +2115,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "392b55851031dbb7a1bc5b0ba5c06827"
       },
@@ -1993,6 +2145,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "fdbfc8e412c01db557952f715e00d30e"
       },
@@ -2021,6 +2175,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "611b507b24c31ce5a2588589c41f9b22"
       },
@@ -2049,6 +2205,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "35cefb8dc7c12c869992c0d5870bc7bb"
       },
@@ -2077,6 +2235,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "8c3d6501283a8aafb8f746422490e416"
       },
@@ -2105,6 +2265,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d61ab8f061fc074643dfada0adfac4df"
       },
@@ -2133,6 +2295,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "7f00c5c0e695df3b4ab9ea0ac83c5fb4"
       },
@@ -2161,6 +2325,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "34ce80d158f812c4497f7d9f7701d897"
       },
@@ -2189,6 +2355,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "fca87f572017dbb9440ecae80c611772"
       },
@@ -2217,6 +2385,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "6ec3d9e5c4e8e814743ae86c2bd8c630"
       },
@@ -2245,6 +2415,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b973b7fa0e06f05eb677901f395c5256"
       },
@@ -2273,6 +2445,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "2f2ae1f72b0d1c77f1cb97903ec20fd7"
       },
@@ -2301,6 +2475,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a7df8ea509ceafd38cb618285c67eb52"
       },
@@ -2329,6 +2505,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "8a476c96137e26df3ba1f9a9203d2671"
       },
@@ -2357,6 +2535,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "bee74ff15ab19382bc25c2b5a61336a8"
       },
@@ -2385,6 +2565,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d36bf776d160cf5dcb56aae4ccdb598b"
       },
@@ -2413,6 +2595,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "48ba3d26a0c50115917393ac5081d0ff"
       },
@@ -2441,6 +2625,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "75b91f9b01ae895b8347018d85f84d21"
       },
@@ -2469,6 +2655,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9737d0b5f15354d47e1376d85b5231d1"
       },
@@ -2497,6 +2685,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "27de2699e89d4579995ec3bf8d7aeba5"
       },
@@ -2525,6 +2715,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9fe9874485aabdec1793b0ccbe412122"
       },
@@ -2553,6 +2745,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "6cfefc45f4ee40b8f64db62c1adaba6d"
       },
@@ -2581,6 +2775,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e0b094d8fabcab73ce2189e75793c669"
       },
@@ -2609,6 +2805,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e5e7ceee042169e6345c67eb98fee9ae"
       },
@@ -2637,6 +2835,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "2b49a8fa8e60650aa68265d7f7e3d673"
       },
@@ -2665,6 +2865,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "78f97b389d0df17acc8e6eba8d9b52ea"
       },
@@ -2693,6 +2895,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "780a087d1d3160c84476e7bed9943ae8"
       },
@@ -2721,6 +2925,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "39cd885a68067e77dd2a05d0cada0183"
       },
@@ -2749,6 +2955,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b112f403e48e67227c33efa500fb272b"
       },
@@ -2777,6 +2985,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f553e1dfe21f06d1f768f8f6e0af2666"
       },

@@ -8,7 +8,7 @@
  */
 
 import type { GapWords } from "./gap-words.js";
-import type { ScopeCount } from "./scope.js";
+import type { EvidenceScope, ScopeCount } from "./scope.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
@@ -29,6 +29,8 @@ export type Gap = "notProvided" | "notReadable";
  * exception: null is an answer there, such as a call without an error.
  */
 export interface ReturnedEvent {
+  /** Where the record itself says it comes from, or "unknown". */
+  scope: EvidenceScope;
   /** `getOriginal` returns the record for this ID, as the source wrote it. */
   original: { id: string };
   /** Names of the fields that the source did not supply. Left out when there are none. */
@@ -173,6 +175,8 @@ export const RESOURCE_KINDS = ["iam-users", "iam-access-keys", "iam-roles", "ec2
 
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
+  /** Where the record itself says it comes from, or "unknown". */
+  scope: EvidenceScope;
   kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
   id: string;
   region: string | null;
@@ -223,12 +227,6 @@ export interface EvidenceBackend {
   coverage?(source: EvidenceSource, query: EventQuery | FindingQuery | LogQuery): Promise<EvidenceCoverage>;
 
   /**
-   * The AWS account ID the evidence comes from, or "unknown" if it cannot be
-   * determined. Never throws.
-   */
-  account(): Promise<string>;
-
-  /**
    * Every scope in the whole source, whatever the filters, with its number of records. Equal
    * scopes are one entry. A record that does not name its scope counts as "unknown": it is never
    * taken from another record. Empty when the source is missing.
@@ -236,7 +234,7 @@ export interface EvidenceBackend {
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
-  getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;
+  getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
 
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;

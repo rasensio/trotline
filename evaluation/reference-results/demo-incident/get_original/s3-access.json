@@ -1,7 +1,19 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
   "found": true,
+  "scope": "unknown",
+  "scopeStatus": "blocked",
   "file": "s3-access.jsonl",
   "original": "{\"bucket\":\"riverbend-reports\",\"time\":\"[16/Nov/2026:00:00:03 +0000]\",\"remote_ip\":\"10.20.1.15\",\"requester\":\"arn:aws:sts::444455556666:assumed-role/web-app/session\",\"request_id\":\"ED025601C567FBB5\",\"operation\":\"REST.GET.OBJECT\",\"key\":\"templates/page-2.json\",\"http_status\":\"200\",\"error_code\":\"-\",\"bytes_sent\":\"88384\",\"user_agent\":\"Boto3/1.40.0 os/linux lang/python\"}"
 }

@@ -1,9 +1,27 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
   "count": 114,
   "events": [
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "0d7579083e6942decd7bf5f7e89daa29"
       },
@@ -93,6 +111,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c58426870c3580cc63c863206d22f9e6"
       },
@@ -182,6 +205,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "2b349da6af07c9fe7240c1fbe0c8207e"
       },
@@ -238,6 +266,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8e40f68f9765b8f5e29080adc7821974"
       },
@@ -294,6 +327,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "4755fcc8c5db85e3ef93c3064ed2bf7e"
       },
@@ -342,6 +380,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "654f8cc081d4c5e47d9ad2e39a42595a"
       },
@@ -431,6 +474,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "59c2e17d0ea1be1f36e8b23fe81e3701"
       },
@@ -519,6 +567,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "09526c992498a30c7065d8ecce4cffb5"
       },
@@ -575,6 +628,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "978c8a89d7bb0937da55eac3baf3b225"
       },
@@ -623,6 +681,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c7c0582fb4c57b1d7d0543194a141628"
       },
@@ -671,6 +734,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "91f66c4efeae1a4438708150ad0ee4cd"
       },
@@ -721,6 +789,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "17772193991bbab88eaae6e0b8f78a1e"
       },
@@ -771,6 +844,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9b18b947f8298f2d7fd03df9644f9527"
       },
@@ -834,6 +912,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "77a25dd7b469661c8aa10a9dad9e214e"
       },
@@ -885,6 +968,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7ebf58aa7f21c39045bb6b4963e4b4c5"
       },
@@ -936,6 +1024,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "04e40a5b6ad7e978a59248e00cb1d79a"
       },
@@ -987,6 +1080,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "e61331bb4204f98520bb316f7ec83ae1"
       },
@@ -1038,6 +1136,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "78ebde69672b8df7f87538dbb000a64b"
       },
@@ -1090,6 +1193,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "ad91301ff67642be2c60f04493e6ffda"
       },
@@ -1138,6 +1246,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "560328a0ad40ee5294ac9bd0b7cc0780"
       },
@@ -1185,6 +1298,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "08fa8c8b60a9441ae230ded19de8f7d7"
       },
@@ -1244,6 +1362,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5eb248fa67bce5198dbdd4ac937c3cbc"
       },
@@ -1303,6 +1426,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9450daa71f096e69a7f96fb302626449"
       },
@@ -1354,6 +1482,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "dd9373b9e582c75952fae47f38cfcf5c"
       },
@@ -1407,6 +1540,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "53dbed291db10c0cad027c77ba9760af"
       },
@@ -1464,6 +1602,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "19b099d1ae33d3e7aa238299c8b172da"
       },
@@ -1522,6 +1665,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7d6c898a76783a50762487f4f5f73ede"
       },
@@ -1579,6 +1727,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8436fce932f1cb2bffac8de356a889d5"
       },
@@ -1630,6 +1783,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c0b344cba0204ea6b200b8a4277f7df9"
       },
@@ -1688,6 +1846,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "21e8fbcf71c2464f3929e58d43d68ce7"
       },
@@ -1745,6 +1908,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c5e6a9fe33a0e694fc69ec744f801179"
       },
@@ -1796,6 +1964,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "a9e5ff0ce65b0eaa368770298b8e6c9c"
       },
@@ -1848,6 +2021,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8090034468bace744c9a6e31f9f69f9b"
       },
@@ -1903,6 +2081,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "e0eb5b76c7217002c6b4c340b8f6aea5"
       },
@@ -1952,6 +2135,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "929884e404c9ac2e8bb52b579d3b6a89"
       },
@@ -2005,6 +2193,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "4403ac3f113e6ca3c4646c447e913446"
       },
@@ -2073,6 +2266,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "4155eaebd388c2752ef4cf88b22749e2"
       },
@@ -2141,6 +2339,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7f5c701c41272db3177739461931fc0b"
       },
@@ -2209,6 +2412,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5d3c03e843619c1fddede8d16038e308"
       },
@@ -2268,6 +2476,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "dd6fccff1808cde5538c69a464bf6eba"
       },
@@ -2324,6 +2537,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "96d3654932af53e31ee8fcd1fad32dc4"
       },
@@ -2372,6 +2590,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "ba656654e06e96f2be3aa9f83ccf86c5"
       },
@@ -2460,6 +2683,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "cbc6cff4e7786fa8aa1c4cba8cf5e046"
       },
@@ -2549,6 +2777,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "60c1c53b217b85276dff67ca18b19af4"
       },
@@ -2620,6 +2853,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "afcc41ce890341757b86b3c65f2423ad"
       },
@@ -2692,6 +2930,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "bc618f2b97c9449b2d5060f998e9faec"
       },
@@ -2764,6 +3007,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c2f7a4d9f228b69299e8ffeb7dc7e0bb"
       },
@@ -2836,6 +3084,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "b9244fbdd5ec8ae8d2ec544303f45be9"
       },
@@ -2910,6 +3163,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7afd41e40db4bdf36a707e0965692e67"
       },
@@ -2985,6 +3243,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "64ba70af36a368d031d61fd670cd2316"
       },
@@ -3070,6 +3333,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "3702ad2ef13023dd9b38830910822773"
       },
@@ -3147,6 +3415,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "676b5a09984b3e52c7b172ea88d52397"
       },
@@ -3224,6 +3497,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "a45a1f2d26f284624775da970b2b9a3a"
       },
@@ -3301,6 +3579,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "138e53b9bf3e57d63517b4325938ea21"
       },
@@ -3378,6 +3661,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "0f05d197edc6ff44c0b1c34e2e90d79f"
       },
@@ -3455,6 +3743,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "1f5c5cc6bfd72baddefc681129278460"
       },
@@ -3534,6 +3827,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "240c81476669330f1af14a4976ecc3ed"
       },
@@ -3613,6 +3911,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "d38e60934cc87c0b9e0a94255361d159"
       },
@@ -3692,6 +3995,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "3f7957a0b54cefde4a3189e380b2fc07"
       },
@@ -3771,6 +4079,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "7df5f00febd4719eba754686efbcb8ca"
       },
@@ -3842,6 +4155,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "ef8f0509f6eb0c2e8da0ac354e715ed9"
       },
@@ -3914,6 +4232,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "f9bb209945260b96842dc7a30cf767a6"
       },
@@ -3986,6 +4309,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "ab4be62ccdec90dfaa45ee18aa15594a"
       },
@@ -4058,6 +4386,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "219921a6daabf017f29d9ac9c0d3b6a5"
       },
@@ -4132,6 +4465,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "25730737ec96b7385600513e07691160"
       },
@@ -4207,6 +4545,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c51be44bf05556f008c17738e5d2e312"
       },
@@ -4292,6 +4635,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "a88527c54070d0fe44c495a598f89947"
       },
@@ -4369,6 +4717,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "2a652f4b4fe9a1ac04de9dc452093229"
       },
@@ -4446,6 +4799,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "23d722c045a4eeb6dc0874608fd69eee"
       },
@@ -4523,6 +4881,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "018e54ae6c854e69a81343829d9379c8"
       },
@@ -4600,6 +4963,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9a3461eaef371ce1554d5f77b333550f"
       },
@@ -4679,6 +5047,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9f629c22a3871ccdc84a4b01b01c6223"
       },
@@ -4758,6 +5131,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "e0251916cf7b99d1bb7e58dadfe99c91"
       },
@@ -4837,6 +5215,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "0eece6c872d662e529b9ba1afaa0db43"
       },
@@ -4894,6 +5277,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "34ff061bea7e4f78dcb05259d4218da7"
       },
@@ -4951,6 +5339,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "2bce331dc4d6a0f9c5f720cf48308b9f"
       },
@@ -5008,6 +5401,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "2c79ba66252fd17d8bd7722e28aa94b6"
       },
@@ -5075,6 +5473,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "4916ed8708059ae30f4681780cdec8f3"
       },
@@ -5140,6 +5543,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "d60e012fb16b38441ce704ecc7ac33ce"
       },
@@ -5190,6 +5598,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "841d4dc57d241b0a9f2485407c6f837d"
       },
@@ -5238,6 +5651,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "65667b673b1b442ba2756445a146c3cc"
       },
@@ -5340,6 +5758,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "feeef9cead762b604934f5e9e39d35fa"
       },
@@ -5391,6 +5814,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "6b6a134f9a39aa12a4040ac7118c57f1"
       },
@@ -5493,6 +5921,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9a3ee4cf66e836715d297d496fb3e7a8"
       },
@@ -5544,6 +5977,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "65692f97c0679c8570ff872f9f48136f"
       },
@@ -5646,6 +6084,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "b49aa8638d6050bfa79ccfc8775b9657"
       },
@@ -5697,6 +6140,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "a3e5db54e2ba183f0ba35cea6bf95c92"
       },
@@ -5799,6 +6247,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8d02dd81ec381b9258a1795645422a76"
       },
@@ -5850,6 +6303,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "e3489fb4326346e3da4d1c020bb90739"
       },
@@ -5901,6 +6359,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "504642cd013e6251b7b2d0cf80606223"
       },
@@ -5952,6 +6415,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "03e77678c4f1c0276eee03b0453007f0"
       },
@@ -6008,6 +6476,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "d7a040f86395a1a7886da8d22e583dff"
       },
@@ -6056,6 +6529,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "41fefc654896797c5ebe83ecea00196f"
       },
@@ -6145,6 +6623,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "81c3538f99fcfc06a94667f89ad49984"
       },
@@ -6206,6 +6689,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8131a2b2ef4e84a45749d044bf2e9ebf"
       },
@@ -6267,6 +6755,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "3580a1107123cbff1d3facdb45e61210"
       },
@@ -6328,6 +6821,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "bfa76b076eee087e44ddac58076ee5ad"
       },
@@ -6389,6 +6887,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "b924195e94eadfdf86a1d1fc2db9600e"
       },
@@ -6448,6 +6951,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9d8aa8e4208683247862e3a32900524c"
       },
@@ -6507,6 +7015,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "c653fa0bb15b481a42d8bd6838ec71ab"
       },
@@ -6566,6 +7079,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "ec602f4d33a9fb6ca233f863445694f0"
       },
@@ -6625,6 +7143,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "dcfb7a5161308d536bc7f36de2462e7d"
       },
@@ -6684,6 +7207,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "31a356fdc0a797cbded4e7bc4790d4fe"
       },
@@ -6743,6 +7271,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "968bf0b41b2ce33109c7680b751ed7f8"
       },
@@ -6804,6 +7337,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "afe36e5f65722b23e1c08a8b1e84baaf"
       },
@@ -6865,6 +7403,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "f659cff0f62f42824ef62bc26ae85232"
       },
@@ -6926,6 +7469,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "6b42eb04bb40f317feb6799e533552e2"
       },
@@ -6987,6 +7535,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "1ea7150cd4ed8a6c824c227960966cbd"
       },
@@ -7044,6 +7597,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "6354f611a540635ac3b83634e425705b"
       },
@@ -7101,6 +7659,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "52b41a4abfeac3db2e86344321fce0c8"
       },
@@ -7158,6 +7721,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "3b828f7ffa0fc5b26b41489fdc6c5724"
       },
@@ -7225,6 +7793,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "1061afcd852a2cb2c9349b1f9dfe38fe"
       },
@@ -7289,6 +7862,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "82fab2d324edd13d34cc74124e0a2235"
       },
@@ -7354,6 +7932,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "000f9852fbb928fa2bf4f4bf24f99bd3"
       },

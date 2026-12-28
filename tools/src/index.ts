@@ -35,7 +35,7 @@ export async function main(): Promise<void> {
     version: VERSION,
   });
 
-  registerTools(server, config.backend);
+  registerTools(server, config.backend, config.policy);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

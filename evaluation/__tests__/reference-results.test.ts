@@ -309,7 +309,8 @@ describe("comparison", () => {
       ]);
       const message = describeDifferences(differences);
       expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000}');
-      expect(message).toContain(`${RESULTS_DIR}/${changed}:4\n  stored:    "count": 6,\n  current:   "count": 5,`);
+      const line = text.split("\n").findIndex((l) => l.includes('"count": 5,')) + 1;
+      expect(message).toContain(`${RESULTS_DIR}/${changed}:${line}\n  stored:    "count": 6,\n  current:   "count": 5,`);
       expect(message).toContain(
         'missing: demo-incident dns_search {"contains":"coinmine","sourceIP":"10.40.9.23","since":"2026-11-17T23:00:00Z"}',
       );
