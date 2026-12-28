@@ -19,6 +19,7 @@ COPY --from=build /src/package.json ./
 COPY --from=build /src/node_modules ./node_modules
 COPY --from=build /src/dist ./dist
 COPY LICENSE NOTICE ./
+COPY third_party/ocsf/LICENSE ./third_party/ocsf/LICENSE
 COPY catalog ./catalog
 COPY workflow ./workflow
 COPY adapters/claude-code ./adapters/claude-code

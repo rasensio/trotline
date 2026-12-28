@@ -1,0 +1,4 @@
+from: ocsf-mapping-checked-by-test
+to: ocsf-aws-mapping
+type: custom:constrains
+lastVerified: 2026-12-28T15:13:14.746Z

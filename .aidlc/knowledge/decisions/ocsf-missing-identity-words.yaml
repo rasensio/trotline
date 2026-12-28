@@ -1,0 +1,10 @@
+id: ocsf-missing-identity-words
+type: decision
+name: Name missing identities 'not provided by source'
+description: When OCSF requires an identifying object that the source record lacks, its name field
+  holds these fixed words (NOR-007). Never an invented value or a dash.
+confidence: 0.9
+source: .aidlc/state/20261227-ocsf-types-and-validation/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:58:24.163Z

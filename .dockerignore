@@ -5,6 +5,7 @@
 !tsconfig.json
 !LICENSE
 !NOTICE
+!third_party/ocsf/LICENSE
 !tools
 !catalog
 !evaluation

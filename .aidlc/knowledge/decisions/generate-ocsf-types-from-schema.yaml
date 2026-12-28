@@ -1,0 +1,11 @@
+id: generate-ocsf-types-from-schema
+type: decision
+name: Generate the OCSF types from the schema copy
+description: npm run ocsf:update writes third_party/ocsf/schema.json and tools/src/ocsf/types.ts
+  from one OCSF checkout, so types and schema cannot disagree. Hand-written partial types were
+  rejected.
+confidence: 0.9
+source: .aidlc/state/20261227-ocsf-types-and-validation/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:58:23.440Z

@@ -1,0 +1,4 @@
+from: generate-ocsf-types-from-schema
+to: ocsf-types
+type: custom:constrains
+lastVerified: 2026-12-28T15:13:14.313Z

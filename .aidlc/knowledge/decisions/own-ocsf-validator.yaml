@@ -1,0 +1,10 @@
+id: own-ocsf-validator
+type: decision
+name: Use a small own OCSF validator, in tests only
+description: "No JSON Schema library: it would add a dependency and still need own code for version,
+  type_uid and profile rules."
+confidence: 0.9
+source: .aidlc/state/20261227-ocsf-types-and-validation/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:58:23.713Z
