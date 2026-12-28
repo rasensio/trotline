@@ -19,7 +19,7 @@ The change updates installed packages and adds no code, so no test file was adde
 | Check | Result |
 |---|---|
 | `vite` and `hono` copies | one each: `vite` 8.3.8 (fixed since 8.3.7), `hono` 4.13.28 (fixed since 4.13.26) |
-| Changed lock file entries | 20 updated, 6 new, none removed; no other field changed in any entry |
+| Changed lock file entries | 20 updated, 6 new, none removed. Besides version, address and hash: six Linux `rolldown` entries gained a `libc` field, and the dependency lists of `vite` and `rolldown` changed with their versions |
 | Source of changed entries | all from `https://registry.npmjs.org/` with a SHA-512 integrity hash |
 | `npm ci` | exit 0, 173 packages |
 | `npm run build` | exit 0 |
@@ -28,6 +28,18 @@ The change updates installed packages and adds no code, so no test file was adde
 | `git diff main -- package.json` | prints nothing |
 
 **The audit check can fail:** the same `npm audit` on the lock file from `main` exits 1 and reports both GHSA-p4f5-76q4-ffq7 (`vite`, critical) and GHSA-fchq-xxfc-3c5m (`hono`, low).
+
+## Demo image
+
+Added during review, on the files of commit `e4316ab`. The `demo` stage of the `Dockerfile` was built under a temporary name on Node 24.24.0 (arm64) and removed afterwards.
+
+| Check | Result |
+|---|---|
+| `docker build --target demo` | exit 0 |
+| Tool server in the image, without a network | starts, answers `initialize` and lists 7 tools |
+| Packages in the image | `hono` 4.13.28; no `vite` |
+
+The guided tour and the `agent` image were not run.
 
 ## Dependency audit
 

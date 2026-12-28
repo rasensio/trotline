@@ -55,3 +55,12 @@
 **Decided:** wrote none. The release plan is written in `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 8. One package moved although nothing requires it — pluginutils-update
+
+**Source:** `requirements.md`, Out of scope; code-review F3
+**Instruction:** "Updating packages other than `vite`, `hono` and those that their new versions require."
+**Decided:** kept `@rolldown/pluginutils` 1.1.2, which the design lists, although `rolldown` would also accept 1.0.1. `design.md` now says so.
+**Type:** interpretation
+**Why:** it is a dependency of `vite`'s bundler, used only in development, and the build, tests and audit pass with it. To switch, restore its entry from the lock file before this change and repeat the Node 22 run.

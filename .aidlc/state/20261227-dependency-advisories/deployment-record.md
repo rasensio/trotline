@@ -28,7 +28,7 @@ The GitHub repository `rasensio/trotline`. After the merge, `npm ci` on `main` i
 
 ## Rollback
 
-Revert the merge commit through a pull request, then run `npm ci` in each copy. This restores the old versions and brings both advisories back. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
+Revert the merge commit through a pull request, then run `npm ci` in each copy. This restores the old versions and brings both advisories back. A demo image built in the meantime goes back when it is built again with `--build`. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
 
 If only one package causes trouble, update that one again instead of reverting both.
 
@@ -46,6 +46,7 @@ There is nothing else to monitor.
 | Install, build and tests pass on Node 22 | done, `test-results.md` |
 | Dependencies pinned | done, by `package-lock.json`, with integrity hashes |
 | Dependency audit | done, 0 vulnerabilities |
+| Demo image builds on Node 24 and its tool server starts | done, `test-results.md` |
 | Check passes on GitHub (AC-2) | not seen yet; needs the pull request |
 | Deferred tasks | none |
 

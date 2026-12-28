@@ -32,7 +32,7 @@ The lock file holds one copy of each. These entries change with `vite`:
 
 - `rolldown`, its bundler, and the `@rolldown/binding-*` packages: 1.2.15 to 1.2.19.
 - `@oxc-project/types`: 0.155.0 to 0.156.0.
-- `@rolldown/pluginutils`: 1.0.1 to 1.1.2.
+- `@rolldown/pluginutils`: 1.0.1 to 1.1.2. `rolldown` asks for `^1.0.0`, so 1.0.1 would also do; the commands below moved it within that range, and this is accepted (code-review F3).
 - Six new entries, for a WebAssembly build of `rolldown`: `@rolldown/binding-wasm32-wasi`, `@emnapi/core`, `@emnapi/runtime`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime` and `@tybys/wasm-util`.
 
 Any other changed package is unexpected and must be explained before the commit.
