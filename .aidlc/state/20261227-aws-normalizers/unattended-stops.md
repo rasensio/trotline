@@ -42,3 +42,35 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 6. A call marked read-only is always API Activity — read-only-class
+
+**Source:** `requirements.md`, AC-6
+**Instruction:** "The mapping document states the rule, which it leaves open today."
+**Decided:** an IAM change or a sign-in marked `readOnly: true` becomes API Activity with Read or List, and not User Management, Role Management or Authentication.
+**Type:** interpretation
+**Why:** the mapping document already says "Such a call is always API Activity" in one place. `mutatingOnly` then gives today's answer from the event alone. Neither sample holds such a record. To switch, remove the first line of the class rule and read `readOnly` from the original record.
+
+## 7. Broken values count as missing, and the differences are listed — broken-values
+
+**Source:** `roadmap-item.md`, acceptance criterion 4
+**Instruction:** "Every difference is listed with its reason in `docs/ocsf-aws-mapping.md`."
+**Decided:** values that no AWS log should hold, such as `null` for a port or a list for a name, count as missing. Some answers for such records change, and `design.md`, "What will still differ from today", lists them all.
+**Type:** interpretation
+**Why:** today an absent port is shown as `0` and an absent flow time as 1970, which are invented values. Neither sample nor the fixture for records with gaps holds such a value, so every stored answer stays the same. To switch, read these values from the original in `aws-shape.ts`.
+
+## 8. A refused IAM call without parameters names no user — refused-call-user
+
+**Source:** `docs/ocsf-aws-mapping.md`, User Management (3007)
+**Instruction:** "The caller, for calls that AWS documents as acting on the caller when no user is named."
+**Decided:** when such a call failed and has no request parameters, the changed user is `not provided by source`, not the caller.
+**Type:** interpretation
+**Why:** the samples hold six refused calls to other services without parameters, so their absence does not prove that no user was named. Naming the caller could be false. No tool shows this field yet. To switch, drop the condition in `cloudtrail.ts` and in the mapping document.
+
+## 9. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.

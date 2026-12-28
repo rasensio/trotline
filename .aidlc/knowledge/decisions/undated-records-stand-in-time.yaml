@@ -1,0 +1,10 @@
+id: undated-records-stand-in-time
+type: decision
+name: Convert records without a time using a stand-in time
+description: They cannot become events but are still returned. The loader converts a copy with a
+  stand-in time to read the other fields and marks the record as having no time.
+confidence: 0.9
+source: .aidlc/state/20261227-aws-normalizers/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:24:14.194Z

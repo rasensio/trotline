@@ -1,0 +1,9 @@
+id: aws-read-only-is-api-activity
+type: decision
+name: A CloudTrail call marked read-only is API Activity
+description: Also for IAM changes and sign-ins, so class and activity never contradict readOnly.
+confidence: 0.9
+source: .aidlc/state/20261227-aws-normalizers/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:24:14.352Z
