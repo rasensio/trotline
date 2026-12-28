@@ -53,6 +53,8 @@ describe("CI workflow", () => {
   it("never skips a step or ignores its failure (20261227-automated-checks/AC-4)", () => {
     expect(workflow).not.toContain("continue-on-error");
     expect(workflow).not.toMatch(/\bif:/);
+    // A custom shell such as "true {0}" passes a step without running its command.
+    expect(workflow).not.toMatch(/\bshell:/);
   });
 
   it("fails when no test files are found (20261227-automated-checks/AC-5)", () => {
