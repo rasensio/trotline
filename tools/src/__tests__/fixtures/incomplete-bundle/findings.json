@@ -1,0 +1,96 @@
+[
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "medium-lower",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 4.5,
+    "Title": "Example title",
+    "Description": "Example description",
+    "CreatedAt": "2026-08-28T12:00:00.000Z",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "medium-higher",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 6.5,
+    "Title": "Example title",
+    "Description": "Example description",
+    "CreatedAt": "2026-08-28T12:00:00.000Z",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "high-lower",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 7.2,
+    "Title": "Example title",
+    "Description": "Example description",
+    "CreatedAt": "2026-08-28T12:00:00.000Z",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "high-higher",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 8.5,
+    "Title": "Example title",
+    "Description": "Example description",
+    "CreatedAt": "2026-08-28T12:00:00.000Z",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "no-created",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 3,
+    "Title": "Example title",
+    "Description": "Example description",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "no-created-no-updated",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 2,
+    "Title": "Example title",
+    "Description": "Example description",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  },
+  {
+    "AccountId": "111122223333",
+    "Region": "us-east-1",
+    "Id": "no-title",
+    "Type": "Recon:EC2/Portscan",
+    "Severity": 1,
+    "Description": "Example description",
+    "CreatedAt": "2026-08-28T12:00:00.000Z",
+    "UpdatedAt": "2026-08-28T12:05:00.000Z",
+    "Resource": {
+      "ResourceType": "Instance"
+    }
+  }
+]

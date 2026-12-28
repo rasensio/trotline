@@ -1,0 +1,161 @@
+/**
+ * What the tools answer TODAY for incomplete and unusual AWS records.
+ *
+ * These are the current answers, not the right ones. They are here so that no answer
+ * changes unnoticed. An answer may be changed when docs/ocsf-aws-mapping.md, "Where
+ * results would differ from today", lists the difference with its reason. Update the
+ * test in the same change.
+ *
+ * The records are in fixtures/incomplete-bundle. The ID of each one says what is
+ * unusual about it.
+ */
+
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const BUNDLE = join(HERE, "fixtures", "incomplete-bundle");
+const SPEC = "20261228-incomplete-record-answers";
+
+type Fields = Record<string, any>;
+
+const FILES = ["cloudtrail-mgmt.jsonl", "flow-logs.jsonl", "s3-access.jsonl", "dns-queries.jsonl", "findings.json"];
+
+const read = (file: string) => readFileSync(join(BUNDLE, file), "utf-8");
+
+const readLines = (file: string): Fields[] =>
+  read(file)
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+
+const isMissing = (value: unknown) => value === undefined || value === "-";
+
+/** The fields that `complete` has and `record` does not, as paths. */
+function gaps(record: Fields, complete: Fields): string[] {
+  return Object.entries(complete).flatMap(([key, value]) => {
+    if (isMissing(value)) return [];
+    if (isMissing(record[key])) return [key];
+    if (typeof value !== "object") return [];
+    return gaps(record[key], value).map((path) => `${key}.${path}`);
+  });
+}
+
+const cloudTrail = readLines("cloudtrail-mgmt.jsonl");
+const flows = readLines("flow-logs.jsonl");
+const s3 = readLines("s3-access.jsonl");
+const dns = readLines("dns-queries.jsonl");
+const findings: Fields[] = JSON.parse(read("findings.json"));
+
+const NO_FLOW_DATA = ["srcaddr", "dstaddr", "srcport", "dstport", "protocol", "packets", "bytes", "action"];
+
+describe(`the incomplete-records fixture (${SPEC})`, () => {
+  it.each<[string, Fields[], (r: Fields) => string, Record<string, string[]>]>([
+    [
+      "CloudTrail",
+      cloudTrail,
+      (r) => r.eventID,
+      {
+        "complete-read": [],
+        "complete-failed-change": [],
+        "no-caller": ["userIdentity"],
+        "no-name-region-service-address": ["eventSource", "eventName", "awsRegion", "sourceIPAddress"],
+        "no-readonly": ["readOnly"],
+        "failed-signin-no-error-code": [],
+        "iam-change-marked-readonly": [],
+        "unreadable-time": [],
+      },
+    ],
+    [
+      "flow log",
+      flows,
+      (r) => r["interface-id"],
+      { "eni-complete": [], "eni-nodata": NO_FLOW_DATA, "eni-skipdata": NO_FLOW_DATA, "eni-unreadable-time": [] },
+    ],
+    [
+      "S3 access",
+      s3,
+      (r) => r.request_id,
+      { complete: [], "no-address": ["remote_ip"], "no-key": ["key", "object_size"], "unreadable-time": [] },
+    ],
+    [
+      "DNS",
+      dns,
+      (r) => r.srcids.instance,
+      { "i-complete": [], "i-no-name": ["query_name"], "i-unreadable-time": [] },
+    ],
+    [
+      "finding",
+      findings,
+      (r) => r.Id,
+      {
+        "medium-lower": [],
+        "medium-higher": [],
+        "high-lower": [],
+        "high-higher": [],
+        "no-created": ["CreatedAt"],
+        "no-created-no-updated": ["CreatedAt", "UpdatedAt"],
+        "no-title": ["Title"],
+      },
+    ],
+  ])("has the %s records, each with only its own gap (AC-1)", (_source, records, idOf, expected) => {
+    // The first record of every file is a complete one.
+    expect(records.map((r) => [idOf(r), gaps(r, records[0])])).toEqual(Object.entries(expected));
+  });
+
+  it("has the unusual values that are not gaps (AC-1)", () => {
+    const event = (id: string) => cloudTrail.find((r) => r.eventID === id)!;
+    const failedSignin = event("failed-signin-no-error-code");
+    expect(gaps(failedSignin, event("complete-failed-change"))).toEqual(["errorCode"]);
+    expect(failedSignin).toMatchObject({
+      eventSource: "signin.amazonaws.com",
+      eventName: "CheckMfa",
+      responseElements: { CheckMfa: "Failure" },
+    });
+    expect(event("iam-change-marked-readonly")).toMatchObject({
+      eventSource: "iam.amazonaws.com",
+      eventName: "AttachUserPolicy",
+      readOnly: true,
+    });
+    expect(flows.map((r) => [r["log-status"], r.dstport])).toEqual([
+      ["OK", "443"],
+      ["NODATA", "-"],
+      ["SKIPDATA", "-"],
+      ["OK", "22"],
+    ]);
+    // In file order, the lower score of each level comes first.
+    expect(findings.map((r) => r.Severity)).toEqual([4.5, 6.5, 7.2, 8.5, 3, 2, 1]);
+  });
+
+  it("has one unreadable time in each log, and no other (AC-1)", () => {
+    const isReadable = (time: string) => !Number.isNaN(Date.parse(time));
+    const s3Time = (time: string) => time.replace(/^\[(\d+)\/(\w+)\/(\d+):(.+)\]$/, "$1 $2 $3 $4");
+    const epoch = (seconds: string) => (/^\d+$/.test(seconds) ? new Date(Number(seconds) * 1000).toISOString() : seconds);
+
+    const unreadable = (records: Fields[], timeOf: (r: Fields) => string) =>
+      records.filter((r) => !isReadable(timeOf(r)));
+    expect(unreadable(cloudTrail, (r) => r.eventTime).map((r) => r.eventID)).toEqual(["unreadable-time"]);
+    expect(unreadable(flows, (r) => epoch(r.start)).map((r) => r["interface-id"])).toEqual(["eni-unreadable-time"]);
+    expect(unreadable(flows, (r) => epoch(r.end))).toEqual([]);
+    expect(unreadable(s3, (r) => s3Time(r.time)).map((r) => r.request_id)).toEqual(["unreadable-time"]);
+    expect(unreadable(dns, (r) => r.query_timestamp).map((r) => r.srcids.instance)).toEqual(["i-unreadable-time"]);
+    const findingTimes = findings.flatMap((r) => [r.CreatedAt, r.UpdatedAt]).filter((time) => time !== undefined);
+    expect(findingTimes.filter((time) => !isReadable(time))).toEqual([]);
+  });
+
+  it("holds fictional identifiers only (AC-2)", () => {
+    const text = FILES.map(read).join("\n");
+    const found = (pattern: RegExp) => [...new Set(text.match(pattern))].sort();
+
+    const addresses = found(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g);
+    expect(addresses).not.toEqual([]);
+    expect(addresses.filter((ip) => !/^(192\.0\.2|198\.51\.100|203\.0\.113)\./.test(ip))).toEqual([]);
+    expect(found(/\b\d{12}\b/g)).toEqual(["111122223333"]);
+    expect(found(/\b(?:AKIA|ASIA)\w*/g)).toEqual(["AKIAEXAMPLE"]);
+    // Everything written like a domain name. Only example.com is one.
+    const dotted = found(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi).filter((name) => !name.endsWith(".amazonaws.com"));
+    expect(dotted).toEqual(["REST.GET.BUCKET", "REST.GET.OBJECT", "example.com", "report.csv"]);
+  });
+});

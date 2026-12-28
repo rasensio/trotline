@@ -41,3 +41,11 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 6. One session for all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, as `implementation-questions.md` records.
+**Type:** default
+**Why:** `task_agents` is not set, and it changes only how the work is done, not what is built.
