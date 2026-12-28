@@ -1,0 +1,4 @@
+from: ci-no-shared-state
+to: ci-workflow
+type: custom:constrains
+lastVerified: 2026-12-28T03:00:00.956Z

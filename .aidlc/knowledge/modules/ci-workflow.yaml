@@ -1,0 +1,10 @@
+id: ci-workflow
+type: module
+name: CI workflow
+description: "GitHub Actions job 'Build and test': npm ci, build and test on Linux with Node 22, for
+  every pull request and push to main. Guarded by tools/src/__tests__/ci-workflow.test.ts."
+confidence: 0.9
+source: .github/workflows/ci.yml
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T02:59:48.575Z

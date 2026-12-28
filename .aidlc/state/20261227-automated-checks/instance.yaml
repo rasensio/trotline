@@ -1,0 +1,10 @@
+branch: feat/20261227-automated-checks
+claim: null
+created_at: 2026-12-28T02:52:56.033Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261227-automated-checks
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature
