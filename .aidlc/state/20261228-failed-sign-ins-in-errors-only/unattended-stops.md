@@ -71,3 +71,11 @@
 **Decided:** AC-7 in `requirements.md` promises this only before `limit` is applied. `evidence_search` returns the first 100 matches unless the caller sets another limit, and the added sign-ins count towards it. More than that many failures can therefore push out events that were returned before. The filter itself loses none, and `evidence_aggregate` has no such cut.
 **Type:** interpretation
 **Why:** the limit has always counted every match, and changing it would go beyond the item. Neither sample bundle reaches it. The mapping document and the deployment record state the effect. To switch, add a roadmap item that makes the answer say when it was cut.
+
+## 10. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** closed the review phase, committed on the instance branch and ended the session. Nothing was pushed, merged or released, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns those steps.
