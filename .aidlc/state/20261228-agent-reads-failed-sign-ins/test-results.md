@@ -8,7 +8,7 @@ All seven acceptance criteria pass. No defect was found and no code changed in t
 - The existing `generated-prompts.test.ts` for the generated prompt (AC-4).
 - Checks outside the test files: put the old text back, rebuild the prompt, compare the changed files, run the tool on the evidence, and try the change together with the newest `main`.
 
-No test was added: the tests from implementation cover the criteria.
+The testing phase added no test: the tests from implementation cover the criteria. The review added two (see "Added in review").
 
 ## Results
 
@@ -26,7 +26,7 @@ Run on macOS with Node 24.15.0.
 
 ## Added in review
 
-The review found that the test for AC-5 missed a wrong sentence added to the rule's own list item (`code-review.md.review.md`, F2). The check is now stricter, and two test cases were added, which makes 1,029 tests. Both cases fail with the earlier check. In a temporary copy, such a sentence was added to each real file, and the old text was put back in each: a test failed all four times.
+The review found that the test for AC-5 missed a wrong sentence added to the rule's own list item (`code-review.md.review.md`, F2). The check is now stricter, and two test cases were added, which makes 1,029 tests. Both cases fail with the earlier check. In a temporary copy, such a sentence was added to each real file, and the old text was put back in each: a test failed all four times. The trial merge described below was repeated after the fix: no conflict, and all 1,278 tests passed.
 
 ## Together with the newest `main`
 
@@ -38,7 +38,7 @@ AC-1, AC-2, AC-3, AC-5 and AC-6 are cited by tests. The other two are shown as f
 
 ```ac-coverage
 AC-4: generated-prompts.test.ts passes, and running compose-prompt.sh again changes nothing
-AC-7: npm test passes (1,027 tests); since 78d3a0f no tool code, stored reference result or file under evidence/ differs
+AC-7: npm test passes (1,029 tests after the review); since 78d3a0f no tool code, stored reference result or file under evidence/ differs
 ```
 
 ## Security

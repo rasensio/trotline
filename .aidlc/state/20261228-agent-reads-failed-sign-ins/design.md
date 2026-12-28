@@ -83,7 +83,7 @@ No agent was run. The effect on a real investigation stays unmeasured, as the it
 
 ## Decisions
 
-1. **The whole rule stands in one list item in each file.** The test can then require that every mention of the error code comes with the sign-in rule. Rejected: a separate item for sign-ins, because the item on failed calls would still name only the error code when read alone.
+1. **The whole rule stands in one list item in each file.** The item is then correct when read alone. Rejected: a separate item for sign-ins, because the item on failed calls would still name only the error code when read alone.
 2. **The rule is written in both files.** Rejected: the timeline refers to the system prompt. AC-3 asks for the definition there, and each file is also read alone.
 3. **The test compares whole sentences.** Rejected: checking only for some words, because a sentence with the opposite meaning can hold the same words. The cost is that anyone who rewords the rule must also change the test. `20261227-neutral-workflow` will have to do this.
 4. **The instructions say "unclear" and the timeline says `unknown`.** The first describes the result, the second is the value to write.
