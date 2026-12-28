@@ -5,25 +5,27 @@ reviewer: aidlc-reviewer
 
 # Whole-change review: run build and tests on every pull request
 
-Second and last pass, a re-review of the whole change. Range: `git diff main...HEAD`, HEAD `9fa89568ac587673a3a68715dab17805717e7c3b`. The first pass read `a9904e964c9b0b8b2f560292370b4b4c4075e978`.
+Third and last pass, a re-review of the whole change. Range: `git diff main...HEAD`, HEAD `e876992f09c0372602348bdac15f5fe4a9089e66`. The first pass read `a9904e964c9b0b8b2f560292370b4b4c4075e978`, the second `9fa89568ac587673a3a68715dab17805717e7c3b`.
 
 Check results from the brief, all on HEAD with a clean tree, macOS, Node 24.15.0:
 
 - `npm run build` (also the typecheck): exit 0.
 - `npm test`: exit 0, 8 files, 63 tests.
 - `npm ci`: not rerun on this commit. `test-results.md` records a pass on Node 22.24.0, before the ninth guard test was added.
+- F7 edits, guard test alone: each of the three passed all 9 tests with the test file of `9fa8956` (exit 0) and failed 1 of 9 with the fixed file (exit 1). An indented comment line added to the job passes with the fixed file.
 - Docs check and lint: not run, the project has no such command.
 - The workflow has not run on GitHub.
 - `gh repo view rasensio/trotline --json isFork,parent,visibility`: not a fork, no parent, public.
 
 Result of this pass:
 
-- **Earlier findings:** F2 and F3 hold as `resolved`. F1, F4, F5 and F6 still describe the change correctly; their text is from the first pass.
-- **F2:** `db177ca` adds a ninth guard test that cites `code-review F2`. It compares the top-level keys and every line of the job with the expected text. From reading it, each of the four kinds of edit in F2 changes a compared line and fails it. `test-results.md` records six such edits failing; this reviewer cannot run them.
-- **F3:** `db177ca` adds `--repo rasensio/trotline` to every `gh pr` command in both files, and the two copies agree. The reason no test can show it is valid. The result above confirms that the repository is not a fork.
-- **Security, project rules and compliance:** nothing new. The workflow, `package.json` and the lock file are unchanged since the first pass, and no compliance pack is installed.
-- **New hunks since the first pass:** the ninth guard test traces to F2, the `gh` command edits to F3, and the `test-results.md` paragraph to F2. The added `Review:` line in `unattended-stops.md` and the findings file are lifecycle records. No untraced hunk was found.
-- **New finding:** F7, minor.
+- **Earlier findings:** F2, F3 and F7 hold as `resolved`. F1, F4, F5 and F6 still describe the change correctly; their text is from the first pass.
+- **F2:** `db177ca` adds a ninth guard test that cites `code-review F2`. It compares the top-level keys and every line of the job with the expected text, so each kind of edit in F2 changes a compared line. The F7 fix does not weaken it: only blank and comment-only lines are dropped.
+- **F3:** `db177ca` adds `--repo rasensio/trotline` to every `gh pr` command in both files, and the two copies agree. The reason no test can show it is valid.
+- **F7:** `938dff5` drops comment-only lines before `topLevelBlock` looks for the end of a block, and cites `code-review F7`. The check results above confirm the finding, which was marked `Unconfirmed`, and the fix. The defect was in the guard test itself, so the fix is a change to that test and not a separate new one. The evidence that it works is the three edits, tried by hand and recorded in `test-results.md`.
+- **Security, project rules and compliance:** nothing new. The workflow, `docs/`, `package.json` and the lock file are unchanged since the first pass, and no compliance pack is installed.
+- **New hunks since the second pass:** the `topLevelBlock` change and the `test-results.md` paragraph trace to F7. The findings file is a lifecycle record. No untraced hunk was found in the whole change.
+- **New findings:** none.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security

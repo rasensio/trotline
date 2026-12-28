@@ -3,10 +3,10 @@ artifacts:
     status: not-started
 completed_at: null
 completed_by: null
-entered_at: null
+entered_at: 2026-12-28T03:10:44.300Z
 metrics:
   elapsed_seconds: 0
 owner: null
 phase: deployment
 skip_reason: null
-status: pending
+status: in-progress
