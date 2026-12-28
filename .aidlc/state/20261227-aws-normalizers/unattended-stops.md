@@ -119,3 +119,11 @@
 **Decided:** moved the instance to review and ended the session; review starts in a fresh session.
 **Type:** default
 **Why:** review follows testing, and the launch prompt asks for the testing phase only.
+
+## 15. No release blog post — release-blog-post
+
+**Source:** launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote none. The release plan is in `deployment-record.md`, and the docs were already updated during implementation and testing.
+**Type:** interpretation
+**Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances made the same choice. To switch, say where posts belong and add one.
