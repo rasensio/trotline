@@ -156,7 +156,7 @@ first_pass_head: 97dd01622f7cbd2a64a1431f2fbed65093fba889
 - **Suggestion:** None.
 - **Status:** open
 
-## F9: Two sample `-other-case` queries do not change the letter case [minor] [open]
+## F9: Two sample `-other-case` queries do not change the letter case [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/reference-queries.ts, `inOtherCase` and its use for `v.cloudTrail.filters` (`contains`); evaluation/reference-results/sample-incident/evidence_search/contains-other-case.json and evaluation/reference-results/sample-incident/evidence_aggregate/contains-other-case.json; .aidlc/state/20261227-aws-reference-results/design.md:170
@@ -172,7 +172,7 @@ first_pass_head: 97dd01622f7cbd2a64a1431f2fbed65093fba889
 
   The effect on coverage is small: the sample's `contains: AccessKey` query already depends on letter case being ignored (it matches `CreateAccessKey`), and the demo records the other-case pair. F2 stays resolved. All other `-other-case` values on both bundles contain letters and do change.
 - **Suggestion:** Either give the sample a value with letters for this query (for example reuse `app-backend` from `contains-principal`) and regenerate, or leave out an `-other-case` query when the value does not change, and correct `design.md:170`. Make the test ask for a pair on each bundle if both bundles are meant to record it. If it is left as it is, mark this `accepted-risk` and correct the sentence in `design.md`.
-- **Status:** open
+- **Status:** resolved (2f52fad)
 
 ## F10: No further findings — adversarial, hunk tracing and test strength, re-review [info] [open]
 - **Lens:** adversarial
