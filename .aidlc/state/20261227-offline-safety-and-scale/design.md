@@ -94,7 +94,7 @@ In this order in the list:
 | `AWS session token` | `sessiontoken`, `amzsecuritytoken` | — |
 | `presigned URL signature` | `xamzsignature` | `Signature=` in a URL that also has `AWSAccessKeyId=` |
 | `authorization` | — | What follows `Bearer` or `Basic` after a name that ends with `authorization`. Elsewhere, `Bearer` with at least 16 characters and a digit, and `Basic` with base64 text that holds a `:`. Any JSON Web Token |
-| `password in a URL` | — | Between `:` and the last `@` before the path in `scheme://user:password@host`. When there is no `@` before the path and no port, up to the last `@` of the URL |
+| `password in a URL` | — | Between `:` and the last `@` before the path in `scheme://user:password@host`. When there is no `@` before the path, and that part is no host with an empty or numeric port and no list of hosts, up to the last `@` of the URL |
 | `password or secret` | `password`, `passwd`, `clientsecret`, `secretstring`, `privatekey` | — |
 | `GitHub or Slack token` | — | `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `xox?-`, `xapp-` and what follows |
 

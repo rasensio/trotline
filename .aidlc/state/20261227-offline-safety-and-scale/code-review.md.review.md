@@ -285,3 +285,128 @@
 - **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+<!-- reviewer model: claude-fable-5-2 -->
+<!-- Re-review, third pass, on claude-fable-5-2. Range: main...HEAD, merge base a49516a, HEAD eaaa518; fix commit b4ec34c. F1 to F19 are kept as they were; F20 onwards are new. Again no script was run: this reviewer's shell allows only git diff and git log. -->
+
+## F20: Third pass: F14 confirmed against b4ec34c, F1 to F6 still hold, and what the security pass covered [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff 6602e87 b4ec34c; tools/src/secrets/hide.ts:73-81, 189-200; tools/src/secrets/kinds.ts:118-155; tools/src/__tests__/secret-examples.ts:98-100
+- **Issue:** `git diff --stat b4ec34c HEAD` shows only two files of the instance's state directory, so the brief's results on 93b32b4 stand for HEAD: build exit 0; `npm test` exit 0 with 1782 pass on macOS, and 1781 pass with 1 skipped on Linux with Node 22. The brief also reports that the new tests fail on the product code of 6602e87 (18 failures in `hide-text`).
+
+  **F14, confirmed.** A list or an object is now read with `STRUCTURE` only when the name is followed by a quote or a backslash. After a name without quotes, `STRUCTURE_WITH_TEXT` wants a quote behind the opening brackets, and every other value falls back to `wordAt`. The eight examples that cite F14 were each traced to a single marker: five after `password=` and three after `"password": `. The old `STRUCTURE` took the starts `{;`, `[,`, `{}` and `[]}` for a structure, so those examples fail on 6602e87.
+
+  **F1 to F6 still hold.** b4ec34c leaves `quotedAt`, `BEFORE_VALUE`, the pair halves, `tools.ts`, `watch.mjs` and the filter limit in the docs untouched. The examples for F2 and F3 were traced again through `isHostAndPort`, the new `STRUCTURE` and `NUMBERS`: each still gives its one marker, and each harmless text stays.
+
+  **Secrets shown that e8c1de4 hid.** A URL whose part before the path holds an `@` takes the same branch with the same arithmetic as at e8c1de4, so nothing is lost there. For settings, reading agrees with the author's comparison: the losses are a quoted name followed by an unquoted run of digits and brackets, and `null`, `none`, `true` and `false`. Two more forms were found by reading. Both are too contrived for a finding:
+  - **Closed brackets, a comma, then text, after a quoted name.** Unconfirmed: `"password":[],` followed by an unquoted value is taken for an empty list by the second branch of `STRUCTURE`, and the value stays. To settle it, run `hideInText` on `"password":[],x1`.
+  - **An open list with a setting in it.** Unconfirmed: `stringsOfList` reads over bare words in an open list, so the name of a setting inside it is skipped. To settle it, run `hideInText` on `"password": [ password=x1`.
+
+  **Time (AC-8).** By reading, each new step stays in proportion to the length:
+  - `isHostAndPort` runs once for each part before a path, and its pattern has one way to match.
+  - `urlPasswords` reads a run of text to its end once, and keeps the result for later URLs in the same run.
+  - `STRUCTURE` and `STRUCTURE_WITH_TEXT` have upper limits on every repeat.
+  - `NO_TEXT` and `NUMBERS` are anchored, and run on a value that is then passed over.
+
+  Three near matches for URLs were added. None was added for a quoted name with brackets or digits.
+
+  **Valid JSON (AC-5).** The new places still start at the value and end at a quote, at white space or at the end, so each maps to whole characters or escapes.
+
+  **Secrets in the diff.** The new lines in `tools/src/__tests__/secret-examples.ts:98-100` and `:132-148` hold short invented texts. No real secret was found. `npm audit`: 0 vulnerabilities, and no dependency changed.
+
+  New security finding: F21.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: The guides state the URL rule more narrowly than the code works [minor] [open]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** tools/src/secrets/kinds.ts:119-123 (`isHostAndPort`), tools/src/secrets/kinds.ts:143-153; docs/ARCHITECTURE.md "Hiding secrets", "Other secrets are not found"; .aidlc/state/20261227-offline-safety-and-scale/code-complete.md "For the next phases"
+- **Issue:** Unconfirmed: traced by reading, not run. `docs/ARCHITECTURE.md` and `code-complete.md` say that an unencoded password with `/`, `?` or `#` is missed when it "starts with digits". The pattern in `isHostAndPort` accepts no digits at all, and a list of hosts after a comma, so more is missed:
+  - **A password that begins with `/`, `?` or `#`.** The part before the path is then `user:`, which reads as a host with an empty port. To settle it, run `hideInText` on `db://bob:/x1@db.example.com/app`: by reading it comes back unchanged.
+  - **A password that begins with a comma, or with digits and a comma.** `db://bob:,x1/y2@db.example.com` reads as two hosts.
+
+  None of these was hidden at e8c1de4 either, so this is a gap in the fix for F2 and in the wording, not a regression. An empty port has to stay, because `file://C:/Users/…@…` has the same shape.
+
+  The same rule also hides text where there is no password, and no guide says so. When the place of the port holds something other than digits and an `@` follows later in the URL, everything from the colon to that `@` is hidden and counted. To settle it, run `hideInText` on `http://localhost:${PORT}/x?to=bob@example.com`: by reading, the placeholder, the path and the user name of the address are replaced by one marker (AC-16, AC-4). This cannot be told from the password of F2, and has been so since 9332197. The harmless text for F15 has the same URL only without an `@`.
+- **Suggestion:** Change the sentence in `docs/ARCHITECTURE.md` and `code-complete.md` to say what is missed: such a password when the text before the first `/`, `?` or `#` is empty, digits, or a list separated by commas. Add one sentence that a URL without a numeric port and with an `@` in its path or query is hidden up to that `@`. Or mark this accepted-risk with that reason.
+- **Status:** open
+
+## F22: Third pass: F15, F16 and F8 confirmed, hunks traced, criteria and records compared [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff main...HEAD, 60 files; git diff 6602e87 b4ec34c, 8 files; git diff b4ec34c HEAD, 2 files
+- **Issue:** **F15, confirmed.** `lastAt` stays -1 when no `@` follows, so a URL without one gives no place. `isHostAndPort` drops `.`, `,`, `;`, `)`, `]`, `}` and `\` from the end and accepts hosts separated by commas. The nine harmless texts that cite F15 were each traced to no place, among them the two-host URL with an `@` in its query and the URL behind an escaped quote. At 6602e87 they gave a place, so the tests fail there.
+
+  **F16, confirmed for the forms it names.** `NO_TEXT` now holds `none` and allows a backslash after the value. `NUMBERS` allows opening brackets, commas and a backslash. The five harmless texts that cite F16 were each traced to no place. What remains is in F23.
+
+  **F8 still holds.** `evaluation/score.ts` and its test are as at 9332197.
+
+  Every hunk of b4ec34c traces to a finding:
+
+  | Finding | Hunks |
+  |---|---|
+  | F13 (its suggestion) | the sentence on `null`, `true`, `false` and numbers in `docs/ARCHITECTURE.md` |
+  | F14 | `STRUCTURE`, `STRUCTURE_WITH_TEXT`, `isJson` in `secretSettings`, eight examples |
+  | F15 | `isHostAndPort`, `lastAt` in `urlPasswords`, nine harmless texts, three near matches, the port sentence in `docs/ARCHITECTURE.md` and `code-complete.md` |
+  | F16 | `NO_TEXT`, `NUMBERS` (renamed from `NUMBER`), five harmless texts, `None` in `design.md` |
+
+  The other hunk of that commit, and the two commits after it, are the record of the second pass, the statuses of F14 to F16, and the release plan. No hunk is untraced. The rest of the change was read again from the merge base: loader, filter values, backend, `tools.ts`, offline check, scorer, guides, prompt and tests. Nothing in it changed since 9332197, and nothing new was found.
+
+  Criteria, by reading and by the results in the brief:
+  - AC-1 and AC-3: met for the forms of F1 to F3 and F14.
+  - AC-16 and AC-17: met for the texts of F15. The remaining edge is in F21.
+  - AC-4: met for the forms of F15 and F16. The remaining edge is in F23.
+  - AC-5 and AC-8: met by reading, see F20.
+  - AC-2, AC-6, AC-7, AC-9 to AC-11, AC-14, AC-15 and AC-19 to AC-23: met as before.
+  - AC-12 and AC-13: the brief's `npm run benchmark` (exit 0) gave loading 5.7 s, slowest of 31 searches 0.22 s and a peak of 1.2 GB. `docs/ARCHITECTURE.md` records 5.5 s, 0.22 s and "1.0 GB, and 1.3 GB in an earlier run". All are far inside the targets.
+  - AC-18: the diff of `evidence`, `evaluation/reference-results` and `package-lock.json` is empty.
+
+  Documents and records against the code:
+  - `docs/ARCHITECTURE.md` and `design.md` describe the URL rule and the values that are no text as the code has them, with two limits. The port sentence is too narrow (F21). `None` is named in `design.md` only.
+  - The release plan gives 1791 tests for the trial merge with `main` at 204d104, which matches the brief. Its checklist points to `code-review.md`, which the phase writes after this pass.
+  - `test-results.md` keeps the figures of the testing phase, which is right for that record.
+
+  No new test was found that would pass with its code removed. Not run, as the brief says: a lint or docs check (the project has none) and `aidlc verify` (no `verify.command`).
+
+  New adversarial finding: F23.
+- **Suggestion:** None.
+- **Status:** open
+
+## F23: `null` or a number under a secret name is still counted when an escaped line break or the punctuation of a sentence follows [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/secrets/hide.ts:80-81 (`NO_TEXT`, `NUMBERS`), tools/src/secrets/hide.ts:124-133 (`wordAt`), tools/src/secrets/hide.ts:196-199
+- **Issue:** Unconfirmed: traced by reading, not run. The fix for F16 lets brackets, commas and backslashes follow a value that is no text. `wordAt` ends only at white space, a quote or `&`, so other characters still end up in the value, and `NO_TEXT` and `NUMBERS` then fail. The place is hidden and counted, and the decoded level cannot take it back.
+  - **Pretty-printed JSON behind escaped quotes.** In `x {\"password\": null,\n \"user\": \"bob\"}`, with the backslashes as written, the value is `null,\n`. The `n` of the escaped line break makes `NO_TEXT` fail. The same holds for `\r`, `\t`, a number, and the last field before `\n}`. The harmless texts for F16 have only the form without line breaks.
+  - **A sentence around the JSON.** `see {"password":[]}.` and `({"password":null})` give `[]}.` and `null})`. Neither pattern allows `.` or `)`.
+
+  Each case gives one false count in `hiddenSecrets` (AC-4), and the investigator prompt tells the agent to report an exposed secret. No secret is shown, and the text stays valid JSON. The false count was there before the fixes too, so this is what F16 left over, not a regression. It needs JSON with escaped quotes inside text that is not whole JSON. To settle the first, run `hideInText` on `x {\"password\": null,\n \"user\": \"bob\"}` and expect it unchanged with no count.
+- **Suggestion:** When the name is followed by an escaped quote and the text will be decoded again, leave a value without quotes to the decoded level, as `quotedAt` does with "later". For the second case, let `.`, `;` and `)` end the value in `NO_TEXT` and `NUMBERS` when the name has quotes. Add both texts to `HARMLESS`. Or mark this accepted-risk: the false count is rare and hides no evidence of weight.
+- **Status:** open
+
+## F24: Third pass: F10 still holds, and no new findings — project rules [info] [open]
+- **Lens:** project-rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml (secure-defaults, accessibility, api-conventions, lessons-digest); .aidlc/context/style-guide.md; .aidlc/knowledge/decisions/
+- **Issue:** **F10 still holds.** `design.md` names the three register entries, and `originals-kept-in-memory` points to `keep-bytes-and-filter-values`. b4ec34c changes neither.
+
+  The code of b4ec34c was checked against the layers that are always read:
+  - **secure-defaults.** Nothing logs a value, no secret and no dependency was added, and errors still leave through `withoutSecrets`.
+  - **Style guide.** Two-space indentation and camelCase hold in `isHostAndPort` and `secretSettings`. The new constants follow the upper-case names already in `hide.ts`.
+  - **The rule at the head of `kinds.ts`** on open-ended repeats. The pattern in `isHostAndPort` is anchored and runs on text that the search has already passed.
+  - **Decision register.** `hide-secrets-in-finished-answer`, `keep-bytes-and-filter-values` and `watch-connections-with-async-hooks` still describe the code. No entry disagrees with it.
+  - **accessibility, api-conventions, lessons-digest.** Nothing in the fix touches them. The digest has no entries.
+
+  There is no `.aidlc/context/constitution.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: No findings — compliance (third pass) [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open

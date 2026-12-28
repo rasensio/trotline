@@ -153,9 +153,13 @@ Names count in any letter case, with or without `_`, `-` and dots. Secrets are a
 inside a text, behind JSON escapes, and percent-encoded.
 
 - **Other secrets are not found.** This includes a 40-character text without a name, because it
-  looks like a checksum, and anything in base64 or compressed. In a URL, a password with a `/`,
-  `?` or `#` that starts with digits can be taken for a port. In text that is no whole JSON, `null`,
-  `true` and `false` are not hidden, nor is a number in JSON.
+  looks like a checksum, and anything in base64 or compressed. In text that is no
+  whole JSON, `null`, `true` and `false` are not hidden, nor is a number in JSON.
+- **A URL password with a `/`, `?` or `#` that is not percent-encoded is not always found.** It stays
+  when the part of it before that character is empty, a number, or begins with a comma or with a
+  number and a comma, because it then looks like a port or a list of hosts. In the other direction, a
+  URL with other text in place of the port, such as `http://host:${PORT}/x?to=bob@example.com`, is
+  hidden up to its last `@`.
 - **Access key IDs and user names are kept,** and so are ARNs and addresses: they are evidence.
 - **The files on disk are not changed,** and filters read the original values. So a search can
   still tell whether a known secret is in a log. Filters such as `contains` also match a part of a
