@@ -7,6 +7,8 @@ Whole-change review of `main...HEAD` at 76ab6d67219cd44b451a14deec4772ba38905897
 
 Re-review of `main...HEAD` at 4da595f, whose code is that of f3fb18b: the whole change was read again from the merge base. F1 to F11 are kept as they were. F12 to F19 are new.
 
+Third pass: re-review of `main...HEAD` at 092dfe2, whose code is that of 624f14e. The whole change was read again from the merge base. F1 to F19 are kept as they were. F20 to F25 are new.
+
 ## F1: The update command trusts paths and names from the OCSF checkout [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -177,6 +179,63 @@ Re-review of `main...HEAD` at 4da595f, whose code is that of f3fb18b: the whole 
 - **Status:** open
 
 ## F19: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole diff; commit 624f14e
+- **Issue:** Read again from the merge base. The trust boundaries are the ones F12 names: the OCSF checkout that `npm run ocsf:update` reads, the `git` subprocess in `update.ts`, and the event a test hands to `validateEvent`. 624f14e changes only `docs/ocsf-aws-mapping.md`, `ocsf-mapping.test.ts` and two records, so it touches none of them, and no tool, backend or server file changes anywhere in the diff. `build-schema.ts` still refuses an `$include` outside the folder and any name that is not a plain name, `git` still runs through `execFileSync` with fixed arguments and no shell, and `validate.ts` imports only `node:fs` and `node:url` beside project files. The diff holds no secret: the key identifiers in `examples.ts` are placeholders, and the mapping document says that `events[].accessKeyId` holds the identifier of a key, never the secret. The document keeps its warning that text inside logs is untrusted. `npm audit` on 092dfe2 reports 0 vulnerabilities, and `dependencies` is unchanged.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: The class ignores `readOnly`, but the activity rule assumes a read-only call is always API Activity [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md:48-54 ("The rule for CloudTrail"), :134-137 and :144-149 ("What `activity_id` says")
+- **Issue:** The class rule says "Only the source and the name of the event count". The activity rule says that with `readOnly` true the activity is List (5) or Read (2), and adds "Such a call is always API Activity". Nothing in the class rule makes that so. A `ConsoleLogin`, or a call on one of the two IAM lists, whose record says `readOnly: true` is Authentication, User Management or Role Management by the first rule, and gets 2 or 5 by the second. In those classes 2 and 5 are Logoff and Service Ticket Renew, Update and Disable, or Update and Remove Privileges. The event would state something the record does not, and the filter rule at :147-149 would count it as a change, where today `mutatingOnly: true` drops it and `false` returns it (`local-bundle.ts:124-125`). So the claim "it never contradicts `readOnly`" fails in this one case, and the difference is not in "Where results would differ from today". Unconfirmed against a record: neither bundle holds such an event, and AWS writes `readOnly` false for all of these calls as I know them. It can only come from a record that was altered or made by hand, which a bundle that people export themselves can hold.
+- **Suggestion:** Close the gap with one sentence. Either add to rules 1 to 3 of the class rule that they hold only when `readOnly` is not true, so such a record becomes API Activity with Read or List; or say in "What `activity_id` says" which activity such a record gets in its class, and add the case to the differences table. A test citing `code-review F21` can assert the sentence.
+- **Status:** accepted-risk: AWS writes `readOnly` as false for all of these calls, as far as the reviewer knows, and neither bundle holds such a record. It takes an altered or hand-made record, and nothing is converted yet.
+
+## F22: The `errorsOnly` difference still names console sign-ins only, after the status rule was widened (AC-15) [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md:548 (differences row `errorsOnly`), :158-162 ("What `status_id` says")
+- **Issue:** The fix for F14 made Failure (2) apply to any event from `signin.amazonaws.com` whose `responseElements` holds the value `Failure`. Such an event without an `errorCode` is missed by `errorsOnly` today (`local-bundle.ts:126`) and found with OCSF. The differences row was not widened with the rule: it speaks of "The 16 failed console sign-ins in the demo bundle" and says Failure holds "for them too". A reader of the row alone would take `ConsoleLogin` to be the only case. The bundles hold no other failed sign-in event, so no reference result shows it.
+- **Suggestion:** In the row, say that every failed sign-in event without an error code is found, and keep the 16 console sign-ins as the example. The existing count test needs the words "The 16 failed console sign-ins" to stay.
+- **Status:** accepted-risk: the row is incomplete, not wrong. "What `status_id` says", which the `errorsOnly` filter row links to, gives the full rule for every failed sign-in event.
+
+## F23: F13 to F16 confirmed, and the activity of each of the 48 IAM calls checked [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 624f14e; docs/ocsf-aws-mapping.md:65-103; whole diff, 51 files
+- **Issue:** Each finding marked `resolved` after the second pass was checked against 624f14e and its test. The earlier ones (F1 to F7) still hold in the code at 092dfe2.
+  - **F13:** both tables now give an activity for every call: 33 in User Management and 15 in Role Management, 48 in all. Every number and caption agrees with the list in the brief. Create (1) and Delete (3) stand only on `CreateUser` and `DeleteUser`, and on `CreateRole`, `CreateServiceLinkedRole`, `DeleteRole` and `DeleteServiceLinkedRole`. The two attack steps in the bundles are now right: `CreateAccessKey` is Add Programmatic Credentials (18) and `CreateLoginProfile` is Update (2). The verb rule is limited to API Activity, and `design.md` was corrected in the same commit. Two test cases cite `code-review F13`, and neither could pass before the fix.
+  - **Meaning of each activity.** Exact: the user and role calls themselves, `ChangePassword` (8), access keys, signing certificates, SSH keys and service-specific credentials added (18) or removed (19), `EnableMFADevice` (12), `DeactivateMFADevice` (13), and the attach and detach calls. Closest fit, and true of the call: `UpdateLoginProfile` as Password Reset (9), since an administrator sets another user's password; `CreateLoginProfile` and `DeleteLoginProfile` as Update (2), since the class has no value for adding or removing a password; `PutUserPolicy`, `PutRolePolicy`, `DeleteUserPolicy` and `DeleteRolePolicy` as Attach or Detach Policies, for an inline policy; the permissions boundary, tag, key status, MFA resync and group membership calls as Update (2). None states a creation or a deletion that did not happen.
+  - **Limit of the F13 test.** It checks that each number is in the class's enumeration and where Create and Delete stand. It cannot check that a caption belongs to its number, because the schema copy holds no captions. That pairing was checked here by hand against the brief.
+  - **F14:** the rule covers any `signin.amazonaws.com` event, with Unknown (0) when the record shows neither result; a test cites it. `errorsOnly` reads Failure only, so Unknown changes no result. F22 is about the differences row.
+  - **F15:** the `limit` row and the note on the bucket name are present and match `tools.ts:163-164` and `local-bundle.ts:381`; two tests cite it.
+  - **F16:** `account` is "One value for the whole answer" in all five tables and None outside CloudTrail. `cloud.account.uid` is filled per source and never with the caller's account, and `actor.user.account.uid` or `user.account.uid` holds the caller's. This matches `accountOf`. A test cites it.
+  - **Records and tracing.** `test-results.md` says 27 tests added in review, 22 of which failed before their fix, and 433 in all; 624f14e adds five tests, and the brief gives `npm test` exit 0 with 433 on 092dfe2. The hunks of 624f14e trace to F13 to F16. One added line, "A `-` that stands for a missing value … is left out", repeats the rule "Never copy the `-` from a log" for AC-15. 092dfe2 changes only this file.
+  - **Other sources.** The captions F17 left open are confirmed by the brief: Create and Update for findings, Traffic (6) for DNS and flow logs, Read (1), Write (5), Delete (7) and List (8) for S3 access, and Allowed (1) and Denied (2). Still from OCSF as I know it only: `NoError` for `rcode`, S3 (1) for `databucket.type_id`, and Success (1) and Failure (2) for `status_id`.
+  - **Checks.** `npm run build` exit 0 on 092dfe2 on macOS and Linux, so the `@ts-expect-error` cases of AC-1 and AC-2 hold. The trial merge with `main` at 8401823 has no conflict and passes 441 tests. The rebuild result predates f3fb18b, but `build-schema.ts`, `generate-types.ts` and `update.ts` are unchanged since.
+- **Suggestion:** None.
+- **Status:** open
+
+## F24: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole diff
+- **Issue:** Checked again against secure-defaults, accessibility, api-conventions and the lessons digest, which has no entries, and against the style guide; there is no `constitution.md`. The test code added by 624f14e uses 2-space indentation and camelCase. The two IAM tables keep their header rows with the new third column, and the heading order of the document is unchanged. The five decisions this change adds still match the code. Of the eleven earlier register entries, I read the four whose subject is nearest to this change (the AWS SDK import check, tests in a compiled copy, the in-memory MCP client, and the refusal of live AWS settings); nothing contradicts them. The other seven I know by file name only: they concern dependency versions, the reference results, the CI workflow and the Codex profile. The project has no lint or docs check to cite.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a
