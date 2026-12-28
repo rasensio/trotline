@@ -48,7 +48,7 @@ reviewer: aidlc-reviewer
 - **Section:** tools/src/__tests__/incomplete-records.test.ts:344-347; fixtures/incomplete-bundle/dns-queries.jsonl line 2 (`i-no-name`); requirements.md AC-1 ("so that a test shows the effect of that gap alone")
 - **Issue:** `i-no-name` appears in four tests: the three for AC-13, where its gap plays no part, and `contains: "not provided by source"`, which expects nothing. No test states today's answer for the gap itself. `normalizeDns` turns the missing name into an empty text (`local-bundle.ts:330`), so `dns_search` with `contains: "example.com"` leaves the record out, and it is returned with `queryName: ""`. Neither is asserted, because `ids` reads only `raw`. If that fallback were changed to any text other than those three words, all 529 tests would still pass. `test-results.md` says as much: the DNS fallbacks were not broken on purpose. The differences table row for `contains` names `dns_search` and says a missing value is empty.
 - **Suggestion:** Add one row to the table at :317: `dns_search` with `contains: "example.com"` returns `i-complete` and `i-unreadable-time`, without `i-no-name`. To pin the empty text as well, also assert that the returned `queryName` of `i-no-name` is `""`.
-- **Status:** resolved (a9870f4)
+- **Status:** resolved (a9870f4, 449c098). The tests are in the first commit; the second adds the citation.
 
 ## F5: Linux with Node 22 has no check result in this pass [info] [open]
 - **Lens:** adversarial
@@ -91,5 +91,67 @@ reviewer: aidlc-reviewer
 - **Severity:** info
 - **Section:** compliance
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows none, so no compliance check was run, no control applies, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (head 7c109d2), read again in full; the fix commit a9870f4
+- **Issue:** Checked again against `.aidlc/guidance/secure-defaults.md`; nothing to report. What F1 says still holds at this head. What a9870f4 changes at the trust boundaries:
+  - **File paths:** unchanged. The temporary folder still comes from `mkdtempSync` (`incomplete-records.test.ts:433`), and no path comes from input. F10 names a case where the folder is left behind; it holds made-up records only, so that is not a security matter.
+  - **Deserialization:** the new `callOther` (`:427-430`) parses only the tool's own answer.
+  - **Subprocess, query construction, network, authentication:** none added. The second client stays open until `afterAll`, in the same process.
+  - **Secrets:** none added. The new search text at `:459` is built from the example role ARN and a documentation address.
+  - **Dependencies:** unchanged since a637f87, where `npm audit` reported 0 vulnerabilities.
+  - **Other files:** the `.aidlc/knowledge/` files carry the author's name, as the git history does; no credential.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: A failed setup of the last block now leaves its temporary folder behind [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/incomplete-records.test.ts:439-442 (`afterAll` of "today's answers: other CloudTrail fallbacks"), changed in a9870f4
+- **Issue:** `afterAll` now calls `await other.close()` before `rmSync(dir, ...)`. When `connect(dir)` rejects in `beforeAll` (`:435`), `other` is still undefined, `other.close()` throws, and `rmSync` never runs. The folder made at `:433` then stays in the system temporary folder. Before a9870f4, `afterAll` only removed the folder, so it was removed in this case too. The effect is small: it happens only when the run already fails, and the folder holds one file of made-up records. Unconfirmed: that Vitest runs `afterAll` after a failed `beforeAll`; no check result shows it, and a run with `connect` made to throw settles it.
+- **Suggestion:** Remove the folder whatever happens to the client: `await other?.close()`, or put `rmSync` in a `finally`. No test can reasonably show it; `accepted-risk` is also fair for a leftover of this size.
+- **Status:** resolved (449c098). No lasting test: it needs a setup that fails. In a temporary copy where `connect` was made to throw, the folder was removed.
+
+## F11: The coverage table in test-results.md leaves out the block that now holds two AC-9 tests [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261228-incomplete-record-answers/test-results.md, "Coverage", row "AC-9, AC-13"
+- **Issue:** The row says AC-9 is covered in "the CloudTrail and log blocks, and AC-9 also the findings block". Since a9870f4, two AC-9 tests are in a fourth block, "today's answers: other CloudTrail fallbacks" (`incomplete-records.test.ts:461-469`). They are the only tests that show a missing value is empty between two present ones. a9870f4 added "After the review" to the same file but did not correct this row. Step 4 of the review skill asks a fix to correct every copy of a claim it changes. The "Results" row with 529 tests is not part of this finding: it reports the testing phase, and "After the review" gives 533.
+- **Suggestion:** Add the fourth block to that row. Docs only; no test can show it.
+- **Status:** resolved (449c098). Docs only; no test can show it.
+
+## F12: No findings — adversarial, the rest of the lens, re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (head 7c109d2); a9870f4; the instance records
+- **Issue:** Beyond F4, F10 and F11, nothing to report. What was checked:
+  - **F2 against a9870f4: holds.** The comment at `:394-397` names "Tests that can fail" and entry 8 of `unattended-stops.md`, and says the mapping document does not list these answers. The eight test names now name `evidence_search` (`:446`, `:454`). `tasks.md` has the note after T4. `design.md` has the table of the eight answers. `requirements.md`, "Out of scope", hands them to `20261227-aws-normalizers`. The status line says why no test can show it.
+  - **F3 against a9870f4: holds.** The comment at `:458` cites `code-review F3`. The `no-user-agent` event is searched as `listusers <ARN>  198.51.100.10` (`local-bundle.ts:128`), and the tests at `:461-469` look for the ARN, two spaces and the address. Any text in place of the missing user agent breaks the match, and every other built event has `example-agent` between the two. The brief's breakage result agrees: the `userAgent` fallback changed to "none" failed 3 tests. `design.md` and the comment at `:251-252` now say that the older test shows only the separator.
+  - **F4 against a9870f4:** the tests are there and correct, with no citation; see the block. The `contains: "example.com"` row alone passes with almost any stand-in text, so the `queryName` test at `:354-358` is the one that pins the empty text. The breakage result (1 failure) matches that.
+  - **F5:** this pass has the Linux result it lacked: `npm run build` and `npm test` in a `node:22-bookworm` container, 19 files, 533 tests passed. The block is left as written.
+  - **The whole change, again.** The expected answers of all five describe blocks still follow from `local-bundle.ts`, `tools.ts` and `time-window.ts`. Flow times `1787918400` to `1787918520` are 12:00 to 12:02 UTC on 2026-08-28, inside both time filters.
+  - **Counts.** The test file has 81 tests (8, 31, 24, 8 and 10 by block), four more than the 77 before a9870f4, so 529 becomes the 533 that `test-results.md` and `deployment-record.md` state.
+  - **Hunk tracing of a9870f4.** The two DNS tests trace to F4 and AC-9. The two user-agent tests, `callOther` and the client kept open trace to F3 and AC-9. The comment and name changes trace to F2. Outside `.aidlc/`, the change is still the five fixture files and the test file (AC-14). `git diff a9870f4 7c109d2 --stat` lists only `code-review.md.review.md`.
+  - **Check results this pass rests on.** `npm run build`, exit 0, and `npm test`, 19 files and 533 tests passed, on macOS with Node 24.15.0. The brief says they ran on the working tree just before it was committed as a9870f4, not on the commit; that the two were identical cannot be confirmed from the files. `callOther` does not check `isError` as `call` does; a tool error still fails the test, in `JSON.parse`, with a less clear message.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — project rules, re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/context/style-guide.md; .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md
+- **Issue:** Nothing to report. The lines a9870f4 adds use 2-space indentation and camelCase names (`callOther`, `acrossUserAgent`), and add no import. Accessibility and API conventions still do not apply. The lessons digest has no entries. `.aidlc/context/constitution.md` and `.aidlc/context/decisions.md` do not exist. Lint was not run; the project has no lint command.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows all six packs as "not installed". No check was run, no control applies, and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
