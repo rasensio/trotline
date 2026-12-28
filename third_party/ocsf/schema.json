@@ -98,7 +98,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -109,7 +117,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Create",
+            "2": "Update",
+            "3": "Close",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -173,7 +188,10 @@
           "requirement": "required",
           "enum": [
             2
-          ]
+          ],
+          "names": {
+            "2": "Findings"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -184,7 +202,10 @@
           "requirement": "required",
           "enum": [
             2004
-          ]
+          ],
+          "names": {
+            "2004": "Detection Finding"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -208,7 +229,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -261,7 +289,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "duration": {
           "type": "long_t",
@@ -309,7 +368,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "impact_score": {
           "type": "integer_t",
@@ -344,7 +411,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Very Low",
+            "2": "Low",
+            "3": "Moderate",
+            "4": "High",
+            "5": "Very High",
+            "99": "Other"
+          }
         },
         "likelihood_score": {
           "type": "integer_t",
@@ -409,7 +485,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "raw_data": {
           "type": "string_t",
@@ -450,7 +534,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -472,7 +564,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_url": {
           "type": "url_t",
@@ -512,7 +614,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "New",
+            "2": "In Progress",
+            "3": "Suppressed",
+            "4": "Resolved",
+            "5": "Archived",
+            "6": "Deleted",
+            "99": "Other"
+          }
         },
         "ticket": {
           "type": "ticket",
@@ -551,7 +663,14 @@
             200402,
             200403,
             200499
-          ]
+          ],
+          "names": {
+            "200400": "Detection Finding: Unknown",
+            "200401": "Detection Finding: Create",
+            "200402": "Detection Finding: Update",
+            "200403": "Detection Finding: Close",
+            "200499": "Detection Finding: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -583,7 +702,21 @@
             9,
             10,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "False Positive",
+            "2": "True Positive",
+            "3": "Disregard",
+            "4": "Suspicious",
+            "5": "Benign",
+            "6": "Test",
+            "7": "Insufficient Data",
+            "8": "Security Risk",
+            "9": "Managed Externally",
+            "10": "Duplicate",
+            "99": "Other"
+          }
         },
         "vulnerabilities": {
           "type": "vulnerability",
@@ -614,7 +747,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Substitute User",
+            "2": "Impersonate",
+            "99": "Other"
+          }
         },
         "action": {
           "type": "string_t",
@@ -632,7 +771,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -647,7 +794,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Logon",
+            "2": "Logoff",
+            "3": "Authentication Ticket",
+            "4": "Service Ticket Request",
+            "5": "Service Ticket Renew",
+            "6": "Preauth",
+            "7": "Account Switch",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -727,7 +885,23 @@
             11,
             12,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "NTLM",
+            "2": "Kerberos",
+            "3": "Digest",
+            "4": "OpenID",
+            "5": "SAML",
+            "6": "OAUTH 2.0",
+            "7": "PAP",
+            "8": "CHAP",
+            "9": "EAP",
+            "10": "RADIUS",
+            "11": "Basic Authentication",
+            "12": "LDAP",
+            "99": "Other"
+          }
         },
         "authentication_token": {
           "type": "authentication_token",
@@ -748,7 +922,10 @@
           "requirement": "required",
           "enum": [
             3
-          ]
+          ],
+          "names": {
+            "3": "Identity & Access Management"
+          }
         },
         "certificate": {
           "type": "certificate",
@@ -763,7 +940,10 @@
           "requirement": "required",
           "enum": [
             3002
-          ]
+          ],
+          "names": {
+            "3002": "Authentication"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -785,7 +965,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -845,7 +1032,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "dst_endpoint": {
           "type": "network_endpoint",
@@ -929,7 +1147,23 @@
             12,
             13,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "System",
+            "2": "Interactive",
+            "3": "Network",
+            "4": "Batch",
+            "5": "OS Service",
+            "7": "Unlock",
+            "8": "Network Cleartext",
+            "9": "New Credentials",
+            "10": "Remote Interactive",
+            "11": "Cached Interactive",
+            "12": "Cached Remote Interactive",
+            "13": "Cached Unlock",
+            "99": "Other"
+          }
         },
         "malware": {
           "type": "malware",
@@ -1009,7 +1243,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -1040,7 +1282,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -1075,7 +1327,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -1107,7 +1365,18 @@
             300206,
             300207,
             300299
-          ]
+          ],
+          "names": {
+            "300200": "Authentication: Unknown",
+            "300201": "Authentication: Logon",
+            "300202": "Authentication: Logoff",
+            "300203": "Authentication: Authentication Ticket",
+            "300204": "Authentication: Service Ticket Request",
+            "300205": "Authentication: Service Ticket Renew",
+            "300206": "Authentication: Preauth",
+            "300207": "Authentication: Account Switch",
+            "300299": "Authentication: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -1139,7 +1408,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -1166,7 +1443,30 @@
             18,
             19,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Create",
+            "2": "Update",
+            "3": "Delete",
+            "4": "Enable",
+            "5": "Disable",
+            "6": "Lock",
+            "7": "Unlock",
+            "8": "Password Change",
+            "9": "Password Reset",
+            "10": "Attach Policies",
+            "11": "Detach Policies",
+            "12": "Enable MFA Factors",
+            "13": "Disable MFA Factors",
+            "14": "Assign Privileges",
+            "15": "Remove Privileges",
+            "16": "Assign Roles",
+            "17": "Remove Roles",
+            "18": "Add Programmatic Credentials",
+            "19": "Remove Programmatic Credentials",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -1239,7 +1539,10 @@
           "requirement": "required",
           "enum": [
             3
-          ]
+          ],
+          "names": {
+            "3": "Identity & Access Management"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -1250,7 +1553,10 @@
           "requirement": "required",
           "enum": [
             3007
-          ]
+          ],
+          "names": {
+            "3007": "User Management"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -1272,7 +1578,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -1332,7 +1645,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "duration": {
           "type": "long_t",
@@ -1468,7 +1812,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -1491,7 +1843,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -1526,7 +1888,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -1570,7 +1938,30 @@
             300718,
             300719,
             300799
-          ]
+          ],
+          "names": {
+            "300700": "User Management: Unknown",
+            "300701": "User Management: Create",
+            "300702": "User Management: Update",
+            "300703": "User Management: Delete",
+            "300704": "User Management: Enable",
+            "300705": "User Management: Disable",
+            "300706": "User Management: Lock",
+            "300707": "User Management: Unlock",
+            "300708": "User Management: Password Change",
+            "300709": "User Management: Password Reset",
+            "300710": "User Management: Attach Policies",
+            "300711": "User Management: Detach Policies",
+            "300712": "User Management: Enable MFA Factors",
+            "300713": "User Management: Disable MFA Factors",
+            "300714": "User Management: Assign Privileges",
+            "300715": "User Management: Remove Privileges",
+            "300716": "User Management: Assign Roles",
+            "300717": "User Management: Remove Roles",
+            "300718": "User Management: Add Programmatic Credentials",
+            "300719": "User Management: Remove Programmatic Credentials",
+            "300799": "User Management: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -1606,7 +1997,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -1625,7 +2024,22 @@
             10,
             11,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Create",
+            "2": "Update",
+            "3": "Delete",
+            "4": "Assign Privileges",
+            "5": "Remove Privileges",
+            "6": "Assign Resources",
+            "7": "Remove Resources",
+            "8": "Attach Policies",
+            "9": "Detach Policies",
+            "10": "Add Programmatic Credentials",
+            "11": "Remove Programmatic Credentials",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -1693,7 +2107,10 @@
           "requirement": "required",
           "enum": [
             3
-          ]
+          ],
+          "names": {
+            "3": "Identity & Access Management"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -1704,7 +2121,10 @@
           "requirement": "required",
           "enum": [
             3008
-          ]
+          ],
+          "names": {
+            "3008": "Role Management"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -1726,7 +2146,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -1786,7 +2213,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "duration": {
           "type": "long_t",
@@ -1926,7 +2384,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -1949,7 +2415,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -1984,7 +2460,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -2020,7 +2502,22 @@
             300810,
             300811,
             300899
-          ]
+          ],
+          "names": {
+            "300800": "Role Management: Unknown",
+            "300801": "Role Management: Create",
+            "300802": "Role Management: Update",
+            "300803": "Role Management: Delete",
+            "300804": "Role Management: Assign Privileges",
+            "300805": "Role Management: Remove Privileges",
+            "300806": "Role Management: Assign Resources",
+            "300807": "Role Management: Remove Resources",
+            "300808": "Role Management: Attach Policies",
+            "300809": "Role Management: Detach Policies",
+            "300810": "Role Management: Add Programmatic Credentials",
+            "300811": "Role Management: Remove Programmatic Credentials",
+            "300899": "Role Management: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -2058,7 +2555,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -2073,7 +2578,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Open",
+            "2": "Close",
+            "3": "Reset",
+            "4": "Fail",
+            "5": "Refuse",
+            "6": "Traffic",
+            "7": "Listen",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -2150,7 +2666,10 @@
           "requirement": "required",
           "enum": [
             4
-          ]
+          ],
+          "names": {
+            "4": "Network Activity"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -2161,7 +2680,10 @@
           "requirement": "required",
           "enum": [
             4001
-          ]
+          ],
+          "names": {
+            "4001": "Network Activity"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -2183,7 +2705,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -2251,7 +2780,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "dst_endpoint": {
           "type": "network_endpoint",
@@ -2292,7 +2852,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Source Endpoint",
+            "2": "Destination Endpoint",
+            "99": "Other"
+          }
         },
         "is_alert": {
           "type": "boolean_t",
@@ -2360,7 +2926,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Source",
+            "2": "Destination",
+            "3": "Neither",
+            "4": "Both",
+            "99": "Other"
+          }
         },
         "osint": {
           "type": "osint",
@@ -2445,7 +3019,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -2468,7 +3050,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -2503,7 +3095,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -2543,7 +3141,18 @@
             400106,
             400107,
             400199
-          ]
+          ],
+          "names": {
+            "400100": "Network Activity: Unknown",
+            "400101": "Network Activity: Open",
+            "400102": "Network Activity: Close",
+            "400103": "Network Activity: Reset",
+            "400104": "Network Activity: Fail",
+            "400105": "Network Activity: Refuse",
+            "400106": "Network Activity: Traffic",
+            "400107": "Network Activity: Listen",
+            "400199": "Network Activity: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -2581,7 +3190,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -2592,7 +3209,14 @@
             2,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Query",
+            "2": "Response",
+            "6": "Traffic",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -2679,7 +3303,10 @@
           "requirement": "required",
           "enum": [
             4
-          ]
+          ],
+          "names": {
+            "4": "Network Activity"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -2690,7 +3317,10 @@
           "requirement": "required",
           "enum": [
             4003
-          ]
+          ],
+          "names": {
+            "4003": "DNS Activity"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -2712,7 +3342,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -2780,7 +3417,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "dst_endpoint": {
           "type": "network_endpoint",
@@ -2822,7 +3490,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Authoritative Answer",
+            "2": "Truncated Response",
+            "3": "Recursion Desired",
+            "4": "Recursion Available",
+            "5": "Authentic Data",
+            "6": "Checking Disabled",
+            "99": "Other"
+          }
         },
         "flags": {
           "type": "string_t",
@@ -2891,7 +3569,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Source",
+            "2": "Destination",
+            "3": "Neither",
+            "4": "Both",
+            "99": "Other"
+          }
         },
         "opcode": {
           "type": "string_t",
@@ -2909,7 +3595,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Query",
+            "1": "Inverse Query",
+            "2": "Status",
+            "3": "Reserved",
+            "4": "Notify",
+            "5": "Update",
+            "6": "DSO Message",
+            "99": "Other"
+          }
         },
         "osint": {
           "type": "osint",
@@ -3021,7 +3717,32 @@
             24,
             25,
             99
-          ]
+          ],
+          "names": {
+            "0": "NoError",
+            "1": "FormError",
+            "2": "ServError",
+            "3": "NXDomain",
+            "4": "NotImp",
+            "5": "Refused",
+            "6": "YXDomain",
+            "7": "YXRRSet",
+            "8": "NXRRSet",
+            "9": "NotAuth",
+            "10": "NotZone",
+            "11": "DSOTYPENI",
+            "16": "BADVERS",
+            "17": "BADKEY",
+            "18": "BADTIME",
+            "19": "BADMODE",
+            "20": "BADNAME",
+            "21": "BADALG",
+            "22": "BADTRUNC",
+            "23": "BADCOOKIE",
+            "24": "Unassigned",
+            "25": "Reserved",
+            "99": "Other"
+          }
         },
         "response_additional": {
           "type": "dns_section",
@@ -3057,7 +3778,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -3080,7 +3809,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -3115,7 +3854,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -3155,7 +3900,14 @@
             400302,
             400306,
             400399
-          ]
+          ],
+          "names": {
+            "400300": "DNS Activity: Unknown",
+            "400301": "DNS Activity: Query",
+            "400302": "DNS Activity: Response",
+            "400306": "DNS Activity: Traffic",
+            "400399": "DNS Activity: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -3183,7 +3935,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -3196,7 +3956,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Create",
+            "2": "Read",
+            "3": "Update",
+            "4": "Delete",
+            "5": "List",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -3263,7 +4032,10 @@
           "requirement": "required",
           "enum": [
             6
-          ]
+          ],
+          "names": {
+            "6": "Application Activity"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -3274,7 +4046,10 @@
           "requirement": "required",
           "enum": [
             6003
-          ]
+          ],
+          "names": {
+            "6003": "API Activity"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -3296,7 +4071,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -3356,7 +4138,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "dst_endpoint": {
           "type": "network_endpoint",
@@ -3476,7 +4289,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -3499,7 +4320,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -3534,7 +4365,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "time": {
           "type": "timestamp_t",
@@ -3569,7 +4406,16 @@
             600304,
             600305,
             600399
-          ]
+          ],
+          "names": {
+            "600300": "API Activity: Unknown",
+            "600301": "API Activity: Create",
+            "600302": "API Activity: Read",
+            "600303": "API Activity: Update",
+            "600304": "API Activity: Delete",
+            "600305": "API Activity: List",
+            "600399": "API Activity: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -3604,7 +4450,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "activity_id": {
           "type": "integer_t",
@@ -3622,7 +4476,21 @@
             9,
             10,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Read",
+            "2": "Update",
+            "3": "Connect",
+            "4": "Query",
+            "5": "Write",
+            "6": "Create",
+            "7": "Delete",
+            "8": "List",
+            "9": "Encrypt",
+            "10": "Decrypt",
+            "99": "Other"
+          }
         },
         "activity_name": {
           "type": "string_t",
@@ -3690,7 +4558,10 @@
           "requirement": "required",
           "enum": [
             6
-          ]
+          ],
+          "names": {
+            "6": "Application Activity"
+          }
         },
         "class_name": {
           "type": "string_t",
@@ -3701,7 +4572,10 @@
           "requirement": "required",
           "enum": [
             6005
-          ]
+          ],
+          "names": {
+            "6005": "Datastore Activity"
+          }
         },
         "cloud": {
           "type": "cloud",
@@ -3723,7 +4597,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "confidence_score": {
           "type": "integer_t",
@@ -3791,7 +4672,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "dst_endpoint": {
           "type": "network_endpoint",
@@ -3910,7 +4822,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -3933,7 +4853,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "src_endpoint": {
           "type": "network_endpoint",
@@ -3968,7 +4898,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Success",
+            "2": "Failure",
+            "99": "Other"
+          }
         },
         "table": {
           "type": "table",
@@ -4000,7 +4936,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Database",
+            "2": "Databucket",
+            "3": "Table",
+            "99": "Other"
+          }
         },
         "type_name": {
           "type": "string_t",
@@ -4022,7 +4965,21 @@
             600509,
             600510,
             600599
-          ]
+          ],
+          "names": {
+            "600500": "Datastore Activity: Unknown",
+            "600501": "Datastore Activity: Read",
+            "600502": "Datastore Activity: Update",
+            "600503": "Datastore Activity: Connect",
+            "600504": "Datastore Activity: Query",
+            "600505": "Datastore Activity: Write",
+            "600506": "Datastore Activity: Create",
+            "600507": "Datastore Activity: Delete",
+            "600508": "Datastore Activity: List",
+            "600509": "Datastore Activity: Encrypt",
+            "600510": "Datastore Activity: Decrypt",
+            "600599": "Datastore Activity: Other"
+          }
         },
         "unmapped": {
           "type": "object",
@@ -4095,7 +5052,30 @@
             18,
             19,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "LDAP Account",
+            "2": "Windows Account",
+            "3": "AWS IAM User",
+            "4": "AWS IAM Role",
+            "5": "GCP Account",
+            "6": "Azure AD Account",
+            "7": "Mac OS Account",
+            "8": "Apple Account",
+            "9": "Linux Account",
+            "10": "AWS Account",
+            "11": "GCP Project",
+            "12": "OCI Compartment",
+            "13": "Azure Subscription",
+            "14": "Salesforce Account",
+            "15": "Google Workspace",
+            "16": "Servicenow Instance",
+            "17": "M365 Tenant",
+            "18": "Email Account",
+            "19": "ActiveDirectory Account",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4204,7 +5184,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Installed",
+            "2": "Not Installed",
+            "3": "Installed Pending Reboot",
+            "99": "Other"
+          }
         },
         "is_superseded": {
           "type": "boolean_t",
@@ -4370,7 +5357,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Application",
+            "2": "Operating System",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4422,7 +5415,20 @@
             8,
             9,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Endpoint Detection and Response",
+            "2": "Data Loss Prevention",
+            "3": "Backup & Recovery",
+            "4": "Performance Monitoring & Observability",
+            "5": "Vulnerability Management",
+            "6": "Log Forwarding",
+            "7": "Mobile Device Management",
+            "8": "Configuration Management",
+            "9": "Remote Access",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4480,7 +5486,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Native",
+            "2": "LangChain",
+            "3": "AutoGen",
+            "4": "CrewAI",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4524,7 +5538,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Public",
+            "2": "Private",
+            "99": "Other"
+          }
         },
         "cache_ttl": {
           "type": "long_t",
@@ -4587,7 +5607,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "MCP",
+            "2": "Function",
+            "3": "Built-in",
+            "99": "Other"
+          }
         },
         "task_uid": {
           "type": "string_t",
@@ -4610,7 +5637,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "stdio",
+            "2": "Streamable HTTP",
+            "3": "HTTP+SSE",
+            "99": "Other"
+          }
         },
         "type": {
           "type": "string_t",
@@ -4625,7 +5659,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Tool",
+            "2": "Resource",
+            "3": "Prompt Template",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4689,7 +5730,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "99": "Other"
+          }
         },
         "stop_reason": {
           "type": "string_t",
@@ -4707,7 +5754,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "End of Turn",
+            "2": "Token Limit",
+            "3": "Tool Use",
+            "4": "Session Stop",
+            "5": "Content Filter",
+            "6": "Sub-Agent Stop",
+            "99": "Other"
+          }
         }
       }
     },
@@ -4770,7 +5827,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Active",
+            "2": "Suppressed",
+            "3": "Experimental",
+            "99": "Other"
+          }
         },
         "type": {
           "type": "string_t",
@@ -4793,7 +5857,22 @@
             10,
             11,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Rule",
+            "2": "Behavioral",
+            "3": "Statistical",
+            "4": "Learning (ML/DL)",
+            "5": "Fingerprinting",
+            "6": "Tagging",
+            "7": "Keyword Match",
+            "8": "Regular Expressions",
+            "9": "Exact Data Match",
+            "10": "Partial Data Match",
+            "11": "Indexed Data Match",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -4912,7 +5991,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Very High",
+            "99": "Other"
+          }
         },
         "data": {
           "type": "json_t",
@@ -4997,7 +6084,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -5140,7 +6235,22 @@
             10,
             11,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "SMS",
+            "2": "Security Question",
+            "3": "Phone Call",
+            "4": "Biometric",
+            "5": "Push Notification",
+            "6": "Hardware Token",
+            "7": "OTP",
+            "8": "Email",
+            "9": "U2F",
+            "10": "WebAuthn",
+            "11": "Password",
+            "99": "Other"
+          }
         },
         "is_hotp": {
           "type": "boolean_t",
@@ -5224,7 +6334,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "None",
+            "2": "Encrypted Timestamp",
+            "3": "Public Key",
+            "4": "Encrypted Challenge",
+            "99": "Other"
+          }
         },
         "session_key_encryption_details": {
           "type": "encryption_details",
@@ -5251,7 +6369,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Ticket Granting Ticket",
+            "2": "Service Ticket",
+            "3": "Identity Token",
+            "4": "Refresh Token",
+            "5": "SAML Assertion",
+            "6": "Client Token",
+            "7": "API Token",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -5525,7 +6654,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "x86",
+            "2": "ARM",
+            "3": "RISC-V",
+            "99": "Other"
+          }
         },
         "cpu_bits": {
           "type": "integer_t",
@@ -5631,7 +6767,12 @@
             "Base",
             "Environmental",
             "Temporal"
-          ]
+          ],
+          "names": {
+            "Base": "Base",
+            "Environmental": "Environmental",
+            "Temporal": "Temporal"
+          }
         },
         "metrics": {
           "type": "metric",
@@ -5778,7 +6919,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Personal",
+            "2": "Governmental",
+            "3": "Financial",
+            "4": "Business",
+            "5": "Military and Law Enforcement",
+            "6": "Security",
+            "99": "Other"
+          }
         },
         "classifier_details": {
           "type": "classifier_details",
@@ -5800,7 +6951,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Not Confidential",
+            "2": "Confidential",
+            "3": "Secret",
+            "4": "Top Secret",
+            "5": "Private",
+            "6": "Restricted",
+            "99": "Other"
+          }
         },
         "discovery_details": {
           "type": "discovery_details",
@@ -5837,7 +6998,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Complete",
+            "2": "Partial",
+            "3": "Fail",
+            "99": "Other"
+          }
         },
         "total": {
           "type": "integer_t",
@@ -5925,7 +7093,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Relational",
+            "2": "Network",
+            "3": "Object Oriented",
+            "4": "Centralized",
+            "5": "Operational",
+            "6": "NoSQL",
+            "7": "Vector",
+            "8": "Knowledge Graph",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -6081,7 +7261,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "S3",
+            "2": "Azure Blob",
+            "3": "GCP Bucket",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "resource_uid_t",
@@ -6397,7 +7584,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -6436,7 +7631,26 @@
             14,
             15,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Server",
+            "2": "Desktop",
+            "3": "Laptop",
+            "4": "Tablet",
+            "5": "Mobile",
+            "6": "Virtual",
+            "7": "IOT",
+            "8": "Browser",
+            "9": "Firewall",
+            "10": "Switch",
+            "11": "Hub",
+            "12": "Router",
+            "13": "IDS",
+            "14": "IPS",
+            "15": "Load Balancer",
+            "99": "Other"
+          }
         },
         "udid": {
           "type": "string_t",
@@ -6507,7 +7721,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "x86",
+            "2": "ARM",
+            "3": "RISC-V",
+            "99": "Other"
+          }
         },
         "cpu_bits": {
           "type": "integer_t",
@@ -6587,7 +7808,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "DSA",
+            "2": "RSA",
+            "3": "ECDSA",
+            "4": "Authenticode",
+            "5": "Code Signing",
+            "6": "App Package",
+            "99": "Other"
+          }
         },
         "certificate": {
           "type": "certificate",
@@ -6628,7 +7859,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Flat",
+            "2": "JCS",
+            "3": "JWS",
+            "4": "COSE",
+            "5": "DSSE",
+            "6": "Authenticode",
+            "7": "Code Signing",
+            "8": "App Package",
+            "99": "Other"
+          }
         },
         "state": {
           "type": "string_t",
@@ -6650,7 +7893,21 @@
             9,
             10,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Valid",
+            "2": "Expired",
+            "3": "Revoked",
+            "4": "Suspended",
+            "5": "Pending",
+            "6": "Untrusted",
+            "7": "Distrusted",
+            "8": "WrongUsage",
+            "9": "Bad",
+            "10": "Broken",
+            "99": "Other"
+          }
         },
         "value": {
           "type": "string_t",
@@ -6730,7 +7987,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Authoritative Answer",
+            "2": "Truncated Response",
+            "3": "Recursion Desired",
+            "4": "Recursion Available",
+            "5": "Authentic Data",
+            "6": "Checking Disabled",
+            "99": "Other"
+          }
         },
         "flags": {
           "type": "string_t",
@@ -6785,7 +8052,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Query",
+            "1": "Inverse Query",
+            "2": "Status",
+            "3": "Reserved",
+            "4": "Notify",
+            "5": "Update",
+            "6": "DSO Message",
+            "99": "Other"
+          }
         },
         "packet_uid": {
           "type": "integer_t",
@@ -6867,7 +8144,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Registrant",
+            "2": "Administrative",
+            "3": "Technical",
+            "4": "Billing",
+            "5": "Abuse",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -6911,7 +8197,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Local Machine",
+            "2": "Intranet",
+            "3": "Trusted",
+            "4": "Internet",
+            "5": "Untrusted",
+            "99": "Other"
+          }
         }
       }
     },
@@ -7170,7 +8465,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "DES",
+            "2": "TripleDES",
+            "3": "AES",
+            "4": "RSA",
+            "5": "ECC",
+            "6": "SM2",
+            "7": "RC4",
+            "99": "Other"
+          }
         },
         "key_length": {
           "type": "integer_t",
@@ -7445,7 +8751,21 @@
             9,
             10,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "False Positive",
+            "2": "True Positive",
+            "3": "Disregard",
+            "4": "Suspicious",
+            "5": "Benign",
+            "6": "Test",
+            "7": "Insufficient Data",
+            "8": "Security Risk",
+            "9": "Managed Externally",
+            "10": "Duplicate",
+            "99": "Other"
+          }
         }
       }
     },
@@ -7540,7 +8860,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Not Confidential",
+            "2": "Confidential",
+            "3": "Secret",
+            "4": "Top Secret",
+            "5": "Private",
+            "6": "Restricted",
+            "99": "Other"
+          }
         },
         "created_time": {
           "type": "timestamp_t",
@@ -7589,7 +8919,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Removable",
+            "2": "Fixed",
+            "3": "Remote",
+            "4": "CD-ROM",
+            "5": "RAM Disk",
+            "99": "Other"
+          }
         },
         "encryption_details": {
           "type": "encryption_details",
@@ -7724,7 +9063,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Regular File",
+            "2": "Folder",
+            "3": "Character Device",
+            "4": "Block Device",
+            "5": "Local Socket",
+            "6": "Named Pipe",
+            "7": "Symbolic Link",
+            "8": "Executable File",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -7921,7 +9272,31 @@
             19,
             20,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "MD5",
+            "2": "SHA-1",
+            "3": "SHA-256",
+            "4": "SHA-512",
+            "5": "CTPH",
+            "6": "TLSH",
+            "7": "quickXorHash",
+            "8": "SHA-224",
+            "9": "SHA-384",
+            "10": "SHA-512/224",
+            "11": "SHA-512/256",
+            "12": "SHA3-224",
+            "13": "SHA3-256",
+            "14": "SHA3-384",
+            "15": "SHA3-512",
+            "16": "xxHash H3 64-bit",
+            "17": "xxHash H3 128-bit",
+            "18": "Imphash",
+            "19": "NPF",
+            "20": "HASSH",
+            "99": "Other"
+          }
         },
         "encoding": {
           "type": "string_t",
@@ -7936,7 +9311,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Hex",
+            "2": "Base64",
+            "3": "Base64URL",
+            "99": "Other"
+          }
         },
         "serialization": {
           "type": "string_t",
@@ -7956,7 +9338,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Flat",
+            "2": "JCS",
+            "3": "JWS",
+            "4": "COSE",
+            "5": "DSSE",
+            "6": "Authenticode",
+            "7": "Code Signing",
+            "8": "App Package",
+            "99": "Other"
+          }
         },
         "value": {
           "type": "file_hash_t",
@@ -8049,7 +9443,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Denied",
+            "3": "Observed",
+            "4": "Modified",
+            "99": "Other"
+          }
         },
         "category": {
           "type": "string_t",
@@ -8100,7 +9502,38 @@
             26,
             27,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Allowed",
+            "2": "Blocked",
+            "3": "Quarantined",
+            "4": "Isolated",
+            "5": "Deleted",
+            "6": "Dropped",
+            "7": "Custom Action",
+            "8": "Approved",
+            "9": "Restored",
+            "10": "Exonerated",
+            "11": "Corrected",
+            "12": "Partially Corrected",
+            "13": "Uncorrected",
+            "14": "Delayed",
+            "15": "Detected",
+            "16": "No Action",
+            "17": "Logged",
+            "18": "Tagged",
+            "19": "Alert",
+            "20": "Count",
+            "21": "Reset",
+            "22": "Captcha",
+            "23": "Challenge",
+            "24": "Access Revoked",
+            "25": "Rejected",
+            "26": "Unauthorized",
+            "27": "Error",
+            "99": "Other"
+          }
         },
         "duration": {
           "type": "long_t",
@@ -8164,7 +9597,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Onboard",
+            "2": "PCIe x16",
+            "3": "PCIe x8",
+            "4": "MXM Type A",
+            "5": "MXM Type B",
+            "6": "M.2",
+            "7": "CXL",
+            "99": "Other"
+          }
         },
         "cores": {
           "type": "integer_t",
@@ -8190,7 +9634,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Shared",
+            "2": "Dedicated",
+            "99": "Other"
+          }
         },
         "vram_size": {
           "type": "integer_t",
@@ -8245,7 +9695,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Cypher",
+            "2": "GraphQL",
+            "3": "Gremlin",
+            "4": "GQL",
+            "5": "G-CORE",
+            "6": "PGQL",
+            "7": "SPARQL",
+            "99": "Other"
+          }
         },
         "type": {
           "type": "string_t",
@@ -8375,7 +9836,49 @@
             "UPDATE",
             "UPDATEREDIRECTREF",
             "VERSION-CONTROL"
-          ]
+          ],
+          "names": {
+            "ACL": "ACL",
+            "BASELINE-CONTROL": "Baseline Control",
+            "BIND": "Bind",
+            "CHECKIN": "Check In",
+            "CHECKOUT": "Check Out",
+            "CONNECT": "Connect",
+            "COPY": "Copy",
+            "DELETE": "Delete",
+            "GET": "Get",
+            "HEAD": "Head",
+            "LABEL": "Label",
+            "LINK": "Link",
+            "LOCK": "Lock",
+            "MERGE": "Merge",
+            "MKACTIVITY": "Make Activity",
+            "MKCALENDAR": "Make Calendar",
+            "MKCOL": "Make Collection",
+            "MKREDIRECTREF": "Make Redirect Reference",
+            "MKWORKSPACE": "Make Workspace",
+            "MOVE": "Move",
+            "OPTIONS": "Options",
+            "ORDERPATCH": "Order Patch",
+            "PATCH": "Patch",
+            "POST": "Post",
+            "PRI": "PRI",
+            "PROPFIND": "Property Find",
+            "PROPPATCH": "Property Patch",
+            "PUT": "Put",
+            "QUERY": "Query",
+            "REBIND": "Rebind",
+            "REPORT": "Report",
+            "SEARCH": "Search",
+            "TRACE": "Trace",
+            "UNBIND": "Unbind",
+            "UNCHECKOUT": "Un-Check Out",
+            "UNLINK": "Unlink",
+            "UNLOCK": "Unlock",
+            "UPDATE": "Update",
+            "UPDATEREDIRECTREF": "Update Redirect Reference",
+            "VERSION-CONTROL": "Version Control"
+          }
         },
         "length": {
           "type": "integer_t",
@@ -8558,7 +10061,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Active",
+            "2": "Suspended",
+            "3": "Deprecated",
+            "4": "Deleted",
+            "99": "Other"
+          }
         },
         "tenant_uid": {
           "type": "string_t",
@@ -8649,7 +10160,20 @@
             8,
             9,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "JA4",
+            "2": "JA4Server",
+            "3": "JA4HTTP",
+            "4": "JA4Latency",
+            "5": "JA4X509",
+            "6": "JA4SSH",
+            "7": "JA4TCP",
+            "8": "JA4TCPServer",
+            "9": "JA4TCPScan",
+            "99": "Other"
+          }
         },
         "value": {
           "type": "string_t",
@@ -8748,7 +10272,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Bytes",
+            "2": "Files",
+            "3": "Records",
+            "4": "Items",
+            "99": "Other"
+          }
         },
         "queue_name": {
           "type": "string_t",
@@ -8769,7 +10301,16 @@
             4,
             5,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Ready",
+            "2": "Queued",
+            "3": "Running",
+            "4": "Stopped",
+            "5": "Disabled",
+            "99": "Other"
+          }
         },
         "throughput": {
           "type": "long_t",
@@ -8789,7 +10330,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Task Scheduler",
+            "2": "Cron",
+            "3": "Systemd",
+            "4": "Launchd",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -8834,7 +10383,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "COM Handler",
+            "2": "Execute",
+            "3": "E-mail",
+            "4": "Show Message",
+            "99": "Other"
+          }
         },
         "working_directory": {
           "type": "string_t",
@@ -8890,7 +10447,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Boot",
+            "2": "Schedule",
+            "3": "Event",
+            "99": "Other"
+          }
         },
         "user": {
           "type": "user",
@@ -8940,7 +10504,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Installed",
+            "2": "Not Installed",
+            "3": "Installed Pending Reboot",
+            "99": "Other"
+          }
         },
         "is_superseded": {
           "type": "boolean_t",
@@ -9042,7 +10613,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Reconnaissance",
+            "2": "Weaponization",
+            "3": "Delivery",
+            "4": "Exploitation",
+            "5": "Installation",
+            "6": "Command & Control",
+            "7": "Actions on Objectives",
+            "99": "Other"
+          }
         }
       }
     },
@@ -9375,7 +10957,34 @@
             22,
             23,
             99
-          ]
+          ],
+          "names": {
+            "0": "kern",
+            "1": "user",
+            "2": "mail",
+            "3": "daemon",
+            "4": "auth",
+            "5": "syslog",
+            "6": "lpr",
+            "7": "news",
+            "8": "uucp",
+            "9": "cron",
+            "10": "authpriv",
+            "11": "ftp",
+            "12": "ntp",
+            "13": "audit",
+            "14": "console",
+            "15": "cron2",
+            "16": "local0",
+            "17": "local1",
+            "18": "local2",
+            "19": "local3",
+            "20": "local4",
+            "21": "local5",
+            "22": "local6",
+            "23": "local7",
+            "99": "Other"
+          }
         },
         "log_format": {
           "type": "string_t",
@@ -9502,7 +11111,32 @@
             21,
             22,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Adware",
+            "2": "Backdoor",
+            "3": "Bot",
+            "4": "Bootkit",
+            "5": "DDOS",
+            "6": "Downloader",
+            "7": "Dropper",
+            "8": "Exploit-Kit",
+            "9": "Keylogger",
+            "10": "Ransomware",
+            "11": "Remote-Access-Trojan",
+            "13": "Resource-Exploitation",
+            "14": "Rogue-Security-Software",
+            "15": "Rootkit",
+            "16": "Screen-Capture",
+            "17": "Spyware",
+            "18": "Trojan",
+            "19": "Virus",
+            "20": "Webshell",
+            "21": "Wiper",
+            "22": "Worm",
+            "99": "Other"
+          }
         },
         "classifications": {
           "type": "string_t",
@@ -9551,7 +11185,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -9626,7 +11270,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Manual",
+            "2": "Scheduled",
+            "3": "Updated Content",
+            "4": "Quarantined Items",
+            "5": "Attached Media",
+            "6": "User Logon",
+            "7": "ELAM",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -9666,7 +11321,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "User",
+            "2": "Assistant",
+            "3": "Tool",
+            "4": "Agent",
+            "5": "Orchestrator",
+            "6": "Retriever",
+            "99": "Other"
+          }
         },
         "application": {
           "type": "application",
@@ -9787,7 +11452,34 @@
             22,
             23,
             99
-          ]
+          ],
+          "names": {
+            "0": "kern",
+            "1": "user",
+            "2": "mail",
+            "3": "daemon",
+            "4": "auth",
+            "5": "syslog",
+            "6": "lpr",
+            "7": "news",
+            "8": "uucp",
+            "9": "cron",
+            "10": "authpriv",
+            "11": "ftp",
+            "12": "ntp",
+            "13": "audit",
+            "14": "console",
+            "15": "cron2",
+            "16": "local0",
+            "17": "local1",
+            "18": "local2",
+            "19": "local3",
+            "20": "local4",
+            "21": "local5",
+            "22": "local6",
+            "23": "local7",
+            "99": "Other"
+          }
         },
         "log_format": {
           "type": "string_t",
@@ -9994,7 +11686,22 @@
             10,
             11,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Localhost",
+            "2": "Internal",
+            "3": "External",
+            "4": "Same VPC",
+            "5": "Internet/VPC Gateway",
+            "6": "Virtual Private Gateway",
+            "7": "Intra-region VPC",
+            "8": "Inter-region VPC",
+            "9": "Local Gateway",
+            "10": "Gateway VPC",
+            "11": "Internet Gateway",
+            "99": "Other"
+          }
         },
         "community_uid": {
           "type": "string_t",
@@ -10014,7 +11721,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Inbound",
+            "2": "Outbound",
+            "3": "Lateral",
+            "4": "Local",
+            "99": "Other"
+          }
         },
         "flag_history": {
           "type": "string_t",
@@ -10052,7 +11767,13 @@
             4,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "4": "Internet Protocol version 4 (IPv4)",
+            "6": "Internet Protocol version 6 (IPv6)",
+            "99": "Other"
+          }
         },
         "session": {
           "type": "session",
@@ -10177,7 +11898,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Internal",
+            "2": "External",
+            "99": "Other"
+          }
         },
         "os": {
           "type": "os",
@@ -10232,7 +11959,26 @@
             14,
             15,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Server",
+            "2": "Desktop",
+            "3": "Laptop",
+            "4": "Tablet",
+            "5": "Mobile",
+            "6": "Virtual",
+            "7": "IOT",
+            "8": "Browser",
+            "9": "Firewall",
+            "10": "Switch",
+            "11": "Hub",
+            "12": "Router",
+            "13": "IDS",
+            "14": "IPS",
+            "15": "Load Balancer",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -10314,7 +12060,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Wired",
+            "2": "Wireless",
+            "3": "Mobile",
+            "4": "Tunnel",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -10439,7 +12193,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Internal",
+            "2": "External",
+            "99": "Other"
+          }
         },
         "os": {
           "type": "os",
@@ -10494,7 +12254,26 @@
             14,
             15,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Server",
+            "2": "Desktop",
+            "3": "Laptop",
+            "4": "Tablet",
+            "5": "Mobile",
+            "6": "Virtual",
+            "7": "IOT",
+            "8": "Browser",
+            "9": "Firewall",
+            "10": "Switch",
+            "11": "Hub",
+            "12": "Router",
+            "13": "IDS",
+            "14": "IPS",
+            "15": "Load Balancer",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -10740,7 +12519,11 @@
             49,
             50,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "99": "Other"
+          }
         },
         "type_uid": {
           "type": "long_t",
@@ -10913,7 +12696,21 @@
             400,
             401,
             402
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "99": "Other",
+            "100": "Windows",
+            "101": "Windows Mobile",
+            "200": "Linux",
+            "201": "Android",
+            "300": "macOS",
+            "301": "iOS",
+            "302": "iPadOS",
+            "400": "Solaris",
+            "401": "AIX",
+            "402": "HP-UX"
+          }
         },
         "version": {
           "type": "string_t",
@@ -10962,7 +12759,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "99": "Other"
+          }
         },
         "created_time": {
           "type": "timestamp_t",
@@ -11001,7 +12805,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "STIX",
+            "2": "PCRE",
+            "3": "SIGMA",
+            "4": "Snort",
+            "5": "Suricata",
+            "6": "YARA",
+            "99": "Other"
+          }
         },
         "email": {
           "type": "email",
@@ -11103,7 +12917,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "signatures": {
           "type": "digital_signature",
@@ -11137,7 +12961,15 @@
             "GREEN",
             "RED",
             "WHITE"
-          ]
+          ],
+          "names": {
+            "AMBER": "TLP:AMBER",
+            "AMBER STRICT": "TLP:AMBER+STRICT",
+            "CLEAR": "TLP:CLEAR",
+            "GREEN": "TLP:GREEN",
+            "RED": "TLP:RED",
+            "WHITE": "TLP:WHITE"
+          }
         },
         "type": {
           "type": "string_t",
@@ -11163,7 +12995,25 @@
             13,
             14,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "IP Address",
+            "2": "Domain",
+            "3": "Hostname",
+            "4": "Hash",
+            "5": "URL",
+            "6": "User Agent",
+            "7": "Digital Certificate",
+            "8": "Email",
+            "9": "Email Address",
+            "10": "Vulnerability",
+            "11": "File",
+            "12": "Registry Key",
+            "13": "Registry Value",
+            "14": "Command Line",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -11259,7 +13109,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Application",
+            "2": "Operating System",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -11290,7 +13146,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Base64",
+            "2": "Hexadecimal",
+            "3": "URL Encoded",
+            "99": "Other"
+          }
         },
         "end_offset": {
           "type": "long_t",
@@ -11312,7 +13175,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "PCAP",
+            "2": "PCAPNG",
+            "3": "Snoop",
+            "4": "ERF",
+            "5": "NetMon",
+            "6": "5Views",
+            "99": "Other"
+          }
         },
         "sequence_number": {
           "type": "long_t",
@@ -11335,7 +13208,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Wire",
+            "2": "Stream",
+            "3": "Decoder",
+            "4": "TAP",
+            "5": "SPAN",
+            "6": "Endpoint",
+            "7": "Virtual",
+            "99": "Other"
+          }
         },
         "start_offset": {
           "type": "long_t",
@@ -11388,7 +13272,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "External Storage",
+            "2": "Keyboard",
+            "3": "Mouse",
+            "4": "Printer",
+            "5": "Monitor",
+            "6": "Microphone",
+            "7": "Webcam",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -11599,7 +13494,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Untrusted",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "System",
+            "6": "Protected",
+            "99": "Other"
+          }
         },
         "lineage": {
           "type": "file_path_t",
@@ -11950,7 +13855,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -11972,7 +13885,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         },
         "status": {
           "type": "string_t",
@@ -12005,7 +13928,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Activity",
+            "2": "Alert",
+            "3": "Finding",
+            "99": "Other"
+          }
         },
         "type_name": {
           "type": "string_t",
@@ -12115,7 +14045,21 @@
             9,
             10,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Very Safe",
+            "2": "Safe",
+            "3": "Probably Safe",
+            "4": "Leans Safe",
+            "5": "May not be Safe",
+            "6": "Exercise Caution",
+            "7": "Suspicious/Risky",
+            "8": "Possibly Malicious",
+            "9": "Probably Malicious",
+            "10": "Malicious",
+            "99": "Other"
+          }
         }
       }
     },
@@ -12182,7 +14126,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Very High",
+            "99": "Other"
+          }
         },
         "data": {
           "type": "json_t",
@@ -12273,7 +14225,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Target",
+            "2": "Actor",
+            "3": "Affected",
+            "4": "Related",
+            "99": "Other"
+          }
         },
         "tags": {
           "type": "key_value_object",
@@ -12432,7 +14392,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "SPDX",
+            "2": "CycloneDX",
+            "3": "SWID",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -12468,7 +14435,23 @@
             11,
             12,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "NTLM",
+            "2": "Kerberos",
+            "3": "Digest",
+            "4": "OpenID",
+            "5": "SAML",
+            "6": "OAUTH 2.0",
+            "7": "PAP",
+            "8": "CHAP",
+            "9": "EAP",
+            "10": "RADIUS",
+            "11": "Basic Authentication",
+            "12": "LDAP",
+            "99": "Other"
+          }
         },
         "created_time": {
           "type": "timestamp_t",
@@ -12543,7 +14526,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Pending",
+            "2": "Active",
+            "3": "Failed",
+            "4": "Deleted",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -12607,7 +14598,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Windows Command Prompt",
+            "2": "PowerShell",
+            "3": "Python",
+            "4": "JavaScript",
+            "5": "VBScript",
+            "6": "Unix Shell",
+            "7": "VBA",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -12644,7 +14646,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Network",
+            "2": "Endpoint",
+            "3": "Email",
+            "4": "IAM",
+            "5": "Proxy",
+            "6": "Threat Intel",
+            "7": "Application",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -12794,7 +14807,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Perimeter",
+            "2": "Public",
+            "3": "Restricted",
+            "4": "Critical",
+            "5": "Transitional",
+            "6": "External",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -12843,7 +14866,12 @@
             0,
             1,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Depends On",
+            "99": "Other"
+          }
         },
         "type": {
           "type": "string_t",
@@ -12858,7 +14886,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Framework",
+            "2": "Library",
+            "3": "Operating System",
+            "99": "Other"
+          }
         },
         "version": {
           "type": "string_t",
@@ -12940,7 +14975,23 @@
             11,
             12,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "NTLM",
+            "2": "Kerberos",
+            "3": "Digest",
+            "4": "OpenID",
+            "5": "SAML",
+            "6": "OAUTH 2.0",
+            "7": "PAP",
+            "8": "CHAP",
+            "9": "EAP",
+            "10": "RADIUS",
+            "11": "Basic Authentication",
+            "12": "LDAP",
+            "99": "Other"
+          }
         },
         "certificate": {
           "type": "certificate",
@@ -13158,7 +15209,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Nation-state",
+            "2": "Cybercriminal",
+            "3": "Hacktivists",
+            "4": "Insider",
+            "99": "Other"
+          }
         }
       }
     },
@@ -13197,7 +15256,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "New",
+            "2": "In Progress",
+            "3": "Notified",
+            "4": "On Hold",
+            "5": "Resolved",
+            "6": "Closed",
+            "7": "Canceled",
+            "8": "Reopened",
+            "99": "Other"
+          }
         },
         "title": {
           "type": "string_t",
@@ -13215,7 +15286,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Internal",
+            "2": "External",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -13308,7 +15385,20 @@
             8,
             9,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Milliseconds",
+            "2": "Seconds",
+            "3": "Minutes",
+            "4": "Hours",
+            "5": "Days",
+            "6": "Weeks",
+            "7": "Months",
+            "8": "Years",
+            "9": "Time Interval",
+            "99": "Other"
+          }
         }
       }
     },
@@ -13419,7 +15509,32 @@
             50,
             51,
             99
-          ]
+          ],
+          "names": {
+            "0": "server_name",
+            "1": "maximum_fragment_length",
+            "5": "status_request",
+            "10": "supported_groups",
+            "13": "signature_algorithms",
+            "14": "use_srtp",
+            "15": "heartbeat",
+            "16": "application_layer_protocol_negotiation",
+            "18": "signed_certificate_timestamp",
+            "19": "client_certificate_type",
+            "20": "server_certificate_type",
+            "21": "padding",
+            "41": "pre_shared_key",
+            "42": "early_data",
+            "43": "supported_versions",
+            "44": "cookie",
+            "45": "psk_key_exchange_modes",
+            "47": "certificate_authorities",
+            "48": "oid_filters",
+            "49": "post_handshake_auth",
+            "50": "signature_algorithms_cert",
+            "51": "key_share",
+            "99": "Other"
+          }
         }
       }
     },
@@ -13481,7 +15596,18 @@
             6,
             7,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Ticket Granting Ticket",
+            "2": "Service Ticket",
+            "3": "Identity Token",
+            "4": "Refresh Token",
+            "5": "SAML Assertion",
+            "6": "Client Token",
+            "7": "API Token",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -13644,7 +15770,14 @@
             17,
             18,
             99
-          ]
+          ],
+          "names": {
+            "0": "NoError",
+            "16": "BADSIG",
+            "17": "BADKEY",
+            "18": "BADTIME",
+            "99": "Other"
+          }
         },
         "key_name": {
           "type": "string_t",
@@ -13757,7 +15890,96 @@
             114,
             118,
             121
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Adult/Mature Content",
+            "3": "Pornography",
+            "4": "Sex Education",
+            "5": "Intimate Apparel/Swimsuit",
+            "6": "Nudity",
+            "7": "Extreme",
+            "9": "Scam/Questionable/Illegal",
+            "11": "Gambling",
+            "14": "Violence/Hate/Racism",
+            "15": "Weapons",
+            "16": "Abortion",
+            "17": "Hacking",
+            "18": "Phishing",
+            "20": "Entertainment",
+            "21": "Business/Economy",
+            "22": "Alternative Spirituality/Belief",
+            "23": "Alcohol",
+            "24": "Tobacco",
+            "25": "Controlled Substances",
+            "26": "Child Pornography",
+            "27": "Education",
+            "29": "Charitable Organizations",
+            "30": "Art/Culture",
+            "31": "Financial Services",
+            "32": "Brokerage/Trading",
+            "33": "Games",
+            "34": "Government/Legal",
+            "35": "Military",
+            "36": "Political/Social Advocacy",
+            "37": "Health",
+            "38": "Technology/Internet",
+            "40": "Search Engines/Portals",
+            "43": "Malicious Sources/Malnets",
+            "44": "Malicious Outbound Data/Botnets",
+            "45": "Job Search/Careers",
+            "46": "News/Media",
+            "47": "Personals/Dating",
+            "49": "Reference",
+            "50": "Mixed Content/Potentially Adult",
+            "51": "Chat (IM)/SMS",
+            "52": "Email",
+            "53": "Newsgroups/Forums",
+            "54": "Religion",
+            "55": "Social Networking",
+            "56": "File Storage/Sharing",
+            "57": "Remote Access Tools",
+            "58": "Shopping",
+            "59": "Auctions",
+            "60": "Real Estate",
+            "61": "Society/Daily Living",
+            "63": "Personal Sites",
+            "64": "Restaurants/Dining/Food",
+            "65": "Sports/Recreation",
+            "66": "Travel",
+            "67": "Vehicles",
+            "68": "Humor/Jokes",
+            "71": "Software Downloads",
+            "83": "Peer-to-Peer (P2P)",
+            "84": "Audio/Video Clips",
+            "85": "Office/Business Applications",
+            "86": "Proxy Avoidance",
+            "87": "For Kids",
+            "88": "Web Ads/Analytics",
+            "89": "Web Hosting",
+            "90": "Uncategorized",
+            "92": "Suspicious",
+            "93": "Sexual Expression",
+            "95": "Translation",
+            "96": "Non-Viewable/Infrastructure",
+            "97": "Content Servers",
+            "98": "Placeholders",
+            "99": "Other",
+            "101": "Spam",
+            "102": "Potentially Unwanted Software",
+            "103": "Dynamic DNS Host",
+            "106": "E-Card/Invitations",
+            "107": "Informational",
+            "108": "Computer/Information Security",
+            "109": "Internet Connected Devices",
+            "110": "Internet Telephony",
+            "111": "Online Meetings",
+            "112": "Media Sharing",
+            "113": "Radio/Audio Streams",
+            "114": "TV/Video Streams",
+            "118": "Piracy/Copyright Concerns",
+            "121": "Marijuana"
+          }
         },
         "domain": {
           "type": "string_t",
@@ -13878,7 +16100,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Info",
+            "1": "Low",
+            "2": "Medium",
+            "3": "High",
+            "4": "Critical",
+            "99": "Other"
+          }
         },
         "risk_score": {
           "type": "integer_t",
@@ -13898,7 +16128,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "User",
+            "2": "Admin",
+            "3": "System",
+            "4": "Service",
+            "99": "Other"
+          }
         },
         "uid": {
           "type": "string_t",
@@ -13932,7 +16170,17 @@
             5,
             6,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Informational",
+            "2": "Low",
+            "3": "Medium",
+            "4": "High",
+            "5": "Critical",
+            "6": "Fatal",
+            "99": "Other"
+          }
         }
       }
     },
@@ -14026,7 +16274,14 @@
             2,
             3,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Complete",
+            "2": "Partial",
+            "3": "None",
+            "99": "Other"
+          }
         },
         "is_exploit_available": {
           "type": "boolean_t",
@@ -14115,7 +16370,13 @@
             1,
             2,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Signed",
+            "2": "Unsigned",
+            "99": "Other"
+          }
         },
         "domain": {
           "type": "string_t",
@@ -14197,7 +16458,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Authorized",
+            "2": "Unclassified",
+            "3": "Rogue",
+            "4": "Contained",
+            "99": "Other"
+          }
         },
         "band": {
           "type": "string_t",
@@ -14213,7 +16482,15 @@
             3,
             4,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "2.4 GHz",
+            "2": "5 GHz",
+            "3": "6 GHz",
+            "4": "60 GHz",
+            "99": "Other"
+          }
         },
         "bssid": {
           "type": "mac_t",
@@ -14261,7 +16538,19 @@
             7,
             8,
             99
-          ]
+          ],
+          "names": {
+            "0": "Unknown",
+            "1": "Open",
+            "2": "WEP",
+            "3": "WPA",
+            "4": "WPA2-Personal",
+            "5": "WPA2-Enterprise",
+            "6": "WPA3-Personal",
+            "7": "WPA3-Enterprise",
+            "8": "Opportunistic Wireless Encryption",
+            "99": "Other"
+          }
         },
         "signal_noise_ratio": {
           "type": "integer_t",

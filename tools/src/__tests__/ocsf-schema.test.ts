@@ -309,6 +309,34 @@ describe("the stored schema copy", () => {
     expect(Object.keys(schema.classes)).toEqual(["2004", "3002", "3007", "3008", "4001", "4003", "6003", "6005"]);
   });
 
+  it("names every allowed value, except the collected observable types (20261228-ocsf-value-names/AC-1)", () => {
+    const unnamed: string[] = [];
+    for (const [owner, { attributes }] of [...Object.entries(schema.classes), ...Object.entries(schema.objects)]) {
+      for (const [field, { enum: values = [], names = {} }] of Object.entries(attributes)) {
+        const missing = values.filter((value) => !names[String(value)]?.trim());
+        if (missing.length) unnamed.push(`${owner}.${field}`);
+        // No name stands beside a value that is not allowed.
+        expect(Object.keys(names).filter((value) => !values.map(String).includes(value)), `${owner}.${field}`).toEqual([]);
+      }
+    }
+    expect(unnamed).toEqual(["observable.type_id"]);
+    expect(schema.objects.observable.attributes.type_id.names).toEqual({ 0: "Unknown", 99: "Other" });
+  });
+
+  // Written by hand from the OCSF source.
+  it.each([
+    ["6003", "activity_id", 2, "Read"],
+    ["6005", "activity_id", 2, "Update"],
+    ["3007", "activity_id", 6, "Lock"],
+    ["4003", "rcode_id", 0, "NoError"],
+    ["3002", "class_uid", 3002, "Authentication"],
+    ["3002", "category_uid", 3, "Identity & Access Management"],
+    ["3002", "type_uid", 300201, "Authentication: Logon"],
+    ["2004", "type_uid", 200401, "Detection Finding: Create"],
+  ])("in class %s, says that %s %i is %s (20261228-ocsf-value-names/AC-1, 20261228-ocsf-value-names/AC-2)", (classUid, field, value, name) => {
+    expect(schema.classes[classUid].attributes[field].names?.[value]).toBe(name);
+  });
+
   it("records its commit, and the README says how to rebuild from it (20261227-ocsf-types-and-validation/AC-8)", () => {
     const readme = readFileSync(join(THIRD_PARTY, "README.md"), "utf8");
     expect(schema.source.commit).toMatch(/^[0-9a-f]{40}$/);

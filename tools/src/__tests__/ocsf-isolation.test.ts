@@ -44,6 +44,19 @@ describe("the OCSF licence (20261227-ocsf-types-and-validation/AC-16)", () => {
     }
   });
 
+  it("comes with a statement of which names were kept (20261228-ocsf-value-names/AC-5)", () => {
+    // Line breaks may move.
+    const flat = (file: string) => read(file).replace(/\s+/g, " ");
+    expect(flat("NOTICE")).toContain(
+      "The names (captions) of enumeration values, classes, categories and types are kept. " +
+        "Other captions and all descriptions are removed.",
+    );
+    const readme = flat("third_party/ocsf/README.md");
+    expect(readme).toContain("The names (captions) of enumeration values, classes, categories and types are kept");
+    expect(readme).toContain("All other captions, and all descriptions, references and deprecation notes, are removed.");
+    expect(readme).toContain("Those other than 0 and 99 have no name in the copy.");
+  });
+
   it("is in the repository and in the Docker image", () => {
     const licence = read("third_party/ocsf/LICENSE");
     expect(licence).toContain("Apache License");
