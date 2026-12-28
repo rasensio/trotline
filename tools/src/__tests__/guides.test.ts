@@ -82,7 +82,7 @@ describe("guides", () => {
   ];
 
   it.each(GUIDES)(
-    "$file does not describe live AWS (20261227-remove-live-aws/AC-9, 20261227-remove-live-aws/AC-10)",
+    "$file does not describe live AWS (20261227-remove-live-aws/AC-9, 20261227-remove-live-aws/AC-10, 20261228-update-existing-copy/AC-4)",
     ({ file, text }) => {
       const content = oneLine(text ? text() : read(file));
       expect(content).not.toBe("");
@@ -196,5 +196,35 @@ describe("links in Markdown files", () => {
     // Guards against passing because no link was found.
     expect(checked).toBeGreaterThan(30);
     expect(broken).toEqual([]);
+  });
+});
+
+describe("the update steps in README.md", () => {
+  /** The section, from its heading to the next one of the same level. */
+  function updateSection(): string {
+    const section = read("README.md").match(/^## Update an existing copy\n[\s\S]*?(?=^## )/m)?.[0];
+    expect(section).toBeDefined();
+    return section!;
+  }
+
+  it("gives the commands in order and says when the old server stops (20261228-update-existing-copy/AC-1)", () => {
+    const section = updateSection();
+    expect(section).toContain("```bash\ngit pull\nnpm ci\nnpm run clean\nnpm run build\n```");
+    expect(oneLine(section)).toContain("The old server keeps running until you rebuild");
+    expect(oneLine(section)).toContain("restart any tool server that is already running");
+  });
+
+  it("says what to clean up after AWS access (20261228-update-existing-copy/AC-2)", () => {
+    const section = oneLine(updateSection());
+    // code-review F2, F3: a server that is already running keeps the old code, and the build decides, not the setup date.
+    expect(section).toContain(
+      "This project stopped connecting to AWS on 2026-12-28. A copy that was set up for AWS and built before that change can still reach the account until you rebuild it and restart the tool server.",
+    );
+    // code-review F4: where the settings are, and the limit on what to delete.
+    expect(section).toContain("In the MCP host, open the tool's entry.");
+    expect(section).toContain("Keep anything that something else uses.");
+    expect(section).toContain("Remove `SEC_BACKEND` if it is set to `aws`, and every setting whose name starts with `AWS_`.");
+    expect(section).toContain("the old backend, region and profile settings, and any AWS credentials");
+    expect(section).toContain("If you made an AWS role, policy, profile or access key only for this tool, you can delete it.");
   });
 });
