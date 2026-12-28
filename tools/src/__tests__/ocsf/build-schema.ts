@@ -43,7 +43,7 @@ export interface Attribute {
   enum?: (number | string)[];
 }
 
-export const REPOSITORY = "https://github.com/ocsf/ocsf-schema";
+const REPOSITORY = "https://github.com/ocsf/ocsf-schema";
 
 const CLASSES = [
   "api_activity",

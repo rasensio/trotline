@@ -6,4 +6,4 @@
 - [x] T4: Write the class rules, profiles, tool tables and required-field tables in `docs/ocsf-aws-mapping.md`, checking the IAM lists against the IAM API reference (AC-3, AC-9, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15)
 - [x] T5: Add the test that compares the mapping document with the tools, the evidence and the schema (AC-3, AC-9, AC-10, AC-11, AC-12, AC-14)
 - [x] T6: Add the OCSF section to `NOTICE`, copy the licence into the Docker image, link the document from `README.md`, and test the notice and that the server loads none of the test-only files (AC-16, AC-18)
-- [ ] T7: Run the build and all tests, confirm that the reference results and `evidence/` match `main`, and break each new check once to see it fail (AC-17, AC-18)
+- [x] T7: Run the build and all tests, confirm that the reference results and `evidence/` match `main`, and break each new check once to see it fail (AC-17, AC-18)

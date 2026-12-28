@@ -77,3 +77,44 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+
+## 10. All tasks run in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session for all tasks, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and nothing names another mode. The review phase still checks the whole change from a fresh session.
+
+## 11. S3 bytes sent go to the length of the body — s3-body-length
+
+**Source:** `design.md`, Mapping choices, Other sources
+**Instruction:** "`http_response.code`, `http_response.length`, `status_code`"
+**Decided:** `bytesSent` maps to `http_response.body_length` instead of `http_response.length`.
+**Type:** deviation
+**Why:** S3 counts the bytes without the protocol overhead. OCSF describes `length` as the entire response and `body_length` as the body, so `length` would hold a wrong value. To switch, change one row in the mapping document; no record is converted yet.
+
+## 12. Virtual MFA devices without a user stay API Activity — virtual-mfa-devices
+
+**Source:** `design.md`, Mapping choices, Class of each CloudTrail event
+**Instruction:** "The list holds the calls that create, change or delete a user, its password, access keys, other credentials, MFA devices"
+**Decided:** `EnableMFADevice`, `ResyncMFADevice` and `DeactivateMFADevice` are User Management. Creating, deleting or tagging a virtual device is API Activity.
+**Type:** interpretation
+**Why:** a virtual device belongs to no user until it is enabled for one, and these calls name no user, which User Management requires. To switch, add the four names to the list in the mapping document.
+
+## 13. The gap words also fill required text without a `name` — missing-text-without-name
+
+**Source:** `design.md`, Required fields that AWS does not supply
+**Instruction:** "gets the fixed words `not provided by source` in the object's `name` field, and nothing else"
+**Decided:** `api.operation`, `finding_info.uid` and `query.hostname` are required text in objects without a `name`. If the record lacks the value, the words go in the field itself.
+**Type:** interpretation
+**Why:** the design does not cover these three. The words state the gap in the same way and are no invented value. AWS records normally have all three. To switch, change the required-field tables in the mapping document.
+
+## 14. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** moved the instance to testing and ended the session; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.

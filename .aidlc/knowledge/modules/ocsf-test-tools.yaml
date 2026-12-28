@@ -1,0 +1,11 @@
+id: ocsf-test-tools
+type: module
+name: OCSF schema copy and validator
+description: "Test-only: third_party/ocsf/schema.json (reduced schema), and buildSchema,
+  generateTypes, update, validateEvent and valid example events in tools/src/__tests__/ocsf/. The
+  server loads none of it; ocsf-isolation.test.ts guards that."
+confidence: 0.9
+source: tools/src/__tests__/ocsf/validate.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T15:13:13.893Z
