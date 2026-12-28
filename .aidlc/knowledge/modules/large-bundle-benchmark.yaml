@@ -1,0 +1,13 @@
+id: large-bundle-benchmark
+type: module
+name: Large bundle benchmark
+description: npm run benchmark generates 500,000 events from the sample records, measures the real
+  server and fails on a missed target or a wrong count. Not part of npm test, which checks the
+  generator with a small bundle. Results are in docs/ARCHITECTURE.md, Large bundles.
+confidence: 0.95
+source: evaluation/large-bundle.ts
+author: Rodrigo Asensio
+tags:
+  - performance
+  - evaluation
+lastVerified: 2026-12-28T21:35:57.283Z

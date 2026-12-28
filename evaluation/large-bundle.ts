@@ -1,0 +1,336 @@
+/**
+ * Generates a bundle of 500,000 invented events and measures the real server on it
+ * (npm run benchmark). It ends with an error when a target is missed or a count is wrong.
+ *
+ *   npm run benchmark               # the bundle is removed at the end
+ *   npm run benchmark -- --keep     # the bundle stays, and its path is printed
+ *
+ * The events are copies of those in evidence/sample-incident/, as large as the originals. Their
+ * IDs, times, addresses and names are worked out from their position, so the same plan always
+ * gives the same bytes. See "Large bundles" in docs/ARCHITECTURE.md for the last results.
+ */
+
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { cpus, release, tmpdir, totalmem, type } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+export interface BundlePlan {
+  cloudTrail: number;
+  dns: number;
+  flowLogs: number;
+  s3Access: number;
+  findings: number;
+}
+
+export const FULL_PLAN: BundlePlan = { cloudTrail: 450_000, dns: 20_000, flowLogs: 15_000, s3Access: 14_000, findings: 1_000 };
+
+/** One search, and what its answer must hold. */
+export interface ExpectedSearch {
+  tool: string;
+  arguments: Record<string, unknown>;
+  /** Events in the answer, or the total of all groups. */
+  count: number;
+  /** The answer holds events with an invented secret. */
+  hides?: boolean;
+}
+
+export type Expected = ExpectedSearch[];
+
+const SAMPLE = "evidence/sample-incident";
+const LOADING_LIMIT_MS = 60_000;
+const SEARCH_LIMIT_MS = 2_000;
+/** So that a missed target is reported with its time, and not as a lost connection. */
+const REQUEST_TIMEOUT_MS = 5 * 60_000;
+/** A CloudTrail file up to this size could be read as one text, which would prove less. */
+const LARGEST_TEXT = 537_000_000;
+/** The client closes the connection at a longer answer. Its own limit is 10 MB, and 1,000 findings are more. */
+const LARGEST_ANSWER = 100_000_000;
+const HIGHEST_LIMIT = 1000;
+const DEFAULT_LIMIT = 100;
+
+// --- Generating --------------------------------------------------------------
+
+type Fields = Record<string, unknown>;
+const START = Date.parse("2026-08-01T00:00:00Z");
+/** Every so many CloudTrail events hold an invented secret. */
+const SECRET_EVERY = 10;
+/** How many source addresses there are. A search that groups by address returns all of them. */
+const ADDRESSES = 20_000;
+export const PASSWORD = ["invented", "pass", "word"].join("-");
+const SIGNATURE = "0123456789abcdef".repeat(4);
+const WITH_SECRET =
+  `, "exampleRequest": {"masterUserPassword": "${PASSWORD}", ` +
+  `"url": "https://example-bucket.s3.amazonaws.com/key?X-Amz-Expires=60&X-Amz-Signature=${SIGNATURE}"}}`;
+
+const padded = (n: number, length: number) => String(n).padStart(length, "0");
+const hex = (n: number, length: number) => n.toString(16).padStart(length, "0");
+/** Not in order, so that sorting has work to do. */
+const timeOf = (i: number) => START + ((i * 7919) % 2_000_000) * 1000;
+const isoOf = (i: number) => new Date(timeOf(i)).toISOString().replace(".000", "");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function s3TimeOf(i: number): string {
+  const [, year, month, day, time] = isoOf(i).match(/(\d+)-(\d+)-(\d+)T(.+)Z/)!;
+  return `[${day}/${MONTHS[Number(month) - 1]}/${year}:${time} +0000]`;
+}
+
+/** What replaces a value of the sample. */
+const VALUES: Record<string, (i: number) => string> = {
+  uuid: (i) => `${hex(i, 8)}-0000-4000-8000-${hex(i * 31, 12)}`,
+  id: (i) => hex(i, 32).toUpperCase(),
+  address: (i) => `10.${(i % ADDRESSES) >> 8}.${i % ADDRESSES & 255}.10`,
+  user: (i) => padded(i % 500, 3),
+  iso: isoOf,
+  seconds: (i) => String(timeOf(i) / 1000),
+  s3Time: s3TimeOf,
+};
+
+/** The text of a record, cut where a value is put in. */
+interface Template {
+  record: Fields;
+  parts: string[];
+}
+
+/** `holes` names the fields that change, and the kind of their value. The spacing stays. */
+function templateOf(text: string, holes: Record<string, keyof typeof VALUES>): Template {
+  let marked = text;
+  for (const [field, kind] of Object.entries(holes)) {
+    marked = marked.replace(new RegExp(`("${field}": ")(?:[^"\\\\]|\\\\.)+(")`, "g"), (whole, before: string, after: string) =>
+      // The name of a service, or "-", stands where there is no address.
+      kind === "address" && !/": "\d+\.\d+\.\d+\.\d+"$/.test(whole) ? whole : `${before}\0${kind}\0${after}`,
+    );
+  }
+  const record = JSON.parse(text) as Fields;
+  const user = (record.userIdentity as Fields | undefined)?.userName;
+  if (typeof user === "string") marked = marked.replaceAll(user, `${user}-\0user\0`);
+  return { record, parts: marked.split("\0") };
+}
+
+/** Texts and kinds of value take turns. */
+const render = ({ parts }: Template, i: number): string => parts.map((part, n) => (n % 2 === 0 ? part : VALUES[part](i))).join("");
+
+function readTemplates(files: string[], holes: Record<string, keyof typeof VALUES>): Template[] {
+  return files.flatMap((file) =>
+    readFileSync(join(SAMPLE, file), "utf8").split("\n").filter((line) => line.trim()).map((line) => templateOf(line.trim(), holes)),
+  );
+}
+
+function writeLines(path: string, count: number, lineOf: (i: number) => string): void {
+  const file = openSync(path, "w");
+  try {
+    for (let i = 0; i < count; ) {
+      const lines: string[] = [];
+      for (; i < count && lines.length < 2000; i++) lines.push(lineOf(i));
+      writeSync(file, `${lines.join("\n")}\n`);
+    }
+  } finally {
+    closeSync(file);
+  }
+}
+
+/** How many of `count` records are made from a template like this. Templates are used in turn. */
+function countOf(count: number, templates: Template[], matches: (record: Fields) => boolean): number {
+  return templates.reduce((sum, { record }, n) => (matches(record) ? sum + Math.floor((count - n - 1) / templates.length) + 1 : sum), 0);
+}
+
+/** Writes the bundle, and returns what each query must find. The same plan gives the same bytes. */
+export function generateBundle(folder: string, plan: BundlePlan): Expected {
+  // Missing evidence would be read as empty, so a wrong folder must fail here.
+  if (!existsSync(SAMPLE)) throw new Error(`${SAMPLE} not found. Run this from the repository root.`);
+
+  const cloudTrail = readTemplates(["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"], {
+    eventTime: "iso", eventID: "uuid", requestID: "uuid", sourceIPAddress: "address",
+  });
+  writeLines(join(folder, "cloudtrail-mgmt.jsonl"), plan.cloudTrail, (i) => {
+    const line = render(cloudTrail[i % cloudTrail.length], i);
+    return i % SECRET_EVERY === 0 ? line.slice(0, -1) + WITH_SECRET : line;
+  });
+
+  const dns = readTemplates(["dns-queries.jsonl"], { query_timestamp: "iso", srcaddr: "address" });
+  writeLines(join(folder, "dns-queries.jsonl"), plan.dns, (i) => render(dns[i % dns.length], i));
+
+  const flowLogs = readTemplates(["flow-logs.jsonl"], { start: "seconds", end: "seconds", srcaddr: "address" });
+  writeLines(join(folder, "flow-logs.jsonl"), plan.flowLogs, (i) => render(flowLogs[i % flowLogs.length], i));
+
+  const s3Access = readTemplates(["s3-access.jsonl"], { time: "s3Time", request_id: "id", remote_ip: "address" });
+  writeLines(join(folder, "s3-access.jsonl"), plan.s3Access, (i) => render(s3Access[i % s3Access.length], i));
+
+  const findings = (JSON.parse(readFileSync(join(SAMPLE, "findings.json"), "utf8")) as Fields[]).map((finding) =>
+    templateOf(JSON.stringify(finding, null, 2), { Id: "id", CreatedAt: "iso", UpdatedAt: "iso" }),
+  );
+  const items = Array.from({ length: plan.findings }, (_, i) => render(findings[i % findings.length], i));
+  writeFileSync(join(folder, "findings.json"), `[\n${items.join(",\n")}\n]\n`);
+  writeFileSync(join(folder, "account-state.json"), `${JSON.stringify({ "iam-users": [{ id: "ci-deploy-svc-001" }] }, null, 2)}\n`);
+
+  // --- What the queries must find, worked out from the plan ---
+  const NOTHING = "no-record-holds-this";
+  const shown = (count: number, limit = DEFAULT_LIMIT) => Math.min(count, limit);
+  const listed = (tool: string, many: Record<string, unknown>, all: number, matching: number): Expected => [
+    { tool, arguments: { contains: NOTHING }, count: 0 },
+    { tool, arguments: many, count: shown(matching) },
+    { tool, arguments: { ...many, limit: HIGHEST_LIMIT }, count: shown(matching, HIGHEST_LIMIT) },
+    { tool, arguments: { limit: HIGHEST_LIMIT }, count: shown(all, HIGHEST_LIMIT) },
+  ];
+  const invoked = countOf(plan.cloudTrail, cloudTrail, (r) => `${r.eventName} ${r.userAgent}`.toLowerCase().includes("invokemodel"));
+  const aggregated = ["eventName", "principal", "sourceIP", "region", "eventSource"].flatMap((mode): Expected => [
+    { tool: "evidence_aggregate", arguments: { mode }, count: plan.cloudTrail },
+    { tool: "evidence_aggregate", arguments: { mode, contains: "invokemodel" }, count: invoked },
+  ]);
+  return [
+    ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
+      ...search,
+      // Only a full answer is sure to hold one of them.
+      hides: search.count === HIGHEST_LIMIT,
+    })),
+    ...aggregated,
+    { tool: "evidence_aggregate", arguments: { mode: "eventName", contains: NOTHING }, count: 0 },
+    ...listed("dns_search", { contains: "GUARDDUTY" }, plan.dns, countOf(plan.dns, dns, (r) => String(r.query_name).includes("guardduty"))),
+    ...listed("network_search", { action: "REJECT" }, plan.flowLogs, countOf(plan.flowLogs, flowLogs, (r) => r.action === "REJECT")),
+    ...listed("s3_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
+    ...listed("list_findings", { minSeverity: 8 }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 8)),
+  ];
+}
+
+// --- Measuring ---------------------------------------------------------------
+
+export interface Measured {
+  loadingMs: number;
+  searches: { search: ExpectedSearch; ms: number }[];
+  /** The most memory that the server process used. */
+  peakBytes: number;
+  /** What is wrong with the answers. */
+  problems: string[];
+}
+
+/** The events in an answer, or the total of its groups. */
+function countIn(answer: Fields): number {
+  const buckets = answer.buckets as { count: number }[] | undefined;
+  if (buckets) return buckets.reduce((sum, { count }) => sum + count, 0);
+  return ((answer.events ?? answer.findings ?? answer.records) as unknown[]).length;
+}
+
+/** What is wrong with this answer, if anything. */
+export function problemWith(search: ExpectedSearch, text: string): string | undefined {
+  const name = `${search.tool} ${JSON.stringify(search.arguments)}`;
+  const answer = JSON.parse(text) as Fields;
+  const count = countIn(answer);
+  if (count !== search.count) return `${name}: ${count} events, not ${search.count}`;
+  if (answer.coverage) return `${name}: some records could not be read`;
+  if (text.includes(PASSWORD) || text.includes(SIGNATURE)) return `${name}: the answer shows an invented secret`;
+  if (search.hides && !answer.hiddenSecrets) return `${name}: no secret was hidden, so hiding was not measured`;
+  return undefined;
+}
+
+/** Runs the compiled server on the bundle, with the default settings of Node.js. */
+export async function measure(folder: string, expected: Expected): Promise<Measured> {
+  const peakFile = join(folder, "peak.txt");
+  // Runs in the server process when it ends. It changes no setting.
+  const writePeak =
+    'import { writeFileSync } from "node:fs"; ' +
+    'process.on("exit", () => writeFileSync(process.env.PEAK_FILE, String(process.resourceUsage().maxRSS * 1024)));';
+  const start = performance.now();
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: ["--import", `data:text/javascript,${encodeURIComponent(writePeak)}`, fileURLToPath(new URL("../tools/src/index.js", import.meta.url))],
+    env: { SEC_BACKEND: "local", SEC_BUNDLE: folder, PEAK_FILE: peakFile },
+    stderr: "ignore",
+    maxBufferSize: LARGEST_ANSWER,
+  });
+  const client = new Client({ name: "large-bundle", version: "1.0.0" });
+  await client.connect(transport);
+  const ask = async (name: string, args: Fields): Promise<string> => {
+    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: REQUEST_TIMEOUT_MS });
+    const [{ text }] = result.content as { text: string }[];
+    if (result.isError) throw new Error(`${name}: ${text}`);
+    return text;
+  };
+
+  const problems: string[] = [];
+  const searches: Measured["searches"] = [];
+  let loadingMs: number;
+  try {
+    // The lookup of an unknown ID reads all five sources.
+    await ask("query_state", { kind: "iam-users" });
+    await ask("get_original", { id: "unknown" });
+    loadingMs = performance.now() - start;
+    for (const search of expected) {
+      const before = performance.now();
+      const text = await ask(search.tool, search.arguments);
+      searches.push({ search, ms: performance.now() - before });
+      const problem = problemWith(search, text);
+      if (problem) problems.push(problem);
+    }
+  } finally {
+    await client.close();
+  }
+  return { loadingMs, searches, peakBytes: Number(readFileSync(peakFile, "utf8")), problems };
+}
+
+/** The targets that were missed, and the problems with the answers. */
+export function failuresOf({ loadingMs, searches, problems }: Measured): string[] {
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} seconds`;
+  return [
+    ...(loadingMs < LOADING_LIMIT_MS ? [] : [`Loading took ${seconds(loadingMs)}. The target is under ${seconds(LOADING_LIMIT_MS)}.`]),
+    ...searches
+      .filter(({ ms }) => ms >= SEARCH_LIMIT_MS)
+      .map(({ search, ms }) => `${search.tool} ${JSON.stringify(search.arguments)} took ${seconds(ms)}. The target is under ${seconds(SEARCH_LIMIT_MS)}.`),
+    ...problems,
+  ];
+}
+
+const inGigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+const inMegabytes = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
+
+/** A Markdown table for docs/ARCHITECTURE.md. */
+function report(folder: string, plan: BundlePlan, { loadingMs, searches, peakBytes }: Measured): string {
+  const size = readdirSync(folder).filter((file) => /\.jsonl?$/.test(file)).reduce((sum, file) => sum + statSync(join(folder, file)).size, 0);
+  const events = Object.values(plan).reduce((sum, count) => sum + count, 0);
+  const slowest = searches.reduce((a, b) => (b.ms > a.ms ? b : a));
+  const rows = [
+    ["Machine", `${cpus()[0].model}, ${inGigabytes(totalmem())} of memory, ${type()} ${release()}`],
+    ["Node.js", process.version],
+    ["Date", new Date().toISOString().slice(0, 10)],
+    ["Command", "`npm run benchmark`"],
+    ["Bundle", `${events.toLocaleString("en-US")} events, ${inMegabytes(size)}`],
+    ["CloudTrail file", `${plan.cloudTrail.toLocaleString("en-US")} events, ${inMegabytes(statSync(join(folder, "cloudtrail-mgmt.jsonl")).size)}`],
+    ["Loading", `${(loadingMs / 1000).toFixed(1)} seconds`],
+    ["Slowest search", `${(slowest.ms / 1000).toFixed(2)} seconds, \`${slowest.search.tool}\` with \`${JSON.stringify(slowest.search.arguments)}\``],
+    ["Searches", String(searches.length)],
+    ["Peak memory of the server", inGigabytes(peakBytes)],
+  ];
+  return ["| What | Result |", "|---|---|", ...rows.map(([what, result]) => `| ${what} | ${result} |`)].join("\n");
+}
+
+async function main(): Promise<void> {
+  const folder = mkdtempSync(join(tmpdir(), "large-bundle-"));
+  try {
+    console.log(`Generating the bundle in ${folder}`);
+    const expected = generateBundle(folder, FULL_PLAN);
+    if (statSync(join(folder, "cloudtrail-mgmt.jsonl")).size <= LARGEST_TEXT) {
+      throw new Error("The CloudTrail file is too small to prove that a file can be longer than the longest text.");
+    }
+    console.log("Measuring the server");
+    const measured = await measure(folder, expected);
+    console.log(`\n${report(folder, FULL_PLAN, measured)}\n`);
+    const failures = failuresOf(measured);
+    for (const failure of failures) console.error(failure);
+    if (failures.length > 0) process.exitCode = 1;
+  } finally {
+    if (process.argv.includes("--keep")) console.log(`The bundle is still in ${folder}`);
+    else rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// Run only when invoked directly, as in score.ts.
+function isMainModule(metaUrl: string): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
+if (isMainModule(import.meta.url)) await main();

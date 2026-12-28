@@ -78,7 +78,8 @@ and prioritized remediation.
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs
-  - `get_original`: return the unmodified log record behind any event or finding
+  - `get_original`: return the log record behind any event or finding, exactly as it was
+    written except for [hidden secrets](#hidden-secrets)
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
@@ -317,8 +318,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/architecture.html](./docs/product/architecture.html): architecture
   diagrams, today and planned
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
-- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, and
-  the limits of each evidence source
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, the
+  limits of each evidence source, and the size of evidence that was measured
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow
@@ -334,9 +335,33 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - **No other tools.** The Claude Code adapter turns off shell, file and web tools on your
   machine (see [adapters/claude-code/README.md](./adapters/claude-code/README.md)).
 - **Your AI host still sees the evidence.** Tool results go to the model provider of the
-  host you use, for example Anthropic when you use Claude Code.
+  host you use, for example Anthropic when you use Claude Code. Known kinds of secret are
+  hidden first; everything else is sent as it is.
 - **Drafts, not actions.** The agent presents assessments and stakeholder messages as
   drafts for review. It recommends remediation; it has no tools to perform it.
+
+### Hidden secrets
+
+Logs can hold passwords and keys. Every tool replaces known kinds of secret with a marker such
+as `[hidden: AWS secret key]`, also in original records and in errors. The field
+`hiddenSecrets` counts them. These kinds are known:
+
+| Kind | What is recognized |
+|---|---|
+| `private key` | A PEM block that starts with `-----BEGIN … PRIVATE KEY-----` |
+| `AWS secret key` | The value of a name like `secretAccessKey`, and a key joined to its access key ID by `:` |
+| `AWS session token` | The value of a name like `sessionToken` or `X-Amz-Security-Token` |
+| `presigned URL signature` | `X-Amz-Signature`, and `Signature` in a URL that also has `AWSAccessKeyId` |
+| `authorization` | Bearer tokens, basic sign-ins and JSON Web Tokens |
+| `password in a URL` | The password in `scheme://user:password@host` |
+| `password or secret` | The value of a name that ends like `password`, `passwd`, `clientSecret`, `secretString` or `privateKey` |
+| `GitHub or Slack token` | Tokens with a published prefix, such as `ghp_` or `xoxb-` |
+
+- **Other secrets are not found.** An answer without a marker can still hold one, for example
+  an API key of another product or a secret in base64. Check your logs before you share them
+  with an AI host.
+- **Access key IDs and user names are kept,** and so are addresses, because they are evidence.
+- **The files on disk are not changed.** Open the file yourself to see a hidden value.
 
 ## Security
 

@@ -1,10 +1,12 @@
 id: originals-kept-in-memory
 type: decision
 name: Keep originals in memory
-description: Lines share their text with raw_data in the event. Reading the file again on request
-  was rejected, because it can change while the server runs.
+description: Records stay in memory as the bytes of their text, and the event is made again when it
+  is returned (see keep-bytes-and-filter-values). Reading the file again on request was rejected,
+  because it can change while the server runs.
 confidence: 0.9
 source: .aidlc/state/20261227-evidence-honesty/design.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T18:47:41.428Z
+lastVerified: 2026-12-28T22:06:35.570Z
+metadata: {}

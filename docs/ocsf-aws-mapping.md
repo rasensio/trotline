@@ -305,6 +305,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
 |---|---|---|---|
+| `hiddenSecrets` | None | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `account` | `cloud.account.uid`, `actor.user.account.uid` | `cloud.account.uid`, `user.account.uid` | One value for the whole answer, not for each event: the account found most often among the CloudTrail events, or `unknown`. For an event without `cloud.account.uid`, the tool counts the account of the caller, which is the second path. |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
@@ -343,6 +344,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | Detection Finding (2004) | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
@@ -375,6 +377,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | DNS Activity (4003) | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
@@ -407,6 +410,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | Network Activity (4001) | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
@@ -444,6 +448,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | Datastore Activity (6005) | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
@@ -464,7 +469,8 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 ## The original record: `get_original`
 
-`get_original` returns the unmodified record behind an event of any of the five logs.
+`get_original` returns the record behind an event of any of the five logs, as the source wrote it.
+Only known kinds of secret in it are replaced by a marker.
 
 ### Filters of `get_original`
 
@@ -476,10 +482,11 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Returned field | OCSF path | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `backend`, `account` | None | Say where the evidence comes from, as in the other tools. |
 | `found`, `note` | None | Describe the answer. `note` is returned only when no record has the ID. |
 | `file` | None | The name of the evidence file that holds the record. |
-| `original` | None | The record as the source wrote it, always as text. It is not taken from `raw_data`, which holds a finding as it was written again after parsing. |
+| `original` | None | The record as the source wrote it, always as text, with known secrets hidden. It is not taken from `raw_data`, which holds a finding as it was written again after parsing. |
 
 ### How a record gets its ID
 
@@ -508,6 +515,7 @@ happened, so neither has a path in the classes used here.
 
 | Returned field | OCSF path | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `backend`, `account` | None | Say where the snapshot comes from. There is no event to carry them. |
 | `kind`, `count` | None | Describe the answer. |
 | `records[].kind`, `records[].id`, `records[].region`, `records[].attributes` | None | Describe a resource as it was when the snapshot was taken, not something that happened. |
@@ -522,6 +530,7 @@ happened, so neither has a path in the classes used here.
 
 | Returned field | OCSF path | Notes |
 |---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `query.event`, `query.techniqueId`, `query.tacticId`, `error` | None | Repeat the question, or say what was wrong with it. |
 | `techniques[].id`, `techniques[].name`, `techniques[].parentId`, `techniques[].tactics[].id`, `techniques[].tactics[].name`, `techniques[].tactics[].shortName` | None | Name a technique in the catalog. No event is involved. |
 | `techniques[].description`, `techniques[].detection`, `techniques[].mitigation`, `techniques[].cloudtrailEvents`, `techniques[].awsServices` | None | Guidance from the catalog. |
@@ -778,7 +787,7 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 
 | Answer | Before | Now | Reason |
 |---|---|---|---|
-| Every event and finding | Had no ID of its own. | `original.id` names its record, and `get_original` returns that record unmodified. | An analyst can check a claim against the source. |
+| Every event and finding | Had no ID of its own. | `original.id` names its record, and `get_original` returns that record as it was written. | An analyst can check a claim against the source. |
 | Any field with a missing value, except those that "Gaps in the answers" leaves out | Empty text, `null`, or `-` in S3 access and flow logs. | `not provided by source`, and `notProvided` names the field. | An empty value looks like a real one. |
 | `principal`, `severity`, `eventCategory` and `readOnly` without a value | `unknown`, `0`, `Management` and `null`. | `not provided by source`, and `notProvided` names the field. | Nobody recorded those values. |
 | A value that cannot be read: a port or a count that cannot be right, a score that is not a number, a list or an object | Shown as missing. | `not readable`, and `notReadable` names the field. | The source supplied something, so it is no gap in the source. |
@@ -795,6 +804,13 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | Tool and filter | Before | Now | Reason |
 |---|---|---|---|
 | `evidence_search`, `evidence_aggregate`: `errorsOnly` | Found only events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it missed them. | Finds every event whose `status_id` is Failure (2), so it finds them too. Their `errorCode` is `null`. In `evidence_search` they count towards `limit`, so a cut answer can hold fewer events with an error code than before. | A failed sign-in is often the first sign of an attack, and must not be missing from a search for failures. |
+
+### Answers that changed to hide secrets
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Any answer that holds a known kind of secret, also in `raw`, `original` and names of fields | Returned the secret. | A marker such as `[hidden: AWS secret key]` stands in its place, and `hiddenSecrets` counts the places. | Answers go to a model provider. |
+| `query_state` with an `account-state.json` that is not valid JSON | Failed with a message that could quote the file. | Fails with a fixed message. | An error must not show content of the evidence. |
 
 ### Values that come from the original record
 

@@ -55,6 +55,9 @@ For a starting report on the bundled sample, see the scenario description in
 
 ## What the session can and can't do
 
+- **Known secrets are hidden.** The tools replace known kinds of secret in the evidence before
+  Claude sees it, also in original records. Other secrets are not found: see
+  [Hidden secrets](../../README.md#hidden-secrets).
 - **No shell, file, or web tools.** `start.sh` turns off Claude Code's built-in tools
   (`--tools ""`), so the agent can't change files or run commands.
 - **No other MCP servers.** Servers you have configured elsewhere are not loaded

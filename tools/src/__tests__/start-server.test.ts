@@ -2,53 +2,25 @@ import { afterAll, beforeAll, beforeEach, describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
-  cpSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir, userInfo } from "node:os";
-import { fileURLToPath } from "node:url";
-import { basename, dirname, join } from "node:path";
+import { userInfo } from "node:os";
+import { join } from "node:path";
+import { ROOT, compileCopy } from "./compiled-server.js";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, "..", "..", "..");
-const COPIED = [
-  "tools/src",
-  "catalog",
-  "bin",
-  "adapters",
-  "evidence/sample-incident",
-  "evidence/demo-incident",
-  "package.json",
-  "tsconfig.json",
-];
 const RUN_LIMIT_MS = 20_000;
 
-/** A copy of the repository, compiled here so that an old dist/ is never tested. */
 let copy: string;
 /** A folder whose only command is the Node.js that runs this test. */
 let nodeOnly: string;
 
 beforeAll(() => {
-  copy = realpathSync(mkdtempSync(join(tmpdir(), "start-server-")));
-  for (const path of COPIED) {
-    cpSync(join(ROOT, path), join(copy, path), {
-      recursive: true,
-      filter: (source) => basename(source) !== "__tests__",
-    });
-  }
-  symlinkSync(join(ROOT, "node_modules"), join(copy, "node_modules"));
-  const build = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "."], {
-    cwd: copy,
-    encoding: "utf8",
-  });
-  expect(build.status, build.stdout).toBe(0);
+  copy = compileCopy("start-server");
 
   nodeOnly = join(copy, "node-only");
   mkdirSync(nodeOnly);

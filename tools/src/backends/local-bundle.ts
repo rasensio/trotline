@@ -48,72 +48,37 @@ import {
   loadList,
   type AwsSource,
   type LoadedFile,
-  type LoadedRecord,
+  type StoredRecord,
   type UnusableCounts,
 } from "./aws-records.js";
 import { toCloudTrailEvent, toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
-import {
-  accountOf,
-  bucketOf,
-  callerOf,
-  descriptionOf,
-  findingTypeOf,
-  flowActionOf,
-  flowSourceOf,
-  flowTargetOf,
-  flowTargetPortOf,
-  instanceOf,
-  isFailure,
-  keyOf,
-  operationOf,
-  queryNameOf,
-  readOnlyOf,
-  regionOf,
-  resourceTypeOf,
-  s3OperationOf,
-  s3SourceOf,
-  scoreOf,
-  serviceOf,
-  sourceAddressOf,
-  titleOf,
-  userAgentOf,
-} from "./event-values.js";
-import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, readField, type ReturnedField } from "./gaps.js";
+import type { CloudTrailValues, DnsValues, FindingValues, FlowValues, S3Values } from "./filter-values.js";
 
 /**
  * Whether a filter with the words for a gap finds this record, because the source did not
- * supply one of the fields. So the key of a group can be used as a filter. A record that holds
- * the words as a real value is found by the filter itself, so nobody can hide behind them.
+ * supply the field. So the key of a group can be used as a filter. A record that holds the
+ * words as a real value is found by the filter itself, so nobody can hide behind them.
  */
-const lacks = (r: LoadedRecord, wanted: string, ...fields: ReturnedField[]): boolean =>
-  wanted === NOT_PROVIDED && fields.some((field) => readField(r, field).gap === "notProvided");
+const lacks = (wanted: string, isNotProvided: boolean): boolean => wanted === NOT_PROVIDED && isNotProvided;
 
-function matches(r: LoadedRecord, q: EventQuery, w: TimeWindow): boolean {
-  if (!inWindow(r.time, w)) return false;
-  const f = CLOUDTRAIL_FIELDS;
-  if (q.eventName && operationOf(r) !== q.eventName && !lacks(r, q.eventName, f.eventName)) return false;
-  if (q.eventSource && serviceOf(r) !== q.eventSource && !lacks(r, q.eventSource, f.eventSource)) return false;
-  if (q.region && regionOf(r) !== q.region && !lacks(r, q.region, f.awsRegion)) return false;
-  if (q.sourceIP && sourceAddressOf(r) !== q.sourceIP && !lacks(r, q.sourceIP, f.sourceIPAddress)) return false;
-  if (q.principal && !callerOf(r).toLowerCase().includes(q.principal.toLowerCase()) && !lacks(r, q.principal, f.principal)) return false;
+function matches({ time, values: v }: StoredRecord<CloudTrailValues>, q: EventQuery, w: TimeWindow): boolean {
+  if (!inWindow(time, w)) return false;
+  const lacksField = (wanted: string, mode: AggregationMode) => lacks(wanted, v.groups[mode].gap === "notProvided");
+  if (q.eventName && v.eventName !== q.eventName && !lacksField(q.eventName, "eventName")) return false;
+  if (q.eventSource && v.eventSource !== q.eventSource && !lacksField(q.eventSource, "eventSource")) return false;
+  if (q.region && v.region !== q.region && !lacksField(q.region, "region")) return false;
+  if (q.sourceIP && v.sourceIP !== q.sourceIP && !lacksField(q.sourceIP, "sourceIP")) return false;
+  if (q.principal && !v.principal.toLowerCase().includes(q.principal.toLowerCase()) && !lacksField(q.principal, "principal")) return false;
   // An event that does not say whether it only reads is kept for both values.
-  if (q.mutatingOnly === true && readOnlyOf(r) === true) return false;
-  if (q.mutatingOnly === false && readOnlyOf(r) === false) return false;
-  if (q.errorsOnly === true && !isFailure(r)) return false;
+  if (q.mutatingOnly === true && v.readOnly === true) return false;
+  if (q.mutatingOnly === false && v.readOnly === false) return false;
+  if (q.errorsOnly === true && !v.failed) return false;
   if (q.contains) {
-    const hay = `${operationOf(r)} ${callerOf(r)} ${userAgentOf(r)} ${sourceAddressOf(r)}`.toLowerCase();
+    const hay = `${v.eventName} ${v.principal} ${v.userAgent} ${v.sourceIP}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;
   }
   return true;
 }
-
-const GROUP_FIELDS: Record<AggregationMode, ReturnedField<string>> = {
-  eventName: CLOUDTRAIL_FIELDS.eventName,
-  principal: CLOUDTRAIL_FIELDS.principal,
-  sourceIP: CLOUDTRAIL_FIELDS.sourceIPAddress,
-  region: CLOUDTRAIL_FIELDS.awsRegion,
-  eventSource: CLOUDTRAIL_FIELDS.eventSource,
-};
 
 /** Fixed text, so that it never quotes a record. */
 const COVERAGE_NOTE =
@@ -122,14 +87,24 @@ const COVERAGE_NOTE =
   "Treat them as a visibility gap.";
 
 /** Where the records of a source are, and how they are read. */
-interface SourceFiles {
+interface SourceFiles<V> {
   files: string[];
-  load(path: string, source: AwsSource): LoadedFile;
-  source: AwsSource;
+  load(path: string, source: AwsSource<V>): LoadedFile<V>;
+  source: AwsSource<V>;
 }
 
+/** What filters read, for each source. */
+interface Values {
+  cloudTrail: CloudTrailValues;
+  dns: DnsValues;
+  flowLogs: FlowValues;
+  s3Access: S3Values;
+  findings: FindingValues;
+}
+type Sources = { [S in EvidenceSource]: SourceFiles<Values[S]> };
+
 /** In the order in which an ID is looked up. A broken findings.json must not hide a log line. */
-export const SOURCES: Record<EvidenceSource, SourceFiles> = {
+export const SOURCES: Sources = {
   cloudTrail: { files: ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"], load: loadLines, source: CLOUDTRAIL },
   dns: { files: ["dns-queries.jsonl"], load: loadLines, source: RESOLVER_DNS },
   flowLogs: { files: ["flow-logs.jsonl"], load: loadLines, source: FLOW_LOGS },
@@ -139,24 +114,25 @@ export const SOURCES: Record<EvidenceSource, SourceFiles> = {
 
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
-  private readonly loaded = new Map<EvidenceSource, LoadedFile>();
+  private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
   /** The records of the loaded sources, by ID. */
-  private readonly byId = new Map<string, LoadedRecord>();
+  private readonly byId = new Map<string, StoredRecord<unknown>>();
+  private accountId: string | undefined;
   private state: Record<string, unknown> | null = null;
 
   /** Only tests give other sources. */
   constructor(
     private readonly bundleRoot: string,
-    private readonly sources: Record<EvidenceSource, SourceFiles> = SOURCES,
+    private readonly sources: Sources = SOURCES,
   ) {
     this.name = `local-bundle:${bundleRoot}`;
   }
 
   /** Reads the files of a source once. */
-  private load(name: EvidenceSource): LoadedFile {
-    const known = this.loaded.get(name);
+  private load<S extends EvidenceSource>(name: S): LoadedFile<Values[S]> {
+    const known: LoadedFile<Values[S]> | undefined = this.loaded[name];
     if (known) return known;
-    const { files, load, source } = this.sources[name];
+    const { files, load, source }: SourceFiles<Values[S]> = this.sources[name];
     const parts = files.map((file) => load(join(this.bundleRoot, file), source));
     const records = parts.flatMap((part) => part.records);
     // By the text of the time, so that the order stays the same for times with an offset.
@@ -167,12 +143,12 @@ export class LocalBundleBackend implements EvidenceBackend {
     }
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
-    const all = { records, counts };
-    this.loaded.set(name, all);
+    const all: LoadedFile<Values[S]> = { records, counts };
+    Object.assign(this.loaded, { [name]: all });
     return all;
   }
 
-  private loadEvents(): LoadedRecord[] {
+  private loadEvents(): StoredRecord<CloudTrailValues>[] {
     return this.load("cloudTrail").records;
   }
 
@@ -192,24 +168,25 @@ export class LocalBundleBackend implements EvidenceBackend {
     return undefined;
   }
 
-  /** The most common account across the bundle's events, or "unknown". */
+  /** The most common account across the bundle's events, or "unknown". Every tool asks for it. */
   async account(): Promise<string> {
+    if (this.accountId !== undefined) return this.accountId;
     const counts = new Map<string, number>();
-    for (const e of this.loadEvents()) {
-      const a = accountOf(e);
+    for (const { values } of this.loadEvents()) {
+      const a = values.account;
       if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
     }
     let best = "unknown";
     let max = 0;
     for (const [a, n] of counts) if (n > max) [best, max] = [a, n];
-    return best;
+    return (this.accountId = best);
   }
 
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
     const w = resolveWindow(query);
     const all = this.loadEvents().filter((e) => matches(e, query, w));
     const limit = query.limit ?? 100;
-    return all.slice(0, limit).map(toCloudTrailEvent);
+    return all.slice(0, limit).map((e) => toCloudTrailEvent(e.open()));
   }
 
   async aggregateEvents(
@@ -220,7 +197,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const filtered = this.loadEvents().filter((e) => matches(e, query, w));
     const buckets = new Map<string, AggregationBucket>();
     for (const e of filtered) {
-      const { value: key, gap } = readField(e, GROUP_FIELDS[mode]);
+      const { value: key, gap } = e.values.groups[mode];
       // A gap and a log that holds the same words are two groups.
       const group = `${gap ?? "value"} ${key}`;
       const bucket = buckets.get(group) ?? { key, count: 0, ...(gap && { gap }) };
@@ -234,25 +211,30 @@ export class LocalBundleBackend implements EvidenceBackend {
     const loaded = this.load("findings").records;
     const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
-    const all = region ? loaded.filter((r) => regionOf(r) === region || lacks(r, region, FINDING_FIELDS.region)) : loaded;
+    const all = region ? loaded.filter(({ values: v }) => v.region === region || lacks(region, v.regionNotProvided)) : loaded;
     const filtered = all.filter(
-      (r) =>
-        (!type || findingTypeOf(r).toLowerCase().includes(type.toLowerCase())) &&
-        (minSeverity === undefined || scoreOf(r) >= minSeverity) &&
-        (!resourceType || (resourceTypeOf(r) ?? "").toLowerCase().includes(resourceType.toLowerCase())) &&
-        (!needle || `${findingTypeOf(r)} ${titleOf(r)} ${descriptionOf(r)}`.toLowerCase().includes(needle)),
+      ({ values: v }) =>
+        (!type || v.type.toLowerCase().includes(type.toLowerCase())) &&
+        (minSeverity === undefined || v.score >= minSeverity) &&
+        (!resourceType || (v.resourceType ?? "").toLowerCase().includes(resourceType.toLowerCase())) &&
+        (!needle || `${v.type} ${v.title} ${v.description}`.toLowerCase().includes(needle)),
     );
     // Highest score first, so the most important alerts surface at the top.
-    filtered.sort((a, b) => scoreOf(b) - scoreOf(a));
-    return { total: all.length, findings: filtered.slice(0, query.limit ?? 100).map(toFinding) };
+    filtered.sort((a, b) => b.values.score - a.values.score);
+    return { total: all.length, findings: filtered.slice(0, query.limit ?? 100).map((r) => toFinding(r.open())) };
   }
 
   private loadState(): Record<string, unknown> {
     if (this.state) return this.state;
     const p = join(this.bundleRoot, "account-state.json");
-    this.state = existsSync(p)
-      ? (JSON.parse(readFileSync(p, "utf-8")) as Record<string, unknown>)
-      : {};
+    if (!existsSync(p)) return (this.state = {});
+    const written = readFileSync(p, "utf-8");
+    try {
+      this.state = JSON.parse(written) as Record<string, unknown>;
+    } catch {
+      // The message of the parser quotes the file, so it is not passed on.
+      throw new Error("account-state.json is not valid JSON.");
+    }
     return this.state;
   }
 
@@ -285,44 +267,44 @@ export class LocalBundleBackend implements EvidenceBackend {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("dns").records.filter(
-      (r) =>
-        inWindow(r.time, w) &&
+      ({ time, values: v }) =>
+        inWindow(time, w) &&
         (!query.sourceIP ||
-          sourceAddressOf(r) === query.sourceIP ||
-          instanceOf(r) === query.sourceIP ||
-          lacks(r, query.sourceIP, DNS_FIELDS.srcAddr)) &&
-        (!needle || queryNameOf(r).toLowerCase().includes(needle)),
+          v.source === query.sourceIP ||
+          v.instance === query.sourceIP ||
+          lacks(query.sourceIP, v.sourceNotProvided)) &&
+        (!needle || v.queryName.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map(toDnsQuery);
+    return out.slice(0, query.limit ?? 100).map((r) => toDnsQuery(r.open()));
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("flowLogs").records.filter(
-      (r) =>
-        inWindow(r.time, w) &&
+      ({ time, values: v }) =>
+        inWindow(time, w) &&
         (!query.sourceIP ||
-          flowSourceOf(r) === query.sourceIP ||
-          flowTargetOf(r) === query.sourceIP ||
-          lacks(r, query.sourceIP, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr)) &&
-        (!query.action || flowActionOf(r).toUpperCase() === query.action.toUpperCase()) &&
+          v.source === query.sourceIP ||
+          v.target === query.sourceIP ||
+          lacks(query.sourceIP, v.addressNotProvided)) &&
+        (!query.action || v.action.toUpperCase() === query.action.toUpperCase()) &&
         // A missing port is searched as the text "null".
-        (!needle || `${flowSourceOf(r)} ${flowTargetOf(r)} ${flowTargetPortOf(r)}`.toLowerCase().includes(needle)),
+        (!needle || `${v.source} ${v.target} ${v.targetPort}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map(toFlowLog);
+    return out.slice(0, query.limit ?? 100).map((r) => toFlowLog(r.open()));
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("s3Access").records.filter(
-      (r) =>
-        inWindow(r.time, w) &&
-        (!query.sourceIP || s3SourceOf(r) === query.sourceIP || lacks(r, query.sourceIP, S3_FIELDS.remoteIp)) &&
-        (!query.errorsOnly || isFailure(r)) &&
-        (!needle || `${bucketOf(r)} ${keyOf(r)} ${s3OperationOf(r)}`.toLowerCase().includes(needle)),
+      ({ time, values: v }) =>
+        inWindow(time, w) &&
+        (!query.sourceIP || v.source === query.sourceIP || lacks(query.sourceIP, v.sourceNotProvided)) &&
+        (!query.errorsOnly || v.failed) &&
+        (!needle || `${v.bucket} ${v.key} ${v.operation}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map(toS3AccessLog);
+    return out.slice(0, query.limit ?? 100).map((r) => toS3AccessLog(r.open()));
   }
 }

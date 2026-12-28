@@ -1,0 +1,13 @@
+id: watch-connections-with-async-hooks
+type: decision
+name: Watch for connections with async_hooks
+description: "The offline test loads a watcher into the real server with node --import and fails on
+  every connection, lookup, child process or worker that Node.js reports. Only spawnSync, execSync
+  and execFileSync are replaced, because Node.js does not report them. Replacing functions of net
+  and dns was rejected: it misses whatever nobody listed."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T22:06:35.722Z
+metadata: {}

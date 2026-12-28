@@ -80,7 +80,7 @@ describe("counts of records that cannot be used", () => {
     const odd = timeFirst ? '{"eventName":"Odd"}' : event("Odd");
     const { records, counts } = load([event("A"), odd, event("B")].join("\n"), source);
     expect(counts).toEqual({ notParsed: 0, unknownKind: 1, noUsableTime: 0 });
-    expect(records.map((r) => r.raw.eventName)).toEqual(["A", "B"]);
+    expect(records.map((r) => r.open().raw.eventName)).toEqual(["A", "B"]);
   });
 
   it(`do not hide a normalizer that gives no event (${ac(19)})`, () => {

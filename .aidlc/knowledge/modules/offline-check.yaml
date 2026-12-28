@@ -1,0 +1,15 @@
+id: offline-check
+type: module
+name: Offline check
+description: Runs the compiled server with offline/watch.mjs, which reports every connection, name
+  lookup, process or thread through async_hooks, and processes that the code waits for by replacing
+  three functions. It calls every tool. offline/attempt.mjs plants one attempt of each kind to prove
+  that the watcher sees it.
+confidence: 0.95
+source: tools/src/__tests__/offline.test.ts
+author: Rodrigo Asensio
+tags:
+  - security
+  - tests
+lastVerified: 2026-12-28T22:06:35.870Z
+metadata: {}

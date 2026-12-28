@@ -22,7 +22,7 @@ export type Gap = "notProvided" | "notReadable";
  * exception: null is an answer there, such as a call without an error.
  */
 export interface ReturnedEvent {
-  /** `getOriginal` returns the unmodified record for this ID. */
+  /** `getOriginal` returns the record for this ID, as the source wrote it. */
   original: { id: string };
   /** Names of the fields that the source did not supply. Left out when there are none. */
   notProvided?: string[];
@@ -218,7 +218,7 @@ export interface EvidenceBackend {
    */
   account(): Promise<string>;
 
-  /** The unmodified source record behind an event, or undefined when no record has this ID. */
+  /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;
 
   /** Search CloudTrail evidence. */

@@ -50,8 +50,8 @@ not the foundation.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result includes `account`, the AWS account ID the evidence comes
    from. The agent checks it against the case scope before investigating.
-4. `get_original` returns the unmodified record behind an event, so that a claim can be
-   checked against the source.
+4. `get_original` returns the record behind an event as the source wrote it, with known
+   secrets hidden, so that a claim can be checked against the source.
 5. `catalog_lookup` resolves observed events to techniques/tactics.
 6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
@@ -73,10 +73,12 @@ events, but still answer in the AWS shape:
 
 1. A **normalizer** in `tools/src/aws/` converts the records of one log source. There is one
    for each of CloudTrail, GuardDuty, Route 53 Resolver DNS, VPC Flow Logs and S3 access logs.
-2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It keeps each
-   event together with the exact text of its record, gives the record an ID, and counts the
-   records that cannot be used.
+2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It gives each
+   record an ID, and counts the records that cannot be used. An event is large, so it keeps only
+   the text of the record and the values that filters use, and makes the event again when it is
+   returned.
 3. `tools/src/backends/event-values.ts` reads the values that filters, groups and order use.
+   `filter-values.ts` names those of each source.
 4. `tools/src/backends/gaps.ts` decides, from the original record, which returned values the
    source did not supply and which cannot be read.
 5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
@@ -91,7 +93,7 @@ An analyst has to be able to tell "nothing happened" from "we could not see". So
 say three things:
 
 - **Where a claim comes from.** Every returned event has `original.id`, and `get_original` returns
-  the unmodified record for it. The ID comes from the file name and the content of the record, so
+  the record for it, as the source wrote it except for hidden secrets. The ID comes from the file name and the content of the record, so
   it stays the same when the evidence is loaded again.
 - **What the source did not supply.** Such a value is `not provided by source`, and the list
   `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
@@ -118,25 +120,69 @@ its ID, and, for each event, the expected fields that the source did not supply.
 event can be counted and shown. The tools do so in `coverage`.
 
 **Why the original is kept as it was given.** An analyst can then check an event against
-its source. The original can hold secrets. The tools do not hide them yet, in `raw` or in
-`get_original`.
+its source. The original can hold secrets, which the tools hide in every answer: see
+[Hiding secrets](#hiding-secrets).
 
 The tests try the contract on made-up Okta records. That converter is test code, not
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
 AWS field becomes, and which answers changed with the conversion.
 
+## Hiding secrets
+
+Tool results go to a model provider, so known kinds of secret are hidden in them first. All tools
+are added through one function in `tools/src/tools.ts`. A tool gives its data to that function,
+which writes the answer and hides secrets in the finished text. So a new field or a new tool cannot
+be forgotten. Errors are treated the same way.
+
+A secret is replaced by a marker that names its kind, such as `[hidden: private key]`. The field
+`hiddenSecrets` counts the places in the answer, by kind. A log can hold the words of a marker, so
+only this count proves that something was hidden. It is left out when nothing was.
+
+| Kind | What is recognized |
+|---|---|
+| `private key` | A PEM block, from `-----BEGIN … PRIVATE KEY-----` to its end line, or to the end of the text |
+| `AWS secret key` | The value of a name like `secretAccessKey`, and 40 characters joined to an access key ID by `:` |
+| `AWS session token` | The value of a name like `sessionToken` or `X-Amz-Security-Token` |
+| `presigned URL signature` | The value of `X-Amz-Signature`, and of `Signature` in a URL that also has `AWSAccessKeyId` |
+| `authorization` | What follows `Bearer` or `Basic` in an authorization value, and any JSON Web Token |
+| `password in a URL` | The part between `:` and `@` in `scheme://user:password@host` |
+| `password or secret` | The value of a name that ends like `password`, `passwd`, `clientSecret`, `secretString` or `privateKey` |
+| `GitHub or Slack token` | The published prefixes, such as `ghp_`, `github_pat_` and `xoxb-` |
+
+Names count in any letter case, with or without `_`, `-` and dots. Secrets are also found in JSON
+inside a text, behind JSON escapes, and percent-encoded.
+
+- **Other secrets are not found.** This includes a 40-character text without a name, because it
+  looks like a checksum, and anything in base64 or compressed. In text that is no
+  whole JSON, `null`, `true` and `false` are not hidden, nor is a number in JSON.
+- **A URL password with a `/`, `?` or `#` that is not percent-encoded is not always found.** It stays
+  when the part of it before that character is empty, a number, or begins with a comma or with a
+  number and a comma, because it then looks like a port or a list of hosts. In the other direction, a
+  URL with other text in place of the port, such as `http://host:${PORT}/x?to=bob@example.com`, is
+  hidden up to its last `@`.
+- **Access key IDs and user names are kept,** and so are ARNs and addresses: they are evidence.
+- **The files on disk are not changed,** and filters read the original values. So a search can
+  still tell whether a known secret is in a log. Filters such as `contains` also match a part of a
+  value. With many searches, a caller can work out a hidden value in a field that they search, such
+  as the user agent, one character at a time.
+
+**To add a kind,** add one entry to `SECRET_KINDS` in `tools/src/secrets/kinds.ts`, with the names
+or a function that finds the secret. Add its examples to `tools/src/__tests__/secret-examples.ts`,
+near matches to `hide-text.test.ts`, and a row to this table and to the one in the README. Tests
+fail until all of these are there.
+
 ## Safety model
 
 - **Local files only.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials. It has no code path into an AWS
-  account.
+  account. A test runs the real server, calls every tool, and fails when a connection is opened.
 - **The AI host is separate.** With an AI host, tool results still go to that host's
   model provider.
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
   it does not act on them. In the Claude Code adapter, the agent can use only the
   nine read-only tools; shell, file and web tools are turned off.
-- **No secrets in output.** The workflow forbids echoing secret values; the
-  evaluation scorer penalizes any secret that appears in output.
+- **No secrets in output.** The tools hide known kinds of secret, the workflow forbids echoing
+  secret values, and the evaluation scorer penalizes any secret that appears in output.
 
 ## Evidence sources and their limits
 
@@ -153,6 +199,38 @@ environment. Known limits:
   not proof that nothing happened.
 - **Automated findings** (`list_findings`) — empty if the bundle has no findings, for
   example because no GuardDuty detector was enabled.
+
+## Large bundles
+
+A log file can be larger than the longest text that Node.js allows (about 537 MB), because it is
+read in blocks. The server needs more memory than the files take on disk: their text stays in
+memory, so that answers never depend on later changes to the files. `findings.json` and
+`account-state.json` are still read as one text.
+
+The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
+`npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
+real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
+free disk space, and is not part of `npm test`. The last run:
+
+| What | Result |
+|---|---|
+| Machine | Apple M4 Pro, 24 GB of memory, macOS (Darwin 27.2.0) |
+| Node.js | v24.15.0 |
+| Date | 2026-12-28 |
+| Command | `npm run benchmark` |
+| Bundle | 500,000 events, 751 MB |
+| CloudTrail file | 450,000 events, 721 MB |
+| Loading, until every source was read | 5.5 seconds |
+| Slowest of 31 searches | 0.22 seconds, `evidence_aggregate` with `{"mode":"sourceIP"}` |
+| Peak memory of the server | 1.0 GB, and 1.3 GB in an earlier run |
+
+Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
+bundle has 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows
+with their number: when each of the 450,000 events had an address of its own, grouping by address
+took 2.0 seconds, most of it to move the answer of about 30 MB to the client.
+
+An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
+TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
 
 ## Sample data
 
