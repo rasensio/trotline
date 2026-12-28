@@ -27,6 +27,8 @@ The container ran the tracked files with the guard test change in them.
 
 Review finding F2 showed edits the guard test missed. A ninth guard test now compares the whole job with the expected lines. Six edits, tried one at a time, each fail it and passed the other eight: `ref: main` on the checkout, an unpinned action written on one line, no `persist-credentials`, no `package-manager-cache`, a `working-directory`, and a top-level `env`. A new action commit or Ubuntu version still passes. The full run on macOS, Node 24.15.0, now has 8 files and 63 tests. The Node 22 container was not run again.
 
+Review finding F7 showed that settings placed after an unindented comment were still missed. The guard test now ignores comment lines. Three such edits (an extra permission, a path filter on pushes, an unpinned action) passed all nine guard tests before the fix, and each now fails one.
+
 ## Coverage
 
 | Criterion | Evidence | Limit |

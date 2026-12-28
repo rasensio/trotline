@@ -5,15 +5,25 @@ reviewer: aidlc-reviewer
 
 # Whole-change review: run build and tests on every pull request
 
-First pass. Range: `git diff main...HEAD`, HEAD `a9904e964c9b0b8b2f560292370b4b4c4075e978`.
+Second and last pass, a re-review of the whole change. Range: `git diff main...HEAD`, HEAD `9fa89568ac587673a3a68715dab17805717e7c3b`. The first pass read `a9904e964c9b0b8b2f560292370b4b4c4075e978`.
 
-Check results from the brief, all on that commit, macOS, Node 24.15.0:
+Check results from the brief, all on HEAD with a clean tree, macOS, Node 24.15.0:
 
 - `npm run build` (also the typecheck): exit 0.
-- `npm test`: exit 0, 8 files, 62 tests.
-- `npm ci`: not rerun on this commit. `test-results.md` records a pass on Node 22.24.0.
-- Docs check: not run, the project has no such command.
+- `npm test`: exit 0, 8 files, 63 tests.
+- `npm ci`: not rerun on this commit. `test-results.md` records a pass on Node 22.24.0, before the ninth guard test was added.
+- Docs check and lint: not run, the project has no such command.
 - The workflow has not run on GitHub.
+- `gh repo view rasensio/trotline --json isFork,parent,visibility`: not a fork, no parent, public.
+
+Result of this pass:
+
+- **Earlier findings:** F2 and F3 hold as `resolved`. F1, F4, F5 and F6 still describe the change correctly; their text is from the first pass.
+- **F2:** `db177ca` adds a ninth guard test that cites `code-review F2`. It compares the top-level keys and every line of the job with the expected text. From reading it, each of the four kinds of edit in F2 changes a compared line and fails it. `test-results.md` records six such edits failing; this reviewer cannot run them.
+- **F3:** `db177ca` adds `--repo rasensio/trotline` to every `gh pr` command in both files, and the two copies agree. The reason no test can show it is valid. The result above confirms that the repository is not a fork.
+- **Security, project rules and compliance:** nothing new. The workflow, `package.json` and the lock file are unchanged since the first pass, and no compliance pack is installed.
+- **New hunks since the first pass:** the ninth guard test traces to F2, the `gh` command edits to F3, and the `test-results.md` paragraph to F2. The added `Review:` line in `unattended-stops.md` and the findings file are lifecycle records. No untraced hunk was found.
+- **New finding:** F7, minor.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security
@@ -61,4 +71,12 @@ Check results from the brief, all on that commit, macOS, Node 24.15.0:
 - **Section:** whole change
 - **Issue:** No pack installed. `aidlc compliance list` shows all six packs as "not installed", so there is no control to apply and no compliance file.
 - **Suggestion:** None.
+- **Status:** open
+
+## F7: The guard test ignores settings placed after an unindented comment [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/ci-workflow.test.ts:17-23, 91-93
+- **Issue:** Unconfirmed: `npm test` with one of the edits below in `ci.yml` settles it. The current workflow is correct and has no such comment. `topLevelBlock` ends a block at the first line that starts in column 1, and a comment there counts as one. YAML does not end the block there, so GitHub still reads the lines after it. The new top-level key check skips both comments and indented lines, so it does not see them either. From reading the code, all 9 guard tests pass with each of these edits: (1) `# note` and then `  issues: write` after `  contents: read`, which breaks AC-6; (2) `# note` and then `    paths: [docs/**]` after `    branches: [main]`, which skips most pushes to `main` and breaks AC-2; (3) `# note` and then `      - { uses: some/action@main }` after the last line, which breaks AC-8. The comment "This one rejects any other key too" is therefore not fully true. The effect is small: the edit is unusual, a reviewer would see it in the diff, and `test-results.md` already says that the test does not catch every case and that changes to `ci.yml` still need review.
+- **Suggestion:** In `topLevelBlock`, drop comment-only lines together with blank ones: `.filter((line) => !/^\s*(#|$)/.test(line))`. This also lets an indented comment line be added freely, as the test's own comment promises; today it fails the job comparison. Show that edits (1) to (3) then fail. Accepting the risk with a reason is also reasonable. A fix changes a file outside the instance directory, so steps 6 to 9 of the review skill would run again.
 - **Status:** open

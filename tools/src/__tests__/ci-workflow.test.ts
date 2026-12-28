@@ -13,9 +13,12 @@ function read(path: string): string {
 
 const workflow = read(".github/workflows/ci.yml");
 
-/** A top-level key and everything indented under it, without blank lines. */
+/**
+ * A top-level key and everything indented under it, without blank and comment lines.
+ * A comment in the first column does not end a YAML block (code-review F7).
+ */
 function topLevelBlock(key: string): string[] {
-  const lines = workflow.split("\n").filter((line) => line.trim() !== "");
+  const lines = workflow.split("\n").filter((line) => !/^\s*(#|$)/.test(line));
   const start = lines.findIndex((line) => line.startsWith(`${key}:`));
   if (start === -1) return [];
   const length = lines.slice(start + 1).findIndex((line) => /^\S/.test(line));
