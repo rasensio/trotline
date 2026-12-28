@@ -1,0 +1,10 @@
+id: incomplete-records-through-client
+type: decision
+name: Test incomplete records through an in-memory MCP client
+description: incomplete-records.test.ts calls the tools as a client does, because list_findings
+  sorts and cuts in tools.ts. Calling the backend directly was rejected.
+confidence: 0.9
+source: .aidlc/state/20261228-incomplete-record-answers/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:31:10.494Z

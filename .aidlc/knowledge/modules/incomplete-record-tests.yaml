@@ -1,0 +1,12 @@
+id: incomplete-record-tests
+type: module
+name: Incomplete-record tests
+description: What the tools answer today for made-up incomplete and unusual AWS records, called
+  through an MCP client. Records are in tools/src/__tests__/fixtures/incomplete-bundle/. The answers
+  are the current ones, not the right ones; they change only with a listed difference in
+  docs/ocsf-aws-mapping.md.
+confidence: 0.9
+source: tools/src/__tests__/incomplete-records.test.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:35:14.621Z
