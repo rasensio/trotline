@@ -34,3 +34,31 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief carries no compliance check output, so there are no controls to apply and no compliance file.
 - **Suggestion:** None.
 - **Status:** open
+
+## F5: No new findings — security (re-review) [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at ee4b99e; fix commit 40483e8
+- **Issue:** Read the whole change again from the merge base. The F1 fix holds. `adapters/codex/README.md:82-90` adds step 5, which checks for the `=== PHASE 1:` header and says the tool list does not prove the profile loaded. The Note at :118-120 now allows for an old `sec_tools` block. The same check is in the release plan (`deployment-record.md:52`), in entry 8 of `unattended-stops.md`, and in `design.md:59` and `:163`. The test "tells the analyst to look for a header that only the investigator prints (code-review F1)" in `tools/src/__tests__/generated-prompts.test.ts` asserts three things: the guide names the header, the generated prompt prints it, and the root `AGENTS.md` does not contain it. The brief reports that this test failed on the guide before the fix (1 failed, 74 passed) and that `npm test` passes on ee4b99e (exit 0, 75 tests). One limit remains by design: the header can only be seen after the first message is sent, so a session without the profile still receives the event description once. Writes remain blocked by `--sandbox read-only` and IAM. 40483e8 touches no trust boundary beyond those named in F1: it changes prose, records and one test that reads files. ee4b99e changes only status lines in this file. No secret appears in the diff. `package.json` and `package-lock.json` are unchanged, so the two `npm audit` advisories (run on 0df183b) do not come from this change.
+- **Suggestion:** None.
+- **Status:** open
+
+## F6: The release plan leaves the test profile behind when Codex fails to start [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-free-root-agent-instructions/deployment-record.md:41, :50 and :54; .aidlc/state/20261227-free-root-agent-instructions/unattended-stops.md:69
+- **Issue:** The F2 fix holds for the case it named: the "already exists" sentence is now directly under step 2, and step 5 no longer deletes a profile the person already had. It leaves one gap, because step 5 is worded "Only if step 2 started Codex" where F2 suggested "only if step 2 created the file".
+  - **The gap.** In step 2, `sed` writes `~/.codex/investigator.config.toml` before `codex` runs. If Codex then exits with an error, the file exists but Codex did not start, so step 5 does not apply. "If it does not match" says only to send back the error. A start error, for example one about the model instructions, is the failure this check exists to catch.
+  - **The consequence.** The profile stays and points at this worktree. On a retry, `test ! -e` stops the chain silently, and the sentence under step 2 tells the person not to delete the file, although step 2 created it.
+  - **Inconsistent records.** Entry 8 in `unattended-stops.md` has the right condition ("only if this command created it"). The two records also disagree on what to send back when the file already exists: entry 8 says "send its contents instead", the plan says "send back that it exists".
+  - **Not confirmed by this pass.** The brief's results are from macOS with Node 24.15.0 only. The Linux Node 22 run in `test-results.md:15`, which the plan's checklist marks done, has no result here. `npm test` on Node 22 in "Build and test" on the pull request (release plan step 2) settles it.
+- **Suggestion:** Word step 5 as "If step 2 got past the build without stopping silently, it created the profile: leave Codex if it started, and run `rm ~/.codex/investigator.config.toml`". Add the same removal to "If it does not match". Make entry 8 and the plan ask for the same thing when the file already exists.
+- **Status:** open
+
+## F7: One copy of the claim corrected for F1 remains in `design.md` [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-free-root-agent-instructions/design.md:129 (D-1, Why)
+- **Issue:** `.aidlc/skills/aidlc-code-review.md`, step 4: "A fix that corrects a claim first searches this instance's records under `.aidlc/state/<instance>/` ... for the same claim, and corrects every copy in the same commit." 40483e8 corrected the claim that sessions without the profile have no investigation tools in `adapters/codex/README.md:118-120`, and corrected `design.md:59` and `:163`. D-1 in the same file still says "The tools also stop loading in every other Codex session." That is true only once the old `[mcp_servers.sec_tools]` block is removed from `~/.codex/config.toml`, which is the condition F1 was about. No other copy was found in `requirements.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `roadmap-item.md`, the two knowledge entries under `.aidlc/knowledge/decisions/`, or the docs outside the adapter. Otherwise this lens is unchanged from F3: the new test follows the style guide, and there is still no constitution and no decision register (`.aidlc/decisions/decision-register.md` does not exist).
+- **Suggestion:** Change the sentence to "The tools also stop loading in every other Codex session, once the old `sec_tools` block is removed from `~/.codex/config.toml`." No test can show it: the change is to a design record.
+- **Status:** open

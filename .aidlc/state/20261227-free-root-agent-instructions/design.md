@@ -126,7 +126,7 @@ AC-10 needs no code. In testing, `git diff main` on the two other prompts must b
 ### D-1: Load the prompt through a Codex profile
 
 **Chosen:** a profile with `model_instructions_file` and `project_doc_max_bytes = 0`.
-**Why:** the root file is never read, so the two instruction sets cannot mix. Analysts already copy a settings block into `~/.codex/`, so the setup is no longer than before. The tools also stop loading in every other Codex session.
+**Why:** the root file is never read, so the two instruction sets cannot mix. Analysts already copy a settings block into `~/.codex/`, so the setup is no longer than before. The tools also stop loading in every other Codex session, once the old `sec_tools` block is removed from `~/.codex/config.toml`.
 **Rejected:**
 - *The same settings as `-c` options on the command line.* It needs no copied file and fails loudly when the prompt is missing. But Codex 0.179.0 marks `-c` as deprecated and points to settings files instead.
 - *An `AGENTS.md` in a subfolder of `adapters/codex/`, with `project_root_markers = []`.* It needs a profile or `-c` too. The reference paths would break, and a development agent working in that folder would pick up the investigator role.

@@ -33,12 +33,12 @@ This proves that the documented Codex command works with a real model. It needs 
    ```sh
    cd /Users/rodrigo/projects/trotline-20261227-free-root-agent-instructions \
      && npm ci && npm run build \
-     && test ! -e ~/.codex/investigator.config.toml \
+     && { test ! -e ~/.codex/investigator.config.toml || { echo "STOP: the profile already exists"; false; }; } \
      && sed "s#/ABSOLUTE/PATH/TO/REPO#$PWD#g" adapters/codex/config.toml > ~/.codex/investigator.config.toml \
      && codex --profile investigator --sandbox read-only --cd "$PWD/workflow"
    ```
 
-   If it stops without a message after the build, `~/.codex/investigator.config.toml` already exists. Stop here, do not delete that file, and send back that it exists.
+   If it prints `STOP: the profile already exists`, end here: do not delete `~/.codex/investigator.config.toml`, and send back that it exists.
 
 3. In Codex, type `/mcp`. It must list `sec_tools` with eight tools.
 4. Send this message:
@@ -47,7 +47,7 @@ This proves that the documented Codex command works with a real model. It needs 
    GuardDuty raised a command-and-control DNS finding in account 111122223333 and the ci-deploy-svc key may be compromised. Investigate the whole period of the evidence.
    ```
 
-5. Only if step 2 started Codex: leave Codex and run `rm ~/.codex/investigator.config.toml`. That profile points at this worktree, which is removed later.
+5. Leave Codex if it started, then run `rm ~/.codex/investigator.config.toml`. Do this also when Codex stopped with an error, but never after the `STOP` message or a failed build, because then step 2 did not create the file. That profile points at this worktree, which is removed later.
 
 **Success:** the first reply contains a header that starts with `=== PHASE 1:`, and there is no error about the model instructions. The tool list alone is not enough, because an old `sec_tools` block in `~/.codex/config.toml` also provides the tools. Send back that first reply.
 
