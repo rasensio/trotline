@@ -56,3 +56,19 @@
 **Decided:** ended the session once testing was complete; review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 8. AC-2 made more exact in review — review-wording
+
+**Source:** `code-review.md.review.md`, F2, F3 and F11
+**Instruction:** "a copy set up for AWS before 2026-12-28 can still reach the account until it is rebuilt" (AC-2, as the roadmap item words it)
+**Decided:** `README.md` and AC-2 now say that a copy set up for AWS and built before the project stopped connecting on 2026-12-28 can reach the account until it is rebuilt and the tool server is restarted.
+**Type:** interpretation
+**Why:** a running server keeps the old code after a rebuild, and a copy built earlier on the same day has it too. The scope does not change. To switch, restore the sentence in `README.md`, `guides.test.ts`, `design.md` and AC-2.
+
+## 9. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release.

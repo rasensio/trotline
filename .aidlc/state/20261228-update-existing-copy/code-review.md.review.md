@@ -87,3 +87,52 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed, per the brief. No compliance check was run, no control applies, and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F9: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 8f2c3b9
+- **Issue:** Re-review. The whole change was read again from the merge base, not only fix commit 6fef275.
+  - **Trust boundaries touched:** still none in code that runs in the product. The fix changes three lines of `README.md`, one assertion string and two added assertions in `tools/src/__tests__/guides.test.ts`, the copy of both in `design.md`, and four decision entries. The test still reads only `README.md` at a fixed path.
+  - **Secrets:** none in the diff, including the decision entries and the instance records. The section still shows no credential value.
+  - **The new warning against the code:** "A copy that was set up for AWS and built before that change can still reach the account until you rebuild it and restart the tool server."
+    - `bin/sec-tools-server.sh:15-20,92` starts whatever is in `dist/`, so the build decides which code runs.
+    - `tools/src/config.ts:27-32` refuses `SEC_BACKEND=aws` only once it is compiled.
+    - A process that is already running keeps the code it loaded, so the restart is needed.
+    - Merge 085ae61 is dated 2026-12-28 09:40 -0500, so "stopped connecting to AWS on 2026-12-28" is correct.
+  - **Advice to delete:** unchanged, and now pinned by a test (F4).
+  - **Dependencies:** `package.json` and `package-lock.json` are not in the diff. `npm audit` at 8f2c3b9 reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: The four resolved findings are fixed by 6fef275, and its hunks trace [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 6fef275; whole change at 8f2c3b9
+- **Issue:** Re-review. Each finding marked `resolved` was checked against the commit it names.
+  - **F2, confirmed:** README.md:208-210 now ends the access at "rebuild it and restart the tool server". `guides.test.ts:219-222` pins the whole sentence and cites `code-review F2, F3`. The README before the fix does not contain that sentence, so the test fails on it.
+  - **F3, confirmed:** the same sentence now says "built before that change", so what decides is the build and not the day of setup. Same test.
+  - **F4, confirmed:** `guides.test.ts:223-225` adds the two `toContain` lines and cites `code-review F4`. `test-results.md`, "After the review fixes", records that removing either sentence fails the test.
+  - **F6, confirmed:** `update-section-avoids-rejected-names.yaml:7` names the design, and three new entries cover decisions 2 to 4, each with the same `source`. The status gives the reason no test can show it.
+  - **Check results:** `npm run clean && npm run build` exit 0 and `npm test` exit 0 with 12 test files and 209 tests, both on 8f2c3b9. The count is unchanged because the fix adds assertions to an existing test. Linux with Node 22 was not run; only CI on the pull request runs it.
+  - **Tracing of the fix:** every hunk of 6fef275 traces to F2, F3, F4 or F6. Commit 8f2c3b9 touches only `code-review.md.review.md` and `test-results.md`. The README section and the test code are still word for word the copies in `design.md`.
+  - **The new text against the existing check:** the section contains no match for any `LIVE_AWS` pattern, so AC-4 holds with no exception.
+  - **Left as it was:** `design.md` (Summary) and `code-complete.md` still say the existing test "does not change", though its title now cites AC-4. F5 recorded this in the first pass. It is not a claim the fix corrected.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: AC-2 in `requirements.md` still states the claim that F2 and F3 corrected [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261228-update-existing-copy/requirements.md, AC-2 and the second user story; README.md:202
+- **Issue:** `.aidlc/skills/aidlc-code-review.md`, step 4: "A fix that corrects a claim first searches this instance's records under `.aidlc/state/<instance>/` ... for the same claim, and corrects every copy in the same commit." Commit 6fef275 corrected `README.md`, the test and `design.md`, but left these copies.
+  - **`requirements.md`, AC-2:** "a copy set up for AWS before 2026-12-28 can still reach the account until it is rebuilt". The README no longer says this, on purpose, yet the test title still cites AC-2. Someone who checks the section against the criterion finds a different date rule and no restart, with nothing to say which is right.
+  - **`requirements.md`, second user story:** "the old access stays until I rebuild". Same claim.
+  - **`README.md:202`, weaker:** "The old server keeps running until you rebuild". This is AC-1's wording and the next sentence gives the restart, so a reader is not misled. It is noted only because it names the same moment as the sentence F2 changed.
+  - **Not counted:** `roadmap-item.md` is the input the instance was promoted from, not a record this instance wrote.
+- **Suggestion:** Take one of the two.
+  - **Correct the record:** add to AC-2 that the review changed the wording to "built before that change ... until you rebuild it and restart the tool server (code-review F2, F3)", and change the user story to match. That edit is inside the instance directory. README.md:202 can stay.
+  - **Accept the risk:** mark this `accepted-risk`, on the ground that the README, the test and `design.md` agree and the criterion's intent is met.
+
+  No test can show this; it is a records-only change.
+- **Status:** resolved (3d802da). AC-2 and the user story corrected; README.md:202 stays, because the next sentence gives the restart. No test can show this; it is a records-only change.
