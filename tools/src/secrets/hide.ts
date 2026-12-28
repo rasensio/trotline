@@ -155,10 +155,107 @@ function searchAsWritten(view: View, name: string | undefined, places: Place[]):
 
 /** Adds the places in this text, and in what it holds in another form. */
 function search(view: View, name: string | undefined, levels: number, places: Place[]): void {
+  if (levels > 0 && isObjectOrList(view.text)) return walk(view, levels - 1, places);
   searchAsWritten(view, name, places);
   if (levels === 0 || !/[\\%]/.test(view.text)) return;
   const decoded = decode(view, ESCAPED_OR_ENCODED);
   if (decoded) search(decoded, name, levels - 1, places);
+}
+
+// --- JSON --------------------------------------------------------------------
+
+/** Fields that name the value beside them, as in `{"name": "DB_PASSWORD", "value": "…"}`. */
+const PAIR_NAMES = new Set(["name", "key", "parametername", "parameterkey"]);
+const PAIR_VALUES = new Set(["value", "parametervalue"]);
+/** An object has one or two of them. The limit is for hostile records. */
+const MOST_PAIR_NAMES = 4;
+
+/** An object or a list that the walk is in. */
+interface Open {
+  isList: boolean;
+  /** The field that the next value belongs to. A list passes on its own. */
+  field: string | undefined;
+  /** The next string is the name of a field. */
+  nameIsNext: boolean;
+  /** The names and values of a pair in this object. */
+  pair: { names: string[]; values: View[] };
+}
+
+function isObjectOrList(text: string): boolean {
+  if (!/^\s*[[{]/.test(text)) return false;
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    // The message quotes the text, so it is not passed on.
+    return false;
+  }
+}
+
+/** The position of the quote that ends the string whose text starts at `from`. */
+function endOfString(json: string, from: number): number {
+  let end = from;
+  while (json[end] !== '"') end += json[end] === "\\" ? 2 : 1;
+  return end;
+}
+
+/** Adds the whole value when the name of its field says that it is secret. */
+function hideByName(value: View, name: string | undefined, places: Place[]): void {
+  const kind = name === undefined ? undefined : kindOfName(name);
+  if (kind && !NOT_A_SECRET.test(value.text)) places.push({ start: value.at(0), end: value.at(value.text.length), kind });
+}
+
+/**
+ * Adds the places in JSON text, which must be valid. It keeps its own list of what is open, so
+ * that deeply nested evidence cannot exhaust the call stack.
+ */
+function walk(json: View, levels: number, places: Place[]): void {
+  const { text } = json;
+  const open: Open[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const inside = open.at(-1);
+    switch (text[i]) {
+      case "{":
+        open.push({ isList: false, field: undefined, nameIsNext: true, pair: { names: [], values: [] } });
+        break;
+      case "[":
+        open.push({ isList: true, field: inside?.field, nameIsNext: false, pair: inside?.pair ?? { names: [], values: [] } });
+        break;
+      case "]":
+        open.pop();
+        break;
+      case "}":
+        for (const name of inside!.pair.names) {
+          for (const value of inside!.pair.values) {
+            hideByName(value, name, places);
+            searchAsWritten(value, name, places);
+          }
+        }
+        open.pop();
+        break;
+      case ",":
+        inside!.nameIsNext = !inside!.isList;
+        break;
+      case '"': {
+        const start = i + 1;
+        i = endOfString(text, start);
+        const written: View = { text: text.slice(start, i), at: (index) => json.at(start + index) };
+        const value = decode(written, ESCAPED) ?? written;
+        if (inside?.nameIsNext) {
+          inside.nameIsNext = false;
+          inside.field = value.text;
+          search(value, undefined, levels, places);
+          break;
+        }
+        const field = inside?.field;
+        hideByName(value, field, places);
+        search(value, field, levels, places);
+        const pairField = field === undefined ? "" : plainName(field);
+        if (PAIR_NAMES.has(pairField) && inside!.pair.names.length < MOST_PAIR_NAMES) inside!.pair.names.push(value.text);
+        if (PAIR_VALUES.has(pairField)) inside!.pair.values.push(value);
+      }
+    }
+  }
 }
 
 /** Puts a marker in each place. Places that overlap become one, named after the first kind of the list. */
@@ -191,4 +288,14 @@ export function hideInText(text: string): Hidden {
   const places: Place[] = [];
   search(asWritten(text), undefined, LEVELS, places);
   return replace(text, places);
+}
+
+/**
+ * Hides the secrets in JSON text, which must be valid. The result is valid too, and differs only
+ * in the hidden places.
+ */
+export function hideInJson(json: string): Hidden {
+  const places: Place[] = [];
+  walk(asWritten(json), LEVELS, places);
+  return replace(json, places);
 }
