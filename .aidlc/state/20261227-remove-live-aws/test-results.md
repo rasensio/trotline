@@ -22,6 +22,23 @@ The only files in the images that name the AWS package or the removed backend ar
 
 The Claude Code session used the Claude login on this laptop. Rodrigo's standing instruction of 2026-12-28 allows this for autopilot's hand checks. Claude ran it, not a person.
 
+## Run again in review
+
+The review changed the agent prompt, three guides and the guide tests, and asked for the Linux and Docker evidence (code-review F3, F4). Claude ran every check again on commit `a509f04`. Later commits up to the review record change only this instance's records.
+
+| Command | Result |
+|---|---|
+| `npm run build`, `npm test` on macOS, Node 24.15.0 | exit 0; 12 files, 199 tests |
+| `npm ci`, `npm run build`, `npm test` in `node:22-bookworm-slim` (Node 22.24.0, arm64), from `git archive a509f04` | exit 0; 12 files, 199 tests |
+| `docker build --target demo .` and `docker build --target agent .` | exit 0 for both |
+| `demo` image: `tour --no-pause`, no network, read-only | exit 0 |
+| `demo` image: `server` with `SEC_BACKEND=aws` | exit 1, "Live AWS access was removed" |
+| `demo` image: `server`, no network, one MCP `tools/list` request | exit 0; ready with `backend=local`; 8 tools |
+| `agent` image: search for `@aws-sdk`, `@smithy` and `aws-sdk` folders, the `aws` command and `AWS_*` variables | none found |
+| `start.sh -- -p … --model sonnet` on the sample bundle, naming account `999988887777`, which the bundle does not contain | exit 0; Phase 1 blocked, and it asked for a new session with the right evidence, not for a reconnect |
+
+The two test images had their own tags and were removed afterwards.
+
 ## Coverage
 
 | Criteria | Evidence |
