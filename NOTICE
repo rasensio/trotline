@@ -69,9 +69,11 @@ third_party/ocsf/LICENSE. These files are derived from it:
   tools/src/ocsf/types.ts, and the files compiled from it
 
 They were changed from the original: reduced to eight event classes and what those
-classes use, with descriptions and captions removed and inheritance resolved. The
-types were generated from the reduced schema. third_party/ocsf/README.md lists
-every change.
+classes use, with inheritance resolved. The names (captions) of enumeration values,
+classes and categories are kept, and the names of event types are put together from
+them. Other captions and all descriptions are removed. The TypeScript types were
+generated from the reduced schema.
+third_party/ocsf/README.md lists every change.
 
 The following is the NOTICE file of OCSF. The "file LICENSE" it names is
 third_party/ocsf/LICENSE here.

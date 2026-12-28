@@ -1,0 +1,11 @@
+id: ocsf-names-of-whole-event
+type: decision
+name: Compare the names of all numbers in a converted event
+description: The test helper namesIn returns every named number of an event by path, so a test
+  cannot leave one out. A missing name is a fixed text that never equals an expected name. A lookup
+  per number was rejected.
+confidence: 0.9
+source: .aidlc/state/20261228-ocsf-value-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T17:48:19.796Z

@@ -20,9 +20,14 @@ The attribution is in the project's [NOTICE](../../NOTICE).
 - Only eight event classes are kept, with the objects and data types they use.
 - Inheritance, profiles and dictionary defaults are already applied, so each class and
   object lists all its fields.
-- Descriptions, captions, references and deprecation notes are removed.
+- The names (captions) of enumeration values, classes and categories are kept, in `names`
+  beside `enum`. All other captions, and all descriptions, references and deprecation
+  notes, are removed.
+- The names of `type_uid` are put together by the build script, as OCSF defines them: the
+  name of the class, `: `, and the name of the activity, such as `Authentication: Logon`.
 - The `<name>_dt` fields that the `datetime` profile adds are written out.
-- The values of `observable.type_id` are collected from the whole core schema.
+- The values of `observable.type_id` are collected from the whole core schema. Those other
+  than 0 and 99 have no name in the copy.
 - The Windows, Linux and macOS extensions are left out. An event that uses one of their
   fields is refused as having an unknown field.
 
