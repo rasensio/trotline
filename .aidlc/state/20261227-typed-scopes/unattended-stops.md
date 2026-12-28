@@ -67,6 +67,7 @@
 **Decided:** `tools/src/scope.ts` holds the definition, and `types.ts` exports it. The normalizer interface imports the same file.
 **Type:** interpretation
 **Why:** both sentences hold, with one definition. The interface cannot import `types.ts`, because `normalizer-neutral.test.ts` forbids vendor names in all that it imports. To switch, move the definition into `types.ts` and relax that test.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 9. Which records are counted — counted-records
 
@@ -75,6 +76,7 @@
 **Decided:** a line that is not JSON is not counted, because no scope can be read from it; `coverage` counts it. A record of an unknown kind is counted. When `get_original` finds no record, it lists the scopes of all five sources that it searched.
 **Type:** interpretation
 **Why:** it follows the words of the criterion, and shows more rather than less. To switch, count only the records that a tool can return.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 10. The session ends after design — phase-end-turn
 
