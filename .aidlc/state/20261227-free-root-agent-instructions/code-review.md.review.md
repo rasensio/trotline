@@ -43,7 +43,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F6: The release plan leaves the test profile behind when Codex fails to start [minor] [open]
+## F6: The release plan leaves the test profile behind when Codex fails to start [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-free-root-agent-instructions/deployment-record.md:41, :50 and :54; .aidlc/state/20261227-free-root-agent-instructions/unattended-stops.md:69
@@ -53,12 +53,12 @@ reviewer: aidlc-reviewer
   - **Inconsistent records.** Entry 8 in `unattended-stops.md` has the right condition ("only if this command created it"). The two records also disagree on what to send back when the file already exists: entry 8 says "send its contents instead", the plan says "send back that it exists".
   - **Not confirmed by this pass.** The brief's results are from macOS with Node 24.15.0 only. The Linux Node 22 run in `test-results.md:15`, which the plan's checklist marks done, has no result here. `npm test` on Node 22 in "Build and test" on the pull request (release plan step 2) settles it.
 - **Suggestion:** Word step 5 as "If step 2 got past the build without stopping silently, it created the profile: leave Codex if it started, and run `rm ~/.codex/investigator.config.toml`". Add the same removal to "If it does not match". Make entry 8 and the plan ask for the same thing when the file already exists.
-- **Status:** open
+- **Status:** resolved (9baa2f9) — no test: the change is to written steps in the release plan and the log
 
-## F7: One copy of the claim corrected for F1 remains in `design.md` [minor] [open]
+## F7: One copy of the claim corrected for F1 remains in `design.md` [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-free-root-agent-instructions/design.md:129 (D-1, Why)
 - **Issue:** `.aidlc/skills/aidlc-code-review.md`, step 4: "A fix that corrects a claim first searches this instance's records under `.aidlc/state/<instance>/` ... for the same claim, and corrects every copy in the same commit." 40483e8 corrected the claim that sessions without the profile have no investigation tools in `adapters/codex/README.md:118-120`, and corrected `design.md:59` and `:163`. D-1 in the same file still says "The tools also stop loading in every other Codex session." That is true only once the old `[mcp_servers.sec_tools]` block is removed from `~/.codex/config.toml`, which is the condition F1 was about. No other copy was found in `requirements.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `roadmap-item.md`, the two knowledge entries under `.aidlc/knowledge/decisions/`, or the docs outside the adapter. Otherwise this lens is unchanged from F3: the new test follows the style guide, and there is still no constitution and no decision register (`.aidlc/decisions/decision-register.md` does not exist).
 - **Suggestion:** Change the sentence to "The tools also stop loading in every other Codex session, once the old `sec_tools` block is removed from `~/.codex/config.toml`." No test can show it: the change is to a design record.
-- **Status:** open
+- **Status:** resolved (9baa2f9) — no test: the change is to a sentence in the design record
