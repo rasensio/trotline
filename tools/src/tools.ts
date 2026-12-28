@@ -44,7 +44,10 @@ const eventQueryShape = {
   sourceIP: z.string().optional().describe("Exact source IP address"),
   region: z.string().optional().describe("Exact AWS region"),
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
-  errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
+  errorsOnly: z.boolean().optional().describe(
+    "true = only events that failed, including failed sign-ins. A failed sign-in can have no errorCode, " +
+    "so a missing errorCode does not mean success.",
+  ),
   contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
   limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
 };

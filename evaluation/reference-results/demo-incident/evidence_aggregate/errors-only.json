@@ -4,6 +4,10 @@
   "mode": "eventName",
   "buckets": [
     {
+      "key": "ConsoleLogin",
+      "count": 16
+    },
+    {
       "key": "RunInstances",
       "count": 2
     },

@@ -446,7 +446,7 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
       .map((line) => JSON.parse(line))
       .filter((e) => e.eventName === "ConsoleLogin" && e.responseElements?.ConsoleLogin === "Failure" && !e.errorCode);
     expect(failed.length).toBeGreaterThan(0);
-    expect(section("Points that the conversion handles")).toContain(`The ${failed.length} failed console sign-ins`);
+    expect(section("Answers changed on purpose after the conversion")).toContain(`The ${failed.length} failed console sign-ins`);
   });
 });
 
@@ -462,8 +462,24 @@ describe("the document since the conversion (20261227-aws-normalizers/AC-16)", (
   it("marks every earlier difference as handled", () => {
     const [table] = tablesOf("Tool and filter");
     expect(table.header).toEqual(["Tool and filter", "Before", "With OCSF alone", "Since the conversion"]);
-    expect(table.rows).toHaveLength(12);
+    expect(table.rows).toHaveLength(11);
     for (const row of table.rows) expect(row[3], row[0]).toMatch(/^No difference\. \S/);
+  });
+
+  it("lists `errorsOnly` as changed on purpose, with a reason (20261228-failed-sign-ins-in-errors-only/AC-5)", () => {
+    const tables = tablesOf("Tool and filter").filter(({ heading }) => heading === "Answers changed on purpose after the conversion");
+    expect(tables.map(({ header }) => header)).toEqual([["Tool and filter", "Before", "Now", "Reason"]]);
+    const [row, ...others] = tables[0].rows;
+    expect(others).toEqual([]);
+    expect(codes(row[0])).toEqual(["evidence_search", "evidence_aggregate", "errorsOnly"]);
+    expect(row.filter((cell) => !cell)).toEqual([]);
+
+    const filter = tablesOf("Filter")
+      .filter(({ heading }) => codes(heading).includes("evidence_search"))
+      .flatMap(({ rows }) => rows)
+      .find(([name]) => name === "`errorsOnly`")!;
+    expect(filter.at(-1)).toContain("Failure (2)");
+    expect(filter.at(-1)).not.toContain("status_code");
   });
 
   // aws-answers.test.ts checks the answers themselves.

@@ -1,0 +1,10 @@
+branch: feat/20261228-failed-sign-ins-in-errors-only
+claim: null
+created_at: 2026-12-28T18:40:17.618Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261228-failed-sign-ins-in-errors-only
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

@@ -46,7 +46,7 @@ export interface EventQuery {
   region?: string;
   /** Only mutating (write) events when true; only read events when false. */
   mutatingOnly?: boolean;
-  /** Only events that failed (have an errorCode) when true. */
+  /** Only events that failed when true, including failed sign-ins without an errorCode. */
   errorsOnly?: boolean;
   /** Free-text substring matched against eventName/principal/userAgent/IP. */
   contains?: string;
