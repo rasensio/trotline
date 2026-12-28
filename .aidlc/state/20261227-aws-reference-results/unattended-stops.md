@@ -24,3 +24,35 @@
 **Decided:** ended the session once design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 4. One session for all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session did all six tasks. See `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode. The review phase still checks the whole change.
+
+## 5. S3 error query on the demo incident uses a bucket that exists there — s3-errors-bucket
+
+**Source:** `design.md`, The queries
+**Instruction:** "`s3_access_search` also | `errorsOnly: true` with `contains: example-config-backup`"
+**Decided:** the sample uses that value. The demo uses `contains: riverbend-reports` instead.
+**Type:** deviation
+**Why:** the demo has no bucket called `example-config-backup`, so the answer would be empty even if `errorsOnly` stopped working. With `riverbend-reports` it is empty only because no request failed. The stored answer is still empty, as the design expects, and no criterion changes.
+
+## 6. Commits on the instance branch — commit-incrementally
+
+**Source:** aidlc-implementation, Instructions, step 7
+**Instruction:** "Commit incrementally, one task per commit where you can."
+**Decided:** one commit per task on `feat/20261227-aws-reference-results`. T6 changed no code, so it is in the commit that closes the phase. Nothing was pushed.
+**Type:** default
+**Why:** the rule allows commits on the instance branch only.
+
+## 7. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
