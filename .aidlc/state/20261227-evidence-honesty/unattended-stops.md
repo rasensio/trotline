@@ -103,3 +103,19 @@
 **Decided:** ended the session once testing was complete and the instance had moved to review; review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 14. No release blog post — release-blog-post
+
+**Source:** launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote none. The release plan is in `deployment-record.md`, and the docs were already updated during implementation.
+**Type:** interpretation
+**Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances made the same choice. To switch, say where posts belong and add one.
+
+## 15. The branch is not brought up to date with `main` — main-conflict
+
+**Source:** launch prompt; `requirements.md`, Risks
+**Instruction:** "Do not push, open a pull request, merge or release."
+**Decided:** left `main` out of this branch, although it has moved on and conflicts in `docs/ocsf-aws-mapping.md`. Tried the merge in a separate copy, and wrote the resolution and the result into `deployment-record.md`.
+**Type:** interpretation
+**Why:** the prompt forbids a merge, and whatever runs the agent brought earlier branches up to date itself. In the trial, the build and all tests passed with both sides kept. The review covers this branch without `main`. To switch, merge `main`, resolve as described, and repeat the review's last pass.
