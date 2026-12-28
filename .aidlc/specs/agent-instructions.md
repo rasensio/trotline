@@ -19,3 +19,8 @@ _Last changed by 20261227-evidence-honesty, 2026-12-28._
 `adapters/claude-code/compose-prompt.sh` writes only `adapters/claude-code/prompt.md`. It changes no file that AIDLC manages: `AGENTS.md`, `CLAUDE.md`, `.aidlc/` and `.claude/`. `npm test` fails when the committed prompt differs from what the script produces, and names the stale file and the script to run.
 
 _Last changed by 20261227-free-root-agent-instructions, 2026-12-28._
+
+### Requirement: How to tell whether a call failed
+The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event whose response in `raw` says `Failure`. A missing `errorCode` alone does not prove that a sign-in succeeded. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
+
+_Last changed by 20261228-agent-reads-failed-sign-ins, 2026-12-28._

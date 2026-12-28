@@ -161,6 +161,69 @@ describe("flow logs in the guides", () => {
   });
 });
 
+describe("how the agent's instructions tell a failed call", () => {
+  const RULES = [
+    {
+      file: "workflow/system-prompt.md",
+      sentences: [
+        "Failed calls are evidence, not noise — they often reveal an actor probing for permissions they do not have.",
+        "A call failed when it has an `errorCode` (e.g. AccessDenied), or when it is a sign-in event (`signin.amazonaws.com`) whose `responseElements` in `raw` says `Failure`.",
+        "A missing `errorCode` alone does not prove that a sign-in succeeded: it succeeded only when `responseElements` says `Success` and there is no `errorCode`.",
+        "When it shows neither a failure nor `Success`, the result is unclear; say so.",
+      ],
+    },
+    {
+      file: "workflow/schemas/timeline.md",
+      sentences: [
+        "**Result** — `denied` for a failed call: one with an `errorCode`, or a sign-in event (`signin.amazonaws.com`) whose `responseElements` in `raw` says `Failure`, even without an `errorCode`.",
+        "`unknown` for a sign-in event that shows neither a failure nor `Success`.",
+        "`success` for every other call.",
+        "Include denied calls.",
+      ],
+    },
+  ];
+
+  /** The paragraphs, list items and table rows that name the error code outside the sentences of the rule. */
+  function errorCodeOnly(text: string): string[] {
+    const rule = RULES.flatMap(({ sentences }) => sentences);
+    return text
+      .split(/\n(?=\s*(?:\n|[-*|] |\d+\. ))/)
+      .map((block) => oneLine(block).trim())
+      .filter((block) => /error[\s_-]*code/i.test(rule.reduce((rest, sentence) => rest.replace(sentence, ""), block)));
+  }
+
+  it.each(RULES)(
+    "$file gives the rule for sign-ins (20261228-agent-reads-failed-sign-ins/AC-1, 20261228-agent-reads-failed-sign-ins/AC-2, 20261228-agent-reads-failed-sign-ins/AC-3, 20261228-agent-reads-failed-sign-ins/AC-6)",
+    ({ file, sentences }) => {
+      const content = oneLine(read(file));
+      expect(sentences.filter((sentence) => !content.includes(sentence))).toEqual([]);
+    },
+  );
+
+  it.each(RULES)(
+    "$file never names the error code as the only sign (20261228-agent-reads-failed-sign-ins/AC-5)",
+    ({ file }) => {
+      expect(errorCodeOnly(read(file))).toEqual([]);
+    },
+  );
+
+  it.each([
+    "- Failed calls (`errorCode` present, e.g. AccessDenied) are evidence, not noise —\n  they often reveal an actor probing for permissions they do not have.",
+    "- **Result** — `success` or `denied` (from `errorCode`).",
+    "A call without an error code succeeded.",
+  ])("finds a text that names only the error code: %s (20261228-agent-reads-failed-sign-ins/AC-5)", (text) => {
+    expect(errorCodeOnly(text)).toHaveLength(1);
+    // Also when the right rule stands above it.
+    expect(errorCodeOnly(`- ${RULES[0].sentences.join(" ")}\n\n${text}`)).toHaveLength(1);
+  });
+
+  it.each(RULES)("finds a wrong sentence inside the rule's own list item in $file (code-review F2)", ({ sentences }) => {
+    const item = `- ${sentences.join(" ")}`;
+    expect(errorCodeOnly(item)).toEqual([]);
+    expect(errorCodeOnly(`${item} A call without an \`errorCode\` succeeded.`)).toHaveLength(1);
+  });
+});
+
 describe("links in Markdown files", () => {
   const withoutCode = (text: string) => text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "code");
 
