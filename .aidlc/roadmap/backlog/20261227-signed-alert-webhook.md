@@ -12,7 +12,7 @@ history:
 requirements: [TRG-001]
 milestone: stage-6
 run: autopilot
-priority: 33
+priority: 32
 ---
 # Accept alerts through a signed webhook
 

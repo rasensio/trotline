@@ -12,7 +12,7 @@ history:
 requirements: [EVL-001, EVL-002]
 milestone: stage-4
 run: autopilot
-priority: 23
+priority: 22
 ---
 # Create a synthetic incident with no AWS data
 

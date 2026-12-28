@@ -12,7 +12,7 @@ history:
 requirements: [SAF-004, SAF-005, NFR-001]
 milestone: stage-1
 run: autopilot
-priority: 8
+priority: 7
 ---
 # Redact secrets, stay offline and handle large bundles
 

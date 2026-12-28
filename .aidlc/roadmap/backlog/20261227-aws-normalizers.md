@@ -12,7 +12,7 @@ history:
 requirements: [NOR-002, NOR-005, NOR-009, NOR-010]
 milestone: stage-1
 run: autopilot
-priority: 6
+priority: 5
 ---
 # Move all AWS evidence onto OCSF with matching results
 
