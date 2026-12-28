@@ -71,10 +71,10 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open — re-review at ab7eafc: unchanged. The brief again reports no pack installed.
 
-## F8: The word boundary added for F4 lets "never reads" and "never searches" through [minor] [open]
+## F8: The word boundary added for F4 lets "never reads" and "never searches" through [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `tools/src/__tests__/guides.test.ts:115`
 - **Issue:** Unconfirmed: no check result shows this; adding `expect(denials("The tool server never reads VPC Flow Logs.")).toHaveLength(1)` to the test and running `npm test` settles it. The fix for F4 changed the end of the denial pattern from `(read|search)` to `(read|search)(able|ed|ing)?\b`. The boundary cannot fall between "read" and "s", or between "search" and "es", so "The tool server never reads VPC Flow Logs." and "`network_search` never searches flow logs." no longer match. Both matched before 92864dc, so the fix made the AC-2 check weaker for these two forms. AC-2 itself still holds today: no file says this. The "Gaps" in `test-results.md` name only wordings with other verbs, such as "flow logs are ignored", not this one.
 - **Suggestion:** Allow the two endings: `(read|search)(able|e?s|ed|ing)?\b`. "ready" still does not match. Add the first sentence above as a case that must be reported, citing `code-review F8`. Or mark this `accepted-risk` and add the two forms to the "Gaps" in `test-results.md`.
-- **Status:** open
+- **Status:** resolved (01c04be) — the two test cases marked `code-review F8` fail on the code before the fix
