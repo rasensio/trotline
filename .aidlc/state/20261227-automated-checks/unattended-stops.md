@@ -50,3 +50,11 @@
 **Decided:** one session.
 **Type:** default
 **Why:** `.aidlc/config.yaml` does not set `task_agents`, so the rule recommends one session. It changes how the work is done, not what is built.
+
+## 7. No release blog post — release-blog-post
+
+**Source:** launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote none. The release plan and one docs correction (`docs/product/prd.md`, FND-003) are written.
+**Type:** interpretation
+**Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. To switch, say where posts belong and add one.

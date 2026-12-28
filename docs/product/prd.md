@@ -158,7 +158,7 @@ Make the repository safe to develop with agents, and record today's behaviour be
 |---|---|---|---|
 | FND-001 | P0 | Move the investigator instructions out of the root `AGENTS.md`, so coding agents and AIDLC can use that file. | A coding agent opened at the root gets development instructions. The Codex investigation flow still works from its new documented location. |
 | FND-002 | P0 | Ensure no prompt generator overwrites a file AIDLC manages. | Running every compose script leaves AIDLC-managed files unchanged. |
-| FND-003 | P0 | Run build and tests automatically on every pull request. | A failing test blocks the check. No CI exists in the repository today. |
+| FND-003 | P0 | Run build and tests automatically on every pull request. | A failing test blocks the check. The check is `.github/workflows/ci.yml`. |
 | FND-004 | P0 | Record reference results for the AWS sample before refactoring. | Stored results cover all eight tools, all five grouping modes and each search filter. |
 | FND-005 | P1 | Fail CI when a generated prompt is out of date with its source. | Editing `workflow/system-prompt.md` without regenerating fails. |
 | FND-006 | P1 | Correct `docs/ARCHITECTURE.md` where it disagrees with the code. | It states eight tools, and describes flow-log support correctly for offline and live modes. |
