@@ -99,9 +99,9 @@ export function normalizeRecord(
 
 **What `normalizeRecord` does:**
 
-1. Calls `convert`. If it throws, the result is `unparsed` with the reason `the normalizer failed on this record`. The error text is dropped, because it may quote the record.
+1. Calls `convert`. If it throws, or returns no known outcome, the result is `unparsed` with the reason `the normalizer failed on this record`. The error text is dropped, because it may quote the record.
 2. Adds the original, as the same value it was given.
-3. Sets the scope: the one from the record, else the one from the context, else `"unknown"`. A scope with a blank type or ID counts as not given.
+3. Sets the scope: the one from the record, else the one from the context, else `"unknown"`. A scope with a type or ID that is blank or not text counts as not given.
 
 It handles one record at a time. The caller loops over any source, also one that is read piece by piece, so no whole file has to be in memory. One call gives one result, so counting results accounts for every record (AC-3).
 

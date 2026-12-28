@@ -222,8 +222,9 @@ describe("the trial on Okta events", () => {
 
   it("accounts for every record of both files (20261227-normalizer-interface/AC-3)", () => {
     const outcomes = [...events, ...unusable].map((line) => convert(line).outcome);
-    expect(outcomes.filter((outcome) => outcome === "converted")).toHaveLength(events.length);
-    expect(outcomes).toHaveLength(events.length + unusable.length);
+    const count = (wanted: string) => outcomes.filter((outcome) => outcome === wanted).length;
+    // Fixed numbers, so that a lost record or a changed outcome is noticed (code-review F4).
+    expect([count("converted"), count("no-event"), count("unparsed"), count("unclassified")]).toEqual([7, 0, 3, 1]);
   });
 });
 
@@ -350,6 +351,13 @@ describe("records with other content than the fixtures", () => {
     expect(result.outcome).toBe("unparsed");
     // The reason of a crash. The converter has to find the problem itself.
     expect(result).not.toHaveProperty("reason", "the normalizer failed on this record");
+  });
+
+  it.each<[string, unknown]>([
+    ["a list that holds the text", [events[0]]],
+    ["the bytes of the text", Buffer.from(events[0])],
+  ])("does not convert %s, which JSON.parse would read as the record (code-review F4)", (_name, record) => {
+    expect(convert(record)).toMatchObject({ outcome: "unparsed", reason: "the record is not text" });
   });
 
   it.each([0, 1, 2, 3, 4, 5, 6])("survives fields of the wrong type in fixture %i", (line) => {

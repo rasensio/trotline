@@ -30,7 +30,7 @@ Added in this phase, all on untrusted record content:
 | `npm audit` | 0 vulnerabilities; this change adds no package |
 | `git diff` from the merge base over `evaluation/reference-results`, `evidence`, `package.json`, the lock file, the backend, the tools and the server entry | empty |
 
-The new checks were broken on purpose in a copy: removing the converter's object, array or string check fails tests, and so does a server that loads the trial or names its fixtures. Removing the converter's "is it text" check fails nothing, because parsing then rejects the same values and only the reason differs.
+The new checks were broken on purpose in a copy: removing the converter's object, array or string check fails tests, and so does a server that loads the trial or names its fixtures. Removing the converter's "is it text" check failed no test at that time. Parsing would then have accepted a list or a buffer that holds the text of a record. The review added a test for both.
 
 `verify.command` and `verify.baseline.command` are not set, so there is no receipt or baseline result.
 
@@ -40,7 +40,11 @@ The new checks were broken on purpose in a copy: removing the converter's object
 AC-8: read tools/src/normalizer.ts: the types and members say what they mean and when they are absent, `reason` in the comment on `Conversion`; the file header and `NormalizedRecord.original` say that record content is untrusted and can hold secrets
 ```
 
+## Added in review
+
+Eleven more tests cover findings F2 and F4 in `code-review.md`: a scope or a conversion of the wrong shape, and a list or a buffer in place of the text of a record. The total is now 592. `code-review.md` gives the results on the final code.
+
 ## Not covered
 
 - The fixtures are made up from Okta's public documentation. They can disprove the interface but not prove it.
-- A normalizer that breaks its declared types, for example by returning nothing, was not tried. The compiler rejects it.
+- A normalizer that breaks its declared types, for example by returning nothing, was not tried in this phase. The review added tests for it.

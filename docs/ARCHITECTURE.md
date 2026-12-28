@@ -76,7 +76,7 @@ A **normalizer** converts the records of one log source. It gets one record at a
 |---|---|
 | `converted` | The record gave one or more OCSF events. |
 | `no-event` | The record was understood, and rightly gives no event. |
-| `unparsed` | The record cannot be read, or it has no usable time. |
+| `unparsed` | The record cannot be read, it has no usable time, or the normalizer failed on it. |
 | `unclassified` | The record can be read, but its kind is not known. |
 
 The result also holds the original record, the scope of the evidence, such as a tenant and

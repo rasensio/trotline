@@ -14,7 +14,8 @@ import type { OcsfEvent } from "./ocsf/types.js";
 /**
  * Where evidence comes from: what kind of boundary it is, such as "tenant", and the
  * identifier of that one. It is "unknown" when neither the record nor the caller can say.
- * Never guess it, and never leave a part of it blank.
+ * Never guess it, and never leave a part of it blank: a scope with a part that is blank or
+ * not text counts as "unknown".
  */
 export type EvidenceScope = { type: string; id: string } | "unknown";
 
@@ -32,6 +33,11 @@ export interface NormalizedEvent {
    * The OCSF paths of expected fields that the source did not supply for this event, such
    * as "src_endpoint.ip". A field inside a list is written "resources[].name".
    *
+   * A field is expected when an analyst could draw a wrong conclusion about this kind of
+   * event without knowing that it is absent: the result, the severity, who, how, from where,
+   * on what, and the identifiers that lead back to the source. Do not list fields that only
+   * add detail, such as a display name or a message.
+   *
    * List a path even when the event holds a substitute there or beside it, such as an
    * Unknown number or the words "not provided by source". Empty when nothing is missing.
    */
@@ -42,13 +48,15 @@ export interface NormalizedEvent {
  * What a normalizer says about one record. Check the kind of a record before its time: a
  * record of an unknown kind is "unclassified", even when it has no time.
  *
- * A `reason` is fixed text that says what was wrong. It never quotes the record, and never
- * holds the message of a parser error, because that can contain part of the record.
+ * A `reason` is fixed text that says why the record gave no event. It never quotes the
+ * record, and never holds the message of a parser error, because that can contain part of
+ * the record.
  */
 export type Conversion = {
   /**
    * The scope that the record itself names. Leave it out when the record names none: the
-   * scope from the context is then used. It can be given with every outcome.
+   * scope from the context is then used, as it is when this one is "unknown". It can be
+   * given with every outcome.
    */
   scope?: EvidenceScope;
 } & (
@@ -101,7 +109,17 @@ export type NormalizedRecord = Conversion & {
   scope: EvidenceScope;
 };
 
-/** Run a normalizer on one record. It always returns one result, and never throws. */
+const FAILED: Conversion = { outcome: "unparsed", reason: "the normalizer failed on this record" };
+const OUTCOMES: unknown[] = ["converted", "no-event", "unparsed", "unclassified"] satisfies Conversion["outcome"][];
+
+/**
+ * Run a normalizer on one record. It always returns one result, and never throws because of
+ * a record or a normalizer.
+ *
+ * When the normalizer throws, or returns no known outcome, the record is "unparsed" with
+ * the reason "the normalizer failed on this record". A count of "unparsed" records can
+ * therefore include faults of the normalizer, which this reason tells apart.
+ */
 export function normalizeRecord(
   normalizer: Normalizer,
   original: unknown,
@@ -110,14 +128,20 @@ export function normalizeRecord(
   let conversion: Conversion;
   try {
     conversion = normalizer.convert(original, context);
+    if (!OUTCOMES.includes(conversion.outcome)) conversion = FAILED;
   } catch {
     // The error is dropped on purpose: its message may quote the record.
-    conversion = { outcome: "unparsed", reason: "the normalizer failed on this record" };
+    conversion = FAILED;
   }
   const scope = [conversion.scope, context.scope].find(isStated) ?? "unknown";
   return { ...conversion, original, scope };
 }
 
-function isStated(scope: EvidenceScope | undefined): boolean {
-  return typeof scope === "object" && scope.type.trim() !== "" && scope.id.trim() !== "";
+/** Checks more than the types promise, because a scope can come from parsed JSON. */
+function isStated(scope: EvidenceScope | null | undefined): boolean {
+  return typeof scope === "object" && scope !== null && isText(scope.type) && isText(scope.id);
+}
+
+function isText(value: unknown): boolean {
+  return typeof value === "string" && value.trim() !== "";
 }

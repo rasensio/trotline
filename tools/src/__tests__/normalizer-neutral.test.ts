@@ -32,8 +32,8 @@ const listedNames = (text: string) => words(text).match(LISTED) ?? [];
  * misses the ones nobody thought of, so here anything that is not on this list fails.
  */
 const ALLOWED = new Set(
-  `A Callers Check Context Conversion Convert Counting Empty Event Evidence Implement In It JSON Leave List Never
-  Normalized Normalizer OCSF Ocsf One Record Report Run Scope Source Stated The To Treat Unknown What Where`.split(/\s+/),
+  `A Callers Check Checks Context Conversion Convert Counting Do Empty Event Evidence FAILED Implement In It JSON Leave List Never
+  Normalized Normalizer OCSF OUTCOMES Ocsf One Record Report Run Scope Source Stated Text The To Treat Unknown What When Where`.split(/\s+/),
 );
 const unknownNames = (text: string) =>
   (text.match(/\p{Lu}+(?!\p{Ll})|\p{Lu}\p{Ll}+/gu) ?? []).filter((word) => !ALLOWED.has(word));

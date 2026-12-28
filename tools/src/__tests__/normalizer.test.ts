@@ -106,6 +106,34 @@ describe("normalizeRecord", () => {
     }
   });
 
+  it.each<[string, unknown]>([
+    ["null", null],
+    ["a numeric ID", { type: "account", id: 123456789012 }],
+    ["no ID", { type: "account" }],
+    ["plain text", "example-tenant"],
+  ])("does not throw on a scope that is %s (20261227-normalizer-interface/AC-3, code-review F2)", (_name, value) => {
+    // Stands in for a scope taken from parsed JSON, which the compiler cannot check.
+    const scope = value as EvidenceScope;
+    const conversion: Conversion = { scope, outcome: "no-event", reason: "fixed text" };
+    expect(normalizeRecord(returning(conversion), "record", { scope: TENANT }).scope).toEqual(TENANT);
+    expect(normalizeRecord(returning(conversion), "record", { scope }).scope).toBe("unknown");
+  });
+
+  it.each<[string, unknown]>([
+    ["undefined", undefined],
+    ["null", null],
+    ["text", "converted"],
+    ["an unknown outcome", { outcome: "skipped" }],
+    ["a promise", Promise.resolve({ outcome: "no-event", reason: "fixed text" })],
+  ])("reports a normalizer that returns %s as failed (20261227-normalizer-interface/AC-3, code-review F2)", (_name, value) => {
+    expect(normalizeRecord(returning(value as Conversion), "record", { scope: TENANT })).toEqual({
+      outcome: "unparsed",
+      reason: "the normalizer failed on this record",
+      original: "record",
+      scope: TENANT,
+    });
+  });
+
   it("gives the context to the normalizer (20261227-normalizer-interface/AC-7)", () => {
     const seen: unknown[] = [];
     const normalizer: Normalizer = {

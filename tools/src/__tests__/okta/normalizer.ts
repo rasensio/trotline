@@ -178,6 +178,7 @@ function convertLock(record: Fields, eventType: string, time: number, context: S
   const event: UserManagement = {
     class_uid: 3007,
     category_uid: 3,
+    // Lock, "Lock out the user.", in events/iam/user_management.json of the OCSF source at 2d20903.
     activity_id: 6,
     type_uid: 300706,
     ...readCommon(record, eventType, time, context, missing),

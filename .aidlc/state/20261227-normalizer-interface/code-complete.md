@@ -5,7 +5,7 @@
 | Task | Files | Criteria |
 |---|---|---|
 | T1 | `tools/src/normalizer.ts`, `tools/src/__tests__/normalizer.test.ts` (new) | AC-1 to AC-3, AC-5 to AC-8 |
-| T2 | `tools/src/__tests__/imports.ts`, `normalizer-neutral.test.ts` (new); `ocsf-isolation.test.ts` (its helper moved out, its tests unchanged) | AC-4, AC-16 |
+| T2 | `tools/src/__tests__/imports.ts`, `normalizer-neutral.test.ts` (new); `ocsf-isolation.test.ts` (its helper moved out; the testing phase then added the Okta fixture folder to one pattern and a criterion to its title) | AC-4, AC-16 |
 | T3 | `tools/src/__tests__/fixtures/okta-system-log/`, `okta-fixtures.test.ts` (new) | AC-9, AC-10 |
 | T4 | `tools/src/__tests__/okta/normalizer.ts`, `okta-normalizer.test.ts` (new) | AC-11 to AC-14 |
 | T5 | No files; the checks below | AC-15, AC-16 |
@@ -18,7 +18,7 @@
 
 - **macOS, Node 24:** build and all 566 tests pass.
 - **Linux, Node 22.24.0, clean container from the committed code:** `npm ci`, build and all 566 tests pass.
-- **Unchanged (AC-15, AC-16):** `evaluation/`, `evidence/`, `package.json`, `package-lock.json`, the backend, the tools and the server entry are the same as on `main`.
+- **Unchanged (AC-15, AC-16):** `evaluation/reference-results/`, `evidence/`, `package.json`, `package-lock.json`, the backend, the tools and the server entry are the same as on `main`. Under `evaluation/`, only a test title changed, in the testing phase.
 - **The checks can fail:** 32 deliberate breakages, one at a time in a copy outside the repository. All 32 are caught.
 
 | Broken on purpose | Count |
