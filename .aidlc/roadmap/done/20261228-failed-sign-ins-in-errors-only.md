@@ -4,11 +4,13 @@ title: "Find failed sign-ins with the errors-only filter"
 created_at: 2026-12-28
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261228-failed-sign-ins-in-errors-only
 depends_on: [item-20261227-aws-normalizers]
 history:
   - { status: inbox, at: 2026-12-28 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: []
 milestone: stage-1
 run: autopilot

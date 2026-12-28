@@ -24,3 +24,8 @@ _Last changed by 20261228-launcher-eval, 2026-12-28._
 The tools filter, group and order AWS evidence by its OCSF events, and return it with the same field names and values as before the conversion. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is skipped. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
 
 _Last changed by 20261227-aws-normalizers, 2026-12-28._
+
+### Requirement: Find every failed CloudTrail event
+With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2): every event with an error code, and every event from `signin.amazonaws.com` whose response says `Failure`, even without an error code. Successful sign-ins, and sign-in events that show no result, are left out unless they have an error code. A failed sign-in without an error code is returned with `errorCode: null`.
+
+_Last changed by 20261228-failed-sign-ins-in-errors-only, 2026-12-28._
