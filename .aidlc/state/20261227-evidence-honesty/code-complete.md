@@ -47,7 +47,7 @@ These are the largest runs of neighbouring records in the two sample bundles. S3
 
 **The `limit` of `network_search` is now 40.** The samples hold no flow records without traffic (`NODATA`), which real exports often have. In those, eight values are missing. 50 of them grew from about 38,000 to 59,500 characters, and 40 of them are 47,700.
 
-**The `limit` of `dns_search` is now 22.** The review tried parts of names that an analyst might type, such as `s3`. At 30, such a search was already too long before this change, up to 54,000 characters. It now reached 56,700, or 59,200 with two values missing in every record. At 22 the longest is 47,500, with gaps and `coverage` included. `answer-size.test.ts` checks the search for `s3`. The same trial found no answer over 50,000 characters from the other four tools at their `limit`, on the samples as they are.
+**The `limit` of `dns_search` is now 22.** The review tried parts of names that an analyst might type, such as `s3`. At 30, such a search was already too long before this change, up to 54,000 characters. It now reached 56,700, or 59,200 with two values missing in every record. At 22 the longest is 47,500, with gaps and `coverage` included. `answer-size.test.ts` checks the search for `s3`, which 44 records in the sample match. The same trial found no answer over 50,000 characters from the other four tools at their `limit`, on the samples as they are.
 
 `coverage` adds about 500 characters when it is present.
 

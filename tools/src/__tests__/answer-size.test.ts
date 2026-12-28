@@ -21,7 +21,7 @@ function limitInPrompt(tool: string): number {
   return Number(row[1]);
 }
 
-async function answerSize(bundle: string, name: string, args: Record<string, unknown>): Promise<number> {
+async function ask(bundle: string, name: string, args: Record<string, unknown>): Promise<string> {
   const server = new McpServer({ name: "answer-size", version: "1.0.0" });
   registerTools(server, new LocalBundleBackend(bundle));
   const client = new Client({ name: "answer-size", version: "1.0.0" });
@@ -31,7 +31,7 @@ async function answerSize(bundle: string, name: string, args: Record<string, unk
   try {
     const result = await client.callTool({ name, arguments: args });
     expect(result.isError).toBeFalsy();
-    return (result.content as { text: string }[])[0].text.length;
+    return (result.content as { text: string }[])[0].text;
   } finally {
     await client.close();
   }
@@ -49,7 +49,14 @@ describe("the limit of dns_search in the prompt", () => {
         .split("\n")
         .map((line) => JSON.stringify({ ...JSON.parse(line), srcaddr: null, rcode: null }));
       writeFileSync(file, [...withGaps, "{broken"].join("\n"));
-      expect(await answerSize(bundle, "dns_search", { contains: "s3", limit: limitInPrompt("dns_search") })).toBeLessThan(SHOWN);
+      const limit = limitInPrompt("dns_search");
+      const text = await ask(bundle, "dns_search", { contains: "s3", limit });
+      const answer = JSON.parse(text);
+      // Without these, a sample with fewer matches or no gaps would pass whatever the limit (code-review F11).
+      expect(answer.count).toBe(limit);
+      expect(answer.coverage).toBeDefined();
+      for (const record of answer.records) expect(record.notProvided).toEqual(expect.arrayContaining(["srcAddr", "rcode"]));
+      expect(text.length).toBeLessThan(SHOWN);
     } finally {
       rmSync(bundle, { recursive: true, force: true });
     }
