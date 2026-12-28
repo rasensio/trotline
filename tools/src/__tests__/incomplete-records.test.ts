@@ -192,6 +192,10 @@ async function call(tool: string, args: Args): Promise<any> {
 /** Where each tool lists its records, and where a record holds its ID. */
 const RECORDS: Record<string, { list: string; idOf: (raw: Fields) => string }> = {
   evidence_search: { list: "events", idOf: (raw) => raw.eventID },
+  network_search: { list: "records", idOf: (raw) => raw["interface-id"] },
+  s3_access_search: { list: "records", idOf: (raw) => raw.request_id },
+  dns_search: { list: "records", idOf: (raw) => raw.srcids.instance },
+  list_findings: { list: "findings", idOf: (raw) => raw.Id },
 };
 
 /** The IDs of the returned records, in the order of the answer. */
@@ -296,5 +300,74 @@ describe("today's answers: CloudTrail events", () => {
     [ac(4), "sourceIP", { "": 1, "198.51.100.10": 7 }],
   ])("%s: evidence_aggregate groups by %s", async (_criteria, mode, expected) => {
     expect(await groups(mode)).toEqual(expected);
+  });
+});
+
+describe("today's answers: flow, S3 access and DNS logs", () => {
+  it.each<[string, string, Args, string[]]>([
+    [ac(8), "network_search", { sourceIP: "-" }, ["eni-nodata", "eni-skipdata"]],
+    [ac(9), "network_search", { contains: "-" }, ["eni-nodata", "eni-skipdata"]],
+    // A missing port is searched as the text "null". The mapping document does not list this.
+    [ac(9), "network_search", { contains: "null" }, ["eni-nodata", "eni-skipdata"]],
+    [ac(9), "network_search", { contains: "203.0.113.20 443" }, ["eni-complete"]],
+    [ac(9), "network_search", { contains: "- - null" }, ["eni-nodata", "eni-skipdata"]],
+    [ac(9), "network_search", { contains: NOT_PROVIDED }, []],
+    [ac(10), "network_search", { contains: "44" }, ["eni-complete"]],
+    [ac(13), "network_search", {}, ["eni-complete", "eni-nodata", "eni-skipdata", "eni-unreadable-time"]],
+    [ac(13), "network_search", SINCE, ["eni-complete", "eni-nodata", "eni-skipdata"]],
+    [ac(13), "network_search", UNTIL, ["eni-complete", "eni-nodata", "eni-skipdata"]],
+
+    [ac(8), "s3_access_search", { sourceIP: "-" }, ["no-address"]],
+    [ac(9), "s3_access_search", { contains: "-" }, ["no-key"]],
+    [
+      ac(9),
+      "s3_access_search",
+      { contains: "examplebucket report.csv rest" },
+      ["complete", "no-address", "unreadable-time"],
+    ],
+    [ac(9), "s3_access_search", { contains: "examplebucket - rest" }, ["no-key"]],
+    [ac(9), "s3_access_search", { contains: NOT_PROVIDED }, []],
+    [ac(13), "s3_access_search", {}, ["complete", "no-address", "no-key", "unreadable-time"]],
+    [ac(13), "s3_access_search", SINCE, ["complete", "no-address", "no-key"]],
+    [ac(13), "s3_access_search", UNTIL, ["complete", "no-address", "no-key"]],
+
+    [ac(9), "dns_search", { contains: NOT_PROVIDED }, []],
+    [ac(13), "dns_search", {}, ["i-complete", "i-no-name", "i-unreadable-time"]],
+    [ac(13), "dns_search", SINCE, ["i-complete", "i-no-name"]],
+    [ac(13), "dns_search", UNTIL, ["i-complete", "i-no-name"]],
+  ])("%s: %s %j", async (_criteria, tool, args, expected) => {
+    expect(await ids(tool, args)).toEqual(expected);
+  });
+});
+
+describe("today's answers: findings", () => {
+  it.each<[string, Args, string[]]>([
+    [ac(9), { contains: "portscan  example" }, ["no-title"]],
+    [
+      ac(9),
+      { contains: "portscan example title" },
+      ["high-higher", "high-lower", "medium-higher", "medium-lower", "no-created", "no-created-no-updated"],
+    ],
+    [ac(9), { contains: NOT_PROVIDED }, []],
+    [ac(12), { limit: 1 }, ["high-higher"]],
+    [ac(12), { limit: 3 }, ["high-higher", "high-lower", "medium-higher"]],
+    [ac(12), { minSeverity: 5.5 }, ["high-higher", "high-lower", "medium-higher"]],
+    [ac(12), { minSeverity: 8 }, ["high-higher"]],
+  ])("%s: list_findings %j", async (_criteria, args, expected) => {
+    expect(await ids("list_findings", args)).toEqual(expected);
+  });
+
+  it(`${ac(11)}: list_findings returns findings without a creation time, with createdAt null`, async () => {
+    const answer = await call("list_findings", {});
+    const createdAt = answer.findings.map((f: Fields) => [RECORDS.list_findings.idOf(f.raw), f.createdAt]);
+    expect(createdAt).toEqual([
+      ["high-higher", "2026-08-28T12:00:00.000Z"],
+      ["high-lower", "2026-08-28T12:00:00.000Z"],
+      ["medium-higher", "2026-08-28T12:00:00.000Z"],
+      ["medium-lower", "2026-08-28T12:00:00.000Z"],
+      ["no-created", null],
+      ["no-created-no-updated", null],
+      ["no-title", "2026-08-28T12:00:00.000Z"],
+    ]);
   });
 });
