@@ -50,3 +50,59 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed, per the brief. No control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F7: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff main...HEAD at 5820773
+- **Issue:** Nothing to report. The whole change was read again from the merge base. Since the first pass, two commits were added. 588659c changes text in `NOTICE`, `third_party/ocsf/README.md`, `design.md` and `deployment-record.md`, and the expected sentences in `tools/src/__tests__/ocsf-isolation.test.ts`. 5820773 adds the findings file. Neither adds an input, a file path, a subprocess, a query, a network call, a secret, or authentication or authorization code. The trust boundaries are those F1 names, and they read the same at 5820773: `captionOf` (build-schema.ts:105-109) refuses a caption that is absent, blank or not text; names reach only `schema.json` through `JSON.stringify`; `namesIn` looks up classes, fields, objects and names by own property only. `git diff --numstat main...HEAD` over `tools`, `third_party`, `NOTICE`, `package.json` and the lock file lists only test files, the schema copy and its two documents, so no server code and no dependency changed. No secret is in the diff. Check result at 5820773: `npm audit`, 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: F2 confirmed: the fix in 588659c holds [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 588659c; third_party/ocsf/README.md:23-27; NOTICE:72-76; tools/src/__tests__/ocsf-isolation.test.ts:47-59
+- **Issue:** F2 stays `resolved`. The commit fixes it: the README now says in its own bullet that the names of `type_uid` "are put together by the build script, as OCSF defines them", and no longer lists types among the names that are kept. NOTICE says the names of event types "are put together from them". Both match `buildSchema` (build-schema.ts:266-274). The commit message cites `code-review F2`. The test: the commit changes the AC-5 test in `ocsf-isolation.test.ts` to expect the new sentences, and the brief's check result at 5820773 shows it fails with the NOTICE from before the fix put back (1 failed, 5 passed). The part of F2 the first pass could not confirm is settled by the brief: `dictionary.json:8326` in the pinned checkout says a `type_name` must match the class name and the activity name joined by ": ", so "as OCSF defines them" is true. Other copies of the claim: the commit also corrects `design.md` (component 2) and `deployment-record.md` ("What is released"). No other record says the type names are kept. `requirements.md` and `unattended-stops.md` entry 2 say the source states a name for types; `requirements.md` ("What happens today") explains that this is the joining rule, so they are not wrong. The commit also changes "The types were generated" to "The TypeScript types were generated" in NOTICE. That traces to F2: it keeps these apart from the "event types" the new sentence names.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: Two knowledge entries say every allowed value has a name [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/knowledge/modules/ocsf-test-tools.yaml:4-5; .aidlc/knowledge/decisions/ocsf-names-beside-enum.yaml:4-5
+- **Issue:** The module entry says the schema copy comes "with the official name of each allowed value in names beside enum". The decision entry says "names maps each value of enum to its official OCSF caption". Neither is true for `observable.type_id`: 46 of its 48 values have no name, as the README, `deployment-record.md` and the stored-copy test (`ocsf-schema.test.ts:322-323`) all say. The decision entry is also loose for `type_uid`, whose names the script puts together (F2). The code and the shipped documents are right; only these two entries overstate. A later instance reads the knowledge register before the README. `20261227-aws-normalizers` is named as the next user of the names, and it could expect a name for an observable type. A test would then show `(no name in the schema copy)`, so the mistake would be seen, not hidden.
+- **Suggestion:** Add the exception to both descriptions, for example "except the values of observable.type_id other than 0 and 99", and in the decision entry say that the names of types are put together from the class and the activity. The files are outside `.aidlc/state/<instance>/`, so correct them before `aidlc verify --review` writes the record. This is a change to records only; no test can show it. Otherwise mark it `accepted-risk` with the reason.
+- **Status:** resolved (d9543a4) — no test: a change to records only
+
+## F10: Correctness, criteria, tests, records and hunk tracing, second pass: nothing else to report [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff main...HEAD at 5820773
+- **Issue:** The whole change was read again; nothing to report beyond F9.
+  - **AC-3, which F3 left unconfirmed, now has its result.** `npm run ocsf:update -- <checkout at 2d209039d9c476ab76e83fb58b6f99374d40a994>` at 5820773: exit 0, and `git status --short` empty afterwards. The sizes F3 could not check are in the brief: 401,044 bytes, and 336,363 on `main`, as the records say.
+  - **`schema.json`:** `git diff --numstat` gives 2,499 added and 210 deleted lines. The start of the `-U0` diff and a run of 260 lines in the middle were read: every hunk there changes `]` to `],` and adds one `names` block. The names read as OCSF publishes them, for example `300201` "Authentication: Logon", `300706` "User Management: Lock", `3007` "User Management", category 3 "Identity & Access Management", severity 1 "Informational". The rest of the file rests on the rebuild result and on the stored-copy test.
+  - **Criteria:** AC-1, AC-2 and AC-4 (build-schema.ts:214-223 and 266-274; six cases in `buildSchema` and one through `updateOcsf` that checks nothing is written); AC-5 (F8); AC-6 (7 rows and 14 rows, each with names, compared before the validator); AC-7 and AC-8 (`ocsf-names.test.ts`); AC-9 to AC-11 (no difference from `main` in the validator, the type generator, `types.ts` or any server file).
+  - **Edge cases looked at again:** a class that changes only part of an inherited value keeps the inherited caption through `merge`; a class with no caption of its own stops the build even when its parent has one; the collected observable types extend `enum` after `names` is written, so they get none; a number given as text in an event gets no entry from `namesIn`, so the comparison fails and does not pass by accident.
+  - **Tests that would pass with the code removed:** none found.
+  - **Check results at 5820773, clean tree:** `npm run build` exit 0 and `npm test` 24 files, 747 tests passed (macOS, Node 24.15.0); `npm ci` exit 0, `npm run build` exit 0 and `npm test` 24 files passed, 746 tests passed, 1 skipped (Linux arm64, Node 22.24.0). Linux x64 was not run; the brief leaves it to the pull request's CI, and `deployment-record.md` says so.
+  - **Record claims:** the test count is still 747 after the fix, which added an expectation and no test; `test-results.md` matches the brief for both platforms; `git log -S caption` over `docs`, `README.md`, `.aidlc/context` and `.aidlc/knowledge` finds no other statement about captions to correct.
+  - **Hunk tracing:** as in F4, plus the hunks of 588659c, which trace to F2 (F8). No untraced hunk.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: No findings — project rules, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** git diff main...HEAD at 5820773
+- **Issue:** Nothing to report. Read again: `secure-defaults.md` (F7; lock file unchanged, audit clean), `accessibility.md` and `api-conventions.md` (no user interface and no REST API in the change), `lessons-digest.md` (no entries yet), and the style guide (2-space indentation, camelCase for the project's own names; snake_case only for OCSF field names). Decision register: `generate-ocsf-types-from-schema` holds (one command writes both files, and the rebuild result shows it); `ocsf-mapping-checked-by-test` holds (`enum` is still a list, and `docs/ocsf-aws-mapping.md` is unchanged). `ocsf-core-schema-only` and `own-ocsf-validator` were not opened in this pass; the diff adds no extension and does not touch the validator. The wording of `ocsf-names-beside-enum` is F9. The fix commit breaks no rule: its changes are text and one test's expected sentences. There is no `constitution.md`, and the project has no lint or docs check.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack installed, per the brief for this pass. No control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
