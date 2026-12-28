@@ -125,3 +125,11 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** review follows testing, and the launch prompt names one phase, testing.
+
+## 16. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post, and no earlier deployment record has one.
