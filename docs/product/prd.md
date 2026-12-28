@@ -202,7 +202,7 @@ Make the repository safe to develop with agents, and record today's behaviour be
 | WRK-002 | P0 | Keep the six phases, stop points, loop-back rules and draft-only output. | Review confirms no safeguard was removed or weakened. |
 | WRK-003 | P0 | Require the agent to call `list_sources` in Phase 1 and report coverage. | The Phase 1 output lists available sources and gaps. |
 | WRK-004 | P1 | Allow optional guidance per source, loaded only when that source is present. | An AWS-only case loads no guidance for other sources. |
-| WRK-005 | P0 | Update all three host adapters and the Kiro Crew bot. | Each adapter starts and lists the new tools. |
+| WRK-005 | P0 | Update the Claude Code adapter. Changed on 2026-12-28: the Codex and Kiro Crew adapters are removed. | The adapter starts and lists the new tools. |
 
 **Exit gate:** the AWS sample passes evaluation using the neutral tools and prompt.
 

@@ -1,6 +1,6 @@
 ---
 id: item-20261227-host-adapters
-title: "Update every agent host adapter"
+title: "Update the Claude Code adapter"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
@@ -14,39 +14,38 @@ milestone: stage-2
 run: autopilot
 priority: 15
 ---
-# Update every agent host adapter
+# Update the Claude Code adapter
 
 ## Executive Summary
 
-- **What it is** — Update the Claude Code, Codex and Kiro Crew adapters and the Kiro Crew bot, and tell users where tool results are sent.
-- **Who benefits** — Analysts who run the agent in any of the three hosts.
-- **Customer value** — Every host works with the new tools, and users know their log data reaches a model provider.
+- **What it is** — Update the Claude Code adapter to the new tools, and tell users where tool results are sent.
+- **Who benefits** — Analysts who run the agent in Claude Code.
+- **Customer value** — The adapter works with the new tools, and users know their log data reaches a model provider.
 - **Revenue** — None. The PRD sets no revenue goal; this is needed to deliver Stage 2.
-- **Cost and risk** — Hours to a day. The main risk is a host nobody can test here.
-- **Recommendation** — Do now — adapters that name old tools do not work.
+- **Cost and risk** — Hours. The main risk is an old tool name left in the adapter.
+- **Recommendation** — Do now — an adapter that names old tools does not work.
 
 ## In plain words
 
-Three different apps can run this agent, and each has its own setup files with the old tool names. This updates them all and adds a clear notice that log data goes to the AI provider.
+Claude Code runs this agent, and its setup files use the old tool names. This updates them and adds a clear notice that log data goes to the AI provider.
 
 ## Problem
 
-Adapters repeat AWS wording and list the old tool names. No guide tells users that tool results leave their machine.
+The adapter repeats AWS wording and lists the old tool names. No guide tells users that tool results leave their machine.
 
 ## Who it's for
 
-Analysts who run the agent in any of the three hosts.
+Analysts who run the agent in Claude Code.
 
 ## What success looks like
 
-Each adapter's configuration matches the tools the server really offers.
+The adapter's configuration matches the tools the server really offers.
 
 ## Acceptance criteria
 
-- AC-1: Each adapter under `adapters/` lists exactly the tools the server registers. A test in `tools/src/__tests__/` compares them.
-- AC-2: `adapters/kiro-crew/bot/incident-response-agent.kirobot` is rebuilt with `adapters/kiro-crew/bot/build-bot.py`.
-- AC-3: The Claude Code adapter starts and lists the new tools. For any host that is not installed where this is built, the pull request says it was checked by configuration only.
-- AC-4: `README.md` and each adapter guide say that tool results are sent to the agent host's model provider.
+- AC-1: The adapter in `adapters/claude-code/` allows exactly the tools the server registers. A test in `tools/src/__tests__/` compares them.
+- AC-2: The Claude Code adapter starts and lists the new tools.
+- AC-3: `README.md` and `adapters/claude-code/README.md` say that tool results are sent to Claude Code's model provider.
 
 ## Out of scope
 
@@ -59,6 +58,10 @@ Supporting a new host.
 
 ## Challenge
 
-Kiro Crew and Codex may not be installed where autopilot runs, so "starts" cannot be fully proven for them. The item reports that instead of claiming it.
+With one host left, this could be part of the neutral tools item. It stays separate because the notice to users and the start check are easy to forget there.
 
 No answer given: Rodrigo asked for the questions to be answered from the PRD.
+
+## Decisions
+
+- Hosts (Rodrigo, 2026-12-28) — Claude Code only; the Codex and Kiro Crew adapters are removed
