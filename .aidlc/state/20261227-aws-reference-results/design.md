@@ -130,9 +130,9 @@ export function updateReferenceResults(resultsDir?: string): Promise<void>;
 | `principal` | `app-backend` | `dana.reyes` |
 | `sourceIP` | `198.51.100.44` | `192.0.2.201` |
 | `region` | `us-west-2` | `us-west-2` |
-| `contains` | `10.0.2.20` (IP address) | `release-pipeline` (principal) |
+| `contains` | `app-backend` (principal) | `release-pipeline` (principal) |
 | combined | `principal: ci-deploy-svc`, `region: us-east-1`, `errorsOnly: true`, `mutatingOnly: true`, `since` and `until: 2026-08-28` | `principal: vendor.support`, `sourceIP: 203.0.113.88`, `errorsOnly: true`, `mutatingOnly: true`, `since` and `until: 2026-11-17` |
-| extra | `contains: AccessKey` (event name); `contains: app-backend` (principal); `contains: iam.list-users` (user agent) | `contains: AccessKey`; `eventName: ConsoleLogin` with date-only `until: 2026-11-16`; `contains: Macintosh` with `eventSource: ec2.amazonaws.com` (user agent) |
+| extra | `contains: AccessKey` (event name); `contains: 10.0.2.20` (IP address); `contains: iam.list-users` (user agent) | `contains: AccessKey`; `eventName: ConsoleLogin` with date-only `until: 2026-11-16`; `contains: Macintosh` with `eventSource: ec2.amazonaws.com` (user agent) |
 | **Findings** `region` | `us-east-1` | `us-west-2` |
 | `type` | `C&CActivity` | `Anomalous` |
 | `minSeverity` | `8` | `5` |

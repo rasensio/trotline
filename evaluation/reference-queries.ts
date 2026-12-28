@@ -53,7 +53,7 @@ const values: Record<BundleName, BundleValues> = {
         principal: { principal: "app-backend" },
         "source-ip": { sourceIP: "198.51.100.44" },
         region: { region: "us-west-2" },
-        contains: { contains: "10.0.2.20" },
+        contains: { contains: "app-backend" },
       },
       combined: {
         principal: "ci-deploy-svc",
@@ -65,7 +65,7 @@ const values: Record<BundleName, BundleValues> = {
       },
       extra: {
         "contains-event-name": { contains: "AccessKey" },
-        "contains-principal": { contains: "app-backend" },
+        "contains-source-ip": { contains: "10.0.2.20" },
         "contains-user-agent": { contains: "iam.list-users" },
       },
     },

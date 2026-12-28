@@ -206,7 +206,7 @@ describe("stored results", () => {
     },
   );
 
-  // 20261227-aws-reference-results/AC-4, code-review F2
+  // 20261227-aws-reference-results/AC-4, code-review F2, code-review F9
   it.each(ANY_CASE)("show %s %s ignoring upper and lower case", (tool, name) => {
     const queries = referenceQueries.filter((q) => q.tool === tool && typeof q.arguments[name] === "string");
     const sameButForCase = (a: ReferenceQuery, b: ReferenceQuery) =>
@@ -214,7 +214,7 @@ describe("stored results", () => {
       a.arguments[name] !== b.arguments[name] &&
       JSON.stringify(a.arguments).toLowerCase() === JSON.stringify(b.arguments).toLowerCase();
     const pairs = queries.flatMap((a) => queries.filter((b) => sameButForCase(a, b)).map((b) => [a, b]));
-    expect(pairs.length).toBeGreaterThan(0);
+    expect(new Set(pairs.map(([a]) => a.bundle))).toEqual(new Set(bundles));
     for (const [a, b] of pairs) {
       expect(size(stored(a))).toBeGreaterThan(0);
       expect(stored(a)).toEqual(stored(b));
