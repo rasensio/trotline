@@ -94,3 +94,10 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "Tests that pinned the main statements of a guide left two required ones unprotected, and the deliberate breakages tried were only of statements the tests covered." — from 20261228-update-existing-copy, 2026-12-28
 - A test searched joined text to show that a missing value counts as empty, but the value was at the start, so the search matched whatever replaced it. Searching across a missing value that stands between two present ones closed the gap, because only an empty text matches there. [test: tools/src/__tests__/incomplete-records.test.ts] — from 20261228-incomplete-record-answers, 2026-12-28
   repeats: "Stored results that used every search filter still missed part of one: its queries all matched on the same field, so dropping the other two fields would have gone unnoticed." — from 20261227-aws-reference-results, 2026-12-27
+
+## 20261228-ocsf-value-names — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A test that pinned the wording of two documents passed while the wording was wrong. They said that some names were kept from the source, but the build script puts them together, and the test expected the same wrong sentence. Comparing the sentence with the code it describes found it. The test now holds the corrected wording, but it cannot tell whether a sentence is true. [test: tools/src/__tests__/ocsf-isolation.test.ts] — from 20261228-ocsf-value-names, 2026-12-28
+  repeats: "A test proved that every field and number in a mapping document existed in the schema, but not that they meant the right thing." — from 20261227-ocsf-types-and-validation, 2026-12-28
