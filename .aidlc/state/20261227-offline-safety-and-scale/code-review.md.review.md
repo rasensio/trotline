@@ -319,7 +319,7 @@
 - **Suggestion:** None.
 - **Status:** open
 
-## F21: The guides state the URL rule more narrowly than the code works [minor] [open]
+## F21: The guides state the URL rule more narrowly than the code works [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
 - **Section:** tools/src/secrets/kinds.ts:119-123 (`isHostAndPort`), tools/src/secrets/kinds.ts:143-153; docs/ARCHITECTURE.md "Hiding secrets", "Other secrets are not found"; .aidlc/state/20261227-offline-safety-and-scale/code-complete.md "For the next phases"
@@ -331,7 +331,7 @@
 
   The same rule also hides text where there is no password, and no guide says so. When the place of the port holds something other than digits and an `@` follows later in the URL, everything from the colon to that `@` is hidden and counted. To settle it, run `hideInText` on `http://localhost:${PORT}/x?to=bob@example.com`: by reading, the placeholder, the path and the user name of the address are replaced by one marker (AC-16, AC-4). This cannot be told from the password of F2, and has been so since 9332197. The harmless text for F15 has the same URL only without an `@`.
 - **Suggestion:** Change the sentence in `docs/ARCHITECTURE.md` and `code-complete.md` to say what is missed: such a password when the text before the first `/`, `?` or `#` is empty, digits, or a list separated by commas. Add one sentence that a URL without a numeric port and with an `@` in its path or query is hidden up to that `@`. Or mark this accepted-risk with that reason.
-- **Status:** open
+- **Status:** resolved (be74ecf) — documents only, so no test can show it
 
 ## F22: Third pass: F15, F16 and F8 confirmed, hunks traced, criteria and records compared [info] [open]
 - **Lens:** adversarial
@@ -374,7 +374,7 @@
 - **Suggestion:** None.
 - **Status:** open
 
-## F23: `null` or a number under a secret name is still counted when an escaped line break or the punctuation of a sentence follows [minor] [open]
+## F23: `null` or a number under a secret name is still counted when an escaped line break or the punctuation of a sentence follows [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/secrets/hide.ts:80-81 (`NO_TEXT`, `NUMBERS`), tools/src/secrets/hide.ts:124-133 (`wordAt`), tools/src/secrets/hide.ts:196-199
@@ -384,7 +384,7 @@
 
   Each case gives one false count in `hiddenSecrets` (AC-4), and the investigator prompt tells the agent to report an exposed secret. No secret is shown, and the text stays valid JSON. The false count was there before the fixes too, so this is what F16 left over, not a regression. It needs JSON with escaped quotes inside text that is not whole JSON. To settle the first, run `hideInText` on `x {\"password\": null,\n \"user\": \"bob\"}` and expect it unchanged with no count.
 - **Suggestion:** When the name is followed by an escaped quote and the text will be decoded again, leave a value without quotes to the decoded level, as `quotedAt` does with "later". For the second case, let `.`, `;` and `)` end the value in `NO_TEXT` and `NUMBERS` when the name has quotes. Add both texts to `HARMLESS`. Or mark this accepted-risk: the false count is rare and hides no evidence of weight.
-- **Status:** open
+- **Status:** accepted-risk — it adds a false count in rare text, JSON with escaped quotes and line breaks inside text that is not whole JSON, or such JSON in a sentence. No secret is shown, only `null`, a number or an empty list is replaced, and the count was there before this review too
 
 ## F24: Third pass: F10 still holds, and no new findings — project rules [info] [open]
 - **Lens:** project-rules
