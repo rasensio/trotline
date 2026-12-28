@@ -82,7 +82,7 @@ describe("guides", () => {
   ];
 
   it.each(GUIDES)(
-    "$file does not describe live AWS (20261227-remove-live-aws/AC-9, 20261227-remove-live-aws/AC-10)",
+    "$file does not describe live AWS (20261227-remove-live-aws/AC-9, 20261227-remove-live-aws/AC-10, 20261228-update-existing-copy/AC-4)",
     ({ file, text }) => {
       const content = oneLine(text ? text() : read(file));
       expect(content).not.toBe("");

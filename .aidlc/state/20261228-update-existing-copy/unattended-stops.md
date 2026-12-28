@@ -48,3 +48,11 @@
 **Decided:** ended the session once implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 7. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once testing was complete; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
