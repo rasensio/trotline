@@ -73,10 +73,10 @@ Result of this pass:
 - **Suggestion:** None.
 - **Status:** open
 
-## F7: The guard test ignores settings placed after an unindented comment [minor] [open]
+## F7: The guard test ignores settings placed after an unindented comment [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/ci-workflow.test.ts:17-23, 91-93
 - **Issue:** Unconfirmed: `npm test` with one of the edits below in `ci.yml` settles it. The current workflow is correct and has no such comment. `topLevelBlock` ends a block at the first line that starts in column 1, and a comment there counts as one. YAML does not end the block there, so GitHub still reads the lines after it. The new top-level key check skips both comments and indented lines, so it does not see them either. From reading the code, all 9 guard tests pass with each of these edits: (1) `# note` and then `  issues: write` after `  contents: read`, which breaks AC-6; (2) `# note` and then `    paths: [docs/**]` after `    branches: [main]`, which skips most pushes to `main` and breaks AC-2; (3) `# note` and then `      - { uses: some/action@main }` after the last line, which breaks AC-8. The comment "This one rejects any other key too" is therefore not fully true. The effect is small: the edit is unusual, a reviewer would see it in the diff, and `test-results.md` already says that the test does not catch every case and that changes to `ci.yml` still need review.
 - **Suggestion:** In `topLevelBlock`, drop comment-only lines together with blank ones: `.filter((line) => !/^\s*(#|$)/.test(line))`. This also lets an indented comment line be added freely, as the test's own comment promises; today it fails the job comparison. Show that edits (1) to (3) then fail. Accepting the risk with a reason is also reasonable. A fix changes a file outside the instance directory, so steps 6 to 9 of the review skill would run again.
-- **Status:** open
+- **Status:** resolved (938dff5)
