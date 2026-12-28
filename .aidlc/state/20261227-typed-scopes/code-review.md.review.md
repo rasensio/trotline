@@ -9,6 +9,8 @@ Range: `git diff main...HEAD`, merge base `380f771`, HEAD `56bdeb1`. First pass.
 
 Second pass: the same range, HEAD `3205749`, read again from the merge base. The fixes are in `52ad08a`. F1 to F9 are the first pass, with their statuses. F10 to F16 are new.
 
+Third pass: the same range, HEAD `84da080`, read again from the merge base `380f771`. The fixes are in `74bdba7`. F17 to F20 are new.
+
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -164,7 +166,7 @@ Second pass: the same range, HEAD `3205749`, read again from the merge base. The
 
   Entry 17 has the type `interpretation`. It replaces IDs that AC-3 says to list, as entry 14 does, and entry 14 is a `deviation`. See F15.
 - **Suggestion:** Add one sentence to "Stop on a mismatch", and its phrase to `RULES`: without `scopes.declared`, an entry with `idLength` is a mismatch, because you cannot compare it; the analyst can leave it out, or start a new session with `SEC_SCOPES`. Change the wording in the prompt and in `SCOPES` to "is not listed, because it is too long or the list is".
-- **Status:** resolved (74bdba7). The prompt has the rule beside the one for `scopes.leftOut`, `RULES` has its phrase, and the prompt and the tool descriptions say that the list can be too long too.
+- **Status:** resolved (74bdba7). The prompt has the rule beside the one for `scopes.leftOut`, `RULES` has its phrase, and the prompt and the tool descriptions say that the list can be too long too. Third pass: confirmed. `workflow/system-prompt.md:154-155` and the generated prompt hold the sentence, and `scope-prompt.test.ts:36` holds its phrase and cites `code-review F11`. The phrase is not in the prompt at `3205749`, so its test fails there. `npm test` on `84da080`, exit 0, has 2,027 tests: the 2,025 of the second pass and the two cases of this phrase. `SCOPES` in `tools/src/tools.ts:160` says the same; no test holds that sentence, only the one in the prompt.
 
 ## F12: The size test does not use the longest list that the two limits allow [minor] [resolved]
 - **Lens:** adversarial
@@ -172,7 +174,7 @@ Second pass: the same range, HEAD `3205749`, read again from the merge base. The
 - **Section:** tools/src/__tests__/answer-size.test.ts:27-31
 - **Issue:** Unconfirmed: no check result shows it. `npm test` on `3205749`, exit 0, covers only the planted list in the test. `PlantedScopes` gives 30 IDs of 256 characters. Three are listed (768 characters) and 17 are replaced. A list can be longer: three IDs of 256 and one of 232 are listed (1,000 characters), and 16 longer ones are replaced, each with a length of six digits or more. By my count that is about 250 to 300 characters more than the tested list. `s3_access_search` went from 25 to 24, one record, so its margin under 50,000 can be anywhere from nothing to one record. If it is under 300, a planted list passes the 50,000 again. This is the failure of F3, in a narrower form. I could not read the margins: the test adds them up at run time.
 - **Suggestion:** Give `PlantedScopes` the worst list: IDs whose sizes add up to exactly 1,000, then 16 IDs of 100,000 characters or more. Run `npm test`. Lower a limit if a case then fails. That run settles this finding.
-- **Status:** resolved (74bdba7). `PlantedScopes` now gives the longest list: four IDs that add up to 1,000 characters, and others of 100,002. All cases pass with the limits as they are.
+- **Status:** resolved (74bdba7). `PlantedScopes` now gives the longest list: four IDs that add up to 1,000 characters, and others of 100,002. All cases pass with the limits as they are. Third pass: confirmed. Four IDs of 250 characters are listed, 16 of 100,002 are replaced and 10 are left out. By my count a replaced entry costs about 68 characters, so this is the longest list the two limits allow. `npm test` on `84da080`, exit 0, runs it for all five tools, both bundles and both policies. The fix is the test itself, and it cites `code-review F12`. Left over: a length of more than six digits adds at most about 100 characters; see F18.
 
 ## F13: Entry 18 (a warning for mixed groups, not a filter) is sound [info] [open]
 - **Lens:** adversarial
@@ -223,12 +225,85 @@ Second pass: the same range, HEAD `3205749`, read again from the merge base. The
 
   Other rules, checked again with no rule broken: `secure-defaults.md` (the list now has a length limit, and no input is trusted more than before); `accessibility.md` (no user interface); `api-conventions.md` (REST only; the new fields `idLength` and `note` keep the camelCase of the answers); `lessons-digest.md` (no entries); `style-guide.md` (2-space indentation, camelCase); `docs/product/prd.md` (D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004, SAF-005, and WRK-002: no safeguard removed or weakened). `.aidlc/context/constitution.md` does not exist.
 - **Suggestion:** Correct items 2 to 5 in the records. For item 1, show entries 12, 14, 17 and 18 to a person and add the `Review:` line, or set this finding to `accepted-risk` with the reason. Records only, so no test can show it.
-- **Status:** accepted-risk. Items 2 to 5 are corrected in 74bdba7; records only, so no test can show it. Item 1 stays: nobody can confirm an entry in an unattended run, and the reviewer found all four sound. `code-review.md`, which goes on the pull request, names them for a person.
+- **Status:** accepted-risk. Items 2 to 5 are corrected in 74bdba7; records only, so no test can show it. Item 1 stays: nobody can confirm an entry in an unattended run, and the reviewer found all four sound. `code-review.md`, which goes on the pull request, names them for a person. Third pass: items 2 to 5 confirmed in `unattended-stops.md:119`, `:141-144` and `test-results.md:27`. The reason for item 1 is allowed for a `minor` finding and its first two parts hold. Its third part is not confirmed: `code-review.md` does not exist at `84da080`, so it must name entries 12, 14, 17 and 18 when it is written. The type `deviation`, which item 2 asked for, does not fit the departure rule either: see F19.
 
 ## F16: No pack installed — compliance, second pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a
 - **Issue:** No pack installed. `aidlc compliance list` shows six packs, all "not installed". The brief carries no compliance check result, so no control was judged, and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/tools.ts:57-72, tools/src/tools.ts:156-160, workflow/system-prompt.md:137-157
+- **Issue:** No vulnerability found, and no stop became weaker through `74bdba7`. Checked by reading:
+  - **The prompt.** `74bdba7` changes one sentence and adds one, in both prompts. It removes none. The new rule adds a stop: without configured scopes, an entry with `idLength` is a mismatch. All 37 phrases of `RULES` are in the prompt at `84da080`.
+  - **The old stops.** Each stop sentence that `main` has about `account` has a successor: the Phase 1 check, the guardrail, "Blocked phase" and "Never resolve a blocker by silently investigating".
+  - **With configured scopes.** An entry with `idLength` still has `inScope` or `outOfScope`, worked out from the real ID (`tools/src/tools.ts:91`, before `:105`). If a model reads "The same holds" as "always a mismatch", it stops more often, not less.
+  - **"Only a new session with `SEC_SCOPES` can compare it."** This closes the reply that adds such a scope to the case. A returned record still holds its whole `scope.id`, so the sentence is stricter than the data needs.
+  - **`withListedIds`.** The new code measures each ID once. The sizes, the order and the condition are the same as before, so the same entries are listed. A log still cannot write `idLength`.
+  - **Displacing a real ID.** Twenty AWS account IDs have 240 characters together, so an account ID is never replaced. The shortest are listed first.
+  - **The rest of the change.** A scope comes only from the record's own field. Unknown is `blocked`, no configuration is `notCompared`, a wrong setting stops the start, and a missing policy is the strict one. No tool has a new parameter; the test of AC-13 is unchanged.
+  - **Secrets and dependencies.** No secret is in the diff. `74bdba7` changes no package file. `npm audit` on `84da080`: 0 vulnerabilities.
+  - **Check results.** `npm run build` exit 0 and `npm test` exit 0 (2,027 of 2,027) on `84da080`, macOS, Node 24.15.0. Linux, Node 22.24.0: 2,026 passed, 1 skipped.
+
+  Not confirmed by reading: that a model follows the new sentence. The cost of an answer when a source holds very many different scopes was not measured: `scopesField` works out the status of every scope of the source for each answer. I did not read how many accounts the 500,000-event bundle holds.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — adversarial, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** 74bdba7, whole diff
+- **Issue:** What was checked, and what could not be:
+  - **Trace of `74bdba7`.**
+    - Two hunks in `workflow/system-prompt.md`, the same two in `adapters/claude-code/prompt.md`, the line in `scope-prompt.test.ts` and the text of `SCOPES` in `tools/src/tools.ts`: F11.
+    - `PlantedScopes` in `answer-size.test.ts`: F12.
+    - Entries 14 and 17 in `unattended-stops.md`, and `test-results.md:27`: F15, items 2 to 5.
+    - The first hunk in `tools/src/tools.ts` (`withListedIds` measures each ID once): no suggestion asks for it, and the commit message does not name its finding. It answers the last paragraph of F10, about writing each ID as JSON several times, and the 16 IDs of 100,002 characters in the test of F12 make that cost real. It changes no behaviour by my reading. The tests of the list in `scope-answers.test.ts` pass in `npm test` on `84da080`, exit 0. I count it as traced.
+    - `84da080` changes only the findings file.
+  - **F12, the longest list.** An ID that is listed costs its own length, and one that is replaced about 68 characters. So the longest list has 1,000 listed characters in as few entries as possible, which is four, and 16 replaced ones. That is what the test plants. `scope-answers.test.ts:260-261` fails if `MAX_LISTED_IDS` is raised to about 1,050 or more, so the planted list cannot silently stop being the longest.
+  - **What the test leaves out.** A planted ID of 10 million characters has a length of eight digits, not six. With 16 such entries that is 64 characters more, and about 100 at the limit of a string. I could not read the margins under 50,000: the test adds them up at run time. Such an ID needs a single log line of that size.
+  - **The rest of the change.** Read again from `380f771`: `scope.ts`, `scope-policy.ts`, `tools.ts`, the backends, the launcher, the prompt, the docs and the tests. I found nothing new. The traces of F7 and F14 stand.
+  - **Stored results.** `git diff --numstat` shows 205 changed files, each with one deleted line. In the four I read, that line is `account` and the added lines are scope fields. `npm test` on `84da080`, exit 0, includes the comparison.
+  - **Docs against code.** `README.md`, `docs/ARCHITECTURE.md` and `docs/ocsf-aws-mapping.md` match the code at `84da080`. The mapping document already said that the longest IDs are not listed when all together have more than 1,000 characters.
+  - **Not confirmed:**
+    - `npm run benchmark` on `84da080`. It was still running. `deployment-record.md:53` says the measurement was done "again after the fixes of the review", and `docs/ARCHITECTURE.md:256-260` calls the figures of the run on the code of `52ad08a` "the last run". If the new figures differ, `code-review.md` should say which run the document holds. A change to the document is a commit outside the instance directory, so steps 6 to 9 of the review skill run again.
+    - A build or test on the tree merged with `origin/main`. `git merge-tree` shows no conflict.
+    - The Docker images of the demo, a real session with the new prompt, and the check on GitHub.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: Entries 14 and 17 narrow AC-3, and the departure rule does not allow that as a logged deviation [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-typed-scopes/unattended-stops.md:113-144, .aidlc/state/20261227-typed-scopes/requirements.md:50
+- **Issue:** `.aidlc/resources/rules/departures.md` says that a change that narrows an acceptance criterion is a departure. Unattended, it is "the `departs-from-agreed` hard stop", "never a logged `deviation`". It also says: "A criterion changed to answer a review finding goes through an amendment too". `.aidlc/resources/rules/unattended.md` defines `deviation` as "a design detail not followed", "never a departure".
+  - **What the entries do.** Both name `requirements.md`, AC-3, as their source: "list every scope found in the whole source". For a list that is too long, AC-3 allows one thing: say how many scopes were left out.
+  - **The state.** One CloudTrail record has a `recipientAccountId` of 257 characters. `scopes.found` then holds `[not listed: an ID of 257 characters]` with `idLength: 257`, and `scopes.leftOut` does not count it. The same happens to an ID of 60 characters when 20 such IDs are in a source.
+  - **The records.** Entry 14 is a `deviation` since testing. Entry 17 became one in `74bdba7`, as item 2 of F15 asked. `requirements.md` has one commit, `5d5426b`, and no amendment. So AC-3 as written and the code disagree, and only `design.md:154` and `code-complete.md` say so.
+  - **Why minor.** The behaviour is sound and fails closed: F3, F10, F11 and F17. The purpose of AC-3 holds: every scope has an entry with its type, status and count, and each returned record has its whole ID. No ID of a real AWS record is replaced. Following AC-3 to the letter would bring back answers that the agent cannot read. A person who reads AC-3 strictly can call it unmet. That is the decision this finding asks for.
+  - **The `Review:` line of entry 17.** `74bdba7` took it out by hand and says why. That is right, because the watcher kept an `interpretation` and the entry is no longer one. I could not confirm that `aidlc autopilot pending` lists the entry again.
+  - **Entry 12** departs from `design.md`, and "Risks" in `requirements.md` supports it. It is a `deviation` as the rule means it.
+
+  Other rules, checked again with no rule broken:
+  - `secure-defaults.md`: see F17.
+  - `accessibility.md`: no user interface.
+  - `api-conventions.md`: REST only; no new field in `74bdba7`.
+  - `lessons-digest.md`: no entries.
+  - `style-guide.md`: 2-space indentation and camelCase are kept.
+  - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
+  - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
+- **Suggestion:** Do not change AC-3 in place. Give entries 14 and 17 the type `open-question`: both already say how to switch, and autopilot then waits at the pull request until a person has answered, whatever `stop_at` says. I could not read `stop_at` for this run. The person then keeps the behaviour and amends AC-3 through the amendment of the requirements skill, or has it changed. Or set this finding to `accepted-risk` with the reason, and have `code-review.md` say that AC-3 is narrowed and not amended. Records only, so no test can show it.
+- **Status:** resolved (def4fc3). AC-3 is kept in place of being narrowed: `scopes.leftOut` now counts every scope whose ID is not listed, and its entry stays, so no status is lost. Entries 14 and 17 say so and are interpretations again. Tests in `scope-answers.test.ts` and `scope-prompt.test.ts`.
+
+## F20: No pack installed — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows six packs, all "not installed". The brief carries no compliance check result, so no control was judged, and there is no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
