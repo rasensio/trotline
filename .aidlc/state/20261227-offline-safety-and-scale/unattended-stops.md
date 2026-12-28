@@ -76,3 +76,12 @@
 **Decided:** testing leaves the code as built. In plain text, `name=value`, `name: value`, `"name":"value"` and `--name value` are hidden. `<password>value</password>`, a value on the line after `password:`, and `password<tab>value` are not.
 **Type:** interpretation
 **Why:** the design lists the recognized forms, and none of these three is in it. JSON records, which all five sources are, are covered by their field names. `README.md` says that other secrets are not found. To switch, add the form to `secretSettings` in `tools/src/secrets/hide.ts`, with its examples.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 10. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post, and none of the 17 earlier deployment records has one.
