@@ -101,3 +101,11 @@
 **Decided:** a reply can add a scope to the case only when nothing is configured. A reply that leaves the evidence of a scope out works in both cases.
 **Type:** deviation
 **Why:** `requirements.md`, "Risks", says of an export with many accounts that the analyst "declares the accounts, or tells the agent to leave the others out", without a condition. With configured scopes, the analyst would otherwise have to declare an account that does not belong to the case, or filter the files. Leaving evidence out never widens the scope. To switch, move the sentence "The analyst can reply that you leave the evidence of a found scope out" behind "Only when no scopes are configured" in `workflow/system-prompt.md`.
+
+## 13. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
