@@ -124,7 +124,7 @@ Re-review, second pass: the same range, read again from the merge base at `a85e0
 - **Suggestion:** None.
 - **Status:** open
 
-## F8: The fix left the earlier reasoning and test counts in three records [minor] [open]
+## F8: The fix left the earlier reasoning and test counts in three records [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261228-agent-reads-failed-sign-ins/design.md:86`; `test-results.md:11`, `:33` and `:41`; `.aidlc/knowledge/decisions/failed-sign-in-rule-in-one-item.yaml`
@@ -142,7 +142,7 @@ Re-review, second pass: the same range, read again from the merge base at `a85e0
     - In `test-results.md`, put 1,029 in the `ac-coverage` line, say on line 11 that the testing phase added none, and add the repeated trial merge (1,278 tests) to "Added in review".
     - The register entry is outside `.aidlc/state/20261228-agent-reads-failed-sign-ins/`, so changing it means steps 6 to 9 of the skill again. The two state files do not.
   - **Mark it `accepted-risk`:** "Added in review" in `test-results.md` and component 4 of `design.md` already give the current facts.
-- **Status:** open
+- **Status:** resolved (03ecfd2), records only, so no test can show it
 
 ## F9: No findings — project rules, re-review [info] [open]
 - **Lens:** project rules
