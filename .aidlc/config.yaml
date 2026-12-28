@@ -11,6 +11,15 @@ roadmap:
     - name: requirements
       required: true
       default: []
+    - name: priority
+      required: false
+      default: null
+    - name: run
+      required: false
+      default: null
+    - name: decide
+      required: false
+      default: null
 skill_tiers:
   mechanical:
     model: sonnet

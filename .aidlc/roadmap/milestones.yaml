@@ -1,0 +1,25 @@
+milestones:
+  - id: stage-0
+    title: "Stage 0: Safe starting point"
+    exit: "AIDLC is installed, CI passes, and reference results are committed."
+  - id: stage-1
+    title: "Stage 1: OCSF core with AWS as the first source"
+    exit: "the AWS sample passes evaluation using OCSF events only."
+  - id: stage-2
+    title: "Stage 2: Neutral tools, scope and workflow"
+    exit: "the AWS sample passes evaluation using the neutral tools and prompt."
+  - id: stage-3
+    title: "Stage 3: ATT&CK catalog and mapping packs"
+    exit: "the AWS sample passes against an answer key updated to current ATT&CK."
+  - id: stage-4
+    title: "Stage 4: Proof with a non-AWS incident"
+    exit: "at least two of three runs pass on each incident, and SRC-002 holds."
+  - id: stage-5
+    title: "Stage 5: Live connection"
+    exit: "a live, non-production investigation completes with verified read-only access."
+  - id: stage-6
+    title: "Stage 6: Triggered investigations"
+    exit: "a real alert in a non-production environment leads to a reviewed finding in Slack with no manual step. EVL-008 and EVL-009 are met."
+  - id: stage-7
+    title: "Stage 7: Continuous stream"
+    exit: "both test incidents, replayed inside a week of normal activity, are found within the agreed time, noise and cost limits."
