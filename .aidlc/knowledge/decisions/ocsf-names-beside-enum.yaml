@@ -1,11 +1,13 @@
 id: ocsf-names-beside-enum
 type: decision
 name: Keep OCSF names beside the list of allowed values
-description: "In third_party/ocsf/schema.json, names maps each value of enum to its official OCSF
-  caption. Turning enum into a map was rejected: the validator, the type generator and the mapping
-  test read it as a list."
+description: "In third_party/ocsf/schema.json, names maps the values of enum to their official OCSF
+  captions. The names of type_uid are put together from the class and the activity. The values of
+  observable.type_id other than 0 and 99 have no name. Turning enum into a map was rejected: the
+  validator, the type generator and the mapping test read it as a list."
 confidence: 0.9
 source: .aidlc/state/20261228-ocsf-value-names/design.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T17:48:19.632Z
+lastVerified: 2026-12-28T18:04:15.309Z
+metadata: {}

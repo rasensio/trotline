@@ -1,14 +1,15 @@
 id: ocsf-test-tools
 type: module
 name: OCSF schema copy and validator
-description: "Test-only: third_party/ocsf/schema.json (reduced schema, with the official name of
-  each allowed value in names beside enum), and buildSchema, generateTypes, update, validateEvent,
-  namesIn and valid example events in tools/src/__tests__/ocsf/. namesIn lists what the numbers of
-  an event mean; the tests of a normalizer compare it with names written by hand. The server loads
-  none of it; ocsf-isolation.test.ts guards that."
+description: "Test-only: third_party/ocsf/schema.json (reduced schema, with the official names of
+  allowed values in names beside enum; the values of observable.type_id other than 0 and 99 have
+  none), and buildSchema, generateTypes, update, validateEvent, namesIn and valid example events in
+  tools/src/__tests__/ocsf/. namesIn lists what the numbers of an event mean; the tests of a
+  normalizer compare it with names written by hand. The server loads none of it;
+  ocsf-isolation.test.ts guards that."
 confidence: 0.9
 source: tools/src/__tests__/ocsf/validate.ts
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T17:52:11.660Z
+lastVerified: 2026-12-28T18:04:15.438Z
 metadata: {}
