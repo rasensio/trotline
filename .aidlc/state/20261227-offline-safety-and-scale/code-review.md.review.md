@@ -1,6 +1,7 @@
 <!-- reviewer model: claude-fable-5-2 -->
 <!-- Whole-change review, first pass. Range: main...HEAD, merge base a49516a, HEAD e8c1de4. -->
 <!-- No script was run: this reviewer's shell allows only git diff and git log. Findings on run-time behaviour are traced by reading and start with "Unconfirmed:". -->
+<!-- Re-review, second pass, on claude-fable-5-2. Range: main...HEAD, merge base a49516a, HEAD 6602e87; fix commit 9332197. F1 to F12 are kept as they were; F13 onwards are new. Again no script was run. -->
 
 ## F1: A setting whose value starts with an escaped single quote is never hidden [major] [resolved]
 - **Lens:** security
@@ -149,6 +150,135 @@
 - **Status:** open
 
 ## F12: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: Re-review: F1 to F6 confirmed against 9332197, and what the security pass covered in the new code [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff e8c1de4 9332197; tools/src/secrets/hide.ts:60-196; tools/src/secrets/kinds.ts:118-148; tools/src/tools.ts:99-114; tools/src/__tests__/offline/watch.mjs
+- **Issue:** Each resolved finding was read against its commit and its test. The brief reports that the new tests fail on the product code of e8c1de4 (60 failures, among them those for F1, F2, F3, F5, F6 and F8) and pass on 9332197 (`npm test` exit 0, 1727 pass on macOS; 1726 pass and 1 skipped on Linux with Node 22).
+  - **F1, confirmed.** `quotedAt` reads `\'` at every level, and any escaped quote at the last level. `BEFORE_VALUE` accepts an escaped quote after the name. `\"` and longer runs are still left to the decoded level, and every such run holds an escape that decoding knows, so that level is always reached. Tests: "is hidden once, however often its quote is escaped (… code-review F1)" in `hide-text.test.ts`, and three examples.
+  - **F2, confirmed for the case it names.** `urlPasswords` reads on to the last `@` of the URL. Test: one example and three harmless URLs, citing F2. The same hunk hides text in URLs that have no `@` at all: see F15.
+  - **F3, confirmed for whole text.** Lists (`STRUCTURE`, `stringsOfList`), the two fields of a pair, `optionname`, and `null`, `true`, `false` and JSON numbers are handled. Tests: six examples and eight harmless texts, citing F3, and `optionName` in `hide-json.test.ts`. Three remarks:
+    - A pair in cut-off JSON is found only when its two fields stand side by side. A field between them, as in `"name":…,"type":…,"value":…`, hides nothing. Whole JSON is not affected.
+    - By the fix's own design, `password=null`, `=true` and `=false`, and digits after a quoted name such as `"password": 12345678`, are no longer hidden in plain text. The code before the fix hid them. `design.md` says so. `docs/ARCHITECTURE.md` and the README do not.
+    - Behind an escaped quote the false count remains: see F16.
+  - **F4, confirmed.** `docs/ARCHITECTURE.md` and the risk in `requirements.md` state the limit. Documents only, as the status says.
+  - **F5, confirmed.** A handler returns data, and the one wrapper calls `json()` and `withoutSecrets`. `hide-answers.test.ts` asserts that `tools.ts` holds `json(` and `content:` only in those places.
+  - **F6, confirmed.** `watch.mjs` replaces the three functions and calls `syncBuiltinESMExports()`. `offline.test.ts` plants one attempt for each, and the AC-9 run still expects the report to hold only `watching`.
+
+  Read again in full for this pass: `hide.ts`, `kinds.ts`, `tools.ts`, and the whole diff from the merge base.
+  - **Valid JSON (AC-5).** Every new place starts after a literal quote or at the value, and ends at a literal quote, at the backslashes before one, or at the end of the text. Each maps to whole characters or escapes of the outer text.
+  - **Counts (AC-4).** A value found at several levels maps to the same outer place and is joined into one. The exceptions are in F15 and F16.
+  - **Time (AC-8).** `quotedAt`, `stringsOfList` and `urlPasswords` each read forward once. Scans from different opening quotes can overlap, because a quote with more backslashes does not close a string. The overlap is bounded by the 63 backslashes of `QUOTE` for each quote character, so the time stays in proportion to the length, with a larger constant at the last level. The brief's run (one million characters with growing runs of backslashes in about 0.2 s) agrees. The near-match list has the new forms.
+  - **Secrets in the diff.** The new examples in `tools/src/__tests__/secret-examples.ts:72-97` are invented and put together from parts. No real secret was found. `npm audit`: 0 vulnerabilities.
+
+  New security findings: F14.
+- **Suggestion:** Name in `docs/ARCHITECTURE.md`, under "Other secrets are not found", that `null`, `true`, `false` and a number in JSON are never hidden.
+- **Status:** open
+
+## F14: A password that begins with a bracket is shown where the code before the fix hid it [minor] [open]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** tools/src/secrets/hide.ts:73 (`STRUCTURE`), tools/src/secrets/hide.ts:134-153 (`stringsOfList`), tools/src/secrets/hide.ts:184-189
+- **Issue:** Unconfirmed: traced by reading, not run. `STRUCTURE` takes an unquoted value for a list or an object when `[` or `{` is followed by a quote, `,`, `;`, white space, more brackets, or the end. That also holds for a plain setting such as `password={;…` or `password=[,…`, whose name has no quotes and which is not JSON. `stringsOfList` then stops at once at `{`, or finds no string, so nothing is hidden and nothing is counted. `valueAt` at e8c1de4 hid such a value whole. For `password=["…`, the first two characters stay and only the rest is hidden. Generated passwords with symbols can start this way, though rarely. The example `password=[x{…` covers only a bracket followed by a letter. To settle it, run `hideInText` on `password={;` + an invented value, and expect a marker.
+- **Suggestion:** Read a list or an object only when the name is quoted, as `NUMBER` already does with `text[afterName]`, or when at least one string was found. Otherwise fall back to `wordAt`. Add `password={;…` and `password=[,…` to `EXAMPLES`.
+- **Status:** open
+
+## F15: A URL with a port and no `@` loses the port, and it is counted as a password [major] [open]
+- **Lens:** adversarial
+- **Severity:** major
+- **Section:** tools/src/secrets/kinds.ts:136-146 (`urlPasswords`); tools/src/__tests__/secret-examples.ts `HARMLESS`
+- **Issue:** Unconfirmed: traced by reading, not run. This comes from the fix for F2. When the part before the path has a `:` and no `@`, and is not exactly `host:digits`, the code looks for the last `@` in the rest of the URL. When there is none, `lastIndexOf` gives -1, so `lastAt` becomes `end - 1`, the last character of that part. The check `at > start + colon + 1` then passes whenever two or more characters follow the colon, and everything after the colon but the last character is hidden as `password in a URL`. At e8c1de4 the same input gave no place.
+
+  The part before the path ends only at white space, `/`, `?`, `#`, a quote or `<>`. So it happens with ordinary punctuation after a port, and with more than one host:
+  - `see http://10.0.0.5:8080.` becomes `see http://10.0.0.5:[hidden: password in a URL].`
+  - `(http://host:8080)`, `http://host:8080,next` and `proxy=http://proxy.corp:3128;` lose the port.
+  - `mongodb://h1:27017,h2:27017/db` loses the first port, the second host and most of its port.
+  - `docker://nginx:latest` and `http://localhost:${PORT}/x` lose the tag and the placeholder.
+  - `http://host:8080\"` loses the port wherever text with an escaped quote is searched as written.
+
+  Ports and host names of a connection are evidence, for example the address of a command server in the description of a finding. AC-16 is not met: no password is there, and a host name is hidden in the multi-host case. `hiddenSecrets` counts a secret that does not exist (AC-4), and the investigator prompt tells the agent to report it as exposed. A second effect, when an `@` does follow: `http://host:8080,bob@example.com` is hidden from the port to the user name of the e-mail address.
+
+  `npm test` passes on 9332197 (exit 0) because no test has such a text: every harmless URL with a port has a path or a query right after it. The test "is what hiding returned before" also runs through this branch for the F2 example, and passes only because the place falls inside a marker. To settle it, run `hideInText` on `see http://10.0.0.5:8080.` and on `mongodb://h1:27017,h2:27017/db`, and expect both unchanged with no count.
+- **Suggestion:** Give no place when no `@` follows: keep `lastAt` at -1 for a `lastIndexOf` of -1 and `continue`. Also take `:digits` followed by punctuation (`.`, `,`, `;`, `)`, `]`, `}`, `\`) or by `,host:digits` for a port, so that a later `@` in the same run of text does not reach back over it. Add the texts above to `HARMLESS`, with a test that cites this finding.
+- **Status:** open
+
+## F16: Behind an escaped quote, `null` or a number under a secret name is still hidden and counted [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/secrets/hide.ts:66 (`BEFORE_VALUE`), tools/src/secrets/hide.ts:119-128 (`wordAt`), tools/src/secrets/hide.ts:75-76, tools/src/secrets/hide.ts:190-193
+- **Issue:** Unconfirmed: traced by reading, not run. `BEFORE_VALUE` now accepts an escaped quote after the name, so `{\"password\":null,\"user\":\"bob\"}` is read at the level where the quotes are still escaped. The value has no quote, so it is not left for the decoded level. `wordAt` runs to the next quote and returns `null,\`. `NO_TEXT` and `NUMBER` allow only brackets and commas after the value, so the backslash makes both fail. The place is hidden and counted, and the comma and the backslash go with it. The decoded level, which would read it correctly, cannot take the place back. So the part of F3 about `null`, `true`, `false` and numbers does not hold for JSON with escaped quotes inside text that is not JSON. Before the fix, this level was not read at all, and the decoded level hid `null,`: the false count is the same as before the fix, not new. The text stays valid JSON, because the backslash maps to a whole escape.
+
+  Two smaller cases of the same kind, in text that is not whole JSON:
+  - `{'password': None, …}`, as Python writes it, is hidden and counted. The fix reads Python's `\'` but not its `None`.
+  - `"password":[1,2]` is hidden whole and counted, because `STRUCTURE` wants a quote or a separator after the bracket.
+
+  To settle the first, run `hideInText` on `{\"password\":null,\"user\":\"bob\"} x` and expect it unchanged with no count.
+- **Suggestion:** When the name is followed by an escaped quote and the text will be decoded again, leave an unquoted value to the decoded level, as `quotedAt` does with "later". Or end `wordAt` before backslashes that stand in front of a quote. Add `None` to `NO_TEXT`. Add `{\"password\":null,\"cut` and `{'password': None, 'cut` to `HARMLESS`.
+- **Status:** open
+
+## F17: Re-review: F8 confirmed, hunks traced, criteria and records compared [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff main...HEAD, 60 files; git diff e8c1de4 9332197, 20 files; git diff 9332197 HEAD, 2 files
+- **Issue:** **F8, confirmed.** The second pattern in `evaluation/score.ts` allows up to 40 characters with line breaks and wants a whole key of 40 characters. `score.test.ts` adds the padded table row and the key on a later line, citing F8, and a heading followed by a 35-letter word that must stay accepted. Both patterns are bounded.
+
+  Every hunk of the fix commit traces to a finding:
+
+  | Finding | Hunks |
+  |---|---|
+  | F1 | `QUOTE`, `quotedAt`, `BEFORE_VALUE`, the `canDecode` argument of `secretSettings` and `searchAsWritten`, the test and three examples |
+  | F2 | `urlPasswords`, one example, three harmless URLs, three near matches, the row in `design.md`, the lines in `code-complete.md` and `docs/ARCHITECTURE.md` |
+  | F3 | `STRUCTURE`, `stringsOfList`, `NO_TEXT`, `NUMBER`, `BETWEEN_FIELDS`, the pair halves, the move of `PAIR_NAMES` with `optionname`, `wordAt` split from `valueAt`, examples, harmless texts and near matches |
+  | F4 | `docs/ARCHITECTURE.md`, `requirements.md` |
+  | F5 | `registerTool` and the handlers in `tools.ts`, one line of `hide-answers.test.ts`, `docs/ARCHITECTURE.md`, `design.md` |
+  | F6 | `watch.mjs`, `attempt.mjs`, three rows of `offline.test.ts`, the module and decision records, `design.md` |
+  | F8 | `score.ts`, `score.test.ts` |
+  | F10 | `design.md`, `originals-kept-in-memory.yaml` |
+
+  The two commits after it change only files in the instance's state directory. No hunk is untraced. The rest of the change (loader, filter values, backend, benchmark, guides, prompt) is as the first pass read it: nothing in it changed since e8c1de4, and reading it again raised nothing new.
+
+  Criteria, by reading and by the check results in the brief (build exit 0 and `npm test` exit 0 on 9332197: 1727 pass on macOS; 1726 pass and 1 skipped on Linux with Node 22; trial merge with `main` at 204d104: 1736 pass):
+  - AC-1 is met for the forms of F1 to F3. F14 is one rare form that the earlier code hid.
+  - AC-16 and AC-4 are not met for the URLs of F15. AC-4 is also touched by F16.
+  - AC-5 and AC-8 are met by reading: see F13.
+  - AC-2, AC-3, AC-6, AC-7, AC-9 to AC-11, AC-14, AC-15 and AC-17 to AC-23 are met as before.
+  - AC-12 and AC-13: the brief's run on the code of 9332197 gave loading 5.5 s, slowest of 31 searches 0.21 s and a peak of 1.2 GB. `docs/ARCHITECTURE.md` records 5.5 s, 0.22 s and "1.0 GB, and 1.3 GB in an earlier run". All are far inside the targets.
+  - AC-18: the diff of `evidence`, `evaluation/reference-results` and `package-lock.json` is empty.
+
+  Documents and records against the code now:
+  - `docs/ARCHITECTURE.md`, `design.md` and `code-complete.md` describe the wrapper, the three replaced functions, the URL rule with its port limit, and the filter limit as the code has them.
+  - The release plan gives 1736 tests for the trial merge, which matches the brief. Its checklist points to `code-review.md`, which the phase writes after this pass.
+  - `test-results.md` keeps the figures of the testing phase (1660 tests), which is right for that record.
+  - The remark on `null` and numbers is in F13. After a fix of F15, the URL row in `design.md` and the limit in `docs/ARCHITECTURE.md` need the same check again.
+
+  No new test was found that would pass with its code removed. Not run, as the brief says: a lint or docs check (the project has none) and `aidlc verify` (no `verify.command`).
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: Re-review: F10 confirmed, and no new findings — project rules [info] [open]
+- **Lens:** project-rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml (secure-defaults, accessibility, api-conventions, lessons-digest); .aidlc/context/style-guide.md; .aidlc/knowledge/decisions/
+- **Issue:** **F10, confirmed.** `design.md` now names the three register entries, and `originals-kept-in-memory` says that records are kept as bytes and points to `keep-bytes-and-filter-values`. Records only, as the status says.
+
+  The new code was checked against the layers that are always read:
+  - **secure-defaults.** Nothing logs a value, the wrapper passes every error through `hideInText`, and no dependency or secret was added. The wrapper now owns both exits, which answers the remark of F5 on defence in depth.
+  - **Style guide.** Two-space indentation and camelCase hold in `quotedAt`, `wordAt`, `stringsOfList`, `urlPasswords`, `registerTool` and `watch.mjs`.
+  - **Decision register.** `watch-connections-with-async-hooks` states the three replaced functions, and `hide-secrets-in-finished-answer` still describes `tools.ts`. No entry disagrees with the code.
+  - **accessibility, api-conventions, lessons-digest.** Nothing in the fix touches them.
+
+  There is no `.aidlc/context/constitution.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance (re-review) [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** compliance

@@ -100,7 +100,7 @@ In this order in the list:
 
 `hide.ts` also applies `fields` to **settings in plain text**, so a kind lists its names once. It recognises `name=value`, `name: value`, `"name":"value"` and `--name value`. A quoted value ends at its quote. Other values end at white space, a quote or `&`, and at a `,` or `;` that is followed by white space, the end, or another setting. So `password=x,user=bob` keeps `user=bob`.
 
-The review added these forms (code-review F1 to F3): a value in quotes written as `\'`, which decoding does not know; a list of strings, and the two fields of a pair, in JSON that is cut off; and a URL password with `/`, `?` or `#` that is not percent-encoded. `null`, `true` and `false` are not hidden, nor is a number in JSON.
+The review added these forms (code-review F1 to F3): a value in quotes written as `\'`, which decoding does not know; a list of strings, and the two fields of a pair, in JSON that is cut off; and a URL password with `/`, `?` or `#` that is not percent-encoded. `null`, `None`, `true` and `false` are not hidden, nor is a number in JSON.
 
 **Never hidden,** whatever the name says (AC-4, AC-16, AC-17):
 

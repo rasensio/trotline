@@ -69,11 +69,16 @@ const AFTER_OPTION = /[ \t]{1,20}(?!--[a-z])/iy;
 const NEXT_SETTING = /\s|$|["']?[\w.-]+["']?[ \t]{0,20}[=:]/y;
 /** A quote with the backslashes before it. Six levels of text inside text write at most 63. */
 const QUOTE = /(\\{0,63})(["'])/y;
-/** The start of a list or an object, and not of a value that begins with a bracket. */
-const STRUCTURE = /[[{][\s[\]{}]{0,20}(?=\\{0,63}["']|[,;\s]|$)/y;
-/** Values that are no text. A number is one only in JSON: `password=123456` holds a password. */
-const NO_TEXT = /^(?:null|true|false)[[\]{},]*$/i;
-const NUMBER = /^-?\d[\d.eE+-]*[[\]{},]*$/;
+/** The start of a list or an object in JSON, where the name has quotes. */
+const STRUCTURE = /[[{](?:[\s[\]{}]{0,20}(?=\\{0,63}["']|\s|$)|[\s[\]{}]{0,19}[\]}](?=,))/y;
+/** The same after a name without quotes. Other values that begin with a bracket are passwords. */
+const STRUCTURE_WITH_TEXT = /[[{][\s[{]{0,20}(?=\\{0,63}["'])/y;
+/**
+ * Values that are no text, with what JSON writes after them, also when its quotes are escaped.
+ * Numbers are such values only in JSON: `password=123456` holds a password.
+ */
+const NO_TEXT = /^(?:null|none|true|false)[[\]{},\\]*$/i;
+const NUMBERS = /^\[*-?\d[\d.eE+,[\]{}\\-]*$/;
 /** Between the two fields of a pair, from the end of the first value to the second name. */
 const BETWEEN_FIELDS = /^\\{0,63}["']\s{0,20},\s{0,20}\\{0,63}["']$/;
 const LEADING_MARKERS = new RegExp(`(?:${MARKER})?`, "y");
@@ -181,7 +186,8 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
       if (kindOfPair && !NOT_A_SECRET.test(text.slice(value.start, value.end))) yield { start: value.start, end: value.end, kind: kindOfPair };
       continue;
     }
-    if (!quoted && endOf(STRUCTURE, text, from) !== undefined) {
+    const isJson = /[\\"']/.test(text[afterName]);
+    if (!quoted && endOf(isJson ? STRUCTURE : STRUCTURE_WITH_TEXT, text, from) !== undefined) {
       const { strings, next } = stringsOfList(text, from, canDecode);
       for (const { start, end } of strings) if (!NOT_A_SECRET.test(text.slice(start, end))) yield { start, end, kind };
       words.lastIndex = Math.max(next, afterName);
@@ -189,7 +195,7 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
     }
     const { start, end } = quoted ?? wordAt(text, from);
     const value = text.slice(start, end);
-    const isNoText = !quoted && (NO_TEXT.test(value) || (/[\\"']/.test(text[afterName]) && NUMBER.test(value)));
+    const isNoText = !quoted && (NO_TEXT.test(value) || (isJson && NUMBERS.test(value)));
     if (!isNoText && !NOT_A_SECRET.test(value)) yield { start, end, kind };
     words.lastIndex = Math.max(end, afterName);
   }

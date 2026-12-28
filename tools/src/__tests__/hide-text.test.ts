@@ -96,7 +96,7 @@ describe("one million characters that almost match", () => {
     "AWS session token": ["session-token ", "sessiontoken=,a", "security-token:", "session_token "],
     "presigned URL signature": ["AWSAccessKeyId=", "?AWSAccessKeyId=&Signature=", "Signature= ", "&Signature"],
     authorization: ["authorization: ", "Bearer ", "Bearer a", "Basic ", "eyJ", "-eyJ", "eyJ.", "-eyJaaaaaaa", "authorization:Bearer "],
-    "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@", "a://a:b/", "a://a:b/ ", "a://a:b/@"],
+    "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@", "a://a:b/", "a://a:b/ ", "a://a:b/@", "a://a:1,", "a://a:b.", "://a:1.)"],
     "password or secret": ["password", "password=,", "password:", "--password ", "password='", "password=\\\"", "password=a,", "pass_", "password=\\'", "password=[", "password=[\"", "password=[[ ", '"name":"', '"value":"', '"name":"password","value":"', "value=\\'"],
     "GitHub or Slack token": ["ghp_", "xoxb-", "-ghp_", "github_pat_ "],
   };
