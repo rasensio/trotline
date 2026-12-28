@@ -9,6 +9,8 @@
 
 import type { GapWords } from "./gap-words.js";
 
+export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
+
 /** The logs and findings that evidence can hold. */
 export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
 

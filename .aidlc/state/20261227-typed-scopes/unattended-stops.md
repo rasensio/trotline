@@ -85,3 +85,11 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 11. One session builds all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Recommend per `task_agents` in `.aidlc/config.yaml`: **One agent per task** if `per-task`, else **One session**. [...] Unattended, take the recommendation as the open-question default".
+**Decided:** one session.
+**Type:** default
+**Why:** `task_agents` is not set, and nothing else names a mode.

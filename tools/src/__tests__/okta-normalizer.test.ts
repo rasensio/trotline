@@ -472,7 +472,7 @@ describe("the converter uses the interface as it is (20261227-normalizer-interfa
     expect(read(CONVERTER)).toContain("export const oktaSystemLog: Normalizer = {");
     expect(Object.keys(oktaSystemLog)).toEqual(["convert"]);
     expect(reachedFrom(CONVERTER)).toEqual({
-      files: [CONVERTER, "tools/src/normalizer.ts", "tools/src/ocsf/types.ts", "tools/src/ocsf/version.ts"],
+      files: [CONVERTER, "tools/src/normalizer.ts", "tools/src/ocsf/types.ts", "tools/src/ocsf/version.ts", "tools/src/scope.ts"],
       packages: ["node:net"],
     });
   });
