@@ -16,7 +16,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The guidance says one source was left off the list; six were [minor] [open]
+## F2: The guidance says one source was left off the list; six were [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/guidance/removing-a-feature.md:23-24; the same text in .aidlc/state/20261228-feature-removal-guidance/design.md, "1. The guidance file"
@@ -26,17 +26,17 @@ reviewer: aidlc-reviewer
 
   So six sources were left off, and one of them, `workflow/system-prompt.md`, held the text. "The one left off" tells the reader that a list with a single gap is the usual failure. The real case supports the instruction more strongly: the list named one source of seven. The sentence also does not name the file, so a reader cannot look the case up. The rest of the paragraph and line 10-11 match `code-review.md.review.md` F3 of that instance.
 - **Suggestion:** Write, for example, "builds `adapters/claude-code/prompt.md` from seven files. The list named one of them, and `workflow/system-prompt.md`, which it did not name, held the leftover text." Correct the copy in `design.md` in the same commit. The file stays within AC-3. Docs-only, so no test can show it; the path test then covers the two new paths.
-- **Status:** open
+- **Status:** resolved (69b228e) — `design.md` corrected in the same commit. No test can show that the example is true; it is docs only. The path test covers the two new paths.
 
-## F3: The path test does not check `prompt.md`, and passes with one path left [minor] [open]
+## F3: The path test does not check `prompt.md`, and passes with one path left [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/guidance.test.ts:26-31; design.md, Risks, row 2; deployment-record.md, "What is released"
 - **Issue:** The pattern at line 27 takes only text in backticks that contains a `/`. The guidance names four files; `prompt.md` (line 23) has no `/` and is never checked. The file it means is `adapters/claude-code/prompt.md`. If that file is renamed, the guidance goes stale and the test passes. The guard at line 29 needs only one path, so removing the backticks from two of the three examples also passes. `design.md` and `deployment-record.md` say the test checks "each repository path named in the text", which is wider than what it does. The guidance's own step 3 recommends the other kind of check for a case like this: compare with an expected list.
 - **Suggestion:** Write the full path `adapters/claude-code/prompt.md` in the guidance (see F2), and compare `paths` with the expected list of names before checking that each exists. Cite `code-review F3` in the test. Or mark this `accepted-risk`: AC-1 does not ask for the path check at all.
-- **Status:** open
+- **Status:** resolved (69b228e) — the test compares the paths with the expected list. It failed on the text before the fix.
 
-## F4: The Linux, audit and trial-merge rows rest on the record alone [minor] [open]
+## F4: The Linux, audit and trial-merge rows rest on the record alone [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261228-feature-removal-guidance/test-results.md, Results, rows 2, 3 and 6; deployment-record.md, Checklist, rows 1, 2 and 4
@@ -48,15 +48,15 @@ reviewer: aidlc-reviewer
 
   Two things limit the exposure. The release plan waits for "Build and test" on the pull request, which is Linux with Node 22 (`.github/workflows/ci.yml:14, 24`). And `main` has since moved to `f147482`, which adds only `.aidlc/guidance/lessons.md`, one roadmap inbox file and one retrospective; none of them is read by a test or touched by this branch.
 - **Suggestion:** Run the three commands again before the phase closes and add each command, commit and exit code to `test-results.md`, or mark this `accepted-risk` and name the pull request check as the Linux evidence. A record change, so no test can show it.
-- **Status:** open
+- **Status:** resolved (d77ffca) — all the runs were repeated on 69b228e and pass. It is a record change, so no test can show it.
 
-## F5: `CLAUDE.md` lists every other layer in the index, but not the new one [minor] [open]
+## F5: `CLAUDE.md` lists every other layer in the index, but not the new one [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** CLAUDE.md:20-26; requirements.md, "Out of scope", fourth bullet; roadmap-item.md, "Cost and risk"
 - **Issue:** The generated block in `CLAUDE.md` lists five guidance layers. They are exactly the five entries `index.yaml` has on `main`, and they include `mermaid-diagrams.md`, the other on-demand layer. After this change the index has six and `CLAUDE.md` still has five. `requirements.md` leaves the list out of scope because "phases find layers through the index". That is true of the always-read set (`.aidlc/resources/rules/always-read.md`). An on-demand layer is read only when a phase has a reason, and the index gives its name without the description that says when. `CLAUDE.md` is the one list every session loads, and the roadmap item names "one more file that nobody reads" as the main risk. Nothing fails: AC-2 is met as written. I could not run `aidlc update`, so I cannot say whether it adds the line by itself; if it does, the line will appear later in an unrelated commit.
 - **Suggestion:** Run `aidlc update --dry-run` and see whether it proposes the line. If so, run `aidlc update` in this branch and commit the one-line change, with a stop in `unattended-stops.md` because requirements excluded it. Otherwise mark this `accepted-risk`, citing the out-of-scope bullet. Do not edit the block by hand: it sits between `aidlc:begin` and `aidlc:end` markers.
-- **Status:** open
+- **Status:** accepted-risk — `requirements.md` leaves the list in `CLAUDE.md` out of scope. `aidlc update --project-only --dry-run` would rewrite `CLAUDE.md` (+75/-28) and two other framework files, not add one line, so it does not belong in this change.
 
 ## F6: Every criterion is met and every hunk traces [info] [open]
 - **Lens:** adversarial
@@ -74,7 +74,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F7: One design decision is not in the knowledge graph [minor] [open]
+## F7: One design decision is not in the knowledge graph [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261228-feature-removal-guidance/design.md, "Decisions"; .aidlc/knowledge/decisions/
@@ -85,7 +85,7 @@ reviewer: aidlc-reviewer
   - **lessons-digest:** has no entries.
   - **Constitution and decision register:** neither file exists.
 - **Suggestion:** Run `aidlc knowledge add --type decision` for decision 1, or mark this `accepted-risk`: the path test already fails if the examples are removed. A record change, so no test can show it.
-- **Status:** open
+- **Status:** resolved (69b228e) — decision 1 is now `guidance-names-real-files`. It is a record change, so no test can show it.
 
 ## F8: No findings — compliance [info] [open]
 - **Lens:** compliance
