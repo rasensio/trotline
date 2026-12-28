@@ -1,32 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { reachedFrom, read } from "./imports.js";
 import { storedSchema } from "./ocsf/validate.js";
-
-const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
-
-/** Every module a file imports, directly or through others: files of this project and package names. */
-function reachedFrom(entry: string): { files: string[]; packages: string[] } {
-  const files = new Set<string>();
-  const packages = new Set<string>();
-  const queue = [entry];
-  while (queue.length) {
-    const file = queue.pop()!;
-    if (files.has(file)) continue;
-    files.add(file);
-    for (const [, name] of read(file).matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)) {
-      if (!name.startsWith(".")) {
-        packages.add(name);
-        continue;
-      }
-      const path = relative(ROOT, join(ROOT, dirname(file), name));
-      queue.push(existsSync(join(ROOT, path)) ? path : path.replace(/\.js$/, ".ts"));
-    }
-  }
-  return { files: [...files].sort(), packages: [...packages].sort() };
-}
 
 describe("the running server (20261227-ocsf-types-and-validation/AC-18)", () => {
   it("loads neither the validator nor the schema copy", () => {
