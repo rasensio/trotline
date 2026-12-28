@@ -8,6 +8,7 @@
  */
 
 import type { GapWords } from "./gap-words.js";
+import type { ScopeCount } from "./scope.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
@@ -167,6 +168,9 @@ export interface LogQuery {
   limit?: number;
 }
 
+/** The resource families that state queries read. */
+export const RESOURCE_KINDS = ["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"] as const;
+
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
   kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
@@ -223,6 +227,13 @@ export interface EvidenceBackend {
    * determined. Never throws.
    */
   account(): Promise<string>;
+
+  /**
+   * Every scope in the whole source, whatever the filters, with its number of records. Equal
+   * scopes are one entry. A record that does not name its scope counts as "unknown": it is never
+   * taken from another record. Empty when the source is missing.
+   */
+  scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;

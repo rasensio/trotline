@@ -9,6 +9,7 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { RESOURCE_KINDS } from "./types.js";
 import type { EvidenceBackend, EvidenceSource, EventQuery, AggregationMode, FindingQuery, LogQuery } from "./types.js";
 import {
   techniquesForEvent,
@@ -250,7 +251,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         HIDDEN,
       inputSchema: {
         kind: z
-          .enum(["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"])
+          .enum(RESOURCE_KINDS)
           .describe("Resource family to query"),
         selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
         region: z.string().optional().describe("Not used yet"),

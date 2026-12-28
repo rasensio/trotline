@@ -170,6 +170,7 @@ const standIn: EvidenceBackend = {
   name: "stand-in",
   account: async () => "111122223333",
   coverage: async () => notAllLoaded,
+  scopes: async () => [],
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],

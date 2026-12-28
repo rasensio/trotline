@@ -18,6 +18,7 @@ import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
+import type { EvidenceScope, ScopeCount } from "../types.js";
 import {
   cloudTrailValues,
   dnsValues,
@@ -53,6 +54,8 @@ export interface LoadedRecord {
   time: number | undefined;
   /** The time as the record wrote it, "" when it has none. */
   timeText: string;
+  /** What the record itself says about where it comes from. */
+  scope: EvidenceScope;
   /** The parsed original. */
   raw: Fields;
 }
@@ -69,6 +72,8 @@ export interface UnusableCounts {
 export interface LoadedFile<V> {
   records: StoredRecord<V>[];
   counts: UnusableCounts;
+  /** The scopes of all records that are JSON objects, also of those of an unknown kind. Each spelling is one entry. */
+  scopes: ScopeCount[];
 }
 
 export interface AwsSource<V = unknown> {
@@ -105,6 +110,12 @@ export const S3_ACCESS = timedBy<S3Values>(s3Access, "time", s3Values);
 /** What an event and its record say, before the record has its place in a file. */
 type ReadRecord = Omit<LoadedRecord, "id" | "original" | "file">;
 
+/** No answer holds a record of an unknown kind, but its scope is counted. */
+interface UnknownKind {
+  unknownKind: true;
+  scope: EvidenceScope;
+}
+
 /**
  * Read one record. `asGiven` turns it into what the normalizer takes. Returns undefined when
  * the normalizer fails on it, whatever its time.
@@ -114,23 +125,25 @@ function readRecord(
   given: unknown,
   source: AwsSource,
   asGiven: (raw: Fields) => unknown,
-): ReadRecord | "unknown kind" | undefined {
+): ReadRecord | UnknownKind | undefined {
   // Nothing here knows which account a record without one belongs to, so it is not guessed.
-  const convert = (record: unknown): NormalizedEvent | "unknown kind" | undefined => {
+  const convert = (record: unknown): (NormalizedEvent & { scope: EvidenceScope }) | UnknownKind | undefined => {
     const result = normalizeRecord(source.normalizer, record, { scope: "unknown" });
-    if (result.outcome === "unclassified") return "unknown kind";
-    return result.outcome === "converted" ? result.events[0] : undefined;
+    const { scope } = result;
+    if (result.outcome === "unclassified") return { unknownKind: true, scope };
+    return result.outcome === "converted" ? { ...result.events[0], scope } : undefined;
   };
   const converted = convert(given);
-  if (converted === "unknown kind") return converted;
+  if (converted && "unknownKind" in converted) return converted;
   if (converted) {
-    const { event, missing } = converted;
-    return { event, missing: new Set(missing), time: event.time, timeText: event.metadata.original_time ?? "", raw };
+    const { event, missing, scope } = converted;
+    return { event, missing: new Set(missing), time: event.time, timeText: event.metadata.original_time ?? "", scope, raw };
   }
   // The tools return a record without a usable time, so its other fields are still needed.
   const timeless = convert(asGiven(source.withStandInTime(raw)));
-  if (timeless === "unknown kind") return timeless;
-  return timeless && { event: timeless.event, missing: new Set(timeless.missing), time: undefined, timeText: source.timeTextOf(raw), raw };
+  if (!timeless || "unknownKind" in timeless) return timeless;
+  const { event, missing, scope } = timeless;
+  return { event, missing: new Set(missing), time: undefined, timeText: source.timeTextOf(raw), scope, raw };
 }
 
 /** Skipping the record would hide evidence, so a fault of a normalizer stops the search. */
@@ -171,19 +184,22 @@ const textAt = (bytes: Buffer, start: number, end: number): string => bytes.toSt
 export class StoredRecord<V> {
   readonly time: number | undefined;
   readonly timeText: string;
+  /** Records of a file with the same scope share one object. */
+  readonly scope: EvidenceScope;
   private readonly bytes: Buffer;
   private readonly start: number;
   private readonly end: number;
 
   constructor(
     readonly id: string,
-    { time, timeText }: ReadRecord,
+    { time, timeText, scope }: ReadRecord,
     readonly values: V,
     { bytes, start, end }: Place,
     private readonly reader: Reader<V>,
   ) {
     this.time = time;
     this.timeText = timeText;
+    this.scope = scope;
     this.bytes = bytes;
     this.start = start;
     this.end = end;
@@ -204,7 +220,7 @@ export class StoredRecord<V> {
     const raw = JSON.parse(original) as Fields;
     const read = readRecord(raw, reader.asGiven(raw, original), reader.source, reader.asGiven);
     // It gave an event at loading, so this is only for the compiler.
-    if (!read || read === "unknown kind") throw fault(file, `record ${id}`);
+    if (!read || "unknownKind" in read) throw fault(file, `record ${id}`);
     return { id, original, file, ...read };
   }
 }
@@ -215,6 +231,15 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
   const counts: UnusableCounts = { notParsed: 0, unknownKind: 0, noUsableTime: 0 };
   /** How many records have the same text, by the ID of the first one. */
   const seen = new Map<string, number>();
+  const scopes = new Map<string, ScopeCount>();
+  /** Counts a record, and gives the first of all scopes that are written the same. */
+  const counted = (scope: EvidenceScope): EvidenceScope => {
+    const written = scope === "unknown" ? scope : `${scope.type}:${scope.id}`;
+    const count = scopes.get(written) ?? { scope, records: 0 };
+    count.records++;
+    scopes.set(written, count);
+    return count.scope;
+  };
   const kept = once();
   for (const place of places) {
     let original: string;
@@ -233,7 +258,8 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
     }
     const read = readRecord(raw, asGiven(raw, original), source, asGiven);
     if (!read) throw fault(file, place.name);
-    if (read === "unknown kind") {
+    const scope = counted(read.scope);
+    if ("unknownKind" in read) {
       counts.unknownKind++;
       continue;
     }
@@ -242,12 +268,12 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
     const sameBefore = seen.get(first) ?? 0;
     seen.set(first, sameBefore + 1);
     const id = sameBefore === 0 ? first : idOf(file, sameBefore, original);
-    records.push(new StoredRecord(id, read, source.valuesOf({ id, original, file, ...read }, kept), place, reader));
+    records.push(new StoredRecord(id, { ...read, scope }, source.valuesOf({ id, original, file, ...read }, kept), place, reader));
   }
-  return { records, counts };
+  return { records, counts, scopes: [...scopes.values()] };
 }
 
-const nothing = (): LoadedFile<never> => ({ records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 } });
+const nothing = (): LoadedFile<never> => ({ records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 }, scopes: [] });
 
 function parse(json: string): unknown {
   try {

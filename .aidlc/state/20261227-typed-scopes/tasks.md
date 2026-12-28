@@ -4,7 +4,7 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 
 - [x] T1: Add `scope.ts` with the five types and the rule for equal scopes, export it from `types.ts`, use it in the normalizer interface, and treat other types and blank parts as unknown (AC-1, AC-5, AC-8)
 - [x] T2: Add the policy with its five statuses, read `SEC_SCOPES` and `SEC_ACCEPT_UNKNOWN_SCOPE` at start, and refuse wrong entries with a message that names them (AC-6, AC-7, AC-8, AC-9, AC-12)
-- [ ] T3: Keep the scope of each record at loading, and count the scopes of each source and of `account-state.json`, without a change to any answer (AC-3, AC-4)
+- [x] T3: Keep the scope of each record at loading, and count the scopes of each source and of `account-state.json`, without a change to any answer (AC-3, AC-4)
 - [ ] T4: Replace `account` in every evidence result by the `scopes` block and by `scope` and `scopeStatus` on each record, remove the fallback to the caller, update the tour, the mapping document and the stored results, and check that nothing else in them changed (AC-2, AC-3, AC-4, AC-5, AC-7, AC-9, AC-12, AC-13, AC-19, AC-20, AC-21, AC-22, AC-23)
 - [ ] T5: Count out-of-scope and blocked events in each group of `evidence_aggregate`, with a row in the mapping document (AC-10, AC-19)
 - [ ] T6: Check the longest answers of all five search tools on both bundles against the limits in the prompt, and lower a limit where needed (AC-24)

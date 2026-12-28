@@ -21,6 +21,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { NOT_PROVIDED } from "../gap-words.js";
+import { RESOURCE_KINDS, scopeKey } from "../types.js";
 import type {
   AggregationBucket,
   AggregationMode,
@@ -35,6 +36,8 @@ import type {
   LogQuery,
   ResourceRecord,
   S3AccessLog,
+  ScopeCount,
+  ScopedSource,
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
@@ -112,6 +115,17 @@ export const SOURCES: Sources = {
   findings: { files: ["findings.json"], load: loadList, source: GUARDDUTY },
 };
 
+/** Equal scopes become one entry, shown as first written. */
+function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
+  const merged = new Map<string, ScopeCount>();
+  for (const { scope, records } of counts) {
+    const known = merged.get(scopeKey(scope));
+    if (known) known.records += records;
+    else merged.set(scopeKey(scope), { scope, records });
+  }
+  return [...merged.values()];
+}
+
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
   private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
@@ -143,7 +157,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     }
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
-    const all: LoadedFile<Values[S]> = { records, counts };
+    const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
+    const all: LoadedFile<Values[S]> = { records, counts, scopes };
     Object.assign(this.loaded, { [name]: all });
     return all;
   }
@@ -156,6 +171,13 @@ export class LocalBundleBackend implements EvidenceBackend {
     const { counts } = this.load(source);
     const complete = Object.values(counts).every((count) => count === 0);
     return complete ? { complete } : { complete, ...counts, note: COVERAGE_NOTE };
+  }
+
+  async scopes(source: ScopedSource): Promise<ScopeCount[]> {
+    if (source !== "accountState") return this.load(source).scopes;
+    // No record of the snapshot names its account. An ARN in it can be that of something else.
+    const records = RESOURCE_KINDS.reduce((total, kind) => total + this.itemsOf(kind).length, 0);
+    return records > 0 ? [{ scope: "unknown", records }] : [];
   }
 
   /** The ID is only compared with known IDs. */
@@ -238,19 +260,22 @@ export class LocalBundleBackend implements EvidenceBackend {
     return this.state;
   }
 
+  /** The records of one resource family. */
+  private itemsOf(kind: string): Record<string, unknown>[] {
+    // account-state.json is expected to be keyed by resource family, each an
+    // array of { id, region?, attributes... } or a plain object map.
+    const raw = this.loadState()[kind];
+    if (!raw) return [];
+    return Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
+  }
+
   async queryState(
     kind: string,
     selector?: string,
     _region?: string,
   ): Promise<ResourceRecord[]> {
-    const state = this.loadState();
-    // account-state.json is expected to be keyed by resource family, each an
-    // array of { id, region?, attributes... } or a plain object map.
-    const raw = state[kind];
-    if (!raw) return [];
     const list: ResourceRecord[] = [];
-    const items = Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
-    for (const item of items as Record<string, unknown>[]) {
+    for (const item of this.itemsOf(kind)) {
       const id = String(item.id ?? item.name ?? "");
       if (selector && id !== selector) continue;
       list.push({
