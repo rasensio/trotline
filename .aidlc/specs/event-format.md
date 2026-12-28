@@ -11,9 +11,9 @@ The code defines types for eight OCSF 1.10.0 classes: API Activity (6003), Authe
 _Last changed by 20261227-ocsf-types-and-validation, 2026-12-28._
 
 ### Requirement: Validate events against the pinned schema in tests
-Tests can check an event against a copy of the OCSF schema stored in the repository, without a network call. An invalid event is rejected with the path of the problem. The running server loads neither the validator nor the schema copy.
+Tests can check an event against a copy of the OCSF schema stored in the repository, without a network call. An invalid event is rejected with the path of the problem. The copy also holds the official OCSF name of each enumeration value, except most observable types, and the tests of converted Okta events compare these names with the expected ones. A valid number with the wrong name therefore fails a test. The running server loads neither the validator nor the schema copy.
 
-_Last changed by 20261227-ocsf-types-and-validation, 2026-12-28._
+_Last changed by 20261228-ocsf-value-names, 2026-12-28._
 
 ### Requirement: Document how AWS fields map to OCSF
 `docs/ocsf-aws-mapping.md` gives the OCSF class for each AWS event type, and an OCSF path or a reason for having none for every tool filter and returned field. `npm test` fails when a filter or returned field has no row, or when a path does not exist in the pinned schema.

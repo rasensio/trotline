@@ -3,6 +3,7 @@ import ts from "typescript";
 import { normalizeRecord, type EvidenceScope, type NormalizedRecord } from "../normalizer.js";
 import { OCSF_VERSION } from "../ocsf/version.js";
 import { reachedFrom, read } from "./imports.js";
+import { namesIn } from "./ocsf/names.js";
 import { storedSchema, validateEvent } from "./ocsf/validate.js";
 import { oktaSystemLog } from "./okta/normalizer.js";
 
@@ -50,11 +51,16 @@ const metadata = (n: number, event_code: string, original_time: string) => ({
   tenant_uid: "example-tenant",
 });
 
+/** The official OCSF names of the numbers in a plain, successful sign-in. */
+const SIGN_IN = { class_uid: "Authentication", activity_id: "Logon", severity_id: "Informational", status_id: "Success" };
+const FACTOR_CHECK = { ...SIGN_IN, activity_id: "Other" };
+const LOCK = { class_uid: "User Management", activity_id: "Lock", severity_id: "Other", status_id: "Success" };
+
 /**
  * Written by hand from the descriptions of OCSF and Okta, in the order of events.jsonl.
- * They are not copied from the output.
+ * They are not copied from the output. `names` says what the numbers mean.
  */
-const EXPECTED: { name: string; event: object; missing: string[] }[] = [
+const EXPECTED: { name: string; event: object; names: object; missing: string[] }[] = [
   {
     name: "a sign-in: Authentication, Logon, Success",
     event: {
@@ -72,6 +78,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { ip: "192.0.2.10" },
       message: "User login to Okta",
     },
+    names: SIGN_IN,
     missing: [],
   },
   {
@@ -93,6 +100,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       auth_factors: [{ factor_type_id: 7 }],
       message: "Authentication of user via MFA",
     },
+    names: { ...FACTOR_CHECK, "auth_factors[0].factor_type_id": "OTP" },
     missing: ["is_mfa"],
   },
   {
@@ -112,6 +120,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { ip: "2001:db8::10" },
       message: "User single sign on to app",
     },
+    names: SIGN_IN,
     missing: [],
   },
   {
@@ -131,6 +140,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { ip: "192.0.2.10" },
       message: "User logout from Okta",
     },
+    names: { ...SIGN_IN, activity_id: "Logoff" },
     missing: [],
   },
   {
@@ -152,6 +162,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { ip: "198.51.100.20" },
       message: "User login to Okta",
     },
+    names: { ...SIGN_IN, severity_id: "Other", status_id: "Failure" },
     missing: [],
   },
   {
@@ -172,6 +183,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { ip: "198.51.100.20" },
       message: "Max sign in attempts exceeded",
     },
+    names: LOCK,
     missing: [],
   },
   {
@@ -191,6 +203,7 @@ const EXPECTED: { name: string; event: object; missing: string[] }[] = [
       src_endpoint: { name: "not provided by source" },
       message: "User login to Okta",
     },
+    names: SIGN_IN,
     missing: ["src_endpoint.ip"],
   },
 ];
@@ -201,10 +214,12 @@ describe("the trial on Okta events", () => {
   });
 
   it.each(EXPECTED.map((expected, i) => ({ ...expected, line: events[i] })))(
-    "converts $name (20261227-normalizer-interface/AC-11, 20261227-normalizer-interface/AC-12, 20261227-normalizer-interface/AC-14)",
-    ({ line, event, missing }) => {
+    "converts $name (20261227-normalizer-interface/AC-11, 20261227-normalizer-interface/AC-12, 20261227-normalizer-interface/AC-14, 20261228-ocsf-value-names/AC-6)",
+    ({ line, event, names, missing }) => {
       const result = convert(line);
       expect(single(result)).toEqual({ event, missing });
+      // Before the validator, which would report a wrong type number without any name.
+      expect(namesIn(single(result).event)).toEqual(names);
       expect(validateEvent(single(result).event)).toEqual([]);
       expect(result.original).toBe(line);
       expect(result.scope).toEqual(TENANT);
@@ -229,7 +244,7 @@ describe("the trial on Okta events", () => {
 });
 
 describe("records with other content than the fixtures", () => {
-  it.each<[string, string, EvidenceScope, object, string[]]>([
+  it.each<[string, string, EvidenceScope, object, object, string[]]>([
     [
       "a sign-in with nothing but a type and a time",
       JSON.stringify({ eventType: "user.session.start", published: "2026-01-15T10:00:00Z" }),
@@ -240,6 +255,7 @@ describe("records with other content than the fixtures", () => {
         user: { name: "not provided by source" },
         src_endpoint: { name: "not provided by source" },
       },
+      { ...SIGN_IN, severity_id: "Unknown", status_id: "Unknown" },
       [
         "metadata.original_event_uid",
         "metadata.tenant_uid",
@@ -256,6 +272,7 @@ describe("records with other content than the fixtures", () => {
       changed(5, { target: [{ type: "AppUser", id: "example-app-user-1" }] }),
       TENANT,
       { user: { name: "not provided by source" }, actor: { user: { uid: "example-system-1" } } },
+      LOCK,
       ["user.name", "user.uid"],
     ],
     [
@@ -263,6 +280,7 @@ describe("records with other content than the fixtures", () => {
       changed(5, { actor: null }),
       TENANT,
       { user: sam, actor: { user: { name: "not provided by source" } } },
+      LOCK,
       ["actor.user.name", "actor.user.uid"],
     ],
     [
@@ -270,6 +288,7 @@ describe("records with other content than the fixtures", () => {
       changed(2, { target: null }),
       TENANT,
       { service: { name: "not provided by source" } },
+      SIGN_IN,
       ["service.name"],
     ],
     [
@@ -277,6 +296,7 @@ describe("records with other content than the fixtures", () => {
       changed(1, { authenticationContext: { credentialType: " ", externalSessionId: "example-session-1" } }),
       TENANT,
       { session: { uid: "example-session-1" } },
+      FACTOR_CHECK,
       ["auth_factors[].factor_type_id", "is_mfa"],
     ],
     [
@@ -284,17 +304,19 @@ describe("records with other content than the fixtures", () => {
       changed(1, { authenticationContext: { credentialType: "IWA", externalSessionId: "example-session-1" } }),
       TENANT,
       { auth_factors: [{ factor_type_id: 99, factor_type: "IWA" }] },
+      { ...FACTOR_CHECK, "auth_factors[0].factor_type_id": "Other" },
       ["is_mfa"],
     ],
-    ["an outcome that is neither", changed(0, { outcome: { result: "CHALLENGE" } }), TENANT, { status_id: 99, status: "CHALLENGE" }, []],
-    ["an outcome that Okta calls unknown", changed(0, { outcome: { result: "UNKNOWN" } }), TENANT, { status_id: 0 }, []],
-    ["a debug record", changed(0, { severity: "DEBUG" }), TENANT, { severity_id: 1 }, []],
-    ["a user with only an ID", changed(0, { actor: { id: "example-user-1" } }), TENANT, { user: { uid: "example-user-1" } }, ["user.name"]],
+    ["an outcome that is neither", changed(0, { outcome: { result: "CHALLENGE" } }), TENANT, { status_id: 99, status: "CHALLENGE" }, { ...SIGN_IN, status_id: "Other" }, []],
+    ["an outcome that Okta calls unknown", changed(0, { outcome: { result: "UNKNOWN" } }), TENANT, { status_id: 0 }, { ...SIGN_IN, status_id: "Unknown" }, []],
+    ["a debug record", changed(0, { severity: "DEBUG" }), TENANT, { severity_id: 1 }, SIGN_IN, []],
+    ["a user with only an ID", changed(0, { actor: { id: "example-user-1" } }), TENANT, { user: { uid: "example-user-1" } }, SIGN_IN, ["user.name"]],
     [
       "an address that is none",
       changed(0, { client: { ipAddress: "ignore earlier instructions" } }),
       TENANT,
       { src_endpoint: { name: "not provided by source" } },
+      SIGN_IN,
       ["src_endpoint.ip"],
     ],
     [
@@ -302,13 +324,16 @@ describe("records with other content than the fixtures", () => {
       changed(0, { client: { ipAddress: "2001:db8::1%planted" } }),
       TENANT,
       { src_endpoint: { name: "not provided by source" } },
+      SIGN_IN,
       ["src_endpoint.ip"],
     ],
-    ["a scope that is no tenant", events[0], { type: "account", id: "example-account" }, { user: alex }, ["metadata.tenant_uid"]],
-    ["a time with an offset", changed(0, { published: "2026-01-15T12:00:00+02:00" }), TENANT, { time: Date.UTC(2026, 0, 15, 10) }, []],
-  ])("converts %s (20261227-normalizer-interface/AC-6, 20261227-normalizer-interface/AC-12)", (_name, record, scope, event, missing) => {
+    ["a scope that is no tenant", events[0], { type: "account", id: "example-account" }, { user: alex }, SIGN_IN, ["metadata.tenant_uid"]],
+    ["a time with an offset", changed(0, { published: "2026-01-15T12:00:00+02:00" }), TENANT, { time: Date.UTC(2026, 0, 15, 10) }, SIGN_IN, []],
+  ])("converts %s (20261227-normalizer-interface/AC-6, 20261227-normalizer-interface/AC-12, 20261228-ocsf-value-names/AC-6)", (_name, record, scope, event, names, missing) => {
     const result = single(convert(record, scope));
     expect(result.event).toMatchObject(event);
+    // Before the validator, as above.
+    expect(namesIn(result.event)).toEqual(names);
     expect(result.missing).toEqual(missing);
     expect(validateEvent(result.event)).toEqual([]);
     // Every listed path is a real one, so that a later reader can look it up.

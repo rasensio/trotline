@@ -3,12 +3,17 @@ id: item-20261228-ocsf-value-names
 title: "Check what OCSF numbers mean, not only that they exist"
 created_at: 2026-12-28
 source: agent
-promoted_to: null
+promoted_to: 20261228-ocsf-value-names
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-28 }
+  - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: []
 milestone: stage-1
+run: autopilot
+priority: 1
 ---
 # Check what OCSF numbers mean, not only that they exist
 

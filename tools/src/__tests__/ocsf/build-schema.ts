@@ -41,6 +41,8 @@ export interface Attribute {
   /** Present only when the event lists this profile. */
   profile?: string;
   enum?: (number | string)[];
+  /** The official OCSF name of each value of `enum`. Most values of observable.type_id have none. */
+  names?: Record<string, string>;
 }
 
 const REPOSITORY = "https://github.com/ocsf/ocsf-schema";
@@ -97,6 +99,13 @@ function merge(base: Json, over: Json): Json {
 
 function sorted<T>(record: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/** The official name of a value, class or category. `what` names it in the message. */
+function captionOf(definition: unknown, what: string): string {
+  const caption = isObject(definition) ? definition.caption : undefined;
+  if (typeof caption !== "string" || !caption.trim()) throw new Error(`${what} has no caption`);
+  return caption;
 }
 
 /** A class or object with everything it inherits. */
@@ -205,6 +214,12 @@ export function buildSchema(folder: string, commit: string): OcsfSchema {
     if (merged.enum) {
       const isNumber = (types[type]?.type ?? type) !== "string_t";
       attribute.enum = Object.keys(merged.enum).map((value) => (isNumber ? Number(value) : value));
+      attribute.names = Object.fromEntries(
+        Object.entries(merged.enum).map(([value, definition]) => [
+          value,
+          captionOf(definition, `${where}: the value ${value}`),
+        ]),
+      );
     }
     return attribute;
   }
@@ -248,6 +263,15 @@ export function buildSchema(folder: string, commit: string): OcsfSchema {
     class_uid.enum = [classUid];
     category_uid.enum = [category];
     type_uid.enum = activity_id.enum!.map((activity) => classUid * 100 + Number(activity));
+    const className = captionOf(events.get(name), name);
+    class_uid.names = { [classUid]: className };
+    category_uid.names = { [category]: captionOf(categories[String(flat.category)], `category ${flat.category}`) };
+    type_uid.names = Object.fromEntries(
+      Object.entries(activity_id.names!).map(([activity, caption]) => [
+        classUid * 100 + Number(activity),
+        `${className}: ${caption}`,
+      ]),
+    );
     classes[classUid] = { name, category_uid: category, ...shape };
   }
   while (queue.length) {
