@@ -72,7 +72,7 @@ for an explicit choice.
   enforcement boundary is IAM: use the least-privilege read-only policy in
   [IAM-POLICY.md](./IAM-POLICY.md).
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
-  it does not act on them. In the Kiro Crew adapter, the agent can use the five
+  it does not act on them. In the Kiro Crew adapter, the agent can use the eight
   read-only tools and read local files; file writes and shell commands are denied.
 - **No secrets in output.** The workflow forbids echoing secret values; the
   evaluation scorer penalizes any secret that appears in output.
@@ -90,9 +90,11 @@ environment. Known limits:
   where a trail was configured to capture them, and are **not** retrievable through
   the live backend's event-history lookup. Investigate them from delivered logs (the
   bundle, CloudTrail Lake, or a log store).
-- **Network telemetry (VPC Flow Logs)** — not read by the tool server. Treat network
-  activity, such as data leaving the account, as a visibility gap unless you check it
-  separately.
+- **Network telemetry (VPC Flow Logs)** (`network_search`) — offline, read from
+  `flow-logs.jsonl` when the bundle includes it. In live mode flow logs are not
+  collected, and the tool answers `available: false` with a note to treat this as a
+  visibility gap. An empty result is also a visibility gap, not proof that nothing
+  happened.
 - **Automated findings** (`list_findings`) — empty if no GuardDuty detector is
   enabled. In live mode it returns up to 50 findings per detector in the configured
   region.
