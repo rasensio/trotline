@@ -42,3 +42,38 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 6. Missing identities get the words "not provided by source" — missing-required-text
+
+**Source:** `requirements.md`, AC-14
+**Instruction:** "It covers the S3 records with no source address or requester, and never suggests an invented value."
+**Decided:** where OCSF requires an object that identifies someone or something and the AWS record does not, its `name` holds the fixed words `not provided by source`. No address or account is filled in.
+**Type:** interpretation
+**Why:** OCSF refuses the event without the object, NOR-002 needs every sample event to validate, and NOR-007 in `docs/product/prd.md` uses these words for this gap. To switch, change the required-field tables in the mapping document; no record is converted yet.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 7. IAM changes are sorted by two lists of event names — iam-class-lists
+
+**Source:** `requirements.md`, AC-11 and Decisions
+**Instruction:** "changes to users and their credentials are User Management, changes to roles are Role Management, and everything else is API Activity"
+**Decided:** the document lists the user calls and the role calls by name. Changes to groups, managed policies and instance profiles, and `AssumeRole`, stay in API Activity.
+**Type:** interpretation
+**Why:** those calls change neither a user nor a role. An unlisted call becomes API Activity, which stays valid and searchable. To switch, move a name between the lists.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 8. OCSF platform extensions are left out — ocsf-extensions
+
+**Source:** `requirements.md`, AC-6 and Non-functional requirements
+**Instruction:** "a field the schema does not define" and "The stored copy holds only what the eight classes need."
+**Decided:** the schema copy holds the core schema without the Windows, Linux and macOS extensions, so their fields are refused as unknown.
+**Type:** interpretation
+**Why:** the extensions are separate from the core schema and no source in scope uses them. To switch, extend `buildSchema` and rebuild.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 9. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
