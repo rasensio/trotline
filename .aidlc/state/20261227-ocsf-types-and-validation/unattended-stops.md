@@ -137,3 +137,20 @@
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. The previous items decided the same. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 17. Activity of each IAM change — iam-activities
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F13
+**Instruction:** "Fix every `critical` and `major` finding, whatever its lens."
+**Decided:** the mapping document gives an `activity_id` for each of the 48 IAM calls. Inline policies count as Attach or Detach Policies. Creating or deleting a console password, permissions boundaries, tags and group membership are Update.
+**Type:** interpretation
+**Why:** OCSF has no exact value for those, and Update is true of each. Create and Delete would say that the user or role itself was created or deleted. To switch, change a row in the two IAM tables; no record is converted yet.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 18. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed review, moved the instance to deployment and ended the session. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** review is the release phase here, because it follows testing.
