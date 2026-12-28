@@ -1,0 +1,10 @@
+branch: feat/20261227-dependency-advisories
+claim: null
+created_at: 2026-12-28T13:34:34.147Z
+created_by: rodrigo
+current_phase: design
+name: 20261227-dependency-advisories
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature
