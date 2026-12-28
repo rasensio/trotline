@@ -21,6 +21,10 @@ describe("the guides", () => {
     },
   );
 
+  it.each(["docs/product/architecture.html", "docs/product/manual.html"])(`%s counts nine tools, if it counts them (code-review F6, 20261227-evidence-honesty)`, (file) => {
+    expect(oneLine(file)).not.toMatch(/\b(eight|8) (read-only )?tools\b/i);
+  });
+
   it(`README.md says that malformed lines are counted (${ac(23)})`, () => {
     expect(oneLine("README.md")).not.toContain("Malformed lines are skipped");
     expect(oneLine("README.md")).toContain("counts it in `coverage.notParsed`");

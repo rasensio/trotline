@@ -49,7 +49,7 @@ The stored answers grew by 7%, from 5.90 to 6.29 million characters (`code-compl
 | `dns_search` | 30 | 47,277 |
 | `network_search` | 40 | 35,903 |
 
-All are under 50,000. Forty flow records without traffic (`NODATA`) give 47,541 characters, and 50 give 59,421, which is why the limit is now 40.
+All are under 50,000. The review lowered the `limit` of `dns_search` to 22 afterwards, because searches by a part of a name could be longer than runs of neighbouring records (`code-complete.md`). Forty flow records without traffic (`NODATA`) give 47,541 characters, and 50 give 59,421, which is why the limit is now 40.
 
 ## Behaviour to know about
 

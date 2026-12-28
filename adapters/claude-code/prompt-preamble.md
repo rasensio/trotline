@@ -27,7 +27,7 @@ Environment notes for this runtime:
   | `mcp__sec_tools__list_findings` | 5 |
   | `mcp__sec_tools__evidence_search` | 12 |
   | `mcp__sec_tools__s3_access_search` | 25 |
-  | `mcp__sec_tools__dns_search` | 30 |
+  | `mcp__sec_tools__dns_search` | 22 |
   | `mcp__sec_tools__network_search` | 40 |
 
   A result with as many records as its `limit` is probably incomplete. Narrow the

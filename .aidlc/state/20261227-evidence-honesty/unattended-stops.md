@@ -119,3 +119,11 @@
 **Decided:** left `main` out of this branch, although it has moved on and conflicts in `docs/ocsf-aws-mapping.md`. Tried the merge in a separate copy, and wrote the resolution and the result into `deployment-record.md`.
 **Type:** interpretation
 **Why:** the prompt forbids a merge, and whatever runs the agent brought earlier branches up to date itself. In the trial, the build and all tests passed with both sides kept. The review covers this branch without `main`. To switch, merge `main`, resolve as described, and repeat the review's last pass.
+
+## 16. The DNS `limit` in the prompt is lower — dns-limit
+
+**Source:** `requirements.md`, Non-functional requirements, Size; `code-review.md.review.md`, F4
+**Instruction:** "If not, those values are lowered."
+**Decided:** `dns_search` has the `limit` 22 instead of 30 in the investigator prompt.
+**Type:** interpretation
+**Why:** a search for `s3` in the sample was longer than Claude Code shows, and gaps made it longer. The agent needs more searches for the same records, but can read each answer. To switch, change the value in `adapters/claude-code/prompt-preamble.md`, run `compose-prompt.sh`, and change `answer-size.test.ts`.

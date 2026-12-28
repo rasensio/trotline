@@ -40,12 +40,14 @@ The 199 stored files grew from 5.90 to 6.29 million characters, by 7%. The host 
 | `list_findings` | 5 | 42,524 | 42,914 |
 | `evidence_search` | 12 | 38,731 | 39,667 |
 | `s3_access_search` | 25 | 32,961 | 36,808 |
-| `dns_search` | 30 | 45,057 | 47,397 |
-| `network_search` | 50 | 41,095 | 44,995 |
+| `dns_search` | 30, now 22 | 45,057 | 47,397 at 30 |
+| `network_search` | 50, now 40 | 41,095 | 44,995 |
 
-These are the largest runs of neighbouring records in the two sample bundles. DNS searches by a part of a name reach 48,495 now, and S3 searches by address 39,773.
+These are the largest runs of neighbouring records in the two sample bundles. S3 searches by address reach 39,773 now.
 
 **The `limit` of `network_search` is now 40.** The samples hold no flow records without traffic (`NODATA`), which real exports often have. In those, eight values are missing. 50 of them grew from about 38,000 to 59,500 characters, and 40 of them are 47,700.
+
+**The `limit` of `dns_search` is now 22.** The review tried parts of names that an analyst might type, such as `s3`. At 30, such a search was already too long before this change, up to 54,000 characters. It now reached 56,700, or 59,200 with two values missing in every record. At 22 the longest is 47,500, with gaps and `coverage` included. `answer-size.test.ts` checks the search for `s3`. The same trial found no answer over 50,000 characters from the other four tools at their `limit`, on the samples as they are.
 
 `coverage` adds about 500 characters when it is present.
 

@@ -7,7 +7,7 @@
 - **An ID for every event, and a ninth read-only tool.** Each event and finding has `original.id`. `get_original` returns the unmodified record for that ID.
 - **Named gaps.** A value that the log did not supply is shown as `not provided by source`, and a list next to the event names the field. A value that cannot be read is shown as `not readable`. `evidence_aggregate` counts events without the value in a group of their own, and five filters find them by the same words.
 - **`coverage`.** When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from it gives their number.
-- **A lower `limit` for flow logs** in the Claude Code adapter: 40 instead of 50, so that answers with many gaps still fit.
+- **Lower `limit` values** in the Claude Code adapter, so that answers with gaps still fit: 40 instead of 50 for flow logs, and 22 instead of 30 for DNS.
 - **Tests, stored answers and docs** for all of this.
 
 There is no new dependency, version number, package or published image, so nothing is deployed.
@@ -25,7 +25,13 @@ There is no new dependency, version number, package or published image, so nothi
 
 ### Where it takes effect
 
-The GitHub repository `rasensio/trotline`. People get the change when they pull `main`, run `npm run build` and restart the server. No setting and no evidence file has to change. A script that reads the answers and expects empty text or `-` for a missing value has to expect `not provided by source`.
+The GitHub repository `rasensio/trotline`. People get the change when they pull `main`, run `npm run build` and restart the server. No setting and no evidence file has to change.
+
+A script that reads the answers has to expect these changes. `docs/ocsf-aws-mapping.md`, "Answers that changed to report originals and gaps", lists each one:
+
+- `not provided by source` in place of empty text, `-` or `null`, and in place of the stand-ins `unknown` (`principal`), `0` (`severity`) and `Management` (`eventCategory`).
+- Text, also `not readable`, in fields that otherwise hold a number or true/false.
+- In `evidence_aggregate`, the key `not provided by source` with `gap`, in place of empty text or `unknown`.
 
 ### Steps, in order
 

@@ -71,7 +71,7 @@ describe("the ID of an event", () => {
       expect(found.length, tool).toBeGreaterThan(1);
       ids.push(...found);
     }
-    // Every record that can be read, also the ten without a usable time.
+    // Every record that can be read, also the eleven without a usable time.
     expect(ids).toHaveLength(20);
     expect(new Set(ids).size).toBe(20);
     for (const id of ids) expect(id.length).toBeLessThanOrEqual(40);
