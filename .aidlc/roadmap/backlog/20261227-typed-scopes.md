@@ -12,7 +12,7 @@ history:
 requirements: [SCP-001, SCP-002, SCP-003]
 milestone: stage-2
 run: autopilot
-priority: 8
+priority: 5
 ---
 # Replace the AWS account check with typed scopes
 

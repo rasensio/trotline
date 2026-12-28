@@ -5,14 +5,14 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-normalizer-interface]
+depends_on: [item-20261227-normalizer-interface, item-20261228-incomplete-record-answers]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
 requirements: [NOR-002, NOR-005, NOR-009, NOR-010]
 milestone: stage-1
 run: autopilot
-priority: 5
+priority: 2
 ---
 # Move all AWS evidence onto OCSF with matching results
 

@@ -1,0 +1,10 @@
+id: update-section-avoids-rejected-names
+type: decision
+name: Name old AWS settings without the names the guide test rejects
+description: The README update section says SEC_BACKEND set to aws and settings starting with AWS_,
+  which guides.test.ts accepts. No exception in the test, so all of README.md stays checked.
+confidence: 0.9
+source: .aidlc/state/20261228-update-existing-copy/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T15:40:49.571Z

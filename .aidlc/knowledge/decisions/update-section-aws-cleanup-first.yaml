@@ -1,0 +1,10 @@
+id: update-section-aws-cleanup-first
+type: decision
+name: Give the AWS clean-up its own subheading, before the restart
+description: Most readers of the update section can skip it. The new server refuses to start while
+  SEC_BACKEND is aws, so the settings change before the MCP host restarts.
+confidence: 0.9
+source: .aidlc/state/20261228-update-existing-copy/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T15:50:10.305Z
