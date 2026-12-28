@@ -14,6 +14,10 @@ stakeholder message as a draft for a human to review.
 This is sample code, provided for learning and experimentation. Review it, and test
 it in your own environment, before using it in an investigation.
 
+This project is based on an
+[AWS sample](https://github.com/aws-samples/sample-incident-response-agent). It is not
+affiliated with, sponsored by, or endorsed by AWS.
+
 ## Why this agent
 
 - **Evidence-based, not narrative-driven.** It treats denied API calls and missing
@@ -120,8 +124,8 @@ For live investigation of an AWS account, you also need:
 Clone the repository, then install, build, and test:
 
 ```bash
-git clone https://github.com/aws-samples/sample-incident-response-agent.git
-cd sample-incident-response-agent
+git clone https://github.com/rasensio/trotline.git
+cd trotline
 npm install
 npm run build
 npm test
@@ -404,5 +408,6 @@ information.
 
 This library is licensed under the MIT-0 License. See the [LICENSE](./LICENSE) file.
 
-Includes material from MITRE ATT&CK®. See [catalog/README.md](./catalog/README.md) for
-attribution.
+Includes material from MITRE ATT&CK®, used under its own license. See
+[NOTICE](./NOTICE) for the license text and attribution, and
+[catalog/README.md](./catalog/README.md) for sources.

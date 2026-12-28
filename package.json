@@ -6,7 +6,7 @@
   "license": "MIT-0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aws-samples/sample-incident-response-agent.git"
+    "url": "https://github.com/rasensio/trotline.git"
   },
   "type": "module",
   "engines": {

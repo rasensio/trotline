@@ -46,12 +46,15 @@ Looking at the existing issues is a great way to find something to contribute on
 
 ## Code of Conduct
 This project has adopted the [Amazon Open Source Code of Conduct](https://aws.github.io/code-of-conduct).
-For more information see the [Code of Conduct FAQ](https://aws.github.io/code-of-conduct-faq) or contact
-opensource-codeofconduct@amazon.com with any additional questions or comments.
+For more information see the [Code of Conduct FAQ](https://aws.github.io/code-of-conduct-faq).
+
+Amazon does not run this project, so do not send reports to Amazon. Contact a maintainer of this repository
+through their GitHub profile instead.
 
 
 ## Security issue notifications
-If you discover a potential security issue in this project we ask that you notify AWS/Amazon Security via our [vulnerability reporting page](http://aws.amazon.com/security/vulnerability-reporting/). Please do **not** create a public github issue.
+If you discover a potential security issue in this project, please report it privately: open the **Security** tab of this
+repository on GitHub and select **Report a vulnerability**. Please do **not** create a public GitHub issue.
 
 
 ## Licensing

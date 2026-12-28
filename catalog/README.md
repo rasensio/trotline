@@ -28,6 +28,8 @@ Each technique entry carries a `source` field:
 - Includes material from **MITRE ATT&CK®**. © The MITRE Corporation. ATT&CK is a
   registered trademark of The MITRE Corporation.
 
+MITRE's license text and disclaimers are in the repository's [NOTICE](../NOTICE) file.
+
 Each entry links back to its public source page (`ttcUrl` and/or `mitreUrl`).
 
 ## Schema
