@@ -20,7 +20,7 @@ Totals: 0 critical, 0 major, 5 minor, 4 info.
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: `normalizeRecord` can throw, although its comment says it never does [minor] [open]
+## F2: `normalizeRecord` can throw, although its comment says it never does [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/normalizer.ts, `normalizeRecord` and `isStated`
@@ -31,9 +31,9 @@ Totals: 0 critical, 0 major, 5 minor, 4 info.
 
   A context scope of the wrong shape throws for every record of the set, because the same context is used for all of them. The declared types forbid all of this, and `test-results.md` ("Not covered") names one case as not tried. Nothing calls the function yet, so the consequence today is none. The next item builds on the stated guarantee.
 - **Suggestion:** In `isStated`, require `typeof scope.type === "string"` and the same for `id`. Treat a conversion that is not an object as the crash case, inside the `try`. Add a test for a null scope, a numeric ID and a `convert` that returns `undefined`. Or weaken the comment to say that the guarantee holds only for values that keep their declared types.
-- **Status:** open
+- **Status:** resolved (325050d)
 
-## F3: AC-8 is met in the main, but the file leaves three things for an implementer to guess [minor] [open]
+## F3: AC-8 is met in the main, but the file leaves three things for an implementer to guess [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/normalizer.ts, comments on `NormalizedEvent.missing`, `Conversion`, `Conversion.scope` and `normalizeRecord`
@@ -42,9 +42,9 @@ Totals: 0 critical, 0 major, 5 minor, 4 info.
   2. **A record scope of `"unknown"`, or one with a blank part, falls through to the context scope.** That is entry 9 in `unattended-stops.md`. Neither `Conversion.scope` nor `EvidenceScope` says so.
   3. **A throw becomes `unparsed` with the reason `the normalizer failed on this record`.** Only the code says so. A caller that counts `unparsed` cannot tell from the file that the count includes normalizer bugs. `reason` is also described as "what was wrong", though `no-event` carries one and nothing is wrong there.
 - **Suggestion:** Add one sentence for each: which fields a normalizer has to list (for example the required and recommended fields of the class that it would fill from a complete record); that an unknown or blank record scope gives way to the context scope; and that a throw is reported as `unparsed` with that fixed reason.
-- **Status:** open
+- **Status:** resolved (325050d) — only comments changed, so no test can show it
 
-## F4: Two checks in the Okta tests hold with the code removed, and `test-results.md` explains one wrongly [minor] [open]
+## F4: Two checks in the Okta tests hold with the code removed, and `test-results.md` explains one wrongly [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/okta-normalizer.test.ts, "reports %s as unparsed, without crashing" and "accounts for every record of both files"; .aidlc/state/20261227-normalizer-interface/test-results.md, "Results"
@@ -52,9 +52,9 @@ Totals: 0 critical, 0 major, 5 minor, 4 info.
   - **The "is it text" check has no test.** `test-results.md` says removing `typeof original !== "string"` fails nothing "because parsing then rejects the same values". That reason is wrong. `JSON.parse` turns its argument into text first, so a `Buffer` of a line, or a list holding the line, parses to the record. With the check replaced by `JSON.parse(String(original))`, such a value would be converted, and every test would still pass. Plain removal fails `tsc`, so the build guards the line, but no test does.
   - **One assertion cannot fail.** `expect(outcomes).toHaveLength(events.length + unusable.length)` compares the length of a list with the length of the list it was mapped from. The AC-3 check for the trial rests on the line before it alone.
 - **Suggestion:** Add the case `["a list holding the text", [events[0]]]` and assert the reason `the record is not text`. Replace the length assertion with exact counts per outcome: 7 converted, 3 unparsed, 1 unclassified. Correct the sentence in `test-results.md`.
-- **Status:** open
+- **Status:** resolved (325050d)
 
-## F5: The meaning of Lock (6) in User Management cannot be checked in this repository [minor] [open]
+## F5: The meaning of Lock (6) in User Management cannot be checked in this repository [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/okta/normalizer.ts, `convertLock`; tools/src/__tests__/okta-normalizer.test.ts, the sixth entry of `EXPECTED`; design.md, component 3
@@ -68,15 +68,15 @@ Totals: 0 critical, 0 major, 5 minor, 4 info.
 
   They also say what the fixture records say: the failed sign-in is Failure (2) with `INVALID_CREDENTIALS`, the locked user is the `User` target and not the actor, and the times, users and addresses match the fixture lines.
 - **Suggestion:** Check activity 6 against the OCSF source at the pinned commit, and write its caption in a comment beside `activity_id: 6`, with the commit, so the next reader need not take it on trust.
-- **Status:** open
+- **Status:** resolved (325050d) — a comment now cites the pinned OCSF source, where 6 is Lock, "Lock out the user."; only a comment changed, so no test can show it
 
-## F6: Two statements in `code-complete.md` are no longer true at HEAD [minor] [open]
+## F6: Two statements in `code-complete.md` are no longer true at HEAD [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-normalizer-interface/code-complete.md, "What was built", row T2, and "What was checked", third bullet
 - **Issue:** The record says of `ocsf-isolation.test.ts` "its tests unchanged", and that `evaluation/` is the same as on `main`. Commit `1129c1d`, in the testing phase, changed both: the test's pattern gained `okta-system-log` and its title names AC-16, and the title of one test in `evaluation/__tests__/reference-results.test.ts` names AC-15. AC-15 itself holds: `git diff main...HEAD --stat` shows nothing under `evaluation/reference-results/` or `evidence/`. `test-results.md` states it correctly.
 - **Suggestion:** Correct both lines in `code-complete.md`: the isolation test gained one pattern and a criterion in its title, and under `evaluation/` only a test title changed. This is a correction to a record, so no test can show it.
-- **Status:** open
+- **Status:** resolved (325050d) — a correction to a record, so no test can show it
 
 ## F7: What else was checked and found right — adversarial [info] [open]
 - **Lens:** adversarial
