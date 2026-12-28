@@ -23,16 +23,15 @@ fi
 # environment, so it is only ever passed on as data. The lookup commands would read a
 # leading "-" as an option and a number as a user ID, so those are not looked up.
 account_home() {
-  local home=""
+  local record=""
   if [[ "$1" != -* && "$1" == *[!0-9+[:space:]-]* ]]; then
-    if command -v getent >/dev/null 2>&1; then
-      IFS=: read -r _ _ _ _ _ home _ < <(getent passwd "$1" 2>/dev/null) || true
-    else
-      # macOS has no getent. Its id prints the same record with three more fields.
-      IFS=: read -r _ _ _ _ _ _ _ _ home _ < <(/usr/bin/id -P "$1" 2>/dev/null) || true
-    fi
+    # macOS has no getent of its own. Its id prints the same record with more fields.
+    record="$(getent passwd "$1" 2>/dev/null || /usr/bin/id -P "$1" 2>/dev/null || true)"
   fi
-  printf '%s\n' "$home"
+  # The folder is the second field from the end. Counting from the start would go
+  # wrong when the account's full name contains a colon.
+  record="${record%:*}"
+  printf '%s\n' "${record##*:}"
 }
 
 # Some MCP hosts spawn the server subprocess with a stripped

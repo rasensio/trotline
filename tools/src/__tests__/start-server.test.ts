@@ -139,7 +139,7 @@ describe("bin/sec-tools-server.sh", () => {
 
   describe("looks up the home folder of the account in USER", () => {
     const { username, uid, homedir } = userInfo();
-    const PATH = () => `${nodeOnly}:/usr/bin:/bin`;
+    const reducedPath = () => `${nodeOnly}:/usr/bin:/bin`;
     const resolvedTo = (home: string) => `[sec-tools] HOME was unset; resolved to ${home}`;
 
     // FILE stands for the path of a file that must never be created.
@@ -157,11 +157,15 @@ describe("bin/sec-tools-server.sh", () => {
       "../../etc",
       `${username}/..`,
       "Shared",
+      // The lookup commands would also take a number with a sign or a space for a user ID.
       String(uid),
+      `+${uid}`,
+      ` ${uid}`,
+      " -2",
     ])("runs nothing, warns and starts when USER is %j (20261228-launcher-eval/AC-2)", (user) => {
       const file = join(copy, "created-by-user");
       rmSync(file, { force: true });
-      const { status, stderr } = launch({ PATH: PATH(), USER: user.replace("FILE", file) });
+      const { status, stderr } = launch({ PATH: reducedPath(), USER: user.replace("FILE", file) });
       expect(existsSync(file)).toBe(false);
       expect(stderr).toContain("HOME is unset and could not be resolved");
       expect(stderr).toMatch(READY);
@@ -169,25 +173,54 @@ describe("bin/sec-tools-server.sh", () => {
     });
 
     it("finds the current user's folder when HOME is missing (20261228-launcher-eval/AC-3)", () => {
-      const { status, stderr } = launch({ PATH: PATH(), USER: username });
+      const { status, stderr } = launch({ PATH: reducedPath(), USER: username });
       expect(stderr.split("\n")).toContain(resolvedTo(homedir));
       expect(stderr).toMatch(READY);
       expect(status).toBe(0);
     });
 
     it("finds the current user's folder when HOME is not a folder (20261228-launcher-eval/AC-5)", () => {
-      const { status, stderr } = launch({ PATH: PATH(), USER: username, HOME: join(copy, "no-such-folder") });
+      const { status, stderr } = launch({ PATH: reducedPath(), USER: username, HOME: join(copy, "no-such-folder") });
       expect(stderr.split("\n")).toContain(resolvedTo(homedir));
       expect(stderr).toMatch(READY);
       expect(status).toBe(0);
     });
 
     it("finds the folder of another account (20261228-launcher-eval/AC-6)", () => {
-      const { status, stderr } = launch({ PATH: PATH(), USER: "root" });
+      const { status, stderr } = launch({ PATH: reducedPath(), USER: "root" });
       expect(stderr.split("\n")).toContain(resolvedTo(process.platform === "darwin" ? "/var/root" : "/root"));
       expect(stderr).toMatch(READY);
       expect(status).toBe(0);
     });
+
+    /** A folder with a stand-in for getent that runs these shell lines. */
+    const withGetent = (name: string, lines: string) => {
+      const folder = join(copy, name);
+      mkdirSync(folder);
+      writeFileSync(join(folder, "getent"), `#!/bin/sh\n${lines}\n`);
+      chmodSync(join(folder, "getent"), 0o755);
+      return folder;
+    };
+
+    it("finds the folder when the account's full name has a colon (20261228-launcher-eval/AC-3, code-review F3)", () => {
+      const folder = withGetent("getent-colon", `echo '${username}:x:1:1:Name: a:b:${homedir}:/bin/sh'`);
+      const { status, stderr } = launch({ PATH: `${folder}:${reducedPath()}`, USER: username });
+      expect(stderr.split("\n")).toContain(resolvedTo(homedir));
+      expect(stderr).toMatch(READY);
+      expect(status).toBe(0);
+    });
+
+    // Only macOS has "id -P".
+    it.runIf(process.platform === "darwin")(
+      "finds the folder on macOS when another getent does not know the account (20261228-launcher-eval/AC-3, code-review F4)",
+      () => {
+        const folder = withGetent("getent-unknown", "exit 2");
+        const { status, stderr } = launch({ PATH: `${folder}:${reducedPath()}`, USER: username });
+        expect(stderr.split("\n")).toContain(resolvedTo(homedir));
+        expect(stderr).toMatch(READY);
+        expect(status).toBe(0);
+      },
+    );
   });
 
   it("finds a Node.js that only nvm provides (20261227-remove-live-aws/AC-15)", () => {

@@ -74,3 +74,12 @@
 **Decided:** wrote the release plan and no blog post.
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. The previous items decided the same. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 10. The lookup changed in review — lookup-after-review
+
+**Source:** `design.md`, component 1 and decision 1; `code-review.md.review.md`, F3 and F4
+**Instruction:** "with `getent` where that command exists, otherwise with `/usr/bin/id -P`, which macOS ships"
+**Decided:** `account_home` now tries `id -P` also when `getent` fails, and reads the folder from the end of the record. `design.md` is updated.
+**Type:** deviation
+**Why:** both keep "finds the home folder as it does today" true: for an account whose full name contains a colon, and for a Mac with another `getent`. The commands, the criteria and the scope do not change. To switch, revert the fix commit that cites F3 and F4.

@@ -7,8 +7,8 @@ The launcher tests are in `tools/src/__tests__/start-server.test.ts`. They run t
 | Criterion | What is tested |
 |---|---|
 | AC-1 | The script contains no `eval`. The AC-2 tests check by behavior that nothing else executes `USER`. |
-| AC-2 | No file is created, the warning appears and the server starts for: three kinds of shell code, an unknown name, `-x`, `-P`, `-sfiles`, a name with a line break, 10,000 characters, `../../etc`, `<name>/..`, `Shared` and a numeric user ID. |
-| AC-3 | With no `HOME`, the current user's folder is found. |
+| AC-2 | No file is created, the warning appears and the server starts for: three kinds of shell code, an unknown name, `-x`, `-P`, `-sfiles`, a name with a line break, 10,000 characters, `../../etc`, `<name>/..`, `Shared` and a numeric user ID, also with a `+` or a space before it, and ` -2`. |
+| AC-3 | With no `HOME`, the current user's folder is found, also when the full name contains a colon and, on macOS, when another `getent` does not know the account. |
 | AC-4 | The full `npm test` run. |
 | AC-5 | With `HOME` set to a missing folder, the current user's folder is found. |
 | AC-6 | With no `HOME`, `root`'s folder is found. |
@@ -46,6 +46,18 @@ The breakages listed in `code-complete.md` (wrong field, no number check, `eval`
 **End to end.** The built server was started through the launcher with `env -i`, `PATH=/usr/bin:/bin` and no `HOME`, then sent an MCP `initialize` and `tools/list`. With the current user it resolved the home folder and listed 8 tools. With `;touch <file>` after the name it warned, listed 8 tools and created no file. This stands in for a host that omits `HOME`; no real MCP host was used.
 
 **Dependency audit.** `npm audit`: 0 vulnerabilities.
+
+## After the review fixes
+
+Review changed `account_home` and added five tests (code-review F2, F3 and F4). The tables above are from before that. The runs were repeated with the fixes:
+
+| Where | All tests |
+|---|---|
+| macOS, Node 24 | 465 of 465 pass |
+| Linux `node:22` (Debian) | 464 pass, 1 skipped |
+| Linux `node:22-alpine`, bash and git added | 464 pass, 1 skipped |
+
+The skipped test needs `id -P`, which only macOS has. Before the fixes, the F3 and F4 tests failed on macOS. With only digits refused, the three new number values fail on macOS. With the leading `-` refusal removed, the `-P` test still fails there. The end-to-end run with an MCP client was not repeated.
 
 ## Findings
 

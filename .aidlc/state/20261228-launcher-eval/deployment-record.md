@@ -4,7 +4,7 @@
 
 ### What is released
 
-- `bin/sec-tools-server.sh` no longer uses `eval`. When a host starts it without a usable `HOME`, it asks the system's account database for the home folder: `getent` where that command exists, otherwise `id -P` on macOS. The content of `USER` is never executed.
+- `bin/sec-tools-server.sh` no longer uses `eval`. When a host starts it without a usable `HOME`, it asks the system's account database for the home folder: `getent`, then `id -P` on macOS. The content of `USER` is never executed.
 - On Linux, a `USER` value that is not an account name no longer stops the launcher. It warns and starts the server, as it already did on macOS.
 - Some values that are not account names, such as a numeric user ID on Linux or `Shared` on macOS, gave a folder before. They now give the warning.
 - New launcher tests cover all of this.
@@ -18,7 +18,7 @@ The GitHub repository `rasensio/trotline`. People get the change when they updat
 ### Steps, in order
 
 1. Open the pull request from `feat/20261228-launcher-eval` to `main`. Whatever runs this instance does this, not the review session.
-2. Wait for "Build and test" on the pull request. It must pass. It runs the `getent` lookup on Linux; the macOS lookup is tested only on the development machine.
+2. Wait for "Build and test" on the pull request. It must pass. It runs the `getent` lookup on Linux; the `id -P` lookup is tested only on the development machine.
 3. Merge.
 
 No step needs a person.
@@ -40,7 +40,7 @@ There is nothing else to monitor.
 |---|---|
 | Build and tests on macOS (Node 24) | done, `test-results.md` |
 | Build and tests on Linux (Node 22, Debian container) | done, `test-results.md` |
-| Launcher tests on Alpine Linux | done, `test-results.md` |
+| Build and tests on Alpine Linux (Node 22 container) | done, `test-results.md` |
 | Dependencies pinned | done, by `package-lock.json`; none changed |
 | Dependency audit | done, 0 vulnerabilities, `test-results.md` |
 | Code review | see `code-review.md` |

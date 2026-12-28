@@ -10,7 +10,7 @@ Read in this branch at `9fdbdf5`. "Observed" means an unchanged copy of the laun
 
 - **`USER` is executed.** When `HOME` is unset or is not a folder (`bin/sec-tools-server.sh:26`), line 30 runs `eval echo "~${USER}"`. Observed on both systems: a `USER` value of `<name>;touch <file>` or `$(touch <file>)` creates the file.
 - **There are two fallbacks.** If line 30 finds no folder, line 32 asks `getent`, where that command exists, and line 34 tries `/Users/$USER`.
-- **An unknown name is handled differently on each system.** Observed: on macOS the launcher prints a warning and starts the server. On Linux it stops with exit code 2 and no message, because the failed `getent` on line 32 ends the script (`set -euo pipefail`, line 14).
+- **An unknown name is handled differently on each system.** Observed: on macOS the launcher prints a warning and starts the server. On Linux it stops with exit code 2 and no message, because the failed `getent` on line 32 ends the script (`set -euo pipefail`, line 13).
 - **Any account name works, not only the current user's.** Line 30 looks up whichever account `USER` names.
 - **Existing tests.** `tools/src/__tests__/start-server.test.ts` covers a missing `HOME` with the current user's name, and a missing `HOME` with no `USER`. Neither checks which folder was found, and no test uses an unknown name or shell code.
 

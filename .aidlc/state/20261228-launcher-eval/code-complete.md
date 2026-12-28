@@ -6,7 +6,7 @@
 |---|---|---|
 | T1 | `bin/sec-tools-server.sh` (new function `account_home`, which replaces the `eval` and both fallbacks), `tools/src/__tests__/start-server.test.ts` (12 new tests) | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 |
 
-The function is the one in `design.md`, word for word. No existing test changed.
+The function was the one in `design.md`, word for word. Review later changed both, see `code-review.md`. No existing test changed.
 
 **Mode:** one session, the default in `.aidlc/resources/rules/task-agents.md`. No separate agent reviewed the task.
 
