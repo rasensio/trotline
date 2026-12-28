@@ -34,6 +34,19 @@ A temporary clone was set to the code from before the removal (`085ae61^1`), ins
 
 The source was updated with a fast-forward merge of this branch, which changes the files as `git pull` does. No request to an AWS account was tried.
 
+## After the review fixes
+
+The review changed the wording of the AWS warning and added assertions to the AC-2 test (6fef275). The results above are from before that. Repeated on the fixed code:
+
+| Check | Result |
+|---|---|
+| `npm run clean`, `npm run build`, `npm test` | pass: 12 test files, 209 tests |
+| New AC-2 test against the `README.md` from before the fix | fails, as it should |
+| "In the MCP host, open the tool's entry." removed | the AC-2 test fails, as it should |
+| "Keep anything that something else uses." removed | the AC-2 test fails, as it should |
+
+The run on a real old copy was not repeated: the commands did not change.
+
 ## Coverage
 
 ```ac-coverage
