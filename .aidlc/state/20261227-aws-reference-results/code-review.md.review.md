@@ -23,7 +23,7 @@ range: main...HEAD
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: Parts of the `list_findings` `contains` filter are not recorded [minor] [open]
+## F2: Parts of the `list_findings` `contains` filter are not recorded [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/reference-queries.ts:78 (sample `contains: "Exfiltration"`) and the demo value `contains: "bitcoin"`
@@ -35,9 +35,9 @@ range: main...HEAD
 
   A related gap, from the query values only and not confirmed against every record: no query passes a value in a different letter case for `principal`, for `contains` on `evidence_search`, `dns_search` and `s3_access_search`, or for `type` and `resourceType`. Case-insensitive matching is exercised only by `bitcoin` against `BitcoinTool`.
 - **Suggestion:** Add two demo `list_findings` queries: `contains: "queried"` matches a title only, and `contains: "pool.coinmine"` matches a description only. Add one query per case-insensitive filter with the case changed, for example `principal: "APP-BACKEND"`. Then regenerate.
-- **Status:** open
+- **Status:** resolved (1823c51)
 
-## F3: The update command cannot remove every file the test reports as unexpected [minor] [open]
+## F3: The update command cannot remove every file the test reports as unexpected [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/update-reference-results.ts:27-33; evaluation/reference-results.ts (`compare`, the `readdirSync` loop)
@@ -47,9 +47,9 @@ range: main...HEAD
 
   The design states this limit ("in the two bundle folders"), so the code follows it. No test covers either case.
 - **Suggestion:** Have the update command walk the whole results folder as `compare` does, or add one sentence to `evaluation/README.md` saying such files are deleted by hand.
-- **Status:** open
+- **Status:** resolved (ea8c6ba)
 
-## F4: `test-results.md` says every test names its criteria, and four do not [minor] [open]
+## F4: `test-results.md` says every test names its criteria, and four do not [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-aws-reference-results/test-results.md, "Test plan"; evaluation/__tests__/reference-results.test.ts
@@ -70,7 +70,7 @@ range: main...HEAD
   - The live backend has no flow-log search, so `network_search` answers `available: false`.
   - `docs/ARCHITECTURE.md` says eight tools at lines 36 and 75.
 - **Suggestion:** Change the sentence to "Each test of a criterion names it", or add the criterion comments (AC-8 for the truncated result, AC-7 for the error answer, AC-10 for the missing folder).
-- **Status:** open
+- **Status:** resolved (7f1db27) — no new test: only comments and records changed
 
 ## F5: No findings — adversarial, hunk tracing and test strength [info] [open]
 - **Lens:** adversarial
