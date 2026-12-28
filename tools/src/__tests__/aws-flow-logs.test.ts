@@ -23,18 +23,19 @@ const flow: Json = {
 };
 const convert = (record: Json) => convertLine(vpcFlowLogs, record);
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)", () => {
   it("with every value that the document names", () => {
     expect(convert(flow)).toEqual({
       event: {
         class_uid: 4001,
         category_uid: 4,
-        activity_id: 6, // Traffic
+        activity_id: 6,
         type_uid: 400106,
         time: START * 1000,
         start_time: START * 1000,
         end_time: (START + 30) * 1000,
-        severity_id: 0, // Unknown
+        severity_id: 0,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "VPC Flow Logs", vendor_name: "AWS" },
@@ -52,6 +53,14 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
         status_code: "OK",
         raw_data: JSON.stringify(flow),
       },
+      names: {
+        class_uid: "Network Activity",
+        activity_id: "Traffic",
+        severity_id: "Unknown",
+        "device.type_id": "Unknown",
+        action_id: "Allowed",
+        "connection_info.direction_id": "Unknown",
+      },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });
@@ -63,12 +72,13 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
     expect(without(convert(numbers).event, "raw_data")).toEqual(without(convert(flow).event, "raw_data"));
   });
 
-  it.each<[string, Json]>([
-    ["REJECT", { action_id: 2, action: "Denied" }],
-    ["accept", { action_id: 99, action: "accept" }], // Other
-  ])("with the action %s", (action, expected) => {
-    const { event, missing } = convert({ ...flow, action });
+  it.each<[string, Json, string]>([
+    ["REJECT", { action_id: 2, action: "Denied" }, "Denied"],
+    ["accept", { action_id: 99, action: "accept" }, "Other"],
+  ])("with the action %s", (action, expected, name) => {
+    const { event, names, missing } = convert({ ...flow, action });
     expect(event).toMatchObject(expected);
+    expect(names.action_id).toBe(name);
     expect(missing).toEqual([]);
   });
 
@@ -82,6 +92,7 @@ describe("a flow record becomes Network Activity (20261227-aws-normalizers/AC-3)
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-normalizers/AC-5)", () => {
   const noTraffic = ["action_id", "dst_endpoint.ip", "dst_endpoint.port", "src_endpoint.ip"];
 
@@ -98,7 +109,7 @@ describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
     ["written as -", Object.fromEntries(Object.keys(flow).map((name) => [name, "-"]))],
     ["left out", {}],
   ])("states the gaps in required fields and leaves out the others, when values are %s", (_name, gaps) => {
-    const { event, missing, scope } = convert({ ...gaps, start: START });
+    const { event, names, missing, scope } = convert({ ...gaps, start: START });
     expect(without(event, "metadata", "raw_data", "time", "start_time")).toEqual({
       class_uid: 4001,
       category_uid: 4,
@@ -107,11 +118,12 @@ describe("a flow record with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-n
       severity_id: 0,
       cloud: { provider: "AWS" },
       device: { type_id: 0, name: NOT_PROVIDED },
-      action_id: 0, // Unknown
+      action_id: 0,
       src_endpoint: { name: NOT_PROVIDED },
       dst_endpoint: { name: NOT_PROVIDED },
       connection_info: { direction_id: 0 },
     });
+    expect(names.action_id).toBe("Unknown");
     expect(missing).toEqual(["action_id", "cloud.account.uid", "device.interface_uid", ...noTraffic.slice(1)]);
     expect(scope).toBe("unknown");
   });

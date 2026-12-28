@@ -23,16 +23,17 @@ const finding: Json = {
 };
 const convert = (record: Json) => convertOne(guardDuty, record);
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normalizers/AC-3)", () => {
   it("with every value that the document names", () => {
     expect(convert(finding)).toEqual({
       event: {
         class_uid: 2004,
         category_uid: 2,
-        activity_id: 2, // Update
+        activity_id: 2,
         type_uid: 200402,
         time: Date.parse(UPDATED),
-        severity_id: 3, // Medium
+        severity_id: 3,
         metadata: {
           version: OCSF_VERSION,
           product: { name: "GuardDuty", vendor_name: "AWS" },
@@ -51,47 +52,48 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
         unmapped: { Severity: 5.5, Resource: finding.Resource },
         raw_data: JSON.stringify(finding),
       },
+      names: { class_uid: "Detection Finding", activity_id: "Update", severity_id: "Medium" },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });
   });
 
-  it.each<[number | string | undefined, number]>([
-    [undefined, 0], // Unknown
-    [0.9, 0], // Unknown
-    [1, 2], // Low
-    [3.9, 2], // Low
-    [4, 3], // Medium
-    [6.9, 3], // Medium
-    [7, 4], // High
-    [8.9, 4], // High
-    [9, 5], // Critical
-    [10, 5], // Critical
-    ["7.5", 4], // High
-    ["high", 0], // Unknown
-  ])("with the level of the score %s", (Severity, level) => {
-    const { event, missing } = convert({ ...finding, Severity });
-    expect(event.severity_id).toBe(level);
+  it.each<[number | string | undefined, number, string]>([
+    [undefined, 0, "Unknown"],
+    [0.9, 0, "Unknown"],
+    [1, 2, "Low"],
+    [3.9, 2, "Low"],
+    [4, 3, "Medium"],
+    [6.9, 3, "Medium"],
+    [7, 4, "High"],
+    [8.9, 4, "High"],
+    [9, 5, "Critical"],
+    [10, 5, "Critical"],
+    ["7.5", 4, "High"],
+    ["high", 0, "Unknown"],
+  ])("with the level of the score %s", (Severity, level, name) => {
+    const { event, names, missing } = convert({ ...finding, Severity });
+    expect([event.severity_id, names.severity_id]).toEqual([level, name]);
     const score = Number(Severity);
     expect(event.unmapped.Severity).toBe(Number.isNaN(score) ? undefined : score);
     expect(missing).toEqual(Number.isNaN(score) ? ["severity_id"] : []);
   });
 
-  it.each<[string, Json, number, string]>([
-    ["updated later", {}, 2, UPDATED], // Update
-    ["never updated", { UpdatedAt: undefined }, 1, CREATED], // Create
-    ["updated when it was created", { UpdatedAt: CREATED }, 1, CREATED], // Create
-    ["with an unreadable update", { UpdatedAt: "not-a-time" }, 1, CREATED], // Create
-  ])("with the activity and time of a finding %s", (_name, more, activity, time) => {
-    const { event } = convert({ ...finding, ...more });
-    expect([event.activity_id, event.time]).toEqual([activity, Date.parse(time)]);
+  it.each<[string, Json, number, string, string]>([
+    ["updated later", {}, 2, "Update", UPDATED],
+    ["never updated", { UpdatedAt: undefined }, 1, "Create", CREATED],
+    ["updated when it was created", { UpdatedAt: CREATED }, 1, "Create", CREATED],
+    ["with an unreadable update", { UpdatedAt: "not-a-time" }, 1, "Create", CREATED],
+  ])("with the activity and time of a finding %s", (_name, more, activity, name, time) => {
+    const { event, names } = convert({ ...finding, ...more });
+    expect([event.activity_id, names.activity_id, event.time]).toEqual([activity, name, Date.parse(time)]);
     expect(event.metadata.original_time).toBe(time);
     expect(event.finding_info.created_time).toBe(Date.parse(CREATED));
   });
 
   it.each([undefined, "not-a-time"])("with an Unknown activity when the creation time is %s", (CreatedAt) => {
-    const { event, missing } = convert({ ...finding, CreatedAt });
-    expect([event.activity_id, event.time]).toEqual([0, Date.parse(UPDATED)]);
+    const { event, names, missing } = convert({ ...finding, CreatedAt });
+    expect([event.activity_id, names.activity_id, event.time]).toEqual([0, "Unknown", Date.parse(UPDATED)]);
     expect(event.finding_info).not.toHaveProperty("created_time");
     expect(missing).toEqual(["finding_info.created_time"]);
   });
@@ -101,15 +103,16 @@ describe("a GuardDuty finding becomes a Detection Finding (20261227-aws-normaliz
       accountId: "444455556666", region: "us-west-2", id: "lower", type: "lower type", severity: 8, title: "lower title",
       description: "lower description", createdAt: "2026-08-27T12:00:00Z", updatedAt: "2026-08-27T13:00:00Z", resource: "AccessKey",
     };
-    const { event } = convert({ ...finding, ...lower });
+    const { event, names } = convert({ ...finding, ...lower });
     expect(event).toMatchObject({
       time: Date.parse(lower.updatedAt),
-      severity_id: 4, // High
+      severity_id: 4,
       cloud: { account: { uid: "444455556666" }, region: "us-west-2" },
       finding_info: { uid: "lower", types: ["lower type"], title: "lower title", desc: "lower description", created_time: Date.parse(lower.createdAt) },
       resources: [{ type: "AccessKey" }],
       unmapped: { Severity: 8 },
     });
+    expect(names.severity_id).toBe("High");
   });
 });
 
@@ -160,18 +163,19 @@ describe("a finding with gaps (20261227-aws-normalizers/AC-4, 20261227-aws-norma
   });
 
   it("states the gaps in required fields and leaves out the others", () => {
-    const { event, missing, scope } = convert({ CreatedAt: CREATED });
+    const { event, names, missing, scope } = convert({ CreatedAt: CREATED });
     expect(without(event, "metadata", "raw_data")).toEqual({
       class_uid: 2004,
       category_uid: 2,
-      activity_id: 1, // Create
+      activity_id: 1,
       type_uid: 200401,
       time: Date.parse(CREATED),
-      severity_id: 0, // Unknown
+      severity_id: 0,
       cloud: { provider: "AWS" },
       finding_info: { uid: NOT_PROVIDED, created_time: Date.parse(CREATED) },
       resources: [{ name: NOT_PROVIDED }],
     });
+    expect([names.activity_id, names.severity_id]).toEqual(["Create", "Unknown"]);
     expect(missing).toEqual([
       "cloud.account.uid", "cloud.region", "finding_info.types", "finding_info.uid", "resources[].name", "severity_id",
     ]);

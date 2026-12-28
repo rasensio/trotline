@@ -1,14 +1,14 @@
 /**
  * CloudTrail events as OCSF. The expected values are written by hand from
- * docs/ocsf-aws-mapping.md. The names beside the numbers are the captions in the OCSF source
- * at 2d20903.
+ * docs/ocsf-aws-mapping.md. The names of the numbers are written by hand too, and compared with
+ * the official names in the OCSF schema copy.
  */
 
 import { describe, expect, it } from "vitest";
 import { cloudTrail } from "../aws/cloudtrail.js";
 import { ACTS_ON_CALLER, ROLE_CALLS, USER_CALLS } from "../aws/iam-calls.js";
 import { OCSF_VERSION } from "../ocsf/version.js";
-import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Json } from "./aws-convert.js";
+import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Converted, type Json } from "./aws-convert.js";
 import { read } from "./imports.js";
 
 const TIME = "2026-08-28T12:00:00Z";
@@ -46,11 +46,12 @@ const signIn: Json = {
 };
 
 const convert = (record: Json) => convertLine(cloudTrail, record);
-const kindOf = ({ event }: { event: Json }) => [event.class_uid, event.activity_id];
+/** The class, the activity and the official name of the activity. */
+const kindOf = ({ event, names }: Pick<Converted, "event" | "names">) => [event.class_uid, event.activity_id, names.activity_id];
 
 const common = (record: Json) => ({
   time: Date.parse(TIME),
-  severity_id: 0, // Unknown
+  severity_id: 0,
   metadata: {
     version: OCSF_VERSION,
     product: { name: "CloudTrail", vendor_name: "AWS" },
@@ -60,12 +61,13 @@ const common = (record: Json) => ({
   cloud: { provider: "AWS", account: { uid: "111122223333" }, region: "us-east-1" },
   src_endpoint: { ip: "198.51.100.10" },
   http_request: { user_agent: "example-agent/1.0" },
-  status_id: 1, // Success
+  status_id: 1,
   unmapped: { eventCategory: "Management" },
   raw_data: JSON.stringify(record),
 });
 const alex = { uid: user.arn, name: "alex", type: "IAMUser", account: { uid: "111122223333" } };
 
+// Official names: 20261228-aws-event-names/AC-1, 20261228-aws-event-names/AC-2, 20261228-aws-event-names/AC-3
 describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
   it("API Activity", () => {
     const result = convert(apiCall);
@@ -74,7 +76,7 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
         ...common(apiCall),
         class_uid: 6003,
         category_uid: 6,
-        activity_id: 99, // Other
+        activity_id: 99,
         activity_name: "RunInstances",
         type_uid: 600399,
         api: { operation: "RunInstances", service: { name: "ec2.amazonaws.com" } },
@@ -90,49 +92,61 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
           iam_role: { uid: ROLE_ARN, name: "example-role" },
         },
       },
+      names: { class_uid: "API Activity", activity_id: "Other", severity_id: "Unknown", status_id: "Success" },
       missing: [],
       scope: { type: "account", id: "111122223333" },
     });
   });
 
   it("Authentication, for a console sign-in", () => {
-    expect(convert(signIn).event).toEqual({
+    const { event, names } = convert(signIn);
+    expect(event).toEqual({
       ...common(signIn),
       class_uid: 3002,
       category_uid: 3,
-      activity_id: 1, // Logon
+      activity_id: 1,
       type_uid: 300201,
       api: { operation: "ConsoleLogin", service: { name: "signin.amazonaws.com" } },
       user: alex,
       service: { name: "signin.amazonaws.com" },
     });
+    expect(names).toEqual({ class_uid: "Authentication", activity_id: "Logon", severity_id: "Unknown", status_id: "Success" });
   });
 
   it("User Management, for a change to a user", () => {
     const record = { ...iamCall, requestParameters: { userName: "new-user" } };
-    expect(convert(record).event).toEqual({
+    const { event, names } = convert(record);
+    expect(event).toEqual({
       ...common(record),
       class_uid: 3007,
       category_uid: 3,
-      activity_id: 1, // Create
+      activity_id: 1,
       type_uid: 300701,
       api: { operation: "CreateUser", service: { name: "iam.amazonaws.com" } },
       actor: { user: alex },
       user: { name: "new-user" },
     });
+    expect(names).toEqual({ class_uid: "User Management", activity_id: "Create", severity_id: "Unknown", status_id: "Success" });
   });
 
   it("Role Management, for a change to a role", () => {
     const record = { ...iamCall, eventName: "AttachRolePolicy", requestParameters: { roleName: "example-role" } };
-    expect(convert(record).event).toEqual({
+    const { event, names } = convert(record);
+    expect(event).toEqual({
       ...common(record),
       class_uid: 3008,
       category_uid: 3,
-      activity_id: 8, // Attach Policies
+      activity_id: 8,
       type_uid: 300808,
       api: { operation: "AttachRolePolicy", service: { name: "iam.amazonaws.com" } },
       actor: { user: alex },
       iam_role: { name: "example-role" },
+    });
+    expect(names).toEqual({
+      class_uid: "Role Management",
+      activity_id: "Attach Policies",
+      severity_id: "Unknown",
+      status_id: "Success",
     });
   });
 
@@ -147,30 +161,54 @@ describe("a CloudTrail event becomes (20261227-aws-normalizers/AC-3)", () => {
       });
     });
     expect(rows).toHaveLength(48);
-    const actual = rows.map(([eventName]) => [eventName, ...kindOf(convert({ ...iamCall, eventName }))]);
+    const actual = rows.map(([eventName]) => [eventName, ...kindOf(convert({ ...iamCall, eventName })).slice(0, 2)]);
     expect(actual).toEqual(rows);
     expect(USER_CALLS.size + ROLE_CALLS.size).toBe(48);
   });
+
+  // One call for each activity. The test above compares the numbers of all 48.
+  it.each<[string, number, number, string]>([
+    ["CreateUser", 3007, 1, "Create"],
+    ["UpdateUser", 3007, 2, "Update"],
+    ["DeleteUser", 3007, 3, "Delete"],
+    ["ChangePassword", 3007, 8, "Password Change"],
+    ["UpdateLoginProfile", 3007, 9, "Password Reset"],
+    ["AttachUserPolicy", 3007, 10, "Attach Policies"],
+    ["DetachUserPolicy", 3007, 11, "Detach Policies"],
+    ["EnableMFADevice", 3007, 12, "Enable MFA Factors"],
+    ["DeactivateMFADevice", 3007, 13, "Disable MFA Factors"],
+    ["CreateAccessKey", 3007, 18, "Add Programmatic Credentials"],
+    ["DeleteAccessKey", 3007, 19, "Remove Programmatic Credentials"],
+    ["CreateRole", 3008, 1, "Create"],
+    ["UpdateRole", 3008, 2, "Update"],
+    ["DeleteRole", 3008, 3, "Delete"],
+    ["AttachRolePolicy", 3008, 8, "Attach Policies"],
+    ["DetachRolePolicy", 3008, 9, "Detach Policies"],
+  ])("for the IAM call %s, class %i with activity %i, %s", (eventName, classUid, activity, name) => {
+    expect(kindOf(convert({ ...iamCall, eventName }))).toEqual([classUid, activity, name]);
+  });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the class of a CloudTrail event (20261227-aws-normalizers/AC-3, 20261227-aws-normalizers/AC-6)", () => {
   it.each([
     ["an IAM change", { ...iamCall, eventName: "AttachUserPolicy" }],
     ["a role change", { ...iamCall, eventName: "DeleteRole" }],
     ["a sign-in", signIn],
   ])("is API Activity with Read for %s marked read-only", (_name, record) => {
-    expect(kindOf(convert({ ...record, readOnly: true }))).toEqual([6003, 2]); // Read
+    expect(kindOf(convert({ ...record, readOnly: true }))).toEqual([6003, 2, "Read"]);
   });
 
   it("depends on the source as well as the name", () => {
-    expect(kindOf(convert({ ...iamCall, eventSource: "other.amazonaws.com" }))).toEqual([6003, 1]);
-    expect(kindOf(convert({ ...iamCall, eventName: "CreateRole", eventSource: "other.amazonaws.com" }))).toEqual([6003, 1]);
-    expect(kindOf(convert({ ...signIn, eventSource: "other.amazonaws.com" }))).toEqual([6003, 99]);
-    expect(kindOf(convert({ ...signIn, eventName: "CheckMfa" }))).toEqual([6003, 99]);
+    expect(kindOf(convert({ ...iamCall, eventSource: "other.amazonaws.com" }))).toEqual([6003, 1, "Create"]);
+    const role = { ...iamCall, eventName: "CreateRole", eventSource: "other.amazonaws.com" };
+    expect(kindOf(convert(role))).toEqual([6003, 1, "Create"]);
+    expect(kindOf(convert({ ...signIn, eventSource: "other.amazonaws.com" }))).toEqual([6003, 99, "Other"]);
+    expect(kindOf(convert({ ...signIn, eventName: "CheckMfa" }))).toEqual([6003, 99, "Other"]);
   });
 
   it("is the same for a refused attempt", () => {
-    expect(kindOf(convert({ ...iamCall, errorCode: "AccessDenied" }))).toEqual([3007, 1]);
+    expect(kindOf(convert({ ...iamCall, errorCode: "AccessDenied" }))).toEqual([3007, 1, "Create"]);
   });
 
   it.each([
@@ -181,35 +219,38 @@ describe("the class of a CloudTrail event (20261227-aws-normalizers/AC-3, 202612
   ])("stays, with an Unknown activity, when `readOnly` is absent or no boolean", (record, classUid) => {
     for (const changed of [without(record, "readOnly"), { ...record, readOnly: "false" }]) {
       const result = convert(changed);
-      expect(kindOf(result)).toEqual([classUid, 0]); // Unknown
+      expect(kindOf(result)).toEqual([classUid, 0, "Unknown"]);
       expect(result.missing).toContain("activity_id");
     }
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the activity of an API call (20261227-aws-normalizers/AC-3)", () => {
-  it.each<[boolean, string, number]>([
-    [true, "ListBuckets", 5], // List
-    [true, "DescribeInstances", 5], // List
-    [true, "GetObject", 2], // Read
-    [true, "DeleteObject", 2], // Read: `readOnly` counts before the name
-    [false, "CreateSnapshot", 1], // Create
-    [false, "UpdateFunctionCode", 3], // Update
-    [false, "ModifyVolume", 3], // Update
-    [false, "DeleteObject", 4], // Delete
-    [false, "PutObject", 99], // Other
-    [false, "ListBuckets", 99], // Other
-  ])("with readOnly %s and the name %s is %i", (readOnly, eventName, activity) => {
-    const { event } = convert({ ...apiCall, readOnly, eventName });
-    expect(kindOf({ event })).toEqual([6003, activity]);
-    expect(event.activity_name).toBe(activity === 99 ? eventName : undefined);
+  it.each<[boolean, string, number, string]>([
+    [true, "ListBuckets", 5, "List"],
+    [true, "DescribeInstances", 5, "List"],
+    [true, "GetObject", 2, "Read"],
+    [true, "DeleteObject", 2, "Read"], // `readOnly` counts before the name
+    [false, "CreateSnapshot", 1, "Create"],
+    [false, "UpdateFunctionCode", 3, "Update"],
+    [false, "ModifyVolume", 3, "Update"],
+    [false, "DeleteObject", 4, "Delete"],
+    [false, "PutObject", 99, "Other"],
+    [false, "ListBuckets", 99, "Other"],
+  ])("with readOnly %s and the name %s is %i, %s", (readOnly, eventName, activity, name) => {
+    const result = convert({ ...apiCall, readOnly, eventName });
+    expect(kindOf(result)).toEqual([6003, activity, name]);
+    expect(result.event.activity_name).toBe(activity === 99 ? eventName : undefined);
   });
 });
 
+// Official names: 20261228-aws-event-names/AC-2
 describe("the status of a CloudTrail event (20261227-aws-normalizers/AC-3)", () => {
   it("is Failure with the code and message of an error", () => {
-    const { event } = convert({ ...apiCall, errorCode: "AccessDenied", errorMessage: "Not allowed" });
+    const { event, names } = convert({ ...apiCall, errorCode: "AccessDenied", errorMessage: "Not allowed" });
     expect(event).toMatchObject({ status_id: 2, status_code: "AccessDenied", status_detail: "Not allowed" });
+    expect(names.status_id).toBe("Failure");
   });
 
   it("is Failure for a failed console sign-in without an error code", () => {
@@ -227,14 +268,15 @@ describe("the status of a CloudTrail event (20261227-aws-normalizers/AC-3)", () 
 
   it("is Unknown for a sign-in event that shows no result", () => {
     for (const responseElements of [undefined, null, {}, ["Success"], { ConsoleLogin: "Other" }]) {
-      const { event, missing } = convert({ ...signIn, responseElements });
-      expect(event.status_id).toBe(0); // Unknown
+      const { event, names, missing } = convert({ ...signIn, responseElements });
+      expect([event.status_id, names.status_id]).toEqual([0, "Unknown"]);
       expect(missing).toEqual(["status_id"]);
     }
   });
 
   it("does not follow the response of another service", () => {
-    expect(convert({ ...apiCall, responseElements: { state: "Failure" } }).event.status_id).toBe(1); // Success
+    const { event, names } = convert({ ...apiCall, responseElements: { state: "Failure" } });
+    expect([event.status_id, names.status_id]).toEqual([1, "Success"]);
   });
 });
 
@@ -318,11 +360,11 @@ describe("a CloudTrail event with gaps (20261227-aws-normalizers/AC-4)", () => {
   });
 
   it("states the gaps in required fields and leaves out the others", () => {
-    const { event, missing, scope } = convert({ eventTime: TIME, readOnly: false });
+    const { event, names, missing, scope } = convert({ eventTime: TIME, readOnly: false });
     expect(event).toEqual({
       class_uid: 6003,
       category_uid: 6,
-      activity_id: 99, // Other
+      activity_id: 99,
       activity_name: NOT_PROVIDED,
       type_uid: 600399,
       time: Date.parse(TIME),
@@ -335,6 +377,7 @@ describe("a CloudTrail event with gaps (20261227-aws-normalizers/AC-4)", () => {
       status_id: 1,
       raw_data: expect.any(String),
     });
+    expect(names.activity_id).toBe("Other");
     expect(missing).toEqual([
       "actor.user.name", "actor.user.uid", "api.operation", "api.service.name", "cloud.account.uid", "cloud.region", "src_endpoint.ip",
     ]);
