@@ -1,0 +1,10 @@
+branch: feat/20261227-normalizer-interface
+claim: null
+created_at: 2026-12-28T15:53:14.966Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261227-normalizer-interface
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

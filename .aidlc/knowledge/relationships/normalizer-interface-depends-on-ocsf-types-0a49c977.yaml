@@ -1,0 +1,4 @@
+from: normalizer-interface
+to: ocsf-types
+type: depends-on
+lastVerified: 2026-12-28T16:09:05.953Z

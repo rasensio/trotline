@@ -1,0 +1,11 @@
+id: normalizer-result-names-outcome
+type: decision
+name: A normalizer result names its outcome
+description: "Each record is converted (at least one event), no-event, unparsed or unclassified, the
+  last three with a fixed reason that never quotes the record. An empty event list was rejected: it
+  hides mistakes."
+confidence: 0.9
+source: .aidlc/state/20261227-normalizer-interface/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:01:37.555Z
