@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
 import { normalizeRecord, type EvidenceScope, type NormalizedRecord } from "../normalizer.js";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { reachedFrom, read } from "./imports.js";
 import { storedSchema, validateEvent } from "./ocsf/validate.js";
 import { oktaSystemLog } from "./okta/normalizer.js";
@@ -41,7 +42,7 @@ const alex = { uid: "example-user-1", name: "alex@example.com", display_name: "A
 const sam = { uid: "example-user-2", name: "sam@example.org", display_name: "Sam Example" };
 const okta = { name: "Okta" };
 const metadata = (n: number, event_code: string, original_time: string) => ({
-  version: "1.10.0",
+  version: OCSF_VERSION,
   product: { name: "System Log", vendor_name: "Okta" },
   event_code,
   original_time,
