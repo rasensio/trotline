@@ -41,7 +41,7 @@ There is nothing else to monitor.
 | Check | State when this plan was written |
 |---|---|
 | Build and tests pass on macOS (Node 24) and Linux (Node 22) | done on the final code, `code-review.md` |
-| Build and tests pass after a trial merge with `main` at `d9b7a64` | done on the final code, `code-review.md` |
+| Build and tests pass after a trial merge with `main` at `551c714` | done on the final code, `code-review.md` |
 | Reference results for both sample incidents still match | done, `test-results.md` |
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | done, 0 vulnerabilities |
