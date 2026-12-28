@@ -32,3 +32,13 @@
 **Decided:** "third-party" covers every action from another repository, including GitHub's own `actions/*`.
 **Type:** interpretation
 **Why:** it is the stricter reading, stays inside the item, and costs only a longer version reference.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 5. The workflow states its own token permissions — workflow-permissions
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Hard stop, item 3; aidlc-design, Security Confirmation
+**Instruction:** "Changing authentication, secrets, permissions or CI tokens, or handling real credentials."
+**Decided:** not a hard stop. The new workflow file declares `contents: read` and nothing else.
+**Type:** interpretation
+**Why:** acceptance criterion 2 of the roadmap item asks for exactly this. The repository's default workflow token is already read-only, so the file narrows access. It changes no existing permission, repository setting, secret or credential. A reviewer who reads the rule more strictly should reject this entry before the merge.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
