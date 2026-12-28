@@ -20,19 +20,19 @@ The roadmap item also says that the steps are missing from the description of pu
 ## User stories
 
 - As someone with an existing copy, I want the update steps in the main guide, so that I run the current server and not the old one.
-- As someone who connected the tool to AWS, I want to know that the old access stays until I rebuild, and what to clean up, so that the tool can no longer reach my account.
+- As someone who connected the tool to AWS, I want to know that the old access stays until I rebuild and restart, and what to clean up, so that the tool can no longer reach my account.
 
 ## Acceptance criteria
 
 - AC-1: `README.md` has a section on updating an existing copy. It gives `git pull`, `npm ci`, `npm run clean` and `npm run build`, in that order. It says that the old server keeps running until the rebuild, and that a server that is already running must be restarted afterwards.
-- AC-2: The same section says that a copy set up for AWS before 2026-12-28 can still reach the account until it is rebuilt. It says to remove the backend, region and profile settings, and any AWS credentials, from the tool's entry in the MCP host. It says that an AWS role, policy, profile or access key made only for this tool can be deleted.
+- AC-2: The same section says that a copy that was set up for AWS, and built before the project stopped connecting to AWS on 2026-12-28, can still reach the account until it is rebuilt and the tool server is restarted. It says to remove the backend, region and profile settings, and any AWS credentials, from the tool's entry in the MCP host. It says that an AWS role, policy, profile or access key made only for this tool can be deleted.
 - AC-3: `npm test` passes with the new section in place.
 
 ### Unchanged behaviour
 
 - AC-4: `npm test` still fails when `README.md` describes live AWS access outside the new section, or when any other guide that the test covers does so.
 
-AC-1 to AC-3 match the roadmap item's criteria, with two details added inside its goal: the restart, and the credentials in the host's settings. AC-4 keeps the existing check useful if the design makes an exception for the new section.
+AC-1 to AC-3 match the roadmap item's criteria, with two details added inside its goal: the restart, and the credentials in the host's settings. The review made AC-2 more exact: the build decides, not the day of setup, and access ends at the restart (code-review F2, F3, F11). AC-4 keeps the existing check useful if the design makes an exception for the new section.
 
 ## Non-functional requirements
 
