@@ -17,8 +17,6 @@ It installs nothing and doesn't change your Claude Code settings.
 - Node.js 22 or later
 - Claude Code, [installed](https://code.claude.com/docs/en/setup) and signed in
 - macOS, Linux, or WSL (the scripts need Bash)
-- For live investigation only: read-only AWS credentials (see
-  [docs/AUTHENTICATION.md](../../docs/AUTHENTICATION.md))
 
 ## Set up
 
@@ -34,14 +32,11 @@ npm run build
 Start a new session for each investigation, using one of these:
 
 ```bash
-# Bundled sample incident. No AWS needed. Start here.
+# Bundled sample incident. Start here.
 ./adapters/claude-code/start.sh
 
 # Your own exported logs (see "Investigate your own exported logs offline" in the README)
 ./adapters/claude-code/start.sh --bundle /path/to/my-bundle
-
-# A live AWS account, through a read-only profile
-./adapters/claude-code/start.sh --aws --region us-east-1 --profile <your-profile>
 ```
 
 To pass options to Claude Code itself, put them after `--`, for example
@@ -50,16 +45,13 @@ To pass options to Claude Code itself, put them after `--`, for example
 Type `/mcp` to check the connection. You should see `sec_tools` with eight tools.
 
 Then describe the suspected event: what was reported, the time window, and the account
-in scope. Name the account the tool server is connected to (`111122223333` for the
-bundled sample, or your live profile's account); otherwise the agent stops at Phase 1
+in scope. Name the account the evidence comes from (`111122223333` for the bundled
+sample, or the account your logs were exported from); otherwise the agent stops at Phase 1
 and asks about scope. The agent stops at the end of each phase for you to review before
 it continues.
 
 For a starting report on the bundled sample, see the scenario description in
 [evidence/sample-incident/README.md](../../evidence/sample-incident/README.md).
-
-For live investigations, give a narrow time window (for example a one- to two-hour
-span). That keeps the CloudTrail load small and the run fast.
 
 ## What the session can and can't do
 
@@ -69,9 +61,9 @@ span). That keeps the CloudTrail load small and the run fast.
   (`--strict-mcp-config`), so case data can't reach them through the agent.
 - **No approval prompts.** The `sec_tools` tools are pre-approved because all eight are
   read-only.
-- **IAM is still the boundary for AWS.** The agent can do whatever the credentials
-  allow. Use a least-privilege read-only role
-  ([docs/IAM-POLICY.md](../../docs/IAM-POLICY.md)).
+- **No access to AWS.** The tool server reads only the files in the folder you give it,
+  makes no network calls and takes no credentials. Tool results still go to Claude Code's
+  model provider.
 
 ## Notes
 
