@@ -67,8 +67,13 @@ are known.
 - Prioritize behavioral and contextual indicators (source IP, user agent,
   geography, timing, call patterns) over whether a credential is technically valid.
   Assume a credential may be compromised even when authentication succeeds.
-- Failed calls (`errorCode` present, e.g. AccessDenied) are evidence, not noise —
-  they often reveal an actor probing for permissions they do not have.
+- Failed calls are evidence, not noise — they often reveal an actor probing for
+  permissions they do not have. A call failed when it has an `errorCode` (e.g.
+  AccessDenied), or when it is a sign-in event (`signin.amazonaws.com`) whose
+  `responseElements` in `raw` says `Failure`. A missing `errorCode` alone does not
+  prove that a sign-in succeeded: it succeeded only when `responseElements` says
+  `Success` and there is no `errorCode`. When it shows neither a failure nor
+  `Success`, the result is unclear; say so.
 - Absence of a log source is a visibility gap to surface, never silent proof that
   nothing happened.
 - Determine tool availability by calling the tool, not by memory of a past failure.
