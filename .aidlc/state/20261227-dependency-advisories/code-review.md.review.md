@@ -56,13 +56,13 @@ Result of this pass:
 - **Suggestion:** Keep step 2 of the release plan as the gate: do not merge until "Build and test" passes. No code change is needed. `accepted-risk` with that reason is appropriate.
 - **Status:** accepted-risk — the check cannot run before the pull request exists; step 2 of the release plan forbids merging until it passes
 
-## F3: `@rolldown/pluginutils` moves to 1.1.2 although nothing requires it [minor] [accepted-risk]
+## F3: `@rolldown/pluginutils` moves to 1.1.2 although nothing requires it [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** package-lock.json:868-872 (hunk `@@ -773,9 +866,9 @@`); .aidlc/state/20261227-dependency-advisories/requirements.md:55; .aidlc/state/20261227-dependency-advisories/design.md:35
 - **Issue:** `requirements.md` puts out of scope "Updating packages other than `vite`, `hono` and those that their new versions require". The lock file moves `@rolldown/pluginutils` from 1.0.1 to 1.1.2, a minor-version step. The only range for it in the changed entries is `rolldown`'s `"@rolldown/pluginutils": "^1.0.0"`, an unchanged context line in the `rolldown` hunk, and 1.0.1 meets it. `design.md` lists the step under "These entries change with `vite`" but does not say it is optional or why it was taken. So the hunk traces to the design's list, not to a need. It is a development-only package from the same project, the build and all 158 tests pass with it, and `npm audit` is clean, so the effect is small. I could not tell from the files which of the four commands in `design.md` moved it.
 - **Suggestion:** Either put the entry back to 1.0.1 (version, address and hash from `main`) and repeat the Node 22 run, or keep 1.1.2 and add one sentence to `design.md` saying that the commands also moved this package within its range and that this is accepted. Keeping it is reasonable: `accepted-risk` with that reason is enough.
-- **Status:** accepted-risk — a development-only package inside the range `rolldown` accepts; build, tests and audit pass with it; `design.md` now says so (8a5f28b)
+- **Status:** resolved (6f93f7a) — no test: a version choice in the lock file; the entry now equals the one on `main`, and the Node 22 run was repeated
 
 ## F4: `test-results.md` says no other field changed, but several did [minor] [resolved]
 - **Lens:** adversarial
@@ -104,7 +104,7 @@ Result of this pass:
 - **Suggestion:** None.
 - **Status:** open
 
-## F9: The `@rolldown/pluginutils` scope question was settled without the owner [minor] [open]
+## F9: The `@rolldown/pluginutils` scope question was settled without the owner [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-dependency-advisories/unattended-stops.md:60-67; .aidlc/state/20261227-dependency-advisories/requirements.md:55; .aidlc/state/20261227-dependency-advisories/design.md:35
@@ -120,4 +120,4 @@ Result of this pass:
   3. Restore the 1.0.1 entry from `main`. This changes `package-lock.json`, so the Node 22 run and this review repeat.
 
   No test can show the first two: they change a record.
-- **Status:** open
+- **Status:** resolved (6f93f7a) — no test: a version choice in the lock file; option 3 was taken, and entry 9 in `unattended-stops.md` replaces the decision in entry 8

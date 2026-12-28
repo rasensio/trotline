@@ -29,14 +29,18 @@ The change updates installed packages and adds no code, so no test file was adde
 
 **The audit check can fail:** the same `npm audit` on the lock file from `main` exits 1 and reports both GHSA-p4f5-76q4-ffq7 (`vite`, critical) and GHSA-fchq-xxfc-3c5m (`hono`, low).
 
+## Repeated after the review fix
+
+Review put `@rolldown/pluginutils` back to 1.0.1 in commit `6f93f7a`. On the files of that commit, in a new Node 22.24.0 container, `npm ci`, `npm run build`, `npm test` (9 files, 158 tests) and `npm audit` (0 vulnerabilities) each exit with 0. The lock file rows above describe that commit.
+
 ## Demo image
 
-Added during review, on the files of commit `e4316ab`. The `demo` stage of the `Dockerfile` was built under a temporary name on Node 24.24.0 (arm64) and removed afterwards.
+Added during review, on the files of commit `6f93f7a`. The `demo` stage of the `Dockerfile` was built under a temporary name on Node 24.24.0 (arm64) and removed afterwards.
 
 | Check | Result |
 |---|---|
 | `docker build --target demo` | exit 0 |
-| Tool server in the image, without a network | starts, answers `initialize` and lists 7 tools |
+| Tool server in the image, without a network | starts, answers `initialize` and lists 8 tools |
 | Packages in the image | `hono` 4.13.28; no `vite` |
 
 The guided tour and the `agent` image were not run.
