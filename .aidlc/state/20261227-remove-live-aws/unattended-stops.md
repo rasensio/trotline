@@ -92,6 +92,7 @@
 **Decided:** ran `adapters/claude-code/start.sh` once, headless, on the synthetic sample bundle.
 **Type:** interpretation
 **Why:** Rodrigo's later, specific instruction covers checks that need the Claude login on this laptop. No credential was read, copied or changed, and no AWS account was touched.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 12. Shell code in USER runs in the launcher — launcher-eval-kept
 
@@ -100,6 +101,7 @@
 **Decided:** reported in `test-results.md` and left unchanged.
 **Type:** interpretation
 **Why:** the line is older than this item, crosses no permission boundary, and fixing it is outside "What success looks like". To fix it, replace the `eval` in `bin/sec-tools-server.sh`.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 13. Session ends after testing — phase-end-turn
 
@@ -108,3 +110,11 @@
 **Decided:** moved the instance to review and ended the session; review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 14. No release blog post — release-blog-post
+
+**Source:** launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "write the deployment record's release plan and the release's blog post files and commit them"
+**Decided:** wrote the release plan and no blog post.
+**Type:** interpretation
+**Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. The previous items decided the same. To switch, say where posts belong and add one.
