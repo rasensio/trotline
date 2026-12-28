@@ -85,3 +85,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post, and none of the 17 earlier deployment records has one.
+
+## 11. Review ends at the release boundary — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "Unattended (`AIDLC_UNATTENDED=1`), when review follows testing: this is the release boundary."
+**Decided:** the review phase is complete, and the session ends. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** whatever runs the agent owns the pull request, the merge and the release.

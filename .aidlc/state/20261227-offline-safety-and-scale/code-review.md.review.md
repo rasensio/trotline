@@ -410,3 +410,106 @@
 - **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+<!-- reviewer model: claude-fable-5-2 -->
+<!-- Re-review, fourth and last pass, on claude-fable-5-2. Range: main...HEAD, merge base a49516a, HEAD 594c80d; fix commit be74ecf. F1 to F25 are kept as they were; F26 onwards are new. Again no script was run: this reviewer's shell allows only git diff and git log. -->
+
+## F26: Fourth pass: F21 confirmed against be74ecf, F1 to F6 and F14 still hold, and what the security pass covered [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff eaaa518 be74ecf; tools/src/secrets/kinds.ts:118-155 (`isHostAndPort`, `urlPasswords`); docs/ARCHITECTURE.md "Hiding secrets"; .aidlc/state/20261227-offline-safety-and-scale/design.md "The kinds"; .aidlc/state/20261227-offline-safety-and-scale/code-complete.md "For the next phases"
+- **Issue:** `git diff --stat b4ec34c HEAD` shows five files: four in the instance's state directory and `docs/ARCHITECTURE.md`. No product code and no test changed since b4ec34c, so the brief's results on 594c80d stand for the code that was read: `npm run build` exit 0; `npm test` exit 0 with 1782 pass on macOS, and 1781 pass with 1 skipped on Linux with Node 22; `npm audit` with 0 vulnerabilities.
+
+  **F21, confirmed for the cases it names.** The new text was compared with the pattern in `isHostAndPort`, `^[^:]*:\d*(?:,[^:,]*(?::\d*)?)*$`, and with the branch in `urlPasswords` that reads on to the last `@`.
+  - **What stays.** "Empty", "a number", and "begins with a comma or with a number and a comma" match the three ways in which the pattern accepts the part after the user name. The brief's run agrees: after `db://bob:`, the starts `/x1`, `12/x1`, `12,a/x1` and `,a/x1` stay, and `12a/x1` and `a,1/x1` are hidden.
+  - **The other direction.** For `http://host:${PORT}/x?to=bob@example.com`, `isHostAndPort` drops the closing brace, the pattern fails at `$`, and the place runs from behind the colon to the `@`. That is what the new sentence says, and the brief's run agrees.
+  - **The three copies agree.** `docs/ARCHITECTURE.md` and `code-complete.md` use the same words, and the row in `design.md` says the same from the side of the code. `git diff main...HEAD -S"digits"` finds the old wording in no guide or record besides the findings file.
+  - **Documents only,** as the status says, so no test can show it.
+
+  One case the new sentence still leaves out is in F27.
+
+  **F1 to F6 and F14 still hold.** `hide.ts`, `kinds.ts`, `tools.ts` and `watch.mjs` are as at b4ec34c. They were read again in full from the merge base, with `aws-records.ts`, `local-bundle.ts`, `filter-values.ts` and the tests for hiding, answers and the offline check.
+
+  **Settled by the brief's runs.** In F20, `"password":[],x1` does stay unchanged. In F23, all three texts are counted once.
+
+  Trust boundaries, as in F7: evidence files into the server, the server to the MCP client and its model provider, tool arguments from the model, and the test processes. Nothing new was found at any of them:
+  - **One exit.** Every answer and every error still leaves through `json()` and `withoutSecrets` in the one `registerTool` wrapper.
+  - **Errors.** The message for a broken `account-state.json` is fixed text.
+  - **Secrets in the diff.** be74ecf adds only invented placeholder URLs to the documents. No real secret was found, and no dependency changed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F27: A URL password whose first part ends in punctuation also stays, and the new sentence does not say so [minor] [accepted-risk]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** tools/src/secrets/kinds.ts:121 (`isHostAndPort`); docs/ARCHITECTURE.md "Hiding secrets", "A URL password with a `/`, `?` or `#` …"; .aidlc/state/20261227-offline-safety-and-scale/code-complete.md "For the next phases"
+- **Issue:** Unconfirmed: traced by reading, not run. Before the pattern is tried, `isHostAndPort` drops every `.`, `,`, `;`, `)`, `]`, `}` and `\` from the end of the part before the path. The fix for F15 needs that, so that `see http://10.0.0.5:8080.` keeps its port. It also means that an unencoded password stays when its part before the first `/`, `?` or `#` is only such punctuation, or a number followed by it. The sentence added for F21 names "empty, a number, or begins with a comma or with a number and a comma", which covers neither. To settle it, run `hideInText` on `db://bob:;/x1@h.example.com` and on `db://bob:12./x1@h.example.com`: by reading, both come back unchanged with no count.
+
+  This is the same gap as F21, in a rarer form, and not a regression: e8c1de4 hid none of these either. No code change is asked for, because the punctuation rule has to stay for F15.
+
+  Two smaller differences in the same sentence, neither of which shows a secret that the text says is hidden:
+  - **"Begins with a comma" is wider than the code.** `db://bob:,a:b/x1@h.example.com` is hidden, because the text after the comma has a colon that no digits follow. The sentence says more stays than does.
+  - **A user name that begins with `[`** is taken for an IPv6 host, so nothing behind it is hidden. Only a made-up URL has that form.
+- **Suggestion:** Add to the sentence in `docs/ARCHITECTURE.md` and `code-complete.md`: "or ends in one of `.,;)]}\`". Or mark this accepted-risk: the form is rare, the document already says that such a password "is not always found", and the README tells the reader to check logs before sharing them.
+- **Status:** accepted-risk — the form is rare, no version hid it before, and `docs/ARCHITECTURE.md` already says that such a password is not always found
+
+## F28: Fourth pass: the reason for F23 holds, F8, F15 and F16 still hold, hunks traced, criteria, records and release plan compared [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff main...HEAD, 60 files; git diff eaaa518 be74ecf, 4 files; .aidlc/state/20261227-offline-safety-and-scale/deployment-record.md
+- **Issue:** **F23, the reason for `accepted-risk` holds.** The finding is minor, which the phase allows to be accepted with one line. Each part of the reason was checked against `wordAt`, `NO_TEXT` and `NUMBERS`:
+  - **No secret is shown.** The place holds `null`, a number or an empty list, with the punctuation up to the next white space or quote. No name, address or other evidence of weight is inside it.
+  - **The text stays valid JSON.** The place ends at whole characters or escapes of the outer text.
+  - **The count is not new.** The code at e8c1de4 counted the same forms.
+  - **It is rare.** It needs JSON with escaped quotes and escaped line breaks inside text that is not whole JSON, or such JSON closed by the punctuation of a sentence.
+
+  What remains is a false count that the investigator prompt turns into a reported exposure, which an analyst can check in the file. The brief's run confirms one count for each of the three texts.
+
+  **F8, F15 and F16 still hold.** `evaluation/score.ts`, `urlPasswords`, `isHostAndPort`, `NO_TEXT`, `NUMBERS` and their examples are as at b4ec34c.
+
+  **Hunks.** be74ecf changes the URL sentence in `docs/ARCHITECTURE.md`, the row in `design.md`, the line in `code-complete.md`, and the findings file. All trace to F21. 594c80d records the third pass. No hunk is untraced. The rest of the change was read again from the merge base, and every hunk traces as F9, F17 and F22 list them.
+
+  **Criteria,** by reading and by the brief's results on 594c80d:
+  - AC-1 to AC-8: met. The edges that remain are documented (F21, F27) or accepted (F23).
+  - AC-9, AC-10, AC-14, AC-15, AC-19, AC-20: met as before.
+  - AC-11 to AC-13: the last `npm run benchmark` was on b4ec34c (exit 0): loading 5.7 s, slowest of 31 searches 0.22 s, peak 1.2 GB. It was not run again, which is right, because no code changed. `docs/ARCHITECTURE.md` records 5.5 s, 0.22 s and "1.0 GB, and 1.3 GB in an earlier run". All are far inside the targets.
+  - AC-16, AC-17: met for the harmless texts. The URL without a numeric port and with a later `@` is now stated in the guide.
+  - AC-18: the diff of `evidence`, `evaluation/reference-results` and `package-lock.json` is empty.
+  - AC-21, AC-22: met. `offline-safety-docs.test.ts` still finds its three headings in `docs/ARCHITECTURE.md` after the edit, since `npm test` passes on 594c80d. The text on `null`, `true`, `false` and numbers was only re-wrapped.
+  - AC-23: met as before.
+
+  **Documents, records and release plan against the code and each other:**
+  - **Release plan.** `deployment-record.md` gives 1791 tests for the trial merge with `main` at 204d104, which matches the brief. `git log HEAD..main` shows 20 commits ending at 204d104, as the plan says. Its two changes for scripts match `tools.ts` and `loadState`, and `npm run clean` and `npm run benchmark` are as named.
+  - **Checklist.** It points to `code-review.md`, which the phase writes after this pass.
+  - **Design.** `design.md` gives `find(text)` with one argument, and the code has a second, `name`. `code-complete.md` records that difference.
+  - **Earlier records.** `code-complete.md` and `test-results.md` keep the figures of their own phases, which is right for those records.
+
+  No test was found that would pass with its code removed. Not run, as the brief says: a lint or docs check (the project has none) and `aidlc verify` (no `verify.command`).
+- **Suggestion:** None.
+- **Status:** open
+
+## F29: Fourth pass: F10 still holds, and no new findings — project rules [info] [open]
+- **Lens:** project-rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml (secure-defaults, accessibility, api-conventions, lessons-digest); .aidlc/context/style-guide.md; .aidlc/knowledge/decisions/; .aidlc/skills/aidlc-code-review.md, step 4
+- **Issue:** **F10 still holds.** `design.md` names the three register entries, and be74ecf changes only one row of its table of kinds.
+
+  be74ecf and the whole change were checked against the layers that are always read:
+  - **secure-defaults.** Nothing logs a value, no secret and no dependency was added, errors leave through `withoutSecrets`, and `package-lock.json` is unchanged.
+  - **The phase's own rule for a fix that corrects a claim.** The corrected claim was changed in every copy in the same commit: `docs/ARCHITECTURE.md`, `design.md` and `code-complete.md`. The project writes no blog post.
+  - **Statuses.** F21 names its commit and says why no test can show it. F23 carries its one-line reason.
+  - **Style guide.** No code changed since b4ec34c. Two-space indentation and camelCase hold in the files read again.
+  - **Decision register.** `hide-secrets-in-finished-answer`, `keep-bytes-and-filter-values`, `watch-connections-with-async-hooks` and `originals-kept-in-memory` still describe the code.
+  - **accessibility, api-conventions, lessons-digest.** No user interface or REST API is touched. The new paragraph in `docs/ARCHITECTURE.md` is a list item with a bold lead, like its neighbours.
+
+  There is no `.aidlc/context/constitution.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F30: No findings — compliance (fourth pass) [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
