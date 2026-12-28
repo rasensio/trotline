@@ -1,0 +1,12 @@
+artifacts:
+  - name: code-review.md
+    status: complete
+completed_at: 2026-12-28T13:55:19.692Z
+completed_by: d796e6c2-1c39-477e-91c7-1b10ef81bbcf
+entered_at: 2026-12-28T13:42:36.177Z
+metrics:
+  elapsed_seconds: 764
+owner: null
+phase: review
+skip_reason: null
+status: complete
