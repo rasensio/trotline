@@ -49,3 +49,11 @@
 **Decided:** one session, as `implementation-questions.md` records.
 **Type:** default
 **Why:** `task_agents` is not set, and it changes only how the work is done, not what is built.
+
+## 7. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
