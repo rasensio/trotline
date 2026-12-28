@@ -15,6 +15,7 @@
 **Decided:** at most 50 lines and 450 words, including the front matter (AC-3).
 **Type:** interpretation
 **Why:** a criterion needs a limit that a test can check. This is about one printed page, and shorter than most existing layers. To switch, change the two numbers in AC-3 and its test.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 3. This run may add the entry to the guidance index — index-edit
 
@@ -23,6 +24,7 @@
 **Decided:** kept AC-2, which adds one entry to `.aidlc/guidance/index.yaml` and changes no other entry.
 **Type:** interpretation
 **Why:** the instruction covers what an unattended retrospective may write. Here the roadmap item itself asks for the entry. The missing `lessons.md` entry stays out of scope.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 4. Session ends after requirements — phase-end-turn
 
@@ -31,3 +33,11 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 5. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
