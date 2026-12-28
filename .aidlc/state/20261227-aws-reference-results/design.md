@@ -4,7 +4,7 @@ Source: `requirements.md`. Terms used here: a **reference result** is the stored
 
 ## Summary
 
-A fixed list of about 180 queries runs through a real MCP client and server, in memory. Each answer is stored word for word in its own file under `evaluation/reference-results/`. `npm test` runs the list again and compares. `npm run reference:update` rewrites the files. `docs/ARCHITECTURE.md` gets two corrections. No tool, catalog or evidence file changes, and no dependency is added.
+A fixed list of about 200 queries runs through a real MCP client and server, in memory. Each answer is stored word for word in its own file under `evaluation/reference-results/`. `npm test` runs the list again and compares. `npm run reference:update` rewrites the files. `docs/ARCHITECTURE.md` gets two corrections. No tool, catalog or evidence file changes, and no dependency is added.
 
 ## Existing code this builds on
 
@@ -165,6 +165,11 @@ export function updateReferenceResults(resultsDir?: string): Promise<void>;
 | combined | `contains: example-config-backup`, `sourceIP: 72.176.233.129`, `errorsOnly: true` | `contains: riverbend-reports`, `sourceIP: 192.0.2.201`, `since: 2026-11-17` |
 | extra | `contains: customer-export-manifest` (key); `contains: example-config-backup`, `limit: 5` (bucket) | `contains: order-9947` (key); `contains: riverbend-customer`, `limit: 5` (bucket) |
 
+The review added queries that are not in these tables (code-review F2):
+
+- On both bundles, `<filter>-other-case` repeats a text filter in the other letter case, with the same answer: `principal` and `contains` for the two CloudTrail tools; `type`, `resourceType` and `contains` for `list_findings`; `contains` for `dns_search` and `s3_access_search`.
+- On the demo incident, two `list_findings` queries match one field alone: `contains: queried` (title) and `contains: pool.coinmine` (description).
+
 Some answers are empty, and that is today's correct behaviour. On the sample these are `iam-access-keys`, `iam-roles` and `ec2-instances`, each with and without `selector`. On the demo they are `action: REJECT` and S3 `errorsOnly`.
 
 ## Tests
@@ -174,6 +179,7 @@ Some answers are empty, and that is today's correct behaviour. On the sample the
 | AC-1 | Each bundle has queries for exactly the tools the server lists. |
 | AC-2, AC-3 | For each bundle, every parameter in every tool's published input schema is used, with every listed value (modes, kinds, actions) and both values of `mutatingOnly`. Each evidence tool with more than one filter has a query combining at least two. |
 | AC-4 | For every filter, at least one stored result has some records but fewer than a live run of the same query without that filter. Both values of `mutatingOnly` and `action` count separately. `query_state.region` and `evidence_aggregate.limit` must change nothing. The required choices `mode` and `kind`, and the three catalog inputs, are not filters. |
+| AC-4 | Each field that `contains` searches is matched alone by at least one stored result, and each filter that ignores letter case has the same answer stored for both cases. |
 | AC-4 | A result is empty only if it is in the list of empty answers above, so a mistyped value is caught. |
 | AC-5 | Every record in each evidence file appears in a stored result, compared by its original content. |
 | AC-6, AC-7, AC-8 | `compare(runQueries())` finds no difference; if it does, the test fails with `describeDifferences`. |
@@ -203,7 +209,7 @@ AC-12 to AC-15 are checked by reading and by comparing with `main`, not by a las
 
 ### D-2: Store each answer word for word, one file per query
 
-**Chosen:** plain text files, about 5.6 MB in about 180 files.
+**Chosen:** plain text files, about 5.9 MB in about 200 files.
 **Why:** a reviewer sees exactly which records changed, in an ordinary diff. Missing and leftover results are simply missing and leftover files. Compressed, as git stores them, they take about 0.4 MB.
 **Rejected:** checksums, which show that something changed but not what. Storing each record once and referring to it, which is smaller but needs its own code to read a difference. Compressed files, which cannot be reviewed.
 

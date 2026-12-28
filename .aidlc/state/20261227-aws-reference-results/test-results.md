@@ -51,3 +51,16 @@ The change adds no input from users, network call or credential use, so no negat
 ## System diagram
 
 Not updated here: the template has a deployment phase.
+
+## After the review
+
+The results above are from the testing phase. The review added 24 tests and 20 stored answers (code-review F2 and F3). Run again on macOS with Node 24.15.0:
+
+| Check | Result |
+|---|---|
+| `npm run build` | passes |
+| `npm test` | 158 of 158 pass |
+| `npm run reference:update` | wrote 199 results; no committed file changed |
+| Eight deliberate breakages in a scratch copy: finding title or description no longer searched, or a filter made to depend on letter case | each one makes the comparison fail |
+
+The added tests were not run on Linux; the pull request check covers them.

@@ -1,7 +1,7 @@
 id: reference-results-verbatim
 type: decision
 name: Store AWS reference results word for word, one file per query
-description: Plain files make each changed record reviewable in a diff; about 5.6 MB, 0.4 MB
+description: Plain files make each changed record reviewable in a diff; about 5.9 MB, 0.4 MB
   compressed. Checksums and shared-record storage were rejected.
 confidence: 0.9
 source: .aidlc/state/20261227-aws-reference-results/design.md

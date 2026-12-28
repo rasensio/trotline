@@ -127,6 +127,7 @@ async function runWithout(q: ReferenceQuery, parameter: string): Promise<Answer>
 }
 
 describe("reference queries", () => {
+  // 20261227-aws-reference-results/AC-1
   it("have their own file each", () => {
     const files = referenceQueries.map(resultFile);
     expect(new Set(files).size).toBe(files.length);
@@ -320,6 +321,7 @@ describe("comparison", () => {
       expect(compare(await runQueries(), copy)).toMatchObject([{ kind: "changed", file }]);
     });
 
+    // 20261227-aws-reference-results/AC-7
     it("reports a result that only lost its end", async () => {
       const file = "sample-incident/evidence_search/region.json";
       writeFileSync(join(copy, file), readFileSync(join(copy, file), "utf-8").trimEnd());
@@ -329,6 +331,7 @@ describe("comparison", () => {
     });
   });
 
+  // 20261227-aws-reference-results/AC-7
   it("reports an error answer without stopping", async () => {
     const [query] = referenceQueries;
     const answers = await runQueries();
@@ -374,6 +377,7 @@ describe("answers", () => {
     }
   });
 
+  // 20261227-aws-reference-results/AC-10
   it("are refused when the evidence folder is not there", async () => {
     await expect(connect("no-such-incident" as BundleName)).rejects.toThrow("Run this from the repository root");
   });

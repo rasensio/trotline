@@ -4,7 +4,7 @@
 
 ### What is released
 
-- 179 stored tool answers in `evaluation/reference-results/`, and the test that compares them with today's answers.
+- 199 stored tool answers in `evaluation/reference-results/`, and the test that compares them with today's answers.
 - One new command, `npm run reference:update`, which rewrites the stored answers.
 - Two corrections in `docs/ARCHITECTURE.md`, and a "Reference results" section in `evaluation/README.md`.
 
@@ -37,8 +37,8 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build and all 134 tests pass on macOS, Node 24 | done, `test-results.md` |
-| Build and tests pass on Linux, Node 22 | done for 133 tests, `code-complete.md`; the test added later is covered by the pull request check |
+| Build and all 158 tests pass on macOS, Node 24 | done, `test-results.md`, "After the review" |
+| Build and tests pass on Linux, Node 22 | done for 133 tests, `code-complete.md`; the 25 added later are covered by the pull request check |
 | Check passes on GitHub | not seen yet; needs the pull request |
 | Dependencies pinned | done, by `package-lock.json`, unchanged |
 | Dependency audit | two advisories, `vite` (critical) and `hono` (low), both already on `main` and in its roadmap inbox; not fixed here because updating packages is outside this item |

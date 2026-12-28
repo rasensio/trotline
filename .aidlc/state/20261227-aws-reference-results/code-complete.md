@@ -38,3 +38,7 @@
 
 - The comparison must run from the repository root, because the bundle path is part of every answer. `npm test` does this.
 - Known and out of scope: `workflow/README.md:71` says flow logs are not read, and `adapters/kiro-crew/IMPORT.md:230` and `:241` say five tools.
+
+## Changed by the review
+
+The numbers above are from the end of implementation. The review added 20 queries with their stored answers, so there are now 199, and made the update command remove every leftover file in the results folder. See `code-review.md`.
