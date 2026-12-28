@@ -24,3 +24,21 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+
+## 4. Values that are not account names no longer give a folder — non-account-values-warn
+
+**Source:** `requirements.md`, AC-2 and "Left to the design"
+**Instruction:** "IF `HOME` is unset and `USER` is not the name of an account [...] THEN THE SYSTEM SHALL create no such file, warn that the home folder could not be resolved, and start the server."
+**Decided:** the launcher does not look up numbers, and the `/Users/$USER` fallback is removed. So a numeric user ID on Linux and `USER=Shared` on macOS, which give a folder today, now give the warning.
+**Type:** interpretation
+**Why:** neither is the name of an account, so AC-2 asks for the warning. Real account names give the same folder as before; this was checked on macOS, Debian and Alpine. To switch, remove the number check from `account_home`, or add the `/Users/$USER` check after it, and change AC-2.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 5. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
