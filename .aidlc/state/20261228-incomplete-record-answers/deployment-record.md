@@ -35,8 +35,8 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build and all 529 tests pass on macOS, Node 24.15.0 | done, run again at the start of the review |
-| Build and tests pass on Linux, Node 22 | done in a container, `test-results.md` |
+| Build and all 533 tests pass on macOS, Node 24.15.0 | done, run again after the review's fixes |
+| Build and tests pass on Linux, Node 22 | done in a container after the review's fixes, `test-results.md` |
 | Check passes on GitHub | not seen yet; needs the pull request |
 | Dependencies pinned | done, by `package-lock.json`, unchanged |
 | Dependency audit | done, `npm audit` reports no advisories |

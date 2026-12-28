@@ -81,3 +81,4 @@
 **Decided:** wrote none. The release plan is in `deployment-record.md`, and no docs page applied.
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances, such as `20261227-aws-reference-results`, made the same choice. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)

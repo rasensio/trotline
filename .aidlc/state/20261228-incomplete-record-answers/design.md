@@ -126,12 +126,21 @@ Run against the current code while designing, with a trial version of this fixtu
 | AC-12 | `limit: 1`; `limit: 3` | `high-higher`; then also `high-lower`, `medium-higher` |
 | AC-12 | `minSeverity: 5.5`; `minSeverity: 8` | `high-higher`, `high-lower`, `medium-higher`; `high-higher` |
 | AC-13 | no time filter; `since: 2026-08-01`; `until: 2026-08-31` | every record; every record except the one with an unreadable time, for both |
+| AC-9 | `dns_search`, `contains: "example.com"` | `i-complete`, `i-unreadable-time`; `i-no-name` has `queryName` `""` |
+
+Events built by the test file itself, in a temporary folder (added in testing and review). The differences table lists none of these answers:
+
+| Event | Answer of `evidence_search` |
+|---|---|
+| The caller has only `userName`, a session issuer with `arn` or `userName`, `principalId`, or `type` | `principal` is that value |
+| No `eventTime`; no `userAgent` | an empty text |
+| No `eventCategory` | `Management` |
 
 Text that spans two values (AC-9):
 
 | Tool | Across present values | Across a missing value |
 |---|---|---|
-| `evidence_search`, `evidence_aggregate` | `listusers arn:aws` finds `complete-read` | `listbuckets unknown example-agent` finds `no-caller`. ` arn:aws:iam::111122223333:user/robin`, with a space first, finds `no-name-region-service-address`. |
+| `evidence_search`, `evidence_aggregate` | `listusers arn:aws` finds `complete-read` | `listbuckets unknown example-agent` finds `no-caller`. ` arn:aws:iam::111122223333:user/robin`, with a space first, finds `no-name-region-service-address`; this shows only that the separator stays. The caller's ARN, two spaces and `198.51.100.10` find an event without a user agent, so the missing value is empty. |
 | `list_findings` | `portscan example title` finds all but `no-title` | `portscan  example`, with two spaces, finds `no-title` |
 | `network_search` | `203.0.113.20 443` finds `eni-complete` | `- - null` finds `eni-nodata`, `eni-skipdata` |
 | `s3_access_search` | `examplebucket report.csv rest` finds all but `no-key` | `examplebucket - rest` finds `no-key` |

@@ -106,7 +106,7 @@ Every row of the differences table has a criterion:
 
 - Converting records, and deciding which differences are acceptable (`20261227-aws-normalizers`).
 - Counting unreadable records (`20261227-evidence-honesty`).
-- Correcting any odd answer found here, and changing `docs/ocsf-aws-mapping.md`. The missing port should reach `20261227-aws-normalizers` through this instance's retrospective.
+- Correcting any odd answer found here, and changing `docs/ocsf-aws-mapping.md`. The missing port should reach `20261227-aws-normalizers` through this instance's retrospective, and so should the eight answers in `design.md` for events built by the test file, which the document does not list either.
 - Adding queries to the stored reference results.
 
 ## Risks

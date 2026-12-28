@@ -248,7 +248,8 @@ describe("today's answers: CloudTrail events", () => {
       ["complete-read", "no-caller", "no-readonly", "iam-change-marked-readonly"],
     ],
     [ac(6), { errorsOnly: true }, ["complete-failed-change"]],
-    // Text that spans two joined values: present ones, an absent caller, an absent name.
+    // Text that spans two joined values: present ones, an absent caller, and the separator
+    // after an absent name. The no-user-agent event below shows that an absent value is empty.
     [ac(9), { contains: "listusers arn:aws" }, ["complete-read"]],
     [ac(9), { contains: "listbuckets unknown example-agent" }, ["no-caller"]],
     [ac(9), { contains: " arn:aws:iam::111122223333:user/robin" }, ["no-name-region-service-address"]],
@@ -342,11 +343,18 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
     [ac(13), "s3_access_search", UNTIL, ["complete", "no-address", "no-key"]],
 
     [ac(9), "dns_search", { contains: NOT_PROVIDED }, []],
+    [ac(9), "dns_search", { contains: "example.com" }, ["i-complete", "i-unreadable-time"]],
     [ac(13), "dns_search", {}, ["i-complete", "i-no-name", "i-unreadable-time"]],
     [ac(13), "dns_search", SINCE, ["i-complete", "i-no-name"]],
     [ac(13), "dns_search", UNTIL, ["i-complete", "i-no-name"]],
   ])("%s: %s %j", async (_criteria, tool, args, expected) => {
     expect(await ids(tool, args)).toEqual(expected);
+  });
+
+  it(`${ac(9)}: dns_search returns an empty queryName for the i-no-name record`, async () => {
+    const answer = await call("dns_search", {});
+    const names = answer.records.map((r: Fields) => [RECORDS.dns_search.idOf(r.raw), r.queryName]);
+    expect(names).toContainEqual(["i-no-name", ""]);
   });
 });
 
@@ -383,8 +391,10 @@ describe("today's answers: findings", () => {
   });
 });
 
-// Fallbacks of an event that the records above do not reach. They are built here, so that
-// the counts of the fixture stay as they are.
+// 20261228-incomplete-record-answers/AC-9 for the text across a missing user agent. The other
+// tests come from "Tests that can fail" in requirements.md and entry 8 in unattended-stops.md:
+// fallbacks of an event that the records above do not reach. The mapping document does not list
+// these answers. The events are built here, so that the counts of the fixture stay as they are.
 describe("today's answers: other CloudTrail fallbacks", () => {
   const ARN = "arn:aws:iam::111122223333:role/example";
   const complete = {
@@ -411,22 +421,29 @@ describe("today's answers: other CloudTrail fallbacks", () => {
   ];
 
   let dir: string;
+  let other: Client;
   let events: Fields[];
+
+  const callOther = async (name: string, args: Args) => {
+    const result = await other.callTool({ name, arguments: args });
+    return JSON.parse((result.content as { text: string }[])[0].text);
+  };
 
   beforeAll(async () => {
     dir = mkdtempSync(join(tmpdir(), "incomplete-records-"));
     writeFileSync(join(dir, "cloudtrail-mgmt.jsonl"), records.map((r) => JSON.stringify(r)).join("\n"));
-    const other = await connect(dir);
-    const result = await other.callTool({ name: "evidence_search", arguments: {} });
-    events = JSON.parse((result.content as { text: string }[])[0].text).events;
-    await other.close();
+    other = await connect(dir);
+    events = (await callOther("evidence_search", {})).events;
   });
 
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  afterAll(async () => {
+    await other.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   const event = (id: string) => events.find((e) => e.raw.eventID === id)!;
 
-  it.each(callers)("the principal of the %s caller", (id, _userIdentity, principal) => {
+  it.each(callers)("evidence_search returns the principal of the %s caller", (id, _userIdentity, principal) => {
     expect(event(id).principal).toBe(principal);
   });
 
@@ -434,7 +451,20 @@ describe("today's answers: other CloudTrail fallbacks", () => {
     ["no-time", "eventTime", ""],
     ["no-user-agent", "userAgent", ""],
     ["no-category", "eventCategory", "Management"],
-  ])("the %s event has the %s %j", (id, field, value) => {
+  ])("evidence_search returns the %s event with the %s %j", (id, field, value) => {
     expect(event(id)[field]).toBe(value);
+  });
+
+  // code-review F3: the missing value stands between two present ones, so only an empty text fits.
+  const acrossUserAgent = { contains: `${ARN}  198.51.100.10` };
+
+  it(`${ac(9)}: evidence_search contains, across a missing user agent`, async () => {
+    const found = (await callOther("evidence_search", acrossUserAgent)).events;
+    expect(found.map((e: Fields) => e.raw.eventID)).toEqual(["no-user-agent"]);
+  });
+
+  it(`${ac(9)}: evidence_aggregate contains, across a missing user agent`, async () => {
+    const answer = await callOther("evidence_aggregate", { mode: "eventName", ...acrossUserAgent });
+    expect(answer.buckets).toEqual([{ key: "ListUsers", count: 1 }]);
   });
 });

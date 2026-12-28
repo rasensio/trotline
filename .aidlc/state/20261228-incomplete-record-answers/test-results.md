@@ -55,3 +55,11 @@ Not broken on purpose: the fallbacks of DNS, flow, S3 access and finding records
 design does not name, such as a finding without a region.
 
 No system diagram applies: none was drawn for this instance. Review follows this phase.
+
+## After the review
+
+The review added four tests: two for `contains` across a missing user agent (code-review F3)
+and two for a DNS record without a query name (F4). `npm run build` and `npm test` pass on
+macOS, Node 24.15.0, and in a `node:22-bookworm` container on Linux: 533 tests in 19 files. In a temporary copy, another text in place of a missing user agent failed
+three tests, and one in place of a missing query name failed one. So the DNS query name is
+no longer among the fallbacks not broken on purpose.
