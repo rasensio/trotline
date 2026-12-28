@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { resolveWindow, inWindow } from "../time-window.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
-import { AwsReadOnlyBackend } from "../backends/aws-readonly.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BUNDLE = join(HERE, "fixtures", "mini-bundle");
@@ -51,51 +50,5 @@ describe("LocalBundleBackend time filtering", () => {
 
   it("still excludes events outside a date-only window", async () => {
     expect(await b.searchEvents({ until: "2025-01-14" })).toHaveLength(0);
-  });
-});
-
-/** Minimal fake of the CloudTrail client: serves events newest-first, 50 per page. */
-function fakeCloudTrail(totalEvents: number) {
-  const base = Date.parse("2025-01-01T00:00:00Z");
-  const all = Array.from({ length: totalEvents }, (_, i) => {
-    const t = new Date(base + (totalEvents - 1 - i) * 60_000).toISOString(); // newest first
-    return {
-      EventName: "ListUsers",
-      EventTime: new Date(t),
-      CloudTrailEvent: JSON.stringify({ eventTime: t, eventName: "ListUsers", eventSource: "iam.amazonaws.com" }),
-    };
-  });
-  return {
-    send: async (cmd: { input: { NextToken?: string } }) => {
-      const start = cmd.input.NextToken ? Number(cmd.input.NextToken) : 0;
-      const page = all.slice(start, start + 50);
-      const next = start + 50 < all.length ? String(start + 50) : undefined;
-      return { Events: page, NextToken: next };
-    },
-  };
-}
-
-function liveBackendWith(totalEvents: number) {
-  const b = new AwsReadOnlyBackend({ region: "us-east-1" });
-  (b as unknown as { cloudtrail: unknown }).cloudtrail = fakeCloudTrail(totalEvents);
-  return b;
-}
-
-describe("AwsReadOnlyBackend coverage", () => {
-  const q = { since: "2025-01-01", until: "2025-01-31" };
-
-  it("reports complete coverage when the load finishes under the page cap", async () => {
-    const b = liveBackendWith(120);
-    expect((await b.coverage(q)).complete).toBe(true);
-    expect(await b.searchEvents({ ...q, limit: 1000 })).toHaveLength(120);
-  });
-
-  it("reports partial coverage, and the missing range, when the page cap is hit", async () => {
-    const b = liveBackendWith(10_050); // cap is 200 pages x 50 = 10,000
-    const c = await b.coverage(q);
-    expect(c.complete).toBe(false);
-    // Newest-first loading means the OLDEST events are the ones dropped.
-    expect(c.loadedFrom).toBe(new Date(Date.parse("2025-01-01T00:00:00Z") + 50 * 60_000).toISOString());
-    expect(c.note).toMatch(/NOT included/);
   });
 });

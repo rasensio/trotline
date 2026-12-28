@@ -3,10 +3,10 @@
  * Incident Response Agent - Tool Server (MCP, stdio).
  *
  * Read-only investigation tools over CloudTrail, IAM, EC2, GuardDuty, S3, and the
- * public TTC catalog. Backend is chosen from the environment:
+ * public TTC catalog. Evidence comes from a folder of exported files, chosen from
+ * the environment (SEC_BACKEND=aws is refused: live AWS access was removed):
  *
- *   SEC_BACKEND=local SEC_BUNDLE=/path/to/evidence   (offline)
- *   SEC_BACKEND=aws   AWS_REGION=us-east-1           (live, read-only)
+ *   SEC_BACKEND=local SEC_BUNDLE=/path/to/evidence
  *
  * Launch (after `npm run build`):
  *   SEC_BACKEND=local SEC_BUNDLE=... node dist/tools/src/index.js

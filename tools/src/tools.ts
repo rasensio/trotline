@@ -1,8 +1,8 @@
 /**
  * MCP tool definitions for the investigation server.
  *
- * All tools are read-only. They operate through an EvidenceBackend (local bundle
- * or live read-only AWS) and the public TTC catalog. Tool results are returned as
+ * All tools are read-only. They operate through an EvidenceBackend (a local bundle of
+ * exported files) and the public TTC catalog. Tool results are returned as
  * JSON text content. Every evidence result includes `account`: the AWS account ID
  * the evidence comes from, so the agent can check it against the case scope.
  */
@@ -52,8 +52,7 @@ const eventQueryShape = {
 /**
  * MCP tool annotations shared by every tool. All tools only read evidence, so they
  * advertise readOnlyHint=true. Hosts can use this to decide approval behavior. These
- * are hints to the host, not an enforcement boundary; AWS read-only access is enforced
- * by the IAM policy on the supplied credentials.
+ * are hints to the host, not an enforcement boundary.
  */
 const READ_ONLY_TOOL = {
   readOnlyHint: true,
@@ -68,7 +67,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     {
       title: "Search CloudTrail evidence",
       description:
-        "Search CloudTrail events (management and, for the local bundle, data events) " +
+        "Search CloudTrail events (management and data events) " +
         "with combinable filters. Returns matching normalized events, plus the `account` " +
         "the evidence comes from (check it against the case scope). Read-only.",
       inputSchema: eventQueryShape,
@@ -125,7 +124,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
         "Read-only.",
       inputSchema: {
-        region: z.string().optional().describe("Filter findings to a region (local bundle only)"),
+        region: z.string().optional().describe("Filter findings to a region"),
         type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
         minSeverity: z
           .number()
@@ -185,7 +184,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
           .enum(["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"])
           .describe("Resource family to query"),
         selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
-        region: z.string().optional().describe("Not used yet. Live EC2 results come from the server's configured AWS_REGION"),
+        region: z.string().optional().describe("Not used yet"),
       },
       annotations: READ_ONLY_TOOL,
     },
@@ -243,8 +242,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
 
   /**
    * Run a log-source search when the backend provides it, or return a clear
-   * visibility-gap note when it does not (e.g. the live AWS backend has no such
-   * source today). An empty-but-available source returns count 0, which the agent
+   * visibility-gap note when it does not. An empty-but-available source returns count 0, which the agent
    * treats as a visibility gap, not proof of nothing.
    */
   async function logResult<T>(
