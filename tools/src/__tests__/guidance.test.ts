@@ -25,8 +25,14 @@ describe("the guidance for removing a feature", () => {
 
   it("names only repository files that exist (20261228-feature-removal-guidance/AC-1)", () => {
     const paths = [...read(FILE).matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((match) => match[1]);
-    // Guards against passing because no path was found.
-    expect(paths.length).toBeGreaterThan(0);
+    // The whole list, so that a file named without its folder is noticed (code-review F3).
+    expect(paths).toEqual([
+      "adapters/claude-code/compose-prompt.sh",
+      "adapters/claude-code/prompt.md",
+      "workflow/system-prompt.md",
+      "tools/src/__tests__/ci-workflow.test.ts",
+      "tools/src/__tests__/guides.test.ts",
+    ]);
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 

@@ -23,7 +23,7 @@ No existing guidance covers removing a feature.
 
 ### 1. The guidance file (AC-1, AC-3, AC-4)
 
-New. The full text, 44 lines and 317 words:
+New. The full text, 45 lines and 325 words:
 
 ```markdown
 ---
@@ -48,8 +48,9 @@ In the requirements, list every file that describes the feature or tells someone
 - tests and examples
 
 For each generated file, also list every source it is built from. Open the script that writes it to
-find them: `adapters/claude-code/compose-prompt.sh` builds `prompt.md` from several files, and the
-one left off the list held the leftover text.
+find them. Example: `adapters/claude-code/compose-prompt.sh` builds `adapters/claude-code/prompt.md`
+from several files. The list for live AWS named only one of them, and the leftover text was in
+another, `workflow/system-prompt.md`.
 
 A search for the feature's name is a good start for the list, but not the end of it. Also look for
 files that describe the feature without naming it.
@@ -86,7 +87,7 @@ Added at the end of `.aidlc/guidance/index.yaml`, with the fields in the same or
 
 New file: `tools/src/__tests__/guidance.test.ts`. `vitest.config.ts` already includes that folder. Test names carry `20261228-feature-removal-guidance/AC-<n>`, as in the other tests.
 
-- **AC-1:** the text, with line breaks joined, contains the instruction for each of the three points: list every file that describes the feature, list the sources of each generated file, read every listed file from start to end, compare with an expected or allowed list where possible, and otherwise treat a word search as a safety net only. Each repository path named in the text exists.
+- **AC-1:** the text, with line breaks joined, contains the instruction for each of the three points: list every file that describes the feature, list the sources of each generated file, read every listed file from start to end, compare with an expected or allowed list where possible, and otherwise treat a word search as a safety net only. The repository paths named in the text are the expected five, and each one exists.
 - **AC-2:** the index, split into entries, has exactly one entry for the file, and it equals the three lines above. The `mermaid-diagrams.md` entry has the same field names.
 - **AC-3:** the file has at most 50 lines and 450 words, counted as `wc` counts them.
 - **AC-4:** the front matter has the `name`, and a `description` that says to read the file when a feature is removed or renamed.
@@ -116,7 +117,7 @@ None of these is project-wide.
 | Risk | How it is handled |
 |---|---|
 | Nobody reads the file | Its name and description say when to read it, and the lesson in `lessons.md` points to it. It says to read it while writing the requirements, which is when the list of files is made. |
-| A file named as an example is moved or deleted | The AC-1 test also checks that each repository path named in the text exists. |
+| A file named as an example is moved or deleted | The AC-1 test also compares the repository paths named in the text with the expected list, and checks that each one exists. |
 | The AC-1 test checks wording, so a later rewording fails it | Accepted. Whoever rewords the file then confirms that the three points are still there. |
 
 Nothing open.

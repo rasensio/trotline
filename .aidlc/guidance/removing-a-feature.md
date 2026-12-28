@@ -20,8 +20,9 @@ In the requirements, list every file that describes the feature or tells someone
 - tests and examples
 
 For each generated file, also list every source it is built from. Open the script that writes it to
-find them: `adapters/claude-code/compose-prompt.sh` builds `prompt.md` from several files, and the
-one left off the list held the leftover text.
+find them. Example: `adapters/claude-code/compose-prompt.sh` builds `adapters/claude-code/prompt.md`
+from several files. The list for live AWS named only one of them, and the leftover text was in
+another, `workflow/system-prompt.md`.
 
 A search for the feature's name is a good start for the list, but not the end of it. Also look for
 files that describe the feature without naming it.

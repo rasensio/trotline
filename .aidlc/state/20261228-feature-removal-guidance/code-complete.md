@@ -6,7 +6,7 @@
 |---|---|---|
 | T1 | `.aidlc/guidance/removing-a-feature.md` (new), `.aidlc/guidance/index.yaml` (one entry added), `tools/src/__tests__/guidance.test.ts` (new) | AC-1, AC-2, AC-3, AC-4 |
 
-The guidance text and the index entry are the ones in `design.md`, word for word. The file has 44 lines and 317 words.
+The guidance text and the index entry are the ones in `design.md`, word for word. The file has 45 lines and 325 words.
 
 **Mode:** one session, the default in `.aidlc/resources/rules/task-agents.md`. No separate agent reviewed the task.
 

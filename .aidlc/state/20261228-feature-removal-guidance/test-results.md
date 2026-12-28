@@ -25,7 +25,7 @@ Run on commit `05aa0d8`. The later commit holds only this instance's records.
 |---|---|
 | AC-1 | `guidance.test.ts`: the five instructions, and every repository path named in the file exists |
 | AC-2 | `guidance.test.ts`, and the diff above for "the other entries do not change" |
-| AC-3 | `guidance.test.ts`; `wc` gives 44 lines and 317 words |
+| AC-3 | `guidance.test.ts`; `wc` gives 45 lines and 325 words |
 | AC-4 | `guidance.test.ts` |
 
 ## Gaps
