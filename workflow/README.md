@@ -50,9 +50,8 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
         agent host (adapters/: Claude Code, or any MCP-capable agent)
 ```
 
-- **Evidence** comes from either the offline bundle or live read-only AWS, selected
-  by the tool server's backend. The workflow does not care which; it just calls the
-  tools.
+- **Evidence** comes from a bundle: a folder of exported files, read by the tool server's
+  backend. The workflow does not depend on where the files are; it just calls the tools.
 - **The catalog** (`catalog_lookup`) resolves observed CloudTrail events to TTC/MITRE
   techniques with detection and mitigation guidance, feeding Phases 3-5.
 - **The schemas** define the structured artifacts each phase produces, so output is
@@ -63,11 +62,10 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
 The workflow expects the agent to treat missing telemetry as a visibility gap, not
 as proof of a clean environment. Known limits the agent should surface:
 
-- CloudTrail management events cover roughly 90 days and are region-scoped via the
-  live backend; the offline bundle has whatever was exported.
+- CloudTrail management events cover only the regions and the time that were exported.
 - CloudTrail **data** events (S3 object-level, Bedrock knowledge base) only exist
-  where a trail was configured to capture them. They are not retrievable through the
-  live backend's event-history lookup — use the bundle or a log store.
+  where a trail was configured to capture them, and only in the bundle when they were
+  exported.
 - Network telemetry (VPC Flow Logs) isn't read by the tool server, so network
   activity such as data leaving the account is a visibility gap.
 - Automated findings (`list_findings`) may be empty if no detector is enabled.

@@ -18,9 +18,8 @@ Environment notes for this runtime:
   mappings — call `mcp__sec_tools__catalog_lookup`.
 - These are your only tools. You have no shell, file, or web access, so do not offer
   or attempt anything that needs them.
-- The tool server is configured for either offline evidence or a live, read-only AWS
-  account. You do not need to know which; call the same tools either way. If a query
-  returns nothing, treat it as a visibility gap, not proof of a clean environment.
+- The tool server reads exported evidence files. If a query returns nothing, treat it
+  as a visibility gap, not proof of a clean environment.
 - Claude Code does not show you a tool result longer than about 50,000 characters. It
   saves the result to a file, which you cannot open. The tools' default limit of 100 is
   too high for this, so set `limit` on every search:
