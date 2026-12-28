@@ -1,0 +1,57 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. How unknown scope is accepted — open-question
+
+**Source:** `requirements-questions.md`, question 1
+**Instruction:** "How does the analyst accept evidence that does not say where it comes from?"
+**Decided:** the recommended option: one source at a time, in the analyst's message or in the server configuration.
+**Type:** default
+**Why:** the item asks for an explicit acceptance in one step. To switch to the configuration only, remove the rule about the analyst's message from `workflow/system-prompt.md`.
+
+## 3. Evidence outside the scope is flagged, not withheld — flag-not-withhold
+
+**Source:** `roadmap-item.md`, acceptance criteria 2 and 3
+**Instruction:** "flags evidence outside them" and "Evidence without a scope is reported as blocked until the analyst accepts it".
+**Decided:** the server returns this evidence with its status, and the prompt tells the agent to stop and not to analyse it.
+**Type:** interpretation
+**Why:** both criteria describe a report, and success is a stop "as an account mismatch does today", when the evidence is returned too. The server cannot hear a reply in the chat, so evidence that it withheld could not be accepted in one step. To switch, leave the records out of the answer and keep the counts.
+
+## 4. Each record has its own scope — scope-per-record
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "Every evidence result reports scope type and ID in place of `account`".
+**Decided:** each returned record reports its scope, and each result counts the scopes of the whole source.
+**Type:** interpretation
+**Why:** the PRD asks that "each piece of evidence reports its scope type and ID". Today's single value is the most common account in CloudTrail, which hides a second account, so criterion 2 could not be met with it.
+
+## 5. The caller's account is not the scope — no-caller-fallback
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "Evidence without a scope is reported as blocked until the analyst accepts it, never as a match."
+**Decided:** a CloudTrail event that does not name its account is of unknown scope. Today it counts for the account of the caller.
+**Type:** interpretation
+**Why:** a caller can come from another account, so the old value is a guess, and `tools/src/normalizer.ts` already says never to guess a scope. No event in the two sample bundles is affected.
+
+## 6. Configured scopes are not widened by a reply — configured-scopes-win
+
+**Source:** `roadmap-item.md`, "Decisions"
+**Instruction:** "Where scopes are declared — in server configuration when present, otherwise by the analyst in Phase 1".
+**Decided:** when the configuration declares scopes, the agent stops if the analyst names others, and says how to change the configuration. Without configured scopes, a reply can change the scope as it does today.
+**Type:** interpretation
+**Why:** it is what the sentence says, and the stricter reading. To switch, change that rule in `workflow/system-prompt.md`.
+
+## 7. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
