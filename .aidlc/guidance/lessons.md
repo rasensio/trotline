@@ -43,3 +43,11 @@ Drafted by the agent from the record; not reviewed by a person.
 Drafted by the agent from the record; not reviewed by a person.
 
 - A text check was narrowed because it rejected a harmless phrase, and it then missed two wrong phrases it had caught before. The fix came with a test for the harmless phrase only, so all tests passed, and a second review found the gap by reading the pattern. Adding test cases for phrases the check must still catch closed it. [test: tools/src/__tests__/guides.test.ts] — from 20261227-correct-tool-docs, 2026-12-28
+
+## 20261227-ocsf-types-and-validation — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A test proved that every field and number in a mapping document existed in the schema, but not that they meant the right thing. The same number meant "read" in one event class and "update" in another, and "create" meant creating the user, not the key being added. The stored schema had its descriptions removed, so the test could not tell. Comparing each value with the official description, class by class, found it. [test: tools/src/__tests__/ocsf-mapping.test.ts] — from 20261227-ocsf-types-and-validation, 2026-12-28
+- A list of the ways a new format would change today's answers missed six cases, such as events without a caller and the order of findings before a limit. The stored results could show only one of them, because the sample data held no records of the other kinds. Reading the code for each fallback value and each sort found them. [test: tools/src/__tests__/incomplete-records.test.ts] — from 20261227-ocsf-types-and-validation, 2026-12-28
+  repeats: "Stored results that used every search filter still missed part of one: its queries all matched on the same field, so dropping the other two fields would have gone unnoticed." — from 20261227-aws-reference-results, 2026-12-27

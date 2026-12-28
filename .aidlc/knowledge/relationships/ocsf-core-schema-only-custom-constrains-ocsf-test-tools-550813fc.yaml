@@ -1,0 +1,4 @@
+from: ocsf-core-schema-only
+to: ocsf-test-tools
+type: custom:constrains
+lastVerified: 2026-12-28T15:13:14.455Z

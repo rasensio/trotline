@@ -294,7 +294,8 @@ demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer key and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
-docs/           Architecture, manual, product plan
+docs/           Architecture, manual, product plan, OCSF mapping
+third_party/    OCSF schema copy that the tests use, with its own licence
 ```
 
 ## Documentation
@@ -307,6 +308,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, and
   the limits of each evidence source
+- [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields will map to
+  OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow
 - [catalog/README.md](./catalog/README.md): the technique catalog and its sources
 - [evaluation/README.md](./evaluation/README.md): the scoring rubric

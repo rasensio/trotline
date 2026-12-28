@@ -1,0 +1,10 @@
+id: ocsf-mapping-checked-by-test
+type: decision
+name: Keep the AWS mapping as a document that a test reads
+description: docs/ocsf-aws-mapping.md has fixed table layouts; a test compares them with the tools,
+  the evidence and the schema copy.
+confidence: 0.9
+source: .aidlc/state/20261227-ocsf-types-and-validation/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T14:58:24.390Z
