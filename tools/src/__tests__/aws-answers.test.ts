@@ -138,6 +138,21 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await ids(all, { mutatingOnly: false })).toEqual(["3", "4", "5"]);
   });
 
+  it("name the account that recorded an event before the account of the caller", async () => {
+    // A caller from another account: the trail is that of the account that recorded the call.
+    const userIdentity = { arn: "arn:aws:iam::999988887777:user/sam", accountId: "999988887777" };
+    const account = async (record: Json) => (await askEvents(lines(record))).account;
+    expect(await account({ ...event, userIdentity })).toBe("111122223333");
+    expect(await account({ ...without(event, "recipientAccountId"), userIdentity })).toBe("999988887777");
+  });
+
+  it("find an error code that is a number or true/false (20261227-aws-normalizers/AC-9)", async () => {
+    for (const errorCode of [0, false]) {
+      const [found] = await search([{ ...event, errorCode }], { errorsOnly: true });
+      expect(found.errorCode).toBe(String(errorCode));
+    }
+  });
+
   it("leave failed sign-ins without an error code out of `errorsOnly`", async () => {
     const failed = {
       ...without(event, "errorCode"), eventID: "2", eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin",
@@ -511,6 +526,17 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
     it("skip an item that is no object", async () => {
       const { total, findings } = await list([null, 42, "text", [finding], finding]);
       expect([total, findings.map((f: Json) => f.id)]).toEqual([1, ["1"]]);
+    });
+
+    it("use the usual name when the name in lower case is empty or cannot be read", async () => {
+      for (const gap of ["", ["a"], {}]) {
+        const lower = { id: gap, type: gap, severity: gap, title: gap, description: gap, region: gap, resource: gap };
+        const [answer] = await search([{ ...finding, ...lower }]);
+        expect(without(answer, "raw"), JSON.stringify(gap)).toEqual({
+          id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+          region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z",
+        });
+      }
     });
 
     it("show a score that is no number as 0", async () => {
