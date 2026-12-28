@@ -91,6 +91,7 @@
 **Decided:** accepted all three. F12 is the only one about the launcher: a lookup result that is not an absolute path is not refused.
 **Type:** interpretation
 **Why:** F12 needs an unusual `getent` on `PATH`, or a colon in an account's folder or shell, and `main` had the same exposure. F13 and F14 are a date and a comment. To switch, add `"$RESOLVED_HOME" == /*` to the folder check in `bin/sec-tools-server.sh`, with a test, and review again.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 12. Session ends at the release boundary — release-boundary
 
