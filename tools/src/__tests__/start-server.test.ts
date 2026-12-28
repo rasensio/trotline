@@ -149,6 +149,12 @@ describe("bin/sec-tools-server.sh", () => {
       "`touch FILE`",
       "no-such-account",
       "-x",
+      // Read as an option, each of these prints a record: -P by id on macOS, -sfiles by getent.
+      "-P",
+      "-sfiles",
+      `${username}\nroot`,
+      "a".repeat(10_000),
+      "../../etc",
       `${username}/..`,
       "Shared",
       String(uid),
