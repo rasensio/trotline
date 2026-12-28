@@ -91,6 +91,7 @@ function valueAt(text: string, from: number): Span {
 
 /** The values of settings in plain text, such as `password=…`, whose name says that they are secret. */
 function* secretSettings(text: string): Iterable<Place> {
+  if (!/[=:]|--/.test(text)) return;
   const words = new RegExp(WORD);
   for (let word = words.exec(text); word; word = words.exec(text)) {
     const [name] = word;
@@ -120,6 +121,8 @@ function decodeOne(written: string): string {
 
 /** The view with these escapes decoded once, or undefined when it has none. */
 function decode(view: View, escapes: RegExp): View | undefined {
+  if (!escapes.test(view.text)) return undefined;
+  escapes.lastIndex = 0;
   const parts: string[] = [];
   /** For each character, and for the end, its position in `view`. */
   const positions = new Uint32Array(view.text.length + 1);
@@ -135,7 +138,6 @@ function decode(view: View, escapes: RegExp): View | undefined {
     positions[length++] = index;
     from = index + written.length;
   }
-  if (from === 0) return undefined;
   keepUntil(view.text.length);
   positions[length] = view.text.length;
   return { text: parts.join(""), at: (index) => view.at(positions[index]) };

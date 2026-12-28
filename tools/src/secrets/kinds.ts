@@ -50,6 +50,7 @@ function withoutLastDots(text: string, { start, end }: Span): Span {
 const KEY_NAME = "(?:[A-Z0-9]{1,20} ){0,4}PRIVATE KEY(?: BLOCK)?-----";
 
 function* privateKeys(text: string): Iterable<Span> {
+  if (!text.includes("-----BEGIN ")) return;
   const begin = new RegExp(`-----BEGIN ${KEY_NAME}`, "g");
   const finish = new RegExp(`-----END ${KEY_NAME}`, "g");
   for (let first = begin.exec(text); first; first = begin.exec(text)) {
@@ -97,13 +98,19 @@ function* authorizations(text: string, name?: string): Iterable<Span> {
   if (name !== undefined && plainName(name).endsWith("authorization")) {
     yield* lastGroup(text, /^\s{0,20}(?:Bearer|Basic)\s{1,20}(\S+)/gi);
   }
-  yield* lastGroup(text, /authorization["']?\s{0,20}[=:]\s{0,20}["']?(?:Bearer|Basic)\s{1,20}([^\s"',;&]+)/gi);
-  yield* lastGroup(text, /\bBearer\s{1,20}([\w.~+/=-]{16,})/gi, (token) => /\d/.test(token));
-  yield* lastGroup(text, /\bBasic\s{1,20}([\w+/=-]{4,})/gi, isUserAndPassword);
+  // Most texts hold none of these words, and need only this one search.
+  if (/\b(?:bearer|basic)\s/i.test(text)) yield* signIns(text);
   yield* webTokens(text);
 }
 
+function* signIns(text: string): Iterable<Span> {
+  yield* lastGroup(text, /authorization["']?\s{0,20}[=:]\s{0,20}["']?(?:Bearer|Basic)\s{1,20}([^\s"',;&]+)/gi);
+  yield* lastGroup(text, /\bBearer\s{1,20}([\w.~+/=-]{16,})/gi, (token) => /\d/.test(token));
+  yield* lastGroup(text, /\bBasic\s{1,20}([\w+/=-]{4,})/gi, isUserAndPassword);
+}
+
 function* urlPasswords(text: string): Iterable<Span> {
+  if (!text.includes("://")) return;
   // The part before the path, which is also where the next search starts.
   for (const match of text.matchAll(/(?<=[a-z0-9+.-]):\/\/([^\s/?#"'<>]*)/gi)) {
     const [, authority] = match;

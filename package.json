@@ -18,6 +18,7 @@
     "test": "vitest run",
     "start": "node dist/tools/src/index.js",
     "evaluate": "node dist/evaluation/score.js",
+    "benchmark": "npm run build && node dist/evaluation/large-bundle.js",
     "reference:update": "npm run build && node dist/evaluation/update-reference-results.js",
     "ocsf:update": "npm run build && node dist/tools/src/__tests__/ocsf/update.js",
     "catalog:list": "node dist/catalog/list.js"

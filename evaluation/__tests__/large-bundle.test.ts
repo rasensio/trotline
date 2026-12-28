@@ -1,0 +1,102 @@
+/** The script behind `npm run benchmark`, with a small bundle. */
+
+import { afterAll, describe, expect, it } from "vitest";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import { registerTools } from "../../tools/src/tools.js";
+import { FULL_PLAN, PASSWORD, failuresOf, generateBundle, problemWith, type BundlePlan, type Measured } from "../large-bundle.js";
+
+const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
+const SMALL: BundlePlan = { cloudTrail: 1_400, dns: 180, flowLogs: 140, s3Access: 130, findings: 40 };
+
+const folders: string[] = [];
+afterAll(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })));
+function generate(plan: BundlePlan = SMALL) {
+  const folder = mkdtempSync(join(tmpdir(), "large-bundle-test-"));
+  folders.push(folder);
+  return { folder, expected: generateBundle(folder, plan) };
+}
+const lines = (folder: string, file: string) => readFileSync(join(folder, file), "utf8").trimEnd().split("\n");
+
+describe("the generated bundle", () => {
+  it(`gives every search the expected count (${ac(12, 14)})`, async () => {
+    const { folder, expected } = generate();
+    const server = new McpServer({ name: "large-bundle-test", version: "1.0.0" });
+    registerTools(server, new LocalBundleBackend(folder));
+    const client = new Client({ name: "large-bundle-test", version: "1.0.0" });
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverSide);
+    await client.connect(clientSide);
+    for (const search of expected) {
+      const result = await client.callTool({ name: search.tool, arguments: search.arguments });
+      expect(problemWith(search, (result.content as { text: string }[])[0].text)).toBeUndefined();
+    }
+    await client.close();
+    const tools = new Set(expected.map((search) => search.tool));
+    expect([...tools].sort()).toEqual(["dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search", "s3_access_search"]);
+    for (const tool of tools) {
+      const counts = expected.filter((search) => search.tool === tool).map((search) => search.count);
+      expect(Math.min(...counts), tool).toBe(0);
+      expect(Math.max(...counts), tool).toBeGreaterThan(0);
+    }
+    expect(expected.some((search) => search.hides)).toBe(true);
+  });
+
+  it(`has the planned number of records, and the size of those in the sample (${ac(11)})`, () => {
+    const { folder } = generate();
+    const files = { "cloudtrail-mgmt.jsonl": SMALL.cloudTrail, "dns-queries.jsonl": SMALL.dns, "flow-logs.jsonl": SMALL.flowLogs, "s3-access.jsonl": SMALL.s3Access };
+    for (const [file, count] of Object.entries(files)) expect(lines(folder, file), file).toHaveLength(count);
+    expect(JSON.parse(readFileSync(join(folder, "findings.json"), "utf8"))).toHaveLength(SMALL.findings);
+
+    const events = lines(folder, "cloudtrail-mgmt.jsonl");
+    expect(new Set(events.map((line) => JSON.parse(line).eventID)).size).toBe(SMALL.cloudTrail);
+    expect(events.filter((line) => line.includes(PASSWORD))).toHaveLength(SMALL.cloudTrail / 10);
+    const sample = ["mgmt", "data"].flatMap((log) => lines("evidence/sample-incident", `cloudtrail-${log}.jsonl`));
+    const average = (list: string[]) => list.reduce((sum, line) => sum + Buffer.byteLength(line) + 1, 0) / list.length;
+    expect(average(events)).toBeGreaterThanOrEqual(average(sample));
+  });
+
+  it(`is the same each time (${ac(11)})`, () => {
+    const [first, second] = [generate().folder, generate().folder];
+    expect(readdirSync(first).sort()).toEqual(readdirSync(second).sort());
+    for (const file of readdirSync(first)) expect(readFileSync(join(first, file)).equals(readFileSync(join(second, file))), file).toBe(true);
+  });
+
+  it(`has 500,000 events in the full plan, most of them CloudTrail (${ac(11)})`, () => {
+    expect(Object.values(FULL_PLAN).reduce((sum, count) => sum + count)).toBe(500_000);
+    expect(FULL_PLAN.cloudTrail).toBeGreaterThanOrEqual(400_000);
+    for (const count of Object.values(FULL_PLAN)) expect(count).toBeGreaterThan(0);
+  });
+});
+
+describe("the measurement", () => {
+  const search = { tool: "dns_search", arguments: {}, count: 2 };
+  const good: Measured = { loadingMs: 59_999, searches: [{ search, ms: 1_999 }], peakBytes: 1, problems: [] };
+
+  it(`fails for a missed target or a wrong answer (${ac(12)})`, () => {
+    expect(failuresOf(good)).toEqual([]);
+    expect(failuresOf({ ...good, loadingMs: 60_000 })).toEqual(["Loading took 60.0 seconds. The target is under 60.0 seconds."]);
+    expect(failuresOf({ ...good, searches: [...good.searches, { search, ms: 2_000 }] })).toEqual(["dns_search {} took 2.0 seconds. The target is under 2.0 seconds."]);
+    expect(failuresOf({ ...good, problems: ["wrong"] })).toEqual(["wrong"]);
+  });
+
+  it(`notices a wrong count, unread records, and secrets that were not hidden (${ac(12, 13)})`, () => {
+    const answer = (more: object) => JSON.stringify({ records: [1, 2], ...more });
+    expect(problemWith(search, answer({}))).toBeUndefined();
+    expect(problemWith(search, answer({ records: [1] }))).toBe("dns_search {}: 1 events, not 2");
+    expect(problemWith(search, answer({ coverage: {} }))).toContain("could not be read");
+    expect(problemWith(search, answer({ note: PASSWORD }))).toContain("shows an invented secret");
+    expect(problemWith({ ...search, hides: true }, answer({}))).toContain("no secret was hidden");
+  });
+
+  it(`runs neither in npm test nor in CI (${ac(14)})`, () => {
+    const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(scripts.benchmark).toContain("large-bundle");
+    for (const text of [scripts.test, readFileSync(".github/workflows/ci.yml", "utf8")]) expect(text).not.toMatch(/benchmark|large-bundle/);
+  });
+});
