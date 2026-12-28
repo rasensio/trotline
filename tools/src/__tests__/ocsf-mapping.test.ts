@@ -9,7 +9,16 @@ import { connect, runQueries } from "../../../evaluation/reference-results.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import type { Shape } from "./ocsf/build-schema.js";
-import { datastoreActivity } from "./ocsf/examples.js";
+import {
+  apiActivity,
+  authentication,
+  datastoreActivity,
+  detectionFinding,
+  dnsActivity,
+  networkActivity,
+  roleManagement,
+  userManagement,
+} from "./ocsf/examples.js";
 import { storedSchema, validateEvent } from "./ocsf/validate.js";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -306,6 +315,51 @@ describe("the class of each CloudTrail event (20261227-ocsf-types-and-validation
   });
 });
 
+/** The text under a heading, up to the next heading of any level. */
+function section(heading: string): string {
+  const lines = markdown.split("\n");
+  const start = lines.findIndex((line) => line.replace(/^#+ /, "") === heading && line.startsWith("#"));
+  if (start < 0) return "";
+  const end = lines.findIndex((line, i) => i > start && line.startsWith("#"));
+  return lines.slice(start + 1, end < 0 ? undefined : end).join("\n");
+}
+
+describe("the class of each other AWS source (20261227-ocsf-types-and-validation/AC-11)", () => {
+  it.each([
+    ["GuardDuty findings", "2004"],
+    ["Route 53 Resolver DNS query logs", "4003"],
+    ["VPC Flow Logs", "4001"],
+    ["S3 server access logs", "6005"],
+  ])("names one class for %s", (source, classUid) => {
+    const rows = tablesOf("AWS source").flatMap((table) => table.rows).filter((row) => row[0] === source);
+    expect(rows.map((row) => classesIn(row[1]))).toEqual([[classUid]]);
+  });
+});
+
+describe("the class of S3 access logs (20261227-ocsf-types-and-validation/AC-13)", () => {
+  it("is confirmed with its reason", () => {
+    expect(markdown).toMatch(/\*\*Why S3 server access logs are Datastore Activity\.\*\* OCSF describes that class/);
+  });
+});
+
+describe("results that would differ from today (20261227-ocsf-types-and-validation/AC-15)", () => {
+  it.each(["errorsOnly", "mutatingOnly"])("include %s", (filter) => {
+    const rows = section("Where results would differ from today").split("\n").filter((line) => line.startsWith("|"));
+    const row = rows.find((line) => codes(line.split("|")[1]).includes(filter));
+    expect(row?.split("|")[3]?.trim()).toBeTruthy();
+  });
+
+  it("count the failed console sign-ins without an error code as the demo bundle holds them", () => {
+    const failed = readFileSync(join(ROOT, "evidence/demo-incident/cloudtrail-mgmt.jsonl"), "utf8")
+      .split("\n")
+      .filter((line) => line.trim())
+      .map((line) => JSON.parse(line))
+      .filter((e) => e.eventName === "ConsoleLogin" && e.responseElements?.ConsoleLogin === "Failure" && !e.errorCode);
+    expect(failed.length).toBeGreaterThan(0);
+    expect(section("Where results would differ from today")).toContain(`The ${failed.length} failed console sign-ins`);
+  });
+});
+
 describe("required fields (20261227-ocsf-types-and-validation/AC-14)", () => {
   /** The rows that hold for a class: its own table and the one for all classes. */
   function requiredRows(classUid: string): string[][] {
@@ -337,6 +391,19 @@ describe("required fields (20261227-ocsf-types-and-validation/AC-14)", () => {
       if (anyOf && !anyOf.some(isListed)) problems.push(`${prefix || "the event"}: no row for any of ${anyOf.join(", ")}`);
     }
     expect(problems).toEqual([]);
+  });
+
+  const gapName = { name: "not provided by source" };
+  it.each<[string, Record<string, unknown>]>([
+    ["an API call without caller or address", { ...apiActivity, actor: { user: gapName }, src_endpoint: gapName }],
+    ["a sign-in without a user ARN or address", { ...authentication, user: gapName, src_endpoint: gapName }],
+    ["a user change without a user name", { ...userManagement, user: gapName }],
+    ["a role change without a role name", { ...roleManagement, iam_role: gapName }],
+    ["a finding without an ID or resource", { ...detectionFinding, finding_info: { uid: gapName.name }, resources: [gapName] }],
+    ["a DNS query from a known instance only", { ...dnsActivity, src_endpoint: { instance_uid: "server-1" } }],
+    ["a flow record without addresses", { ...networkActivity, src_endpoint: gapName, dst_endpoint: gapName }],
+  ])("can be filled as the document says for %s", (_name, event) => {
+    expect(validateEvent(event)).toEqual([]);
   });
 
   it("can be filled as the document says for an S3 record without an address or requester", () => {

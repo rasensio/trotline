@@ -38,7 +38,8 @@ function show(value: unknown): string {
 /** An empty list means the event is valid. */
 export function validateEvent(event: unknown, schema: OcsfSchema = storedSchema()): Problem[] {
   if (!isObject(event)) return [{ path: "", message: "an event must be an object" }];
-  const eventClass = own(schema.classes, String(event.class_uid));
+  // Only a number is turned into text: an object from JSON can make String() throw.
+  const eventClass = typeof event.class_uid === "number" ? own(schema.classes, String(event.class_uid)) : undefined;
   if (!eventClass || typeof event.class_uid !== "number") {
     const known = Object.keys(schema.classes).join(", ");
     return [{ path: "class_uid", message: `${show(event.class_uid)} is not one of the classes ${known}` }];

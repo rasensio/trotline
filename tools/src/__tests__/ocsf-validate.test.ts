@@ -127,6 +127,12 @@ describe("class, version and type numbers (20261227-ocsf-types-and-validation/AC
     expect(found).toEqual([`class_uid: ${JSON.stringify(classUid)} is not one of the classes ${classUids.join(", ")}`]);
   });
 
+  // Both parse from JSON, and neither can be turned into text.
+  it.each(['{"toString":1,"valueOf":1}', '[{"toString":1}]'])("refuses the class number %s without throwing", (text) => {
+    const found = validateEvent(example(6003, (e) => (e.class_uid = JSON.parse(text))));
+    expect(found.map((p) => p.path)).toEqual(["class_uid"]);
+  });
+
   it.each([null, "text", [], 5])("refuses %j, which is no event", (value) => {
     expect(validateEvent(value)).toEqual([{ path: "", message: "an event must be an object" }]);
   });
