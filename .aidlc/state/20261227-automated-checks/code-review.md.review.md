@@ -23,21 +23,21 @@ Check results from the brief, all on that commit, macOS, Node 24.15.0:
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The guard test passes when the check is pointed at other code or given an unpinned action [minor] [open]
+## F2: The guard test passes when the check is pointed at other code or given an unpinned action [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/ci-workflow.test.ts:25-29, 43-58, 81-87
 - **Issue:** The current workflow is correct; this is about the test meant to keep it so. The test checks a list of known keys and ignores every other key. From reading its patterns, each of these edits to `ci.yml` leaves all 8 guard tests passing: (1) `ref: main` under the checkout step's `with:`, so every pull request is checked against `main`'s code instead of its own, which breaks AC-1 and is the "check that passes without running anything" risk in `design.md`; (2) an added step written `- { uses: some/action@main }`, which `valuesOf("uses")` does not match, so AC-8 is broken unseen; (3) removing `persist-credentials: false` or `package-manager-cache: false`, the controls chosen in design decisions D-4 and D-5; (4) an `env:` or `working-directory:` on a step, which can change what `npm test` runs. `test-results.md` admits that the test does not catch everything, but does not name these cases. The missing `shell:` check found in the testing phase was the same kind of gap.
 - **Suggestion:** Compare the whole `jobs:` block with the expected lines, as the `on:` and `permissions:` tests already do with `topLevelBlock`. Let only the action commit, its version comment and the Ubuntu version vary. That covers all four cases, and the cost of updating the test after a reformat is already accepted in D-2. Show that edits (1) and (2) fail the new test.
-- **Status:** open
+- **Status:** resolved (db177ca)
 
-## F3: The failing-test steps do not name the target repository for `gh` [minor] [open]
+## F3: The failing-test steps do not name the target repository for `gh` [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-automated-checks/deployment-record.md:27-40; .aidlc/state/20261227-automated-checks/unattended-stops.md:26
 - **Issue:** Unconfirmed: `gh repo view rasensio/trotline --json isFork,parent` settles it. The steps run `gh repo clone rasensio/trotline .` and then `gh pr create`, `gh pr checks` and `gh pr close` without `--repo`. When the cloned repository is a GitHub fork, `gh` adds the parent as `upstream` and makes it the default repository, so the throwaway pull request would be opened on the parent. `NOTICE` and the history show that this project comes from `aws-samples/sample-incident-response-agent`; no file says whether the GitHub repository is a fork. If it is, a person following the plan opens a public "Throwaway: failing test" pull request on someone else's project and gets no evidence for AC-9. If it is not, the commands work as written.
 - **Suggestion:** Add `--repo rasensio/trotline` to the `gh pr create`, `gh pr checks` and `gh pr close` commands, in both files. `gh pr checks` then also needs the branch name `ci-probe/failing-test`. This is safe in either case. No test can show it: it changes only documented commands.
-- **Status:** open
+- **Status:** resolved (db177ca) — no test: it changes only commands in documents. The repository is not a fork, so the old commands also worked.
 
 ## F4: AC-9 is not met yet, and the records say so [info] [open]
 - **Lens:** adversarial
