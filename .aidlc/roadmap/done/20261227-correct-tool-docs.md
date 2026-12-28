@@ -3,11 +3,13 @@ id: item-20261227-correct-tool-docs
 title: "Correct the flow-log statement in the workflow guide"
 created_at: 2026-12-27
 source: agent
-promoted_to: null
+promoted_to: 20261227-correct-tool-docs
 depends_on: [item-20261227-remove-live-aws]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: []
 milestone: none
 run: autopilot
