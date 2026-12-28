@@ -128,3 +128,11 @@
 **Type:** interpretation
 **Why:** AC-10 covers `prompt.md`. The server reads the files once and keeps them, so "reconnect, then retry" cannot work without live AWS. `AGENTS.md` also changes: its safety rule now forbids any call to AWS, not only one that changes an account.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 16. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed review, moved the instance to deployment and ended the session. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** review is the release phase here, because it follows testing.
