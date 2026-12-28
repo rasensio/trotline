@@ -12,7 +12,7 @@ import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import type { Json } from "./aws-convert.js";
 import { read } from "./imports.js";
-import { ACCESS_KEY_ID, GITHUB_TOKEN, PASSWORD, SECRET_KEY } from "./secret-examples.js";
+import { ACCESS_KEY_ID, GITHUB_TOKEN, PASSWORD, SECRET_KEY, SESSION_TOKEN } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const TOKEN = "[hidden: GitHub or Slack token]";
@@ -148,6 +148,30 @@ describe("a secret in the evidence", () => {
         expect(JSON.parse(original), tool).toEqual(event.raw);
       }
     }
+  });
+});
+
+describe("a secret that the record writes in another form", () => {
+  /** A line of a log. `key`, `token` and `password` stand for the secrets, or for their markers. */
+  const line = (key: string, token: string, password: string) => {
+    const inPolicy = JSON.stringify({ environment: [{ name: "DB_PASSWORD", value: "@" }] }).replace("@", () => password);
+    const encoded = encodeURIComponent(JSON.stringify({ password: "@" })).replace("%40", () => password);
+    return (
+      `{"eventTime":"${TIME}","eventName":"X","requestParameters":{"secretAccessKey":"${key}",` +
+      `"url":"https://b.s3.amazonaws.com/k?X-Amz-Security-Token=${token}&X-Amz-Date=20260828T120000Z",` +
+      `"message":"one\\nclientSecret=${password}","policyDocument":${JSON.stringify(inPolicy)},"encoded":"${encoded}"}}`
+    );
+  };
+  const written = line(SECRET_KEY.replaceAll("/", "\\/").replaceAll("+", "\\u002b"), encodeURIComponent(SESSION_TOKEN), PASSWORD);
+  const marked = line("[hidden: AWS secret key]", "[hidden: AWS session token]", "[hidden: password or secret]");
+
+  it(`is hidden whole in \`raw\` and in the original record (${ac(3, 5)})`, async () => {
+    const folder = folderWith({ "cloudtrail-mgmt.jsonl": written });
+    const [event] = (await answer(folder, "evidence_search")).events;
+    expect(event.raw).toEqual(JSON.parse(marked));
+    const { original, hiddenSecrets } = await answer(folder, "get_original", { id: event.original.id });
+    expect(original).toBe(marked);
+    expect(hiddenSecrets).toEqual({ "AWS secret key": 1, "AWS session token": 1, "password or secret": 3 });
   });
 });
 

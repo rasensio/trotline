@@ -68,3 +68,11 @@
 **Type:** interpretation
 **Why:** neither document says how many different addresses there are. 450,000 events from 450,000 addresses is not what a real export looks like, and most of that time goes into moving a 30 MB answer to the client. `docs/ARCHITECTURE.md` gives the figure for this extreme case too. To switch, change `ADDRESSES` in `evaluation/large-bundle.ts`.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 9. A password as an XML element or on the next line is not hidden — plain-text-forms
+
+**Source:** `requirements.md`, AC-1; `design.md`, section 1, "settings in plain text"
+**Instruction:** "The text value of a field or setting named like `password`, `passwd`, `newPassword`, `masterUserPassword`, `clientSecret`, `secretString` or `privateKey`".
+**Decided:** testing leaves the code as built. In plain text, `name=value`, `name: value`, `"name":"value"` and `--name value` are hidden. `<password>value</password>`, a value on the line after `password:`, and `password<tab>value` are not.
+**Type:** interpretation
+**Why:** the design lists the recognized forms, and none of these three is in it. JSON records, which all five sources are, are covered by their field names. `README.md` says that other secrets are not found. To switch, add the form to `secretSettings` in `tools/src/secrets/hide.ts`, with its examples.

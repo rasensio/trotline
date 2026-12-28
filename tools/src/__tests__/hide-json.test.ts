@@ -67,6 +67,15 @@ describe("a secret in another form", () => {
     }
   });
 
+  it(`is hidden by its name, its list or its pair in JSON text inside a field (${ac(1, 3)})`, () => {
+    // None of these three can be found without reading the inner text as JSON.
+    const inner = (secret: string) =>
+      JSON.stringify({ environment: [{ name: "DB_PASSWORD", value: secret }], password: [secret], clientSecret: [[secret]] });
+    expect(hidden({ policyDocument: inner(PASSWORD) })).toEqual({
+      data: { policyDocument: inner(NAMED) }, counts: { "password or secret": 3 },
+    });
+  });
+
   it(`is hidden in a percent-encoded document (${ac(3)})`, () => {
     const document = (password: string) => JSON.stringify({ a: "x\"y", password });
     const { data } = hidden({ document: encodeURIComponent(document(PASSWORD)) });
