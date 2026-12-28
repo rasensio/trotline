@@ -1,0 +1,33 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. "One page" is at most 50 lines and 450 words — one-page-limit
+
+**Source:** `roadmap-item.md`, AC-1
+**Instruction:** "exists, fits on one page"
+**Decided:** at most 50 lines and 450 words, including the front matter (AC-3).
+**Type:** interpretation
+**Why:** a criterion needs a limit that a test can check. This is about one printed page, and shorter than most existing layers. To switch, change the two numbers in AC-3 and its test.
+
+## 3. This run may add the entry to the guidance index — index-edit
+
+**Source:** aidlc-retrospective, Unattended
+**Instruction:** "never rewrite `lessons-digest.md` or `index.yaml`"
+**Decided:** kept AC-2, which adds one entry to `.aidlc/guidance/index.yaml` and changes no other entry.
+**Type:** interpretation
+**Why:** the instruction covers what an unattended retrospective may write. Here the roadmap item itself asks for the entry. The missing `lessons.md` entry stays out of scope.
+
+## 4. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
