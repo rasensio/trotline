@@ -11,8 +11,8 @@ Environment notes for this runtime:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__query_state`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
-  `mcp__sec_tools__s3_access_search`, and `mcp__sec_tools__catalog_lookup`. Use them
-  for all evidence. Do not rely on memory for CloudTrail event-to-technique
+  `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__get_original`, and
+  `mcp__sec_tools__catalog_lookup`. Use them for all evidence. Do not rely on memory for CloudTrail event-to-technique
   mappings — call `mcp__sec_tools__catalog_lookup`.
 - These are your only tools. You have no shell, file, or web access, so do not offer
   or attempt anything that needs them.
