@@ -182,15 +182,15 @@
 - **Suggestion:** Name in `docs/ARCHITECTURE.md`, under "Other secrets are not found", that `null`, `true`, `false` and a number in JSON are never hidden.
 - **Status:** open
 
-## F14: A password that begins with a bracket is shown where the code before the fix hid it [minor] [open]
+## F14: A password that begins with a bracket is shown where the code before the fix hid it [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
 - **Section:** tools/src/secrets/hide.ts:73 (`STRUCTURE`), tools/src/secrets/hide.ts:134-153 (`stringsOfList`), tools/src/secrets/hide.ts:184-189
 - **Issue:** Unconfirmed: traced by reading, not run. `STRUCTURE` takes an unquoted value for a list or an object when `[` or `{` is followed by a quote, `,`, `;`, white space, more brackets, or the end. That also holds for a plain setting such as `password={;…` or `password=[,…`, whose name has no quotes and which is not JSON. `stringsOfList` then stops at once at `{`, or finds no string, so nothing is hidden and nothing is counted. `valueAt` at e8c1de4 hid such a value whole. For `password=["…`, the first two characters stay and only the rest is hidden. Generated passwords with symbols can start this way, though rarely. The example `password=[x{…` covers only a bracket followed by a letter. To settle it, run `hideInText` on `password={;` + an invented value, and expect a marker.
 - **Suggestion:** Read a list or an object only when the name is quoted, as `NUMBER` already does with `text[afterName]`, or when at least one string was found. Otherwise fall back to `wordAt`. Add `password={;…` and `password=[,…` to `EXAMPLES`.
-- **Status:** open
+- **Status:** resolved (b4ec34c)
 
-## F15: A URL with a port and no `@` loses the port, and it is counted as a password [major] [open]
+## F15: A URL with a port and no `@` loses the port, and it is counted as a password [major] [resolved]
 - **Lens:** adversarial
 - **Severity:** major
 - **Section:** tools/src/secrets/kinds.ts:136-146 (`urlPasswords`); tools/src/__tests__/secret-examples.ts `HARMLESS`
@@ -207,9 +207,9 @@
 
   `npm test` passes on 9332197 (exit 0) because no test has such a text: every harmless URL with a port has a path or a query right after it. The test "is what hiding returned before" also runs through this branch for the F2 example, and passes only because the place falls inside a marker. To settle it, run `hideInText` on `see http://10.0.0.5:8080.` and on `mongodb://h1:27017,h2:27017/db`, and expect both unchanged with no count.
 - **Suggestion:** Give no place when no `@` follows: keep `lastAt` at -1 for a `lastIndexOf` of -1 and `continue`. Also take `:digits` followed by punctuation (`.`, `,`, `;`, `)`, `]`, `}`, `\`) or by `,host:digits` for a port, so that a later `@` in the same run of text does not reach back over it. Add the texts above to `HARMLESS`, with a test that cites this finding.
-- **Status:** open
+- **Status:** resolved (b4ec34c)
 
-## F16: Behind an escaped quote, `null` or a number under a secret name is still hidden and counted [minor] [open]
+## F16: Behind an escaped quote, `null` or a number under a secret name is still hidden and counted [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/secrets/hide.ts:66 (`BEFORE_VALUE`), tools/src/secrets/hide.ts:119-128 (`wordAt`), tools/src/secrets/hide.ts:75-76, tools/src/secrets/hide.ts:190-193
@@ -221,7 +221,7 @@
 
   To settle the first, run `hideInText` on `{\"password\":null,\"user\":\"bob\"} x` and expect it unchanged with no count.
 - **Suggestion:** When the name is followed by an escaped quote and the text will be decoded again, leave an unquoted value to the decoded level, as `quotedAt` does with "later". Or end `wordAt` before backslashes that stand in front of a quote. Add `None` to `NO_TEXT`. Add `{\"password\":null,\"cut` and `{'password': None, 'cut` to `HARMLESS`.
-- **Status:** open
+- **Status:** resolved (b4ec34c)
 
 ## F17: Re-review: F8 confirmed, hunks traced, criteria and records compared [info] [open]
 - **Lens:** adversarial
