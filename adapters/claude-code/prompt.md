@@ -203,11 +203,10 @@ events with that status, so do not read the whole group as in scope. `idLength` 
 for a scope that is not one of the analyst's. The type and the whole ID must both be
 equal; letter case does not matter, and a part of an ID is not enough. Stop, name the
 declared scopes and the found ones, and do not analyze that evidence. `scopes.leftOut`
-means that more scopes were found than are listed: say how many. It also counts the
-entries with `idLength`. When no scopes are
-configured, treat those too as a mismatch, because you cannot compare them. The same holds
-for an entry with `idLength`: only a new session with `SEC_SCOPES` can compare it. The analyst
-can reply that you leave the evidence of a found scope out. Only when no scopes are
+means that more scopes were found than are listed: say how many. When no scopes are
+configured, treat every scope that is not listed as a mismatch, because you cannot compare
+it. The same holds for an entry with `idLength`: only a new session with `SEC_SCOPES` can
+compare it. `scopes.leftOut` also counts the entries with `idLength`. The analyst can reply that you leave the evidence of a found scope out. Only when no scopes are
 configured can a reply add a found scope to the case.
 
 **Groups with a scope that is left out.** Without `scopes.declared`, a group of
