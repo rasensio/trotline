@@ -1,0 +1,35 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Names for the numbers that the build script adds — added-numbers
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "holds the official caption of each enumeration value in the eight event classes and the objects they use"
+**Decided:** classes, categories and types get the name that the OCSF source states for them. The observable types that the script collects (all except 0 and 99) get none, and the README says so.
+**Type:** interpretation
+**Why:** these numbers are not enumeration values in the source. For 11 of the 46 observable types the source gives no caption where the number is defined, so a name would be our own and not official. No converted event uses them. To switch, store the caption of the data type, field or object that defines each number, and choose a rule for those 11.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 3. The trial test also names the class and the factor type — more-names
+
+**Source:** `roadmap-item.md`, What success looks like, and acceptance criterion 2
+**Instruction:** "A test fails when a converted event uses a valid number whose official name is not the expected one."
+**Decided:** besides activity, status and severity, the test states the name of the class and of the authentication factor type.
+**Type:** interpretation
+**Why:** the success statement covers any valid number in a converted event, and the trial events hold these two as well. It adds expected names to one test file. To switch, delete those names.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 4. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
