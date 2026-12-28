@@ -42,3 +42,11 @@
 **Type:** interpretation
 **Why:** acceptance criterion 2 of the roadmap item asks for exactly this. The repository's default workflow token is already read-only, so the file narrows access. It changes no existing permission, repository setting, secret or credential. A reviewer who reads the rule more strictly should reject this entry before the merge.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 6. All tasks run in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"; question 1 in `implementation-questions.md`
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session.
+**Type:** default
+**Why:** `.aidlc/config.yaml` does not set `task_agents`, so the rule recommends one session. It changes how the work is done, not what is built.
