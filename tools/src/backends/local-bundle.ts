@@ -27,6 +27,7 @@ import type {
   DnsQuery,
   EventQuery,
   EvidenceBackend,
+  EvidenceSource,
   FindingQuery,
   FlowLog,
   LogQuery,
@@ -35,7 +36,19 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
-import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS, loadLines, loadList, type LoadedRecord } from "./aws-records.js";
+import {
+  CLOUDTRAIL,
+  FLOW_LOGS,
+  GUARDDUTY,
+  RESOLVER_DNS,
+  S3_ACCESS,
+  loadLines,
+  loadList,
+  type AwsSource,
+  type LoadedFile,
+  type LoadedRecord,
+  type UnusableCounts,
+} from "./aws-records.js";
 import { toCloudTrailEvent, toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
 import {
   accountOf,
@@ -91,22 +104,69 @@ const GROUP_KEYS: Record<AggregationMode, (r: LoadedRecord) => string> = {
   eventSource: serviceOf,
 };
 
+/** Where the records of a source are, and how they are read. */
+interface SourceFiles {
+  files: string[];
+  load(path: string, source: AwsSource): LoadedFile;
+  source: AwsSource;
+}
+
+/** In the order in which an ID is looked up. A broken findings.json must not hide a log line. */
+export const SOURCES: Record<EvidenceSource, SourceFiles> = {
+  cloudTrail: { files: ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"], load: loadLines, source: CLOUDTRAIL },
+  dns: { files: ["dns-queries.jsonl"], load: loadLines, source: RESOLVER_DNS },
+  flowLogs: { files: ["flow-logs.jsonl"], load: loadLines, source: FLOW_LOGS },
+  s3Access: { files: ["s3-access.jsonl"], load: loadLines, source: S3_ACCESS },
+  findings: { files: ["findings.json"], load: loadList, source: GUARDDUTY },
+};
+
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
-  private events: LoadedRecord[] | null = null;
-  private findings: LoadedRecord[] | null = null;
+  private readonly loaded = new Map<EvidenceSource, LoadedFile>();
+  /** The records of the loaded sources, by ID. */
+  private readonly byId = new Map<string, LoadedRecord>();
   private state: Record<string, unknown> | null = null;
 
-  constructor(private readonly bundleRoot: string) {
+  /** Only tests give other sources. */
+  constructor(
+    private readonly bundleRoot: string,
+    private readonly sources: Record<EvidenceSource, SourceFiles> = SOURCES,
+  ) {
     this.name = `local-bundle:${bundleRoot}`;
   }
 
+  /** Reads the files of a source once. */
+  private load(name: EvidenceSource): LoadedFile {
+    const known = this.loaded.get(name);
+    if (known) return known;
+    const { files, load, source } = this.sources[name];
+    const parts = files.map((file) => load(join(this.bundleRoot, file), source));
+    const records = parts.flatMap((part) => part.records);
+    // By the text of the time, so that the order stays the same for times with an offset.
+    if (name === "cloudTrail") records.sort((a, b) => a.timeText.localeCompare(b.timeText));
+    for (const record of records) {
+      if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
+      this.byId.set(record.id, record);
+    }
+    const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
+    const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
+    const all = { records, counts };
+    this.loaded.set(name, all);
+    return all;
+  }
+
   private loadEvents(): LoadedRecord[] {
-    this.events ??= ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"]
-      .flatMap((file) => loadLines(join(this.bundleRoot, file), CLOUDTRAIL).records)
-      // By the text of the time, so that the order stays the same for times with an offset.
-      .sort((a, b) => a.timeText.localeCompare(b.timeText));
-    return this.events;
+    return this.load("cloudTrail").records;
+  }
+
+  /** The ID is only compared with known IDs. */
+  async getOriginal(id: string): Promise<{ file: string; original: string } | undefined> {
+    for (const name of Object.keys(this.sources) as EvidenceSource[]) {
+      this.load(name);
+      const record = this.byId.get(id);
+      if (record) return { file: record.file, original: record.original };
+    }
+    return undefined;
   }
 
   /** The most common account across the bundle's events, or "unknown". */
@@ -146,10 +206,10 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async listFindings(query: FindingQuery = {}): Promise<{ total: number; findings: SecurityFinding[] }> {
-    this.findings ??= loadList(join(this.bundleRoot, "findings.json"), GUARDDUTY).records;
+    const loaded = this.load("findings").records;
     const { type, minSeverity, resourceType } = query;
     const needle = query.contains?.toLowerCase();
-    const all = query.region ? this.findings.filter((r) => regionOf(r) === query.region) : this.findings;
+    const all = query.region ? loaded.filter((r) => regionOf(r) === query.region) : loaded;
     const filtered = all.filter(
       (r) =>
         (!type || findingTypeOf(r).toLowerCase().includes(type.toLowerCase())) &&
@@ -196,15 +256,10 @@ export class LocalBundleBackend implements EvidenceBackend {
     return list;
   }
 
-  private dns: LoadedRecord[] | null = null;
-  private flows: LoadedRecord[] | null = null;
-  private s3access: LoadedRecord[] | null = null;
-
   async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
-    this.dns ??= loadLines(join(this.bundleRoot, "dns-queries.jsonl"), RESOLVER_DNS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.dns.filter(
+    const out = this.load("dns").records.filter(
       (r) =>
         inWindow(r.time, w) &&
         (!query.sourceIP || sourceAddressOf(r) === query.sourceIP || instanceOf(r) === query.sourceIP) &&
@@ -214,10 +269,9 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
-    this.flows ??= loadLines(join(this.bundleRoot, "flow-logs.jsonl"), FLOW_LOGS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.flows.filter(
+    const out = this.load("flowLogs").records.filter(
       (r) =>
         inWindow(r.time, w) &&
         (!query.sourceIP || flowSourceOf(r) === query.sourceIP || flowTargetOf(r) === query.sourceIP) &&
@@ -229,10 +283,9 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
-    this.s3access ??= loadLines(join(this.bundleRoot, "s3-access.jsonl"), S3_ACCESS).records;
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.s3access.filter(
+    const out = this.load("s3Access").records.filter(
       (r) =>
         inWindow(r.time, w) &&
         (!query.sourceIP || s3SourceOf(r) === query.sourceIP) &&

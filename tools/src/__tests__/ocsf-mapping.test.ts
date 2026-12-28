@@ -165,6 +165,7 @@ const standIn: EvidenceBackend = {
   name: "stand-in",
   account: async () => "111122223333",
   coverage: async () => ({ complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" }),
+  getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
   listFindings: async () => ({ total: 0, findings: [] }),
@@ -210,7 +211,7 @@ describe("the mapping document", () => {
     expect(documented("Filter").length).toBeGreaterThan(40);
     expect(documented("Returned field").length).toBeGreaterThan(90);
     expect(pathsInTables().length).toBeGreaterThan(200);
-    expect(filters.size).toBe(8);
+    expect(filters.size).toBe(9);
     expect([...fields.values()].reduce((sum, names) => sum + names.size, 0)).toBeGreaterThan(90);
     // Fields that only the stand-in backend shows.
     expect([...fields.get("evidence_search")!]).toContain("coverage.note");

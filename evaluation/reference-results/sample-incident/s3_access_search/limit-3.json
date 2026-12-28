@@ -5,6 +5,9 @@
   "count": 3,
   "records": [
     {
+      "original": {
+        "id": "06965c02626be239677cd5316ed54e89"
+      },
       "time": "2026-08-28T15:09:49Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "-",
@@ -36,6 +39,9 @@
       }
     },
     {
+      "original": {
+        "id": "8943f7f547442bbc8435c7a049819cad"
+      },
       "time": "2026-08-28T15:13:35Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "72.176.233.129",
@@ -67,6 +73,9 @@
       }
     },
     {
+      "original": {
+        "id": "f8c547edc8a6b63c56ddf10a2fc2dee3"
+      },
       "time": "2026-08-28T15:12:33Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "-",

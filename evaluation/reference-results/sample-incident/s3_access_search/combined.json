@@ -5,6 +5,9 @@
   "count": 7,
   "records": [
     {
+      "original": {
+        "id": "c1ad0b452390ab566f98a158ed454e08"
+      },
       "time": "2026-08-28T15:13:33Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -36,6 +39,9 @@
       }
     },
     {
+      "original": {
+        "id": "adf08a928c32ce47e99abc299df4a221"
+      },
       "time": "2026-08-28T15:14:30Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -67,6 +73,9 @@
       }
     },
     {
+      "original": {
+        "id": "653e4e853bbf531558b958feb045f0dd"
+      },
       "time": "2026-08-28T15:14:13Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -98,6 +107,9 @@
       }
     },
     {
+      "original": {
+        "id": "592fb3c8491492e2c698067d179b50ed"
+      },
       "time": "2026-08-28T15:14:24Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -129,6 +141,9 @@
       }
     },
     {
+      "original": {
+        "id": "e64239ccadb7f27b40fa49c9d9a1ed30"
+      },
       "time": "2026-08-28T15:14:28Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -160,6 +175,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e40973fff9af96324e042af9aab8bc9"
+      },
       "time": "2026-08-28T15:14:27Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -191,6 +209,9 @@
       }
     },
     {
+      "original": {
+        "id": "ce7fd252ff6296b3fafe6c02ebaafef3"
+      },
       "time": "2026-08-28T15:14:29Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",

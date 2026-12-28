@@ -4,6 +4,9 @@
   "count": 4,
   "events": [
     {
+      "original": {
+        "id": "08fa8c8b60a9441ae230ded19de8f7d7"
+      },
       "eventTime": "2026-08-28T16:14:52Z",
       "eventSource": "organizations.amazonaws.com",
       "eventName": "DescribeOrganization",
@@ -60,6 +63,9 @@
       }
     },
     {
+      "original": {
+        "id": "5eb248fa67bce5198dbdd4ac937c3cbc"
+      },
       "eventTime": "2026-08-28T16:14:52Z",
       "eventSource": "organizations.amazonaws.com",
       "eventName": "ListAccounts",
@@ -116,6 +122,9 @@
       }
     },
     {
+      "original": {
+        "id": "9450daa71f096e69a7f96fb302626449"
+      },
       "eventTime": "2026-08-28T16:14:53Z",
       "eventSource": "sts.amazonaws.com",
       "eventName": "AssumeRole",
@@ -164,6 +173,9 @@
       }
     },
     {
+      "original": {
+        "id": "dd9373b9e582c75952fae47f38cfcf5c"
+      },
       "eventTime": "2026-08-28T16:14:54Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateLoginProfile",

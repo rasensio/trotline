@@ -2,7 +2,7 @@
 
 [OCSF](https://github.com/ocsf/ocsf-schema) (Open Cybersecurity Schema Framework) is an
 open, vendor-neutral format for security events. This page says which OCSF field each AWS
-log field becomes. It covers every filter and every returned field of the eight tools.
+log field becomes. It covers every filter and every returned field of the nine tools.
 
 **Every AWS record is converted to OCSF when it is loaded.** The tools filter, group and
 order the converted events, and still answer in the AWS shape. The code that converts is in
@@ -308,6 +308,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
+| `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
 | `events[].eventSource` | `api.service.name` | `api.service.name` | |
 | `events[].eventName` | `api.operation` | `api.operation` | |
@@ -342,6 +343,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `total`, `count` | None | Describe the answer, not an event. |
+| `findings[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `findings[].id` | `finding_info.uid` | |
 | `findings[].type` | `finding_info.types[]` | A list with one item. |
 | `findings[].severity` | `severity_id`, `unmapped` | As for the filter `minSeverity`. OCSF reserves its field `vendor_attributes` for corrections by a later system, so the score does not go there. |
@@ -371,6 +373,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
 | `records[].queryName` | `query.hostname` | Without the dot at the end, as today. |
 | `records[].queryType` | `query.type` | |
@@ -400,6 +403,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
 | `records[].end` | `end_time` | Becomes milliseconds since 1970. |
 | `records[].interfaceId` | `device.interface_uid` | The record does not say whether the interface is the source or the destination, so it belongs to neither endpoint. |
@@ -434,6 +438,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
 | `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
 | `records[].remoteIp` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
@@ -445,6 +450,36 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].bytesSent` | `http_response.body_length` | S3 counts the bytes without the protocol overhead, so this is the length of the body and not of the whole response. |
 | `records[].userAgent` | `http_request.user_agent` | |
 | `records[].raw` | `raw_data` | The original record, as text. |
+
+## The original record: `get_original`
+
+`get_original` returns the unmodified record behind an event of any of the five logs.
+
+### Filters of `get_original`
+
+| Filter | OCSF path | Notes |
+|---|---|---|
+| `id` | None | The `original.id` of an event. It is only compared with the IDs of the loaded records, and is never used as a path or a pattern. |
+
+### Fields returned by `get_original`
+
+| Returned field | OCSF path | Notes |
+|---|---|---|
+| `backend`, `account` | None | Say where the evidence comes from, as in the other tools. |
+| `found`, `note` | None | Describe the answer. `note` is returned only when no record has the ID. |
+| `file` | None | The name of the evidence file that holds the record. |
+| `original` | None | The record as the source wrote it, always as text. It is not taken from `raw_data`, which holds a finding as it was written again after parsing. |
+
+### How a record gets its ID
+
+The ID is the first 32 characters of a SHA-256 hash of the file name, the number of records
+with the same text before this one in the file, and the exact text of the record. So the ID
+stays the same when the evidence is loaded again, is copied to another folder, or gets more
+records. It changes when the record or the name of its file changes.
+
+- **The text of a log line** is the line without its line break and the white space around it.
+- **The text of a finding** is its part of `findings.json`, with every name and value as written.
+- Files are read as UTF-8. Bytes that are not valid UTF-8 are shown as a replacement character.
 
 ## Tools that do not return events: `query_state` and `catalog_lookup`
 
@@ -635,7 +670,9 @@ region in S3 access and flow logs, and a severity in any log other than GuardDut
 
 ## Where results would differ from today
 
-The tools answer as they did before the conversion, except for the inputs in the second table.
+The first two tables compare the answers before the conversion with those right after it. The
+third table lists what changed later, to report originals and gaps. Where they disagree, the
+third table is right.
 
 ### Points that the conversion handles
 
@@ -679,6 +716,14 @@ conversion, some of them were shown as values that nobody had recorded, such as 
 | A CloudTrail time that is not text | The search could fail when there was more than one event. When it did not, the value was returned as it was, and a time filter could read it as a date. | A number is returned as text, and a list or an object as empty text. No time filter finds it. | One record must not stop the search. |
 | The start or end of a flow record beyond the range of dates | The search failed. | Returned as written. No time filter finds a record by such a start. | One record must not stop the search. |
 | A `findings.json` that is not a valid JSON list | The search failed with a message that could quote the file. | It fails with a fixed message. | An error must not show content of the evidence. |
+
+### Answers that changed to report originals and gaps
+
+These answers changed after the conversion, on purpose. "Before" is the answer right after it.
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Every event and finding | Had no ID of its own. | `original.id` names its record, and `get_original` returns that record unmodified. | An analyst can check a claim against the source. |
 
 ### Values that come from the original record
 

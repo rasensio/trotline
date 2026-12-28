@@ -5,6 +5,9 @@
   "count": 72,
   "records": [
     {
+      "original": {
+        "id": "f853f7e98471ab0dce02b130633205d2"
+      },
       "queryTimestamp": "2026-11-17T21:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -32,6 +35,9 @@
       }
     },
     {
+      "original": {
+        "id": "c1183b25ba52dcc5f509b269e987ff64"
+      },
       "queryTimestamp": "2026-11-17T21:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -59,6 +65,9 @@
       }
     },
     {
+      "original": {
+        "id": "3f1bfb86f38068c9df84988b186d1824"
+      },
       "queryTimestamp": "2026-11-17T21:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -86,6 +95,9 @@
       }
     },
     {
+      "original": {
+        "id": "fef42a8a3b8aa0cb2e3f3393da4c99d1"
+      },
       "queryTimestamp": "2026-11-17T21:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -113,6 +125,9 @@
       }
     },
     {
+      "original": {
+        "id": "c0a306079e8fa9f10c83bf18ba0d942a"
+      },
       "queryTimestamp": "2026-11-17T21:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -140,6 +155,9 @@
       }
     },
     {
+      "original": {
+        "id": "cffb3052ef06ba2b8c8c89b3cdec0944"
+      },
       "queryTimestamp": "2026-11-17T21:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -167,6 +185,9 @@
       }
     },
     {
+      "original": {
+        "id": "bdb02a166d9d14d7128451f7836a8df0"
+      },
       "queryTimestamp": "2026-11-17T21:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -194,6 +215,9 @@
       }
     },
     {
+      "original": {
+        "id": "376f881fadce7887079a2ec98521a783"
+      },
       "queryTimestamp": "2026-11-17T21:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -221,6 +245,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba997caa5faafae8e46e7512452eb537"
+      },
       "queryTimestamp": "2026-11-17T21:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -248,6 +275,9 @@
       }
     },
     {
+      "original": {
+        "id": "d162081288ff81b631036f5bd5563a06"
+      },
       "queryTimestamp": "2026-11-17T21:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -275,6 +305,9 @@
       }
     },
     {
+      "original": {
+        "id": "5810d6521edfef6befdca4407677d8a5"
+      },
       "queryTimestamp": "2026-11-17T21:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -302,6 +335,9 @@
       }
     },
     {
+      "original": {
+        "id": "9306f926efcb191bd5e7450dd01dc65b"
+      },
       "queryTimestamp": "2026-11-17T21:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -329,6 +365,9 @@
       }
     },
     {
+      "original": {
+        "id": "acb67e5ebb22f6c3aaa620c6f3fb1457"
+      },
       "queryTimestamp": "2026-11-17T22:01:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -356,6 +395,9 @@
       }
     },
     {
+      "original": {
+        "id": "02dc7ea03ba18da9c714b32523b9b3c7"
+      },
       "queryTimestamp": "2026-11-17T22:01:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -383,6 +425,9 @@
       }
     },
     {
+      "original": {
+        "id": "5440b2df27b4e2b3a9d7b23cc211dfcd"
+      },
       "queryTimestamp": "2026-11-17T22:02:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -410,6 +455,9 @@
       }
     },
     {
+      "original": {
+        "id": "148c70f96d2fb41dba7c37587b92eb53"
+      },
       "queryTimestamp": "2026-11-17T22:07:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -437,6 +485,9 @@
       }
     },
     {
+      "original": {
+        "id": "53484fcc43e192e104d33406ecbbfd83"
+      },
       "queryTimestamp": "2026-11-17T22:07:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -464,6 +515,9 @@
       }
     },
     {
+      "original": {
+        "id": "2d89b51ff535b5f443d32bec6d65c0e4"
+      },
       "queryTimestamp": "2026-11-17T22:08:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -491,6 +545,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e5aea352553a2395471064cdae3a70c"
+      },
       "queryTimestamp": "2026-11-17T22:13:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -518,6 +575,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8ce2e84b26833229d597f18ef995e9a"
+      },
       "queryTimestamp": "2026-11-17T22:13:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -545,6 +605,9 @@
       }
     },
     {
+      "original": {
+        "id": "595b366c50e826f5088f79cd10fff443"
+      },
       "queryTimestamp": "2026-11-17T22:14:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -572,6 +635,9 @@
       }
     },
     {
+      "original": {
+        "id": "259af8f0390b20864f838dc94a858c54"
+      },
       "queryTimestamp": "2026-11-17T22:19:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -599,6 +665,9 @@
       }
     },
     {
+      "original": {
+        "id": "5e6bc0d2a0d4cc9091a0acf06d6620ec"
+      },
       "queryTimestamp": "2026-11-17T22:19:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -626,6 +695,9 @@
       }
     },
     {
+      "original": {
+        "id": "10be227cc136741373803bcd6c3bdcfc"
+      },
       "queryTimestamp": "2026-11-17T22:20:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -653,6 +725,9 @@
       }
     },
     {
+      "original": {
+        "id": "0b544e292202f7b444571621b0e72f6e"
+      },
       "queryTimestamp": "2026-11-17T22:25:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -680,6 +755,9 @@
       }
     },
     {
+      "original": {
+        "id": "3fcbb2cedcc904c6e3348aa3877aec7d"
+      },
       "queryTimestamp": "2026-11-17T22:25:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -707,6 +785,9 @@
       }
     },
     {
+      "original": {
+        "id": "ac7358e8d26a590e20ed65d5e00b85cd"
+      },
       "queryTimestamp": "2026-11-17T22:26:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -734,6 +815,9 @@
       }
     },
     {
+      "original": {
+        "id": "a9bada3139a0e6c7eb88bd7e8e23031c"
+      },
       "queryTimestamp": "2026-11-17T22:31:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -761,6 +845,9 @@
       }
     },
     {
+      "original": {
+        "id": "2af6277760f613b782e5b50987db0fad"
+      },
       "queryTimestamp": "2026-11-17T22:31:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -788,6 +875,9 @@
       }
     },
     {
+      "original": {
+        "id": "e6e96f84c35259189054250abea0b56a"
+      },
       "queryTimestamp": "2026-11-17T22:32:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -815,6 +905,9 @@
       }
     },
     {
+      "original": {
+        "id": "3e72a154820ce8489065786052b48016"
+      },
       "queryTimestamp": "2026-11-17T22:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -842,6 +935,9 @@
       }
     },
     {
+      "original": {
+        "id": "de7643550a9f545ee3512284a2b8ef73"
+      },
       "queryTimestamp": "2026-11-17T22:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -869,6 +965,9 @@
       }
     },
     {
+      "original": {
+        "id": "c3805102f9841cea645f68178ced553a"
+      },
       "queryTimestamp": "2026-11-17T22:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -896,6 +995,9 @@
       }
     },
     {
+      "original": {
+        "id": "15eb0694771b42ca1b3ca472c135b98e"
+      },
       "queryTimestamp": "2026-11-17T22:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -923,6 +1025,9 @@
       }
     },
     {
+      "original": {
+        "id": "cbc41c561becf31eee8bf12ad4d4f594"
+      },
       "queryTimestamp": "2026-11-17T22:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -950,6 +1055,9 @@
       }
     },
     {
+      "original": {
+        "id": "c12f03420ddc02751e99a6ad493f2f16"
+      },
       "queryTimestamp": "2026-11-17T22:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -977,6 +1085,9 @@
       }
     },
     {
+      "original": {
+        "id": "287c7ee85eac45a9f1c582532688126d"
+      },
       "queryTimestamp": "2026-11-17T22:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1004,6 +1115,9 @@
       }
     },
     {
+      "original": {
+        "id": "0caf6df75e539a306eed9b1512b20ad3"
+      },
       "queryTimestamp": "2026-11-17T22:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1031,6 +1145,9 @@
       }
     },
     {
+      "original": {
+        "id": "38e0ca7c01bf6651fec1db1237e0be11"
+      },
       "queryTimestamp": "2026-11-17T22:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1058,6 +1175,9 @@
       }
     },
     {
+      "original": {
+        "id": "46da23a0c7c75b0a8d0b33cc9357ee04"
+      },
       "queryTimestamp": "2026-11-17T22:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1085,6 +1205,9 @@
       }
     },
     {
+      "original": {
+        "id": "6a755e91d1fc1ddcd9beda49f0ef6894"
+      },
       "queryTimestamp": "2026-11-17T22:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1112,6 +1235,9 @@
       }
     },
     {
+      "original": {
+        "id": "b668b7900efdf1ab07df9d58160d65d9"
+      },
       "queryTimestamp": "2026-11-17T22:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1139,6 +1265,9 @@
       }
     },
     {
+      "original": {
+        "id": "4a19593a41eb10552caca84bb7f59351"
+      },
       "queryTimestamp": "2026-11-17T23:01:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1166,6 +1295,9 @@
       }
     },
     {
+      "original": {
+        "id": "a16ba73e4f9bc0183e76de95e5fc3235"
+      },
       "queryTimestamp": "2026-11-17T23:01:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1193,6 +1325,9 @@
       }
     },
     {
+      "original": {
+        "id": "cf6ac8deda81ec524db1ce4e5dd81696"
+      },
       "queryTimestamp": "2026-11-17T23:02:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1220,6 +1355,9 @@
       }
     },
     {
+      "original": {
+        "id": "e91c40046602dd164f4e1e1ad8fb8a76"
+      },
       "queryTimestamp": "2026-11-17T23:07:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1247,6 +1385,9 @@
       }
     },
     {
+      "original": {
+        "id": "028dfda89a433ca58911d46e74b81051"
+      },
       "queryTimestamp": "2026-11-17T23:07:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1274,6 +1415,9 @@
       }
     },
     {
+      "original": {
+        "id": "89ff5849c517ede88641de6b434fbad5"
+      },
       "queryTimestamp": "2026-11-17T23:08:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1301,6 +1445,9 @@
       }
     },
     {
+      "original": {
+        "id": "4d591a77fb21393688b473620444d4ba"
+      },
       "queryTimestamp": "2026-11-17T23:13:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1328,6 +1475,9 @@
       }
     },
     {
+      "original": {
+        "id": "d1c056200549d805c359104443b44177"
+      },
       "queryTimestamp": "2026-11-17T23:13:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1355,6 +1505,9 @@
       }
     },
     {
+      "original": {
+        "id": "46411833f032074cc89bd98e4c691600"
+      },
       "queryTimestamp": "2026-11-17T23:14:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1382,6 +1535,9 @@
       }
     },
     {
+      "original": {
+        "id": "b32e2433bb06d23a0d303ef5e53a0f63"
+      },
       "queryTimestamp": "2026-11-17T23:19:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1409,6 +1565,9 @@
       }
     },
     {
+      "original": {
+        "id": "1685d06160567f0fe31c0a88930c2fb5"
+      },
       "queryTimestamp": "2026-11-17T23:19:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1436,6 +1595,9 @@
       }
     },
     {
+      "original": {
+        "id": "1480fa56c54c5903d8420559e9c36a88"
+      },
       "queryTimestamp": "2026-11-17T23:20:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1463,6 +1625,9 @@
       }
     },
     {
+      "original": {
+        "id": "3cdf1ef634c14dc1fe6dfde10fe325b4"
+      },
       "queryTimestamp": "2026-11-17T23:25:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1490,6 +1655,9 @@
       }
     },
     {
+      "original": {
+        "id": "52939ed83b027346b7b998aab9b87d20"
+      },
       "queryTimestamp": "2026-11-17T23:25:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1517,6 +1685,9 @@
       }
     },
     {
+      "original": {
+        "id": "5cddd0982d6665a55e54efdc7f6833a1"
+      },
       "queryTimestamp": "2026-11-17T23:26:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1544,6 +1715,9 @@
       }
     },
     {
+      "original": {
+        "id": "d00eafb84e40536df71b1bd0dce6fa63"
+      },
       "queryTimestamp": "2026-11-17T23:31:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1571,6 +1745,9 @@
       }
     },
     {
+      "original": {
+        "id": "0802a8edad47704526909d25cf0270da"
+      },
       "queryTimestamp": "2026-11-17T23:31:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1598,6 +1775,9 @@
       }
     },
     {
+      "original": {
+        "id": "37680b8a4ebec1c511fade4acd4ef6d3"
+      },
       "queryTimestamp": "2026-11-17T23:32:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1625,6 +1805,9 @@
       }
     },
     {
+      "original": {
+        "id": "9558d2663c1f40659fd5bfc16b9bdd0d"
+      },
       "queryTimestamp": "2026-11-17T23:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1652,6 +1835,9 @@
       }
     },
     {
+      "original": {
+        "id": "37deddde1694e98fabac48a912c392f1"
+      },
       "queryTimestamp": "2026-11-17T23:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1679,6 +1865,9 @@
       }
     },
     {
+      "original": {
+        "id": "88ca4b4391c557872e9d00b2281a2899"
+      },
       "queryTimestamp": "2026-11-17T23:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1706,6 +1895,9 @@
       }
     },
     {
+      "original": {
+        "id": "2095e229345585a42a9a1f03847d36f3"
+      },
       "queryTimestamp": "2026-11-17T23:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1733,6 +1925,9 @@
       }
     },
     {
+      "original": {
+        "id": "6273aa60f862036f6204fa93b0be7344"
+      },
       "queryTimestamp": "2026-11-17T23:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1760,6 +1955,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc818487f664910714fd9b95202ddca0"
+      },
       "queryTimestamp": "2026-11-17T23:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1787,6 +1985,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c3444ae0dfba819c8d0a332efcbd2a5"
+      },
       "queryTimestamp": "2026-11-17T23:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1814,6 +2015,9 @@
       }
     },
     {
+      "original": {
+        "id": "5496ed62761c3d706d1ea9a6ceba6251"
+      },
       "queryTimestamp": "2026-11-17T23:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1841,6 +2045,9 @@
       }
     },
     {
+      "original": {
+        "id": "e49689aa87cb4b292e870465f502a55f"
+      },
       "queryTimestamp": "2026-11-17T23:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1868,6 +2075,9 @@
       }
     },
     {
+      "original": {
+        "id": "863171b747e398f46bdb687933e351b1"
+      },
       "queryTimestamp": "2026-11-17T23:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1895,6 +2105,9 @@
       }
     },
     {
+      "original": {
+        "id": "d4d3242ea20501f3e65e93f66fb7bb9f"
+      },
       "queryTimestamp": "2026-11-17T23:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -1922,6 +2135,9 @@
       }
     },
     {
+      "original": {
+        "id": "c55fc1a6a1e5ad4efacc7bfa109d278b"
+      },
       "queryTimestamp": "2026-11-17T23:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",

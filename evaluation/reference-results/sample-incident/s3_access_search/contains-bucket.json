@@ -5,6 +5,9 @@
   "count": 5,
   "records": [
     {
+      "original": {
+        "id": "c1ad0b452390ab566f98a158ed454e08"
+      },
       "time": "2026-08-28T15:13:33Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -36,6 +39,9 @@
       }
     },
     {
+      "original": {
+        "id": "46f05eba271a0c79111a8586b069bcac"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
       "remoteIp": "-",
@@ -67,6 +73,9 @@
       }
     },
     {
+      "original": {
+        "id": "adf08a928c32ce47e99abc299df4a221"
+      },
       "time": "2026-08-28T15:14:30Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -98,6 +107,9 @@
       }
     },
     {
+      "original": {
+        "id": "653e4e853bbf531558b958feb045f0dd"
+      },
       "time": "2026-08-28T15:14:13Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -129,6 +141,9 @@
       }
     },
     {
+      "original": {
+        "id": "3fe0d6512f4c813147bd8826a8a8d67a"
+      },
       "time": "2026-08-28T15:10:21Z",
       "bucket": "example-config-backup",
       "remoteIp": "-",

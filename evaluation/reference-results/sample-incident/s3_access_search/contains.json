@@ -5,6 +5,9 @@
   "count": 8,
   "records": [
     {
+      "original": {
+        "id": "8943f7f547442bbc8435c7a049819cad"
+      },
       "time": "2026-08-28T15:13:35Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "72.176.233.129",
@@ -36,6 +39,9 @@
       }
     },
     {
+      "original": {
+        "id": "6181e14e8cb2cd81dbd88c0c30289850"
+      },
       "time": "2026-08-28T15:14:15Z",
       "bucket": "example-prod-data-lake",
       "remoteIp": "72.176.233.129",
@@ -67,6 +73,9 @@
       }
     },
     {
+      "original": {
+        "id": "c1ad0b452390ab566f98a158ed454e08"
+      },
       "time": "2026-08-28T15:13:33Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -98,6 +107,9 @@
       }
     },
     {
+      "original": {
+        "id": "653e4e853bbf531558b958feb045f0dd"
+      },
       "time": "2026-08-28T15:14:13Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -129,6 +141,9 @@
       }
     },
     {
+      "original": {
+        "id": "d7962bd139bcf2f0777f1487fda9744a"
+      },
       "time": "2026-08-28T15:30:14Z",
       "bucket": "example-deploy-artifacts",
       "remoteIp": "52.91.77.238",
@@ -160,6 +175,9 @@
       }
     },
     {
+      "original": {
+        "id": "1827e25a79b1851f8d670f55203dfbc8"
+      },
       "time": "2026-08-28T15:25:15Z",
       "bucket": "example-deploy-artifacts",
       "remoteIp": "52.91.77.238",
@@ -191,6 +209,9 @@
       }
     },
     {
+      "original": {
+        "id": "34dc63d4c8bd3c8b85e61229263055f5"
+      },
       "time": "2026-08-28T15:20:14Z",
       "bucket": "example-deploy-artifacts",
       "remoteIp": "52.91.77.238",
@@ -222,6 +243,9 @@
       }
     },
     {
+      "original": {
+        "id": "ee75e3abaf7bd9710e93216afa84f29f"
+      },
       "time": "2026-08-28T15:15:15Z",
       "bucket": "example-deploy-artifacts",
       "remoteIp": "52.91.77.238",

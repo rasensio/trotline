@@ -5,6 +5,9 @@
   "count": 2,
   "records": [
     {
+      "original": {
+        "id": "5d2b10b54930a0558fe28906464240ba"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "time.aws.com",
       "queryType": "AAAA",
@@ -57,6 +60,9 @@
       }
     },
     {
+      "original": {
+        "id": "436de9370e4a18d72d6faaeb40864e8a"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "time.aws.com",
       "queryType": "A",

@@ -51,6 +51,7 @@ function ofClass<C extends OcsfEvent["class_uid"]>({ event }: LoadedRecord, clas
 export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
   const category = record.event.unmapped?.eventCategory;
   return {
+    original: { id: record.id },
     eventTime: record.timeText,
     eventSource: serviceOf(record),
     eventName: operationOf(record),
@@ -71,6 +72,7 @@ export function toFinding(record: LoadedRecord): SecurityFinding {
   // The event holds this time in milliseconds, not how it was written.
   const created = get(record.raw, "createdAt") ?? get(record.raw, "CreatedAt");
   return {
+    original: { id: record.id },
     id: findingIdOf(record),
     type: findingTypeOf(record),
     severity: scoreOf(record),
@@ -89,6 +91,7 @@ export function toDnsQuery(record: LoadedRecord): DnsQuery {
   const event = ofClass(record, 4003);
   const result = event?.rcode_id === undefined ? undefined : RESULT_NAMES.get(event.rcode_id);
   return {
+    original: { id: record.id },
     queryTimestamp: record.timeText,
     queryName: queryNameOf(record),
     queryType: event?.query?.type ?? "",
@@ -111,6 +114,7 @@ export function toFlowLog(record: LoadedRecord): FlowLog {
   const connection = event?.connection_info;
   const end = get(record.raw, "end");
   return {
+    original: { id: record.id },
     start: isoOfFlowTime(record.timeText),
     // The event leaves out an end that cannot be read, and does not hold how a date was written.
     end:
@@ -135,6 +139,7 @@ export function toS3AccessLog(record: LoadedRecord): S3AccessLog {
   const event = ofClass(record, 6005);
   const response = event?.http_response;
   return {
+    original: { id: record.id },
     time: isoOfS3Time(record.timeText),
     bucket: bucketOf(record),
     remoteIp: s3SourceOf(record),

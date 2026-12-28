@@ -7,8 +7,19 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
+/** The logs and findings that evidence can hold. */
+export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
+
+/** What every returned event has, whichever source it comes from. */
+export interface ReturnedEvent {
+  /** `getOriginal` returns the unmodified record for this ID. */
+  original: { id: string };
+  /** The parsed original, in the shape of its source. */
+  raw: Record<string, unknown>;
+}
+
 /** A normalized CloudTrail event (management or data). */
-export interface CloudTrailEvent {
+export interface CloudTrailEvent extends ReturnedEvent {
   eventTime: string; // ISO 8601
   eventSource: string; // e.g. "iam.amazonaws.com"
   eventName: string; // e.g. "CreateAccessKey"
@@ -24,8 +35,6 @@ export interface CloudTrailEvent {
   accessKeyId: string | null;
   /** Account id the event was recorded in. */
   recipientAccountId: string | null;
-  /** Original raw record, backend-specific shape. */
-  raw: Record<string, unknown>;
 }
 
 /** Filters for searching CloudTrail evidence. Fields combine with AND. */
@@ -55,7 +64,7 @@ export interface EventQuery {
 }
 
 /** A GuardDuty-style finding. */
-export interface SecurityFinding {
+export interface SecurityFinding extends ReturnedEvent {
   id: string;
   type: string;
   severity: number; // GuardDuty numeric severity
@@ -64,7 +73,6 @@ export interface SecurityFinding {
   region: string;
   resource: string | null;
   createdAt: string | null;
-  raw: Record<string, unknown>;
 }
 
 /** Filters for listing findings. Fields combine with AND. */
@@ -84,7 +92,7 @@ export interface FindingQuery {
 }
 
 /** A Route 53 Resolver DNS query-log record (normalized). */
-export interface DnsQuery {
+export interface DnsQuery extends ReturnedEvent {
   queryTimestamp: string;
   queryName: string;
   queryType: string;
@@ -92,11 +100,10 @@ export interface DnsQuery {
   srcAddr: string;
   srcInstance: string | null;
   region: string;
-  raw: Record<string, unknown>;
 }
 
 /** A VPC Flow Log record (normalized; default v2 fields). */
-export interface FlowLog {
+export interface FlowLog extends ReturnedEvent {
   start: string; // ISO 8601
   end: string; // ISO 8601
   interfaceId: string;
@@ -109,11 +116,10 @@ export interface FlowLog {
   bytes: number | null;
   action: string; // ACCEPT | REJECT
   logStatus: string;
-  raw: Record<string, unknown>;
 }
 
 /** An S3 server access log record (normalized). */
-export interface S3AccessLog {
+export interface S3AccessLog extends ReturnedEvent {
   time: string; // ISO 8601
   bucket: string;
   remoteIp: string;
@@ -124,7 +130,6 @@ export interface S3AccessLog {
   errorCode: string | null;
   bytesSent: number | null;
   userAgent: string;
-  raw: Record<string, unknown>;
 }
 
 /** Filters for DNS / flow / S3-access queries. All optional; AND-combined. */
@@ -187,6 +192,9 @@ export interface EvidenceBackend {
    * determined. Never throws.
    */
   account(): Promise<string>;
+
+  /** The unmodified source record behind an event, or undefined when no record has this ID. */
+  getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;
 
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;

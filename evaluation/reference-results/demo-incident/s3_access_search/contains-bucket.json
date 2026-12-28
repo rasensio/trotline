@@ -5,6 +5,9 @@
   "count": 5,
   "records": [
     {
+      "original": {
+        "id": "b78648d6f9a46da3b0283aa4e7e069f4"
+      },
       "time": "2026-11-16T00:15:11Z",
       "bucket": "riverbend-customer-exports",
       "remoteIp": "10.20.1.15",
@@ -30,6 +33,9 @@
       }
     },
     {
+      "original": {
+        "id": "8349f3f9213a506af861e3f479c01b3f"
+      },
       "time": "2026-11-16T00:38:26Z",
       "bucket": "riverbend-customer-exports",
       "remoteIp": "10.20.1.15",
@@ -55,6 +61,9 @@
       }
     },
     {
+      "original": {
+        "id": "92bfa2c1e359b01349c07b1de0252c95"
+      },
       "time": "2026-11-16T01:39:25Z",
       "bucket": "riverbend-customer-exports",
       "remoteIp": "10.20.1.15",
@@ -80,6 +89,9 @@
       }
     },
     {
+      "original": {
+        "id": "f5dc987edc6d50337e7f8faf829d0f83"
+      },
       "time": "2026-11-16T01:49:43Z",
       "bucket": "riverbend-customer-exports",
       "remoteIp": "10.20.1.15",
@@ -105,6 +117,9 @@
       }
     },
     {
+      "original": {
+        "id": "82d41fe7f9dd4e664d0943d55176dcef"
+      },
       "time": "2026-11-16T02:26:24Z",
       "bucket": "riverbend-customer-exports",
       "remoteIp": "10.20.1.15",

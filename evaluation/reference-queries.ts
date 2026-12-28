@@ -24,6 +24,8 @@ type NamedArguments = Record<string, Arguments>;
 interface BundleValues {
   cloudTrail: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
   findings: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
+  /** Query name -> the ID of one record of each source. */
+  originals: Record<string, string>;
   /** State kind -> selector. */
   state: Record<string, string>;
   dns: LogValues;
@@ -80,6 +82,13 @@ const values: Record<BundleName, BundleValues> = {
       },
       combined: { type: "S3", minSeverity: 5, resourceType: "S3Bucket" },
       extra: {},
+    },
+    originals: {
+      cloudtrail: "5d3c03e843619c1fddede8d16038e308",
+      finding: "581c7e7069bea02a55a37fe5879d78b0",
+      dns: "209af5dad0f590615ccd56e6f61aa19d",
+      "flow-log": "a89f2285e462de8810f21b72fb1a265a",
+      "s3-access": "06965c02626be239677cd5316ed54e89",
     },
     state: {
       "iam-users": "data-engineer",
@@ -167,6 +176,13 @@ const values: Record<BundleName, BundleValues> = {
         "contains-title": { contains: "queried" },
         "contains-description": { contains: "pool.coinmine" },
       },
+    },
+    originals: {
+      cloudtrail: "cd2629fc0a9bb006e221a842761a7943",
+      finding: "075e7fa2b188044b133ea2f21596023c",
+      dns: "f853f7e98471ab0dce02b130633205d2",
+      "flow-log": "3d6f4785252f4eac6c96fc4adc9a0fab",
+      "s3-access": "de178d0cb8c857240d3eefec0d6f990c",
     },
     state: {
       "iam-users": "vendor.support",
@@ -279,6 +295,10 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       ...inOtherCase(v.findings.filters, ["type", "resource-type", "contains"]),
       combined: v.findings.combined,
       ...v.findings.extra,
+    },
+    get_original: {
+      ...Object.fromEntries(Object.entries(v.originals).map(([name, id]) => [name, { id }])),
+      "unknown-id": { id: "0".repeat(32) },
     },
     query_state: {
       ...Object.fromEntries(

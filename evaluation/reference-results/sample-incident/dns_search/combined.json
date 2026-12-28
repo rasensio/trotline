@@ -5,6 +5,9 @@
   "count": 4,
   "records": [
     {
+      "original": {
+        "id": "a44550d42c8d8526debcc3091468ad72"
+      },
       "queryTimestamp": "2026-08-28T16:03:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -37,6 +40,9 @@
       }
     },
     {
+      "original": {
+        "id": "39aef60303f621343f56450bbb23dabf"
+      },
       "queryTimestamp": "2026-08-28T16:03:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -63,6 +69,9 @@
       }
     },
     {
+      "original": {
+        "id": "94d674609ddb91092f49370e3ccb1ea8"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -95,6 +104,9 @@
       }
     },
     {
+      "original": {
+        "id": "53e3446a63edbe5352fade8a24c14632"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",

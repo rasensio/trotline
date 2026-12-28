@@ -5,6 +5,9 @@
   "count": 4,
   "findings": [
     {
+      "original": {
+        "id": "9b2e03f13074b2b0f3e6cdead284dbc6"
+      },
       "id": "36d00d9f9ecc0d924d6bba99988147fe",
       "type": "Impact:S3/AnomalousBehavior.Delete",
       "severity": 8,
@@ -135,6 +138,9 @@
       }
     },
     {
+      "original": {
+        "id": "730fb14cb1eb65a1e8dbf4ab1053605a"
+      },
       "id": "02d00d9f9ecd644950144881f7c45f4c",
       "type": "Exfiltration:S3/AnomalousBehavior",
       "severity": 8,
@@ -263,6 +269,9 @@
       }
     },
     {
+      "original": {
+        "id": "40f4a05fcee3a59a3b252f81b4437b19"
+      },
       "id": "d4d00d2c783f4fc8adf333c27ddcacee",
       "type": "Impact:S3/AnomalousBehavior.Write",
       "severity": 5,
@@ -393,6 +402,9 @@
       }
     },
     {
+      "original": {
+        "id": "3834c14ad93172f9317589d3ed8a39b5"
+      },
       "id": "dad00d9f9ecc9fac9b9beaab3bbe91b0",
       "type": "Impact:S3/AnomalousBehavior.Write",
       "severity": 5,

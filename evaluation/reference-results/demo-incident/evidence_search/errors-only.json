@@ -4,6 +4,9 @@
   "count": 1,
   "events": [
     {
+      "original": {
+        "id": "9ee537e9b27fd89c6add0d1af271c04a"
+      },
       "eventTime": "2026-11-17T21:21:34Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateUser",

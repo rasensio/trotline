@@ -47,6 +47,9 @@ const lines = (...records: unknown[]) => records.map((r) => (typeof r === "strin
 
 const SINCE = { since: "1900-01-01" };
 
+/** What every event has to find its record again. */
+const original = { id: expect.stringMatching(/^[0-9a-f]{32}$/) };
+
 describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/AC-8)", () => {
   const event: Json = {
     eventID: "1",
@@ -71,6 +74,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   it("hold every field in the AWS shape", async () => {
     expect(await search([event])).toEqual([
       {
+        original,
         eventTime: "2026-08-28T12:00:00Z",
         eventSource: "ec2.amazonaws.com",
         eventName: "RunInstances",
@@ -232,6 +236,7 @@ describe("DNS answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/A
   it("hold every field in the AWS shape", async () => {
     expect(await search([query])).toEqual([
       {
+        original,
         queryTimestamp: "2026-08-28T12:00:00Z", queryName: "www.example.com", queryType: "A", rcode: "NOERROR", srcAddr: "192.0.2.10",
         srcInstance: "i-example", region: "us-east-1", raw: query,
       },
@@ -240,7 +245,7 @@ describe("DNS answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalizers/A
 
   it("are empty where the record has a gap", async () => {
     const [answer] = await search([{ query_timestamp: "2026-08-28T12:00:00Z" }]);
-    expect(without(answer, "raw", "queryTimestamp")).toEqual({
+    expect(without(answer, "raw", "original", "queryTimestamp")).toEqual({
       queryName: "", queryType: "", rcode: "", srcAddr: "", srcInstance: null, region: "",
     });
   });
@@ -278,6 +283,7 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
   const search = async (records: unknown[], args?: Json): Promise<Json[]> =>
     (await ask("flow-logs.jsonl", lines(...records), "network_search", args)).records;
   const complete = {
+    original,
     start: "2026-08-28T12:00:00.000Z", end: "2026-08-28T12:00:30.000Z", interfaceId: "eni-example", srcAddr: "192.0.2.10",
     dstAddr: "203.0.113.20", srcPort: 50000, dstPort: 443, protocol: "6", packets: 5, bytes: 300, action: "ACCEPT", logStatus: "OK",
   };
@@ -297,7 +303,7 @@ describe("flow log answers (20261227-aws-normalizers/AC-7, 20261227-aws-normaliz
   it("return a missing value as it was written: as - or not at all", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(flow).map((name) => [name, "-"])), start: flow.start };
     const answers = await search([dashes, { start: flow.start }]);
-    expect(answers.map((r) => without(r, "raw", "start"))).toEqual([{ ...gapsAs("-"), end: "-" }, { ...gapsAs(""), end: "" }]);
+    expect(answers.map((r) => without(r, "raw", "original", "start"))).toEqual([{ ...gapsAs("-"), end: "-" }, { ...gapsAs(""), end: "" }]);
   });
 
   it("find - only where the record holds it", async () => {
@@ -372,6 +378,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const numbers = { ...request, http_status: 403, bytes_sent: 300 };
     const complete = {
+      original,
       time: "2026-08-28T12:00:00Z", bucket: "examplebucket", remoteIp: "198.51.100.10", requester: "alex", operation: "REST.GET.OBJECT",
       key: "report.csv", httpStatus: "403", errorCode: "AccessDenied", bytesSent: 300, userAgent: "example-agent",
     };
@@ -381,7 +388,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
   it("return a missing value as it was written: as - or not at all", async () => {
     const dashes = { ...Object.fromEntries(Object.keys(request).map((name) => [name, "-"])), time: request.time };
     const answers = await search([dashes, { time: request.time }]);
-    expect(answers.map((r) => without(r, "raw", "time"))).toEqual([gapsAs("-"), gapsAs("")]);
+    expect(answers.map((r) => without(r, "raw", "original", "time"))).toEqual([gapsAs("-"), gapsAs("")]);
   });
 
   it("find - only where the record holds it", async () => {
@@ -447,6 +454,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
   it("hold every field in the AWS shape", async () => {
     expect(await search([finding])).toEqual([
       {
+        original,
         id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
         region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z", raw: finding,
       },
@@ -459,13 +467,13 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       resource: "AccessKey", createdAt: "2026-08-27T12:00:00Z",
     };
     const [answer] = await search([{ ...finding, ...lower }]);
-    expect(without(answer, "raw")).toEqual({ ...lower, severity: 8 });
+    expect(without(answer, "raw", "original")).toEqual({ ...lower, severity: 8 });
   });
 
   it("are empty where the finding has a gap", async () => {
     // Without a time as well, so this also shows that such a finding is returned.
     expect(await search([{}])).toEqual([
-      { id: "", type: "", severity: 0, title: "", description: "", region: "", resource: null, createdAt: null, raw: {} },
+      { original, id: "", type: "", severity: 0, title: "", description: "", region: "", resource: null, createdAt: null, raw: {} },
     ]);
   });
 
@@ -532,7 +540,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       for (const gap of ["", ["a"], {}]) {
         const lower = { id: gap, type: gap, severity: gap, title: gap, description: gap, region: gap, resource: gap };
         const [answer] = await search([{ ...finding, ...lower }]);
-        expect(without(answer, "raw"), JSON.stringify(gap)).toEqual({
+        expect(without(answer, "raw", "original"), JSON.stringify(gap)).toEqual({
           id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
           region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z",
         });

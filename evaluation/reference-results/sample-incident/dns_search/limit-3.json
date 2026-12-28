@@ -5,6 +5,9 @@
   "count": 3,
   "records": [
     {
+      "original": {
+        "id": "141ca388d94291a804478684492e269a"
+      },
       "queryTimestamp": "2026-08-28T16:00:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -31,6 +34,9 @@
       }
     },
     {
+      "original": {
+        "id": "61abf0d542ddeffdc7311e52a6c7dcb2"
+      },
       "queryTimestamp": "2026-08-28T16:00:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -63,6 +69,9 @@
       }
     },
     {
+      "original": {
+        "id": "a9e1dd0c1ee095d7f55f50c90a8a05ae"
+      },
       "queryTimestamp": "2026-08-28T16:00:14Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
