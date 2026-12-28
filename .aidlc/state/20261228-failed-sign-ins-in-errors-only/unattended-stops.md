@@ -1,0 +1,25 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The agent's instructions still read failure from `errorCode` — agent-instructions-unchanged
+
+**Source:** `roadmap-item.md`, acceptance criterion 4
+**Instruction:** "The tool's description of `errorsOnly`, `docs/ocsf-aws-mapping.md` and `tools/src/__tests__/incomplete-records.test.ts` state the new behaviour."
+**Decided:** `workflow/system-prompt.md`, `workflow/schemas/timeline.md` and `adapters/claude-code/prompt.md` are not changed. They tell the agent to read success or failure from `errorCode`, which a failed sign-in can lack. The tool description says so instead.
+**Type:** interpretation
+**Why:** the item does not list these files, and changing the agent's instructions would go beyond it. The problem exists today, because an unfiltered search already returns these sign-ins. To switch, add a roadmap item that corrects the three files.
+
+## 3. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
