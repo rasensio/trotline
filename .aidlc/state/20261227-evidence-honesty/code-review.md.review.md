@@ -159,3 +159,71 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. `aidlc compliance list` again shows all six packs (aspice, gdpr, gxp, iso27001, soc2, sox) as not installed, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F15: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** third reading of `git diff main...HEAD` at 7ff7b32; commits 877e79a and 7ff7b32; tools/src/backends/aws-records.ts, gaps.ts, local-bundle.ts, tools/src/tools.ts, tools/src/types.ts
+- **Issue:** No vulnerability found. What was checked on this pass:
+  - **Nothing on a trust boundary changed since the second pass.** 877e79a changes one test, one knowledge entry and code-complete.md. 7ff7b32 changes only code-review.md.review.md. No file under tools/src/ outside `__tests__/` changed.
+  - **User input.** The `id` of `get_original` is only a key in the `Map` of known IDs. The answer for an unknown ID is fixed text and does not repeat it. The words `not provided by source` in a filter are compared exactly, and a record that holds them as a real value is still found, so a planted value cannot hide a record.
+  - **File paths.** Only the fixed file names in `SOURCES` are joined to the bundle folder. `file` in an answer is the base name.
+  - **Deserialization.** `JSON.parse` only. `itemTexts` runs after the parser has accepted the file, and a count mismatch stops with fixed text. Fields are read through `get`, which takes own names only.
+  - **Answer shape.** The lists `notProvided` and `notReadable`, and `gap` on a group, are built from fixed field names. Record content appears only inside `raw` or as the text of `original`, so a log cannot add a name to a list.
+  - **Errors, notes and counts.** All are fixed text or numbers. None quotes a record.
+  - **Secrets.** None in the two commits or in the stored answers sampled this pass (sample-incident `get_original/*` and `s3_access_search/limit-3.json`; demo-incident `evidence_search/limit-3.json` and `list_findings/limit.json`). The key IDs there are `AKIAEXAMPLE…` values from the sample evidence. Brief: `evidence/` has no difference from the merge base.
+  - **Dependencies.** Brief: package.json and package-lock.json have no difference from the merge base, and `npm audit` reports 0 vulnerabilities.
+  - **F2.** The accepted risk still holds: a collision stops one source with a fixed message and hides no record. Its status line lost the clause that F9 called weak, and the reason that remains is sound.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: Resolved findings confirmed, and the whole change read a third time — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 877e79a; whole diff from the merge base at 7ff7b32, tests included
+- **Issue:** Each `resolved` finding is fixed by the commit it names. Nothing is set back to `open`.
+  - **F11 (877e79a).** answer-size.test.ts now expects `answer.count` to equal the limit, `coverage` to be present, and `srcAddr` and `rcode` in `notProvided` of every record, before it checks the size. The comment cites `code-review F11`. Brief: with the limit put back to 30 the test fails (58117 is not below 50000), 44 records match `s3`, and `npm test` is exit 0 on 877e79a and 7ff7b32. That the three new checks fail for a sample with fewer matches or no gaps is from reading, not from a run. code-complete.md now says that 44 records match.
+  - **F12 (877e79a).** `.aidlc/knowledge/modules/reference-results.yaml` says nine tools and `lastVerified` is refreshed. Description only, as the status says.
+  - **F3 to F6 (4147517) still hold.** The comment in original-records.test.ts says eleven, and the fixture has eleven records without a usable time (2 + 2 + 2 + 3 + 2). `dns_search` is 22 in prompt-preamble.md and prompt.md. deployment-record.md lists the four kinds of change for a consumer. For architecture.html this rests on the F6 test and `npm test` exit 0. I did not read the two `docs/product/` pages line by line on this pass.
+  - **Third reading of the code.** No new correctness defect in aws-records.ts, gaps.ts, aws-shape.ts, event-values.ts, local-bundle.ts, tools.ts or types.ts. The counts of the `broken-bundle` fixture were recounted by hand and match coverage.test.ts and evidence-loading.test.ts: 20 usable records.
+  - **Mapping document.** Each changed expectation in aws-answers.test.ts and incomplete-records.test.ts has a row in "Answers that changed to report originals and gaps".
+  - **Trace.** 877e79a traces to F11 and F12. 7ff7b32 changes only the review file. No other hunk was added since the second pass.
+  - **Records.** test-results.md is dated at 566264a with 1242 tests. The fix added one test file and three cases, which gives the 1245 of the brief. deployment-record.md, test-results.md, code-complete.md and unattended-stops.md entry 5 still say that no person has approved the stored answers.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No test guards the `network_search` limit of 40 [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** adapters/claude-code/prompt-preamble.md and prompt.md, limit table (`network_search` 50 to 40); tools/src/__tests__/answer-size.test.ts; T8
+- **Issue:** T8 lowered two limits, and only `dns_search` has a test. answer-size.test.ts would still pass with `network_search` back at 50. AGENTS.md asks for a test with every change in behaviour.
+  - **The margin is small.** By the records, 40 flow records without traffic are about 47,500 characters and `coverage` adds about 500, so about 2,000 remain under 50,000. At 50 the answer is about 59,400.
+  - **The two records differ slightly.** test-results.md gives 47,541 and 59,421; code-complete.md gives 47,700 and "about 59,500". I could not tell which run each figure comes from.
+  - The limit is right today by those hand measurements. Only the guard is missing.
+- **Suggestion:** Add a `network_search` case to answer-size.test.ts that cites `code-review F17`: 40 or more flow records with `-` in the eight fields that a `NODATA` record lacks, plus one broken line. Read the limit from prompt.md, and expect `count` to equal it, `coverage` to be present and the text to be under 50,000. Put the measured figure in both records. Accepting the risk is also defensible: the limit was measured by hand and nothing reads it but the prompt.
+- **Status:** accepted-risk: only the prompt reads this number, and it was measured again on 7ff7b32. 40 records with all eight values missing, plus `coverage`, give 48,052 characters
+
+## F18: No findings — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml (secure-defaults, accessibility, api-conventions, lessons-digest), .aidlc/knowledge/decisions/, .aidlc/context/style-guide.md, AGENTS.md
+- **Issue:** Nothing beyond F17, which cites AGENTS.md. What was checked on this pass:
+  - **secure-defaults.** The only departure is still the missing length limit on `id`, justified in design.md, component 4. No new error exposes content, a stack trace or a full path.
+  - **accessibility.** No user interface changed since the second pass.
+  - **api-conventions.** It covers REST APIs. The MCP answers keep the camelCase names they had.
+  - **lessons-digest.** It has no entries.
+  - **Style guide.** The changed lines of answer-size.test.ts use two-space indentation, camelCase names and ungrouped imports.
+  - **Decision register.** The four entries of this change match design.md and the code. No decision was added or changed since the second pass. reference-results.yaml now agrees with the nine tools in evaluation/reference-queries.ts.
+  - **Generated prompt.** prompt.md and prompt-preamble.md agree in every hunk of the diff, and AGENTS.md's own check for this is part of `npm test`, exit 0 in the brief.
+  - **Constitution.** There is none.
+  - **Limit of this check.** I had no search tool, so I could not search the whole tree for other places that count eight tools. I read the files in the diff, plus .aidlc/context/architecture.md, evaluation/README.md and AGENTS.md, and none of those three counts the tools.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** `aidlc compliance list`, run on this pass
+- **Issue:** No pack installed. `aidlc compliance list` shows all six packs (aspice, gdpr, gxp, iso27001, soc2, sox) as not installed, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open

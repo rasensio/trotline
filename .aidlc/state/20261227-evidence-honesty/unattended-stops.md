@@ -127,3 +127,11 @@
 **Decided:** `dns_search` has the `limit` 22 instead of 30 in the investigator prompt.
 **Type:** interpretation
 **Why:** a search for `s3` in the sample was longer than Claude Code shows, and gaps made it longer. The agent needs more searches for the same records, but can read each answer. To switch, change the value in `adapters/claude-code/prompt-preamble.md`, run `compose-prompt.sh`, and change `answer-size.test.ts`.
+
+## 17. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** closed the review phase, committed on the instance branch and ended the session. Nothing was pushed, merged or released, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns those steps.
