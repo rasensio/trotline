@@ -3,12 +3,17 @@ id: item-20261228-aws-event-names
 title: "Check AWS events against the official OCSF names"
 created_at: 2026-12-28
 source: agent
-promoted_to: null
+promoted_to: 20261228-aws-event-names
 depends_on: [item-20261227-aws-normalizers, item-20261228-ocsf-value-names]
 history:
   - { status: inbox, at: 2026-12-28 }
+  - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: []
 milestone: stage-1
+run: autopilot
+priority: 48
 ---
 # Check AWS events against the official OCSF names
 
