@@ -309,7 +309,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
-| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
 | `events[].eventSource` | `api.service.name` | `api.service.name` | |
@@ -345,6 +345,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
 | `findings[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `findings[].id` | `finding_info.uid` | |
@@ -376,6 +377,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
@@ -407,6 +409,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
@@ -443,6 +446,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
@@ -540,7 +544,7 @@ values. These rules decide what to do:
    them for an address or an account.
 4. **An optional object that would be empty** is left out.
 5. **A missing or unreadable time** has no substitute. The record cannot become an event. It
-   is counted as a record that could not be converted.
+   is counted in `coverage.noUsableTime`, and the tools still return it when no time filter is set.
 
 Never copy the `-` from a log, and never fill in an address, account or name that the record
 does not have.
@@ -687,6 +691,21 @@ does not search the words for a gap.
 In these fields an empty value is an answer, so they are never listed: `errorCode`,
 `accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
 
+## Records that could not be read
+
+When a source has records that cannot be used, every answer from it holds `coverage`, also an
+answer that found nothing. `complete` is then `false`, and the counts are for the whole source,
+whatever the filters:
+
+| Count | Records | In the answers |
+|---|---|---|
+| `notParsed` | Lines that are not JSON, and lines or items of `findings.json` that are not an object. Blank lines do not count. | No |
+| `unknownKind` | Records whose kind the conversion does not know. None of the AWS conversions reports this today. | No |
+| `noUsableTime` | Records without a time, or with one that cannot be read. | Yes, when no time filter is set |
+
+`coverage` never quotes a record. Without it, every record in the files of the source was read and
+has a usable time. It does not say that the files hold everything that happened.
+
 ## Which gaps are listed
 
 This section is about the OCSF events, which the tools do not return yet. Next to each event,
@@ -768,6 +787,7 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | `queryName` of a query for the DNS root | Empty text. | `.` | The source supplied it. |
 | `evidence_aggregate`: the group of events without the value | The key was empty, or `unknown` for `principal`. Values that could not be read were in it, and so was a real caller called `unknown`. | The key is `not provided by source`, with `gap`. Unreadable values and real ones have groups of their own. | An empty key does not say that something is missing. |
 | `eventName`, `eventSource`, `region`, `principal` and `sourceIP` with the value `not provided by source` | Found only events that hold these words. | Finds the events without the value too. | The key of a group has to work as a filter. |
+| Any answer from a source with records that cannot be parsed, are of an unknown kind or have no usable time | Did not mention them. | `coverage` counts them. | "Nothing found" must not hide "could not be read". |
 | `createdAt` of a finding with an empty `createdAt` and a `CreatedAt` | Empty text. | The value of `CreatedAt`. | An empty value must not hide a real one. |
 
 ### Values that come from the original record

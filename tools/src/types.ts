@@ -185,10 +185,17 @@ export interface AggregationBucket {
 /** How complete the evidence behind a query is. */
 export interface EvidenceCoverage {
   complete: boolean;
-  requestedStart: string;
-  requestedEnd: string;
+  /** For backends that load a period: the period that the query needs. */
+  requestedStart?: string;
+  requestedEnd?: string;
   /** When incomplete: earliest event time actually loaded. */
   loadedFrom?: string;
+  /** Records of the source that could not be parsed. They are in no answer. */
+  notParsed?: number;
+  /** Records of the source whose kind is not known. They are in no answer. */
+  unknownKind?: number;
+  /** Records of the source without a usable time. No time filter finds them. */
+  noUsableTime?: number;
   /** When incomplete: plain-language explanation for the agent. */
   note?: string;
 }
@@ -201,10 +208,9 @@ export interface EvidenceBackend {
   readonly name: string;
 
   /**
-   * Optional: report whether the evidence for a query was fully loaded. For backends
-   * that can truncate; the local bundle reads whole files and omits it.
+   * Optional: report whether the evidence of a source was fully loaded and could be read.
    */
-  coverage?(query: EventQuery): Promise<EvidenceCoverage>;
+  coverage?(source: EvidenceSource, query: EventQuery | FindingQuery | LogQuery): Promise<EvidenceCoverage>;
 
   /**
    * The AWS account ID the evidence comes from, or "unknown" if it cannot be

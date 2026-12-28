@@ -28,6 +28,7 @@ import type {
   DnsQuery,
   EventQuery,
   EvidenceBackend,
+  EvidenceCoverage,
   EvidenceSource,
   FindingQuery,
   FlowLog,
@@ -115,6 +116,12 @@ const GROUP_FIELDS: Record<AggregationMode, ReturnedField<string>> = {
   eventSource: CLOUDTRAIL_FIELDS.eventSource,
 };
 
+/** Fixed text, so that it never quotes a record. */
+const COVERAGE_NOTE =
+  "These counts are for the whole source, whatever the filters. Records that could not be parsed or are of " +
+  "an unknown kind are not in any answer. A time filter cannot find a record without a usable time. " +
+  "Treat them as a visibility gap.";
+
 /** Where the records of a source are, and how they are read. */
 interface SourceFiles {
   files: string[];
@@ -168,6 +175,12 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   private loadEvents(): LoadedRecord[] {
     return this.load("cloudTrail").records;
+  }
+
+  async coverage(source: EvidenceSource): Promise<EvidenceCoverage> {
+    const { counts } = this.load(source);
+    const complete = Object.values(counts).every((count) => count === 0);
+    return complete ? { complete } : { complete, ...counts, note: COVERAGE_NOTE };
   }
 
   /** The ID is only compared with known IDs. */

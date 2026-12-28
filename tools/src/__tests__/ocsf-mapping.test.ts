@@ -161,11 +161,13 @@ function addFields(tool: string, answer: string): void {
   fields.set(tool, known);
 }
 
+const notAllLoaded = { complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" };
+
 /** A backend without the optional log sources, whose evidence was not all loaded. */
 const standIn: EvidenceBackend = {
   name: "stand-in",
   account: async () => "111122223333",
-  coverage: async () => ({ complete: false, requestedStart: "a", requestedEnd: "b", loadedFrom: "c", note: "d" }),
+  coverage: async () => notAllLoaded,
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
@@ -210,10 +212,15 @@ beforeAll(async () => {
   }
 
   // Fields that only the stand-in shows.
+  const none = async () => [];
+  const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
+  for (const name of ["dns_search", "network_search", "s3_access_search"]) addFields(name, await answerOf(withLogs, name));
+  await withLogs.close();
   const other = await connectTo(standIn);
   const calls: [string, Record<string, unknown>][] = [
     ["evidence_search", {}],
     ["evidence_aggregate", { mode: "region" }],
+    ["list_findings", {}],
     ["dns_search", {}],
     ["network_search", {}],
     ["s3_access_search", {}],

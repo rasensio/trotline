@@ -9,7 +9,7 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { EvidenceBackend, EventQuery, AggregationMode, FindingQuery, LogQuery } from "./types.js";
+import type { EvidenceBackend, EvidenceSource, EventQuery, AggregationMode, FindingQuery, LogQuery } from "./types.js";
 import {
   techniquesForEvent,
   techniqueById,
@@ -17,12 +17,12 @@ import {
 } from "../../catalog/load.js";
 
 /**
- * Include a coverage warning only when the evidence was NOT fully loaded, so normal
- * results stay unchanged and a truncated window is impossible for the agent to miss.
+ * Include a coverage warning only when some evidence was NOT loaded or could not be read, so
+ * normal results stay unchanged and a gap is impossible for the agent to miss.
  */
-async function coverageField(backend: EvidenceBackend, q: EventQuery) {
+async function coverageField(backend: EvidenceBackend, from: EvidenceSource, q: EventQuery | FindingQuery | LogQuery) {
   if (!backend.coverage) return {};
-  const c = await backend.coverage(q);
+  const c = await backend.coverage(from, q);
   return c.complete ? {} : { coverage: c };
 }
 
@@ -69,6 +69,13 @@ const GAPS =
   "names the field. A value that cannot be read is `not readable`, or a time as written, and " +
   "`notReadable` names the field. Only these lists prove a gap: a log can hold the same words.";
 
+/** For the description of every tool that searches a log or the findings. */
+const COVERAGE =
+  " `coverage` is present when records of this source could not be parsed, are of an unknown kind or " +
+  "have no usable time, and counts them for the whole source. Then an empty answer does not prove that " +
+  "nothing happened. Without `coverage`, every record in the evidence files was read and has a usable " +
+  "time; it does not say that the files hold everything that happened.";
+
 export function registerTools(server: McpServer, backend: EvidenceBackend): void {
   // --- evidence_search -----------------------------------------------------
   server.registerTool(
@@ -79,7 +86,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Search CloudTrail events (management and data events) " +
         "with combinable filters. Returns matching normalized events, plus the `account` " +
         "the evidence comes from (check it against the case scope). Read-only." +
-        GAPS,
+        GAPS +
+        COVERAGE,
       inputSchema: eventQueryShape,
       annotations: READ_ONLY_TOOL,
     },
@@ -87,7 +95,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const events = await backend.searchEvents(args as EventQuery);
       return json({
         ...(await source(backend)),
-        ...(await coverageField(backend, args as EventQuery)),
+        ...(await coverageField(backend, "cloudTrail", args as EventQuery)),
         count: events.length,
         events,
       });
@@ -105,7 +113,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "spotting bursts, enumeration, and anomalous principals. Read-only. Events without the " +
         "value are one group with the key `not provided by source` and `gap: notProvided`. Values " +
         "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
-        "is not a filter value. A group with such a key and no `gap` holds a real value.",
+        "is not a filter value. A group with such a key and no `gap` holds a real value." +
+        COVERAGE,
       inputSchema: {
         mode: z
           .enum(["eventName", "principal", "sourceIP", "region", "eventSource"])
@@ -119,7 +128,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const buckets = await backend.aggregateEvents(mode, query);
       return json({
         ...(await source(backend)),
-        ...(await coverageField(backend, query)),
+        ...(await coverageField(backend, "cloudTrail", query)),
         mode,
         buckets,
       });
@@ -136,7 +145,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "list (for example, to find the alert that opened a case). Returns an empty list " +
         "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
         "Read-only." +
-        GAPS,
+        GAPS +
+        COVERAGE,
       inputSchema: {
         region: z.string().optional().describe("Filter findings to a region" + OR_GAP),
         type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
@@ -155,7 +165,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     },
     async (args) => {
       const { total, findings } = await backend.listFindings(args as FindingQuery);
-      return json({ ...(await source(backend)), total, count: findings.length, findings });
+      return json({
+        ...(await source(backend)),
+        ...(await coverageField(backend, "findings", args as FindingQuery)),
+        total,
+        count: findings.length,
+        findings,
+      });
     },
   );
 
@@ -259,6 +275,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
    */
   async function logResult<T>(
     fn: ((q: LogQuery) => Promise<T[]>) | undefined,
+    from: EvidenceSource,
     sourceName: string,
     q: LogQuery,
   ) {
@@ -273,7 +290,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       });
     }
     const records = await fn(q);
-    return json({ ...base, available: true, count: records.length, records });
+    return json({ ...base, ...(await coverageField(backend, from, q)), available: true, count: records.length, records });
   }
 
   // --- dns_search ----------------------------------------------------------
@@ -285,11 +302,12 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Search VPC DNS resolver query logs. `contains` matches the query name " +
         "(e.g. a C2 domain); `sourceIP` matches the querying instance id or address. " +
         "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
-        GAPS,
+        GAPS +
+        COVERAGE,
       inputSchema: logQueryShape,
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchDnsQueries?.bind(backend), "DNS query logs", args as LogQuery),
+    async (args) => logResult(backend.searchDnsQueries?.bind(backend), "dns", "DNS query logs", args as LogQuery),
   );
 
   // --- network_search ------------------------------------------------------
@@ -301,14 +319,15 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Search VPC Flow Logs for connections. `contains` matches src/dst IP or dst " +
         "port; `sourceIP` matches either endpoint; `action` filters ACCEPT or REJECT. " +
         "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
-        GAPS,
+        GAPS +
+        COVERAGE,
       inputSchema: {
         ...logQueryShape,
         action: z.enum(["ACCEPT", "REJECT"]).optional().describe("Only ACCEPT or only REJECT flows"),
       },
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchFlowLogs?.bind(backend), "VPC Flow Logs", args as LogQuery),
+    async (args) => logResult(backend.searchFlowLogs?.bind(backend), "flowLogs", "VPC Flow Logs", args as LogQuery),
   );
 
   // --- s3_access_search ----------------------------------------------------
@@ -320,13 +339,14 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Search S3 server access logs for object-level requests. `contains` matches " +
         "bucket, key, or operation; `sourceIP` matches the remote IP; `errorsOnly` keeps " +
         "only HTTP errors. Read-only. Empty or unavailable results are a visibility gap." +
-        GAPS,
+        GAPS +
+        COVERAGE,
       inputSchema: {
         ...logQueryShape,
         errorsOnly: z.boolean().optional().describe("Only requests that returned an HTTP error"),
       },
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", args as LogQuery),
+    async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "s3Access", "S3 server access logs", args as LogQuery),
   );
 }
