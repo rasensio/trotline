@@ -85,4 +85,42 @@ describe("CI workflow", () => {
       expect(action).toMatch(/^\S+@[0-9a-f]{40}(\s+#.*)?$/);
     }
   });
+
+  // code-review F2: the checks above look for known keys. This one rejects any other
+  // key too, such as a `ref:` that would test main's code instead of the pull request's.
+  it("has no setting beyond the expected ones (20261227-automated-checks/AC-1, 20261227-automated-checks/AC-8)", () => {
+    const topLevelKeys = workflow.split("\n").filter((line) => /^[^\s#]/.test(line));
+    expect(topLevelKeys).toEqual(["name: CI", "on:", "permissions:", "jobs:"]);
+
+    // Only comments, action commits and the Ubuntu version may change freely.
+    const jobs = topLevelBlock("jobs").map((line) =>
+      line
+        .replace(/\s+#.*$/, "")
+        .replace(/@[0-9a-f]{40}$/, "@<commit>")
+        .replace(/ubuntu-\d+\.\d+$/, "ubuntu-<version>"),
+    );
+    expect(jobs).toEqual([
+      "jobs:",
+      "  build-and-test:",
+      "    name: Build and test",
+      "    runs-on: ubuntu-<version>",
+      "    timeout-minutes: 10",
+      "    steps:",
+      "      - name: Check out the code",
+      "        uses: actions/checkout@<commit>",
+      "        with:",
+      "          persist-credentials: false",
+      "      - name: Set up Node.js",
+      "        uses: actions/setup-node@<commit>",
+      "        with:",
+      '          node-version: "22"',
+      "          package-manager-cache: false",
+      "      - name: Install dependencies",
+      "        run: npm ci",
+      "      - name: Build",
+      "        run: npm run build",
+      "      - name: Test",
+      "        run: npm test",
+    ]);
+  });
 });

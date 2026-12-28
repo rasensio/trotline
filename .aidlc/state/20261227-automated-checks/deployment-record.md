@@ -31,17 +31,17 @@ This proves that GitHub marks a pull request red when a test fails. It needs a p
      && git add tools/src/__tests__/ci-probe.test.ts \
      && git commit -m "test: fail on purpose" \
      && git push -u origin ci-probe/failing-test \
-     && gh pr create --draft --base main --title "Throwaway: failing test" --body "Proves the check fails. Do not merge." \
-     && sleep 30 && gh pr checks --watch
+     && gh pr create --repo rasensio/trotline --draft --base main --head ci-probe/failing-test --title "Throwaway: failing test" --body "Proves the check fails. Do not merge." \
+     && sleep 30 && gh pr checks ci-probe/failing-test --repo rasensio/trotline --watch
    ```
 
 3. Open the failed check's link. Confirm that the step named "Test" failed on "fails on purpose", and copy the page address.
 4. On the real pull request's page, choose the three dots at the top right of the description, then **Edit**. Add the line `Failing-test evidence: <address>` and save.
-5. In the same terminal, run `gh pr close ci-probe/failing-test --delete-branch`.
+5. In the same terminal, run `gh pr close ci-probe/failing-test --repo rasensio/trotline --delete-branch`.
 
 **Success:** the throwaway check failed in the "Test" step, and the real description links to that run. Send back the address.
 
-**If it does not match:** when no check appears after two minutes, or another step fails, do not merge. Send back the output of `gh pr checks ci-probe/failing-test`.
+**If it does not match:** when no check appears after two minutes, or another step fails, do not merge. Send back the output of `gh pr checks ci-probe/failing-test --repo rasensio/trotline`.
 
 ## Rollback
 

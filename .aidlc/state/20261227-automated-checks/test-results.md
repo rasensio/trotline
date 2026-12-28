@@ -23,6 +23,10 @@ The guard test had a gap. Adding `shell: "true {0}"` to the Test step makes the 
 
 The container ran the tracked files with the guard test change in them.
 
+### Added in review
+
+Review finding F2 showed edits the guard test missed. A ninth guard test now compares the whole job with the expected lines. Six edits, tried one at a time, each fail it and passed the other eight: `ref: main` on the checkout, an unpinned action written on one line, no `persist-credentials`, no `package-manager-cache`, a `working-directory`, and a top-level `env`. A new action commit or Ubuntu version still passes. The full run on macOS, Node 24.15.0, now has 8 files and 63 tests. The Node 22 container was not run again.
+
 ## Coverage
 
 | Criterion | Evidence | Limit |
