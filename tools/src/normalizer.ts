@@ -93,7 +93,7 @@ export interface Normalizer {
    * document, such as one item of a JSON list. It can be anything, including text that is
    * not valid JSON, so check it before use. Never change it.
    *
-   * Report a bad record through `outcome` instead of throwing.
+   * Report a bad record through `outcome` instead of throwing, and never return a promise.
    */
   convert(original: unknown, context: SourceContext): Conversion;
 }
@@ -109,36 +109,51 @@ export type NormalizedRecord = Conversion & {
   scope: EvidenceScope;
 };
 
-const FAILED: Conversion = { outcome: "unparsed", reason: "the normalizer failed on this record" };
-const OUTCOMES: unknown[] = ["converted", "no-event", "unparsed", "unclassified"] satisfies Conversion["outcome"][];
+const FAILED = { outcome: "unparsed", reason: "the normalizer failed on this record" } satisfies Conversion;
 
 /**
  * Run a normalizer on one record. It always returns one result, and never throws because of
  * a record or a normalizer.
  *
- * When the normalizer throws, or returns no known outcome, the record is "unparsed" with
- * the reason "the normalizer failed on this record". A count of "unparsed" records can
- * therefore include faults of the normalizer, which this reason tells apart.
+ * When the normalizer throws, or returns no known outcome or one without its events or
+ * reason, the record is "unparsed" with the reason "the normalizer failed on this record".
+ * A count of "unparsed" records can therefore include faults of the normalizer, which this
+ * reason tells apart. The content of the events is not checked here.
  */
 export function normalizeRecord(
   normalizer: Normalizer,
   original: unknown,
   context: SourceContext,
 ): NormalizedRecord {
-  let conversion: Conversion;
+  // The normalizer and the result get the same scope, also when the given one is unusable.
+  const given: EvidenceScope = isStated(context.scope) ? context.scope : "unknown";
   try {
-    conversion = normalizer.convert(original, context);
-    if (!OUTCOMES.includes(conversion.outcome)) conversion = FAILED;
+    const conversion = { ...normalizer.convert(original, { ...context, scope: given }) };
+    if (isComplete(conversion)) {
+      return { ...conversion, original, scope: isStated(conversion.scope) ? conversion.scope : given };
+    }
   } catch {
     // The error is dropped on purpose: its message may quote the record.
-    conversion = FAILED;
   }
-  const scope = [conversion.scope, context.scope].find(isStated) ?? "unknown";
-  return { ...conversion, original, scope };
+  return { ...FAILED, original, scope: given };
+}
+
+/** Checks more than the types promise, because not every normalizer is checked by a compiler. */
+function isComplete(conversion: Conversion): boolean {
+  switch (conversion.outcome) {
+    case "converted":
+      return Array.isArray(conversion.events) && conversion.events.length > 0;
+    case "no-event":
+    case "unparsed":
+    case "unclassified":
+      return isText(conversion.reason);
+    default:
+      return false;
+  }
 }
 
 /** Checks more than the types promise, because a scope can come from parsed JSON. */
-function isStated(scope: EvidenceScope | null | undefined): boolean {
+function isStated(scope: EvidenceScope | null | undefined): scope is Exclude<EvidenceScope, "unknown"> {
   return typeof scope === "object" && scope !== null && isText(scope.type) && isText(scope.id);
 }
 

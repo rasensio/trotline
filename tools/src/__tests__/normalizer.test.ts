@@ -125,7 +125,14 @@ describe("normalizeRecord", () => {
     ["text", "converted"],
     ["an unknown outcome", { outcome: "skipped" }],
     ["a promise", Promise.resolve({ outcome: "no-event", reason: "fixed text" })],
-  ])("reports a normalizer that returns %s as failed (20261227-normalizer-interface/AC-3, code-review F2)", (_name, value) => {
+    ["no events", { outcome: "converted" }],
+    ["an empty list of events", { outcome: "converted", events: [] }],
+    ["events that are no list", { outcome: "converted", events: signIn }],
+    ["no reason", { outcome: "unparsed" }],
+    ["a reason that is no text", { outcome: "no-event", reason: 7 }],
+    ["an inherited outcome", Object.create({ outcome: "no-event", reason: "fixed text" })],
+    ["a scope that throws", { outcome: "no-event", reason: "fixed text", get scope() { throw new Error("planted"); } }],
+  ])("reports a normalizer that returns %s as failed (20261227-normalizer-interface/AC-3, code-review F2 and F12)", (_name, value) => {
     expect(normalizeRecord(returning(value as Conversion), "record", { scope: TENANT })).toEqual({
       outcome: "unparsed",
       reason: "the normalizer failed on this record",
@@ -145,5 +152,8 @@ describe("normalizeRecord", () => {
     const context = { scope: TENANT };
     normalizeRecord(normalizer, "record", context);
     expect(seen).toEqual(["record", context]);
+    // An unusable scope reaches the normalizer as "unknown", as it does the result (code-review F13).
+    normalizeRecord(normalizer, "record", { scope: { type: "tenant", id: " " } });
+    expect(seen.slice(2)).toEqual(["record", { scope: "unknown" }]);
   });
 });

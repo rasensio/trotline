@@ -1,6 +1,6 @@
 # Test results: normalizer interface, tried on Okta events
 
-All 16 criteria are covered. The build and all 581 tests pass. No bug was found in the implementation.
+All 16 criteria are covered. In this phase the build and all 581 tests passed, and no bug was found in the implementation. Review then changed the code and added tests: see "Added in review".
 
 ## Test plan
 
@@ -42,7 +42,7 @@ AC-8: read tools/src/normalizer.ts: the types and members say what they mean and
 
 ## Added in review
 
-Eleven more tests cover findings F2 and F4 in `code-review.md`: a scope or a conversion of the wrong shape, and a list or a buffer in place of the text of a record. The total is now 592. `code-review.md` gives the results on the final code.
+The results above are from before the review. 21 more tests cover findings F2, F4, F12 and F13 in `code-review.md`: a scope or a conversion of the wrong shape, and a list or a buffer in place of the text of a record. The total is now 602. `code-review.md` gives the results on the final code, for macOS, Linux and a trial merge with `main`.
 
 ## Not covered
 

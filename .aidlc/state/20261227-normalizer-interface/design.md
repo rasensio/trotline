@@ -99,7 +99,7 @@ export function normalizeRecord(
 
 **What `normalizeRecord` does:**
 
-1. Calls `convert`. If it throws, or returns no known outcome, the result is `unparsed` with the reason `the normalizer failed on this record`. The error text is dropped, because it may quote the record.
+1. Calls `convert`. The normalizer gets the scope from the context, or `"unknown"` when that one is unusable. If it throws, or returns no known outcome, or one without its events or reason, the result is `unparsed` with the reason `the normalizer failed on this record`. The error text is dropped, because it may quote the record.
 2. Adds the original, as the same value it was given.
 3. Sets the scope: the one from the record, else the one from the context, else `"unknown"`. A scope with a type or ID that is blank or not text counts as not given.
 

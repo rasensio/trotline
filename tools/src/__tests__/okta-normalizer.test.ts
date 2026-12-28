@@ -370,6 +370,16 @@ describe("records with other content than the fixtures", () => {
     }
   });
 
+  it.each<[string, unknown]>([["null", null], ["absent", undefined], ["a numeric ID", { type: "tenant", id: 7 }]])(
+    "still converts when the given scope is %s (20261227-normalizer-interface/AC-7, code-review F13)",
+    (_name, scope) => {
+      // Stands in for a scope read from a settings file, which the compiler cannot check.
+      const result = normalizeRecord(oktaSystemLog, events[0], { scope: scope as EvidenceScope });
+      expect(result.scope).toBe("unknown");
+      expect(single(result).missing).toEqual(["metadata.tenant_uid"]);
+    },
+  );
+
   it("converts a record with a very long text", () => {
     const long = "x".repeat(1_000_000);
     const { event } = single(convert(changed(0, { displayMessage: long })));
