@@ -15,6 +15,18 @@ The criteria are in `requirements.md`. The three tests written in implementation
 | `network_search` on the built server, `evidence/sample-incident` bundle | returns flow records |
 | The same on a copy of that bundle without `flow-logs.jsonl` | no error; `count: 0` |
 
+### Repeated in review, at `92864dc`
+
+Review changed the AC-2 check and added three cases that test it (`code-review.md`, F3 and F4).
+
+| Run | Result |
+|---|---|
+| `npm run build`, `npm test` on macOS, Node 24.15.0 | 12 files, 205 tests, all pass |
+| `npm ci`, `npm run build`, `npm test` in `node:22-bookworm-slim` (arm64), from `git archive 92864dc` | 12 files, 205 tests, all pass |
+| `npm audit` | no vulnerabilities |
+| `guides.test.ts` with `workflow/README.md` as it was at `c82c064` | the AC-1 case for that guide and the AC-2 case fail |
+| The three new cases with the check as it was before | all three fail |
+
 ## Coverage
 
 | Criterion | Evidence |
