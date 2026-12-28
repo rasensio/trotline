@@ -10,6 +10,8 @@ it with the tools, the sample evidence and the OCSF schema.
 
 The OCSF version is 1.10.0. The event types are in `tools/src/ocsf/types.ts`, and
 [third_party/ocsf/README.md](../third_party/ocsf/README.md) describes the schema copy.
+The contract for the code that will convert the records is described in
+[ARCHITECTURE.md](./ARCHITECTURE.md#converting-log-records-to-ocsf).
 
 ## How to read this page
 

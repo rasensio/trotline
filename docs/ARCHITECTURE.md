@@ -62,6 +62,36 @@ The tool server reads its backend from the environment (see `tools/`):
 
 With nothing configured, the server stops with an error that names these settings.
 
+## Converting log records to OCSF
+
+The tools still read and return the AWS shape. The planned replacement is OCSF (Open
+Cybersecurity Schema Framework), a vendor-neutral format for security events. The contract
+for the conversion exists already, in `tools/src/normalizer.ts`, but the server does not
+use it yet.
+
+A **normalizer** converts the records of one log source. It gets one record at a time, and
+`normalizeRecord` returns one result for each:
+
+| Outcome | Meaning |
+|---|---|
+| `converted` | The record gave one or more OCSF events. |
+| `no-event` | The record was understood, and rightly gives no event. |
+| `unparsed` | The record cannot be read, or it has no usable time. |
+| `unclassified` | The record can be read, but its kind is not known. |
+
+The result also holds the original record, the scope of the evidence, such as a tenant and
+its ID, and, for each event, the expected fields that the source did not supply.
+
+**Why every record gets a named outcome.** Today a line that is not valid JSON is skipped
+without a count. With one result per record, skipped evidence can be counted and shown.
+
+**Why the original is kept as it was given.** An analyst can then check an event against
+its source. The original can hold secrets, so they must be hidden before it is shown.
+
+The tests try the contract on made-up Okta records. That converter is test code, not
+support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
+AWS field will become.
+
 ## Safety model
 
 - **Local files only.** The tool server reads only the files in the folder you give it,
