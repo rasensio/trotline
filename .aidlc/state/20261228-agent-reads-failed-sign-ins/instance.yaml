@@ -1,0 +1,10 @@
+branch: feat/20261228-agent-reads-failed-sign-ins
+claim: null
+created_at: 2026-12-28T21:02:22.680Z
+created_by: rodrigo
+current_phase: design
+name: 20261228-agent-reads-failed-sign-ins
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

@@ -1,0 +1,35 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The timeline value for an unclear sign-in is `unknown` — result-value-unknown
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "has a value for a sign-in that shows no result."
+**Decided:** the value is `unknown`.
+**Type:** interpretation
+**Why:** the item leaves the name open. The tools' status already uses this word for the same case (`docs/ocsf-aws-mapping.md`, "What `status_id` says"). To switch, change the word in `workflow/schemas/timeline.md`, regenerate the prompt and adjust the test.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 3. A failed sign-in is `denied` in the timeline — failed-sign-in-denied
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "`workflow/schemas/timeline.md` defines Result in the same way"
+**Decided:** a failed sign-in gets the existing value `denied`. No value `failed` is added.
+**Type:** interpretation
+**Why:** `denied` already stands for every call with an `errorCode`, and the item asks for one new value only. To switch, add `failed` to the Result values in `workflow/schemas/timeline.md`, regenerate the prompt and adjust the test.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 4. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
