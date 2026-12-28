@@ -66,8 +66,9 @@ as proof of a clean environment. Known limits the agent should surface:
 - CloudTrail **data** events (S3 object-level, Bedrock knowledge base) only exist
   where a trail was configured to capture them, and only in the bundle when they were
   exported.
-- Network telemetry (VPC Flow Logs) isn't read by the tool server, so network
-  activity such as data leaving the account is a visibility gap.
+- Network telemetry (VPC Flow Logs) is read by `network_search` from
+  `flow-logs.jsonl` when the bundle includes it. An empty result is a visibility gap,
+  not proof that nothing happened.
 - Automated findings (`list_findings`) may be empty if no detector is enabled.
 
 ## Using the prompt
