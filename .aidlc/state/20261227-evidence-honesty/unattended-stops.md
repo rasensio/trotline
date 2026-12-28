@@ -71,3 +71,27 @@
 **Decided:** ended the session once design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 10. All tasks run in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session for all tasks.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode, so one session is the recommendation.
+
+## 11. An S3 access time that is no date is returned as the log wrote it — unreadable-s3-time
+
+**Source:** `requirements.md`, AC-7; `design.md`, component 2, rule 3
+**Instruction:** "A time that cannot be read is still returned as written."
+**Decided:** a time such as `[28/Aug/2026:99:00:00 +0000]` is returned with exactly this text. Before, the tool rewrote it as `2026-08-28T99:00:00Z`.
+**Type:** interpretation
+**Why:** "as written" is the text of the log, and the rewritten form looks like a date that the log never held. No sample record has such a time. The mapping document lists the difference. To switch, use `isoOfS3Time` for every time in `S3_FIELDS`, in `tools/src/backends/gaps.ts`.
+
+## 12. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
