@@ -43,7 +43,7 @@ breaking the second fails `account.test.ts` or `local-bundle.test.ts`.
 | AC-1, AC-2 | `incomplete-records.test.ts`, "the incomplete-records fixture" |
 | AC-3 to AC-7 | "today's answers: CloudTrail events" |
 | AC-8, AC-10 | "today's answers: flow, S3 access and DNS logs" |
-| AC-9, AC-13 | The CloudTrail and log blocks, and AC-9 also the findings block |
+| AC-9, AC-13 | The CloudTrail and log blocks, and AC-9 also the findings block and "today's answers: other CloudTrail fallbacks" |
 | AC-11, AC-12 | "today's answers: findings" |
 | AC-14 | Below |
 

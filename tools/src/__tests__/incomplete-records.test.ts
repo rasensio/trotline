@@ -343,6 +343,7 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
     [ac(13), "s3_access_search", UNTIL, ["complete", "no-address", "no-key"]],
 
     [ac(9), "dns_search", { contains: NOT_PROVIDED }, []],
+    // code-review F4, with the queryName test below: a missing name is an empty text.
     [ac(9), "dns_search", { contains: "example.com" }, ["i-complete", "i-unreadable-time"]],
     [ac(13), "dns_search", {}, ["i-complete", "i-no-name", "i-unreadable-time"]],
     [ac(13), "dns_search", SINCE, ["i-complete", "i-no-name"]],
@@ -351,6 +352,7 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
     expect(await ids(tool, args)).toEqual(expected);
   });
 
+  // code-review F4
   it(`${ac(9)}: dns_search returns an empty queryName for the i-no-name record`, async () => {
     const answer = await call("dns_search", {});
     const names = answer.records.map((r: Fields) => [RECORDS.dns_search.idOf(r.raw), r.queryName]);
@@ -421,11 +423,11 @@ describe("today's answers: other CloudTrail fallbacks", () => {
   ];
 
   let dir: string;
-  let other: Client;
+  let other: Client | undefined;
   let events: Fields[];
 
   const callOther = async (name: string, args: Args) => {
-    const result = await other.callTool({ name, arguments: args });
+    const result = await other!.callTool({ name, arguments: args });
     return JSON.parse((result.content as { text: string }[])[0].text);
   };
 
@@ -437,7 +439,8 @@ describe("today's answers: other CloudTrail fallbacks", () => {
   });
 
   afterAll(async () => {
-    await other.close();
+    // Without a client, setup failed. The folder is removed all the same.
+    await other?.close();
     rmSync(dir, { recursive: true, force: true });
   });
 
