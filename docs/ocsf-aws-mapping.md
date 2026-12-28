@@ -684,7 +684,7 @@ conversion, some of them were shown as values that nobody had recorded, such as 
 
 | Tool and filter | Before | Now | Reason |
 |---|---|---|---|
-| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Found only events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it missed them. | Finds every event whose `status_id` is Failure (2), so it finds them too. Their `errorCode` is `null`. | A failed sign-in is often the first sign of an attack, and must not be missing from a search for failures. |
+| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Found only events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it missed them. | Finds every event whose `status_id` is Failure (2), so it finds them too. Their `errorCode` is `null`. In `evidence_search` they count towards `limit`, so a cut answer can hold fewer events with an error code than before. | A failed sign-in is often the first sign of an attack, and must not be missing from a search for failures. |
 
 ### Values that come from the original record
 

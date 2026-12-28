@@ -88,7 +88,7 @@ The filter, the update command and the changes to the mapping document and its t
 - **Give the changed answer a table of its own.** The table "Answers that did change" says that no AWS log should hold any of its values. Failed sign-ins are ordinary records, so that would be untrue for them. Leaving the row under "Points that the conversion handles" would break the rule that every row there says "No difference".
 - **Add no reference query.** `requirements.md` expects exactly one stored file to change, and a new query would add another. The new test in `demo-incident.test.ts` covers the search instead.
 
-No decision here is project-wide, so none goes to a decision register.
+The first decision is also recorded in `.aidlc/knowledge/decisions/errors-only-reads-status.yaml`. The project has no decision register.
 
 ## Non-functional requirements
 

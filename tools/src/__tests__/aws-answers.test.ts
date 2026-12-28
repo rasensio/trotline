@@ -220,7 +220,8 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await ids(records, { errorsOnly: true })).toEqual([]);
   });
 
-  it("refuse an `errorsOnly` that is no boolean, without internals (20261228-failed-sign-ins-in-errors-only/AC-1)", async () => {
+  // Passes before and after the change. It guards the input check, not a criterion.
+  it("refuse an `errorsOnly` that is no boolean, without internals", async () => {
     for (const tool of ["evidence_search", "evidence_aggregate"]) {
       for (const errorsOnly of ["true", 1, null, { status_id: 2 }]) {
         const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "eventName", errorsOnly });

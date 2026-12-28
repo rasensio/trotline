@@ -33,7 +33,7 @@ Read in this branch at `80a21ba`; the counts come from the evidence files.
 
 ### Unchanged behaviour
 
-- AC-7: WHEN `errorsOnly: true` runs, THE SYSTEM SHALL still return every event that has an error code. This includes a sign-in event with an error code, whatever its `responseElements` says.
+- AC-7: WHEN `errorsOnly: true` runs, THE SYSTEM SHALL still keep every event that has an error code, before `limit` cuts the answer of `evidence_search`. This includes a sign-in event with an error code, whatever its `responseElements` says.
 - AC-8: WHEN `errorsOnly` is `false` or absent, THE SYSTEM SHALL answer as before.
 - AC-9: The returned fields do not change. A failed sign-in without an error code is returned with `errorCode: null`, and its result is in `raw`.
 - AC-10: No file under `evidence/` changes, `s3_access_search` answers as before, and `npm test` passes.
