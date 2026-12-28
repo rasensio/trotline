@@ -1,0 +1,35 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. "Cannot show" means no stored result shows it — cannot-show
+
+**Source:** `roadmap-item.md`, What success looks like
+**Instruction:** "Each difference listed in \"Where results would differ from today\" that the sample bundles cannot show has a test of today's answer."
+**Decided:** a listed difference gets a test when no stored reference result shows it, even if a new query on the sample bundles could. This adds part of a port number, text that spans two values, and `-` as an S3 address. For the same reason, there is an unreadable time in each of the four log types, a DNS record without a query name, and a finding with neither of its two times.
+**Type:** interpretation
+**Why:** the item exists because the stored results miss these answers, its AC-2 asks for every filter the document lists, and its AC-1 says "at least". To switch, delete those tests and records; nothing else depends on them.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 3. The missing port is recorded too — missing-port
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "states today's answer for each of them, for every filter and grouping mode that `docs/ocsf-aws-mapping.md` says would differ"
+**Decided:** the tests also state that `contains: "null"` finds a flow record without a port. The document does not list this, and is not changed here.
+**Type:** interpretation
+**Why:** `contains` in `network_search` is a listed filter and `NODATA` is a listed record, so the answer is inside the criterion. To switch, delete one test.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 4. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
