@@ -265,7 +265,7 @@ in `user`. All other paths are the same.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
 | `region` | `cloud.region` | `cloud.region` | |
 | `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
-| `errorsOnly` | `status_id` | `status_id` | Failure (2). For now the tools read `status_code` instead, which gives the answers from before the conversion. See "What `status_id` says" and "Where results would differ from today". |
+| `errorsOnly` | `status_id` | `status_id` | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `principal` paths. |
 | `limit` | None | None | Limits how many results come back. It is not part of an event. |
 
@@ -635,7 +635,8 @@ region in S3 access and flow logs, and a severity in any log other than GuardDut
 
 ## Where results would differ from today
 
-The tools answer as they did before the conversion, except for the inputs in the second table.
+The tools answer as they did before the conversion, except for the inputs in the
+second table and the filter in the third.
 
 ### Points that the conversion handles
 
@@ -644,7 +645,6 @@ column says what they do.
 
 | Tool and filter | Before | With OCSF alone | Since the conversion |
 |---|---|---|---|
-| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Finds events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it misses them. | `status_id` is Failure (2) for them too, so it finds them. | No difference. The filter reads `status_code`, so it still misses them. Their events are marked as failures. |
 | `evidence_search`, `evidence_aggregate`: `mutatingOnly` | An event with no `readOnly` value is kept for both `true` and `false`. | Its activity is Unknown (0). The filter has to keep Unknown for both values, and look at `class_uid` as well as `activity_id`, to give the same result. | No difference. The filter does both. |
 | `evidence_search`, `evidence_aggregate`: `principal` | An event that names no caller has the principal `unknown`. That text finds it, and is its key when grouping. | The name is `not provided by source`. `unknown` finds nothing, and the key changes. | No difference. The filter and the grouping use `unknown` when the caller is listed as missing. |
 | `evidence_aggregate`: `eventName`, `region`, `eventSource` | Events without the value are counted under an empty value. | An event without a name is counted under `not provided by source`. A missing region or service is left out of the event, so the grouping has to count those events under a key of its own, or they disappear from the answer. | No difference. A missing value is counted under an empty value. |
@@ -679,6 +679,12 @@ conversion, some of them were shown as values that nobody had recorded, such as 
 | A CloudTrail time that is not text | The search could fail when there was more than one event. When it did not, the value was returned as it was, and a time filter could read it as a date. | A number is returned as text, and a list or an object as empty text. No time filter finds it. | One record must not stop the search. |
 | The start or end of a flow record beyond the range of dates | The search failed. | Returned as written. No time filter finds a record by such a start. | One record must not stop the search. |
 | A `findings.json` that is not a valid JSON list | The search failed with a message that could quote the file. | It fails with a fixed message. | An error must not show content of the evidence. |
+
+### Answers changed on purpose after the conversion
+
+| Tool and filter | Before | Now | Reason |
+|---|---|---|---|
+| `evidence_search`, `evidence_aggregate`: `errorsOnly` | Found only events with an error code. The 16 failed console sign-ins in the demo bundle have only an error message, so it missed them. | Finds every event whose `status_id` is Failure (2), so it finds them too. Their `errorCode` is `null`. | A failed sign-in is often the first sign of an attack, and must not be missing from a search for failures. |
 
 ### Values that come from the original record
 
