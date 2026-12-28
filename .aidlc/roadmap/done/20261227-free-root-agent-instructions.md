@@ -4,11 +4,13 @@ title: "Free the root agent instructions"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-free-root-agent-instructions
 depends_on: [item-20261227-automated-checks]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-28 }
 requirements: [FND-001, FND-002, FND-005]
 milestone: stage-0
 run: autopilot
