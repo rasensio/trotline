@@ -1,0 +1,12 @@
+id: launcher-account-lookup
+type: decision
+name: Look up the launcher's home folder with getent or id -P
+description: bin/sec-tools-server.sh passes USER as a plain argument to getent, then to /usr/bin/id -P
+  when getent is missing or fails, never to eval. The folder is read from the end of the record,
+  because a full name can contain a colon. Names starting with - and numbers are refused first; -- is not used
+  because Alpine getent rejects it.
+confidence: 0.9
+source: bin/sec-tools-server.sh
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T16:05:49.509Z

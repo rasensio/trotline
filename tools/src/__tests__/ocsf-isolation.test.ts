@@ -1,40 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { reachedFrom, read } from "./imports.js";
 import { storedSchema } from "./ocsf/validate.js";
 
-const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
-
-/** Every module a file imports, directly or through others: files of this project and package names. */
-function reachedFrom(entry: string): { files: string[]; packages: string[] } {
-  const files = new Set<string>();
-  const packages = new Set<string>();
-  const queue = [entry];
-  while (queue.length) {
-    const file = queue.pop()!;
-    if (files.has(file)) continue;
-    files.add(file);
-    for (const [, name] of read(file).matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["']([^"']+)["']/g)) {
-      if (!name.startsWith(".")) {
-        packages.add(name);
-        continue;
-      }
-      const path = relative(ROOT, join(ROOT, dirname(file), name));
-      queue.push(existsSync(join(ROOT, path)) ? path : path.replace(/\.js$/, ".ts"));
-    }
-  }
-  return { files: [...files].sort(), packages: [...packages].sort() };
-}
-
-describe("the running server (20261227-ocsf-types-and-validation/AC-18)", () => {
+describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227-normalizer-interface/AC-16)", () => {
   it("loads neither the validator nor the schema copy", () => {
     const { files } = reachedFrom("tools/src/index.ts");
     // Guards against passing because no import was followed.
     expect(files).toEqual(expect.arrayContaining(["tools/src/tools.ts", "tools/src/backends/local-bundle.ts", "catalog/load.ts"]));
     expect(files.filter((file) => /__tests__|third_party/.test(file))).toEqual([]);
-    expect(files.filter((file) => /third_party|ocsf\/schema/.test(read(file)))).toEqual([]);
+    expect(files.filter((file) => /third_party|ocsf\/schema|okta-system-log/.test(read(file)))).toEqual([]);
   });
 
   it("needs no new package", () => {
