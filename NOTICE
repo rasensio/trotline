@@ -52,3 +52,36 @@ EMPLOYEES, DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT
 LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION THEREIN WILL NOT INFRINGE
 ANY RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A
 PARTICULAR PURPOSE.
+
+
+Open Cybersecurity Schema Framework (OCSF)
+------------------------------------------
+
+This project contains material from the Open Cybersecurity Schema Framework,
+version 1.10.0:
+https://github.com/ocsf/ocsf-schema
+at commit 2d209039d9c476ab76e83fb58b6f99374d40a994.
+
+It is licensed under the Apache License, Version 2.0. A copy of the license is in
+third_party/ocsf/LICENSE. These files are derived from it:
+
+  third_party/ocsf/schema.json
+  tools/src/ocsf/types.ts, and the files compiled from it
+
+They were changed from the original: reduced to eight event classes and what those
+classes use, with descriptions and captions removed and inheritance resolved. The
+types were generated from the reduced schema. third_party/ocsf/README.md lists
+every change.
+
+The following is the NOTICE file of OCSF. The "file LICENSE" it names is
+third_party/ocsf/LICENSE here.
+
+Open Cybersecurity Schema Framework
+
+Copyright © OCSF a Series of LF Projects, LLC
+For web site terms of use, trademark policy and other project policies please see https://lfprojects.org.
+
+This project includes the ICD Schema developed by Symantec, a division of Broadcom.
+
+Licensed under the Apache 2 license.
+Refer to the Apache 2 license in the file LICENSE.
