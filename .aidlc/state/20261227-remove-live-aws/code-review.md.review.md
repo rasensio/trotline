@@ -146,18 +146,18 @@ reviewer: aidlc-reviewer
 - **Re-review:** Run again in this pass with the same result: all six packs are "not installed".
 - **Status:** open
 
-## F11: The blocked-phase closing line still asks only for a reply [minor] [open]
+## F11: The blocked-phase closing line still asks only for a reply [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** workflow/system-prompt.md:316, and the same line in adapters/claude-code/prompt.md
 - **Issue:** The F3 fix changed step 2 of "Blocked phase" from "the exact replies" to "the exact steps", because one way out is now a new session, which is not a reply. The closing line the agent must print in step 3 was not changed: `Phase N is blocked: <reason>. <what to reply to unblock it>`. The agent is told to give steps and then to fill a slot that asks for a reply. This is wording only. The session recorded in `test-results.md`, "Run again in review", asked for a new session all the same. No pattern in `guides.test.ts` covers the phrase, and none needs to: it is not live AWS wording.
 - **Suggestion:** Write `<what to do or reply to unblock it>` in `workflow/system-prompt.md` and regenerate `prompt.md` with `compose-prompt.sh`; the existing test for a stale prompt covers the pair. Or mark this `accepted-risk`, citing the recorded session.
-- **Status:** open
+- **Status:** accepted-risk — wording only. In the real session recorded in `test-results.md`, "Run again in review", the closing line asked for a new session or a reply, as it should.
 
-## F12: The warning that an old build keeps live AWS is only in this instance's records [minor] [open]
+## F12: The warning that an old build keeps live AWS is only in this instance's records [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-remove-live-aws/deployment-record.md, "After the merge"; README.md
 - **Issue:** F5 put the consequence in the release plan: after `git pull`, live AWS keeps working until the copy is rebuilt. That file is under `.aidlc/state/`, which a person who pulls `main` does not read. `README.md` holds no "live AWS" text at HEAD, so it gives no upgrade note, and the plan's steps do not say the pull request or merge commit will carry the advice. The refusal messages in `config.ts` and `start.sh` reach a user only after the rebuild, which is the step the warning is about. The exposure is small: the old build does only what it did before the merge, with the credentials the user already gave it.
 - **Suggestion:** Add the three "After the merge" lines to the pull request description when it is opened, and say so in the plan's steps. Or mark this `accepted-risk`: nothing gets worse for a copy that is not rebuilt. Docs-only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (db23967) — the release plan now puts this advice in the pull request description; a record change, so no test can show it.
