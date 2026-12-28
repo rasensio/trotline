@@ -3,11 +3,11 @@
  * See "Reference results" in README.md for when to use it.
  */
 
-import { mkdirSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { referenceQueries } from "./reference-queries.js";
-import { RESULTS_DIR, runQueries } from "./reference-results.js";
+import { RESULTS_DIR, compare, runQueries } from "./reference-results.js";
 
 export async function updateReferenceResults(resultsDir: string = RESULTS_DIR): Promise<void> {
   const answers = await runQueries();
@@ -24,12 +24,9 @@ export async function updateReferenceResults(resultsDir: string = RESULTS_DIR): 
     writeFileSync(path, `${text}\n`);
   }
 
-  // Remove results whose query no longer exists.
-  for (const bundle of new Set(referenceQueries.map((q) => q.bundle))) {
-    for (const entry of readdirSync(join(resultsDir, bundle), { recursive: true, encoding: "utf-8" })) {
-      const file = `${bundle}/${entry}`;
-      if (file.endsWith(".json") && !answers.has(file)) rmSync(join(resultsDir, file));
-    }
+  // Remove results whose query no longer exists: the files compare() calls unexpected.
+  for (const { kind, file } of compare(answers, resultsDir)) {
+    if (kind === "unexpected") rmSync(join(resultsDir, file));
   }
 }
 

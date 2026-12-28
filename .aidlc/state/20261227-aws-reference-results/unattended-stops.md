@@ -73,3 +73,11 @@
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. The previous instance, `20261227-automated-checks`, made the same choice. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 10. The update command cleans the whole results folder — update-removes-all-leftovers
+
+**Source:** `design.md`, Components, 3; code-review F3
+**Instruction:** "removes `.json` files in the two bundle folders that no query matches"
+**Decided:** it removes every `.json` file under `evaluation/reference-results/` that no query matches. `design.md` now says so.
+**Type:** deviation
+**Why:** the comparison already reports all of those files, so before this some stayed reported after an update. It deletes only inside the results folder, and git keeps the old files. No criterion changes.

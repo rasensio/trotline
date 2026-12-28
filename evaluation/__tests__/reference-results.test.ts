@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -388,6 +388,20 @@ describe("update command", () => {
       writeFileSync(join(folder, "demo-incident/dns_search/leftover.json"), "{}\n");
       await updateReferenceResults(folder);
       expect(filesIn(folder)).toEqual(filesIn(RESULTS_DIR));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  // 20261227-aws-reference-results/AC-11, code-review F3
+  it("removes every file the comparison calls unexpected", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "trotline-reference-"));
+    try {
+      const leftovers = ["leftover.json", "removed-incident/dns_search/all.json"];
+      mkdirSync(join(folder, "removed-incident/dns_search"), { recursive: true });
+      for (const file of leftovers) writeFileSync(join(folder, file), "{}\n");
+      await updateReferenceResults(folder);
+      expect(compare(await runQueries(), folder)).toEqual([]);
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

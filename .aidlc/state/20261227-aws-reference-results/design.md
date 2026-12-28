@@ -33,7 +33,7 @@ AC-6, AC-7, AC-8, AC-10. Runs queries and compares answers with a results folder
 
 ### 3. Update command: `update-reference-results.ts`
 
-AC-11. Runs every query first, and stops without touching a file if any call returns an error. Then it writes every result and removes `.json` files in the two bundle folders that no query matches. `package.json` gains one script:
+AC-11. Runs every query first, and stops without touching a file if any call returns an error. Then it writes every result and removes every `.json` file in the results folder that no query matches, the same files the comparison calls unexpected. `package.json` gains one script:
 
 ```json
 "reference:update": "npm run build && node dist/evaluation/update-reference-results.js"
