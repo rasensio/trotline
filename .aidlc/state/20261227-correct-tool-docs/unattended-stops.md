@@ -23,3 +23,19 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 4. The task is done in this session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, not one agent per task.
+**Type:** default
+**Why:** `.aidlc/config.yaml` does not set `task_agents`, so one session is the recommendation. The review phase still checks the whole change.
+
+## 5. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.

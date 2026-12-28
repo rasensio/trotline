@@ -103,6 +103,39 @@ describe("guides", () => {
   );
 });
 
+describe("flow logs in the guides", () => {
+  const GUIDES = ["workflow/README.md", "docs/ARCHITECTURE.md"];
+
+  it.each(GUIDES)("%s says when flow logs can be searched (20261227-correct-tool-docs/AC-1)", (file) => {
+    const items = read(file).split(/\n(?=- |\n)/).filter((block) => /^- .*VPC Flow Logs/.test(block));
+    expect(items).toHaveLength(1);
+    const item = oneLine(items[0]);
+    expect(item).toContain("`network_search`");
+    expect(item).toContain("from `flow-logs.jsonl` when the bundle includes it");
+    expect(item).toContain("An empty result is a visibility gap, not proof that nothing happened.");
+  });
+
+  it("no guide says that flow logs are not read or searched (20261227-correct-tool-docs/AC-2)", () => {
+    const files = ["workflow", "docs"]
+      .flatMap((folder) => allFiles(join(ROOT, folder)))
+      .filter((file) => /\.(md|html)$/.test(file));
+    // Guards against passing on an empty or partial list.
+    expect(files).toEqual(expect.arrayContaining(GUIDES));
+
+    const subject = /flow[- ]logs?\b|network telemetry|network_search/i;
+    const denial = /(n['’]t|\bnot|\bnever|\bcannot) (\w+ ){0,3}(read|search)/i;
+    const wrong = files.flatMap((file) =>
+      read(file)
+        // A sentence ends at a full stop, an HTML tag, a blank line, a list item or a table row.
+        .split(/[.!?]\s|<[^>]+>|\n\s*(?=\n|[-*|] )/)
+        .map(oneLine)
+        .filter((sentence) => subject.test(sentence) && denial.test(sentence))
+        .map((sentence) => `${file}: ${sentence}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe("links in Markdown files", () => {
   const withoutCode = (text: string) => text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "code");
 
