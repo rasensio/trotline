@@ -34,15 +34,26 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
-import { CLOUDTRAIL, loadLines, type LoadedRecord } from "./aws-records.js";
-import { toCloudTrailEvent } from "./aws-shape.js";
+import { CLOUDTRAIL, FLOW_LOGS, RESOLVER_DNS, S3_ACCESS, loadLines, type LoadedRecord } from "./aws-records.js";
+import { toCloudTrailEvent, toDnsQuery, toFlowLog, toS3AccessLog } from "./aws-shape.js";
 import {
   accountOf,
+  bucketOf,
   callerOf,
   errorCodeOf,
+  flowActionOf,
+  flowSourceOf,
+  flowTargetOf,
+  flowTargetPortOf,
+  instanceOf,
+  isFailure,
+  keyOf,
   operationOf,
+  queryNameOf,
   readOnlyOf,
   regionOf,
+  s3OperationOf,
+  s3SourceOf,
   serviceOf,
   sourceAddressOf,
   userAgentOf,
@@ -171,71 +182,51 @@ export class LocalBundleBackend implements EvidenceBackend {
     return list;
   }
 
-  private dns: DnsQuery[] | null = null;
-  private flows: FlowLog[] | null = null;
-  private s3access: S3AccessLog[] | null = null;
+  private dns: LoadedRecord[] | null = null;
+  private flows: LoadedRecord[] | null = null;
+  private s3access: LoadedRecord[] | null = null;
 
   async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
-    if (this.dns === null) {
-      this.dns = readJsonlRaw(join(this.bundleRoot, "dns-queries.jsonl")).map(normalizeDns);
-    }
+    this.dns ??= loadLines(join(this.bundleRoot, "dns-queries.jsonl"), RESOLVER_DNS);
     const w = resolveWindow(query);
+    const needle = query.contains?.toLowerCase();
     const out = this.dns.filter(
-      (d) =>
-        inWindow(d.queryTimestamp, w) &&
-        (!query.sourceIP || d.srcAddr === query.sourceIP || d.srcInstance === query.sourceIP) &&
-        (!query.contains || d.queryName.toLowerCase().includes(query.contains.toLowerCase())),
+      (r) =>
+        inWindow(r.time, w) &&
+        (!query.sourceIP || sourceAddressOf(r) === query.sourceIP || instanceOf(r) === query.sourceIP) &&
+        (!needle || queryNameOf(r).toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100);
+    return out.slice(0, query.limit ?? 100).map(toDnsQuery);
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
-    if (this.flows === null) {
-      this.flows = readJsonlRaw(join(this.bundleRoot, "flow-logs.jsonl")).map(normalizeFlow);
-    }
+    this.flows ??= loadLines(join(this.bundleRoot, "flow-logs.jsonl"), FLOW_LOGS);
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.flows.filter(
-      (f) =>
-        inWindow(f.start, w) &&
-        (!query.sourceIP || f.srcAddr === query.sourceIP || f.dstAddr === query.sourceIP) &&
-        (!query.action || f.action.toUpperCase() === query.action.toUpperCase()) &&
-        (!needle || `${f.srcAddr} ${f.dstAddr} ${f.dstPort}`.toLowerCase().includes(needle)),
+      (r) =>
+        inWindow(r.time, w) &&
+        (!query.sourceIP || flowSourceOf(r) === query.sourceIP || flowTargetOf(r) === query.sourceIP) &&
+        (!query.action || flowActionOf(r).toUpperCase() === query.action.toUpperCase()) &&
+        // A missing port is searched as the text "null".
+        (!needle || `${flowSourceOf(r)} ${flowTargetOf(r)} ${flowTargetPortOf(r)}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100);
+    return out.slice(0, query.limit ?? 100).map(toFlowLog);
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
-    if (this.s3access === null) {
-      this.s3access = readJsonlRaw(join(this.bundleRoot, "s3-access.jsonl")).map(normalizeS3Access);
-    }
+    this.s3access ??= loadLines(join(this.bundleRoot, "s3-access.jsonl"), S3_ACCESS);
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.s3access.filter(
-      (s) =>
-        inWindow(s.time, w) &&
-        (!query.sourceIP || s.remoteIp === query.sourceIP) &&
-        (!query.errorsOnly || (!!s.errorCode && s.errorCode !== "-")) &&
-        (!needle || `${s.bucket} ${s.key} ${s.operation}`.toLowerCase().includes(needle)),
+      (r) =>
+        inWindow(r.time, w) &&
+        (!query.sourceIP || s3SourceOf(r) === query.sourceIP) &&
+        (!query.errorsOnly || isFailure(r)) &&
+        (!needle || `${bucketOf(r)} ${keyOf(r)} ${s3OperationOf(r)}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100);
+    return out.slice(0, query.limit ?? 100).map(toS3AccessLog);
   }
-}
-
-/** Read a JSONL file into raw objects (skips blank/malformed lines). */
-function readJsonlRaw(path: string): Record<string, unknown>[] {
-  if (!existsSync(path)) return [];
-  const out: Record<string, unknown>[] = [];
-  for (const line of readFileSync(path, "utf-8").split("\n")) {
-    const t = line.trim();
-    if (!t) continue;
-    try {
-      out.push(JSON.parse(t) as Record<string, unknown>);
-    } catch {
-      // skip malformed lines
-    }
-  }
-  return out;
 }
 
 /** Normalize a finding: accept both the normalized shape and raw GuardDuty JSON. */
@@ -252,73 +243,5 @@ function normalizeFinding(r: unknown): SecurityFinding {
     resource: (f.resource as string) ?? (res.ResourceType as string) ?? null,
     createdAt: (f.createdAt as string) ?? (f.CreatedAt as string) ?? null,
     raw: f,
-  };
-}
-
-function normalizeDns(r: Record<string, unknown>): DnsQuery {
-  const srcids = (r.srcids as Record<string, unknown>) ?? {};
-  return {
-    queryTimestamp: String(r.query_timestamp ?? ""),
-    queryName: String(r.query_name ?? "").replace(/\.$/, ""),
-    queryType: String(r.query_type ?? ""),
-    rcode: String(r.rcode ?? ""),
-    srcAddr: String(r.srcaddr ?? ""),
-    srcInstance: (srcids.instance as string) ?? null,
-    region: String(r.region ?? ""),
-    raw: r,
-  };
-}
-
-function toIso(epochSeconds: unknown): string {
-  const n = Number(epochSeconds);
-  return Number.isFinite(n) ? new Date(n * 1000).toISOString() : String(epochSeconds ?? "");
-}
-
-function normalizeFlow(r: Record<string, unknown>): FlowLog {
-  const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : null);
-  return {
-    start: toIso(r.start),
-    end: toIso(r.end),
-    interfaceId: String(r["interface-id"] ?? ""),
-    srcAddr: String(r.srcaddr ?? ""),
-    dstAddr: String(r.dstaddr ?? ""),
-    srcPort: num(r.srcport),
-    dstPort: num(r.dstport),
-    protocol: String(r.protocol ?? ""),
-    packets: num(r.packets),
-    bytes: num(r.bytes),
-    action: String(r.action ?? ""),
-    logStatus: String(r["log-status"] ?? ""),
-    raw: r,
-  };
-}
-
-/** Parse S3 access-log time "[28/Aug/2026:16:11:22 +0000]" to ISO 8601. */
-function s3TimeToIso(t: string): string {
-  const m = /\[(\d{2})\/(\w{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})\s/.exec(t ?? "");
-  if (!m) return t ?? "";
-  const months: Record<string, string> = {
-    Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
-    Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12",
-  };
-  const mm = months[m[2]] ?? "01";
-  return `${m[3]}-${mm}-${m[1]}T${m[4]}:${m[5]}:${m[6]}Z`;
-}
-
-function normalizeS3Access(r: Record<string, unknown>): S3AccessLog {
-  const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : null);
-  const err = String(r.error_code ?? "");
-  return {
-    time: s3TimeToIso(String(r.time ?? "")),
-    bucket: String(r.bucket ?? "").replace(/-$/, ""),
-    remoteIp: String(r.remote_ip ?? ""),
-    requester: String(r.requester ?? ""),
-    operation: String(r.operation ?? ""),
-    key: String(r.key ?? ""),
-    httpStatus: String(r.http_status ?? ""),
-    errorCode: err && err !== "-" ? err : null,
-    bytesSent: num(r.bytes_sent),
-    userAgent: String(r.user_agent ?? ""),
-    raw: r,
   };
 }

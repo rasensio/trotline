@@ -7,7 +7,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { cloudTrail } from "../aws/cloudtrail.js";
+import { resolverDns } from "../aws/dns.js";
 import { isFields, text, type Fields } from "../aws/fields.js";
+import { vpcFlowLogs } from "../aws/flow-logs.js";
+import { s3Access } from "../aws/s3-access.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
 
@@ -41,6 +44,9 @@ const timedBy = (normalizer: Normalizer, field: string): AwsSource => ({
 });
 
 export const CLOUDTRAIL = timedBy(cloudTrail, "eventTime");
+export const RESOLVER_DNS = timedBy(resolverDns, "query_timestamp");
+export const FLOW_LOGS = timedBy(vpcFlowLogs, "start");
+export const S3_ACCESS = timedBy(s3Access, "time");
 
 /**
  * Load one record. `asGiven` turns it into what the normalizer takes. Returns undefined when

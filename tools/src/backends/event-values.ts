@@ -6,6 +6,7 @@
  * hold the same words.
  */
 
+import { get } from "../aws/fields.js";
 import type { NetworkEndpoint, OcsfEvent, User } from "../ocsf/types.js";
 import type { LoadedRecord } from "./aws-records.js";
 
@@ -61,3 +62,48 @@ export function readOnlyOf({ event }: LoadedRecord): boolean | null {
 
 /** The error code. A failed sign-in can lack one: see `status_id` for whether an event failed. */
 export const errorCodeOf = ({ event }: LoadedRecord): string | null => event.status_code ?? null;
+
+// --- DNS, flow and S3 access logs ---
+
+/**
+ * What stands in the record for a value that it does not have. S3 and flow logs write "-",
+ * which the event never holds. The tools find these records by "-", and return it.
+ */
+export const writtenGap = ({ raw }: LoadedRecord, field: string): string => (get(raw, field) === "-" ? "-" : "");
+
+export const queryNameOf = ({ event, missing }: LoadedRecord): string =>
+  event.class_uid === 4003 && !missing.has("query.hostname") ? (event.query?.hostname ?? "") : "";
+
+export const instanceOf = ({ event }: LoadedRecord): string | null => sourceEndpoint(event)?.instance_uid ?? null;
+
+export const flowSourceOf = (record: LoadedRecord): string => sourceAddressOf(record) || writtenGap(record, "srcaddr");
+
+export const flowTargetOf = (record: LoadedRecord): string => {
+  const { event, missing } = record;
+  if (missing.has("dst_endpoint.ip")) return writtenGap(record, "dstaddr");
+  return addressIn(event.class_uid === 4001 ? event.dst_endpoint : undefined);
+};
+
+export const flowTargetPortOf = ({ event }: LoadedRecord): number | null =>
+  (event.class_uid === 4001 ? event.dst_endpoint?.port : undefined) ?? null;
+
+/** ACCEPT or REJECT, or the text of any other action. */
+export function flowActionOf(record: LoadedRecord): string {
+  const { event } = record;
+  if (event.action_id === 1) return "ACCEPT";
+  if (event.action_id === 2) return "REJECT";
+  return event.action_id === 99 && event.action ? event.action : writtenGap(record, "action");
+}
+
+export const s3SourceOf = (record: LoadedRecord): string => sourceAddressOf(record) || writtenGap(record, "remote_ip");
+
+/** Never "-", because the hyphen at the end of a bucket name is removed. */
+export const bucketOf = ({ event, missing }: LoadedRecord): string =>
+  event.class_uid === 6005 && !missing.has("databucket.name") ? (event.databucket?.name ?? "") : "";
+
+export const keyOf = (record: LoadedRecord): string =>
+  (record.event.class_uid === 6005 ? record.event.databucket?.file?.path : undefined) ?? writtenGap(record, "key");
+
+export const s3OperationOf = (record: LoadedRecord): string => operationOf(record) || writtenGap(record, "operation");
+
+export const isFailure = ({ event }: LoadedRecord): boolean => event.status_id === 2;
