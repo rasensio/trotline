@@ -16,3 +16,9 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - Stored results that used every search filter still missed part of one: its queries all matched on the same field, so dropping the other two fields would have gone unnoticed. The 25 deliberate breakages tried before the review had not shown this. A test that each searched field is matched alone closed the gap. [test: evaluation/__tests__/reference-results.test.ts] — from 20261227-aws-reference-results, 2026-12-27
 - Test inputs made by changing the letter case of existing values were exact copies when a value had no letters, such as an IP address. The test missed it because it accepted a valid pair from either data set. Requiring the two inputs to differ, in each data set, exposed it. [test: evaluation/__tests__/reference-results.test.ts] — from 20261227-aws-reference-results, 2026-12-27
+
+## 20261227-dependency-advisories — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Updating one package with npm also moved a package it depends on to a newer version, although the old version still met the required range. Comparing the lock file with the design's package list did not reveal it, because the list had been taken from the same result. Comparing each moved package with the range that asks for it did. [observation] — from 20261227-dependency-advisories, 2026-12-28
