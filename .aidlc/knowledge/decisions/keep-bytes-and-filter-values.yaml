@@ -1,0 +1,11 @@
+id: keep-bytes-and-filter-values
+type: decision
+name: Keep bytes and filter values, and convert again on return
+description: "The loader keeps each record as bytes plus the values that filters read, and runs the
+  normalizer again for returned records. This fits 500,000 events in the default memory of Node.js.
+  Reading the file again was rejected: a changed file would not fit its IDs."
+confidence: 0.9
+source: tools/src/backends/aws-records.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-28T21:13:17.770Z
