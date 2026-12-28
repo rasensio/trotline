@@ -102,6 +102,7 @@
 **Decided:** `EnableMFADevice`, `ResyncMFADevice` and `DeactivateMFADevice` are User Management. Creating, deleting or tagging a virtual device is API Activity.
 **Type:** interpretation
 **Why:** a virtual device belongs to no user until it is enabled for one, and these calls name no user, which User Management requires. To switch, add the four names to the list in the mapping document.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 13. The gap words also fill required text without a `name` — missing-text-without-name
 
@@ -110,6 +111,7 @@
 **Decided:** `api.operation`, `finding_info.uid` and `query.hostname` are required text in objects without a `name`. If the record lacks the value, the words go in the field itself.
 **Type:** interpretation
 **Why:** the design does not cover these three. The words state the gap in the same way and are no invented value. AWS records normally have all three. To switch, change the required-field tables in the mapping document.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
 
 ## 14. Session ends after implementation — phase-end-turn
 
