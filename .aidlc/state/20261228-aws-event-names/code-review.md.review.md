@@ -58,3 +58,58 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed, per the brief's check result, so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F8: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (10 commits, head 7306afa); fix commit a43f0d8
+- **Issue:** Read the whole change again from the merge base against `.aidlc/guidance/secure-defaults.md`. Since the first pass, a43f0d8 changed four test files in `tools/src/__tests__/` and 7306afa added only `code-review.md.review.md`. Trust boundaries touched: none. No user input, file path, subprocess, query, secret, authentication, authorization or deserialization code is added or changed. The brief's `git diff --stat main -- tools/src/aws docs evaluation third_party evidence package.json package-lock.json` on 7306afa gave no output, and `git diff --stat main HEAD` over the same paths plus `.github`, `tools/src/__tests__/ocsf` and `ocsf-mapping.test.ts` gave none here. No secret is in the diff: the test records hold example account numbers, documentation addresses and placeholder key IDs. No dependency changes; `npm audit` on 7306afa exited 0 with 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: Two blocks that compare names since the fix carry no criterion comment [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** commit a43f0d8: tools/src/__tests__/aws-cloudtrail.test.ts:346 (assertion at :380); tools/src/__tests__/aws-guardduty.test.ts:149 (assertion at :178)
+- **Issue:** The fix of F4 added `expect(names.activity_id).toBe("Other")` to the block "a CloudTrail event with gaps" and `expect([names.activity_id, names.severity_id]).toEqual(["Create", "Unknown"])` to the block "a finding with gaps". Neither block has the `// Official names: 20261228-aws-event-names/AC-2` comment that every other block comparing names has. The message of a43f0d8 says for F3 that "the comments with criterion IDs name every block that compares names"; that does not hold for these two. Comments only, and both numbers are also compared in blocks that are cited, so no criterion is affected. F3 itself stays resolved: the four changes it asked for are in a43f0d8.
+- **Suggestion:** Add the AC-2 comment above both `describe` lines, or accept it: the comparisons in these two blocks are not the only ones for their numbers. No test can show a comment-only change.
+- **Status:** accepted-risk — comments only. Both numbers are also compared in blocks that have the comment, so no criterion depends on these two.
+
+## F10: No further findings — adversarial, re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (head 7306afa); a43f0d8; requirements.md, design.md, tasks.md, code-complete.md, test-results.md, deployment-record.md, unattended-stops.md; tools/src/aws/*.ts
+- **Issue:** What was checked beyond F9.
+  - **Earlier findings.**
+    - F3, resolved (a43f0d8): confirmed. `git diff 03f0b9d a43f0d8` adds AC-2 to the comment at `aws-cloudtrail.test.ts:70` and a comment above "the class of a CloudTrail event" (:192), "a flow record with gaps" (`aws-flow-logs.test.ts:95`) and "an S3 request with gaps" (`aws-s3-access.test.ts:116`). Its status says why no test can show it.
+    - F4, resolved (a43f0d8): confirmed. `aws-cloudtrail.test.ts:278-279` compares `[1, "Success"]` and :380 compares `"Other"`; the two comments are gone. The fix is itself test code, so the changed assertions are its test, as the status says. The brief's trial bears this out: with Success, Other, High, Create and Unknown replaced in a copy of the schema, the four changed tests all failed, each showing the replaced and the expected name. The three GuardDuty changes (:106-115, :166-178) are outside F4's Section but are the same defect, and the status names them; they trace to F4.
+    - F2, accepted-risk: reasonable for a minor finding. The reason matches design decision 3; the limit is stated in `test-results.md` ("Limit"), `deployment-record.md` ("Known and left as it is") and stop 7 of `unattended-stops.md`. Read against `tools/src/aws/iam-calls.ts`: each of the 11 user and 5 role activity objects is reached by one row of the table at `aws-cloudtrail.test.ts:170-186`, so a wrong number in an activity fails; only a call given another activity in both the code and the document passes. The interpretation was made unattended and no person has confirmed it; that remains for whoever reads stop 7.
+  - **Criteria, read again on 7306afa.**
+    - AC-1: eight whole-`names` comparisons (cloudtrail :95, :113, :129, :145; guardduty :55; dns :46; flow logs :56-63; s3 :55-62).
+    - AC-2: each value the normalizers can give was traced from `cloudtrail.ts`, `iam-calls.ts`, `guardduty.ts`, `dns.ts`, `flow-logs.ts` and `s3-access.ts` to a comparison with a literal name; none is left out, and the table in `requirements.md` omits none.
+    - AC-3: every expected name is a literal; only `convertOne` (`aws-convert.ts:32`) calls `namesIn`.
+    - AC-5, AC-6: the runtime, docs, evaluation and package paths do not differ from `main`. `npm run build` exited 0 and `npm test` exited 0 on 7306afa (macOS, Node 24.15.0: 31 files, 1020 passed; Linux arm64, Node 22.24.0: 1019 passed, 1 skipped).
+  - **Leftover comments.** No name stands only in a comment any more in the five `aws-*.test.ts` files; the comments that remain say more than a name.
+  - **Tests that pass with the code removed.** None: a missing name is `undefined` or the fixed no-name text of `names.ts:8`.
+  - **The soft check.** `expect.soft` (`aws-convert.ts:30`) is reached only from inside running tests, including `ocsf-mapping.test.ts:532`.
+  - **Hunks.** Every hunk in the six test files traces to T1, T2, T3, F3 or F4. The new knowledge entry matches design decisions 1 and 2.
+  - **Records.** a43f0d8 added no test, so the counts stand: 1,020 tests, 16 of them new (`code-complete.md`); 70, 30, 29, 15 and 29 per source file, and the failed-test counts 2, 3, 2, 1, 4 still match the rows holding each number on the head (`test-results.md`). `test-results.md` names f0b85e2 as the tested code and says its phase added only comments; both are still true of that phase, and the later change to four tests is recorded in this file. "Build and test" in `deployment-record.md` is the job name in `.github/workflows/ci.yml`. No claim in the records was made false by the fix, so no copy needed correcting.
+  - **Not repeated.** Unconfirmed: the 89 replaced-name cases, the five AC-4 trials and the `PutUserPolicy` trial ran on f0b85e2 and were not repeated on 7306afa. The commits since changed comments and added assertions to four tests; an added assertion cannot make a failing trial pass. Repeating the trials in a temporary copy of 7306afa would settle it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: No findings — project rules, re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** `.aidlc/guidance/index.yaml` always-read layers, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`
+- **Issue:** Read again `secure-defaults.md` and `lessons-digest.md` (still a stub with no entries); the accessibility and API layers do not apply, since the change has no user interface and no REST API. `.aidlc/context/constitution.md` does not exist. Style guide: the lines added in a43f0d8 use 2-space indentation and camelCase. Decisions: the change agrees with `ocsf-names-of-whole-event.yaml` and `ocsf-names-beside-enum.yaml`, and `aws-tests-get-names-from-convert-one.yaml` states what `convertOne` does. Review skill, step 4: each resolved finding names its commit, and each status gives the line about its test. Lint or docs check: not run, the project has none; `verify.command` is not set, so there is no receipt, as the brief says.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** `aidlc compliance list`
+- **Issue:** No pack installed, per the brief's check result on 7306afa, so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
