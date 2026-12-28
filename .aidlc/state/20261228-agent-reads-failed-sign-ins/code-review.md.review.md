@@ -15,7 +15,7 @@ Reviewer: aidlc-reviewer. First pass. Range: `git diff main...HEAD`, read at `8a
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: A sentence added to the rule's own list item is not caught by the AC-5 test [minor] [open]
+## F2: A sentence added to the rule's own list item is not caught by the AC-5 test [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/guides.test.ts:166-172 (`errorCodeOnly`), and the tests at :195-208
@@ -31,7 +31,7 @@ Reviewer: aidlc-reviewer. First pass. Range: `git diff main...HEAD`, read at `8a
 - **Suggestion:** Do one of these.
   - **Tighten the test:** have `errorCodeOnly` judge each sentence that names the error code after removing the known rule sentences from the block, or require that the block naming `errorCode` equals the joined rule sentences. Add a case with a wrong sentence appended to the rule item.
   - **Accept the limit:** add it to `design.md` Risks and to "Not covered" in `test-results.md`, and correct the other copies of the claim in the same commit.
-- **Status:** open
+- **Status:** resolved (2185f82)
 
 ## F3: Every hunk traces to a task, and the criteria are met [info] [open]
 - **Lens:** adversarial
