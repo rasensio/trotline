@@ -51,6 +51,8 @@ const OPERATIONS = new Map([
   ["REST.GET.BUCKET", LIST],
   ["REST.GET.BUCKETVERSIONS", LIST],
   ["REST.POST.MULTI_OBJECT_DELETE", DELETE],
+  // S3 logs a copy twice. This record is about the object that was read.
+  ["REST.COPY.OBJECT_GET", READ],
 ]);
 const METHODS = new Map([
   ["GET", READ],

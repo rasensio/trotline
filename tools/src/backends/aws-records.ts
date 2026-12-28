@@ -17,7 +17,12 @@ import type { OcsfEvent } from "../ocsf/types.js";
 
 /** One record of the evidence, ready to filter. */
 export interface LoadedRecord {
-  /** Its time is a stand-in when `time` is undefined: read `time`, never `event.time`. */
+  /**
+   * When `time` is undefined, this was made from a copy of the record with a stand-in time. Then
+   * every time in it is invented, also `metadata.original_time`, `raw_data` holds the copy, and
+   * `missing` does not list the time. Such an event must not leave the backend: read `time`,
+   * `timeText` and `raw` instead.
+   */
   event: OcsfEvent;
   missing: ReadonlySet<string>;
   /** Milliseconds since 1970; undefined when the record has no usable time. */

@@ -161,6 +161,8 @@ Neither bundle holds a change to a role.
 - **S3 access logs** follow the operation. The first line that fits decides:
   - `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8).
   - `REST.POST.MULTI_OBJECT_DELETE` is Delete (7).
+  - `REST.COPY.OBJECT_GET` is Read (1). S3 logs a copy twice, and this record is about the
+    object that was read. `REST.COPY.OBJECT` is about the one that was written.
   - The second part of the name is the method. `GET` and `HEAD` are Read (1), `PUT`, `POST`
     and `COPY` are Write (5), and `DELETE` is Delete (7), also in `BATCH.DELETE.OBJECT`.
   - Any other operation is Other (99), and a missing one is Unknown (0).
@@ -223,6 +225,7 @@ fields are left out, because 0 would say that there was no error.
   five logs.
 - **Addresses.** `ip` accepts addresses only. Other text goes to `src_endpoint.svc_name` in
   CloudTrail, and to the `name` of the endpoint in the other logs. It does not count as missing.
+  An IPv6 address with a zone, such as `fe80::1%eth0`, counts as other text.
 - **Protocol.** Text that is no plain number goes to `connection_info.protocol_name`.
 - **Action of a flow record.** Text other than `ACCEPT` or `REJECT` is Other (99), and `action`
   holds that text. A missing action is Unknown (0).
@@ -304,7 +307,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
-| `events[].eventTime` | `time` | `time` | Becomes milliseconds since 1970. |
+| `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
 | `events[].eventSource` | `api.service.name` | `api.service.name` | |
 | `events[].eventName` | `api.operation` | `api.operation` | |
 | `events[].awsRegion` | `cloud.region` | `cloud.region` | |
@@ -367,7 +370,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
-| `records[].queryTimestamp` | `time`, `query_time` | The same value in both. Becomes milliseconds since 1970. |
+| `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
 | `records[].queryName` | `query.hostname` | Without the dot at the end, as today. |
 | `records[].queryType` | `query.type` | |
 | `records[].rcode` | `rcode_id`, `rcode` | `rcode` holds the OCSF name for the number. `NOERROR` becomes 0 and `NoError`. |
@@ -396,7 +399,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
-| `records[].start` | `time`, `start_time` | The same value in both. Becomes milliseconds since 1970. |
+| `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
 | `records[].end` | `end_time` | Becomes milliseconds since 1970. |
 | `records[].interfaceId` | `device.interface_uid` | The record does not say whether the interface is the source or the destination, so it belongs to neither endpoint. |
 | `records[].srcAddr` | `src_endpoint.ip` | |
@@ -430,7 +433,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
-| `records[].time` | `time` | Becomes milliseconds since 1970. |
+| `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
 | `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
 | `records[].remoteIp` | `src_endpoint.ip` | |
 | `records[].requester` | `actor.user.uid` | |
@@ -584,7 +587,7 @@ prove that the call named no user.
 | Required field | Filled with | When the record does not have it |
 |---|---|---|
 | `src_endpoint`, `src_endpoint.ip` | `srcaddr`. OCSF requires `src_endpoint` or `dst_endpoint`. | `src_endpoint.instance_uid` alone is enough. Without both, `src_endpoint.name` is `not provided by source`. |
-| `query.hostname` | `query_name` | `not provided by source` |
+| `query.hostname` | `query_name`, without the dot at the end. The root name `.` becomes empty text, and does not count as missing. | `not provided by source` |
 
 ### Network Activity (4001)
 

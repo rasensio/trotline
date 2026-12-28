@@ -37,7 +37,7 @@ The five AWS sources are now converted to OCSF events. The tools filter, group a
 |---|---|
 | `local-bundle.test.ts`, `log-sources.test.ts` | `listFindings` now returns `{ total, findings }` |
 | `ocsf-mapping.test.ts` | The same in its stand-in backend; one section heading; new tests for AC-16 |
-| `ocsf-isolation.test.ts` | The check for `third_party` now ignores block comments, because `ocsf/types.ts` names that folder in its header. This makes an existing check less strict. New tests for AC-15 and AC-17 |
+| `ocsf-isolation.test.ts` | The check for `third_party` ignores the first comment of `ocsf/types.ts`, which names that folder. It still reads every other file in full. New tests for AC-15 and AC-17 |
 | `time-window.test.ts` | One test added |
 
 Choices made without a person are entries 10 to 12 in `unattended-stops.md`. Entry 10 departs from a detail of the design.

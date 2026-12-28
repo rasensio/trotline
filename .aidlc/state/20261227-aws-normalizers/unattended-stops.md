@@ -127,3 +127,4 @@
 **Decided:** wrote none. The release plan is in `deployment-record.md`, and the docs were already updated during implementation and testing.
 **Type:** interpretation
 **Why:** the repository has no blog, no blog post files and no instruction to write them. Starting one would go beyond the roadmap item. Earlier instances made the same choice. To switch, say where posts belong and add one.
+**Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)

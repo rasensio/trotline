@@ -8,8 +8,8 @@ describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227
     // Guards against passing because no import was followed.
     expect(files).toEqual(expect.arrayContaining(["tools/src/tools.ts", "tools/src/backends/local-bundle.ts", "catalog/load.ts"]));
     expect(files.filter((file) => /__tests__|third_party/.test(file))).toEqual([]);
-    // The generated types name the schema copy in a comment, which loads nothing.
-    const code = (file: string) => read(file).replace(/\/\*[\s\S]*?\*\//g, "");
+    // The generated types name the schema copy in their first comment, which loads nothing.
+    const code = (file: string) => (file === "tools/src/ocsf/types.ts" ? read(file).replace(/^\/\*[\s\S]*?\*\//, "") : read(file));
     expect(files.filter((file) => /third_party|ocsf\/schema|okta-system-log/.test(code(file)))).toEqual([]);
   });
 

@@ -81,7 +81,7 @@ The document gets each of these rules in the same change (AC-3, AC-6, AC-16).
 | DNS result | A table from the names in the log, such as `NXDOMAIN`, to the OCSF numbers and names. An unknown code is Other (99) with its own text. |
 | Flow action other than `ACCEPT` or `REJECT` | Missing: Unknown (0). Any other text: Other (99) with that text. |
 | Protocol that is no number | `connection_info.protocol_name` |
-| S3 operations | `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8). Then by method: `GET` and `HEAD` are Read (1), `PUT`, `POST` and `COPY` are Write (5), `DELETE` is Delete (7). `BATCH.DELETE.…` and `REST.POST.MULTI_OBJECT_DELETE` are Delete. All others are Other (99). |
+| S3 operations | `REST.GET.BUCKET` and `REST.GET.BUCKETVERSIONS` are List (8). Then by method: `GET` and `HEAD` are Read (1), `PUT`, `POST` and `COPY` are Write (5), `DELETE` is Delete (7). `BATCH.DELETE.…` and `REST.POST.MULTI_OBJECT_DELETE` are Delete. `REST.COPY.OBJECT_GET`, the source of a copy, is Read (code-review F2). All others are Other (99). |
 | Fields without a row | They stay in `raw_data` only. `eventCategory` goes to `unmapped`. |
 
 The meaning of every number was checked in the OCSF source at the pinned commit `2d20903`, and the GuardDuty levels in the AWS user guide, both on 2026-12-28.
@@ -164,6 +164,8 @@ AC-8. Small functions that read one value from a `LoadedRecord`, for the filters
 
 No other value is read from the original.
 
+**Since implementation:** two more are, the readable `end` of a flow record that is not in seconds, and an S3 `http_status` that is not a plain number. See entry 10 in `unattended-stops.md`. The current list is in the mapping document, "Values that come from the original record".
+
 ### 4. The way back: `tools/src/backends/aws-shape.ts` (new, removed in Stage 2)
 
 AC-11, AC-12, AC-14. One function per source turns a `LoadedRecord` into today's type: `toCloudTrailEvent`, `toFinding`, `toDnsQuery`, `toFlowLog`, `toS3AccessLog`. Fields keep today's order, because the stored results compare the full text. They run after filtering and cutting, so only returned records are translated.
@@ -202,6 +204,8 @@ Neither sample nor the fixture for records with gaps contains any of these. Each
 | A finding whose score is not a number | Severity `null` | Severity `0` |
 | An S3 time with an unknown month | Read as January | Unreadable: returned as written |
 | A CloudTrail time that is not text, or a flow time beyond the range of dates | The whole search fails | The record is returned without a usable time |
+
+**Since implementation:** the list is longer. See entry 11 in `unattended-stops.md`. The current list is in the mapping document, "Answers that did change".
 
 Every existing row of the differences table is marked "no difference". A fourth column, "Since the conversion", says so for each row.
 
