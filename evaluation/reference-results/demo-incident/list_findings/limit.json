@@ -5,6 +5,9 @@
   "count": 2,
   "findings": [
     {
+      "original": {
+        "id": "075e7fa2b188044b133ea2f21596023c"
+      },
       "id": "17802100373fa4992565692f0961f23b",
       "type": "CryptoCurrency:EC2/BitcoinTool.B!DNS",
       "severity": 8,
@@ -32,6 +35,9 @@
       }
     },
     {
+      "original": {
+        "id": "3f77a94b2f280f73bb996bc054235244"
+      },
       "id": "6ec9dac8e32e4930e06b509b66d96f50",
       "type": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B",
       "severity": 5,

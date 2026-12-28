@@ -4,6 +4,9 @@
   "count": 4,
   "events": [
     {
+      "original": {
+        "id": "978c8a89d7bb0937da55eac3baf3b225"
+      },
       "eventTime": "2026-08-28T16:14:38Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListUsers",
@@ -49,6 +52,9 @@
       }
     },
     {
+      "original": {
+        "id": "c7c0582fb4c57b1d7d0543194a141628"
+      },
       "eventTime": "2026-08-28T16:14:39Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListRoles",
@@ -94,6 +100,9 @@
       }
     },
     {
+      "original": {
+        "id": "91f66c4efeae1a4438708150ad0ee4cd"
+      },
       "eventTime": "2026-08-28T16:14:40Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListAttachedUserPolicies",
@@ -141,6 +150,9 @@
       }
     },
     {
+      "original": {
+        "id": "17772193991bbab88eaae6e0b8f78a1e"
+      },
       "eventTime": "2026-08-28T16:14:41Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "ListAccessKeys",

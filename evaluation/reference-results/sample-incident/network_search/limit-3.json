@@ -5,6 +5,9 @@
   "count": 3,
   "records": [
     {
+      "original": {
+        "id": "a89f2285e462de8810f21b72fb1a265a"
+      },
       "start": "2026-08-28T15:45:23.000Z",
       "end": "2026-08-28T15:45:48.000Z",
       "interfaceId": "eni-0b1a2b3c4d5e6f708",
@@ -35,6 +38,9 @@
       }
     },
     {
+      "original": {
+        "id": "fd37091dd1971a674cfbec6c126be5fa"
+      },
       "start": "2026-08-28T15:45:23.000Z",
       "end": "2026-08-28T15:45:48.000Z",
       "interfaceId": "eni-0b1a2b3c4d5e6f708",
@@ -65,6 +71,9 @@
       }
     },
     {
+      "original": {
+        "id": "4cd5e5cd82f8da34ce8659ff7570dc63"
+      },
       "start": "2026-08-28T15:45:23.000Z",
       "end": "2026-08-28T15:45:48.000Z",
       "interfaceId": "eni-0b1a2b3c4d5e6f708",

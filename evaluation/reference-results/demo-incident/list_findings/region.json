@@ -5,6 +5,9 @@
   "count": 1,
   "findings": [
     {
+      "original": {
+        "id": "075e7fa2b188044b133ea2f21596023c"
+      },
       "id": "17802100373fa4992565692f0961f23b",
       "type": "CryptoCurrency:EC2/BitcoinTool.B!DNS",
       "severity": 8,

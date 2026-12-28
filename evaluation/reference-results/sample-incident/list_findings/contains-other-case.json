@@ -5,6 +5,9 @@
   "count": 1,
   "findings": [
     {
+      "original": {
+        "id": "730fb14cb1eb65a1e8dbf4ab1053605a"
+      },
       "id": "02d00d9f9ecd644950144881f7c45f4c",
       "type": "Exfiltration:S3/AnomalousBehavior",
       "severity": 8,

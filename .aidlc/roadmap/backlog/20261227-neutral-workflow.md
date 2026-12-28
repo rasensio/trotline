@@ -12,7 +12,7 @@ history:
 requirements: [WRK-001, WRK-002, WRK-003, WRK-004]
 milestone: stage-2
 run: autopilot
-priority: 9
+priority: 6
 ---
 # Remove vendor wording from the investigation workflow
 

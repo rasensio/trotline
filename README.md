@@ -70,7 +70,7 @@ and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with eight read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
   - `evidence_search`: search CloudTrail events
   - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
   - `query_state`: list IAM users, access keys, and roles, EC2 instances, and S3 buckets
@@ -78,12 +78,17 @@ and prioritized remediation.
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs
+  - `get_original`: return the unmodified log record behind any event or finding
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. For a source the bundle leaves out, a tool returns no records rather
   than failing. The agent treats that as a visibility gap to flag, not as proof the
   environment is clean.
+
+  Results also say what the evidence lacks. A detail that the log did not supply is shown as
+  `not provided by source`, never as an empty value. When records of a source could not be
+  read, every answer from it includes `coverage`, with their number.
 
   Evidence results include the AWS account ID the evidence comes from, so the agent
   can stop if the bundle is from the wrong account.
@@ -164,8 +169,14 @@ example of the format):
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
 shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required. For any source
 you leave out, the tools return no records rather than an error, and the agent treats
-that as a visibility gap. Malformed lines are skipped. Compare any file against
+that as a visibility gap. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
+
+A line that is not a JSON object does not stop the investigation. It is in no answer, but every
+answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
+without a usable time (`noUsableTime`), which a time filter cannot find. An answer without
+`coverage` means that every record in the files was read. If `findings.json` as a whole is not a
+valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example

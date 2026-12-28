@@ -4,11 +4,12 @@ title: "Report originals, missing fields and unreadable records"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-evidence-honesty
 depends_on: [item-20261227-aws-normalizers]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
 requirements: [NOR-006, NOR-007, NOR-008]
 milestone: stage-1
 run: autopilot

@@ -12,7 +12,7 @@ history:
 requirements: [CAT-001, CAT-002, CAT-003, LIC-001]
 milestone: stage-3
 run: autopilot
-priority: 12
+priority: 9
 ---
 # Generate the technique catalog from official ATT&CK data
 

@@ -7,8 +7,33 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
+import type { GapWords } from "./gap-words.js";
+
+/** The logs and findings that evidence can hold. */
+export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
+
+/** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
+export type Gap = "notProvided" | "notReadable";
+
+/**
+ * What every returned event has, whichever source it comes from.
+ *
+ * A field with a gap holds one of the texts in gap-words.ts. Fields that can be null are the
+ * exception: null is an answer there, such as a call without an error.
+ */
+export interface ReturnedEvent {
+  /** `getOriginal` returns the unmodified record for this ID. */
+  original: { id: string };
+  /** Names of the fields that the source did not supply. Left out when there are none. */
+  notProvided?: string[];
+  /** Names of the fields that cannot be read. A time is still returned as written. */
+  notReadable?: string[];
+  /** The parsed original, in the shape of its source. */
+  raw: Record<string, unknown>;
+}
+
 /** A normalized CloudTrail event (management or data). */
-export interface CloudTrailEvent {
+export interface CloudTrailEvent extends ReturnedEvent {
   eventTime: string; // ISO 8601
   eventSource: string; // e.g. "iam.amazonaws.com"
   eventName: string; // e.g. "CreateAccessKey"
@@ -16,16 +41,14 @@ export interface CloudTrailEvent {
   sourceIPAddress: string;
   userAgent: string;
   eventCategory: "Management" | "Data" | string;
-  readOnly: boolean | null;
+  readOnly: boolean | GapWords;
   errorCode: string | null;
   /** Principal identifier (ARN or username) extracted from userIdentity. */
   principal: string;
   /** Access key id used, if present. */
   accessKeyId: string | null;
   /** Account id the event was recorded in. */
-  recipientAccountId: string | null;
-  /** Original raw record, backend-specific shape. */
-  raw: Record<string, unknown>;
+  recipientAccountId: string;
 }
 
 /** Filters for searching CloudTrail evidence. Fields combine with AND. */
@@ -55,16 +78,15 @@ export interface EventQuery {
 }
 
 /** A GuardDuty-style finding. */
-export interface SecurityFinding {
+export interface SecurityFinding extends ReturnedEvent {
   id: string;
   type: string;
-  severity: number; // GuardDuty numeric severity
+  severity: number | GapWords; // GuardDuty numeric severity
   title: string;
   description: string;
   region: string;
-  resource: string | null;
-  createdAt: string | null;
-  raw: Record<string, unknown>;
+  resource: string;
+  createdAt: string;
 }
 
 /** Filters for listing findings. Fields combine with AND. */
@@ -84,7 +106,7 @@ export interface FindingQuery {
 }
 
 /** A Route 53 Resolver DNS query-log record (normalized). */
-export interface DnsQuery {
+export interface DnsQuery extends ReturnedEvent {
   queryTimestamp: string;
   queryName: string;
   queryType: string;
@@ -92,28 +114,26 @@ export interface DnsQuery {
   srcAddr: string;
   srcInstance: string | null;
   region: string;
-  raw: Record<string, unknown>;
 }
 
 /** A VPC Flow Log record (normalized; default v2 fields). */
-export interface FlowLog {
+export interface FlowLog extends ReturnedEvent {
   start: string; // ISO 8601
   end: string; // ISO 8601
   interfaceId: string;
   srcAddr: string;
   dstAddr: string;
-  srcPort: number | null;
-  dstPort: number | null;
+  srcPort: number | GapWords;
+  dstPort: number | GapWords;
   protocol: string;
-  packets: number | null;
-  bytes: number | null;
+  packets: number | GapWords;
+  bytes: number | GapWords;
   action: string; // ACCEPT | REJECT
   logStatus: string;
-  raw: Record<string, unknown>;
 }
 
 /** An S3 server access log record (normalized). */
-export interface S3AccessLog {
+export interface S3AccessLog extends ReturnedEvent {
   time: string; // ISO 8601
   bucket: string;
   remoteIp: string;
@@ -124,7 +144,6 @@ export interface S3AccessLog {
   errorCode: string | null;
   bytesSent: number | null;
   userAgent: string;
-  raw: Record<string, unknown>;
 }
 
 /** Filters for DNS / flow / S3-access queries. All optional; AND-combined. */
@@ -156,15 +175,27 @@ export type AggregationMode = "eventName" | "principal" | "sourceIP" | "region" 
 export interface AggregationBucket {
   key: string;
   count: number;
+  /**
+   * Set for the group of events without the value, and for those whose value cannot be read.
+   * A log can hold the words in `key`, so only this says that it is a gap.
+   */
+  gap?: Gap;
 }
 
 /** How complete the evidence behind a query is. */
 export interface EvidenceCoverage {
   complete: boolean;
-  requestedStart: string;
-  requestedEnd: string;
+  /** For backends that load a period: the period that the query needs. */
+  requestedStart?: string;
+  requestedEnd?: string;
   /** When incomplete: earliest event time actually loaded. */
   loadedFrom?: string;
+  /** Records of the source that could not be parsed. They are in no answer. */
+  notParsed?: number;
+  /** Records of the source whose kind is not known. They are in no answer. */
+  unknownKind?: number;
+  /** Records of the source without a usable time. No time filter finds them. */
+  noUsableTime?: number;
   /** When incomplete: plain-language explanation for the agent. */
   note?: string;
 }
@@ -177,16 +208,18 @@ export interface EvidenceBackend {
   readonly name: string;
 
   /**
-   * Optional: report whether the evidence for a query was fully loaded. For backends
-   * that can truncate; the local bundle reads whole files and omits it.
+   * Optional: report whether the evidence of a source was fully loaded and could be read.
    */
-  coverage?(query: EventQuery): Promise<EvidenceCoverage>;
+  coverage?(source: EvidenceSource, query: EventQuery | FindingQuery | LogQuery): Promise<EvidenceCoverage>;
 
   /**
    * The AWS account ID the evidence comes from, or "unknown" if it cannot be
    * determined. Never throws.
    */
   account(): Promise<string>;
+
+  /** The unmodified source record behind an event, or undefined when no record has this ID. */
+  getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;
 
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;

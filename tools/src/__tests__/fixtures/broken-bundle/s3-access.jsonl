@@ -1,0 +1,9 @@
+{"bucket":"examplebucket","time":"[28/Aug/2026:12:00:00 +0000]","remote_ip":"198.51.100.10","requester":"alex","request_id":"good-1","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}
+{"bucket":"examplebucket","time":"[28/Aug/2026:12:00:00 +0000]","remote_ip":"198.51.100.10","requester":"alex","request_id":"cut-off","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"
+{}}
+true
+{"bucket":"examplebucket","time":"[28/Aug/2026:12:00:00 +0000]","remote_ip":"198.51.100.10","requester":"alex","request_id":"good-2","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}
+[{"bucket":"examplebucket"}]
+{"bucket":
+{"bucket":"examplebucket","time":"-","remote_ip":"198.51.100.10","requester":"alex","request_id":"no-time","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}
+{"bucket":"examplebucket","time":"later","remote_ip":"198.51.100.10","requester":"alex","request_id":"unreadable-time","operation":"REST.GET.OBJECT","key":"report.csv","http_status":"200","error_code":"-","bytes_sent":"300","user_agent":"example-agent"}

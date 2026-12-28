@@ -4,6 +4,9 @@
   "count": 5,
   "events": [
     {
+      "original": {
+        "id": "7ebf58aa7f21c39045bb6b4963e4b4c5"
+      },
       "eventTime": "2026-08-28T16:14:44Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "DescribeInstances",
@@ -52,6 +55,9 @@
       }
     },
     {
+      "original": {
+        "id": "4403ac3f113e6ca3c4646c447e913446"
+      },
       "eventTime": "2026-08-28T16:15:06Z",
       "eventSource": "ec2.amazonaws.com",
       "eventName": "RunInstances",
@@ -117,6 +123,9 @@
       }
     },
     {
+      "original": {
+        "id": "8131a2b2ef4e84a45749d044bf2e9ebf"
+      },
       "eventTime": "2026-08-28T16:19:09Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -175,6 +184,9 @@
       }
     },
     {
+      "original": {
+        "id": "3580a1107123cbff1d3facdb45e61210"
+      },
       "eventTime": "2026-08-28T16:19:11Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",
@@ -233,6 +245,9 @@
       }
     },
     {
+      "original": {
+        "id": "bfa76b076eee087e44ddac58076ee5ad"
+      },
       "eventTime": "2026-08-28T16:19:13Z",
       "eventSource": "bedrock.amazonaws.com",
       "eventName": "InvokeModel",

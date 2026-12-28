@@ -5,6 +5,9 @@
   "count": 312,
   "records": [
     {
+      "original": {
+        "id": "759b3677d7dd1ac05647b5884451dd7e"
+      },
       "queryTimestamp": "2026-11-16T00:00:03Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -32,6 +35,9 @@
       }
     },
     {
+      "original": {
+        "id": "bb89a10040701b97eeccf46e2d39c7e9"
+      },
       "queryTimestamp": "2026-11-16T00:15:09Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -59,6 +65,9 @@
       }
     },
     {
+      "original": {
+        "id": "c28e3982d592c64df641381c11b9b880"
+      },
       "queryTimestamp": "2026-11-16T00:27:52Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -86,6 +95,9 @@
       }
     },
     {
+      "original": {
+        "id": "60db412c67e05fdc556ffe6ec68d0a6f"
+      },
       "queryTimestamp": "2026-11-16T00:38:24Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -113,6 +125,9 @@
       }
     },
     {
+      "original": {
+        "id": "185c1bd09d3a1c8bedccba28ede6e80f"
+      },
       "queryTimestamp": "2026-11-16T00:52:19Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -140,6 +155,9 @@
       }
     },
     {
+      "original": {
+        "id": "f76b935375350753eedbc13ca60c2f5b"
+      },
       "queryTimestamp": "2026-11-16T01:02:45Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -167,6 +185,9 @@
       }
     },
     {
+      "original": {
+        "id": "6d7b65d7ef608d3688f07878fb75703b"
+      },
       "queryTimestamp": "2026-11-16T01:13:50Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -194,6 +215,9 @@
       }
     },
     {
+      "original": {
+        "id": "25e6c01750357c6a4567e68bd45ef875"
+      },
       "queryTimestamp": "2026-11-16T01:25:11Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -221,6 +245,9 @@
       }
     },
     {
+      "original": {
+        "id": "df94b1079ba81c0ffdc18b4eb5ad8c80"
+      },
       "queryTimestamp": "2026-11-16T01:39:23Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -248,6 +275,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b35a6e6ca403033de5fab3132065fe6"
+      },
       "queryTimestamp": "2026-11-16T01:49:41Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -275,6 +305,9 @@
       }
     },
     {
+      "original": {
+        "id": "bbb67b4b0a91b98cfb2525d16035dab3"
+      },
       "queryTimestamp": "2026-11-16T02:04:26Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -302,6 +335,9 @@
       }
     },
     {
+      "original": {
+        "id": "bcbdc031227820f85a485e99f355bd87"
+      },
       "queryTimestamp": "2026-11-16T02:12:39Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -329,6 +365,9 @@
       }
     },
     {
+      "original": {
+        "id": "03c0394e1f90bddc26e3f516f37c8824"
+      },
       "queryTimestamp": "2026-11-16T02:26:22Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -356,6 +395,9 @@
       }
     },
     {
+      "original": {
+        "id": "9691b3ba628df17bc55e8030f315d38a"
+      },
       "queryTimestamp": "2026-11-16T02:36:42Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -383,6 +425,9 @@
       }
     },
     {
+      "original": {
+        "id": "3ff32c1126953c2ab6d7803d8f336754"
+      },
       "queryTimestamp": "2026-11-16T02:51:34Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -410,6 +455,9 @@
       }
     },
     {
+      "original": {
+        "id": "73af4fba9ecb86e1a3a9ddcbba0a9cdd"
+      },
       "queryTimestamp": "2026-11-16T03:03:02Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -437,6 +485,9 @@
       }
     },
     {
+      "original": {
+        "id": "3e66fbb8446e5b3302a29541d0af2249"
+      },
       "queryTimestamp": "2026-11-16T03:12:20Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -464,6 +515,9 @@
       }
     },
     {
+      "original": {
+        "id": "177c08fc26cb79f0a3e8507af8cf7e54"
+      },
       "queryTimestamp": "2026-11-16T03:26:52Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -491,6 +545,9 @@
       }
     },
     {
+      "original": {
+        "id": "c94e662642726c891f6a5e3ee917dfac"
+      },
       "queryTimestamp": "2026-11-16T03:38:52Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -518,6 +575,9 @@
       }
     },
     {
+      "original": {
+        "id": "ef68ffed05ef7bec33ea026e11e03aac"
+      },
       "queryTimestamp": "2026-11-16T03:49:59Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -545,6 +605,9 @@
       }
     },
     {
+      "original": {
+        "id": "447f7871622462ad480862ccc63ba14b"
+      },
       "queryTimestamp": "2026-11-16T04:04:20Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -572,6 +635,9 @@
       }
     },
     {
+      "original": {
+        "id": "b662975c32fa1e7bb3607b50e8077180"
+      },
       "queryTimestamp": "2026-11-16T04:16:47Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -599,6 +665,9 @@
       }
     },
     {
+      "original": {
+        "id": "25cc73bcd9cfda7ea7c5688612efdc1d"
+      },
       "queryTimestamp": "2026-11-16T04:25:57Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -626,6 +695,9 @@
       }
     },
     {
+      "original": {
+        "id": "65477d3046b9b747ae73c20e9e4b9d48"
+      },
       "queryTimestamp": "2026-11-16T04:38:23Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -653,6 +725,9 @@
       }
     },
     {
+      "original": {
+        "id": "001cf36e12788965a2217e38ae3267ba"
+      },
       "queryTimestamp": "2026-11-16T04:51:02Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -680,6 +755,9 @@
       }
     },
     {
+      "original": {
+        "id": "1dcb91b1b0dda8ebde390aa12d50f203"
+      },
       "queryTimestamp": "2026-11-16T05:01:01Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -707,6 +785,9 @@
       }
     },
     {
+      "original": {
+        "id": "7d23d2ba2c8292a8331e529a4ecbfe7d"
+      },
       "queryTimestamp": "2026-11-16T05:13:24Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -734,6 +815,9 @@
       }
     },
     {
+      "original": {
+        "id": "9fe4cbc681e384b232bec7795c9f911b"
+      },
       "queryTimestamp": "2026-11-16T05:27:12Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -761,6 +845,9 @@
       }
     },
     {
+      "original": {
+        "id": "30bd231fd21cf459e406583426b5dcca"
+      },
       "queryTimestamp": "2026-11-16T05:38:06Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -788,6 +875,9 @@
       }
     },
     {
+      "original": {
+        "id": "000749c2f690cce2a5452a8be435848f"
+      },
       "queryTimestamp": "2026-11-16T05:49:48Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -815,6 +905,9 @@
       }
     },
     {
+      "original": {
+        "id": "0b199f52298864865c9838d9249f59b0"
+      },
       "queryTimestamp": "2026-11-16T06:03:27Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -842,6 +935,9 @@
       }
     },
     {
+      "original": {
+        "id": "e020dccf4781b68bef369a5f2af4fc54"
+      },
       "queryTimestamp": "2026-11-16T06:14:34Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -869,6 +965,9 @@
       }
     },
     {
+      "original": {
+        "id": "8e6c41614676f821b5fdea9363dcf4be"
+      },
       "queryTimestamp": "2026-11-16T06:26:03Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -896,6 +995,9 @@
       }
     },
     {
+      "original": {
+        "id": "0024f7388bd6c8c871258604d18116f8"
+      },
       "queryTimestamp": "2026-11-16T06:40:42Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -923,6 +1025,9 @@
       }
     },
     {
+      "original": {
+        "id": "c267899f53953ae2d778b0bd4d9843d1"
+      },
       "queryTimestamp": "2026-11-16T06:48:46Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -950,6 +1055,9 @@
       }
     },
     {
+      "original": {
+        "id": "f147f932778eeda2cdb4707146a63514"
+      },
       "queryTimestamp": "2026-11-16T07:04:52Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -977,6 +1085,9 @@
       }
     },
     {
+      "original": {
+        "id": "4db163c6eef7f20a0a6666344a2845a1"
+      },
       "queryTimestamp": "2026-11-16T07:15:01Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1004,6 +1115,9 @@
       }
     },
     {
+      "original": {
+        "id": "6eaf80c881a730f0fd0d2730c0dd437e"
+      },
       "queryTimestamp": "2026-11-16T07:27:37Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1031,6 +1145,9 @@
       }
     },
     {
+      "original": {
+        "id": "394db647637bebc787d0866e5947d5f4"
+      },
       "queryTimestamp": "2026-11-16T07:39:11Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1058,6 +1175,9 @@
       }
     },
     {
+      "original": {
+        "id": "e8bb496b607e0c7dfe2e600d4293873b"
+      },
       "queryTimestamp": "2026-11-16T07:49:44Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1085,6 +1205,9 @@
       }
     },
     {
+      "original": {
+        "id": "f1cf2f009223ff699839e925df0e467f"
+      },
       "queryTimestamp": "2026-11-16T08:04:58Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1112,6 +1235,9 @@
       }
     },
     {
+      "original": {
+        "id": "63e55a998142d3c5bbacdb4cfd0cdf7a"
+      },
       "queryTimestamp": "2026-11-16T08:16:21Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1139,6 +1265,9 @@
       }
     },
     {
+      "original": {
+        "id": "03ccd4f3f04a3e1da531406f924a689e"
+      },
       "queryTimestamp": "2026-11-16T08:27:33Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1166,6 +1295,9 @@
       }
     },
     {
+      "original": {
+        "id": "a467b0aca804a981a7598cdfaa93ed64"
+      },
       "queryTimestamp": "2026-11-16T08:39:41Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1193,6 +1325,9 @@
       }
     },
     {
+      "original": {
+        "id": "4205605141be2c2b32061e5b0cca65e7"
+      },
       "queryTimestamp": "2026-11-16T08:51:01Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1220,6 +1355,9 @@
       }
     },
     {
+      "original": {
+        "id": "2f17aa3e762df44d3a62740b32843441"
+      },
       "queryTimestamp": "2026-11-16T09:00:04Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1247,6 +1385,9 @@
       }
     },
     {
+      "original": {
+        "id": "67f8b3826ec25d9e82d743006e6e8401"
+      },
       "queryTimestamp": "2026-11-16T09:15:15Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1274,6 +1415,9 @@
       }
     },
     {
+      "original": {
+        "id": "e1f0372cb4e04be6b28a6e0ded48c2e1"
+      },
       "queryTimestamp": "2026-11-16T09:26:41Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1301,6 +1445,9 @@
       }
     },
     {
+      "original": {
+        "id": "66c156b4a0eb684c5ca152fcf7bd898e"
+      },
       "queryTimestamp": "2026-11-16T09:36:46Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1328,6 +1475,9 @@
       }
     },
     {
+      "original": {
+        "id": "63e4dc91d17f2c288c4a9fd070e91c42"
+      },
       "queryTimestamp": "2026-11-16T09:48:12Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1355,6 +1505,9 @@
       }
     },
     {
+      "original": {
+        "id": "cfa2c87c20905d54e34e39fdb85c0d26"
+      },
       "queryTimestamp": "2026-11-16T10:01:14Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1382,6 +1535,9 @@
       }
     },
     {
+      "original": {
+        "id": "9cfa9aa6043faddc4dbc9a4572d3a9d0"
+      },
       "queryTimestamp": "2026-11-16T10:15:30Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1409,6 +1565,9 @@
       }
     },
     {
+      "original": {
+        "id": "079feb1a0a54ac553a19f833f270507a"
+      },
       "queryTimestamp": "2026-11-16T10:24:59Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1436,6 +1595,9 @@
       }
     },
     {
+      "original": {
+        "id": "d0133a8916ea9c582f63f84dc471bf90"
+      },
       "queryTimestamp": "2026-11-16T10:37:40Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1463,6 +1625,9 @@
       }
     },
     {
+      "original": {
+        "id": "ee86b4b43372deef8e699b9431cd8eb5"
+      },
       "queryTimestamp": "2026-11-16T10:48:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1490,6 +1655,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba1b8f8a9f0bea38a5fea37e040975a7"
+      },
       "queryTimestamp": "2026-11-16T11:00:35Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1517,6 +1685,9 @@
       }
     },
     {
+      "original": {
+        "id": "c6c7f85cf015e4d8e3510dd728f5ffaa"
+      },
       "queryTimestamp": "2026-11-16T11:15:18Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1544,6 +1715,9 @@
       }
     },
     {
+      "original": {
+        "id": "d19910dd9d7bedd90d8bdfb5a773d406"
+      },
       "queryTimestamp": "2026-11-16T11:25:39Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1571,6 +1745,9 @@
       }
     },
     {
+      "original": {
+        "id": "ed40219746b7453d8aca38756196549e"
+      },
       "queryTimestamp": "2026-11-16T11:36:07Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1598,6 +1775,9 @@
       }
     },
     {
+      "original": {
+        "id": "b33366ecf5e536154f356ca548658d9d"
+      },
       "queryTimestamp": "2026-11-16T11:48:28Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1625,6 +1805,9 @@
       }
     },
     {
+      "original": {
+        "id": "026996815c1e936a1ca6a811e528b222"
+      },
       "queryTimestamp": "2026-11-16T12:01:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1652,6 +1835,9 @@
       }
     },
     {
+      "original": {
+        "id": "9436731677dbfa86c2c536edc30627d8"
+      },
       "queryTimestamp": "2026-11-16T12:13:42Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1679,6 +1865,9 @@
       }
     },
     {
+      "original": {
+        "id": "058234cb5463ecebed7e227c2c1954cb"
+      },
       "queryTimestamp": "2026-11-16T12:25:05Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1706,6 +1895,9 @@
       }
     },
     {
+      "original": {
+        "id": "6f14280ddf2dd1c620f523ab6ff1ab88"
+      },
       "queryTimestamp": "2026-11-16T12:38:33Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1733,6 +1925,9 @@
       }
     },
     {
+      "original": {
+        "id": "f3ba4bed894d53527a10841bb9cfdbbe"
+      },
       "queryTimestamp": "2026-11-16T12:49:43Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1760,6 +1955,9 @@
       }
     },
     {
+      "original": {
+        "id": "e0a70a8c89de333584e37bc92748ca50"
+      },
       "queryTimestamp": "2026-11-16T13:02:13Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1787,6 +1985,9 @@
       }
     },
     {
+      "original": {
+        "id": "f55ce17f1e860aef3f400eff1d15d86e"
+      },
       "queryTimestamp": "2026-11-16T13:15:34Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1814,6 +2015,9 @@
       }
     },
     {
+      "original": {
+        "id": "51a18c53059b7f0e174ecee038f35e89"
+      },
       "queryTimestamp": "2026-11-16T13:27:17Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1841,6 +2045,9 @@
       }
     },
     {
+      "original": {
+        "id": "9c08bc864648c5b37f30c1ccf198fbd1"
+      },
       "queryTimestamp": "2026-11-16T13:39:54Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1868,6 +2075,9 @@
       }
     },
     {
+      "original": {
+        "id": "c94379124800482adc762781633f5e59"
+      },
       "queryTimestamp": "2026-11-16T13:51:23Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1895,6 +2105,9 @@
       }
     },
     {
+      "original": {
+        "id": "99db62db0f08d5b3fb696cbff4b0d493"
+      },
       "queryTimestamp": "2026-11-16T14:04:17Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -1922,6 +2135,9 @@
       }
     },
     {
+      "original": {
+        "id": "416a00930481109ef743fe0f50c5659f"
+      },
       "queryTimestamp": "2026-11-16T14:12:21Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1949,6 +2165,9 @@
       }
     },
     {
+      "original": {
+        "id": "0aec1686fb533e02b3729c90ece57028"
+      },
       "queryTimestamp": "2026-11-16T14:27:20Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1976,6 +2195,9 @@
       }
     },
     {
+      "original": {
+        "id": "fd38b6c8261dc1982954c9c8399b6fb5"
+      },
       "queryTimestamp": "2026-11-16T14:36:01Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2003,6 +2225,9 @@
       }
     },
     {
+      "original": {
+        "id": "87f3c80a1735f5e9bb92d17c30b44ac6"
+      },
       "queryTimestamp": "2026-11-16T14:48:48Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2030,6 +2255,9 @@
       }
     },
     {
+      "original": {
+        "id": "fbc693dea710e0d3af6fc7bc074dd4c5"
+      },
       "queryTimestamp": "2026-11-16T15:04:40Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2057,6 +2285,9 @@
       }
     },
     {
+      "original": {
+        "id": "54974f358653a84f7b3d7773497b29db"
+      },
       "queryTimestamp": "2026-11-16T15:15:59Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2084,6 +2315,9 @@
       }
     },
     {
+      "original": {
+        "id": "7de2822ca80300fff5971a023b1bbcce"
+      },
       "queryTimestamp": "2026-11-16T15:24:47Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2111,6 +2345,9 @@
       }
     },
     {
+      "original": {
+        "id": "22fce74cc42dcd3d3910a90c42b9d35d"
+      },
       "queryTimestamp": "2026-11-16T15:38:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2138,6 +2375,9 @@
       }
     },
     {
+      "original": {
+        "id": "3915bec60b9ec36d2fa6f13f59d50655"
+      },
       "queryTimestamp": "2026-11-16T15:52:01Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2165,6 +2405,9 @@
       }
     },
     {
+      "original": {
+        "id": "42e8ba30d3d7fb073e8c7cd1bf8bb785"
+      },
       "queryTimestamp": "2026-11-16T16:02:44Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2192,6 +2435,9 @@
       }
     },
     {
+      "original": {
+        "id": "2bdf73f6de0c861efae2383459dc484c"
+      },
       "queryTimestamp": "2026-11-16T16:12:06Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2219,6 +2465,9 @@
       }
     },
     {
+      "original": {
+        "id": "5306599741248a388653170f66071545"
+      },
       "queryTimestamp": "2026-11-16T16:28:07Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2246,6 +2495,9 @@
       }
     },
     {
+      "original": {
+        "id": "80cc51d5ecca359d6e251c16fd31fc92"
+      },
       "queryTimestamp": "2026-11-16T16:38:36Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2273,6 +2525,9 @@
       }
     },
     {
+      "original": {
+        "id": "bf503bee393b4f3025aa800ad30c2ae6"
+      },
       "queryTimestamp": "2026-11-16T16:50:04Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2300,6 +2555,9 @@
       }
     },
     {
+      "original": {
+        "id": "bb9b46b353c2d3c7167fa980d9e56753"
+      },
       "queryTimestamp": "2026-11-16T17:04:33Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2327,6 +2585,9 @@
       }
     },
     {
+      "original": {
+        "id": "cc60b65ffaae592de1f74580f05e0383"
+      },
       "queryTimestamp": "2026-11-16T17:16:49Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2354,6 +2615,9 @@
       }
     },
     {
+      "original": {
+        "id": "5af37781b33ff17fd91ee70e624d2ea1"
+      },
       "queryTimestamp": "2026-11-16T17:27:44Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2381,6 +2645,9 @@
       }
     },
     {
+      "original": {
+        "id": "d1b28d7f2ec8386cb364d674ec6d8c8a"
+      },
       "queryTimestamp": "2026-11-16T17:40:05Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2408,6 +2675,9 @@
       }
     },
     {
+      "original": {
+        "id": "e6407b7ed12219ff45c2e7d3c47e5d45"
+      },
       "queryTimestamp": "2026-11-16T17:51:06Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2435,6 +2705,9 @@
       }
     },
     {
+      "original": {
+        "id": "e8595b89443b6cceb0b9b806eddcc311"
+      },
       "queryTimestamp": "2026-11-16T18:01:28Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2462,6 +2735,9 @@
       }
     },
     {
+      "original": {
+        "id": "d978aa4e68beb68607bba67d63869c0f"
+      },
       "queryTimestamp": "2026-11-16T18:13:54Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2489,6 +2765,9 @@
       }
     },
     {
+      "original": {
+        "id": "e5879b96b99606a2550ffbcd82d38909"
+      },
       "queryTimestamp": "2026-11-16T18:28:19Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2516,6 +2795,9 @@
       }
     },
     {
+      "original": {
+        "id": "959d0ce48a0ddfdfdf908a17856a3cf3"
+      },
       "queryTimestamp": "2026-11-16T18:39:27Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2543,6 +2825,9 @@
       }
     },
     {
+      "original": {
+        "id": "77d1afb2d8c95e581f8aa935da7b9982"
+      },
       "queryTimestamp": "2026-11-16T18:48:59Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2570,6 +2855,9 @@
       }
     },
     {
+      "original": {
+        "id": "0ba5b16d88b95d2f54702b99257947b5"
+      },
       "queryTimestamp": "2026-11-16T19:04:36Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2597,6 +2885,9 @@
       }
     },
     {
+      "original": {
+        "id": "e54fcc264d7b5ad925b1a4c74ce6d4c0"
+      },
       "queryTimestamp": "2026-11-16T19:15:58Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2624,6 +2915,9 @@
       }
     },
     {
+      "original": {
+        "id": "5d79366258c364b496081354c467ad16"
+      },
       "queryTimestamp": "2026-11-16T19:24:50Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2651,6 +2945,9 @@
       }
     },
     {
+      "original": {
+        "id": "767d410889068ece70fd2e75cf04c6cb"
+      },
       "queryTimestamp": "2026-11-16T19:36:59Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2678,6 +2975,9 @@
       }
     },
     {
+      "original": {
+        "id": "78436b5d130577e1a6a561c622773efa"
+      },
       "queryTimestamp": "2026-11-16T19:49:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2705,6 +3005,9 @@
       }
     },
     {
+      "original": {
+        "id": "00d4e4f51e6c2ce06c3c0296b80f1d97"
+      },
       "queryTimestamp": "2026-11-16T20:00:03Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2732,6 +3035,9 @@
       }
     },
     {
+      "original": {
+        "id": "3feeb4f58e7e1c0fbda765ef6a4f5d68"
+      },
       "queryTimestamp": "2026-11-16T20:12:59Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2759,6 +3065,9 @@
       }
     },
     {
+      "original": {
+        "id": "a10ed98cc59c5028ae9b8233e450e5cf"
+      },
       "queryTimestamp": "2026-11-16T20:28:31Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2786,6 +3095,9 @@
       }
     },
     {
+      "original": {
+        "id": "03783e4f00a39e85f7d115e6df02f3cf"
+      },
       "queryTimestamp": "2026-11-16T20:40:37Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2813,6 +3125,9 @@
       }
     },
     {
+      "original": {
+        "id": "d46606d958f263ef1a5bdbd33c41f71a"
+      },
       "queryTimestamp": "2026-11-16T20:48:37Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2840,6 +3155,9 @@
       }
     },
     {
+      "original": {
+        "id": "e991633ffa67723656434a062beb36c3"
+      },
       "queryTimestamp": "2026-11-16T21:00:28Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2867,6 +3185,9 @@
       }
     },
     {
+      "original": {
+        "id": "614e2153afe32771bc15f584b530c947"
+      },
       "queryTimestamp": "2026-11-16T21:12:47Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2894,6 +3215,9 @@
       }
     },
     {
+      "original": {
+        "id": "3fffb062f109ba8e8fefcc26e748e06e"
+      },
       "queryTimestamp": "2026-11-16T21:27:45Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2921,6 +3245,9 @@
       }
     },
     {
+      "original": {
+        "id": "2d6dc4b45e8b93ad3717b5989d92698e"
+      },
       "queryTimestamp": "2026-11-16T21:37:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -2948,6 +3275,9 @@
       }
     },
     {
+      "original": {
+        "id": "7b38293e3f22391cfcfde123166f1823"
+      },
       "queryTimestamp": "2026-11-16T21:50:05Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -2975,6 +3305,9 @@
       }
     },
     {
+      "original": {
+        "id": "b2cc78c9c459096723171573d0270b64"
+      },
       "queryTimestamp": "2026-11-16T22:00:00Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3002,6 +3335,9 @@
       }
     },
     {
+      "original": {
+        "id": "e70eeff5591948ca5503b9825645837c"
+      },
       "queryTimestamp": "2026-11-16T22:15:43Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3029,6 +3365,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b4cc211ce76e0e8b3c10c628472ceb1"
+      },
       "queryTimestamp": "2026-11-16T22:24:21Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3056,6 +3395,9 @@
       }
     },
     {
+      "original": {
+        "id": "9604bfccd334f2082600d4cec1176ec8"
+      },
       "queryTimestamp": "2026-11-16T22:39:10Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3083,6 +3425,9 @@
       }
     },
     {
+      "original": {
+        "id": "b755b5e4755176fd57cec0293e5ec242"
+      },
       "queryTimestamp": "2026-11-16T22:52:24Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3110,6 +3455,9 @@
       }
     },
     {
+      "original": {
+        "id": "03af654f4c51956d0fe15d1fc429b39a"
+      },
       "queryTimestamp": "2026-11-16T23:03:25Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3137,6 +3485,9 @@
       }
     },
     {
+      "original": {
+        "id": "f6a5189011db06ca4ef10a363461bce6"
+      },
       "queryTimestamp": "2026-11-16T23:12:00Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3164,6 +3515,9 @@
       }
     },
     {
+      "original": {
+        "id": "786469539efd3a2e15d29b5a5a069d88"
+      },
       "queryTimestamp": "2026-11-16T23:25:37Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3191,6 +3545,9 @@
       }
     },
     {
+      "original": {
+        "id": "95a092d7dedb3c3c599154bb600770f5"
+      },
       "queryTimestamp": "2026-11-16T23:40:42Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3218,6 +3575,9 @@
       }
     },
     {
+      "original": {
+        "id": "4e779f7cda36d2cf75e8da30f8917cbc"
+      },
       "queryTimestamp": "2026-11-16T23:49:43Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3245,6 +3605,9 @@
       }
     },
     {
+      "original": {
+        "id": "c9d869dbf4be3b0dbaca93913bb3c8fd"
+      },
       "queryTimestamp": "2026-11-17T00:01:51Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3272,6 +3635,9 @@
       }
     },
     {
+      "original": {
+        "id": "83d2f1bc551051a9f26ebaf9697fa623"
+      },
       "queryTimestamp": "2026-11-17T00:13:18Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3299,6 +3665,9 @@
       }
     },
     {
+      "original": {
+        "id": "e23790b2c15975bbaa848f1efac422d0"
+      },
       "queryTimestamp": "2026-11-17T00:25:17Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3326,6 +3695,9 @@
       }
     },
     {
+      "original": {
+        "id": "c7f86ba403ab1586a78359833d655afb"
+      },
       "queryTimestamp": "2026-11-17T00:37:04Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3353,6 +3725,9 @@
       }
     },
     {
+      "original": {
+        "id": "071b2a0fb6b5a7e2fdc59a49bf399d78"
+      },
       "queryTimestamp": "2026-11-17T00:52:10Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3380,6 +3755,9 @@
       }
     },
     {
+      "original": {
+        "id": "b59cc90a652833c5e36bb88a1c85e194"
+      },
       "queryTimestamp": "2026-11-17T01:02:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3407,6 +3785,9 @@
       }
     },
     {
+      "original": {
+        "id": "3c22d807afd9e59a8b86bd831e34c2f1"
+      },
       "queryTimestamp": "2026-11-17T01:12:05Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3434,6 +3815,9 @@
       }
     },
     {
+      "original": {
+        "id": "96c3bc89ccf8ffd60dde1eb6f3c1eda1"
+      },
       "queryTimestamp": "2026-11-17T01:24:36Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3461,6 +3845,9 @@
       }
     },
     {
+      "original": {
+        "id": "69ef6070c5a16af961fc7b448956e4fe"
+      },
       "queryTimestamp": "2026-11-17T01:40:17Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3488,6 +3875,9 @@
       }
     },
     {
+      "original": {
+        "id": "b068e33cca88302b567942544e0053d3"
+      },
       "queryTimestamp": "2026-11-17T01:49:05Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3515,6 +3905,9 @@
       }
     },
     {
+      "original": {
+        "id": "7f9c118be2e88feb2db48c269fe44f1a"
+      },
       "queryTimestamp": "2026-11-17T02:03:19Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3542,6 +3935,9 @@
       }
     },
     {
+      "original": {
+        "id": "6ed28de2a9d6b4b3ae88c8ce0b3f7b9d"
+      },
       "queryTimestamp": "2026-11-17T02:13:47Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3569,6 +3965,9 @@
       }
     },
     {
+      "original": {
+        "id": "c4a217a91aa6b451b325c15727e75a81"
+      },
       "queryTimestamp": "2026-11-17T02:28:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3596,6 +3995,9 @@
       }
     },
     {
+      "original": {
+        "id": "0da057aed95ca6a644988ae72c15c518"
+      },
       "queryTimestamp": "2026-11-17T02:37:23Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3623,6 +4025,9 @@
       }
     },
     {
+      "original": {
+        "id": "7ccce4958b329c568ea8561ee97bc32a"
+      },
       "queryTimestamp": "2026-11-17T02:49:29Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3650,6 +4055,9 @@
       }
     },
     {
+      "original": {
+        "id": "beb3a156c88796e56060be9d0238e606"
+      },
       "queryTimestamp": "2026-11-17T03:02:14Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3677,6 +4085,9 @@
       }
     },
     {
+      "original": {
+        "id": "d1db5d4fb9ece97ed7585b488bbcab32"
+      },
       "queryTimestamp": "2026-11-17T03:12:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3704,6 +4115,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8bb686c63c59019209333b217182d04"
+      },
       "queryTimestamp": "2026-11-17T03:25:29Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3731,6 +4145,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c1c34da4dfa36050926060cb592ed83"
+      },
       "queryTimestamp": "2026-11-17T03:40:39Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3758,6 +4175,9 @@
       }
     },
     {
+      "original": {
+        "id": "8367ca82fc4b0a675780985441059a40"
+      },
       "queryTimestamp": "2026-11-17T03:48:15Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3785,6 +4205,9 @@
       }
     },
     {
+      "original": {
+        "id": "bc06a4ebd45c3e30095069b56fe935bc"
+      },
       "queryTimestamp": "2026-11-17T04:02:49Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3812,6 +4235,9 @@
       }
     },
     {
+      "original": {
+        "id": "24379eecc0392068558fc8dec7650f01"
+      },
       "queryTimestamp": "2026-11-17T04:15:51Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -3839,6 +4265,9 @@
       }
     },
     {
+      "original": {
+        "id": "701e1ddd2d5b51839292d2f0346b6bc6"
+      },
       "queryTimestamp": "2026-11-17T04:27:52Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3866,6 +4295,9 @@
       }
     },
     {
+      "original": {
+        "id": "b215ee393c957ed73f87953db3d9e977"
+      },
       "queryTimestamp": "2026-11-17T04:36:55Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -3893,6 +4325,9 @@
       }
     },
     {
+      "original": {
+        "id": "7be88a30c2be90b93f0e5302cc0c30fd"
+      },
       "queryTimestamp": "2026-11-17T04:51:05Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3920,6 +4355,9 @@
       }
     },
     {
+      "original": {
+        "id": "e9848da498a09a3378e1ef4fab55fe90"
+      },
       "queryTimestamp": "2026-11-17T05:04:14Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3947,6 +4385,9 @@
       }
     },
     {
+      "original": {
+        "id": "e04c3ea84b601af9d61017b5d23593f5"
+      },
       "queryTimestamp": "2026-11-17T05:14:28Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3974,6 +4415,9 @@
       }
     },
     {
+      "original": {
+        "id": "f04b115ae9f7170c51651e0a9236445d"
+      },
       "queryTimestamp": "2026-11-17T05:27:42Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4001,6 +4445,9 @@
       }
     },
     {
+      "original": {
+        "id": "57cfabff06bea028391c5c7f4e598daf"
+      },
       "queryTimestamp": "2026-11-17T05:37:07Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4028,6 +4475,9 @@
       }
     },
     {
+      "original": {
+        "id": "a1da711e813d1a5120c00e6be0a69935"
+      },
       "queryTimestamp": "2026-11-17T05:50:39Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4055,6 +4505,9 @@
       }
     },
     {
+      "original": {
+        "id": "de6b3189b87f8ded7c5103c1581fec3a"
+      },
       "queryTimestamp": "2026-11-17T06:02:47Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4082,6 +4535,9 @@
       }
     },
     {
+      "original": {
+        "id": "900f51f4536245b460d01c1cb83321d0"
+      },
       "queryTimestamp": "2026-11-17T06:13:13Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4109,6 +4565,9 @@
       }
     },
     {
+      "original": {
+        "id": "747d5867b921e11a8496c912d9e2f6ff"
+      },
       "queryTimestamp": "2026-11-17T06:28:30Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4136,6 +4595,9 @@
       }
     },
     {
+      "original": {
+        "id": "27dbf3cd7cec3c99127cd0b136ae3cc4"
+      },
       "queryTimestamp": "2026-11-17T06:38:34Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4163,6 +4625,9 @@
       }
     },
     {
+      "original": {
+        "id": "82a15152c87e56f6f6e97d63ff92bae2"
+      },
       "queryTimestamp": "2026-11-17T06:48:59Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4190,6 +4655,9 @@
       }
     },
     {
+      "original": {
+        "id": "8f8c9086f1c364d01d46c8fef61b896d"
+      },
       "queryTimestamp": "2026-11-17T07:01:38Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4217,6 +4685,9 @@
       }
     },
     {
+      "original": {
+        "id": "7bf5c8ad26bec196774a9aebcbce1308"
+      },
       "queryTimestamp": "2026-11-17T07:15:22Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4244,6 +4715,9 @@
       }
     },
     {
+      "original": {
+        "id": "50d44ec1641fa56307d778a50e61c6b1"
+      },
       "queryTimestamp": "2026-11-17T07:28:54Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4271,6 +4745,9 @@
       }
     },
     {
+      "original": {
+        "id": "0f5629fc9052d63ec9208549bc03cde8"
+      },
       "queryTimestamp": "2026-11-17T07:36:25Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4298,6 +4775,9 @@
       }
     },
     {
+      "original": {
+        "id": "7d47d20cc8f0114b91954aa5e0a43107"
+      },
       "queryTimestamp": "2026-11-17T07:51:21Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4325,6 +4805,9 @@
       }
     },
     {
+      "original": {
+        "id": "8e476d8032aa59c3db3ee60aaf94d4b1"
+      },
       "queryTimestamp": "2026-11-17T08:04:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4352,6 +4835,9 @@
       }
     },
     {
+      "original": {
+        "id": "6c51e73361dcd7623285fa0a573b9826"
+      },
       "queryTimestamp": "2026-11-17T08:12:22Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4379,6 +4865,9 @@
       }
     },
     {
+      "original": {
+        "id": "cd91f364b3c75d33a4f658b558c1d988"
+      },
       "queryTimestamp": "2026-11-17T08:28:58Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4406,6 +4895,9 @@
       }
     },
     {
+      "original": {
+        "id": "cab406bd3c658121fcfe4a42952f3cfd"
+      },
       "queryTimestamp": "2026-11-17T08:39:08Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4433,6 +4925,9 @@
       }
     },
     {
+      "original": {
+        "id": "c59a6979899355c9bec3ebc582cfa631"
+      },
       "queryTimestamp": "2026-11-17T08:52:33Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4460,6 +4955,9 @@
       }
     },
     {
+      "original": {
+        "id": "784071f1bd780740f2f8fda85248923e"
+      },
       "queryTimestamp": "2026-11-17T09:02:07Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4487,6 +4985,9 @@
       }
     },
     {
+      "original": {
+        "id": "ad9de8f4a869d71cfdb926b8cb4e6359"
+      },
       "queryTimestamp": "2026-11-17T09:14:18Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4514,6 +5015,9 @@
       }
     },
     {
+      "original": {
+        "id": "4b98b565a41354ea97dbe93a62c446f2"
+      },
       "queryTimestamp": "2026-11-17T09:25:46Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4541,6 +5045,9 @@
       }
     },
     {
+      "original": {
+        "id": "eb1ea57c9fc4dddf68ecbfe69f8a8f8a"
+      },
       "queryTimestamp": "2026-11-17T09:37:33Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4568,6 +5075,9 @@
       }
     },
     {
+      "original": {
+        "id": "5994e1c447613a38940e31c9e01bab61"
+      },
       "queryTimestamp": "2026-11-17T09:51:48Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4595,6 +5105,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8fed0fee753f253ba82cedbe4456b23"
+      },
       "queryTimestamp": "2026-11-17T10:02:27Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4622,6 +5135,9 @@
       }
     },
     {
+      "original": {
+        "id": "b55ef9440ba301da6a476e003b4e038d"
+      },
       "queryTimestamp": "2026-11-17T10:16:28Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4649,6 +5165,9 @@
       }
     },
     {
+      "original": {
+        "id": "99bf841518f9fee05bf9edc3745c9315"
+      },
       "queryTimestamp": "2026-11-17T10:24:59Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4676,6 +5195,9 @@
       }
     },
     {
+      "original": {
+        "id": "40ca9bfd905298fe5422b7bc70b4bb1b"
+      },
       "queryTimestamp": "2026-11-17T10:38:13Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4703,6 +5225,9 @@
       }
     },
     {
+      "original": {
+        "id": "0cdc21c18cfba2c0f67ecc1534385cf6"
+      },
       "queryTimestamp": "2026-11-17T10:51:40Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4730,6 +5255,9 @@
       }
     },
     {
+      "original": {
+        "id": "608ad30495f8de843d1700a05de6aaa7"
+      },
       "queryTimestamp": "2026-11-17T11:00:45Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4757,6 +5285,9 @@
       }
     },
     {
+      "original": {
+        "id": "400bce2b951f9911ea2e531a3c8a3aab"
+      },
       "queryTimestamp": "2026-11-17T11:16:00Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4784,6 +5315,9 @@
       }
     },
     {
+      "original": {
+        "id": "1eab75df232db115934f09054d10669e"
+      },
       "queryTimestamp": "2026-11-17T11:24:24Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4811,6 +5345,9 @@
       }
     },
     {
+      "original": {
+        "id": "52ce41fe83c1c9afccf0ebc58e5cd35c"
+      },
       "queryTimestamp": "2026-11-17T11:38:55Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4838,6 +5375,9 @@
       }
     },
     {
+      "original": {
+        "id": "5caf1396aa31506dbeee6dd64bb613c8"
+      },
       "queryTimestamp": "2026-11-17T11:48:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4865,6 +5405,9 @@
       }
     },
     {
+      "original": {
+        "id": "61a60ee0762ba912c0e91d53a2df3683"
+      },
       "queryTimestamp": "2026-11-17T12:00:21Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4892,6 +5435,9 @@
       }
     },
     {
+      "original": {
+        "id": "f72f2b218edded39b7abde277d236984"
+      },
       "queryTimestamp": "2026-11-17T12:15:30Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -4919,6 +5465,9 @@
       }
     },
     {
+      "original": {
+        "id": "982a7c016ef7a894c099f96614f42db7"
+      },
       "queryTimestamp": "2026-11-17T12:24:58Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4946,6 +5495,9 @@
       }
     },
     {
+      "original": {
+        "id": "b774cf0f166f74b4ff3680ddcc06f8b0"
+      },
       "queryTimestamp": "2026-11-17T12:38:23Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -4973,6 +5525,9 @@
       }
     },
     {
+      "original": {
+        "id": "c32f7e89fa9cd2d0b42a3476a6fd1ca4"
+      },
       "queryTimestamp": "2026-11-17T12:48:26Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5000,6 +5555,9 @@
       }
     },
     {
+      "original": {
+        "id": "f10456e1e6075d11d4e9f97ff823589d"
+      },
       "queryTimestamp": "2026-11-17T13:03:17Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5027,6 +5585,9 @@
       }
     },
     {
+      "original": {
+        "id": "82464e136dc1c12c1178ec9f564bd8bb"
+      },
       "queryTimestamp": "2026-11-17T13:13:30Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5054,6 +5615,9 @@
       }
     },
     {
+      "original": {
+        "id": "1ff6b3d7e032b3afd2628159349c0213"
+      },
       "queryTimestamp": "2026-11-17T13:27:12Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5081,6 +5645,9 @@
       }
     },
     {
+      "original": {
+        "id": "7f1405c7aa3d2bb0d23657c6964e350c"
+      },
       "queryTimestamp": "2026-11-17T13:36:19Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5108,6 +5675,9 @@
       }
     },
     {
+      "original": {
+        "id": "ef3b515dcf6956d63c7bcd67d545cdcb"
+      },
       "queryTimestamp": "2026-11-17T13:51:10Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5135,6 +5705,9 @@
       }
     },
     {
+      "original": {
+        "id": "ad91cf3744a428807156083aad1edda8"
+      },
       "queryTimestamp": "2026-11-17T14:01:05Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5162,6 +5735,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b8e590a05a7fb0dd1b888c3dc7af59d"
+      },
       "queryTimestamp": "2026-11-17T14:14:34Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5189,6 +5765,9 @@
       }
     },
     {
+      "original": {
+        "id": "783b02ae413cb1a5ed8570d019d1b247"
+      },
       "queryTimestamp": "2026-11-17T14:25:35Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5216,6 +5795,9 @@
       }
     },
     {
+      "original": {
+        "id": "b8ccb5040c129be33e12559b66ed508c"
+      },
       "queryTimestamp": "2026-11-17T14:38:52Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5243,6 +5825,9 @@
       }
     },
     {
+      "original": {
+        "id": "6d01b2bfeb829af30faf60a013572ef8"
+      },
       "queryTimestamp": "2026-11-17T14:48:44Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5270,6 +5855,9 @@
       }
     },
     {
+      "original": {
+        "id": "55a9c89e8e0eee33716e0449c84ae6ea"
+      },
       "queryTimestamp": "2026-11-17T15:03:46Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5297,6 +5885,9 @@
       }
     },
     {
+      "original": {
+        "id": "0ae2f9660e450b88c043e2cd6cf2f744"
+      },
       "queryTimestamp": "2026-11-17T15:16:47Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5324,6 +5915,9 @@
       }
     },
     {
+      "original": {
+        "id": "8aea29d53e2cf475b8210fad1ca321e0"
+      },
       "queryTimestamp": "2026-11-17T15:26:12Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5351,6 +5945,9 @@
       }
     },
     {
+      "original": {
+        "id": "1a3a57c7be78a3c945a5438409ee907f"
+      },
       "queryTimestamp": "2026-11-17T15:40:14Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5378,6 +5975,9 @@
       }
     },
     {
+      "original": {
+        "id": "753942ba9508904536b9daeb8469cbe2"
+      },
       "queryTimestamp": "2026-11-17T15:52:30Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5405,6 +6005,9 @@
       }
     },
     {
+      "original": {
+        "id": "5cbeef92c6a8c1534429039de2900b60"
+      },
       "queryTimestamp": "2026-11-17T16:03:36Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5432,6 +6035,9 @@
       }
     },
     {
+      "original": {
+        "id": "e8e3aa59b52f070cfa611bc6f04e2d9d"
+      },
       "queryTimestamp": "2026-11-17T16:15:07Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5459,6 +6065,9 @@
       }
     },
     {
+      "original": {
+        "id": "8f085dc2091185847851a7d78790df6d"
+      },
       "queryTimestamp": "2026-11-17T16:27:42Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5486,6 +6095,9 @@
       }
     },
     {
+      "original": {
+        "id": "5b9b97a8b60c98a8a368c09c1ca8d427"
+      },
       "queryTimestamp": "2026-11-17T16:38:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5513,6 +6125,9 @@
       }
     },
     {
+      "original": {
+        "id": "f81b23a70d8095c2107c6d23113d51be"
+      },
       "queryTimestamp": "2026-11-17T16:51:36Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5540,6 +6155,9 @@
       }
     },
     {
+      "original": {
+        "id": "8c4ef62388c3c954340ac73e46b94771"
+      },
       "queryTimestamp": "2026-11-17T17:04:02Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5567,6 +6185,9 @@
       }
     },
     {
+      "original": {
+        "id": "6a0d2a7d5ff9f34fdd809822101f3169"
+      },
       "queryTimestamp": "2026-11-17T17:16:07Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5594,6 +6215,9 @@
       }
     },
     {
+      "original": {
+        "id": "bd9ba05058408c88ab8b1df0551bf43c"
+      },
       "queryTimestamp": "2026-11-17T17:25:08Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5621,6 +6245,9 @@
       }
     },
     {
+      "original": {
+        "id": "56f5306d58306363e20cc0e66bd1a3a3"
+      },
       "queryTimestamp": "2026-11-17T17:37:29Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5648,6 +6275,9 @@
       }
     },
     {
+      "original": {
+        "id": "e0200a871ae7230cf43e5266f846ff59"
+      },
       "queryTimestamp": "2026-11-17T17:52:39Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5675,6 +6305,9 @@
       }
     },
     {
+      "original": {
+        "id": "32e5252c87d954ea562c7c3473e2b819"
+      },
       "queryTimestamp": "2026-11-17T18:04:53Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5702,6 +6335,9 @@
       }
     },
     {
+      "original": {
+        "id": "f22f9565a37f58e75c0298710b822dc7"
+      },
       "queryTimestamp": "2026-11-17T18:15:04Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5729,6 +6365,9 @@
       }
     },
     {
+      "original": {
+        "id": "a06bf15ebac9ded836084739cf3319ee"
+      },
       "queryTimestamp": "2026-11-17T18:24:23Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5756,6 +6395,9 @@
       }
     },
     {
+      "original": {
+        "id": "20b760f2779363a13ff596fff35c2a77"
+      },
       "queryTimestamp": "2026-11-17T18:37:52Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5783,6 +6425,9 @@
       }
     },
     {
+      "original": {
+        "id": "7f64f67221e0ff77017a24c281cb11fe"
+      },
       "queryTimestamp": "2026-11-17T18:48:33Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -5810,6 +6455,9 @@
       }
     },
     {
+      "original": {
+        "id": "d22d16e8048693417d8df31e56890c02"
+      },
       "queryTimestamp": "2026-11-17T19:02:28Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5837,6 +6485,9 @@
       }
     },
     {
+      "original": {
+        "id": "214a59dd5f2f7ea1626a40e48a5149ed"
+      },
       "queryTimestamp": "2026-11-17T19:15:24Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5864,6 +6515,9 @@
       }
     },
     {
+      "original": {
+        "id": "620e37c5067725ad81172a7942a1550a"
+      },
       "queryTimestamp": "2026-11-17T19:28:21Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5891,6 +6545,9 @@
       }
     },
     {
+      "original": {
+        "id": "868251d1a8140b938e10bf938081c691"
+      },
       "queryTimestamp": "2026-11-17T19:39:45Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -5918,6 +6575,9 @@
       }
     },
     {
+      "original": {
+        "id": "d3e08f05b743c31234f511e65c089471"
+      },
       "queryTimestamp": "2026-11-17T19:51:18Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5945,6 +6605,9 @@
       }
     },
     {
+      "original": {
+        "id": "49901313313ac081cbcb219c6b5f4e41"
+      },
       "queryTimestamp": "2026-11-17T20:00:53Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5972,6 +6635,9 @@
       }
     },
     {
+      "original": {
+        "id": "c32e0555e5d221b6c3fd526b9df3aafd"
+      },
       "queryTimestamp": "2026-11-17T20:14:31Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -5999,6 +6665,9 @@
       }
     },
     {
+      "original": {
+        "id": "e40352cf954454f24302f366d8f6a981"
+      },
       "queryTimestamp": "2026-11-17T20:26:16Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6026,6 +6695,9 @@
       }
     },
     {
+      "original": {
+        "id": "9bd82fda1cb9eff0e196a9b40a51f3e0"
+      },
       "queryTimestamp": "2026-11-17T20:38:13Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -6053,6 +6725,9 @@
       }
     },
     {
+      "original": {
+        "id": "a7be8675ef4ecc4e66b9d5132d703a60"
+      },
       "queryTimestamp": "2026-11-17T20:50:41Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -6080,6 +6755,9 @@
       }
     },
     {
+      "original": {
+        "id": "fd65926a77a9265b666a68847712efd8"
+      },
       "queryTimestamp": "2026-11-17T21:03:26Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6107,6 +6785,9 @@
       }
     },
     {
+      "original": {
+        "id": "952536e31d2f1933a94aeff26a44606a"
+      },
       "queryTimestamp": "2026-11-17T21:13:37Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6134,6 +6815,9 @@
       }
     },
     {
+      "original": {
+        "id": "29a0453ebef9ecbe7692365285b5a21f"
+      },
       "queryTimestamp": "2026-11-17T21:27:02Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -6161,6 +6845,9 @@
       }
     },
     {
+      "original": {
+        "id": "c3b85ebb2e512c49133531b2f5f2d098"
+      },
       "queryTimestamp": "2026-11-17T21:36:08Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -6188,6 +6875,9 @@
       }
     },
     {
+      "original": {
+        "id": "f853f7e98471ab0dce02b130633205d2"
+      },
       "queryTimestamp": "2026-11-17T21:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6215,6 +6905,9 @@
       }
     },
     {
+      "original": {
+        "id": "c1183b25ba52dcc5f509b269e987ff64"
+      },
       "queryTimestamp": "2026-11-17T21:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6242,6 +6935,9 @@
       }
     },
     {
+      "original": {
+        "id": "3f1bfb86f38068c9df84988b186d1824"
+      },
       "queryTimestamp": "2026-11-17T21:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6269,6 +6965,9 @@
       }
     },
     {
+      "original": {
+        "id": "fef42a8a3b8aa0cb2e3f3393da4c99d1"
+      },
       "queryTimestamp": "2026-11-17T21:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6296,6 +6995,9 @@
       }
     },
     {
+      "original": {
+        "id": "c0a306079e8fa9f10c83bf18ba0d942a"
+      },
       "queryTimestamp": "2026-11-17T21:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6323,6 +7025,9 @@
       }
     },
     {
+      "original": {
+        "id": "cffb3052ef06ba2b8c8c89b3cdec0944"
+      },
       "queryTimestamp": "2026-11-17T21:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6350,6 +7055,9 @@
       }
     },
     {
+      "original": {
+        "id": "bdb02a166d9d14d7128451f7836a8df0"
+      },
       "queryTimestamp": "2026-11-17T21:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6377,6 +7085,9 @@
       }
     },
     {
+      "original": {
+        "id": "376f881fadce7887079a2ec98521a783"
+      },
       "queryTimestamp": "2026-11-17T21:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6404,6 +7115,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba997caa5faafae8e46e7512452eb537"
+      },
       "queryTimestamp": "2026-11-17T21:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6431,6 +7145,9 @@
       }
     },
     {
+      "original": {
+        "id": "3b2cfb29b47bae72ddaf2bf9ea161937"
+      },
       "queryTimestamp": "2026-11-17T21:51:55Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6458,6 +7175,9 @@
       }
     },
     {
+      "original": {
+        "id": "d162081288ff81b631036f5bd5563a06"
+      },
       "queryTimestamp": "2026-11-17T21:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6485,6 +7205,9 @@
       }
     },
     {
+      "original": {
+        "id": "5810d6521edfef6befdca4407677d8a5"
+      },
       "queryTimestamp": "2026-11-17T21:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6512,6 +7235,9 @@
       }
     },
     {
+      "original": {
+        "id": "9306f926efcb191bd5e7450dd01dc65b"
+      },
       "queryTimestamp": "2026-11-17T21:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6539,6 +7265,9 @@
       }
     },
     {
+      "original": {
+        "id": "acb67e5ebb22f6c3aaa620c6f3fb1457"
+      },
       "queryTimestamp": "2026-11-17T22:01:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6566,6 +7295,9 @@
       }
     },
     {
+      "original": {
+        "id": "02dc7ea03ba18da9c714b32523b9b3c7"
+      },
       "queryTimestamp": "2026-11-17T22:01:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6593,6 +7325,9 @@
       }
     },
     {
+      "original": {
+        "id": "5440b2df27b4e2b3a9d7b23cc211dfcd"
+      },
       "queryTimestamp": "2026-11-17T22:02:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6620,6 +7355,9 @@
       }
     },
     {
+      "original": {
+        "id": "ce97f354ade3be793778727457ee4a1f"
+      },
       "queryTimestamp": "2026-11-17T22:02:13Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6647,6 +7385,9 @@
       }
     },
     {
+      "original": {
+        "id": "148c70f96d2fb41dba7c37587b92eb53"
+      },
       "queryTimestamp": "2026-11-17T22:07:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6674,6 +7415,9 @@
       }
     },
     {
+      "original": {
+        "id": "53484fcc43e192e104d33406ecbbfd83"
+      },
       "queryTimestamp": "2026-11-17T22:07:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6701,6 +7445,9 @@
       }
     },
     {
+      "original": {
+        "id": "2d89b51ff535b5f443d32bec6d65c0e4"
+      },
       "queryTimestamp": "2026-11-17T22:08:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6728,6 +7475,9 @@
       }
     },
     {
+      "original": {
+        "id": "9e5aea352553a2395471064cdae3a70c"
+      },
       "queryTimestamp": "2026-11-17T22:13:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6755,6 +7505,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8ce2e84b26833229d597f18ef995e9a"
+      },
       "queryTimestamp": "2026-11-17T22:13:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6782,6 +7535,9 @@
       }
     },
     {
+      "original": {
+        "id": "595b366c50e826f5088f79cd10fff443"
+      },
       "queryTimestamp": "2026-11-17T22:14:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6809,6 +7565,9 @@
       }
     },
     {
+      "original": {
+        "id": "d8fe4fdd0da95cbbc079412933700b6a"
+      },
       "queryTimestamp": "2026-11-17T22:14:09Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -6836,6 +7595,9 @@
       }
     },
     {
+      "original": {
+        "id": "259af8f0390b20864f838dc94a858c54"
+      },
       "queryTimestamp": "2026-11-17T22:19:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6863,6 +7625,9 @@
       }
     },
     {
+      "original": {
+        "id": "5e6bc0d2a0d4cc9091a0acf06d6620ec"
+      },
       "queryTimestamp": "2026-11-17T22:19:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6890,6 +7655,9 @@
       }
     },
     {
+      "original": {
+        "id": "10be227cc136741373803bcd6c3bdcfc"
+      },
       "queryTimestamp": "2026-11-17T22:20:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6917,6 +7685,9 @@
       }
     },
     {
+      "original": {
+        "id": "572947b7e97a9c5ea1f8b689f20784b1"
+      },
       "queryTimestamp": "2026-11-17T22:24:03Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -6944,6 +7715,9 @@
       }
     },
     {
+      "original": {
+        "id": "0b544e292202f7b444571621b0e72f6e"
+      },
       "queryTimestamp": "2026-11-17T22:25:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6971,6 +7745,9 @@
       }
     },
     {
+      "original": {
+        "id": "3fcbb2cedcc904c6e3348aa3877aec7d"
+      },
       "queryTimestamp": "2026-11-17T22:25:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -6998,6 +7775,9 @@
       }
     },
     {
+      "original": {
+        "id": "ac7358e8d26a590e20ed65d5e00b85cd"
+      },
       "queryTimestamp": "2026-11-17T22:26:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7025,6 +7805,9 @@
       }
     },
     {
+      "original": {
+        "id": "a9bada3139a0e6c7eb88bd7e8e23031c"
+      },
       "queryTimestamp": "2026-11-17T22:31:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7052,6 +7835,9 @@
       }
     },
     {
+      "original": {
+        "id": "2af6277760f613b782e5b50987db0fad"
+      },
       "queryTimestamp": "2026-11-17T22:31:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7079,6 +7865,9 @@
       }
     },
     {
+      "original": {
+        "id": "e6e96f84c35259189054250abea0b56a"
+      },
       "queryTimestamp": "2026-11-17T22:32:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7106,6 +7895,9 @@
       }
     },
     {
+      "original": {
+        "id": "3e72a154820ce8489065786052b48016"
+      },
       "queryTimestamp": "2026-11-17T22:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7133,6 +7925,9 @@
       }
     },
     {
+      "original": {
+        "id": "de7643550a9f545ee3512284a2b8ef73"
+      },
       "queryTimestamp": "2026-11-17T22:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7160,6 +7955,9 @@
       }
     },
     {
+      "original": {
+        "id": "c3805102f9841cea645f68178ced553a"
+      },
       "queryTimestamp": "2026-11-17T22:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7187,6 +7985,9 @@
       }
     },
     {
+      "original": {
+        "id": "dd230d4e981e51b04a320fb6b8900735"
+      },
       "queryTimestamp": "2026-11-17T22:38:10Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -7214,6 +8015,9 @@
       }
     },
     {
+      "original": {
+        "id": "15eb0694771b42ca1b3ca472c135b98e"
+      },
       "queryTimestamp": "2026-11-17T22:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7241,6 +8045,9 @@
       }
     },
     {
+      "original": {
+        "id": "cbc41c561becf31eee8bf12ad4d4f594"
+      },
       "queryTimestamp": "2026-11-17T22:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7268,6 +8075,9 @@
       }
     },
     {
+      "original": {
+        "id": "c12f03420ddc02751e99a6ad493f2f16"
+      },
       "queryTimestamp": "2026-11-17T22:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7295,6 +8105,9 @@
       }
     },
     {
+      "original": {
+        "id": "adf30c4bdca2615d1908ae9200e39b2d"
+      },
       "queryTimestamp": "2026-11-17T22:49:38Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -7322,6 +8135,9 @@
       }
     },
     {
+      "original": {
+        "id": "287c7ee85eac45a9f1c582532688126d"
+      },
       "queryTimestamp": "2026-11-17T22:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7349,6 +8165,9 @@
       }
     },
     {
+      "original": {
+        "id": "0caf6df75e539a306eed9b1512b20ad3"
+      },
       "queryTimestamp": "2026-11-17T22:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7376,6 +8195,9 @@
       }
     },
     {
+      "original": {
+        "id": "38e0ca7c01bf6651fec1db1237e0be11"
+      },
       "queryTimestamp": "2026-11-17T22:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7403,6 +8225,9 @@
       }
     },
     {
+      "original": {
+        "id": "46da23a0c7c75b0a8d0b33cc9357ee04"
+      },
       "queryTimestamp": "2026-11-17T22:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7430,6 +8255,9 @@
       }
     },
     {
+      "original": {
+        "id": "6a755e91d1fc1ddcd9beda49f0ef6894"
+      },
       "queryTimestamp": "2026-11-17T22:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7457,6 +8285,9 @@
       }
     },
     {
+      "original": {
+        "id": "b668b7900efdf1ab07df9d58160d65d9"
+      },
       "queryTimestamp": "2026-11-17T22:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7484,6 +8315,9 @@
       }
     },
     {
+      "original": {
+        "id": "1f1349e72a7dad7e1f5bcf158843356c"
+      },
       "queryTimestamp": "2026-11-17T23:01:32Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -7511,6 +8345,9 @@
       }
     },
     {
+      "original": {
+        "id": "4a19593a41eb10552caca84bb7f59351"
+      },
       "queryTimestamp": "2026-11-17T23:01:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7538,6 +8375,9 @@
       }
     },
     {
+      "original": {
+        "id": "a16ba73e4f9bc0183e76de95e5fc3235"
+      },
       "queryTimestamp": "2026-11-17T23:01:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7565,6 +8405,9 @@
       }
     },
     {
+      "original": {
+        "id": "cf6ac8deda81ec524db1ce4e5dd81696"
+      },
       "queryTimestamp": "2026-11-17T23:02:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7592,6 +8435,9 @@
       }
     },
     {
+      "original": {
+        "id": "e91c40046602dd164f4e1e1ad8fb8a76"
+      },
       "queryTimestamp": "2026-11-17T23:07:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7619,6 +8465,9 @@
       }
     },
     {
+      "original": {
+        "id": "028dfda89a433ca58911d46e74b81051"
+      },
       "queryTimestamp": "2026-11-17T23:07:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7646,6 +8495,9 @@
       }
     },
     {
+      "original": {
+        "id": "89ff5849c517ede88641de6b434fbad5"
+      },
       "queryTimestamp": "2026-11-17T23:08:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7673,6 +8525,9 @@
       }
     },
     {
+      "original": {
+        "id": "edaadfd7c0bf28368578957b13507492"
+      },
       "queryTimestamp": "2026-11-17T23:12:45Z",
       "queryName": "api.payments.example",
       "queryType": "A",
@@ -7700,6 +8555,9 @@
       }
     },
     {
+      "original": {
+        "id": "4d591a77fb21393688b473620444d4ba"
+      },
       "queryTimestamp": "2026-11-17T23:13:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7727,6 +8585,9 @@
       }
     },
     {
+      "original": {
+        "id": "d1c056200549d805c359104443b44177"
+      },
       "queryTimestamp": "2026-11-17T23:13:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7754,6 +8615,9 @@
       }
     },
     {
+      "original": {
+        "id": "46411833f032074cc89bd98e4c691600"
+      },
       "queryTimestamp": "2026-11-17T23:14:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7781,6 +8645,9 @@
       }
     },
     {
+      "original": {
+        "id": "b32e2433bb06d23a0d303ef5e53a0f63"
+      },
       "queryTimestamp": "2026-11-17T23:19:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7808,6 +8675,9 @@
       }
     },
     {
+      "original": {
+        "id": "1685d06160567f0fe31c0a88930c2fb5"
+      },
       "queryTimestamp": "2026-11-17T23:19:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7835,6 +8705,9 @@
       }
     },
     {
+      "original": {
+        "id": "1480fa56c54c5903d8420559e9c36a88"
+      },
       "queryTimestamp": "2026-11-17T23:20:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7862,6 +8735,9 @@
       }
     },
     {
+      "original": {
+        "id": "3cdf1ef634c14dc1fe6dfde10fe325b4"
+      },
       "queryTimestamp": "2026-11-17T23:25:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7889,6 +8765,9 @@
       }
     },
     {
+      "original": {
+        "id": "52939ed83b027346b7b998aab9b87d20"
+      },
       "queryTimestamp": "2026-11-17T23:25:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7916,6 +8795,9 @@
       }
     },
     {
+      "original": {
+        "id": "5cddd0982d6665a55e54efdc7f6833a1"
+      },
       "queryTimestamp": "2026-11-17T23:26:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7943,6 +8825,9 @@
       }
     },
     {
+      "original": {
+        "id": "a0c3a183c9f24a4f48f055f47d6db0f9"
+      },
       "queryTimestamp": "2026-11-17T23:28:23Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -7970,6 +8855,9 @@
       }
     },
     {
+      "original": {
+        "id": "d00eafb84e40536df71b1bd0dce6fa63"
+      },
       "queryTimestamp": "2026-11-17T23:31:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -7997,6 +8885,9 @@
       }
     },
     {
+      "original": {
+        "id": "0802a8edad47704526909d25cf0270da"
+      },
       "queryTimestamp": "2026-11-17T23:31:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8024,6 +8915,9 @@
       }
     },
     {
+      "original": {
+        "id": "37680b8a4ebec1c511fade4acd4ef6d3"
+      },
       "queryTimestamp": "2026-11-17T23:32:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8051,6 +8945,9 @@
       }
     },
     {
+      "original": {
+        "id": "5606c5d24dd7b83e3935c8ab227e5e29"
+      },
       "queryTimestamp": "2026-11-17T23:36:39Z",
       "queryName": "s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -8078,6 +8975,9 @@
       }
     },
     {
+      "original": {
+        "id": "9558d2663c1f40659fd5bfc16b9bdd0d"
+      },
       "queryTimestamp": "2026-11-17T23:37:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8105,6 +9005,9 @@
       }
     },
     {
+      "original": {
+        "id": "37deddde1694e98fabac48a912c392f1"
+      },
       "queryTimestamp": "2026-11-17T23:37:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8132,6 +9035,9 @@
       }
     },
     {
+      "original": {
+        "id": "88ca4b4391c557872e9d00b2281a2899"
+      },
       "queryTimestamp": "2026-11-17T23:38:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8159,6 +9065,9 @@
       }
     },
     {
+      "original": {
+        "id": "2095e229345585a42a9a1f03847d36f3"
+      },
       "queryTimestamp": "2026-11-17T23:43:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8186,6 +9095,9 @@
       }
     },
     {
+      "original": {
+        "id": "6273aa60f862036f6204fa93b0be7344"
+      },
       "queryTimestamp": "2026-11-17T23:43:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8213,6 +9125,9 @@
       }
     },
     {
+      "original": {
+        "id": "dc818487f664910714fd9b95202ddca0"
+      },
       "queryTimestamp": "2026-11-17T23:44:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8240,6 +9155,9 @@
       }
     },
     {
+      "original": {
+        "id": "9a96db6a92f4238008aaa3983cbbdab4"
+      },
       "queryTimestamp": "2026-11-17T23:48:21Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -8267,6 +9185,9 @@
       }
     },
     {
+      "original": {
+        "id": "1c3444ae0dfba819c8d0a332efcbd2a5"
+      },
       "queryTimestamp": "2026-11-17T23:49:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8294,6 +9215,9 @@
       }
     },
     {
+      "original": {
+        "id": "5496ed62761c3d706d1ea9a6ceba6251"
+      },
       "queryTimestamp": "2026-11-17T23:49:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8321,6 +9245,9 @@
       }
     },
     {
+      "original": {
+        "id": "e49689aa87cb4b292e870465f502a55f"
+      },
       "queryTimestamp": "2026-11-17T23:50:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8348,6 +9275,9 @@
       }
     },
     {
+      "original": {
+        "id": "863171b747e398f46bdb687933e351b1"
+      },
       "queryTimestamp": "2026-11-17T23:55:48Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8375,6 +9305,9 @@
       }
     },
     {
+      "original": {
+        "id": "d4d3242ea20501f3e65e93f66fb7bb9f"
+      },
       "queryTimestamp": "2026-11-17T23:55:55Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",
@@ -8402,6 +9335,9 @@
       }
     },
     {
+      "original": {
+        "id": "c55fc1a6a1e5ad4efacc7bfa109d278b"
+      },
       "queryTimestamp": "2026-11-17T23:56:02Z",
       "queryName": "pool.coinmine.example",
       "queryType": "A",

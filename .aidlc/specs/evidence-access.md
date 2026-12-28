@@ -21,11 +21,26 @@ _Last changed by 20261227-remove-live-aws, 2026-12-28._
 _Last changed by 20261228-launcher-eval, 2026-12-28._
 
 ### Requirement: Answer from OCSF events in the AWS shape
-The tools filter, group and order AWS evidence by its OCSF events, and return it with the same field names and values as before the conversion. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is skipped. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
+The tools filter, group and order AWS evidence by its OCSF events, and return it with the AWS field names. Values are the same as before the conversion, except that gaps are named. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is not returned, but is counted. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
 
-_Last changed by 20261227-aws-normalizers, 2026-12-28._
+_Last changed by 20261227-evidence-honesty, 2026-12-28._
 
 ### Requirement: Find every failed CloudTrail event
 With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2): every event with an error code, and every event from `signin.amazonaws.com` whose response says `Failure`, even without an error code. Successful sign-ins, and sign-in events that show no result, are left out unless they have an error code. A failed sign-in without an error code is returned with `errorCode: null`.
 
 _Last changed by 20261228-failed-sign-ins-in-errors-only, 2026-12-28._
+
+### Requirement: Look up the original of any event
+Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the unmodified source record for an ID: the exact text of a log line, or the item of `findings.json`. For an unknown ID it says that no record was found.
+
+_Last changed by 20261227-evidence-honesty, 2026-12-28._
+
+### Requirement: Say which values the source did not supply
+A returned value that the source did not supply is shown as `not provided by source`, and its field is named in a list next to the event. A value that is present but cannot be read is shown as not readable. `evidence_aggregate` counts events without the grouped value in a group of their own, and the filters for name, service, region, caller and address find such events by those words. Fields where an empty value is an answer, such as an error code, are not reported.
+
+_Last changed by 20261227-evidence-honesty, 2026-12-28._
+
+### Requirement: Count records that could not be read
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
+
+_Last changed by 20261227-evidence-honesty, 2026-12-28._

@@ -5,6 +5,9 @@
   "count": 100,
   "records": [
     {
+      "original": {
+        "id": "141ca388d94291a804478684492e269a"
+      },
       "queryTimestamp": "2026-08-28T16:00:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -31,6 +34,9 @@
       }
     },
     {
+      "original": {
+        "id": "61abf0d542ddeffdc7311e52a6c7dcb2"
+      },
       "queryTimestamp": "2026-08-28T16:00:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -63,6 +69,9 @@
       }
     },
     {
+      "original": {
+        "id": "a9e1dd0c1ee095d7f55f50c90a8a05ae"
+      },
       "queryTimestamp": "2026-08-28T16:00:14Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -95,6 +104,9 @@
       }
     },
     {
+      "original": {
+        "id": "d350f24a7630bf626a12844d699b7b5c"
+      },
       "queryTimestamp": "2026-08-28T16:00:14Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -167,6 +179,9 @@
       }
     },
     {
+      "original": {
+        "id": "c9176cdd3a44bea4f6c10034596a2d86"
+      },
       "queryTimestamp": "2026-08-28T16:00:15Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -239,6 +254,9 @@
       }
     },
     {
+      "original": {
+        "id": "017615cfd5740cda38eed6708e658b0a"
+      },
       "queryTimestamp": "2026-08-28T16:00:15Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -311,6 +329,9 @@
       }
     },
     {
+      "original": {
+        "id": "8d06a943ec288ad26981af320952a414"
+      },
       "queryTimestamp": "2026-08-28T16:02:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -343,6 +364,9 @@
       }
     },
     {
+      "original": {
+        "id": "a44550d42c8d8526debcc3091468ad72"
+      },
       "queryTimestamp": "2026-08-28T16:03:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -375,6 +399,9 @@
       }
     },
     {
+      "original": {
+        "id": "39aef60303f621343f56450bbb23dabf"
+      },
       "queryTimestamp": "2026-08-28T16:03:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -401,6 +428,9 @@
       }
     },
     {
+      "original": {
+        "id": "7d61660edd28ae5b87d2c97acd47aa63"
+      },
       "queryTimestamp": "2026-08-28T16:04:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -433,6 +463,9 @@
       }
     },
     {
+      "original": {
+        "id": "031e4bfa4126f70d7f1125cab6a0c880"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "A",
@@ -465,6 +498,9 @@
       }
     },
     {
+      "original": {
+        "id": "94d674609ddb91092f49370e3ccb1ea8"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -497,6 +533,9 @@
       }
     },
     {
+      "original": {
+        "id": "07215bd27ad0d982f41d44a437ce6013"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "AAAA",
@@ -523,6 +562,9 @@
       }
     },
     {
+      "original": {
+        "id": "53e3446a63edbe5352fade8a24c14632"
+      },
       "queryTimestamp": "2026-08-28T16:04:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -549,6 +591,9 @@
       }
     },
     {
+      "original": {
+        "id": "17e4ac50a370ddee9a263e5b8bf6044c"
+      },
       "queryTimestamp": "2026-08-28T16:05:15Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -621,6 +666,9 @@
       }
     },
     {
+      "original": {
+        "id": "d71677363c554da78cf64c132c8c9313"
+      },
       "queryTimestamp": "2026-08-28T16:05:15Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -653,6 +701,9 @@
       }
     },
     {
+      "original": {
+        "id": "88f5e00d2691d0b6b38190a6087e58cc"
+      },
       "queryTimestamp": "2026-08-28T16:05:16Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -725,6 +776,9 @@
       }
     },
     {
+      "original": {
+        "id": "e6fcefed42e89f22c893d4bc7dad6d4d"
+      },
       "queryTimestamp": "2026-08-28T16:05:16Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -797,6 +851,9 @@
       }
     },
     {
+      "original": {
+        "id": "ae4de2fabf37439870a237c3a7247b85"
+      },
       "queryTimestamp": "2026-08-28T16:06:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -829,6 +886,9 @@
       }
     },
     {
+      "original": {
+        "id": "5e29d54eecdde21afde0cdfc10e8e7ac"
+      },
       "queryTimestamp": "2026-08-28T16:06:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -855,6 +915,9 @@
       }
     },
     {
+      "original": {
+        "id": "23e34c9895d62bf44421af9013b4e1a5"
+      },
       "queryTimestamp": "2026-08-28T16:08:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -887,6 +950,9 @@
       }
     },
     {
+      "original": {
+        "id": "14c216122016d03a5307dd8281f0a191"
+      },
       "queryTimestamp": "2026-08-28T16:09:59Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "A",
@@ -919,6 +985,9 @@
       }
     },
     {
+      "original": {
+        "id": "dea7de35dfbc1ca9fabee3206d8dd0dd"
+      },
       "queryTimestamp": "2026-08-28T16:09:59Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "AAAA",
@@ -945,6 +1014,9 @@
       }
     },
     {
+      "original": {
+        "id": "760d6f7a197218a17864c0b8bb677ff3"
+      },
       "queryTimestamp": "2026-08-28T16:09:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -971,6 +1043,9 @@
       }
     },
     {
+      "original": {
+        "id": "c788e967c5a83f70ca408d3521f42db1"
+      },
       "queryTimestamp": "2026-08-28T16:09:59Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1003,6 +1078,9 @@
       }
     },
     {
+      "original": {
+        "id": "abc794860f7468568de4f72d992ce788"
+      },
       "queryTimestamp": "2026-08-28T16:10:09Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1035,6 +1113,9 @@
       }
     },
     {
+      "original": {
+        "id": "a46f037bb9753ea359a0ed19359e238a"
+      },
       "queryTimestamp": "2026-08-28T16:10:13Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1107,6 +1188,9 @@
       }
     },
     {
+      "original": {
+        "id": "0b330238f2c5201ab843d09c564d561e"
+      },
       "queryTimestamp": "2026-08-28T16:10:13Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1139,6 +1223,9 @@
       }
     },
     {
+      "original": {
+        "id": "e1463f39e9e95c890d00ee8fa13ec0b8"
+      },
       "queryTimestamp": "2026-08-28T16:10:14Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1211,6 +1298,9 @@
       }
     },
     {
+      "original": {
+        "id": "e602d0a601b16c0af74aca552f0bc9af"
+      },
       "queryTimestamp": "2026-08-28T16:10:14Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1283,6 +1373,9 @@
       }
     },
     {
+      "original": {
+        "id": "5d2b10b54930a0558fe28906464240ba"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "time.aws.com",
       "queryType": "AAAA",
@@ -1335,6 +1428,9 @@
       }
     },
     {
+      "original": {
+        "id": "0696a59fbdafabf80ddf58db2363be57"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1367,6 +1463,9 @@
       }
     },
     {
+      "original": {
+        "id": "436de9370e4a18d72d6faaeb40864e8a"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "time.aws.com",
       "queryType": "A",
@@ -1419,6 +1518,9 @@
       }
     },
     {
+      "original": {
+        "id": "1bab9a9c0aa4a248da8364dc09056c8e"
+      },
       "queryTimestamp": "2026-08-28T16:14:14Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1445,6 +1547,9 @@
       }
     },
     {
+      "original": {
+        "id": "fa8e28f94cdb07ff884ddf68065f008a"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "A",
@@ -1477,6 +1582,9 @@
       }
     },
     {
+      "original": {
+        "id": "8f0a24290441d2b171ff8eb51323f8ac"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ip-10-0-3-14.ec2.internal",
       "queryType": "AAAA",
@@ -1503,6 +1611,9 @@
       }
     },
     {
+      "original": {
+        "id": "7a172830d64abc24f6340fcf2ffc5bf0"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ec2messages.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1535,6 +1646,9 @@
       }
     },
     {
+      "original": {
+        "id": "eafa3be60c9163524e7882eefac7547f"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ssmmessages.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1561,6 +1675,9 @@
       }
     },
     {
+      "original": {
+        "id": "47f6036137f3ce1589b22941ca26827f"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ec2messages.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1587,6 +1704,9 @@
       }
     },
     {
+      "original": {
+        "id": "9001e0bf499325430bb088f6cc909e1a"
+      },
       "queryTimestamp": "2026-08-28T16:14:16Z",
       "queryName": "ssmmessages.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1619,6 +1739,9 @@
       }
     },
     {
+      "original": {
+        "id": "f6549f952effc70a704d966f12931d87"
+      },
       "queryTimestamp": "2026-08-28T16:14:17Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1691,6 +1814,9 @@
       }
     },
     {
+      "original": {
+        "id": "0254764d3c68ff853efcd50e8f7ef7c5"
+      },
       "queryTimestamp": "2026-08-28T16:14:17Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1763,6 +1889,9 @@
       }
     },
     {
+      "original": {
+        "id": "df98f5719386b70b5e6f89143a135552"
+      },
       "queryTimestamp": "2026-08-28T16:14:32Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1795,6 +1924,9 @@
       }
     },
     {
+      "original": {
+        "id": "920e25dc38ce8d75e46057381915a02e"
+      },
       "queryTimestamp": "2026-08-28T16:14:35Z",
       "queryName": "ec2messages.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1827,6 +1959,9 @@
       }
     },
     {
+      "original": {
+        "id": "fba26df96b2d5dd1c376b40c57d0e7f3"
+      },
       "queryTimestamp": "2026-08-28T16:14:39Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -1899,6 +2034,9 @@
       }
     },
     {
+      "original": {
+        "id": "469ffb91d6cf8af68a8a49a20c7bd169"
+      },
       "queryTimestamp": "2026-08-28T16:14:39Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -1971,6 +2109,9 @@
       }
     },
     {
+      "original": {
+        "id": "e62f60a934d631a7483305b35d23b9a4"
+      },
       "queryTimestamp": "2026-08-28T16:14:42Z",
       "queryName": "aws-ssm-document-attachments-us-east-1.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2003,6 +2144,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba38bb1a4c1931aaf08dc644353c150d"
+      },
       "queryTimestamp": "2026-08-28T16:14:42Z",
       "queryName": "aws-ssm-document-attachments-us-east-1.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2075,6 +2219,9 @@
       }
     },
     {
+      "original": {
+        "id": "b55623a0e276c638099b358b2fc936cd"
+      },
       "queryTimestamp": "2026-08-28T16:14:43Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2147,6 +2294,9 @@
       }
     },
     {
+      "original": {
+        "id": "4b3f9fdd806473979a9a17108f18036d"
+      },
       "queryTimestamp": "2026-08-28T16:14:43Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2219,6 +2369,9 @@
       }
     },
     {
+      "original": {
+        "id": "8965d8455cfeb07e56b2d1e1e6aa1714"
+      },
       "queryTimestamp": "2026-08-28T16:14:47Z",
       "queryName": "inspector2-telemetry.us-east-1.api.aws",
       "queryType": "AAAA",
@@ -2245,6 +2398,9 @@
       }
     },
     {
+      "original": {
+        "id": "916d28f21d29f1ba37dcb818762a91f7"
+      },
       "queryTimestamp": "2026-08-28T16:14:47Z",
       "queryName": "inspector2-telemetry.us-east-1.api.aws",
       "queryType": "A",
@@ -2287,6 +2443,9 @@
       }
     },
     {
+      "original": {
+        "id": "91cc65d9bb14cda6b5db460f973ffc36"
+      },
       "queryTimestamp": "2026-08-28T16:14:50Z",
       "queryName": "aws-ssm-document-attachments-us-east-1.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2359,6 +2518,9 @@
       }
     },
     {
+      "original": {
+        "id": "ec8877fb75afe035b26ae777586a00a6"
+      },
       "queryTimestamp": "2026-08-28T16:14:51Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2431,6 +2593,9 @@
       }
     },
     {
+      "original": {
+        "id": "967c02873efdbff10fcc4530d89d65eb"
+      },
       "queryTimestamp": "2026-08-28T16:14:51Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2503,6 +2668,9 @@
       }
     },
     {
+      "original": {
+        "id": "a7b999c2b458ac7f14e728ed75b99afa"
+      },
       "queryTimestamp": "2026-08-28T16:14:56Z",
       "queryName": "ec2messages.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2529,6 +2697,9 @@
       }
     },
     {
+      "original": {
+        "id": "1a1717a402298bf69660e84d31520164"
+      },
       "queryTimestamp": "2026-08-28T16:14:57Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2601,6 +2772,9 @@
       }
     },
     {
+      "original": {
+        "id": "5c19c1d1025281846145ae42f63d1641"
+      },
       "queryTimestamp": "2026-08-28T16:14:57Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2673,6 +2847,9 @@
       }
     },
     {
+      "original": {
+        "id": "f09731ac1faa8208bd3576f2580f4460"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "control.prod.us-east-1.chronicle.security.aws.example.com",
       "queryType": "AAAA",
@@ -2705,6 +2882,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba2c408f0493b88ea858f0ca0e330dc7"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "chronicle-agent-configuration-nativefabric-iad-prod.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -2737,6 +2917,9 @@
       }
     },
     {
+      "original": {
+        "id": "9c8b83b57b010a1288f3833e6bf68e1b"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "chronicle-agent-configuration-nativefabric-iad-prod.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2809,6 +2992,9 @@
       }
     },
     {
+      "original": {
+        "id": "ae55dcf236e2805a23a7b43034226673"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "txt.prod.us-east-1.chronicle.security.amazonaws.com",
       "queryType": "TXT",
@@ -2835,6 +3021,9 @@
       }
     },
     {
+      "original": {
+        "id": "4631dcce2b194a84333e7c33238b800e"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "control.prod.us-east-1.chronicle.security.aws.example.com",
       "queryType": "A",
@@ -2902,6 +3091,9 @@
       }
     },
     {
+      "original": {
+        "id": "78a54078806cd80c38f6e3c78881dbc3"
+      },
       "queryTimestamp": "2026-08-28T16:14:59Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -2974,6 +3166,9 @@
       }
     },
     {
+      "original": {
+        "id": "75ca082ce1fe1ad3143623d6e8fb8478"
+      },
       "queryTimestamp": "2026-08-28T16:15:00Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3006,6 +3201,9 @@
       }
     },
     {
+      "original": {
+        "id": "c74b43506a19abd56da01a9a404c3fd4"
+      },
       "queryTimestamp": "2026-08-28T16:15:00Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -3032,6 +3230,9 @@
       }
     },
     {
+      "original": {
+        "id": "6729d24bfdcc4af084c1384fe3596cdf"
+      },
       "queryTimestamp": "2026-08-28T16:15:11Z",
       "queryName": "aws-ssm-document-attachments-us-east-1.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -3064,6 +3265,9 @@
       }
     },
     {
+      "original": {
+        "id": "c7d41a3defbbed6d5bf8d25ed2163942"
+      },
       "queryTimestamp": "2026-08-28T16:15:11Z",
       "queryName": "aws-ssm-document-attachments-us-east-1.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3136,6 +3340,9 @@
       }
     },
     {
+      "original": {
+        "id": "f083190dfe71e647f654cca95dab2807"
+      },
       "queryTimestamp": "2026-08-28T16:15:16Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -3168,6 +3375,9 @@
       }
     },
     {
+      "original": {
+        "id": "650a23388a57da223f096b140a75dac3"
+      },
       "queryTimestamp": "2026-08-28T16:15:16Z",
       "queryName": "ec2messages.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3200,6 +3410,9 @@
       }
     },
     {
+      "original": {
+        "id": "f7cf3b74881cf751335712f7efe0d913"
+      },
       "queryTimestamp": "2026-08-28T16:15:16Z",
       "queryName": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3272,6 +3485,9 @@
       }
     },
     {
+      "original": {
+        "id": "c9604643c1059540ef1cf1c3fdd28748"
+      },
       "queryTimestamp": "2026-08-28T16:15:18Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3344,6 +3560,9 @@
       }
     },
     {
+      "original": {
+        "id": "deaf8c66ef469dd2fc3a9415c25ab488"
+      },
       "queryTimestamp": "2026-08-28T16:15:18Z",
       "queryName": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -3416,6 +3635,9 @@
       }
     },
     {
+      "original": {
+        "id": "27096e15267c61b6464dad45c61231f2"
+      },
       "queryTimestamp": "2026-08-28T16:15:35Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -3442,6 +3664,9 @@
       }
     },
     {
+      "original": {
+        "id": "353d174c3902d38bd0b1d8f8100faa06"
+      },
       "queryTimestamp": "2026-08-28T16:15:35Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -3474,6 +3699,9 @@
       }
     },
     {
+      "original": {
+        "id": "87199fe0e46a92fa29f0d814bdd1af07"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "c034dc1191012981a0e0227a.cdn-sync.example.net",
       "queryType": "A",
@@ -3500,6 +3728,9 @@
       }
     },
     {
+      "original": {
+        "id": "27e1634d0c3bb5e8492751f19d3766c1"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "e3a3d2e5e601d3c856295212.cdn-sync.example.net",
       "queryType": "A",
@@ -3526,6 +3757,9 @@
       }
     },
     {
+      "original": {
+        "id": "f11414203db635c6606bf65ce87ad3ac"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "e939184875b80f10f7ba4f99.cdn-sync.example.net",
       "queryType": "A",
@@ -3552,6 +3786,9 @@
       }
     },
     {
+      "original": {
+        "id": "739f0657ee72aa36fb5a724a07e0d3b2"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "922c0015ad8100bc84f236e4.cdn-sync.example.net",
       "queryType": "A",
@@ -3578,6 +3815,9 @@
       }
     },
     {
+      "original": {
+        "id": "5cbb400e47361f1bb6d7706e52e5b822"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "9ed7707a838602eee5bb0bbe.cdn-sync.example.net",
       "queryType": "A",
@@ -3604,6 +3844,9 @@
       }
     },
     {
+      "original": {
+        "id": "e221e72737476d1c649cdcb556ab43d7"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "c78f96f8a29d2952eed76415.cdn-sync.example.net",
       "queryType": "A",
@@ -3630,6 +3873,9 @@
       }
     },
     {
+      "original": {
+        "id": "cf8a7100ab14c4a678a3adfda89849a7"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "709a27f1b6d5502956599ef9.cdn-sync.example.net",
       "queryType": "A",
@@ -3656,6 +3902,9 @@
       }
     },
     {
+      "original": {
+        "id": "209af5dad0f590615ccd56e6f61aa19d"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "guarddutyc2activityb.com",
       "queryType": "A",
@@ -3682,6 +3931,9 @@
       }
     },
     {
+      "original": {
+        "id": "48c1affcec292fc401cd87a435979504"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "0fe5ee22675fea2a754a7d0c.cdn-sync.example.net",
       "queryType": "A",
@@ -3708,6 +3960,9 @@
       }
     },
     {
+      "original": {
+        "id": "c513d447c7a2ea5a433a95813d4982b2"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "379e04ae5cf3fa28dcacd618.cdn-sync.example.net",
       "queryType": "A",
@@ -3734,6 +3989,9 @@
       }
     },
     {
+      "original": {
+        "id": "7419dd7efd3a969d299b474e94f4eb6b"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "1230ee39167ace82228b40f8.cdn-sync.example.net",
       "queryType": "A",
@@ -3760,6 +4018,9 @@
       }
     },
     {
+      "original": {
+        "id": "55ab09b3aba2dedd13cd6c7a16b5a8a0"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "b1185309adeed841655b0b1b.cdn-sync.example.net",
       "queryType": "A",
@@ -3786,6 +4047,9 @@
       }
     },
     {
+      "original": {
+        "id": "94f6730b2938d37964b4e6c6e0524ea2"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "d9ff45cd376d88ec386bdd11.cdn-sync.example.net",
       "queryType": "A",
@@ -3812,6 +4076,9 @@
       }
     },
     {
+      "original": {
+        "id": "3f29fa89bc1e10decfd889c891c8cf8e"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "9f98e8b2a40225db7af32bd7.cdn-sync.example.net",
       "queryType": "A",
@@ -3838,6 +4105,9 @@
       }
     },
     {
+      "original": {
+        "id": "5631bd26ea0a76fc030194dd74d7961e"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "ba0c639eddcae874e8eee05f.cdn-sync.example.net",
       "queryType": "A",
@@ -3864,6 +4134,9 @@
       }
     },
     {
+      "original": {
+        "id": "2305374eef46de10e7540623276d15ea"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "5b4e106236b221c20427f735.cdn-sync.example.net",
       "queryType": "A",
@@ -3890,6 +4163,9 @@
       }
     },
     {
+      "original": {
+        "id": "a077873b46602b22ceca840af4234781"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "60d7bb1203af806b42724ce3.cdn-sync.example.net",
       "queryType": "A",
@@ -3916,6 +4192,9 @@
       }
     },
     {
+      "original": {
+        "id": "5fa611a7003406a3ac8afddbc6c8b1eb"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "3663b691cfca771041ce272b.cdn-sync.example.net",
       "queryType": "A",
@@ -3942,6 +4221,9 @@
       }
     },
     {
+      "original": {
+        "id": "3910f0437e6cadc51bf134a17d51601d"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "66df633946f1ca5b971ff32d.cdn-sync.example.net",
       "queryType": "A",
@@ -3968,6 +4250,9 @@
       }
     },
     {
+      "original": {
+        "id": "4246f655b581d43a824037be48d88c8d"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "ea482905e1439db01ec02d46.cdn-sync.example.net",
       "queryType": "A",
@@ -3994,6 +4279,9 @@
       }
     },
     {
+      "original": {
+        "id": "a947a81df1a4c7f095011297a5aa88e6"
+      },
       "queryTimestamp": "2026-08-28T16:16:23Z",
       "queryName": "42aac3857cf72a4440707f7e.cdn-sync.example.net",
       "queryType": "A",
@@ -4020,6 +4308,9 @@
       }
     },
     {
+      "original": {
+        "id": "95ebc1002e2e8baa6e8abe2851fc1293"
+      },
       "queryTimestamp": "2026-08-28T16:16:27Z",
       "queryName": "example-prod-data-lake-.s3.us-east-1.amazonaws.com",
       "queryType": "AAAA",
@@ -4052,6 +4343,9 @@
       }
     },
     {
+      "original": {
+        "id": "c12640ec70653af5ae4f90c70a5288fb"
+      },
       "queryTimestamp": "2026-08-28T16:16:27Z",
       "queryName": "example-prod-data-lake-.s3.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4124,6 +4418,9 @@
       }
     },
     {
+      "original": {
+        "id": "de69cb276ff0bcc9c10e7a2fb1c4a75c"
+      },
       "queryTimestamp": "2026-08-28T16:17:35Z",
       "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
       "queryType": "A",
@@ -4156,6 +4453,9 @@
       }
     },
     {
+      "original": {
+        "id": "b35f8012539384127189ca826e615107"
+      },
       "queryTimestamp": "2026-08-28T16:17:38Z",
       "queryName": "ssm.us-east-1.amazonaws.com",
       "queryType": "AAAA",

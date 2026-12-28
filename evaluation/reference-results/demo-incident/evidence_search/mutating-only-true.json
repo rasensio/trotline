@@ -4,6 +4,9 @@
   "count": 2,
   "events": [
     {
+      "original": {
+        "id": "9ee537e9b27fd89c6add0d1af271c04a"
+      },
       "eventTime": "2026-11-17T21:21:34Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateUser",
@@ -44,6 +47,9 @@
       }
     },
     {
+      "original": {
+        "id": "0921ce3f6be66019eb60658d2ba0f30a"
+      },
       "eventTime": "2026-11-17T21:22:00Z",
       "eventSource": "iam.amazonaws.com",
       "eventName": "CreateAccessKey",

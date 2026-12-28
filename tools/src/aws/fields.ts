@@ -5,12 +5,13 @@
  */
 
 import { isIP } from "node:net";
+import { NOT_PROVIDED } from "../gap-words.js";
 import type { Conversion, EvidenceScope, SourceContext } from "../normalizer.js";
 import type { Cloud, Metadata, NetworkEndpoint } from "../ocsf/types.js";
 import { OCSF_VERSION } from "../ocsf/version.js";
 
 /** Stands for missing text that names someone or something. A log can hold it too: look in `missing`. */
-export const NOT_PROVIDED = "not provided by source";
+export { NOT_PROVIDED };
 
 export const NO_USABLE_TIME = { outcome: "unparsed", reason: "the record has no usable time" } satisfies Conversion;
 export const NOT_AN_OBJECT = { outcome: "unparsed", reason: "the record is not a JSON object" } satisfies Conversion;

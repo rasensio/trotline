@@ -5,6 +5,9 @@
   "count": 17,
   "records": [
     {
+      "original": {
+        "id": "c1ad0b452390ab566f98a158ed454e08"
+      },
       "time": "2026-08-28T15:13:33Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -36,16 +39,22 @@
       }
     },
     {
+      "original": {
+        "id": "adf08a928c32ce47e99abc299df4a221"
+      },
       "time": "2026-08-28T15:14:30Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.GET.BUCKET",
       "key": "-",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3api.list-objects-v2",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -67,6 +76,9 @@
       }
     },
     {
+      "original": {
+        "id": "653e4e853bbf531558b958feb045f0dd"
+      },
       "time": "2026-08-28T15:14:13Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
@@ -98,16 +110,23 @@
       }
     },
     {
+      "original": {
+        "id": "eb0f874977c6b38c13ef571af0834f19"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.OBJECT_LOCK_CONFIGURATION",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "ObjectLockConfigurationNotFoundError",
       "bytesSent": 384,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -129,16 +148,23 @@
       }
     },
     {
+      "original": {
+        "id": "bc21c5dcfda0bba99b79c1bb74973703"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.WEBSITE",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchWebsiteConfiguration",
       "bytesSent": 376,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -160,16 +186,23 @@
       }
     },
     {
+      "original": {
+        "id": "acada0011166b9a10b0b8826aeede2dd"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.CORS",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchCORSConfiguration",
       "bytesSent": 352,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -191,16 +224,23 @@
       }
     },
     {
+      "original": {
+        "id": "8dc7a5c2c735f40f4d9cf9e0a20227ce"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.REPLICATION",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "ReplicationConfigurationNotFoundError",
       "bytesSent": 372,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -222,16 +262,23 @@
       }
     },
     {
+      "original": {
+        "id": "c5321e9d8f268b55642e31f4abf98db0"
+      },
       "time": "2026-08-28T15:17:10Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.BUCKETPOLICY",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchBucketPolicy",
       "bytesSent": 342,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -253,16 +300,22 @@
       }
     },
     {
+      "original": {
+        "id": "592fb3c8491492e2c698067d179b50ed"
+      },
       "time": "2026-08-28T15:14:24Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.DELETE.BUCKETPOLICY",
       "key": "-",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3api.delete-bucket-policy",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -284,16 +337,22 @@
       }
     },
     {
+      "original": {
+        "id": "e64239ccadb7f27b40fa49c9d9a1ed30"
+      },
       "time": "2026-08-28T15:14:28Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.PUT.VERSIONING",
       "key": "-",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,W,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3api.put-bucket-versioning",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -315,16 +374,22 @@
       }
     },
     {
+      "original": {
+        "id": "9e40973fff9af96324e042af9aab8bc9"
+      },
       "time": "2026-08-28T15:14:27Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.DELETE.WEBSITE",
       "key": "-",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3api.delete-bucket-website",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -346,16 +411,22 @@
       }
     },
     {
+      "original": {
+        "id": "ce7fd252ff6296b3fafe6c02ebaafef3"
+      },
       "time": "2026-08-28T15:14:29Z",
       "bucket": "example-config-backup",
       "remoteIp": "72.176.233.129",
-      "requester": "-",
+      "requester": "not provided by source",
       "operation": "REST.PUT.LIFECYCLE",
       "key": "-",
       "httpStatus": "403",
       "errorCode": "InvalidAccessKeyId",
       "bytesSent": 354,
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,W,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3api.put-bucket-lifecycle-configuration",
+      "notProvided": [
+        "requester"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -377,16 +448,23 @@
       }
     },
     {
+      "original": {
+        "id": "fe1db86e30083a60bf761efb8196dc28"
+      },
       "time": "2026-08-28T15:13:28Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.CORS",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchCORSConfiguration",
       "bytesSent": 332,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -408,16 +486,23 @@
       }
     },
     {
+      "original": {
+        "id": "b53247511b782937d67a458cf8daca66"
+      },
       "time": "2026-08-28T15:13:28Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.WEBSITE",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchWebsiteConfiguration",
       "bytesSent": 356,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -439,16 +524,23 @@
       }
     },
     {
+      "original": {
+        "id": "373a85d7ffa343193ca8b85f3e3ef286"
+      },
       "time": "2026-08-28T15:13:28Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.BUCKETPOLICY",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "NoSuchBucketPolicy",
       "bytesSent": 322,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -470,16 +562,23 @@
       }
     },
     {
+      "original": {
+        "id": "f1a14be8bfca7e5ed90c9f02a068e930"
+      },
       "time": "2026-08-28T15:13:28Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.OBJECT_LOCK_CONFIGURATION",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "ObjectLockConfigurationNotFoundError",
       "bytesSent": 364,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",
@@ -501,16 +600,23 @@
       }
     },
     {
+      "original": {
+        "id": "e8279e18649f6178e79964886becd963"
+      },
       "time": "2026-08-28T15:13:28Z",
       "bucket": "example-config-backup",
-      "remoteIp": "-",
+      "remoteIp": "not provided by source",
       "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
       "operation": "REST.GET.REPLICATION",
       "key": "-",
       "httpStatus": "404",
       "errorCode": "ReplicationConfigurationNotFoundError",
       "bytesSent": 352,
-      "userAgent": "-",
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "remoteIp",
+        "userAgent"
+      ],
       "raw": {
         "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
         "bucket": "example-config-backup-",

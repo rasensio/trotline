@@ -4,6 +4,9 @@
   "count": 7,
   "events": [
     {
+      "original": {
+        "id": "0d7579083e6942decd7bf5f7e89daa29"
+      },
       "eventTime": "2026-08-28T15:13:33Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",
@@ -90,6 +93,9 @@
       }
     },
     {
+      "original": {
+        "id": "c58426870c3580cc63c863206d22f9e6"
+      },
       "eventTime": "2026-08-28T15:14:13Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",
@@ -176,6 +182,9 @@
       }
     },
     {
+      "original": {
+        "id": "654f8cc081d4c5e47d9ad2e39a42595a"
+      },
       "eventTime": "2026-08-28T16:14:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -262,6 +271,9 @@
       }
     },
     {
+      "original": {
+        "id": "59c2e17d0ea1be1f36e8b23fe81e3701"
+      },
       "eventTime": "2026-08-28T16:14:34Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",
@@ -347,6 +359,9 @@
       }
     },
     {
+      "original": {
+        "id": "ba656654e06e96f2be3aa9f83ccf86c5"
+      },
       "eventTime": "2026-08-28T16:15:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",
@@ -432,6 +447,9 @@
       }
     },
     {
+      "original": {
+        "id": "cbc6cff4e7786fa8aa1c4cba8cf5e046"
+      },
       "eventTime": "2026-08-28T16:15:18Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "GetObject",
@@ -518,6 +536,9 @@
       }
     },
     {
+      "original": {
+        "id": "41fefc654896797c5ebe83ecea00196f"
+      },
       "eventTime": "2026-08-28T16:16:47Z",
       "eventSource": "s3.amazonaws.com",
       "eventName": "HeadObject",

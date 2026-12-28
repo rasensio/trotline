@@ -5,6 +5,9 @@
   "count": 7,
   "findings": [
     {
+      "original": {
+        "id": "581c7e7069bea02a55a37fe5879d78b0"
+      },
       "id": "4ad0f404384abdfc608c3161ebbaaef4",
       "type": "Backdoor:Runtime/C&CActivity.B!DNS",
       "severity": 8,
@@ -184,6 +187,9 @@
       }
     },
     {
+      "original": {
+        "id": "8dccf6f0b227024a6f0706d567c24be5"
+      },
       "id": "32d0f4047eefa0fee987c8c295b2f72d",
       "type": "Backdoor:EC2/C&CActivity.B!DNS",
       "severity": 8,
@@ -291,6 +297,9 @@
       }
     },
     {
+      "original": {
+        "id": "5ae4374865b16daa25238f442d6593c0"
+      },
       "id": "1ad0f4090db4d6525a2752af2489bd3c",
       "type": "Impact:IAMUser/AnomalousBehavior",
       "severity": 8,
@@ -366,6 +375,9 @@
       }
     },
     {
+      "original": {
+        "id": "5d277ff6795758b7b8c2c571c1c0def7"
+      },
       "id": "84d00d46193e98fc8152e6f8143e715a",
       "type": "Impact:IAMUser/AnomalousBehavior",
       "severity": 8,
@@ -442,6 +454,9 @@
       }
     },
     {
+      "original": {
+        "id": "9b2e03f13074b2b0f3e6cdead284dbc6"
+      },
       "id": "36d00d9f9ecc0d924d6bba99988147fe",
       "type": "Impact:S3/AnomalousBehavior.Delete",
       "severity": 8,
@@ -572,6 +587,9 @@
       }
     },
     {
+      "original": {
+        "id": "730fb14cb1eb65a1e8dbf4ab1053605a"
+      },
       "id": "02d00d9f9ecd644950144881f7c45f4c",
       "type": "Exfiltration:S3/AnomalousBehavior",
       "severity": 8,
@@ -700,6 +718,9 @@
       }
     },
     {
+      "original": {
+        "id": "5824665d97c2180cd323cb7bd82d0ff2"
+      },
       "id": "70d00da40b4c728f5279dc8d3d73fc71",
       "type": "Impact:IAMUser/AnomalousBehavior",
       "severity": 8,

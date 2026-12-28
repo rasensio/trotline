@@ -2,7 +2,7 @@
 
 [OCSF](https://github.com/ocsf/ocsf-schema) (Open Cybersecurity Schema Framework) is an
 open, vendor-neutral format for security events. This page says which OCSF field each AWS
-log field becomes. It covers every filter and every returned field of the eight tools.
+log field becomes. It covers every filter and every returned field of the nine tools.
 
 **Every AWS record is converted to OCSF when it is loaded.** The tools filter, group and
 order the converted events, and still answer in the AWS shape. The code that converts is in
@@ -282,7 +282,8 @@ Today the tool takes the first of these values that the record has.
 | `userIdentity.principalId` | `actor.user.uid_alt` | `user.uid_alt` |
 | `userIdentity.type` | `actor.user.type` | `user.type` |
 
-When the record has none of them, the tool answers `unknown`. In the event, `actor.user.name`, or
+When the record has none of them, the answer says `not provided by source`. The filter `principal`
+still finds such an event by `unknown`. In the event, `actor.user.name`, or
 `user.name` for a sign-in, holds `not provided by source` when the record has neither an ARN nor
 a user name. A role, a principal ID or a type stays in its own field.
 
@@ -307,7 +308,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `account` | `cloud.account.uid`, `actor.user.account.uid` | `cloud.account.uid`, `user.account.uid` | One value for the whole answer, not for each event: the account found most often among the CloudTrail events, or `unknown`. For an event without `cloud.account.uid`, the tool counts the account of the caller, which is the second path. |
 | `backend` | None | None | Names the evidence folder, not an event. |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
-| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.note` | None | None | Say how much of the evidence was loaded. Returned only when it was not all loaded. |
+| `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
+| `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
 | `events[].eventSource` | `api.service.name` | `api.service.name` | |
 | `events[].eventName` | `api.operation` | `api.operation` | |
@@ -320,6 +323,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].principal` | `actor.user.uid` | `user.uid` | See "How `principal` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
+| `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `events[].raw` | `raw_data` | `raw_data` | The original record, as text. A later change decides how originals are kept. |
 
 ## GuardDuty: `list_findings`
@@ -341,7 +345,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
+| `findings[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `findings[].id` | `finding_info.uid` | |
 | `findings[].type` | `finding_info.types[]` | A list with one item. |
 | `findings[].severity` | `severity_id`, `unmapped` | As for the filter `minSeverity`. OCSF reserves its field `vendor_attributes` for corrections by a later system, so the score does not go there. |
@@ -350,6 +356,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `findings[].region` | `cloud.region` | |
 | `findings[].resource` | `resources[].type` | The tool returns the one `ResourceType` of the finding, such as `Instance`. Every item of `resources[]` has that type. Other details, such as the `AccessKeyDetails` of a finding about a bucket, do not become items: `resourceType` would then find the finding under a second type. They stay in `unmapped`. |
 | `findings[].createdAt` | `finding_info.created_time` | Becomes milliseconds since 1970. |
+| `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `findings[].raw` | `raw_data` | The original record, as text. |
 
 ## DNS query logs: `dns_search`
@@ -370,14 +377,17 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].queryTimestamp` | `time`, `query_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. |
-| `records[].queryName` | `query.hostname` | Without the dot at the end, as today. |
+| `records[].queryName` | `query.hostname` | Without the dot at the end. The root name stays `.`, which the event holds as empty text. |
 | `records[].queryType` | `query.type` | |
 | `records[].rcode` | `rcode_id`, `rcode` | `rcode` holds the OCSF name for the number. `NOERROR` becomes 0 and `NoError`. |
 | `records[].srcAddr` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `records[].srcInstance` | `src_endpoint.instance_uid` | |
 | `records[].region` | `cloud.region` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
 ## VPC Flow Logs: `network_search`
@@ -399,7 +409,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].start` | `time`, `start_time`, `metadata.original_time` | The first two hold the same value, in milliseconds since 1970. The answers show the text in `metadata.original_time`, with seconds since 1970 written as a date. |
 | `records[].end` | `end_time` | Becomes milliseconds since 1970. |
 | `records[].interfaceId` | `device.interface_uid` | The record does not say whether the interface is the source or the destination, so it belongs to neither endpoint. |
@@ -412,6 +424,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].bytes` | `traffic.bytes` | |
 | `records[].action` | `action_id`, `action` | `action` holds the OCSF name: Allowed or Denied. |
 | `records[].logStatus` | `status_code` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
 ## S3 server access logs: `s3_access_search`
@@ -433,7 +446,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `account` | None | One value for the whole answer, not for each event. It comes from the CloudTrail events in the same bundle: see `account` under "Fields returned by `evidence_search` and `evidence_aggregate`". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
+| `records[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `records[].time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time`, written as an ISO 8601 date. |
 | `records[].bucket` | `databucket.name` | Without the hyphen at the end, as today. |
 | `records[].remoteIp` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
@@ -444,7 +459,38 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].errorCode` | `status_code` | |
 | `records[].bytesSent` | `http_response.body_length` | S3 counts the bytes without the protocol overhead, so this is the length of the body and not of the whole response. |
 | `records[].userAgent` | `http_request.user_agent` | |
+| `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
+
+## The original record: `get_original`
+
+`get_original` returns the unmodified record behind an event of any of the five logs.
+
+### Filters of `get_original`
+
+| Filter | OCSF path | Notes |
+|---|---|---|
+| `id` | None | The `original.id` of an event. It is only compared with the IDs of the loaded records, and is never used as a path or a pattern. |
+
+### Fields returned by `get_original`
+
+| Returned field | OCSF path | Notes |
+|---|---|---|
+| `backend`, `account` | None | Say where the evidence comes from, as in the other tools. |
+| `found`, `note` | None | Describe the answer. `note` is returned only when no record has the ID. |
+| `file` | None | The name of the evidence file that holds the record. |
+| `original` | None | The record as the source wrote it, always as text. It is not taken from `raw_data`, which holds a finding as it was written again after parsing. |
+
+### How a record gets its ID
+
+The ID is the first 32 characters of a SHA-256 hash of the file name, the number of records
+with the same text before this one in the file, and the exact text of the record. So the ID
+stays the same when the evidence is loaded again, is copied to another folder, or gets more
+records. It changes when the record or the name of its file changes.
+
+- **The text of a log line** is the line without its line break and the white space around it.
+- **The text of a finding** is its part of `findings.json`, with every name and value as written.
+- Files are read as UTF-8. Bytes that are not valid UTF-8 are shown as a replacement character.
 
 ## Tools that do not return events: `query_state` and `catalog_lookup`
 
@@ -498,7 +544,7 @@ values. These rules decide what to do:
    them for an address or an account.
 4. **An optional object that would be empty** is left out.
 5. **A missing or unreadable time** has no substitute. The record cannot become an event. It
-   is counted as a record that could not be converted.
+   is counted in `coverage.noUsableTime`, and the tools still return it when no time filter is set.
 
 Never copy the `-` from a log, and never fill in an address, account or name that the record
 does not have.
@@ -616,10 +662,54 @@ requester.
 | `api.operation` | `operation` | `not provided by source` |
 | `http_response.code` | `http_status` | Leave out `http_response`. |
 
+## Gaps in the answers
+
+An answer never shows a gap as an empty value. For each returned field, except those listed
+below, the tools look in the original record:
+
+1. **The source did not supply the value.** The field holds `not provided by source`, and its
+   name is in the list `notProvided` next to the event. An absent field, `null` and empty text
+   all count, and so does `-` in S3 access and flow logs.
+2. **The value cannot be read**, such as the port `70000`, or a list where text is expected. The
+   field holds `not readable`, and its name is in the list `notReadable`. A time that cannot be
+   read is in the list too, but is returned as written.
+
+**Only the lists prove a gap.** A log can hold the same words as a real value, and then no list
+names the field.
+
+**Groups.** `evidence_aggregate` counts the events without the value in one group with the key
+`not provided by source` and `"gap": "notProvided"`. Values that cannot be read are a group with
+the key `not readable` and `"gap": "notReadable"`. A real value with the same words is a group of
+its own, without `gap`.
+
+**Filters.** The exact words `not provided by source` find the events without the value in
+`eventName`, `eventSource`, `region`, `principal` and `sourceIP`, in every tool that has the
+filter. In `network_search`, one missing address is enough. They also find an event that holds
+the words as a real value, so nobody can hide behind them. `not readable` finds no gap. `contains`
+does not search the words for a gap.
+
+In these fields an empty value is an answer, so they are never listed: `errorCode`,
+`accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
+
+## Records that could not be read
+
+When a source has records that cannot be used, every answer from it holds `coverage`, also an
+answer that found nothing. `complete` is then `false`, and the counts are for the whole source,
+whatever the filters:
+
+| Count | Records | In the answers |
+|---|---|---|
+| `notParsed` | Lines that are not JSON, and lines or items of `findings.json` that are not an object. Blank lines do not count. | No |
+| `unknownKind` | Records whose kind the conversion does not know. None of the AWS conversions reports this today. | No |
+| `noUsableTime` | Records without a time, or with one that cannot be read. | Yes, when no time filter is set |
+
+`coverage` never quotes a record. Without it, every record in the files of the source was read and
+has a usable time. It does not say that the files hold everything that happened.
+
 ## Which gaps are listed
 
-Next to each event, the conversion lists the expected fields that the record did not supply.
-The words `not provided by source` do not show a gap on their own, because a log can hold them
+This section is about the OCSF events, which the tools do not return yet. Next to each event,
+the conversion lists the expected fields that the record did not supply. The words `not provided by source` do not show a gap on their own, because a log can hold them
 too: an attacker can choose a user name or a domain name.
 
 | AWS log | Fields that are listed when the record lacks them |
@@ -635,8 +725,10 @@ region in S3 access and flow logs, and a severity in any log other than GuardDut
 
 ## Where results would differ from today
 
-The tools answer as they did before the conversion, except for the inputs in the
-second table and the filter in the third.
+The first two tables compare the answers before the conversion with those right after it. The
+last two list what changed later, on purpose: "Answers that changed to report originals and gaps"
+and "Answers changed on purpose after the conversion". Where the tables disagree, the last two
+are right.
 
 ### Points that the conversion handles
 
@@ -680,6 +772,24 @@ conversion, some of them were shown as values that nobody had recorded, such as 
 | The start or end of a flow record beyond the range of dates | The search failed. | Returned as written. No time filter finds a record by such a start. | One record must not stop the search. |
 | A `findings.json` that is not a valid JSON list | The search failed with a message that could quote the file. | It fails with a fixed message. | An error must not show content of the evidence. |
 
+### Answers that changed to report originals and gaps
+
+These answers changed after the conversion, on purpose. "Before" is the answer right after it.
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Every event and finding | Had no ID of its own. | `original.id` names its record, and `get_original` returns that record unmodified. | An analyst can check a claim against the source. |
+| Any field with a missing value, except those that "Gaps in the answers" leaves out | Empty text, `null`, or `-` in S3 access and flow logs. | `not provided by source`, and `notProvided` names the field. | An empty value looks like a real one. |
+| `principal`, `severity`, `eventCategory` and `readOnly` without a value | `unknown`, `0`, `Management` and `null`. | `not provided by source`, and `notProvided` names the field. | Nobody recorded those values. |
+| A value that cannot be read: a port or a count that cannot be right, a score that is not a number, a list or an object | Shown as missing. | `not readable`, and `notReadable` names the field. | The source supplied something, so it is no gap in the source. |
+| A time that cannot be read | Returned as written. | The same, and `notReadable` names the field. A list or an object is `not readable`. | No time filter finds the record. |
+| An S3 access time that has the usual form and cannot be read, such as `[28/Aug/2026:99:00:00 +0000]` | Written as an ISO 8601 date with the same numbers. | Returned as written. | It is no date. |
+| `queryName` of a query for the DNS root | Empty text. | `.` | The source supplied it. |
+| `evidence_aggregate`: the group of events without the value | The key was empty, or `unknown` for `principal`. Values that could not be read were in it, and so was a real caller called `unknown`. | The key is `not provided by source`, with `gap`. Unreadable values and real ones have groups of their own. | An empty key does not say that something is missing. |
+| `eventName`, `eventSource`, `region`, `principal` and `sourceIP` with the value `not provided by source` | Found only events that hold these words. | Finds the events without the value too. | The key of a group has to work as a filter. |
+| Any answer from a source with records that cannot be parsed, are of an unknown kind or have no usable time | Did not mention them. | `coverage` counts them. | "Nothing found" must not hide "could not be read". |
+| `createdAt` of a finding with an empty `createdAt` and a `CreatedAt` | Empty text. | The value of `CreatedAt`. | An empty value must not hide a real one. |
+
 ### Answers changed on purpose after the conversion
 
 | Tool and filter | Before | Now | Reason |
@@ -691,7 +801,10 @@ conversion, some of them were shown as values that nobody had recorded, such as 
 The answers take these values from the original record, because the event cannot hold them
 exactly:
 
-- Whether a missing value was written as `-` or left out, in S3 access and flow logs.
+- Whether the source supplied a value: see "Gaps in the answers".
+- Whether a missing value was written as `-` or left out, in S3 access and flow logs. The filters
+  `sourceIP` and `contains` use it.
+- The DNS root name `.`.
 - The time of a record without a usable time.
 - The text of `createdAt` in a finding.
 - The end of a flow record, when it is not in seconds since 1970.
