@@ -112,7 +112,7 @@ describe("flow logs in the guides", () => {
    */
   function denials(text: string): string[] {
     const subject = /flow[- ]logs?\b|network telemetry|network_search/i;
-    const denial = /(n['’]t|\bnot|\bnever|\bcannot) (\w+ ){0,3}(read|search)(able|ed|ing)?\b/i;
+    const denial = /(n['’]t|\bnot|\bnever|\bcannot) (\w+ ){0,3}(read|search)(able|e?s|ed|ing)?\b/i;
     return text
       // Inline tags sit inside a sentence, so they go before the text is split at the other tags.
       .replace(/<\/?(a|b|code|em|i|span|strong)\b[^>]*>/gi, "")
@@ -148,6 +148,13 @@ describe("flow logs in the guides", () => {
   ])("finds the statement around inline HTML tags: %s (code-review F3)", (html) => {
     expect(denials(html)).toHaveLength(1);
   });
+
+  it.each(["The tool server never reads VPC Flow Logs.", "`network_search` never searches flow logs."])(
+    "finds the statement in the present tense: %s (code-review F8)",
+    (sentence) => {
+      expect(denials(sentence)).toHaveLength(1);
+    },
+  );
 
   it("does not take another word for read or search (code-review F4)", () => {
     expect(denials("`network_search` is not ready.")).toEqual([]);

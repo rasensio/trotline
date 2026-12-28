@@ -5,7 +5,7 @@
 ### What is released
 
 - `workflow/README.md` now says that `network_search` reads VPC Flow Logs from `flow-logs.jsonl` when the evidence bundle includes that file, and that an empty result is a visibility gap, not proof that nothing happened. Before, it said that flow logs are not read.
-- Six new tests in `tools/src/__tests__/guides.test.ts`. Three keep this guide and `docs/ARCHITECTURE.md` correct and in agreement; the other three test that check itself.
+- Eight new tests in `tools/src/__tests__/guides.test.ts`. Three keep this guide and `docs/ARCHITECTURE.md` correct and in agreement; the other five test that check itself.
 
 No tool, prompt, permission or dependency changes. There is no new version number, package or published image, so nothing is deployed.
 

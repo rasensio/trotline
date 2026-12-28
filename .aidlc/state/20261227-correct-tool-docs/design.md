@@ -41,7 +41,7 @@ Two checks in `guides.test.ts`, the first run once for each guide, named with `2
 
 Both checks must fail on the old text before the item is corrected.
 
-Review added three cases that test the AC-2 check itself (`code-review.md`, F3 and F4).
+Review added five cases that test the AC-2 check itself (`code-review.md`, F3, F4 and F8).
 
 ## Interfaces and data flow
 
