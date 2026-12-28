@@ -1,0 +1,25 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. An activity is checked in each class that can have it — activity-per-class
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "Each activity, status, severity, action and DNS result that an AWS normalizer can give is compared with its official name at least once"
+**Decided:** an activity number counts once for each event class, not once overall. A status or severity counts once for each source.
+**Type:** interpretation
+**Why:** the same activity number has different names in different classes, which is the problem the item describes. Status and severity numbers do not have that problem in the classes concerned. It adds only expected names to tests. To switch, shorten the table in `requirements.md`.
+
+## 3. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
