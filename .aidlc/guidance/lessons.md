@@ -111,3 +111,11 @@ Drafted by the agent from the record; not reviewed by a person.
 - One item left a check to another item that was being built at the same time, and noted it only in its own files. The other item's requirements never named the check, so it was not done, and all tests and reviews passed. Comparing the hand-over with the finished tests showed the gap. The check is queued as `20261228-aws-event-names`. [test: tools/src/__tests__/aws-normalizers.test.ts] — from 20261227-aws-normalizers, 2026-12-28
   repeats: "A review finding was marked resolved because the release plan told whoever opened the pull request to include a warning for users. The pull request was opened without it, and nothing compared the two." — from 20261227-remove-live-aws, 2026-12-28
 - A deliberate breakage was counted as caught although only the build had failed, because the changed code did not compile. Written so that it compiled, the same breakage passed every test. Counting only failures of a behaviour test exposed the gap. [observation] — from 20261227-aws-normalizers, 2026-12-28
+
+## 20261228-failed-sign-ins-in-errors-only — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A search filter was corrected to find failures that have no error code, while the agent's instructions still named the error code as the sign of a failure. An agent that follows them would report the newly found events as successes. All tests passed, because none compares the instructions with the tool. Searching the instructions for the field that the filter used to read showed it. The correction and its test are queued as `20261228-agent-reads-failed-sign-ins`. [test: tools/src/__tests__/guides.test.ts] — from 20261228-failed-sign-ins-in-errors-only, 2026-12-28
+  repeats: "After a feature was removed, a test that searched the guides for known wording passed while the agent's prompt still told people to use the feature in other words." — from 20261227-remove-live-aws, 2026-12-28
+- A criterion said that a wider filter would still return every event it returned before. That held for the filter but not for the answer, because the added matches count towards the result limit and can push earlier ones out. Neither sample was large enough to show it. Reading what happens after the filter did. [observation] — from 20261228-failed-sign-ins-in-errors-only, 2026-12-28
