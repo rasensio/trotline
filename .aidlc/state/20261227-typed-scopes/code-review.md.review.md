@@ -13,6 +13,8 @@ Third pass: the same range, HEAD `84da080`, read again from the merge base `380f
 
 Fourth pass: the same range, HEAD `652e5e0`, read again from the merge base `380f771`. The fix is in `def4fc3`. F21 to F24 are new.
 
+Fifth pass: the same range, HEAD `71c1a40`, read again from the merge base `380f771`. The fix is in `ad842d3`. F25 to F28 are new.
+
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -327,7 +329,7 @@ Fourth pass: the same range, HEAD `652e5e0`, read again from the merge base `380
   - **Secrets and dependencies.** No secret is in the diff; all IDs are invented. `def4fc3` changes no package file. `npm audit` on `652e5e0`: 0 vulnerabilities.
   - **Check results.** `npm run build` exit 0 and `npm test` exit 0 (2,029 of 2,029) on `652e5e0`, macOS, Node 24.15.0. Linux, Node 22.24.0: 2,028 passed, 1 skipped.
 - **Suggestion:** Name the noun, or move the new sentence behind the rule for `idLength`. For example: "When no scopes are configured, treat every scope that is not listed as a mismatch, because you cannot compare it." Update the phrases in `RULES` and rebuild the generated prompt. Or set this to `accepted-risk`, with the reason that the next sentence fixes the reading.
-- **Status:** resolved (ad842d3). The rule names its noun: "treat every scope that is not listed as a mismatch". The sentence about the count stands behind both rules. `RULES` holds both phrases.
+- **Status:** resolved (ad842d3). The rule names its noun: "treat every scope that is not listed as a mismatch". The sentence about the count stands behind both rules. `RULES` holds both phrases. Fifth pass: confirmed. `workflow/system-prompt.md:153-156` and `adapters/claude-code/prompt.md:205-209` read: "When no scopes are configured, treat every scope that is not listed as a mismatch, because you cannot compare it. The same holds for an entry with `idLength`: only a new session with `SEC_SCOPES` can compare it. `scopes.leftOut` also counts the entries with `idLength`." The stop for scopes without an entry no longer rests on "those". `scope-prompt.test.ts:35` holds the new rule and cites `code-review F21`; `:36` holds the moved sentence. Neither phrase is in the prompts at `652e5e0`, so both tests fail there. `npm test` on `71c1a40`, exit 0, 2,029 of 2,029: two phrases changed and none was added. The fix removes no sentence, and all 38 phrases of `RULES` are in both prompts. No stop is weaker. Not confirmed by reading: how a model reads it.
 
 ## F22: No findings — adversarial, fourth pass [info] [open]
 - **Lens:** adversarial
@@ -375,9 +377,94 @@ Fourth pass: the same range, HEAD `652e5e0`, read again from the merge base `380
   - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
   - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
 - **Suggestion:** In entry 17, say what happened: the mark was taken out, and the watcher kept the entry again after the change. Quote the IF clause of AC-3 in both entries. Correct `design.md:147`. In `code-review.md`, say that entries 14 and 17 were deviations until `def4fc3`, that only the watcher kept them, and that `aidlc autopilot review 20261227-typed-scopes` overturns a keep before the merge. Name the one reading from the status of F19. Records only, so no test can show it.
-- **Status:** resolved (ad842d3). Entry 17 says what happened to its mark, both entries quote the IF clause of AC-3, and `design.md` has a dated note. `code-review.md` names the entries for a person. Records only, so no test can show it.
+- **Status:** resolved (ad842d3). Entry 17 says what happened to its mark, both entries quote the IF clause of AC-3, and `design.md` has a dated note. `code-review.md` names the entries for a person. Records only, so no test can show it. Fifth pass: items 1, 4 and 5 confirmed. `unattended-stops.md:146` says that the mark was taken out, that the watcher kept the entry again, and "No person has looked at it." `unattended-stops.md:116` and `:142` quote the IF clause as `requirements.md:50` writes it. `design.md:147` has a dated note that points to entry 17. Not confirmed: the sentence about `code-review.md`. The file does not exist at `71c1a40`. When it is written, it must name entries 12, 14, 17 and 18 for a person. It must also say that entries 14 and 17 were deviations until `def4fc3` and that only the watcher kept them. It must say that `aidlc autopilot review 20261227-typed-scopes` overturns a keep, and name the one reading from the status of F19. The accepted risk of F15 rests on the same file.
 
 ## F24: No pack installed — compliance, fourth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows six packs, all "not installed". The brief carries no compliance check result, so no control was judged, and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: No findings — security, fifth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** workflow/system-prompt.md:149-157, adapters/claude-code/prompt.md:202-210, tools/src/tools.ts:42-110, tools/src/scope-policy.ts, tools/src/scope.ts, adapters/claude-code/start.sh:26-76
+- **Issue:** No vulnerability found, and no stop became weaker through `ad842d3`. The whole change was read again from `380f771`. Checked by reading:
+  - **The fix.** `ad842d3` rewrites one sentence and moves one, in both prompts. It removes none. Before, the stop for scopes without an entry rested on "those". Now it names "every scope that is not listed". The rule for an entry with `idLength` is unchanged.
+  - **The old stops.** Each stop sentence of `main` about `account` has a successor: the Phase 1 check, the guardrail, "Blocked phase" and "Never resolve a blocker by silently investigating". All 38 phrases of `RULES` are in both prompts; `npm test` on `71c1a40`, exit 0, shows it.
+  - **Server code.** From `def4fc3` to `71c1a40`, only the two prompts and `scope-prompt.test.ts` changed outside `.aidlc/`. So the trust boundaries are as the fourth pass read them, and I read them again:
+    - **Settings.** They are read once, before the first tool call. Types and sources are matched against fixed lists, and a wrong entry stops the start.
+    - **`start.sh`.** It quotes the values, joins them with commas and exports them. It never evaluates them. The pre-check runs the launcher with input from `/dev/null`.
+    - **Evidence.** A scope comes only from the record's own field. `isStated` turns another type or a blank part into unknown.
+    - **Fail closed.** Unknown is `blocked`, no configuration is `notCompared`, and a missing policy is the strict one.
+    - **The list.** `statusOf` runs on the real ID before `withListedIds` replaces anything. A log cannot write `idLength` or `leftOut`.
+    - **Parameters and secrets in answers.** No tool has a parameter that reaches the policy; the test of AC-13 lists every parameter. All new fields leave through `json()`.
+  - **How the settings reach the server.** `adapters/claude-code/mcp.json` has no `env` block. The server inherits `SEC_SCOPES` and `SEC_ACCEPT_UNKNOWN_SCOPE` from the `claude` process, as it inherits `SEC_BUNDLE` on `main`. If a host did not pass them on, the answers would say `notCompared` with the note, never `inScope`.
+  - **Secrets and dependencies.** No secret is in the diff; all IDs are invented. `package.json`, `package-lock.json` and `.github/` are unchanged against `main`. `npm audit` on `71c1a40`: 0 vulnerabilities.
+  - **Check results.** `npm run build` exit 0 and `npm test` exit 0 (2,029 of 2,029) on `71c1a40`, macOS, Node 24.15.0. Linux, Node 22.24.0: 2,028 passed, 1 skipped.
+
+  Not confirmed by reading: that a model follows the prompt. That Claude Code passes its whole environment to the tool server; the test in `start-server.test.ts` shows only what the `claude` process receives.
+- **Suggestion:** None.
+- **Status:** open
+
+## F26: No findings — adversarial, fifth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** ad842d3, whole diff
+- **Issue:** What was checked, and what could not be:
+  - **Trace of `ad842d3`.**
+    - The hunk in `workflow/system-prompt.md`, the same hunk in `adapters/claude-code/prompt.md`, and the two phrases at `scope-prompt.test.ts:35-36`: F21.
+    - The **Instruction:** lines of entries 14 and 17 and the sentence about the mark in entry 17, in `unattended-stops.md`: F23, items 1 and 4.
+    - The dated note at `design.md:147`: F23, item 5.
+    - No hunk is untraced. `71c1a40` changes only the findings file. It adds the fourth-pass blocks and the fourth-pass text of F19, and changes no earlier block otherwise.
+  - **Tests of the fix.** Neither phrase is in the prompts at `652e5e0`, so both tests fail on the code before the fix. For each phrase the test also proves that the phrase is needed. I found no test that passes with the code removed.
+  - **Copies of the old sentence.** "treat those too" is left only in the findings file, where F21 quotes it. `leftOut` is named in the two prompts, `tools/src/tools.ts`, `docs/ocsf-aws-mapping.md`, two test files and three instance records. All agree with the code.
+  - **Criteria.** AC-1 to AC-25 were read against the code and the tests again. I found none unmet. AC-3: a scope whose ID is not listed is counted in `leftOut` and keeps its status. AC-14 to AC-17: the rules are in both prompts and each has a phrase.
+  - **Stored results.** `git diff --numstat` shows 205 files, each with one deleted line. In the five I read, that line is `account` and the added lines are scope fields. `npm test` on `71c1a40`, exit 0, includes the comparison.
+  - **Docs against code.** `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, the adapter and demo guides, both prompts and the deployment record match the code at `71c1a40`. One guide does not: see F27.
+  - **The rest of the change.** Read again from `380f771`: `scope.ts`, `scope-policy.ts`, `tools.ts`, the backends, the launcher, the prompts and the tests. Nothing new. The traces of F7, F14, F18 and F22 stand.
+  - **Not confirmed:**
+    - `npm run benchmark` on a commit. It was not run again. Since `def4fc3` only the two prompts and one test file changed outside `.aidlc/`, so the figures in `docs/ARCHITECTURE.md` still describe the server code.
+    - A build or test on the tree merged with `origin/main`. `git merge-tree` shows no conflict.
+    - The Docker images of the demo, a real session with the new prompt, and the check on GitHub.
+- **Suggestion:** None.
+- **Status:** open
+
+## F27: The manual still describes the old account check, and one design difference is not recorded [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/product/manual.html:31-32, .aidlc/state/20261227-typed-scopes/design.md:179
+- **Issue:** `.aidlc/guidance/removing-a-feature.md` asks to list every guide that describes a replaced feature, to read each in full, and to do so again in the review. This change replaces the account check. The branch does not touch `docs/product/manual.html`, and no record of the instance names it. The line numbers are by my count; the file has very long lines.
+  1. **The manual is stale in three places.**
+     - Phase 1: "Stops if the evidence is from another account." It does not say that the agent also stops for a source that names no account.
+     - "A good first message" declares only the account, and the text says: "Always give the account, the time window and what was noticed."
+     - "If something goes wrong" has a row for an account that does not match, and none for the new stop.
+
+     Failing state: a reader starts the demo bundle with that first message. The agent stops in Phase 1 for `s3Access` (373 records) and `accountState`. The manual does not say why or what to reply. With real exports the same happens, because S3 access logs never name an account.
+  2. **Why minor.** AC-18 names four places and the manual is not one of them, so no criterion is unmet. The stop fails closed, and the agent itself says what to reply. `README.md` and the adapter guide give the right message.
+  3. **`evidence/sample-incident/README.md:13`** says only: "name it as the account in scope when you start an investigation". `tasks.md` says that no file under `evidence/` changes, so this line has to stay. The adapter guide, which points to that file, gives the whole message.
+  4. **One design detail is not recorded.** `design.md:179` says that `start.sh` "reads the settings with the built `config.js`". `start.sh:71-76` starts the whole server through the launcher, with input from `/dev/null`, and relies on it to exit. `code-complete.md`, "Differences from the design", does not list this, and `unattended-stops.md` has no entry for it. The settings are still read by `config.js`, so one can also read the design as followed.
+
+  Not confirmed: whether the manual is published anywhere other than the repository.
+
+  Other rules, checked again with no rule broken:
+  - `departures.md`: `requirements.md` is unchanged, and no criterion is narrowed.
+  - `unattended.md`: entries 14 and 17 now quote the exact text.
+  - `secure-defaults.md`: see F25.
+  - `accessibility.md`: no user interface.
+  - `api-conventions.md`: REST only; `ad842d3` adds no field.
+  - `lessons-digest.md`: no entries.
+  - `style-guide.md`: 2-space indentation and camelCase are kept. One line of each prompt is long since the fix, which no rule forbids.
+  - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
+  - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
+- **Suggestion:** One of these:
+  - **Fix it.** Correct the three places in the manual: say that the agent also stops for a source that names no account, add the accepting sentence to the first message, and add a row for the new stop. Add the manual to the opening-message check in `scope-docs.test.ts`, citing `code-review F27`. Name the manual under "Docs" in the deployment record. Add a dated note at `design.md:179`. This is a commit outside the instance directory, so steps 6 to 9 of the review skill run again.
+  - **Accept it.** Set this to `accepted-risk`, with the reason that the stop fails closed and the agent says what to reply. `code-review.md` then names the manual as not updated.
+- **Status:** resolved (da8e0a5). The manual says that the agent also stops for a source that names no account, its first message accepts those sources, and a new row says what to reply. `scope-docs.test.ts` checks that message. `design.md` has a dated note, and the deployment record names the manual. Item 3 stays, because no file under `evidence/` changes.
+
+## F28: No findings — compliance, fifth pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a
