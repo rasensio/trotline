@@ -1,0 +1,137 @@
+import { describe, it, expect } from "vitest";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join, relative } from "node:path";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "..", "..", "..");
+
+const SKIPPED_FOLDERS = new Set(["node_modules", "dist", ".git", ".aidlc"]);
+// Other checkouts of this repository, local to one machine.
+const SKIPPED_PATHS = new Set([".claude/worktrees"]);
+
+/** Every file under a folder, by path relative to the repository. */
+function allFiles(folder = ROOT): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) {
+      const skipped = SKIPPED_FOLDERS.has(entry.name) || SKIPPED_PATHS.has(relative(ROOT, path));
+      return skipped ? [] : allFiles(path);
+    }
+    return entry.isFile() ? [relative(ROOT, path)] : [];
+  });
+}
+
+function read(path: string): string {
+  return readFileSync(join(ROOT, path), "utf8");
+}
+
+const oneLine = (text: string) => text.replace(/\s+/g, " ");
+
+describe("the AWS access guides", () => {
+  // In two parts, so that the check does not report this file.
+  const NAMES = ["IAM-" + "POLICY.md", "iam-" + "readonly-policy.json", "AUTHENTI" + "CATION.md"];
+
+  it.each(NAMES)("%s is gone and no file names it (20261227-remove-live-aws/AC-8)", (name) => {
+    const files = allFiles();
+    // Guards against passing on an empty or partial list.
+    expect(files).toEqual(expect.arrayContaining(["README.md", "docs/ARCHITECTURE.md", "tools/src/tools.ts"]));
+    expect(existsSync(join(ROOT, "docs", name))).toBe(false);
+    expect(files.filter((file) => read(file).includes(name))).toEqual([]);
+  });
+});
+
+describe("guides", () => {
+  /** The "Today" section and the introduction. The other sections describe plans. */
+  function architectureToday(): string {
+    const page = read("docs/product/architecture.html");
+    const [start, end] = [page.indexOf("<h1>"), page.indexOf('<section class="band" id="target"')];
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    return page.slice(start, end);
+  }
+
+  const GUIDES: { file: string; text?: () => string }[] = [
+    { file: "README.md" },
+    { file: "docs/ARCHITECTURE.md" },
+    { file: "adapters/claude-code/README.md" },
+    { file: "adapters/claude-code/prompt-preamble.md" },
+    { file: "adapters/claude-code/prompt.md" },
+    { file: "workflow/README.md" },
+    { file: "docs/product/manual.html" },
+    { file: "docs/product/architecture.html", text: architectureToday },
+    { file: "tools/src/tools.ts" },
+    { file: "tools/src/types.ts" },
+    { file: "package.json", text: () => JSON.parse(read("package.json")).description },
+  ];
+
+  const LIVE_AWS = [
+    /SEC_BACKEND=aws/i,
+    /\bAWS_[A-Z]/,
+    /--(aws|region|profile)\b/,
+    /aws-readonly/,
+    /\blive,? (read-only )?(aws|backend|mode|account|investigation|profile|api)/i,
+    /\bread-only (aws|iam|role|credential|profile)/i,
+    /credential_process|credential chain|get-caller-identity|aws cli\b/i,
+    /enforced by (the )?(aws|iam)|\biam( is|'s)? .{0,20}(boundary|policy)/i,
+  ];
+
+  it.each(GUIDES)(
+    "$file does not describe live AWS (20261227-remove-live-aws/AC-9, 20261227-remove-live-aws/AC-10)",
+    ({ file, text }) => {
+      const content = oneLine(text ? text() : read(file));
+      expect(content).not.toBe("");
+      expect(LIVE_AWS.flatMap((pattern) => content.match(pattern)?.[0] ?? [])).toEqual([]);
+    },
+  );
+
+  it.each(["README.md", "docs/ARCHITECTURE.md"])(
+    "%s says what keeps the tool read-only (20261227-remove-live-aws/AC-11)",
+    (file) => {
+      const content = oneLine(read(file));
+      const safety = content.slice(content.search(/## Safety/));
+      expect(safety).toContain(
+        "reads only the files in the folder you give it, makes no network calls and takes no credentials",
+      );
+      expect(safety).toContain("model provider");
+    },
+  );
+});
+
+describe("links in Markdown files", () => {
+  const withoutCode = (text: string) => text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "code");
+
+  /** The anchors GitHub gives to the headings of a Markdown file. */
+  function anchors(path: string): string[] {
+    const headings = read(path).replace(/^```[\s\S]*?^```/gm, "").match(/^#{1,6} .+$/gm) ?? [];
+    return headings.map((heading) =>
+      heading
+        .replace(/^#+ /, "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}_\- ]/gu, "")
+        .replace(/ /g, "-"),
+    );
+  }
+
+  it("lead to a file and section that exist (20261227-remove-live-aws/AC-12)", () => {
+    const files = allFiles().filter((file) => file.endsWith(".md") && !file.startsWith(".claude/"));
+    let checked = 0;
+    const broken: string[] = [];
+    for (const file of files) {
+      for (const [, target] of withoutCode(read(file)).matchAll(/\]\(([^)\s]+)\)/g)) {
+        if (/^[a-z]+:/i.test(target)) continue;
+        checked += 1;
+        const [path, anchor] = target.split("#");
+        const linked = path ? join(dirname(file), path) : file;
+        const exists = existsSync(join(ROOT, linked));
+        if (!exists || (anchor && linked.endsWith(".md") && !anchors(linked).includes(anchor))) {
+          broken.push(`${file}: ${target}`);
+        }
+      }
+    }
+    // Guards against passing because no link was found.
+    expect(checked).toBeGreaterThan(30);
+    expect(broken).toEqual([]);
+  });
+});

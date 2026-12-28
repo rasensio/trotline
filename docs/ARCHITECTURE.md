@@ -60,8 +60,7 @@ The tool server reads its backend from the environment (see `tools/`):
 - `SEC_BUNDLE=<path>` — the folder of exported files to read. Required.
 - `SEC_BACKEND=local` — optional; it is the only backend.
 
-With nothing configured, the server stops with an error that names these settings. It
-also refuses `SEC_BACKEND=aws`, because that backend was removed.
+With nothing configured, the server stops with an error that names these settings.
 
 ## Safety model
 
