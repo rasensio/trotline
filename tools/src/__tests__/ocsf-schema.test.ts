@@ -1,0 +1,202 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildSchema, type OcsfSchema } from "./ocsf/build-schema.js";
+
+type Json = Record<string, unknown>;
+
+const THIRD_PARTY = fileURLToPath(new URL("../../../third_party/ocsf/", import.meta.url));
+const COMMIT = "0123456789012345678901234567890123456789";
+
+/** Class name -> category and number within it. */
+const CLASSES: Record<string, [string, number]> = {
+  api_activity: ["application", 3],
+  authentication: ["iam", 2],
+  user_management: ["iam", 7],
+  role_management: ["iam", 8],
+  detection_finding: ["findings", 4],
+  dns_activity: ["network", 3],
+  network_activity: ["network", 1],
+  datastore_activity: ["application", 5],
+};
+
+/** A small made-up OCSF source: file path -> content. */
+function madeUpSource(): Record<string, Json> {
+  const files: Record<string, Json> = {
+    "version.json": { version: "1.10.0" },
+    "categories.json": {
+      attributes: { iam: { uid: 3 }, application: { uid: 6 }, findings: { uid: 2 }, network: { uid: 4 } },
+    },
+    "dictionary.json": {
+      attributes: {
+        activity_id: { type: "integer_t", enum: { "0": { caption: "Unknown" }, "99": { caption: "Other" } } },
+        category_uid: { type: "integer_t" },
+        class_uid: { type: "integer_t" },
+        type_uid: { type: "long_t" },
+        actor: { type: "actor" },
+        color: { type: "string_t", enum: { red: { caption: "Red" } } },
+        observables: { type: "observable", is_array: true },
+        port: { type: "port_t", observable: 12 },
+        time: { type: "timestamp_t" },
+        type_id: { type: "integer_t", enum: { "0": { caption: "Unknown" } } },
+        unused: { type: "url_t" },
+      },
+      types: {
+        attributes: {
+          datetime_t: { type: "string_t", regex: "^\\d{4}" },
+          integer_t: {},
+          long_t: {},
+          port_t: { type: "integer_t", range: [0, 65535], observable: 11 },
+          string_t: {},
+          timestamp_t: { type: "long_t" },
+          url_t: { type: "string_t", observable: 6 },
+        },
+      },
+    },
+    "profiles/host.json": {
+      name: "host",
+      meta: "profile",
+      attributes: { actor: { requirement: "optional" }, port: { requirement: "required" } },
+    },
+    "events/base_event.json": {
+      name: "base_event",
+      category: "other",
+      attributes: {
+        $include: ["profiles/host.json"],
+        activity_id: { requirement: "required", enum: { "1": { caption: "Base" } } },
+        category_uid: { requirement: "required" },
+        class_uid: { requirement: "required" },
+        type_uid: { requirement: "required" },
+        time: { requirement: "required", description: "Not copied" },
+      },
+      constraints: { at_least_one: ["actor", "port"] },
+    },
+    "objects/actor.json": { name: "actor", observable: 21, attributes: { color: {}, actor: {} } },
+    "objects/observable.json": { name: "observable", attributes: { type_id: { requirement: "required" } } },
+    "objects/unused.json": { name: "unused", attributes: { unused: { observable: 30 } } },
+  };
+  for (const [name, [category, uid]] of Object.entries(CLASSES)) {
+    files[`events/${category}/${name}.json`] = { name, category, uid, extends: "base_event", attributes: {} };
+  }
+  files["events/application/api_activity.json"] = {
+    name: "api_activity",
+    category: "application",
+    uid: 3,
+    extends: "base_event",
+    attributes: {
+      activity_id: { enum: { "2": { caption: "Read" } } },
+      actor: { requirement: "required", profile: null },
+      observables: { requirement: "recommended" },
+    },
+    constraints: { just_one: ["actor", "time"] },
+  };
+  return files;
+}
+
+describe("buildSchema (20261227-ocsf-types-and-validation/AC-8)", () => {
+  let folder: string;
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), "ocsf-source-"));
+  });
+  afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  /** Build from the made-up source after a change to it. */
+  function build(change: (files: Record<string, any>) => void = () => {}): OcsfSchema {
+    const files = madeUpSource();
+    change(files);
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(folder, path)), { recursive: true });
+      writeFileSync(join(folder, path), JSON.stringify(content));
+    }
+    return buildSchema(folder, COMMIT);
+  }
+
+  it("keeps the eight classes and only the objects and data types they reach", () => {
+    const schema = build();
+    expect(Object.values(schema.classes).map((c) => c.name).sort()).toEqual(Object.keys(CLASSES).sort());
+    expect(Object.keys(schema.objects)).toEqual(["actor", "observable"]);
+    expect(Object.keys(schema.types)).toEqual([
+      "datetime_t", "integer_t", "long_t", "port_t", "string_t", "timestamp_t",
+    ]);
+    expect(schema.source).toEqual({ repository: "https://github.com/ocsf/ocsf-schema", commit: COMMIT });
+    expect(schema.version).toBe("1.10.0");
+  });
+
+  it("applies inheritance, and lets a class change what it inherits", () => {
+    const { classes } = build();
+    expect(classes[3002].attributes.time).toEqual({ type: "timestamp_t", requirement: "required" });
+    expect(classes[3002].constraints).toEqual({ at_least_one: ["actor", "port"] });
+    expect(classes[6003].constraints).toEqual({ just_one: ["actor", "time"] });
+  });
+
+  it("marks the fields of a profile, unless the class takes the field out of it", () => {
+    const { classes } = build();
+    expect(classes[3002].attributes.actor).toEqual({ type: "actor", requirement: "optional", profile: "host" });
+    expect(classes[3002].attributes.port).toEqual({ type: "port_t", requirement: "required", profile: "host" });
+    expect(classes[6003].attributes.actor).toEqual({ type: "actor", requirement: "required" });
+  });
+
+  it("combines enumerations from the dictionary, the parent and the class", () => {
+    const { classes, objects } = build();
+    expect(classes[3002].attributes.activity_id.enum).toEqual([0, 1, 99]);
+    expect(classes[6003].attributes.activity_id.enum).toEqual([0, 1, 2, 99]);
+    expect(objects.actor.attributes.color.enum).toEqual(["red"]);
+  });
+
+  it("fixes the class, category and type numbers of each class", () => {
+    const { attributes, category_uid } = build().classes[6003];
+    expect(category_uid).toBe(6);
+    expect(attributes.class_uid.enum).toEqual([6003]);
+    expect(attributes.category_uid.enum).toEqual([6]);
+    expect(attributes.type_uid.enum).toEqual([600300, 600301, 600302, 600399]);
+  });
+
+  it("adds a text field beside every timestamp, under the datetime profile", () => {
+    expect(build().classes[6003].attributes.time_dt).toEqual({
+      type: "datetime_t",
+      requirement: "optional",
+      profile: "datetime",
+    });
+  });
+
+  it("collects the observable types from data types, attributes and objects", () => {
+    expect(build().objects.observable.attributes.type_id.enum).toEqual([0, 6, 11, 12, 21, 30]);
+  });
+
+  it("gives the same text for the same source", () => {
+    expect(JSON.stringify(build())).toBe(JSON.stringify(build()));
+  });
+
+  const API = "events/application/api_activity.json";
+  it.each<[string, (files: Record<string, any>) => void, string]>([
+    ["a field missing from the dictionary", (f) => (f[API].attributes.novel = {}), '"novel" is not in the dictionary'],
+    ["an unknown type", (f) => (f["dictionary.json"].attributes.actor.type = "novel_t"), 'unknown type "novel_t"'],
+    ["an unknown rule on a field", (f) => (f[API].attributes.actor.novel = 1), 'unknown key "novel"'],
+    ["an unknown rule on a class", (f) => (f[API].novel = 1), 'unknown key "novel"'],
+    ["an unknown rule on a data type", (f) => (f["dictionary.json"].types.attributes.port_t.novel = 1), 'unknown key "novel"'],
+    ["an unknown kind of constraint", (f) => (f[API].constraints = { novel: ["actor"] }), 'unknown key "novel"'],
+    ["a constraint on an unknown field", (f) => (f[API].constraints = { just_one: ["novel"] }), 'unknown field "novel"'],
+    ["an unknown requirement", (f) => (f[API].attributes.actor.requirement = "novel"), 'unknown requirement "novel"'],
+    ["an unknown kind of observable", (f) => (f["objects/actor.json"].observable = { color: 1 }), "unknown observable"],
+    ["a missing class", (f) => delete f[API], '"api_activity" is not defined'],
+  ])("stops on %s", (_name, change, message) => {
+    expect(() => build(change)).toThrow(message);
+  });
+});
+
+describe("the stored schema copy", () => {
+  const schema = JSON.parse(readFileSync(join(THIRD_PARTY, "schema.json"), "utf8")) as OcsfSchema;
+
+  it("holds the eight classes (20261227-ocsf-types-and-validation/AC-1)", () => {
+    expect(Object.keys(schema.classes)).toEqual(["2004", "3002", "3007", "3008", "4001", "4003", "6003", "6005"]);
+  });
+
+  it("records its commit, and the README says how to rebuild from it (20261227-ocsf-types-and-validation/AC-8)", () => {
+    const readme = readFileSync(join(THIRD_PARTY, "README.md"), "utf8");
+    expect(schema.source.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(readme).toContain(`checkout ${schema.source.commit}`);
+    expect(readme).toContain("npm run ocsf:update -- ");
+  });
+});
