@@ -51,3 +51,11 @@ Drafted by the agent from the record; not reviewed by a person.
 - A test proved that every field and number in a mapping document existed in the schema, but not that they meant the right thing. The same number meant "read" in one event class and "update" in another, and "create" meant creating the user, not the key being added. The stored schema had its descriptions removed, so the test could not tell. Comparing each value with the official description, class by class, found it. [test: tools/src/__tests__/ocsf-mapping.test.ts] — from 20261227-ocsf-types-and-validation, 2026-12-28
 - A list of the ways a new format would change today's answers missed six cases, such as events without a caller and the order of findings before a limit. The stored results could show only one of them, because the sample data held no records of the other kinds. Reading the code for each fallback value and each sort found them. [test: tools/src/__tests__/incomplete-records.test.ts] — from 20261227-ocsf-types-and-validation, 2026-12-28
   repeats: "Stored results that used every search filter still missed part of one: its queries all matched on the same field, so dropping the other two fields would have gone unnoticed." — from 20261227-aws-reference-results, 2026-12-27
+
+## 20261228-update-existing-copy — 2026-12-28
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- An update guide said that an old version's access ended at the rebuild, but a server that was already running kept the old code until it was restarted. Following the steps on a real old copy did not reveal it, because the test started the server afresh each time. Asking what a running process still holds did. [observation] — from 20261228-update-existing-copy, 2026-12-28
+- Tests that pinned the main statements of a guide left two required ones unprotected, and the deliberate breakages tried were only of statements the tests covered. Comparing the assertions with each statement in the requirements found both. [test: tools/src/__tests__/guides.test.ts] — from 20261228-update-existing-copy, 2026-12-28
+  repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
