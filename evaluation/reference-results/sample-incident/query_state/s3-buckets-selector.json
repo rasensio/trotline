@@ -1,0 +1,18 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "kind": "s3-buckets",
+  "count": 1,
+  "records": [
+    {
+      "kind": "s3-buckets",
+      "id": "example-prod-data-lake",
+      "region": "us-east-1",
+      "attributes": {
+        "id": "example-prod-data-lake",
+        "region": "us-east-1",
+        "created": "2026-08-19T13:46:18+00:00"
+      }
+    }
+  ]
+}

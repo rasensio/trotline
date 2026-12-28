@@ -1,0 +1,83 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "DeleteObject",
+      "count": 7
+    },
+    {
+      "key": "SendCommand",
+      "count": 4
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 3
+    },
+    {
+      "key": "RunInstances",
+      "count": 3
+    },
+    {
+      "key": "CreateUser",
+      "count": 2
+    },
+    {
+      "key": "AttachUserPolicy",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketPolicy",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketReplication",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketCors",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketWebsite",
+      "count": 2
+    },
+    {
+      "key": "PutBucketLogging",
+      "count": 2
+    },
+    {
+      "key": "PutBucketVersioning",
+      "count": 2
+    },
+    {
+      "key": "PutBucketLifecycle",
+      "count": 2
+    },
+    {
+      "key": "RetrieveAndGenerate",
+      "count": 2
+    },
+    {
+      "key": "DeleteGuardrail",
+      "count": 2
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    },
+    {
+      "key": "PutUserPolicy",
+      "count": 1
+    },
+    {
+      "key": "PutRule",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    }
+  ]
+}

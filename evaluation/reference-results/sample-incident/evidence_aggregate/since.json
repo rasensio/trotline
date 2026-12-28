@@ -1,0 +1,27 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "InvokeModel",
+      "count": 12
+    },
+    {
+      "key": "Retrieve",
+      "count": 4
+    },
+    {
+      "key": "Converse",
+      "count": 2
+    },
+    {
+      "key": "RetrieveAndGenerate",
+      "count": 1
+    },
+    {
+      "key": "DeleteGuardrail",
+      "count": 1
+    }
+  ]
+}

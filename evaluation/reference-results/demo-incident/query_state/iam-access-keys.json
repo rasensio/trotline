@@ -1,0 +1,19 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "kind": "iam-access-keys",
+  "count": 1,
+  "records": [
+    {
+      "kind": "iam-access-keys",
+      "id": "vendor.support",
+      "region": null,
+      "attributes": {
+        "id": "vendor.support",
+        "accessKeyId": "AKIAEXAMPLE0VENDOR01",
+        "status": "Active",
+        "created": "2026-11-17T21:22:00Z"
+      }
+    }
+  ]
+}

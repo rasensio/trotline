@@ -1,0 +1,11 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "principal",
+  "buckets": [
+    {
+      "key": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "count": 5
+    }
+  ]
+}

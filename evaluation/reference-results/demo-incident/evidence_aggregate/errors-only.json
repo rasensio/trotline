@@ -1,0 +1,23 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "RunInstances",
+      "count": 2
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "CreateUser",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "kind": "iam-users",
+  "count": 1,
+  "records": [
+    {
+      "kind": "iam-users",
+      "id": "data-engineer",
+      "region": null,
+      "attributes": {
+        "id": "data-engineer",
+        "created": "2026-08-19T12:15:25+00:00"
+      }
+    }
+  ]
+}

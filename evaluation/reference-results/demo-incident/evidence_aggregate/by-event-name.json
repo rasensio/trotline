@@ -1,0 +1,111 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "GetObject",
+      "count": 301
+    },
+    {
+      "key": "PutObject",
+      "count": 72
+    },
+    {
+      "key": "DescribeVolumes",
+      "count": 24
+    },
+    {
+      "key": "CreateSnapshot",
+      "count": 24
+    },
+    {
+      "key": "ConsoleLogin",
+      "count": 23
+    },
+    {
+      "key": "ListMFADevices",
+      "count": 12
+    },
+    {
+      "key": "DescribeInstances",
+      "count": 11
+    },
+    {
+      "key": "ListUsers",
+      "count": 10
+    },
+    {
+      "key": "ListFunctions",
+      "count": 10
+    },
+    {
+      "key": "GetCallerIdentity",
+      "count": 9
+    },
+    {
+      "key": "DescribeLogGroups",
+      "count": 9
+    },
+    {
+      "key": "UpdateFunctionCode",
+      "count": 8
+    },
+    {
+      "key": "PublishVersion",
+      "count": 8
+    },
+    {
+      "key": "GetUser",
+      "count": 7
+    },
+    {
+      "key": "RunInstances",
+      "count": 5
+    },
+    {
+      "key": "GetBucketPolicy",
+      "count": 2
+    },
+    {
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "ListBuckets",
+      "count": 1
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "CreateUser",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 1
+    },
+    {
+      "key": "DescribeInstanceTypeOfferings",
+      "count": 1
+    },
+    {
+      "key": "CreateSecurityGroup",
+      "count": 1
+    },
+    {
+      "key": "AuthorizeSecurityGroupIngress",
+      "count": 1
+    }
+  ]
+}

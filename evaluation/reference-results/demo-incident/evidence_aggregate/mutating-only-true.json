@@ -1,0 +1,51 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "PutObject",
+      "count": 72
+    },
+    {
+      "key": "CreateSnapshot",
+      "count": 24
+    },
+    {
+      "key": "ConsoleLogin",
+      "count": 23
+    },
+    {
+      "key": "UpdateFunctionCode",
+      "count": 8
+    },
+    {
+      "key": "PublishVersion",
+      "count": 8
+    },
+    {
+      "key": "RunInstances",
+      "count": 5
+    },
+    {
+      "key": "CreateUser",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 1
+    },
+    {
+      "key": "CreateSecurityGroup",
+      "count": 1
+    },
+    {
+      "key": "AuthorizeSecurityGroupIngress",
+      "count": 1
+    }
+  ]
+}

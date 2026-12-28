@@ -1,0 +1,23 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "sourceIP",
+  "buckets": [
+    {
+      "key": "198.51.100.42",
+      "count": 75
+    },
+    {
+      "key": "203.0.113.17",
+      "count": 28
+    },
+    {
+      "key": "10.0.2.20",
+      "count": 7
+    },
+    {
+      "key": "198.51.100.44",
+      "count": 4
+    }
+  ]
+}

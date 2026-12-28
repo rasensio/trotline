@@ -1,0 +1,56 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "kind": "iam-users",
+  "count": 4,
+  "records": [
+    {
+      "kind": "iam-users",
+      "id": "dana.reyes",
+      "region": null,
+      "attributes": {
+        "id": "dana.reyes",
+        "type": "employee, IT administrator",
+        "created": "2023-02-06T15:00:00Z",
+        "mfa_enabled": true,
+        "password_last_used_before_export_window": "2026-11-13T14:09:00Z"
+      }
+    },
+    {
+      "kind": "iam-users",
+      "id": "lee.morgan",
+      "region": null,
+      "attributes": {
+        "id": "lee.morgan",
+        "type": "employee, developer",
+        "created": "2024-05-20T15:00:00Z",
+        "mfa_enabled": true,
+        "password_last_used_before_export_window": "2026-11-13T14:21:00Z"
+      }
+    },
+    {
+      "kind": "iam-users",
+      "id": "sam.okafor",
+      "region": null,
+      "attributes": {
+        "id": "sam.okafor",
+        "type": "employee, sales analyst",
+        "created": "2024-09-03T15:00:00Z",
+        "mfa_enabled": true,
+        "password_last_used_before_export_window": "2026-11-13T15:02:00Z"
+      }
+    },
+    {
+      "kind": "iam-users",
+      "id": "vendor.support",
+      "region": null,
+      "attributes": {
+        "id": "vendor.support",
+        "type": "contractor, engagement ended 2026-03-31",
+        "created": "2025-10-01T15:00:00Z",
+        "mfa_enabled": false,
+        "password_last_used_before_export_window": "2026-03-27T18:40:00Z"
+      }
+    }
+  ]
+}

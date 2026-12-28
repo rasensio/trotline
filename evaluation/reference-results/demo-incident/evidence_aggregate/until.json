@@ -1,0 +1,23 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "account": "444455556666",
+  "mode": "eventName",
+  "buckets": [
+    {
+      "key": "GetObject",
+      "count": 2
+    },
+    {
+      "key": "DescribeVolumes",
+      "count": 1
+    },
+    {
+      "key": "CreateSnapshot",
+      "count": 1
+    },
+    {
+      "key": "PutObject",
+      "count": 1
+    }
+  ]
+}

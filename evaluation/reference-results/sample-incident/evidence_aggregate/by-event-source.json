@@ -1,0 +1,51 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "account": "111122223333",
+  "mode": "eventSource",
+  "buckets": [
+    {
+      "key": "s3.amazonaws.com",
+      "count": 38
+    },
+    {
+      "key": "bedrock.amazonaws.com",
+      "count": 29
+    },
+    {
+      "key": "iam.amazonaws.com",
+      "count": 13
+    },
+    {
+      "key": "ssm.amazonaws.com",
+      "count": 11
+    },
+    {
+      "key": "ec2.amazonaws.com",
+      "count": 8
+    },
+    {
+      "key": "sts.amazonaws.com",
+      "count": 6
+    },
+    {
+      "key": "ecr.amazonaws.com",
+      "count": 3
+    },
+    {
+      "key": "organizations.amazonaws.com",
+      "count": 2
+    },
+    {
+      "key": "secretsmanager.amazonaws.com",
+      "count": 2
+    },
+    {
+      "key": "events.amazonaws.com",
+      "count": 1
+    },
+    {
+      "key": "cloudtrail.amazonaws.com",
+      "count": 1
+    }
+  ]
+}
