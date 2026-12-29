@@ -150,3 +150,60 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief says that `aidlc compliance list` shows no installed pack, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F14: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, read again from the merge base with `git diff main...HEAD`; for the second fix, commit f691318
+- **Issue:** Nothing new to report in the third pass. What F1 and F8 say still holds at f691318:
+  - **The second fix touches no trust boundary.** `git diff 1339646 f691318` changes one `reason` string in `catalog/packs/aws.json:450`, three lines of `design.md`, one knowledge entry and this findings file. No code changed.
+  - **User input:** `event` is still only trimmed, lower-cased and used as a key of a `Map` (`catalog/load.ts:49`, `:82`, and `lookUpEvent` in `catalog/lookup.ts`). A reason is not returned by `catalog_lookup`, so the new text reaches no answer.
+  - **File paths:** `readData` (`catalog/load.ts:18-27`) gets pack names only from `PACKS`, which is still the one line `aws.json`. The paths with `..` are in `vi.mock` calls of two test files.
+  - **Deserialization:** the packs are JSON read with `JSON.parse`.
+  - **Errors:** the error of a missing file names `catalog/<name>` and has no stack trace.
+  - **Secrets, authentication, subprocess and query construction:** none in the diff, and I found no secret in it.
+  - **Dependencies:** `package.json` and the lock file are not in `git diff --stat main...HEAD`. The brief reports `npm audit` with 0 vulnerabilities on f691318.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: Re-review: the fixes of F9 and F10 hold at f691318, and F2 to F5 still hold [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit f691318, and the whole change read again from the merge base
+- **Issue:** Each `resolved` finding was checked against its commit and its test, or its line saying why no test can show it. None is set back to `open`, and I found nothing new that is `minor` or above.
+  - **F9:** `catalog/packs/aws.json:450` now reads "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot." That matches the brief's fact that the RDS service model of AWS CLI 2.44.8 has no `CopySnapshot`, and `detection` of T1486.A003, which names `rds:CopyDBSnapshot` (`catalog/ttc.json:997`). The reason is still unlike the other 137, which `mapping-packs.test.ts` requires. The status has the line saying why no test can show it.
+  - **F10:** `design.md:160` and the knowledge entry `mapping-entry-names-former-technique` now carry the exception "unless the AWS pack links the same event with `formerTechnique`", which is what `catalog/load.ts:86` does and `mapping-packs-order.test.ts` expects. `design.md:103` now says "short, one or two sentences"; three reasons have two sentences (`aws.json:310`, `:450`, `:836`). I found no other copy of either claim in the records, `catalog/README.md` or the knowledge entries. The status has the line saying why no test can show it.
+  - **F2 to F5:** the lines and tests that F11 names are unchanged since 1339646: `git diff 1339646 HEAD --stat` shows only `aws.json` (the one reason of F9), `design.md`, the knowledge entry and this file.
+  - **All 138 reasons, read a third time** against `description` and `detection` of their entry in `catalog/ttc.json`: none claims what I could not find in the call's purpose or the TTC's text.
+  - **The seven other names that the service models lack** (`cloudshell:CreateEnvironment`, `cloudshell:CreateSession`, `sso-directory:AddMemberToGroup`, `sso:Federate`, `sso:StartSSO`, `signin:ConsoleLogin`, `signin:SwitchRole`): I do not object to their reasons. Five have support in `ttc.json`: T1059.009 names both CloudShell events as logged in CloudTrail, T1538 names `signin:ConsoleLogin`, T1484.002 says that a `StartSSO` call shows Identity Center being enabled, and T1199.A002 describes federated access through Identity Center. For `sso-directory:AddMemberToGroup` and `signin:SwitchRole` the reason follows the name, and T1484.002 names `sso-directory.amazonaws.com` as an event source. That these seven are events that CloudTrail records without a public API agrees with my own knowledge of AWS. Neither the author nor I looked it up.
+  - **Tracing of the fix commit:** every hunk of f691318 traces to F9 or F10.
+  - **One sentence in a record is loose, and I do not raise it:** the Risks table of `design.md` calls `noMapping` "one sentence with an instruction". The constant in `catalog/lookup.ts` has two sentences. Section 4 of the same file quotes the text correctly.
+  - **Check results:** on f691318, `npm run build` and `npx tsc --noEmit` exited 0, and `npm test -- --shard=1/3`, `2/3` and `3/3` each exited 0, with 3110 of 3110 tests in 93 files. `git diff f691318 HEAD --stat` shows only `code-review.md.review.md` changed since.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing new to report in the third pass. Checked again:
+  - **Style guide:** two-space indentation and camelCase in `catalog/`, the new test files and the new answer fields. The second fix changes no code.
+  - **secure-defaults:** see F14.
+  - **api-conventions:** it covers REST APIs. The change adds no endpoint, and the new answer fields follow the existing camelCase fields of the MCP tool.
+  - **accessibility:** there is no user interface. `catalog/list.ts` prints the label and the "no mapping" text as words.
+  - **lessons-digest:** it has no entries yet.
+  - **Constitution and decision register:** `.aidlc/context/constitution.md` does not exist, and I found no decision register.
+  - **Tracing:** every hunk outside the records traces to T1 to T4 in `tasks.md`, to the tests added in testing (75f5365), or to a finding of this review (1339646, f691318). `workflow/system-prompt.md` and `workflow/guidance/aws.md` are not in `git diff --stat main...HEAD`, as T4 requires.
+  - **Documents against the code:** every file outside the instance state that names `ttc.json` is in the diff and now says that the links are in the packs, or is a test that reads the file. `docs/product/` does not name `ttc.json`, which agrees with "no change needed" in `deployment-record.md`.
+  - **Records against the code:** `unattended-stops.md` entry 12 matches `catalog/lookup.ts:52`. The test counts in `code-complete.md` and `test-results.md` are dated to their own commits, and `test-results.md` says that `mapping-packs-order.test.ts` came in review. The one loose sentence I found is in F15.
+  - **Not repeated after the fixes:** Linux with Node 22, which the brief says ran at 75f5365. The fixes since then change one line of `catalog/load.ts`, one test file, two fixtures and texts, none of which depends on the platform, and the release plan waits for "Build and test" on the pull request. Lint and a docs check were not run: the brief says the project has none.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief says so, and `aidlc compliance list`, run in this pass, shows all six available packs as "not installed". No control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open

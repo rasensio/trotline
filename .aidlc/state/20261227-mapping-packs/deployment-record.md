@@ -58,6 +58,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 ## Docs
 
 - Updated during implementation: `catalog/README.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `workflow/README.md` and `NOTICE`.
+- Updated in review: `catalog/README.md`, on how to write the source of a link.
 - Checked in review, no change needed: `docs/product/architecture.html` and `docs/product/manual.html`.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
