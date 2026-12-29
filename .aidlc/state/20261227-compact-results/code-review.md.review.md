@@ -5,6 +5,8 @@ reviewer: aidlc-reviewer
 
 Whole-change review, first pass. Range: `git diff main...HEAD`, HEAD `bda3d57` (code identical to `62b2f3e`). Read in full: every hunk outside `evaluation/reference-results/`, the requirements, design, tasks, code-complete, test-results, deployment-record and unattended-stops of the instance, the guidance layers, the style guide, and the three decisions this change adds. The stored results were sampled, not read in full: the `--stat` of all 159 files, plus `demo-incident/evidence_search/next-part.json` and `sample-incident/list_findings/last-part.json`.
 
+Re-review, last pass. Range: `git diff main...HEAD`, HEAD `19e0fee` (code identical to `833a345`). The whole change was read again from the merge base, tests included, and the fix commit separately with `git diff 833a345~1 833a345`. F1 to F10 are kept as they were; F11 to F14 are new. One new `minor` finding, F12; no new `critical` or `major`. The stored results were sampled again, one file per search tool: `demo-incident/evidence_search/errors-only.json`, `demo-incident/list_findings/last-part.json`, `sample-incident/dns_search/last-part.json`, `sample-incident/network_search/last-part.json` and `demo-incident/data_access_search/last-part.json`. Compliance: still no pack installed, so F10 stands and no compliance file is written.
+
 ## F1: Names in `notShown` can take several times 600 characters once secrets are hidden [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -99,5 +101,61 @@ Whole-change review, first pass. Range: `git diff main...HEAD`, HEAD `bda3d57` (
 - **Severity:** info
 - **Section:** none
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows no installed pack, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: Re-review: the new code of 833a345 read against hostile input — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/backends/not-shown.ts:74-78 (`lengthInAnswer`), :95-125 (`repeatedIn`), :127-138 (`secretsIn`), :172-175
+- **Issue:** Nothing to report. What was checked, all read from the code, not run:
+  - **`repeatedIn` only ever gets valid JSON.** Its inner loop, `for (i++; json[i] !== '"'; i++)`, would not end on an unclosed string. It is safe because `record.original` is the exact text that `StoredRecord.open()` has just passed to `JSON.parse` (`aws-records.ts:219-220`), for lines and for the items of `findings.json` alike, and every source here is JSON. The comment says "The text must be valid JSON". A later source whose original is not JSON would have to keep away from this function.
+  - **No wrong state on valid JSON.** `nameIsNext` stays true after an empty object closes, but valid JSON puts a comma before the next string, and the comma sets it again from the innermost open container. So `open.at(-1)!` is always a set when a name is read. Strings are skipped whole, with their escapes, so brackets, commas and names inside a value are not read; the third assertion of the F4 test covers that.
+  - **Names are compared decoded.** Each name goes through `JSON.parse`, so `"b"` and `"\u0062"` are one name, and `__proto__` and `constructor` are only members of a `Set`.
+  - **Time and memory are linear** in the length of the record: one pass, one slice per name, one `Set` per open object. A very deep record costs one small object per level, as `walk` in `hide.ts` already does. Only the records of the returned part are read; `npm run benchmark` on `833a345` exits 0 with the slowest search at 0.30 seconds.
+  - **`lengthInAnswer` counts what the answer writes.** A name hidden alone gets the same result as in the answer: `walk` searches each string by itself, the levels are the same, and the field name `notShown` that the answer adds triggers neither `hideByName` nor the `authorization` rule in `kinds.ts`. The loop stops at 600 characters, so at most about 300 names are measured per event.
+  - **A repeated name can only add to what is reported.** The field is named even when nothing is lost, and `secretsNotShown` is then taken from the whole record, so it can name a kind that the event shows. Only kind names leave. The mapping document says both.
+  - No secret in the diff of `833a345`. `npm audit`: exit 0, 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: A number that parsing changes is shown changed, and its field is not named [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/backends/not-shown.ts:154-158 (`isShown`) and :167; tools/src/backends/aws-records.ts:220; docs/ocsf-aws-mapping.md, "What an event leaves out"
+- **Issue:** This is the same kind of gap as F4, for numbers. `holdsMore` compares `String(value)` of the parsed record with the returned value, and both come from `JSON.parse(original)`. A number that JSON cannot hold exactly is already changed there. Example: a finding with `"Id": 12345678901234567890` returns `id: "12345678901234567000"`, and a flow record with `"bytes": 9007199254740993` returns `9007199254740992`. The comparison holds, so the event has no `notShown` entry, while `get_original` returns the digits as written. So the original holds a value that the event neither shows nor names (AC-2). The project knows that parsing does this: the comment on `itemTexts` says "Writing a parsed item again would change large numbers". Before this change `raw` showed the same rounded number, so nothing that was reported is lost. No test covers it, and no record of the three bundles has such a number. Read from the code, not run.
+- **Suggestion:** Either name the top-level field when a number in the text is not written as `JSON.parse` writes it back, in the same pass as `repeatedIn`, with a test that cites this finding; or accept it and say in "What an event leaves out" that numbers are compared as parsed, so a number of more than about 15 digits can differ from the original.
+- **Status:** accepted-risk: such a number was rounded in every answer before this change too, `raw` included, and `get_original` returns its digits as written. No record of the three bundles has one, and AWS writes its IDs as text.
+
+## F13: Re-review: resolved findings, F3, F6, tracing and tests — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole diff; commit 833a345
+- **Issue:** Nothing else to report beyond F12.
+  - **F1, resolved, confirmed.** `listNames` adds `lengthInAnswer(name)` in 833a345. The test "are counted as the answer writes them" plants 60 names of the form `passwd=<n>`, reads the event through the server, and measures the hidden names. It cites code-review F1; the brief reports that it gave 2035 characters against 600 on the code before the fix. The mapping document now says "with the markers for secrets counted".
+  - **F4, resolved, confirmed.** `repeatedIn` names the top-level field, and `secretsIn` reads the whole original when any name is repeated. The test cites code-review F4 and covers a repeated top-level name, a repeated nested name written with an escape, and three cases that must not count. The brief reports that it gave no `notShown` before the fix. The mapping document has the new rule.
+  - **F5, resolved, confirmed.** The three tests have `30_000`, each with a comment citing the finding, and the status line says why no test can show it. `npm test` on `833a345`, macOS, load about 17: exit 0, 2333 of 2333. Linux, `vitest run --maxWorkers=4` on a clean archive of `833a345`: exit 0, 2332 passed, 1 skipped.
+  - **F3, rejected, holds.** Read again: the scope is `unknown` only when `text()` or `logText()` gives nothing for every account field (`dns.ts:99`, `flow-logs.ts:100`, `guardduty.ts:27`), or when the ID is only white space (`isStated` in `normalizer.ts`). In neither case can the text at that place be `false`. `false` and `"false"` become the scope ID `false`, which the event shows; the brief's test result agrees.
+  - **F6, accepted-risk, holds.** It is `minor`, the reason is given, and entry 14 of `unattended-stops.md` records it as a deviation. `before-compact-results.test.ts` makes the comparison that AC-12 asks for, and `npm test` runs it.
+  - **Tracing.** Every hunk of 833a345 traces to F1, F4, F5 or F8. `19e0fee` changes four files, all in the state directory of this instance. Nothing else outside `.aidlc/` changed since the first pass, so the tracing in F7 stands.
+  - **Tests that would pass with the code removed:** none found among the new ones. The last assertion of the F4 test would, but the two before it would not.
+  - **Build:** `npm run build` on `833a345`: exit 0.
+  - **Release plan.** The claims of `deployment-record.md` agree with the brief and the code: 30 seconds for three tests, one benchmark run on the final code with 5.8 and 0.30 seconds, `main` ahead only under `.aidlc/` with no conflict, and the two documents changed in review. `test-results.md` still gives 2,331 tests; that was the count in its phase, and it points to F5.
+  - **Not a finding:** the comment in `answer-size.test.ts` cites "code-review F5" without the instance, in a file that also cites findings of other instances. The other two comments name the instance.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: Re-review: project rules — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** commit 833a345; docs/ARCHITECTURE.md; docs/ocsf-aws-mapping.md
+- **Issue:** Nothing to report.
+  - **F8, resolved, confirmed.** The sentence now reads "two invented secrets in a field that the events leave out, so the times include finding them", which agrees with `problemWith` in `evaluation/large-bundle.ts`. The status line says why no test can show it.
+  - **Corrected claims and their copies.** `design.md` says the list takes at most 600 characters "as written", which is still true. No other record of the instance repeats the sentence on the benchmark.
+  - **Style guide:** the new code in `not-shown.ts` keeps 2-space indentation and camelCase.
+  - **Removing a feature:** the diff from the merge base was read again in full for `README.md`, `docs/`, `workflow/`, `adapters/` and `demo/`. No file describes `raw` as returned, and none states a default of 100.
+  - **Decisions:** `left-out-fields-named-by-top-level` still holds with the fix: a repeated name is reported under its top-level field.
+  - **Secure defaults:** no new input, package or error text in 833a345.
+  - No lint command and no `verify.command` exist, so no result for either was given.
 - **Suggestion:** None.
 - **Status:** open
