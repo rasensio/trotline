@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { connect } from "../../../evaluation/reference-results.js";
+import { EVENT_CLASSES } from "../event-classes.js";
 
 const client = await connect("sample-incident");
 const { tools } = await client.listTools();
@@ -26,6 +27,15 @@ describe("an argument that a tool does not know", () => {
   it("is excluded by the schema that a client sees", () => {
     expect(tools).toHaveLength(9);
     for (const { name, inputSchema } of tools) expect(inputSchema.additionalProperties, name).toBe(false);
+  });
+});
+
+describe("the list of classes", () => {
+  // code-review F1 of 20261227-neutral-tools
+  it.each(["evidence_search", "evidence_aggregate"])("can name each class once in %s, and is refused when it is longer", async (name) => {
+    const ask = (classes: string[]) => client.callTool({ name, arguments: { ...NEEDED[name], classes } });
+    expect((await ask([...EVENT_CLASSES])).isError).toBeFalsy();
+    expect((await ask([...EVENT_CLASSES, "sign-in"])).isError).toBe(true);
   });
 });
 

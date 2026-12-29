@@ -71,6 +71,13 @@ type Call = Pick<ReferenceQuery, "tool" | "arguments">;
 /** The level for each score that the old queries ask for. */
 const LEVELS = new Map<unknown, string>([[8, "High"], [5, "Medium"]]);
 
+/** Without a level, the filter would be left out and the comparison would mean nothing (code-review F4). */
+function levelFor(score: unknown): string {
+  const level = LEVELS.get(score);
+  if (level === undefined) throw new Error(`No level for the old minSeverity ${String(score)}`);
+  return level;
+}
+
 /** Old name -> new name. */
 const TOOLS: Record<string, string> = { query_state: "inventory_search", s3_access_search: "data_access_search" };
 const FILTERS: Record<string, string> = { principal: "actor", eventName: "operation", eventSource: "service" };
@@ -81,7 +88,7 @@ const TYPES: Record<string, string> = {
 /** An old call in the names of today. */
 function translate(tool: string, args: Record<string, unknown>): Call {
   const renamed = Object.entries(args).map(([name, value]) =>
-    name === "minSeverity" ? [name, LEVELS.get(value)]
+    name === "minSeverity" ? [name, levelFor(value)]
     : name === "kind" ? ["type", TYPES[String(value)]]
     : name === "mode" ? [name, FILTERS[String(value)] ?? value]
     : [FILTERS[name] ?? name, value],
@@ -97,6 +104,11 @@ describe("answers from before the neutral names", () => {
   it("are all there", () => {
     expect(frozen).toHaveLength(211);
     expect(new Set(frozen.map((q) => q.tool)).size).toBe(9);
+  });
+
+  it("are not compared when an old score has no level (code-review F4)", () => {
+    expect(translate("list_findings", { minSeverity: 8 }).arguments).toEqual({ minSeverity: "High" });
+    expect(() => translate("list_findings", { minSeverity: 7 })).toThrow("No level");
   });
 
   // 20261227-neutral-tools/AC-23

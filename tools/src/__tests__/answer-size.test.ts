@@ -101,7 +101,10 @@ describe("the longest answer with the limit in the prompt (20261227-typed-scopes
       let { sizes, around } = all;
       if (tool === "evidence_search") {
         // A bundle can hold more events than the highest limit, but no single class does (20261227-neutral-tools/AC-26).
-        sizes = (await Promise.all(EVENT_CLASSES.map((name) => parts({ classes: [name] })))).flatMap((part) => part.sizes);
+        const perClass = await Promise.all(EVENT_CLASSES.map((name) => parts({ classes: [name] })));
+        // Otherwise the longest events could be among those that the limit cut (code-review F3).
+        for (const part of perClass) expect(part.sizes.length).toBeLessThan(1000);
+        sizes = perClass.flatMap((part) => part.sizes);
         // The filters that leave out the most classes, and every source searched all the same: no answer has both.
         const { notSearched } = (await parts({ actor: "x", operation: "x", service: "x", region: "x", mutatingOnly: true, errorsOnly: true })).rest;
         expect(notSearched).toHaveLength(3);

@@ -17,11 +17,12 @@ There is no new dependency, version number, package or published image, so nothi
 
 The GitHub repository `rasensio/trotline`. People get the change when they pull `main`, run `npm run build` and restart the server. Evidence files and settings stay as they are.
 
-Three things are different for people who update:
+People who update will notice these differences. `docs/ocsf-aws-mapping.md`, "Answers that changed to neutral names", lists them, and "Types of resource in `inventory_search`" gives the type for each old kind.
 
-- **Old names fail.** There are no aliases. A script or prompt of their own that uses an old tool or filter name gets an error. `docs/ocsf-aws-mapping.md`, "Where results would differ from today", lists every old name with its new one.
+- **Old names fail.** There are no aliases. A script or prompt of their own that uses an old tool, filter or resource kind gets an error.
 - **A search without `classes` returns more.** It no longer covers CloudTrail alone, and an action that two logs recorded is returned twice, each with its source.
 - **`minSeverity` takes a level, such as `High`**, and no longer a score, such as `8`.
+- **A script that reads answers must be adapted.** In findings, `severity` is a level name and the score is in `vendorScore`. In events, `principal`, `eventName`, `eventSource`, `sourceIPAddress` and `awsRegion` are `actor`, `operation`, `service`, `sourceIP` and `region`. In the two event tools, `coverage` is a list with an entry per source, and events are ordered by moment, with those without a usable time first. Inventory records have a neutral `type` beside `kind`.
 
 ### Steps, in order
 

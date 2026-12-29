@@ -143,7 +143,7 @@ const NOT_FOR_NETWORK = ". DNS lookups and network connections do not have it";
 const eventQueryShape = {
   since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
   until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
-  classes: z.array(z.enum(EVENT_CLASSES)).min(1).optional().describe("Only events of these classes (default: all)"),
+  classes: z.array(z.enum(EVENT_CLASSES)).min(1).max(EVENT_CLASSES.length).optional().describe("Only events of these classes (default: all)"),
   operation: z
     .string()
     .optional()

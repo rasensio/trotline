@@ -177,9 +177,10 @@ that as a visibility gap. Compare any file against
 
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
-without a usable time (`noUsableTime`), which a time filter cannot find. An answer without
-`coverage` means that every record in the files was read. If `findings.json` as a whole is not a
-valid JSON list, `list_findings` returns an error.
+without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
+`evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
+An answer without `coverage` means that every record in the files was read. If `findings.json` as
+a whole is not a valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example

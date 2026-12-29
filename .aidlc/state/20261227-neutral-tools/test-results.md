@@ -17,7 +17,7 @@ A **class** is a kind of event, such as a sign-in or a DNS lookup.
 |---|---|
 | macOS, Node 24.15.0: build, `npm test` | 58 files, 2,183 tests passed |
 | Linux (arm64 container, `node:22`, Node 22.24.0): `npm ci`, build, tests | 58 files; 2,182 passed, 1 skipped (in `start-server.test.ts`) |
-| `npm run benchmark`, 500,000 events (AC-27) | loading 5.8 s, slowest of 41 searches 0.30 s; targets are 60 s and 2 s |
+| `npm run benchmark`, 500,000 events (AC-27) | loading 5.8 s, slowest of 41 searches 0.30 s; targets are 60 s and 2 s. A second run: `docs/ARCHITECTURE.md` has the one from implementation, 5.7 s and 0.31 s |
 | `docker compose run --rm --build tour` | exit 0, ran through all phases with no network |
 | `docker compose --profile ai build investigate` | the image builds |
 | `git diff main...HEAD` for `evidence/`, `package.json`, the lock file | empty |
