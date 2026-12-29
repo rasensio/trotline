@@ -1,0 +1,12 @@
+id: current-tactics-check
+type: module
+name: Check of tactic names
+description: tools/src/__tests__/current-tactics.test.ts compares the tactics in workflow/, ttc.json
+  and the answer keys with catalog/attack.json, and finds the old name Defense Evasion. New report
+  formats and keys are read from their folders. evaluation/__tests__/current-names.test.ts proves by
+  checksum that one change altered only names; remove a checksum when its file changes on purpose.
+confidence: 0.9
+source: tools/src/__tests__/current-tactics.test.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T22:04:49.675Z

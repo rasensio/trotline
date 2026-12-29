@@ -55,3 +55,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 8. One session does all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session. Recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the item names a mode. It does not change what is built, and the review phase still checks the whole change.
+
+## 9. Tasks are committed on the instance branch — commit-incrementally
+
+**Source:** aidlc-implementation, Instructions, step 7
+**Instruction:** "Commit incrementally, one task per commit where you can."
+**Decided:** one commit each for T1, T2 and T3 on `feat/20261227-current-tactics`. T4 found nothing to change. Nothing was pushed.
+**Type:** default
+**Why:** the commits are on the instance branch only.
+
+## 10. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
