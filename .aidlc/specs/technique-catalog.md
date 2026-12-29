@@ -11,9 +11,9 @@ One documented command downloads ATT&CK Enterprise 20.2, checks it against a rec
 _Last changed by 20261227-attack-catalog, 2026-12-29._
 
 ### Requirement: Hold every active technique
-The catalog holds all 706 active techniques of ATT&CK Enterprise 20.2, with ID, name, tactics, parent, official page and a short description, and the revoked and deprecated IDs. The AWS event links and guidance, and the 32 AWS-only techniques, are kept beside it and are marked with their source.
+The catalog holds all 706 active techniques of ATT&CK Enterprise 20.2, with ID, name, tactics, parent, official page and a short description, and the revoked and deprecated IDs. The AWS guidance and the 32 AWS-only techniques are kept beside it and are marked with their source. Every answer that has one of the 32 labels it as an extension that is not an official ATT&CK technique.
 
-_Last changed by 20261227-attack-catalog, 2026-12-29._
+_Last changed by 20261227-mapping-packs, 2026-12-29._
 
 ### Requirement: Resolve replaced and withdrawn IDs
 `catalog_lookup` returns the active replacement for a revoked ID, also through several replacements, and says that the ID changed. For a deprecated ID it says that there is no official replacement, and lists the techniques that MITRE suggests, if any. For an unknown ID it says that the ID is not in the catalog. A lookup by event or tactic never returns a revoked ID as current.
@@ -29,3 +29,18 @@ _Last changed by 20261227-attack-catalog, 2026-12-29._
 MITRE's copyright notice, licence and disclaimers are in `catalog/`, next to the data. `NOTICE` attributes MITRE and OCSF and names the files that hold MITRE's material.
 
 _Last changed by 20261227-attack-catalog, 2026-12-29._
+
+### Requirement: Link events to techniques in mapping packs
+The links from events to techniques are in mapping packs in `catalog/`, one per source. Each entry has a source, an event match, a technique, a reason and a reference. An event is matched by its whole name, without regard to letter case. A new source needs its own pack and at most one line that registers it. The AWS pack holds the links of the Threat Technique Catalog for AWS, with current technique IDs.
+
+_Last changed by 20261227-mapping-packs, 2026-12-29._
+
+### Requirement: Say when an event has no mapping
+When no pack links an event, `catalog_lookup` and `npm run catalog:list` say that there is no mapping, that this does not mean that the event is harmless, and that it has to be judged by the evidence.
+
+_Last changed by 20261227-mapping-packs, 2026-12-29._
+
+### Requirement: Check every mapping pack
+`npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link. It names the pack, the entry and the problem.
+
+_Last changed by 20261227-mapping-packs, 2026-12-29._
