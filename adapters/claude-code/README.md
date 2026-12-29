@@ -182,7 +182,7 @@ check start.sh
 check start-without-tool.sh
 ```
 
-Remove the copy, whatever the result is:
+Remove the copy, whatever the result is, before you build the image or commit:
 
 ```bash
 rm adapters/claude-code/start-without-tool.sh
@@ -204,7 +204,9 @@ Any other result means one of these:
 
 - **The call also runs with the copy.** The list does not protect the user, or one of your own
   settings allows the tool. Do not take the new version until you know the cause.
-- **The call is refused with `start.sh` as it is.** The list does not approve the tool. Do not take
-  the new version until you know the cause.
-- **There is no `Call` line, an error appears in place of the lines, or the version or the permission
-  mode is another one.** The check showed nothing. Correct the cause and repeat it.
+- **The call is refused with `start.sh` as it is**, and `Permissions denied` names the tool. The list
+  does not approve the tool. Do not take the new version until you know the cause.
+- **`Permissions denied` shows `none` although the call did not run.** The call failed for another
+  reason, so the check showed nothing. Correct the cause and repeat it.
+- **There is no `Call` line or more than one, an error appears in place of the lines, or the version
+  or the permission mode is another one.** The check showed nothing. Correct the cause and repeat it.

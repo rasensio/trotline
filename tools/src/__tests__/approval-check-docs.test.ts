@@ -32,6 +32,13 @@ const FACTS: [fact: string, words: string, criterion: number][] = [
   ["what a refused call with start.sh means", "The list does not approve the tool. Do not take the new version until you know the cause.", 3],
   ["when the check showed nothing", "The check showed nothing. Correct the cause and repeat it.", 3],
   ["when to do the check", "Do this check when you change `CLAUDE_CODE_VERSION`", 5],
+  // code-review F2: results that are neither a pass nor a refusal.
+  ["what more than one call means", "There is no `Call` line or more than one", 3],
+  ["what a call that failed for another reason means", "`Permissions denied` shows `none` although the call did not run.", 3],
+  // code-review F4: a copy that is left behind would go into the image.
+  ["when to remove the copy", "before you build the image or commit", 5],
+  // code-review F3
+  ["that it needs a build", "You need a build", 5],
   ["what it needs", "a signed-in Claude Code of the new version", 5],
   ["where the data goes", "It sends this made-up data to your model provider and costs a small amount", 5],
 ];
@@ -49,6 +56,11 @@ const COMMANDS = [
   "sed '/^  mcp__sec_tools__list_sources$/d' adapters/claude-code/start.sh > adapters/claude-code/start-without-tool.sh",
   "diff adapters/claude-code/start.sh adapters/claude-code/start-without-tool.sh",
   "check() {",
+  // code-review F3: the lines on which the result depends.
+  '  bash "adapters/claude-code/$1" -- -p "Call list_sources once, then reply only DONE." \\',
+  "    --output-format stream-json --verbose --no-session-persistence < /dev/null |",
+  '    for (const a of answers) console.log("Call:", a.is_error ? "refused or failed: " + JSON.stringify(a.content) : "ran");',
+  '    console.log("Permissions denied:", end.permission_denials.map((d) => d.tool_name).join(", ") || "none");',
   "check start.sh",
   "check start-without-tool.sh",
   "rm adapters/claude-code/start-without-tool.sh",
@@ -73,6 +85,12 @@ function removedLines(markdown: string, script: string): string[] {
   const pattern = /^sed '\/(.+)\/d' /m.exec(section(markdown))?.[1];
   if (!pattern) return [];
   return script.split("\n").filter((line) => new RegExp(pattern).test(line));
+}
+
+/** The number of tools that `start.sh` approves. */
+function approvedTools(script: string): number {
+  const list = /^ALLOWED_TOOLS=\(\n([^)]*)^\)/m.exec(script)?.[1] ?? "";
+  return list.split("\n").filter((line) => line.trim()).length;
 }
 
 /** The guide without these words, wherever its lines break. */
@@ -114,6 +132,21 @@ describe("the steps of the approval check in the adapter guide", () => {
     const removal = "rm adapters/claude-code/start-without-tool.sh";
     const swapped = guide.replace(`\n${start}\n`, "\nSWAP\n").replace(`\n${removal}\n`, `\n${start}\n`).replace("\nSWAP\n", `\n${removal}\n`);
     expect(guideProblems(swapped)).toEqual(["the commands are in another order"]);
+  });
+});
+
+// code-review F3: a tool that is added or removed changes the number in the table.
+describe("the number of tools in the expected results", () => {
+  const row = (count: number) => `| \`Tools shown\` | ${count} | ${count} |`;
+
+  it(`is the number that start.sh approves (${ac(2)})`, () => {
+    expect(section(guide)).toContain(row(approvedTools(startScript)));
+  });
+
+  it(`is another one when a tool is added (${ac(2)})`, () => {
+    const longer = startScript.replace("ALLOWED_TOOLS=(\n", "ALLOWED_TOOLS=(\n  mcp__sec_tools__new_tool\n");
+    expect(longer).not.toBe(startScript);
+    expect(section(guide)).not.toContain(row(approvedTools(longer)));
   });
 });
 
