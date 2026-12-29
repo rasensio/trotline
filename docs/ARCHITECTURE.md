@@ -274,14 +274,14 @@ them with the slowest search:
 
 Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
 0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, after
-only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6 seconds, and the slowest
-search 1.63 and 1.79 seconds. Other work on the machine is the likely cause, but this was not
-proven. The third took 5.8 and 0.36 seconds. The searches include some over all classes, one of
-them for a single actor. Every tenth CloudTrail event holds two invented secrets, so the
-times include hiding them. The bundle has 20,000 source addresses. `evidence_aggregate` returns
-every group, so its answer grows with their number: when each of the 450,000 events had an address
-of its own, grouping by address took 2.0 seconds, most of it to move the answer of about 30 MB to
-the client.
+only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6
+seconds, and the slowest search 1.63 and 1.79 seconds. Other work on the machine is the likely
+cause, but this was not proven. The third took 5.8 and 0.36 seconds. The searches include some over
+all classes, one of them for a single actor. Every tenth CloudTrail event holds two invented
+secrets, so the times include hiding them. The bundle has 20,000 source addresses.
+`evidence_aggregate` returns every group, so its answer grows with their number: when each of the
+450,000 events had an address of its own, grouping by address took 2.0 seconds, most of it to move
+the answer of about 30 MB to the client.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
