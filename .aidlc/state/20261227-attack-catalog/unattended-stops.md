@@ -1,0 +1,62 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and checked its statements about today in the code and its numbers in the official data.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The AWS entries stay beside the official catalog — aws-entries-stay
+
+**Source:** `roadmap-item.md`, acceptance criterion 2 and "Out of scope"
+**Instruction:** "The catalog in `catalog/` contains all 706 active techniques and only the fields the tools use."
+**Decided:** today's AWS event links, AWS guidance and 32 AWS-only techniques are kept, separate from the generated data, and the lookup joins them by ID.
+**Type:** interpretation
+**Why:** the official data has none of them, so a plain replacement would break every lookup by event. The next item, `20261227-mapping-packs`, moves them and needs them to be there. To switch, delete them here and retire AC-14, AC-15 and AC-24.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. An event never answers with a revoked ID — event-gives-current-id
+
+**Source:** `roadmap-item.md`, acceptance criterion 3 and "Out of scope"
+**Instruction:** "Linking events to techniques, which is the next item."
+**Decided:** the links themselves do not change. When a linked ID is revoked, the answer gives the replacement and says that the ID changed, as a lookup by ID does.
+**Type:** interpretation
+**Why:** the item wants reports with current IDs, and most IDs reach a report through an event. Two lookups in one tool that disagree on `T1562.008` would confuse the agent. To switch, return the linked entry as it is and change AC-15.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 4. A short description, and no detection or mitigation text from MITRE — reduced-fields
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "only the fields the tools use"
+**Decided:** ID, name, tactics, parent, official page and a short description. The AWS detection and mitigation texts stay.
+**Type:** interpretation
+**Why:** the full descriptions are about 1 MB, and the techniques of version 20.2 have no detection text. Mitigations are separate objects that today's catalog never took from the source. The official page has the rest. To switch, add the fields to the build and change AC-6.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 5. A lookup by tactic returns a short list — short-tactic-list
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "contains all 706 active techniques"
+**Decided:** a lookup by tactic gives the ID and the name of each technique. A lookup by ID gives the details.
+**Type:** interpretation
+**Why:** Stealth alone has 151 techniques, and the stored answer for 22 is already 72,936 bytes, more than Claude Code shows. To switch, return whole entries in parts with a cursor, and change AC-16 and AC-17.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 6. Suggestions for deprecated IDs are not replacements — deprecated-suggestions
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "Deprecated techniques without a replacement say so."
+**Decided:** all 12 say that there is no official replacement. For the six whose text names other techniques, the answer lists those as suggestions of MITRE.
+**Type:** interpretation
+**Why:** the data has no replacement link for any of them, and some texts name several techniques, so choosing one would be a guess. Leaving the suggestions out would hide what MITRE says. To switch, drop the last sentence of AC-11.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 7. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
