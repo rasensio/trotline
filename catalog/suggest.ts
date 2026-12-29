@@ -143,6 +143,7 @@ function suggestions(options: SuggestOptions): Result {
     if ("reason" in selected) skip(selected.reason);
     else if (techniques.length === 0) skip("none of its techniques can be suggested");
     else if (selected.events.length * techniques.length > MAX_LINKS) skip(`this kind of rule is not supported: it has more than ${MAX_LINKS} links`);
+    else if (selected.events.some(({ service, name }) => service.length + name.length > MAX_TEXT)) skip(`one of its event names has more than ${MAX_TEXT} characters`);
     else if (Object.values(source).some((text) => text.length > MAX_TEXT)) skip(`its ID, title, author, licence or path has more than ${MAX_TEXT} characters`);
     else for (const event of selected.events) for (const technique of techniques) addLink(event, technique, source, label);
   }

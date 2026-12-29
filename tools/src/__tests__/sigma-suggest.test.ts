@@ -263,6 +263,13 @@ describe("rule files as data (20261227-sigma-import/AC-15)", () => {
       "its ID, title, author, licence or path has more than 1000 characters",
     ]);
   });
+
+  it("cannot make the output large with a long event name", () => {
+    rule("a.yml", { detection: `{a: {eventSource: iam.amazonaws.com, eventName: ${"A".repeat(1001)}}, condition: a}` });
+    const lines = run({ paths: [join(folder, "rules")] });
+    expect(listed(lines, "Rules that were skipped").map((line) => line.split("): ")[1])).toEqual(["one of its event names has more than 1000 characters"]);
+    expect(existsSync(out)).toBe(false);
+  });
 });
 
 describe("the command (20261227-sigma-import/AC-16)", () => {

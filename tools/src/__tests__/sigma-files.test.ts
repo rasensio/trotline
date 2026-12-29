@@ -90,6 +90,19 @@ describe("a file that is not read", () => {
     expect(unread.map(({ reason }) => reason)).toEqual(Array(2).fill("cannot be read: there is no permission to read it"));
   });
 
+  it.runIf(process.getuid?.() !== 0)(`is in a folder that can be listed but not entered (${ac(13)})`, () => {
+    write("locked/closed.yml", rule("Closed"));
+    write("open.yml", rule("Open"));
+    chmodSync(join(folder, "locked"), 0o400);
+    try {
+      const { documents, unread } = readRules([folder]);
+      expect(documents.map(({ path }) => path)).toEqual(["open.yml"]);
+      expect(unread).toEqual([{ file: join(folder, "locked", "closed.yml"), reason: "cannot be read: there is no permission to read it" }]);
+    } finally {
+      chmodSync(join(folder, "locked"), 0o700);
+    }
+  });
+
   it(`is no regular file (${ac(15)})`, () => {
     const pipe = join(folder, "pipe.yml");
     expect(spawnSync("mkfifo", [pipe]).status).toBe(0);

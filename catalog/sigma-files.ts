@@ -147,7 +147,14 @@ export function readRules(paths: string[]): { documents: RuleDocument[]; unread:
       continue;
     }
     for (const { file, path } of stats.isDirectory() ? filesIn(named, "", unread) : [{ file: named, path: basename(named) }]) {
-      const real = realpathSync(file);
+      let real: string;
+      try {
+        real = realpathSync(file);
+      } catch (error) {
+        // A folder can be listed without permission to open what is in it.
+        unread.push({ file, reason: readProblem(error) });
+        continue;
+      }
       if (read.has(real)) continue;
       read.add(real);
       const { rules, problem } = rulesIn(file);
