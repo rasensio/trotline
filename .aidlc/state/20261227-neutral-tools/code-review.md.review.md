@@ -55,7 +55,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [rejected]
+## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [open]
 - **Lens:** project rules
 - **Severity:** major
 - **Section:** workflow/system-prompt.md:16; adapters/claude-code/prompt-preamble.md:36; adapters/claude-code/prompt.md (generated from both)
@@ -65,7 +65,7 @@ reviewer: aidlc-reviewer
 
   The prompt never mentions `classes`, `searched`, `notSearched`, the per-source `coverage` list, or that one group can count the same action from two logs. An agent that follows this prompt will read a count over all classes as a count of API calls. The change's own `demo/tour.mjs` had to add `classes: CALLS` to keep its facts, which shows the difference is real. AC-20 ("No other wording changes") explains why the sentences were left, so the criterion is met as written and the prompt is wrong. `neutral-prompts.test.ts` checks names only and does not catch it.
 - **Suggestion:** This changes prompt wording beyond AC-20, so record it as a decision. Then correct the `evidence_search` bullet to say it searches every event class unless `classes` narrows it, and that the answer says what was and was not searched. Correct the preamble line and regenerate `adapters/claude-code/prompt.md`. Add a case to `neutral-prompts.test.ts` that the prompt names `classes` and does not describe `evidence_search` as a CloudTrail search.
-- **Status:** rejected — the sentences are outdated, but the fix is outside what was agreed. AC-20 says "No other wording changes", and `roadmap-item.md` puts prompt wording out of scope, so an unattended run may not make it. The descriptions of the tools, which the agent also gets, name the classes, `classes`, `searched`, `notSearched` and the double records. A person decides: entry 18 in `unattended-stops.md`.
+- **Status:** open — the finding is correct and waits for a person. AC-20 says "No other wording changes", and `roadmap-item.md` puts prompt wording out of scope, so an unattended run may not fix it. Entry 18 in `unattended-stops.md` asks.
 
 ## F7: The README still describes `coverage` as one object in every answer [minor] [resolved]
 - **Lens:** project rules
@@ -124,13 +124,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F12: The recorded benchmark names a worst case that the latest run does not show [minor] [open]
+## F12: The recorded benchmark names a worst case that the latest run does not show [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** docs/ARCHITECTURE.md, "Large bundles", the table under "The last run" and the sentence after it
 - **Issue:** `docs/ARCHITECTURE.md` gives "the last run" as 5.7 seconds to load and 0.31 seconds for the slowest of 41 searches, `evidence_aggregate` with `mode` `sourceIP` and the four CloudTrail classes. The next sentence concludes that each search over all classes was faster than that. `npm run benchmark` on the final code (f1be299 or 4a099f7; the brief gives no exit code) reports 5.6 seconds, and 0.54 seconds for the slowest search: `evidence_aggregate` with `{"mode":"sourceIP"}` and no class filter. So in the latest run the slowest search is one over all classes, and it took almost twice the recorded time. AC-27 is still met by a wide margin: the targets are 60 seconds and 2 seconds. Three runs now give 0.30, 0.31 and 0.54 seconds. The document presents one of them as the last, and draws from it a conclusion that does not hold from run to run.
 - **Suggestion:** Record the slowest result seen, with the search and the commit it ran on, and say that runs differ. Drop the sentence that searches over all classes were faster, or say that grouping all classes by source address is the slowest search. No test can show this: the benchmark is not part of `npm test`.
-- **Status:** open
+- **Status:** resolved (aafd13f) — no test, because the benchmark is not part of `npm test`. Two more runs gave 0.28 seconds each; the document has the slowest of the five.
 
 ## F13: No findings — adversarial, beyond F12 [info] [open]
 - **Lens:** adversarial
@@ -151,7 +151,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F14: F6 is marked `rejected` although its defect stands, and the release plan does not say that a person must decide first [minor] [open]
+## F14: F6 is marked `rejected` although its defect stands, and the release plan does not say that a person must decide first [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/code-review.md.review.md, the status of F6; .aidlc/state/20261227-neutral-tools/deployment-record.md, "Steps, in order" and "Checklist"
@@ -172,9 +172,9 @@ reviewer: aidlc-reviewer
     - Nothing in the record names entry 18 or says that the prompt still describes `evidence_search` as a CloudTrail search.
     - f1be299 corrected this record for F8 and not for F6.
 - **Suggestion:** Keep the prompt as it is until a person has answered entry 18. In `code-review.md`, list F6 as a correct finding left to a person, not as a wrong one. In `deployment-record.md`, add a step before the merge that a person answers entry 18, name the outdated prompt text among the differences that people will notice, and correct "Deferred tasks | none". No test can show this: only records change.
-- **Status:** open
+- **Status:** resolved (aafd13f) — no test, because only records changed. F6 is `open` again: it is correct and waits for a person.
 
-## F15: Entry 18 understates what is outdated and overstates what covers it [minor] [open]
+## F15: Entry 18 understates what is outdated and overstates what covers it [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/unattended-stops.md, entry 18
@@ -192,7 +192,7 @@ reviewer: aidlc-reviewer
     - None of its criteria asks the prompt to describe the search over all classes, `classes`, `searched` or `notSearched`.
     - Until it ships, the prompt stays as it is.
 - **Suggestion:** Correct entry 18, or append an entry that corrects it, before a person reads it: name everything F6 lists, say what the one session did and did not try, and say what `20261227-neutral-workflow` covers and when it can start. No test can show this: only a record changes.
-- **Status:** open
+- **Status:** resolved (aafd13f) — no test, because only a record changed.
 
 ## F16: No findings — project rules, beyond F14 and F15 [info] [open]
 - **Lens:** project rules
