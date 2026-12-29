@@ -1,6 +1,10 @@
 /** No test or setup function has a shorter time limit than the common one in vitest.config.ts. */
 
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { ROOT } from "./compiled-server.js";
+import { read } from "./imports.js";
 import { shortLimits, testFiles, type CommonLimits } from "./time-limits.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261229-no-short-test-limits/AC-${n}`).join(", ");
@@ -11,6 +15,13 @@ const IMPORT = `import { afterAll, afterEach, beforeAll, beforeEach, describe, i
 const check = (text: string, common = COMMON, imports = IMPORT) => shortLimits(new Map([["planted.test.ts", imports + text]]), common);
 const short = (line: number, ms: number, kind: keyof CommonLimits = "testTimeout") =>
   `planted.test.ts:${line}: ${ms} ms is below the ${kind} of ${COMMON[kind]} ms`;
+
+it(`no test file of the repository has a limit below the common one (${ac(2)})`, async () => {
+  // Loaded by path: the Docker build compiles this file without the Vitest configuration.
+  const { default: config } = await import(pathToFileURL(join(ROOT, "vitest.config.ts")).href);
+  const files = new Map(testFiles(config.test.include).map((path) => [path, read(path)]));
+  expect(shortLimits(files, config.test)).toEqual([]);
+});
 
 describe(`a limit below the common one is reported with its file and line (${ac(1)})`, () => {
   /** Each way to give a limit. LIMIT stands for the number or the constant. */

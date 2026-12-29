@@ -41,3 +41,19 @@
 **Decided:** one session, recorded in `implementation-questions.md`.
 **Type:** default
 **Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 6. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. `main` had no new commits.
+
+## 7. The session ends after the implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed the implementation, committed it and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only. Nothing is left open.

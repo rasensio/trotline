@@ -21,7 +21,8 @@ Every pull request runs the same three commands. Run them before you commit.
 
 A test may take 2 minutes (`vitest.config.ts`) and the whole run 7 (`tools/run-limit.mjs`),
 so that other work on the machine does not make correct code fail. A run that reaches its
-limit is stopped and fails.
+limit is stopped and fails. Do not give a test or its setup a shorter limit of its own:
+`npm test` fails and names the file and line.
 
 ## Code conventions
 

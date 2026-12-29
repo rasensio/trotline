@@ -123,7 +123,7 @@ describe(`the list of safeguards (${ac(5, 6, 7)})`, () => {
       const lost = withChange(now!.file, (text) => text.replace(flexible(current), ""));
       expect(problems(entries, lost), id).toContain(`${id}: not in its section`);
     }
-  }, 60_000);
+  });
 
   it.each<[string, string, string, string, string]>([
     ["a phase", SYSTEM, "## Phase pacing and handoff", "### Phase 7 — More\n\nDo more.\n\n## Phase pacing and handoff", "Phase 7 — More: no entry"],
