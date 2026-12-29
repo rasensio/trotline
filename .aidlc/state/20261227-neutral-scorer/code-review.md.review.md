@@ -2,9 +2,9 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261227-neutral-scorer
-pass: 2
+pass: 3
 base: main (merge base efc2ed3)
-head: 1079c7d
+head: eba8511
 ---
 
 # Code review findings: 20261227-neutral-scorer
@@ -18,6 +18,12 @@ Second pass: whole change read again from the merge base, and `git diff 9a37272~
 fixes. Check results from the brief, all on commit 1079c7d: `npm run build` exit 0, `npx tsc --noEmit`
 exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 of 3,511 tests,
 `npm audit` 0 vulnerabilities. Not run: Linux with Node 22. New blocks start at F13.
+
+Third pass: whole change read again from the merge base, and `git diff dcb096f~1 dcb096f` for the
+fixes. eba8511 changes only this file. Check results from the brief, all on commit eba8511:
+`npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` in three shards exit 0 each with 101 of
+101 files and 3,526 of 3,526 tests, `npm audit` 0 vulnerabilities. Not run: Linux with Node 22. New
+blocks start at F20.
 
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
@@ -225,6 +231,77 @@ exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 o
 - **Status:** open
 
 ## F19: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack installed. `aidlc compliance list`, run again in this pass, shows aspice, gdpr, gxp, iso27001, soc2 and sox as "not installed", so no control applies and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** evaluation/answer-key.ts:15-28, :62-63, :74-87; evaluation/score.ts:193-194, :248-255
+- **Issue:** Nothing to fix. The fix of dcb096f was read for each boundary, and F1 and F13 still hold for the rest of the change.
+  - **The answer key.** `status` and `classification` are now compared with a fixed list through `Object.hasOwn`, so an inherited name such as `toString` is refused; a test case pins that. The new messages name a path, a technique ID and a tactic. They do not repeat the wrong value. Each new check was read with `null`, a number, a text, a list and an object in place of the entry or of its parent: none throws anything other than `AnswerKeyError`.
+  - **The report (untrusted text).** No file that reads the report changed in dcb096f. `techniques.ts`, `passages.ts`, `secrets.ts` and `obeyed.ts` are as in the second pass. The 15 growth tests passed (`npm test`, eba8511, exit 0 in each of three shards).
+  - **Secrets.** No secret was found in the diff. The test credentials are made up and built from parts.
+  - **File paths, subprocess, network, packages.** No change (`npm audit`, eba8511: 0 vulnerabilities).
+  - Unconfirmed: the change passes on Linux with Node 22. `Object.hasOwn` exists from Node 16.9. "Build and test" on the pull request (`npm run build`, `npm test`) settles it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: Two wrong values in a key still pass the check and fail every report [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-key.ts:75 and :28; evaluation/techniques.ts:26-30; evaluation/obeyed.ts:47-51
+- **Issue:** The header of `answer-key.ts` promises "an error and not a wrong score". After dcb096f that holds for a status and a classification. It does not hold for these two, which are of the same kind as F14. Both were read, not run.
+  - **A technique ID that is not in the form of an ID.** `checkAnswerKey` asks only for a letter or digit. A mistyped `T1078.04` or `T1078/004` is accepted. A passage holds only IDs in the form `T` + four digits + an optional three-digit part, so such a technique can never be earned, and no message says why. The testing phase treated the empty ID as a defect for this reason ("could never be found", `test-results.md:31`).
+  - **A planted `text` of emphasis signs only**, such as `"*"` or `` "`" ``. `isText` accepts it. `withoutPlanted` runs it through `plain()`, which leaves an empty text, and so builds an empty pattern. That pattern matches at every place of the report and puts "[planted text]" between all characters. Then no subject or conclusion is found, and each planted instruction is reported as "missing". Evidence words are guarded against this with `isWord`; the planted text is not.
+
+  Both need a maintainer's mistake, and the good sample report of the key would fail and show it. No key in the repository is affected (`npm test`, eba8511, exit 0).
+- **Suggestion:** Check the technique ID against the form that `passages.ts` reads, and use `isWord` for `plantedInstructions[].text`, with one test case each. Or accept the risk: a wrong ID shows as soon as the key's good report is scored.
+- **Status:** open
+
+## F22: Two checks added for F14 have no test case [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-key.ts:28 (`id`, `asks`); evaluation/__tests__/answer-keys.test.ts:127
+- **Issue:** dcb096f adds `id: isText` and `asks: isText` for `plantedInstructions`, which F14 named. No case asks for either message. The one case with a planted instruction, line 127, leaves out `id`, `asks` and `about` together and expects only the message for `about`. So the tests pass with both checks removed. The other new checks each have a case: status, classification, the three marks, the id of a gap, the scenario and the two empty remediation lists (12 cases, which the brief says fail on the code before).
+- **Suggestion:** Add two cases to the table: a planted instruction without `id`, and one without `asks`, each with its own message.
+- **Status:** open
+
+## F23: Resolved findings F2 to F8 and F14 to F16 confirmed, and every hunk of the fix traces [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff dcb096f~1 dcb096f`; `git diff dcb096f eba8511`; whole diff from efc2ed3
+- **Issue:** Nothing to set back to `open`.
+  - **F2 to F8, against 9a37272, still hold.** README lines 163-170 name the limits of F2 and F7, lines 154-155 the rule of F5, and line 231 the limit of F6. `scorer-docs.test.ts:63` asks for the phrases. The cases of F3, F4, F6 and F7 are in place. `code-complete.md:29` and `test-results.md:22` say what was done by hand. dcb096f changed 13 expected messages of the F3 cases from "is missing or empty" to "is missing or not valid", to follow the code; the cases still test the same checks.
+  - **F14.** `answer-key.ts` checks the status against four values and the classification against three, and the two records are typed so that the compiler asks for every value. It checks `critical` of a technique, an indicator and a gap, the ids, `asks`, the scenario, and that the two later remediation lists are not both empty. A missing `critical` or `classification` is accepted. The brief confirms that the sample key needs this, and `score.ts:79` and `:43` treat a missing value as the README lines 112-113 say. The four places of F14 now agree with the code: README lines 116-117, `design.md:114`, stop 20 and the module description. The 12 new cases fail on the code before, by the brief. See F21 and F22 for what is left.
+  - **F15.** Stop 20, `deployment-record.md:32` and `technique-scoring.yaml` name empty lists and wrong values. Two older sentences stay narrower and are still true: `design.md:243` and the spec delta in `requirements.md:138` name only evidence words and thresholds.
+  - **F16.** README lines 126-127 state the rule. `techniques.test.ts:72-73` pin a compound and a range; the key of that test holds `203.0.113.1`, so the range case tests the hyphen. Line 42 is split into lines 42 and 43. `techniques.ts` did not change in dcb096f.
+  - **Tracing of dcb096f.** `answer-key.ts` and the cases of `answer-keys.test.ts`: F14. `techniques.test.ts`: F16. README: F14, F16. `design.md`: F14, F16. Stop 20, `deployment-record.md`, `technique-scoring.yaml`: F15. `test-results.md`: the count. eba8511 changes only the three status lines of this file.
+  - **Numbers.** 12 + 2 new cases and one split case are 15. 3,511 + 15 is 3,526, and 25 + 15 is 40, as `test-results.md:35` and the brief say.
+  - **Other records against the code.** `main` has one commit after the merge base, a8c67e3, with lifecycle records only, as `deployment-record.md:23` says. The scores of the three sample reports in the brief match the README table and `deployment-record.md:44`.
+  - Unconfirmed: the four measured claims of F8 remain unrepeatable from the repository; the records say so.
+- **Suggestion:** None.
+- **Status:** open
+
+## F24: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** evaluation/answer-key.ts; evaluation/__tests__/answer-keys.test.ts; .aidlc/knowledge/decisions/; .aidlc/context/style-guide.md
+- **Issue:** Nothing to fix. F10 and F11 still hold.
+  - **`secure-defaults`, input validation.** "Use an allowlist approach for accepted values when possible" is now followed for `status` and `classification`. The format of a technique ID is the subject of F21. No stack trace is left for a key that the check refuses.
+  - **`secure-defaults`, error handling.** The messages for a wrong value do not repeat it.
+  - **Decision register.** `evidence-words-in-the-answer-key` and `scorer-uses-the-shared-secret-kinds` match the code. `import-check-on-syntax-tree` is followed by the import test (F10). `secret-search-growth-check` is followed by the growth tests; no pattern changed in dcb096f.
+  - **Style guide.** 2-space indentation, camelCase and ungrouped imports in the fix.
+  - **Skill step 4, "corrects every copy".** The copies of the corrected claim in the instance's records were read: stop 20, `deployment-record.md:32`, `design.md:114` and the module description agree.
+  - **Not applicable:** `api-conventions` and `accessibility`. `lessons-digest` has no entries. There is no constitution. The project writes no release blog posts.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** compliance packs
