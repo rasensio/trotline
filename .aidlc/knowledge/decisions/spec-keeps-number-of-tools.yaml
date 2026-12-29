@@ -1,0 +1,14 @@
+id: spec-keeps-number-of-tools
+type: decision
+name: The spec names a fixed number of tools
+description: "Two requirements, on the Claude Code adapter and on the stored tool answers, say how
+  many tools there are. An item that adds or removes a tool must change both in its own spec delta.
+  Rejected: writing 'every tool', which could not go stale but would change more of the text than
+  was agreed."
+confidence: 0.9
+source: .aidlc/state/20261229-spec-text-for-list-sources/design.md
+author: Rodrigo Asensio
+tags:
+  - spec
+  - tools
+lastVerified: 2026-12-29T15:24:58.964Z
