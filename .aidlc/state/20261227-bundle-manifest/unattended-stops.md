@@ -112,3 +112,11 @@
 **Decided:** when a file could not be loaded, the answer for an unknown ID has `coverage` with the reason.
 **Type:** interpretation
 **Why:** the record can be in that file, and "not found" alone would hide this. The sentence "Four tools never have `coverage`" in three documents, and its test, became "never give these counts in `coverage`".
+
+## 15. `list_sources` names every file, also for a very large manifest — large-manifest-answer
+
+**Source:** aidlc-testing, step 5; `requirements.md`, AC-6 and AC-10
+**Instruction:** "name the missing file in `absentFiles` of its source in `list_sources`"
+**Decided:** no name is left out. With about 500 files that are absent or have a stated scope, the answer can pass 50,000 characters, which Claude Code may not show. `test-results.md` has the sizes.
+**Type:** interpretation
+**Why:** the criteria ask for each name, and 200 such files still fit. To switch, list the first names and a count of the others, and change AC-6 and AC-10.
