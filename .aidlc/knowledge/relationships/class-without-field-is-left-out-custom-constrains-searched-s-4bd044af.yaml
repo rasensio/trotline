@@ -1,0 +1,4 @@
+from: class-without-field-is-left-out
+to: searched-sources
+type: custom:constrains
+lastVerified: 2026-12-29T00:38:32.274Z

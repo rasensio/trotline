@@ -94,3 +94,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 12. All tasks in one session — task-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default — so autopilot follows the repo."
+**Decided:** One session. No separate agent reviewed the tasks.
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor `roadmap-item.md` names a mode.
+
+## 13. Tables about earlier changes keep the names of their time — history-keeps-names
+
+**Source:** `requirements.md`, AC-22
+**Instruction:** "`docs/ocsf-aws-mapping.md` has a row for each new filter and returned field, none for a removed one, and lists the changed answers"
+**Decided:** the tables of filters and returned fields use the new names only. The tables that say how earlier changes differed, such as "Answers that changed to report scopes", still say `query_state` or `principal`, and the text above the newest table says so.
+**Type:** interpretation
+**Why:** they describe answers that had these names. To switch, replace the names in the tables under "Where results would differ from today".
+
+## 14. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.

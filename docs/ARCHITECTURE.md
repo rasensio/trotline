@@ -269,11 +269,12 @@ free disk space, and is not part of `npm test`. The last run:
 | Slowest of 41 searches | 0.31 seconds, `evidence_aggregate` with `mode` `sourceIP` and the four CloudTrail classes |
 | Peak memory of the server | 1.3 GB |
 
-The searches include some over all classes, one of them for a single actor, so each of those was faster
-than the slowest one above. Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
-bundle has 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows
-with their number: when each of the 450,000 events had an address of its own, grouping by address
-took 2.0 seconds, most of it to move the answer of about 30 MB to the client.
+The searches include some over all classes, one of them for a single actor, so each of those was
+faster than the slowest one above. Every tenth CloudTrail event holds two invented secrets, so the
+times include hiding them. The bundle has 20,000 source addresses. `evidence_aggregate` returns
+every group, so its answer grows with their number: when each of the 450,000 events had an address
+of its own, grouping by address took 2.0 seconds, most of it to move the answer of about 30 MB to
+the client.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
