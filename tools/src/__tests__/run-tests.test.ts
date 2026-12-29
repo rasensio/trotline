@@ -14,16 +14,19 @@ const AC_5 = "20261229-tests-on-a-busy-machine/AC-5";
 const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
 const { RUN_LIMIT_MS, STOP_PAUSE_MS, runLimit } = await load("tools/run-limit.mjs");
 const { default: config } = await load("vitest.config.ts");
-/** Long enough for Vitest to reach the test on a busy machine. */
+const SCRIPT = join(ROOT, "tools/run-tests.mjs");
+/** For the run that has to reach its limit. Long enough for Vitest to reach the test on a busy machine. */
 const SHORT_RUN_LIMIT_MS = 15_000;
+/** For the other runs, which end before it. Below the limit of a test, so that no process stays. */
+const LONG_RUN_LIMIT_MS = 100_000;
 
 const folders: string[] = [];
 afterAll(() => {
   for (const folder of folders) rmSync(folder, { recursive: true, force: true });
 });
 
-/** Starts the script on one test that starts another program and then does `rest`. */
-function startRun(rest: string, testTimeout: number) {
+/** Makes a folder with one test, which starts another program and then does `rest`. */
+function makeTest(rest: string, testTimeout: number) {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), "run-tests-")));
   folders.push(folder);
   const pidFile = join(folder, "pids.json");
@@ -40,9 +43,15 @@ it("never ends", async () => {
 });
 `,
   );
-  const script = spawn(process.execPath, [join(ROOT, "tools/run-tests.mjs")], {
+  return { folder, pidFile };
+}
+
+/** Starts the script on such a test. */
+function startRun(rest: string, testTimeout: number, runLimitMs: number) {
+  const { folder, pidFile } = makeTest(rest, testTimeout);
+  const script = spawn(process.execPath, [SCRIPT], {
     cwd: folder,
-    env: { ...process.env, TEST_RUN_LIMIT_MS: String(SHORT_RUN_LIMIT_MS) },
+    env: { ...process.env, TEST_RUN_LIMIT_MS: String(runLimitMs) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -77,7 +86,7 @@ const RUN_LIMIT_REACHED = "The time limit of the whole test run was reached";
 
 describe.concurrent("a test that never ends", () => {
   it(`fails the run when it loops without waiting (${AC_2})`, async ({ expect }) => {
-    const { ended, pidFile } = startRun(LOOPS, 1_000);
+    const { ended, pidFile } = startRun(LOOPS, 1_000, SHORT_RUN_LIMIT_MS);
     const { code, output } = await ended;
     expect(output).toContain(RUN_LIMIT_REACHED);
     expect(code).toBe(1);
@@ -85,7 +94,7 @@ describe.concurrent("a test that never ends", () => {
   });
 
   it(`fails at its own limit when it waits (${AC_2})`, async ({ expect }) => {
-    const { ended, pidFile } = startRun(WAITS, 1_000);
+    const { ended, pidFile } = startRun(WAITS, 1_000, LONG_RUN_LIMIT_MS);
     const { code, output } = await ended;
     expect(output).toContain("Test timed out in 1000ms");
     expect(output).not.toContain(RUN_LIMIT_REACHED);
@@ -94,13 +103,25 @@ describe.concurrent("a test that never ends", () => {
   });
 
   it(`is stopped with the script, as by Ctrl-C (${AC_2})`, async ({ expect }) => {
-    const { script, ended, pidFile } = startRun(LOOPS, 1_000);
-    await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true), { timeout: SHORT_RUN_LIMIT_MS });
+    const { script, ended, pidFile } = startRun(LOOPS, 1_000, LONG_RUN_LIMIT_MS);
+    await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true), { timeout: LONG_RUN_LIMIT_MS });
     script.kill("SIGINT");
     const { code, output } = await ended;
     expect(output).not.toContain(RUN_LIMIT_REACHED);
     expect(code).toBe(1);
     await expectNothingLeft(pidFile);
+  });
+
+  it(`is stopped with the script when its run is inside another one (${AC_2}, code-review F4)`, async ({ expect }) => {
+    // The inner test ignores the signal, so only the inner script can stop it.
+    const inner = makeTest(`process.on("SIGINT", () => {}); ${LOOPS}`, 1_000);
+    const options = JSON.stringify({ cwd: inner.folder, stdio: "ignore" });
+    const outer = startRun(`spawn(process.execPath, [${JSON.stringify(SCRIPT)}], ${options}); ${WAITS}`, LONG_RUN_LIMIT_MS, LONG_RUN_LIMIT_MS);
+    await vi.waitFor(() => expect(existsSync(inner.pidFile)).toBe(true), { timeout: LONG_RUN_LIMIT_MS });
+    outer.script.kill("SIGINT");
+    expect((await outer.ended).code).toBe(1);
+    await expectNothingLeft(outer.pidFile);
+    await expectNothingLeft(inner.pidFile);
   });
 });
 
@@ -113,7 +134,7 @@ describe("the result of a run", () => {
     folders.push(folder);
     writeFileSync(join(folder, "vitest.config.mjs"), "export default { test: { globals: true } };\n");
     writeFileSync(join(folder, "one.test.mjs"), `it("one", () => { ${body}; });\n`);
-    const script = spawn(process.execPath, [join(ROOT, "tools/run-tests.mjs")], { cwd: folder, stdio: "ignore" });
+    const script = spawn(process.execPath, [SCRIPT], { cwd: folder, stdio: "ignore" });
     const code = await new Promise((resolve) => script.on("close", resolve));
     expect(code).toBe(expected);
   });

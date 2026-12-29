@@ -36,7 +36,7 @@ The load rose far above what 36 processes alone explain. What else added to it w
 
 - **Speed without the added load:** `0f959d2` took 27 and 14 seconds, and this branch 19 and 15, in turns. The first run of each was slower. The machine was not fully idle: its load average was 8 to 26 at the start of these runs.
 - **Same tests (AC-4):** all 2,485 tests of `0f959d2` are still there under the same names, in 67 files. Eight are new, in two files. No stored result, sample or fixture changed.
-- **A slow search is noticed (AC-3):** in a copy outside the repository, a search with quadratic growth was added to `hideInText` and `hideInJson`. 72 tests failed, in both files. The search in this branch passes.
+- **A slow search is noticed (AC-3):** in a copy outside the repository, a search with quadratic growth was added to `hideInText` and `hideInJson`. 72 tests failed, in both files. That search was slow only for long runs of a backslash, `a` or `[`, so four planted texts did not slow it down. Testing repeated this with a search that is slow for every text, and all 76 failed. The search in this branch passes.
 - **A run that hangs (AC-2):** `run-tests.test.ts` runs the real script on a looping and a waiting test, and stops one as Ctrl-C does. No process was left.
 - **Build:** passes, also with only the folders that the Docker image copies, without `vitest.config.ts`.
 
@@ -48,7 +48,7 @@ The load rose far above what 36 processes alone explain. What else added to it w
 
 ## What to know when reviewing
 
-- **`run-tests.test.ts` takes 15 seconds**, because its looping test must reach the limit of the run. It runs beside the other files. On a machine so busy that Vitest needs longer than that to start, it would fail.
+- **`run-tests.test.ts` takes 15 seconds**, because its looping test must reach the limit of the run. It runs beside the other files. On a machine so busy that Vitest needs longer than that to start, this one test would fail. The other tests of the script have 100 seconds since the review (F2).
 - **The real limits of 2 and 7 minutes were not waited for.** The tests use shorter ones, and check the numbers.
 - **The texts of the two search files are now made for three lengths.** At the full length they are the same as before.
 

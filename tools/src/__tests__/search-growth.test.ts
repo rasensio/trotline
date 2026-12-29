@@ -30,4 +30,9 @@ describe("the check for a steady search", () => {
     const search = (text: string) => work(text.length === 1_000_000 ? 500 : 0);
     expect(() => expectSteadySearch(search, (length) => "a".repeat(length))).toThrow("for a length of 1000000, after");
   });
+
+  it(`fails when the search is steady and takes more than 2 seconds (${AC_3}, code-review F3)`, () => {
+    const search = (text: string) => work((text.length / 1_000_000) * 2_100);
+    expect(() => expectSteadySearch(search, (length) => "a".repeat(length))).toThrow(/for a length of 1000000(?!, after)/);
+  });
 });

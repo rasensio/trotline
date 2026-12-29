@@ -65,7 +65,7 @@ The new script takes two inputs: its arguments, which go to Vitest as a list wit
 No fault was found. Two limits of the solution are worth knowing:
 
 - **A quadratic search that stays under 320 ms at the full length passes the check.** Shorter times are too noisy for a ratio. The check that it replaces allowed 2 seconds.
-- **`run-tests.test.ts` needs Vitest to start within 15 seconds.** It did in every run here.
+- **The looping test in `run-tests.test.ts` needs Vitest to start within 15 seconds.** It did in every run here. The other tests of the script had the same limit until the review (F2).
 
 ## Not checked
 

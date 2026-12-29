@@ -8,20 +8,16 @@
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { STOP_PAUSE_MS, runLimit } from "./run-limit.mjs";
-
-/**
- * Shorter than STOP_PAUSE_MS: a test can start `npm test` itself, and that inner run has
- * to stop its own process group before the outer run stops it.
- */
-const SIGNAL_PAUSE_MS = 1_000;
+import { STOP_PAUSE_MS, runDepth, runLimit, signalPause } from "./run-limit.mjs";
 
 const VITEST = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
 const limit = runLimit(process.env);
+const depth = runDepth(process.env);
 let stopping = false;
 
 const vitest = spawn(process.execPath, [VITEST, "run", ...process.argv.slice(2)], {
   detached: true, // a process group of its own
+  env: { ...process.env, TEST_RUN_DEPTH: String(depth + 1) },
   stdio: ["ignore", "inherit", "inherit"],
 });
 
@@ -61,7 +57,7 @@ vitest.on("exit", (code) => {
 });
 
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-  process.on(signal, () => stop(signal, SIGNAL_PAUSE_MS));
+  process.on(signal, () => stop(signal, signalPause(depth)));
 }
 
 setTimeout(() => {

@@ -49,7 +49,7 @@ What it does:
 2. After 7 minutes, prints to standard error that the time limit of the whole run was reached, and that `npm test -- --reporter=verbose` shows which file did not finish. Then it sends SIGTERM to the group, and SIGKILL 5 seconds later if Vitest has not ended. The exit code is 1.
 3. When Vitest ends by itself, passes its exit code on. An end by a signal counts as 1.
 4. In every case, sends SIGKILL to the group at the end, so a program that a failed test started does not stay.
-5. Passes SIGINT, SIGTERM and SIGHUP on to the group and sends SIGKILL after 1 second, so Ctrl-C works. The pause is shorter than the 5 seconds in step 2 because `ci-workflow.test.ts` starts `npm test` inside `npm test`: the inner script must clean up before the outer one stops it.
+5. Passes SIGINT, SIGTERM and SIGHUP on to the group and sends SIGKILL after 1 second, so Ctrl-C works. Tests start `npm test` inside `npm test`, and the inner script must clean up before the outer one stops it. So this pause is shorter than the 5 seconds in step 2, and each inner run has half the pause of the run around it. The script counts the runs in `TEST_RUN_DEPTH`. (Changed in review, F4.)
 
 A signal to a group with no running process gives `ESRCH`, or `EPERM` on macOS. Both mean there is nothing left to stop.
 
@@ -82,9 +82,10 @@ export function expectSteadySearch<T>(search: (text: string) => T, textOf: (leng
 
 | Test | Shows |
 |---|---|
-| `run-tests.test.ts` (new) | A looping and a waiting test, each in a temporary folder with its own Vitest configuration, run through the real script at the same time. The script has a limit of 15 seconds and the waiting test one of 1 second. Both end with exit code 1 and name a time limit. The test process and a program it started are gone. (AC-2) |
+| `run-tests.test.ts` (new) | A looping and a waiting test, each in a temporary folder with its own Vitest configuration, run through the real script at the same time. The run with the looping test has a limit of 15 seconds, and the waiting test one of 1 second. Both end with exit code 1 and name a time limit. The test process and a program it started are gone. (AC-2) |
 | `run-tests.test.ts` | The limit of the whole run with its pause is below 8 minutes, the limit of one test is below that of the run, and a wrong or longer `TEST_RUN_LIMIT_MS` is ignored. (AC-2) |
-| `search-growth.test.ts` (new) | The check fails for a search with quadratic growth, on a text of each of the two files, and passes for the real search. (AC-3) |
+| `run-tests.test.ts` | Stopping the script with Ctrl-C leaves no process, also when the test started a run of its own. (AC-2) |
+| `search-growth.test.ts` (new) | The check fails for a search with quadratic growth, on a text of each of the two files, and passes for the real search. It also fails for a steady search that takes more than 2 seconds. (AC-3) |
 | `ci-workflow.test.ts` (extended) | `passWithNoTests` is not in the script either. The existing test for "No test files found" now goes through the script. (AC-5) |
 
 ### Documents
@@ -103,7 +104,7 @@ export function expectSteadySearch<T>(search: (text: string) => T, textOf: (leng
 4. **Growth in processor time, not a longer limit in seconds.** Time that passed depends on other work. Processor time does so far less, and the ratio removes the speed of the machine. Counting steps inside the search would need changes to the server.
 5. **Tests still run at the same time.** One after another would break the performance requirement and is not needed.
 
-None of these binds the whole project in the sense of the decision register: no dependency, no service, and each can be undone in one commit.
+Decisions 1 and 4 are in the decision register, as `whole-run-test-limit` and `secret-search-growth-check`. No dependency or service is added, and each decision can be undone in one commit.
 
 ## Non-functional requirements
 
@@ -118,7 +119,7 @@ None of these binds the whole project in the sense of the decision register: no 
 |---|---|
 | Vitest has fixed limits of 60 and 90 seconds for starting and stopping a test process, which no setting changes. | The whole run took 51 seconds at a load of up to 73. The five runs of AC-1 would show it. |
 | MCP requests in tests have a limit of 60 seconds from the SDK. | Whole tests with many requests took at most 7.3 seconds. |
-| The script itself is stopped with SIGKILL, and the run goes on. | Nothing can catch SIGKILL. The limit of each test still ends a waiting test. |
+| The script itself is stopped with SIGKILL, alone or with its process group, and the run goes on without a limit. A looping test then runs until someone stops it. Before this change, SIGKILL to the group of `npm test` ended Vitest too. | Accepted: nothing can catch SIGKILL. SIGTERM, SIGINT and SIGHUP stop the whole run, and the limit of each test still ends a waiting test. |
 | The test of the script starts too slowly under load, so its looping test has not begun after 15 seconds. | A start takes about 1 second when idle. The five runs of AC-1 include this test. |
 
 ## Acceptance criteria
