@@ -78,3 +78,75 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief says that `aidlc compliance list` shows no installed pack, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F8: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, read again from the merge base with `git diff main...HEAD`; for the fixes, catalog/load.ts:81-88 and tools/src/__tests__/mapping-packs-order.test.ts
+- **Issue:** Nothing new to report in the re-review. What F1 says still holds at 1339646, and the fix commit touches no trust boundary:
+  - **User input:** the fix in `catalog/load.ts` changes only which of two links of the same event and technique is kept. The event is still only a key of a `Map`.
+  - **File paths:** `PACKS` in `catalog/packs.ts` is still the one line `aws.json`. The path with `..` to `fixtures/packs/first.json` is in a `vi.mock` of a test, not in code the server loads.
+  - **Deserialization:** `first.json` is test data, read with `JSON.parse` like the other packs.
+  - **Secrets, authentication, subprocess and query construction:** none in the diff, and I found no secret in it.
+  - **Dependencies:** `package.json` and the lock file are unchanged; `npm audit` on 1339646 found 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: The reason of rds:CopySnapshot states as fact what a call of another name does (AC-6) [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** catalog/packs/aws.json:450
+- **Issue:** I read all 138 reasons again against `description` and `detection` of their entry in `catalog/ttc.json`. One more has the fault that F2 corrected for `sts:SwitchRole`. `rds:CopySnapshot` → T1486.A003 has the reason "Copies a database snapshot, and the copy can be encrypted with another key." As far as I know, RDS has no call `CopySnapshot`: the call is `CopyDBSnapshot`, and `CopySnapshot` belongs to EC2. This rests on my knowledge of the AWS API, which I could not look up from this session, and the brief gives no fact about it. The TTC's own text supports it: `detection` of T1486.A003 names `rds:CopyDBSnapshot` (`catalog/ttc.json:997`), not the event in the list. So the reason describes `CopyDBSnapshot` under a name that RDS does not document, without saying so, while the reason of `sts:SwitchRole` now does say so.
+  I do not object to events whose service prefix differs from the log but whose call exists, such as `cloudwatch:DeleteLogGroup` and `cognito:SignUp`: the reason describes a real call, and `requirements.md` names this under Risks. The other 137 reasons claim nothing I could not find in the call's purpose or the TTC's text. That includes the two that F2 corrected, and `sts:GetFederationToken` and `sts:GetSessionToken`, whose "stay valid if the access key is deleted" is in `description` of T1098.001.
+  Reasons are not returned by `catalog_lookup`, so a reader of the pack is the only one misled.
+- **Suggestion:** Check the list of RDS actions in the AWS API reference first. If it has no `CopySnapshot`, write the reason as the name says and no more, such as "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot." Correcting the event name is out of scope. Or accept the risk with that reason. No test can show the fix: AC-6 is judged by reading.
+- **Status:** open
+
+## F10: Three records still state what the fixes of F2 and F4 changed [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-mapping-packs/design.md:160, .aidlc/state/20261227-mapping-packs/design.md:103, .aidlc/knowledge/decisions/mapping-entry-names-former-technique.yaml
+- **Issue:** Commit 1339646 corrected section 3 of `design.md` for F4, but not the other copies of the same claim, which step 4 of the review skill asks for.
+  - **`design.md:160`** says "A link of another pack to `T1685.002` has no `formerTechnique`, so its answer has no `idChanged`." Since the fix this is true only for an event that the AWS pack does not link. For `cloudtrail:StopLogging`, linked by `fixtures/packs/first.json` without `formerTechnique`, the answer has `idChanged`, and `mapping-packs-order.test.ts` expects exactly that.
+  - **The knowledge entry `mapping-entry-names-former-technique`** says "links of other sources never claim a change". The same exception applies.
+  - **`design.md:103`** says of each reason "It is one sentence". The two reasons that F2 corrected, at `catalog/packs/aws.json:310` and `:836`, are now two sentences each.
+  No code or test is wrong. Only a reader of the records is misled.
+- **Suggestion:** Add the exception to `design.md:160` and to the knowledge entry: "unless the AWS pack links the same event with `formerTechnique`". Change `design.md:103` to "It is short, one or two sentences". Or accept the risk. Records only, so no test can show it.
+- **Status:** open
+
+## F11: Re-review: the fixes of F2 to F5 hold at 1339646 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 1339646
+- **Issue:** Each `resolved` finding was checked against its commit and its test, or its line saying why no test can show it. None is set back to `open`.
+  - **F2:** `catalog/packs/aws.json:836` now reads "Deletes an ECS service. With the force option, this also works while it has running tasks.", which matches the ECS DeleteService text in the brief. `catalog/packs/aws.json:310` now reads "By its name, a change to a role and its permissions. STS documents no call with this name.", which matches the brief's fact that the STS list of actions has no SwitchRole. The status has the line saying why no test can show it.
+  - **F3:** `fixtures/packs/first.json` links the CloudTrail event `example:AskForSecondFactor` to `T1621`, which has no AWS entry. The test "shows a CloudTrail event of a technique without an AWS entry by ID too (code-review F3, ...)" in `mapping-packs-order.test.ts` expects `cloudtrailEvents` and no `guidanceSource`. The brief reports that it failed with the condition removed from `lookup.ts`.
+  - **F4:** `catalog/load.ts:83-86` replaces a kept link by a later one that has `formerTechnique`, at the same position, so the order of the techniques does not change. The test "does not hide that an ID was replaced (code-review F4, ...)" registers `first.json` before `aws.json`. The brief reports that it failed on the old `load.ts`. For the other two cases, `catalog/README.md` has the two sentences about `source`, and `mapping-packs.test.ts` checks them under the comment `code-review F4`.
+  - **F5:** `code-complete.md:26` now says that the testing phase added criteria to the names of tests, and `design.md:211-212` says "No check changes". The status has the line saying why no test can show it.
+  - **Tracing of the fix commit:** every hunk of 1339646 traces to one of F2 to F5. `test-results.md` got a row for the new test file.
+  - **Check results:** on 1339646, `npm run build` and `npx tsc --noEmit` exited 0, and `npm test` in three shards exited 0 with 3110 of 3110 tests in 93 files. That is the 3108 tests in 92 files of 23d24c2 plus the two tests of `mapping-packs-order.test.ts`. `git diff 1339646 HEAD --stat` shows only `code-review.md.review.md` changed since.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing new to report in the re-review. Checked again:
+  - **Style guide:** the fix in `catalog/load.ts` and the new test file use two-space indentation and camelCase.
+  - **secure-defaults:** see F8.
+  - **api-conventions, accessibility:** as in F6. The fix adds no endpoint, no answer field and no output.
+  - **lessons-digest:** it still has no entries.
+  - **Constitution and decision register:** `.aidlc/context/constitution.md` does not exist, and I found no decision register.
+  - **Records against the code:** `unattended-stops.md` entry 12 matches `catalog/lookup.ts:52`. The counts in `code-complete.md` (3,104 tests) and `test-results.md` (3,108 tests at 75f5365) are dated to their own commits. `deployment-record.md` names the build and tests of testing and sends the reader to `code-review.md` for the final code. The mismatches I found are in F10.
+  - **Not repeated after the fixes:** Linux with Node 22, which the brief says ran at 75f5365. The fix changes no platform-dependent code, and the release plan waits for "Build and test" on the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief says that `aidlc compliance list` shows no installed pack, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
