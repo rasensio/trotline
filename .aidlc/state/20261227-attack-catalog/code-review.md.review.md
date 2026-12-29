@@ -104,3 +104,52 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows none, so no compliance check was run and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
+
+## F11: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (HEAD 86784e2, code of 08934d6, 14 commits, 62 files); catalog/update.ts, `readBody`, `download` and the guard in `updateCatalog`
+- **Issue:** Second pass. The whole change was read again from the merge base against `.aidlc/guidance/secure-defaults.md`. No vulnerability and no secret was found, and the boundaries named in F1 are as described there. What changed since the first pass:
+  - **F2 confirmed resolved by 08934d6.** `readBody` reads the body in chunks and throws when the total passes `SIZE_LIMIT_MB` (200) megabytes, before the chunk is kept. The throw leaves the `for await` loop, which cancels the stream. The count is of the bytes after decoding, so a compressed answer cannot get round it. The time limit still covers the body, because the same signal is on the request. The error leaves through the existing `catch`, so the message is "The download failed: it is larger than 200 MB. The catalog was not changed." The checksum is still compared before `JSON.parse`.
+  - **Its test.** "stops a download that is too large (code-review F2, 20261227-attack-catalog)" in `tools/src/__tests__/catalog-update.test.ts` sends 201 MB and expects that message and an unchanged folder. The brief reports that it fails with `catalog/update.ts` of 2e2cc88 and passes on 08934d6 (`npm test`, exit 0, 3,059 of 3,059).
+  - **File paths.** The guard now needs `catalog` and `package.json` under `root`. The output path is still fixed, and no path comes from an argument or from the source data.
+  - **Dependencies and secrets.** The fix commit adds no package and no secret. `npm audit` on 08934d6: 0 vulnerabilities.
+  - **Not verifiable here.** As in F1: this review ran offline and takes the match with MITRE's files from the recorded checksums. The brief reports that `npm run catalog:update` with the real download, on the new code, exits 0 and writes a file identical to the committed one.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; commit 08934d6; findings F3 to F7
+- **Issue:** Second pass. Production code, tests, documents and records were read again from the merge base. `catalog/attack.json` was sampled (its head, lines 1960 to 2110 and 7140 to 7360) and one stored `event.json` was read. Nothing new was found. Each earlier finding was checked against 08934d6:
+  - **F3 confirmed resolved.** The guard in `updateCatalog` stops unless `root` has both `catalog` and `package.json`. The test "stops in dist, which has a folder catalog too (code-review F3, 20261227-attack-catalog)" removes `package.json`, gives a good source, and expects the error and an unchanged folder. Without the guard the file would be written and the test would fail. The brief reports that it fails with the old `update.ts`, and that `node catalog/update.js` started in `dist/` exits 1 with "This is not the root of the repository" and writes no file. The other tests of the command got a `package.json` in `beforeEach`, which the change needs.
+  - **F4, accepted-risk: the reason holds.** The finding is minor, and AC-6 asks for a short description without markup, which the test checks. `T1685.006` was read again at `catalog/attack.json:7161` and ends with a colon as stated; every answer carries `mitreUrl` with the rest. About 40 descriptions were read in the samples and none has leftover markup. Not confirmed here: the count of five, and the list of other hits. This agent has no search tool, so both rest on the author's search.
+  - **F5 confirmed resolved.** `catalog/README.md`, row "ID of an active technique", now says that the longer AWS description is not returned. "What is released" in `deployment-record.md` says the same and narrows "unchanged" to the event links and the detection and mitigation guidance. The stored `event.json` agrees. `code-complete.md` already said it. No other copy of the old sentence was found in the instance's records. No test, with the reason on the status.
+  - **F6 confirmed resolved.** `docs/ARCHITECTURE.md`, request flow, step 5, no longer says "always with current IDs". It says that a revoked ID is replaced and that an AWS-only technique is returned as it is in `ttc.json`. The file comment of `catalog/lookup.ts` says the same of `parentId`. `README.md`, `workflow/README.md` and the tool description say only that a replaced ID gives the current technique, which holds.
+  - **F7 confirmed resolved.** Entry 13 of `unattended-stops.md` now names the line of the page and the test to remove, and warns against reverting the whole commit.
+  - **Tracing.** Every hunk of 08934d6 traces to one of F2, F3 and F5 to F8. 86784e2 changes only this file. The rest of the change traces as in the first pass.
+  - **Noted, not a finding.** `design.md`, section 1, still describes the earlier guard ("Stop when `root` has no `catalog/` folder") and a download with a time limit only. F2 and F3 in this file record the difference, and `catalog/README.md` describes the command in words that still hold.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — project rules [info] [open]
+- **Lens:** project-rules
+- **Severity:** info
+- **Section:** whole change; tools/src/index.ts:5-6; evaluation/README.md, "Answers from before the neutral names" and "Answers from before the compact results"
+- **Issue:** Second pass. Read again: `secure-defaults.md`, `accessibility.md`, `api-conventions.md`, `lessons-digest.md` (no entries), `removing-a-feature.md` and `.aidlc/context/style-guide.md`. There is no `.aidlc/context/constitution.md`. The three decisions and two modules under `.aidlc/knowledge/` still agree with the code. Nothing new was found.
+  - **F8 confirmed resolved by 08934d6.** The comment in `tools/src/index.ts` now says "public technique catalog", as `tools/src/tools.ts` does. `evaluation/README.md` names the `catalog_lookup` queries that each frozen comparison leaves out, and both sentences match `isComparable` in `before-neutral-names.test.ts` (`tactic-id`) and in `before-compact-results.test.ts` (`event` and `tactic-id`). No test, with the reason on the status.
+  - **Style guide.** The new lines in `catalog/update.ts` and its test use two-space indentation and camelCase.
+  - **Deployment record against the code.** Its "Docs" section now lists the three documents changed after the first pass, and its other statements hold as in F9.
+  - **Check results, all on 08934d6, macOS, Node 24.15, clean tree.** `npm run build`: exit 0. `npx tsc --noEmit`: exit 0. `npm test`: exit 0, 90 files, 3,059 of 3,059. `npm audit`: 0 vulnerabilities. No lint or docs check exists in the project, and no receipt exists because `verify.command` is not set.
+  - **Not run on this commit.** Linux with Node 22 was last run at 43f008c. Since then `readBody` and the two new tests were added; they use `for await` over `response.body`, `ReadableStream` and `Response`. `design.md` names Node.js 22 on macOS and Linux as the target. "Build and test" on the pull request, step 3 of the release plan, shows it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Second pass. No pack installed. The brief reports that `aidlc compliance list` shows none, so no compliance check was run and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open

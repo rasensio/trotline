@@ -109,3 +109,11 @@
 **Type:** interpretation
 **Why:** this change made the text untrue, and earlier items kept this picture up to date. To switch, change that line of the page back and remove the test "draw the catalog with its present size" from `catalog-data.test.ts`. Do not revert the whole commit: it also holds the release plan.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 14. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release.
