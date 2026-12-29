@@ -45,37 +45,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:22:00Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "CreateAccessKey",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "requestParameters": {
-          "userName": "vendor.support"
-        },
-        "responseElements": {
-          "accessKey": {
-            "userName": "vendor.support",
-            "accessKeyId": "AKIAEXAMPLE0VENDOR01",
-            "status": "Active"
-          }
-        },
-        "eventID": "780d9fe1-1a0a-a5ce-b8b6-1444baa25c35",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "responseElements",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

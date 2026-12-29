@@ -33,24 +33,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:00:03Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36531",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -68,24 +57,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:15:09Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35026",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -103,24 +81,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:27:52Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50314",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -138,24 +105,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:38:24Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "56020",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -173,24 +129,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:52:19Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "41575",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -208,24 +153,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T01:02:45Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "49960",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -243,24 +177,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T01:13:50Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "54281",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -278,24 +201,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T01:25:11Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "48863",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -313,24 +225,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T01:39:23Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "45453",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -348,24 +249,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T01:49:41Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50459",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -383,24 +273,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T02:04:26Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "46732",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -418,24 +297,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T02:12:39Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52296",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -453,24 +321,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T02:26:22Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "58765",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -488,24 +345,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T02:36:42Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "41799",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -523,24 +369,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T02:51:34Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "44306",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -558,24 +393,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T03:03:02Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "53156",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -593,24 +417,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T03:12:20Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35381",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -628,24 +441,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T03:26:52Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "48219",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -663,24 +465,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T03:38:52Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50416",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -698,24 +489,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T03:49:59Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43846",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -733,24 +513,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T04:04:20Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "42572",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -768,24 +537,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T04:16:47Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43582",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -803,24 +561,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T04:25:57Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "54011",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -838,24 +585,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T04:38:23Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "42397",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -873,24 +609,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T04:51:02Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50543",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -908,24 +633,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T05:01:01Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36074",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -943,24 +657,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T05:13:24Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "51394",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -978,24 +681,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T05:27:12Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52879",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1013,24 +705,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T05:38:06Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "42816",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1048,24 +729,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T05:49:48Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35054",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1083,24 +753,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T06:03:27Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43210",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1118,24 +777,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T06:14:34Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "32981",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1153,24 +801,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T06:26:03Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "53715",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1188,24 +825,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T06:40:42Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "38278",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1223,24 +849,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T06:48:46Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50904",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1258,24 +873,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T07:04:52Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "33459",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1293,24 +897,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T07:15:01Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43440",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1328,24 +921,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T07:27:37Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "41484",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1363,24 +945,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T07:39:11Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "42955",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1398,24 +969,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T07:49:44Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43816",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1433,24 +993,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T08:04:58Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "45324",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1468,24 +1017,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T08:16:21Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "51169",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1503,24 +1041,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T08:27:33Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35188",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1538,24 +1065,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T08:39:41Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "57002",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1573,24 +1089,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T08:51:01Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "42538",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1608,24 +1113,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T09:00:04Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "44216",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1643,24 +1137,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T09:15:15Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50829",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1678,24 +1161,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T09:26:41Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "47746",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1713,24 +1185,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T09:36:46Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "56275",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1748,24 +1209,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T09:48:12Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52391",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1783,24 +1233,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T10:01:14Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "38688",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1818,24 +1257,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T10:15:30Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "34896",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1853,24 +1281,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T10:24:59Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36063",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1888,24 +1305,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T10:37:40Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "34131",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1923,24 +1329,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T10:48:36Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "39086",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1958,24 +1353,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T11:00:35Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "59465",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -1993,24 +1377,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T11:15:18Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35888",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2028,24 +1401,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T11:25:39Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "58441",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2063,24 +1425,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T11:36:07Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "46914",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2098,24 +1449,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T11:48:28Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "47022",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2133,24 +1473,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T12:01:00Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "33662",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2168,24 +1497,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T12:13:42Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "37793",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2203,24 +1521,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T12:25:05Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52137",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2238,24 +1545,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T12:38:33Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "34006",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2273,24 +1569,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T12:49:43Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "39919",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2308,24 +1593,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T13:02:13Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "51596",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2343,24 +1617,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T13:15:34Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "55032",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2378,24 +1641,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T13:27:17Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36866",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2413,24 +1665,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T13:39:54Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "55628",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2448,24 +1689,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T13:51:23Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "40518",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2483,24 +1713,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T14:04:17Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "56179",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2518,24 +1737,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T14:12:21Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "40342",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2553,24 +1761,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T14:27:20Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "39737",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2588,24 +1785,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T14:36:01Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "49452",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2623,24 +1809,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T14:48:48Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "40276",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2658,24 +1833,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T15:04:40Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50932",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2693,24 +1857,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T15:15:59Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "59459",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2728,24 +1881,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T15:24:47Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36298",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2763,24 +1905,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T15:38:36Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "48423",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2798,24 +1929,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T15:52:01Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43348",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2833,24 +1953,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T16:02:44Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "55493",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2868,24 +1977,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T16:12:06Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52936",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2903,24 +2001,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T16:28:07Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50984",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2938,24 +2025,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T16:38:36Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35495",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -2973,24 +2049,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T16:50:04Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "33020",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3008,24 +2073,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T17:04:33Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "49293",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3043,24 +2097,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T17:16:49Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "52162",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3078,24 +2121,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T17:27:44Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "43837",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3113,24 +2145,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T17:40:05Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "40511",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3148,24 +2169,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T17:51:06Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "38860",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3183,24 +2193,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T18:01:28Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50637",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3218,24 +2217,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T18:13:54Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "59896",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3253,24 +2241,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T18:28:19Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "54364",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3288,24 +2265,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T18:39:27Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "56013",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3323,24 +2289,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T18:48:59Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "33507",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3358,24 +2313,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T19:04:36Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "60637",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3393,24 +2337,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T19:15:58Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "33058",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3428,24 +2361,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T19:24:50Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "51869",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3463,24 +2385,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T19:36:59Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "54038",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -3498,24 +2409,13 @@
       "srcAddr": "10.20.1.15",
       "srcInstance": "i-0demo0000000web1",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T19:49:00Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "51290",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     }
   ]
 }

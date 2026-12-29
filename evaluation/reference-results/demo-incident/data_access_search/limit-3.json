@@ -30,19 +30,9 @@
       "errorCode": null,
       "bytesSent": 88384,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:00:03 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "ED025601C567FBB5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-2.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "88384",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -60,19 +50,9 @@
       "errorCode": null,
       "bytesSent": 23054,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:15:09 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "00FDA099BF4FAC9D",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-11.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "23054",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -90,19 +70,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:15:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0267B55CBC8C6948",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-9947.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     }
   ]
 }

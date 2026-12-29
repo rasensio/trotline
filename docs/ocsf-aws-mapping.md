@@ -362,7 +362,8 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `events[].raw` | `raw_data` | `raw_data` | The original record, as text. A later change decides how originals are kept. |
+| `events[].notShown`, `events[].notShownMore` | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `events[].secretsNotShown` | None | None | The known kinds of secret in those fields. Left out when there are none. |
 
 The other classes have the fields above where the next table names them, and the details that the
 tool for their own class returns. A field that a class does not have is left out, and `notProvided`
@@ -382,7 +383,8 @@ does not name it.
 | `events[].bucket`, `events[].key`, `events[].httpStatus`, `events[].errorCode`, `events[].bytesSent`, `events[].userAgent` | `databucket.name`, `databucket.file.path`, `http_response.code`, `status_code`, `http_response.body_length`, `http_request.user_agent` | None | None | One path for each field, in this order. As in `data_access_search`. |
 | `events[].queryName`, `events[].queryType`, `events[].rcode`, `events[].srcInstance` | None | `query.hostname`, `query.type`, `rcode_id`, `src_endpoint.instance_uid` | None | One path for each field, in this order. As in `dns_search`. |
 | `events[].end`, `events[].interfaceId`, `events[].dstAddr`, `events[].srcPort`, `events[].dstPort`, `events[].protocol`, `events[].packets`, `events[].bytes`, `events[].action`, `events[].logStatus` | None | None | `end_time`, `device.interface_uid`, `dst_endpoint.ip`, `src_endpoint.port`, `dst_endpoint.port`, `connection_info.protocol_num`, `traffic.packets`, `traffic.bytes`, `action_id`, `status_code` | One path for each field, in this order. As in `network_search`. |
-| `events[].raw` | `raw_data` | `raw_data` | `raw_data` | The original record, as text. |
+| `events[].notShown`, `events[].notShownMore` | None | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `events[].secretsNotShown` | None | None | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## GuardDuty: `list_findings`
 
@@ -420,7 +422,8 @@ does not name it.
 | `findings[].resource` | `resources[].type` | The tool returns the one `ResourceType` of the finding, such as `Instance`. Every item of `resources[]` has that type. Other details, such as the `AccessKeyDetails` of a finding about a bucket, do not become items: `resourceType` would then find the finding under a second type. They stay in `unmapped`. |
 | `findings[].createdAt` | `finding_info.created_time` | Becomes milliseconds since 1970. |
 | `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `findings[].raw` | `raw_data` | The original record, as text. |
+| `findings[].notShown`, `findings[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `findings[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## DNS query logs: `dns_search`
 
@@ -454,7 +457,8 @@ does not name it.
 | `records[].srcInstance` | `src_endpoint.instance_uid` | |
 | `records[].region` | `cloud.region` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## VPC Flow Logs: `network_search`
 
@@ -494,7 +498,8 @@ does not name it.
 | `records[].action` | `action_id`, `action` | `action` holds the OCSF name: Allowed or Denied. |
 | `records[].logStatus` | `status_code` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## S3 server access logs: `data_access_search`
 
@@ -531,7 +536,8 @@ does not name it.
 | `records[].bytesSent` | `http_response.body_length` | S3 counts the bytes without the protocol overhead, so this is the length of the body and not of the whole response. |
 | `records[].userAgent` | `http_request.user_agent` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## The original record: `get_original`
 
@@ -810,6 +816,23 @@ does not search the words for a gap.
 In these fields an empty value is an answer, so they are never listed: `errorCode`,
 `accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
 
+## What an event leaves out
+
+The search tools return compact events, without the original record. `get_original` returns the
+record for the `original.id` of an event.
+
+- **`notShown`** names each field of the record, at its top level, that holds a value which the
+  event does not show. A value is shown only when a returned field reads its place and returns the
+  same text. The times of flow logs and S3 access logs, a DNS name without its last dot and a bucket
+  name without its last hyphen count as shown too. The same text in another place does not count.
+- **Empty values are not named:** `null`, empty text, empty lists and objects, and `-` in S3 access
+  and flow logs.
+- **The list is limited**, because anyone who can write to a log can choose the names. It takes at
+  most 600 characters. The names that the source documents come first, and then the others, shortest
+  first. A name with more than 64 characters is not listed. `notShownMore` counts what is missing.
+- **`secretsNotShown`** names the known kinds of secret in all these fields. `hiddenSecrets` counts
+  only the places in the answer, so it does not count them.
+
 ## Records that could not be read
 
 When a source has records that cannot be used, every answer from it holds `coverage`, also an
@@ -962,7 +985,7 @@ exactly:
 - The end of a flow record, when it is not in seconds since 1970.
 - The HTTP status of an S3 request, when it is not a plain number, and then the bytes sent. OCSF
   accepts a response only with a status that is a number.
-- `raw`, which is the original record.
+- Which fields hold a value that the answer does not show: see "What an event leaves out".
 
 ### Values that look different in the events
 

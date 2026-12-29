@@ -40,24 +40,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo0000000web1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:00:03Z",
-        "query_name": "s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "36531",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -77,24 +66,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo0000000web1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:15:09Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "35026",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -114,24 +92,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo0000000web1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:27:52Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "50314",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -151,24 +118,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo0000000web1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:38:24Z",
-        "query_name": "time.aws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "56020",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -188,24 +144,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo0000000web1",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0demo0000000001",
-        "query_timestamp": "2026-11-16T00:52:19Z",
-        "query_name": "api.payments.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.20.1.15",
-        "srcport": "41575",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo0000000web1"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     }
   ]
 }

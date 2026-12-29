@@ -45,33 +45,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T14:06:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "73cfae88-196d-f116-f48b-8cab6f76943f",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -96,36 +76,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T14:06:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "c4c055d8-f236-be93-7203-b84cecb11ce6",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -150,36 +108,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T14:06:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "898e4c55-97d3-262c-e842-1b701c74479f",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -204,33 +140,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T15:45:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "abaa4b7c-25fb-2798-d535-a50732334316",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -255,36 +171,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T15:45:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "cf4a8211-88fd-58b1-569c-7ec902b9149e",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -309,36 +203,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T15:45:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "550a2786-9325-97cf-274f-226cd6d8511f",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -363,33 +235,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T17:27:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "b9db591f-a223-a2a1-8528-2aac7eb016bb",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -414,36 +266,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T17:27:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "1e671e4b-f980-6e91-c8cc-916281e3bcee",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -468,36 +298,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T17:27:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "45bbae95-e4b0-3613-1fff-d0823eb7412a",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -522,33 +330,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T19:54:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "709ff0f7-efa9-2cf8-27d2-52df17f3dfa6",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -573,36 +361,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T19:54:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "42a6c731-1a24-0111-3ab9-db04abb38574",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -627,36 +393,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T19:54:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "ea76e86b-56f3-7759-74f8-5f4452b1c208",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -681,33 +425,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T14:39:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "c950291d-a09d-9480-b4cd-d25c4566abce",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -732,36 +456,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T14:39:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "3e3df3d6-441a-3cb8-3e65-af05fa4f5829",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -786,36 +488,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T14:39:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "05e033ab-23b9-3633-cec8-1ba332206bd8",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -840,33 +520,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T16:04:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "3457a698-0ad8-add4-9ff2-e3629c1e0055",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -891,36 +551,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T16:04:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "be191399-1095-7024-fc74-b1409fc9ed99",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -945,36 +583,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T16:04:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "e7bdc046-4543-25e7-62a9-d678ce41e310",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -999,33 +615,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T17:53:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "177b9f6a-25c8-9816-91a7-79992a9c8389",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -1050,36 +646,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T17:53:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "705d26ad-fe2d-8b5f-bb9a-a16a5659c6b2",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -1104,36 +678,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T17:53:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "59760790-7a4f-a618-3e4e-ea9598c051d0",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -1158,33 +710,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T19:23:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "1c2f311e-fddb-b2a2-2891-bd5f4f631c0c",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -1209,36 +741,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T19:23:05Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "UpdateFunctionCode",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "e46e7b99-6577-8c9f-7df0-699c56d5776b",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -1263,36 +773,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/release-pipeline/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/release-pipeline",
-              "userName": "release-pipeline"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T19:23:09Z",
-        "eventSource": "lambda.amazonaws.com",
-        "eventName": "PublishVersion",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.30",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "functionName": "orders-api"
-        },
-        "eventID": "6a5b3ce7-0006-283c-faa8-ad4246010168",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

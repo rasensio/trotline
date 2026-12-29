@@ -40,8 +40,12 @@ export interface ReturnedEvent {
   notProvided?: string[];
   /** Names of the fields that cannot be read. A time is still returned as written. */
   notReadable?: string[];
-  /** The parsed original, in the shape of its source. */
-  raw: Record<string, unknown>;
+  /** Names of the fields of the original that hold a value this event does not show, as the source writes them. */
+  notShown?: string[];
+  /** How many more names there are. Left out when all are listed. */
+  notShownMore?: number;
+  /** The kinds of known secret in those fields. Never the secret, or where it is. */
+  secretsNotShown?: string[];
 }
 
 /** Whether a sign-in failed. "unclear" when the record shows neither a failure nor a success. */

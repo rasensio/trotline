@@ -38,22 +38,9 @@
       "bytes": 4688,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "111122223333",
-        "interface-id": "eni-0b1a2b3c4d5e6f708",
-        "srcaddr": "10.0.3.14",
-        "dstaddr": "44.213.78.187",
-        "srcport": "47604",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "16",
-        "bytes": "4688",
-        "start": "1787933031",
-        "end": "1787933057",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     },
     {
       "scope": {
@@ -76,22 +63,9 @@
       "bytes": 128,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "111122223333",
-        "interface-id": "eni-0b1a2b3c4d5e6f708",
-        "srcaddr": "10.0.3.14",
-        "dstaddr": "44.213.78.187",
-        "srcport": "47604",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "2",
-        "bytes": "128",
-        "start": "1787933094",
-        "end": "1787933118",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     },
     {
       "scope": {
@@ -114,22 +88,9 @@
       "bytes": 5010,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "111122223333",
-        "interface-id": "eni-0b1a2b3c4d5e6f708",
-        "srcaddr": "10.0.3.14",
-        "dstaddr": "44.213.78.187",
-        "srcport": "53992",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "16",
-        "bytes": "5010",
-        "start": "1787933423",
-        "end": "1787933449",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     },
     {
       "scope": {
@@ -152,22 +113,9 @@
       "bytes": 180,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "111122223333",
-        "interface-id": "eni-0b1a2b3c4d5e6f708",
-        "srcaddr": "10.0.3.14",
-        "dstaddr": "44.213.78.187",
-        "srcport": "53992",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "3",
-        "bytes": "180",
-        "start": "1787933481",
-        "end": "1787933511",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     }
   ]
 }

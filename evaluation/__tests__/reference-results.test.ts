@@ -70,15 +70,19 @@ const EMPTY = [
   "sample-incident/inventory_search/role.json",
 ];
 
+interface Returned {
+  original: { id: string };
+}
+
 interface Answer {
   count?: number;
   buckets?: { count: number }[];
   techniques?: unknown[];
   technique?: unknown;
   found?: boolean;
-  events?: { raw: unknown }[];
-  findings?: { raw: unknown }[];
-  records?: { raw?: unknown; attributes?: unknown }[];
+  events?: Returned[];
+  findings?: Returned[];
+  records?: (Returned | { attributes: unknown })[];
 }
 
 function stored(q: ReferenceQuery): Answer {
@@ -239,14 +243,15 @@ describe("stored results", () => {
   });
 
   // 20261227-aws-reference-results/AC-5
-  it.each(bundles)("contain every record of %s", (bundle) => {
+  it.each(bundles)("contain every record of %s", async (bundle) => {
+    const backend = new LocalBundleBackend(`evidence/${bundle}`);
     const seen = new Map<string, Set<string>>();
     for (const q of referenceQueries.filter((q) => q.bundle === bundle)) {
       const a = stored(q);
       const key = q.tool === "inventory_search" ? `state ${KIND_OF[q.arguments.type as ResourceType]}` : q.tool;
       const records = seen.get(key) ?? new Set<string>();
       for (const r of [...(a.events ?? []), ...(a.findings ?? []), ...(a.records ?? [])]) {
-        records.add(JSON.stringify("raw" in r ? r.raw : (r as { attributes: unknown }).attributes));
+        records.add(JSON.stringify("original" in r ? JSON.parse((await backend.getOriginal(r.original.id))!.original) : r.attributes));
       }
       seen.set(key, records);
     }

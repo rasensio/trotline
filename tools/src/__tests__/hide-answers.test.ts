@@ -137,6 +137,8 @@ describe("a secret in the evidence", () => {
       // Everything else is as in the same evidence without a secret of this kind.
       const same = await answer(clean, tool, cleanCalls[i]);
       delete same.hiddenSecrets;
+      // Except the kind of the secret, in each event that leaves it out.
+      for (const event of rest[LISTS[tool]] ?? []) event.secretsNotShown = event.secretsNotShown.filter((kind: string) => kind !== "GitHub or Slack token");
       const plain = JSON.stringify(rest).replaceAll(TOKEN, "just-text").replaceAll(folder, clean);
       const ids = /"original":\{"id":"[0-9a-f]{32}"\}/g;
       expect(plain.replace(ids, "")).toBe(JSON.stringify(same).replace(ids, ""));
@@ -146,7 +148,7 @@ describe("a secret in the evidence", () => {
   it("is hidden in the fields of every class in one search, and in the groups of all sources (20261227-neutral-tools/AC-25)", async () => {
     const { events } = await answer(folder, "evidence_search");
     const hidden = (source: string) => {
-      const { raw, ...event } = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
+      const event = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
       return Object.keys(event).filter((name) => event[name] === TOKEN).sort();
     };
     expect(hidden("cloudTrail")).toEqual(["accessKeyId", "actor", "errorCode", "eventCategory", "operation", "recipientAccountId", "region", "service", "sourceIP", "userAgent"]);
@@ -166,11 +168,13 @@ describe("a secret in the evidence", () => {
     }
   });
 
-  it(`is hidden in the same places of \`raw\` and of the original record (${ac(2, 5)})`, async () => {
+  it(`is hidden in the original record, and named by its kind in the event that leaves it out (${ac(2, 5)}, 20261227-compact-results/AC-5)`, async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       for (const event of (await answer(folder, tool))[list]) {
-        const { original } = await answer(folder, "get_original", { id: event.original.id });
-        expect(JSON.parse(original), tool).toEqual(event.raw);
+        const { original, hiddenSecrets } = await answer(folder, "get_original", { id: event.original.id });
+        expect(original, tool).toContain(TOKEN);
+        expect(event.secretsNotShown, tool).toEqual(expect.arrayContaining(["AWS secret key", "GitHub or Slack token"]));
+        expect(Object.keys(hiddenSecrets), tool).toEqual(expect.arrayContaining(event.secretsNotShown));
       }
     }
   });
@@ -190,10 +194,10 @@ describe("a secret that the record writes in another form", () => {
   const written = line(SECRET_KEY.replaceAll("/", "\\/").replaceAll("+", "\\u002b"), encodeURIComponent(SESSION_TOKEN), PASSWORD);
   const marked = line("[hidden: AWS secret key]", "[hidden: AWS session token]", "[hidden: password or secret]");
 
-  it(`is hidden whole in \`raw\` and in the original record (${ac(3, 5)})`, async () => {
+  it(`is hidden whole in the original record, and named by its kind in the event (${ac(3, 5)})`, async () => {
     const folder = folderWith({ "cloudtrail-mgmt.jsonl": written });
     const [event] = (await answer(folder, "evidence_search")).events;
-    expect(event.raw).toEqual(JSON.parse(marked));
+    expect(event.secretsNotShown).toEqual(["AWS secret key", "AWS session token", "password or secret"]);
     const { original, hiddenSecrets } = await answer(folder, "get_original", { id: event.original.id });
     expect(original).toBe(marked);
     expect(hiddenSecrets).toEqual({ "AWS secret key": 1, "AWS session token": 1, "password or secret": 3 });
@@ -204,8 +208,8 @@ describe("the field hiddenSecrets", () => {
   it(`is the first field, and counts each kind (${ac(4)})`, async () => {
     const event = { eventTime: TIME, eventName: "X", userAgent: `x ${GITHUB_TOKEN}`, requestParameters: { password: PASSWORD } };
     const { text } = await ask(folderWith({ "cloudtrail-mgmt.jsonl": JSON.stringify(event) }), "evidence_search");
-    // The user agent is returned in its own field and in `raw`.
-    expect(text.slice(0, 120)).toMatch(/^\{\n  "hiddenSecrets": \{\n    "password or secret": 1,\n    "GitHub or Slack token": 2\n  \},\n  "backend": /);
+    // The password is in no part of the answer, so it is not counted.
+    expect(text.slice(0, 120)).toMatch(/^\{\n  "hiddenSecrets": \{\n    "GitHub or Slack token": 1\n  \},\n  "backend": /);
     const { hiddenSecrets, ...rest } = JSON.parse(text);
     expect(text.slice(text.indexOf('  "backend"'))).toBe(JSON.stringify(rest, null, 2).slice(2));
   });
@@ -214,7 +218,8 @@ describe("the field hiddenSecrets", () => {
     const event = { eventTime: TIME, eventName: "X", userAgent: `x ${TOKEN}`, password: "[hidden: password or secret]", hiddenSecrets: { "private key": 1 } };
     const result = await answer(folderWith({ "cloudtrail-mgmt.jsonl": JSON.stringify(event) }), "evidence_search");
     expect(result.hiddenSecrets).toBeUndefined();
-    expect(result.events[0].raw).toEqual(event);
+    expect(result.events[0].userAgent).toBe(event.userAgent);
+    expect(result.events[0].secretsNotShown).toBeUndefined();
   });
 });
 

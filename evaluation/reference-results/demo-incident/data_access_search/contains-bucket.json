@@ -30,19 +30,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:15:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0267B55CBC8C6948",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-9947.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -60,19 +50,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:38:26 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B2819BD1950E4245",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-7950.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -90,19 +70,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:01:39:25 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "551731584AFF1EDB",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-7926.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -120,19 +90,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:01:49:43 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4762E4C7ADD5C9AF",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2275.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -150,19 +110,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:02:26:24 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C7358B18F89E9EC1",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-8289.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     }
   ]
 }

@@ -15,6 +15,7 @@
 **Decided:** the default of `limit` may become lower than 100, and the design chooses it. The criterion holds whatever the filters.
 **Type:** interpretation
 **Why:** 100 events without the original still take up to 95,980 characters. The cursor makes every other event reachable. To switch, keep 100 and shorten the events further.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 3. Sizes are compared without what later changes added — size-comparison
 
@@ -23,6 +24,7 @@
 **Decided:** the comparison with Stage 0 covers the five search tools and leaves out `scopes`, `searched`, `notSearched`, `coverage` and the old `account`. A second criterion compares whole answers with those stored just before this change.
 **Type:** interpretation
 **Why:** later items added about 450 characters of safety information to every answer. An answer with no event or one event is larger than at Stage 0 for that reason alone, and removing the information would weaken a safeguard. The events themselves are compared in full.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 4. The compact event keeps the sign-in result and the sign of a secret — kept-from-raw
 
@@ -31,6 +33,7 @@
 **Decided:** a sign-in event says whether it failed, and an event says when a left-out field holds a known kind of secret.
 **Type:** interpretation
 **Why:** the agent's instructions read both from `raw` today. All 16 failed sign-ins of the demo bundle have no error code, so without this they would look like successes. To switch, name only the fields, and let the agent look up each sign-in.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 5. Tools that return no events keep their answers — other-tools
 
@@ -39,6 +42,7 @@
 **Decided:** both apply to the five search tools. `inventory_search` keeps `attributes`, `evidence_aggregate` keeps returning every group, and `catalog_lookup` is not shortened.
 **Type:** interpretation
 **Why:** the item is about events. These tools do not cut their answers, and `get_original` cannot look up an inventory record, so leaving out `attributes` would lose it. The longest catalog answer, 72,923 characters, is recorded under "Out of scope" in `requirements.md`.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 6. The session ends after requirements — phase-end-turn
 
@@ -55,6 +59,7 @@
 **Decided:** in S3 access logs and flow logs, a field that holds only `-` is empty, so it is not named in `notShown`.
 **Type:** interpretation
 **Why:** these logs write `-` for a missing value, and the tools already report it as `not provided by source`. No evidence is hidden.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 8. The session ends after design — phase-end-turn
 

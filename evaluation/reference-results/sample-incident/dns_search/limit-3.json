@@ -27,23 +27,13 @@
       "srcAddr": "10.0.3.14",
       "srcInstance": "i-0ac0ffee1deadbeef",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:09Z",
-        "query_name": "guardduty-data-v2.us-east-1.amazonaws.com.",
-        "query_type": "AAAA",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.0.3.14",
-        "srcport": "49967",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -58,29 +48,14 @@
       "srcAddr": "10.0.3.14",
       "srcInstance": "i-0ac0ffee1deadbeef",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:09Z",
-        "query_name": "guardduty-data-v2.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "169.254.170.249",
-            "Type": "A",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "49967",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -95,29 +70,14 @@
       "srcAddr": "10.0.3.14",
       "srcInstance": "i-0ac0ffee1deadbeef",
       "region": "us-east-1",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:14Z",
-        "query_name": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com.",
-        "query_type": "AAAA",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "s3-r-w.us-east-1.amazonaws.com.",
-            "Type": "CNAME",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "37501",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     }
   ]
 }

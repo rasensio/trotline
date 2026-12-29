@@ -42,6 +42,13 @@ async function ask(name, args = {}) {
   if (result.isError) throw new Error(`${name}: ${text}`);
   return JSON.parse(text);
 }
+/** The record behind an event. Events are compact, and name in `notShown` what only the record holds. */
+async function recordOf(event) {
+  const result = await client.callTool({ name: "get_original", arguments: { id: event.original.id } });
+  const text = result.content[0].text;
+  if (result.isError) throw new Error(`get_original: ${text}`);
+  return JSON.parse(JSON.parse(text).original);
+}
 async function phase(n, title) {
   if (n > 1 && interactive) {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -74,7 +81,7 @@ await phase(1, "CASE INTAKE");
 const { findings } = await ask("list_findings");
 table([["severity", "region", "finding"], ...findings.map((f) => [`${f.severity} (${f.vendorScore})`, f.region, f.title])]);
 const alert = must(findings[0], "findings");
-const instance = must(alert.raw.Resource?.InstanceDetails?.InstanceId, "instance in the top alert");
+const instance = must((await recordOf(alert)).Resource?.InstanceDetails?.InstanceId, "instance in the top alert");
 say(`\n  The case: ${bold(instance)} in ${alert.scope.type} ${alert.scope.id} looked up a cryptocurrency domain.`);
 say("  Question: did someone in the company start this, or is it an intruder?");
 
@@ -87,16 +94,18 @@ say(`\n  Normal is one small server in us-east-1. ${yellow(`${servers.filter((s)
 
 await phase(3, "INDICATOR ANALYSIS");
 const launches = (await ask("evidence_search", { operation: "RunInstances", classes: CALLS, limit: ALL })).events;
-const launch = must(launches.find((e) => JSON.stringify(e.raw.responseElements ?? {}).includes(instance)), "launch event");
+const started = await Promise.all(launches.map(async (e) => JSON.stringify((await recordOf(e)).responseElements ?? {}).includes(instance)));
+const launch = must(launches.find((_, i) => started[i]), "launch event");
 const suspect = launch.actor.split("/").pop();
 say(`  ${bold(suspect)} started it, using key ${launch.accessKeyId} from ${launch.sourceIP}.\n`);
 
 const signIns = (await ask("evidence_search", { operation: "ConsoleLogin", classes: CALLS, limit: ALL })).events;
+const usedMfa = new Map(await Promise.all(signIns.map(async (e) => [e, (await recordOf(e)).additionalEventData.MFAUsed === "Yes"])));
 const summary = (name) => {
   const mine = signIns.filter((e) => e.actor.endsWith(`/${name}`));
-  const failed = mine.filter((e) => e.raw.responseElements.ConsoleLogin === "Failure");
-  const ok = mine.filter((e) => e.raw.responseElements.ConsoleLogin === "Success");
-  return { mine, failed, ok, last: ok.at(-1), mfa: ok.length > 0 && ok.every((e) => e.raw.additionalEventData.MFAUsed === "Yes") };
+  const failed = mine.filter((e) => e.signInResult === "failed");
+  const ok = mine.filter((e) => e.signInResult === "succeeded");
+  return { mine, failed, ok, last: ok.at(-1), mfa: ok.length > 0 && ok.every((e) => usedMfa.get(e)) };
 };
 const names = [...new Set(signIns.map((e) => e.actor.split("/").pop()))];
 table([["user", "failed", "succeeded", "MFA", "addresses"], ...names.map((n) => {
@@ -120,7 +129,7 @@ const denied = after.filter((e) => e.errorCode);
 say(`  ${after.length} actions after the break-in, ${denied.length} of them refused:`);
 table([["time", "refused action", "region", "reason"], ...denied.map((e) => [clock(e.eventTime), e.operation, e.region, e.errorCode])]);
 const keyEvent = after.find((e) => e.operation === "CreateAccessKey" && !e.errorCode);
-if (keyEvent) say(`  A new access key, ${bold(keyEvent.raw.responseElements.accessKey.accessKeyId)}, was created at ${clock(keyEvent.eventTime)}: a second way in.\n`);
+if (keyEvent) say(`  A new access key, ${bold((await recordOf(keyEvent)).responseElements.accessKey.accessKeyId)}, was created at ${clock(keyEvent.eventTime)}: a second way in.\n`);
 
 const reads = (await ask("data_access_search", { sourceIP: launch.sourceIP, limit: ALL })).records;
 const megabytes = Math.round(reads.reduce((n, r) => n + (r.bytesSent ?? 0), 0) / 1e6);
@@ -139,7 +148,8 @@ for (const id of miners) {
 say(`  ${miners.length} servers looked up ${pool}. Network logs cover ${seenInFlows.length} of them.\n`);
 
 const buckets = (await ask("inventory_search", { type: "data-store" })).records;
-const touched = new Set(after.filter((e) => e.operation === "GetBucketPolicy").map((e) => e.raw.requestParameters.bucketName));
+const policyReads = await Promise.all(after.filter((e) => e.operation === "GetBucketPolicy").map(recordOf));
+const touched = new Set(policyReads.map((record) => record.requestParameters.bucketName));
 const gaps = [
   ...buckets.filter((b) => touched.has(b.id) && b.attributes.objectLogging === false)
     .map((b) => `${b.id}: the intruder inspected it, but file access is not logged. Reads cannot be ruled out.`),

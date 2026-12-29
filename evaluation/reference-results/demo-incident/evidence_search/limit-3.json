@@ -45,40 +45,15 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/web-app",
-              "userName": "web-app"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T00:00:03Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.15",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-reports",
-          "key": "templates/page-2.json"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 88384
-        },
-        "eventID": "b86738b4-2c83-5484-f3e3-2248c1e89af9",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -103,33 +78,13 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/nightly-backup",
-              "userName": "nightly-backup"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T00:10:00Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeVolumes",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.40",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "d34fece0-b93f-630a-db63-62b458521143",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -154,36 +109,14 @@
       "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/nightly-backup",
-              "userName": "nightly-backup"
-            }
-          }
-        },
-        "eventTime": "2026-11-16T00:10:04Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "CreateSnapshot",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.40",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "volumeId": "vol-0demo0000000001"
-        },
-        "eventID": "f8a236da-b789-ed8d-d502-d406d0da2e78",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

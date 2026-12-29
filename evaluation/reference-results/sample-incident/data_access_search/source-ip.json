@@ -30,25 +30,13 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/G,b,Z,E,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:30:14 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "5V6P1CH6X5C2SNWR",
-        "operation": "REST.HEAD.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "HEAD /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "object_size": "43",
-        "total_time": "19",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/G,b,Z,E,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time"
+      ]
     },
     {
       "scope": "unknown",
@@ -66,25 +54,14 @@
       "errorCode": null,
       "bytesSent": 43,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,G,b,Z,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:25:15 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "DGW6DJEDBP21QN68",
-        "operation": "REST.GET.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "GET /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "43",
-        "object_size": "43",
-        "total_time": "16",
-        "turnaround": "16",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,G,b,Z,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time",
+        "turnaround"
+      ]
     },
     {
       "scope": "unknown",
@@ -102,25 +79,13 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,G,b,Z,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:25:15 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "DGW4FYWHD7QKS1FY",
-        "operation": "REST.HEAD.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "HEAD /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "object_size": "43",
-        "total_time": "22",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,G,b,Z,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time"
+      ]
     },
     {
       "scope": "unknown",
@@ -138,25 +103,13 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,Z,Ag,b,G cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:20:14 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "EDRW9RM277T8VZV2",
-        "operation": "REST.HEAD.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "HEAD /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "object_size": "43",
-        "total_time": "22",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,Z,Ag,b,G cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time"
+      ]
     },
     {
       "scope": "unknown",
@@ -174,25 +127,14 @@
       "errorCode": null,
       "bytesSent": 43,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/Ag,Z,b,G,E cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:15:15 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "SHE1MYTGF2MP8HVP",
-        "operation": "REST.GET.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "GET /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "43",
-        "object_size": "43",
-        "total_time": "24",
-        "turnaround": "23",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/Ag,Z,b,G,E cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time",
+        "turnaround"
+      ]
     },
     {
       "scope": "unknown",
@@ -210,25 +152,13 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/Ag,Z,b,G,E cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:15:15 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "SHE7SG1VV24BVAZA",
-        "operation": "REST.HEAD.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "HEAD /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "object_size": "43",
-        "total_time": "40",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/Ag,Z,b,G,E cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time"
+      ]
     },
     {
       "scope": "unknown",
@@ -246,25 +176,14 @@
       "errorCode": null,
       "bytesSent": 43,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,Z,Ag,b,G cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:20:14 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "EDRQJQJ4EHQW97SB",
-        "operation": "REST.GET.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "GET /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "43",
-        "object_size": "43",
-        "total_time": "18",
-        "turnaround": "18",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/E,Z,Ag,b,G cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time",
+        "turnaround"
+      ]
     },
     {
       "scope": "unknown",
@@ -282,25 +201,14 @@
       "errorCode": null,
       "bytesSent": 43,
       "userAgent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/G,b,Z,E,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab",
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-deploy-artifacts-",
-        "time": "[28/Aug/2026:15:30:14 +0000]",
-        "remote_ip": "52.91.77.238",
-        "requester": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
-        "request_id": "5V6Y1SY0Y786JQR3",
-        "operation": "REST.GET.OBJECT",
-        "key": "build/manifest.json",
-        "request_uri": "GET /build/manifest.json HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "43",
-        "object_size": "43",
-        "total_time": "24",
-        "turnaround": "23",
-        "referer": "-",
-        "user_agent": "aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/G,b,Z,E,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab"
-      }
+      "notShown": [
+        "owner",
+        "request_id",
+        "request_uri",
+        "object_size",
+        "total_time",
+        "turnaround"
+      ]
     }
   ]
 }

@@ -72,27 +72,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:20:38Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "b95d53b8-2cfc-1b5f-3263-2c4ee9518245",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -117,28 +103,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:10Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeInstanceTypeOfferings",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "36b32177-d294-0529-2f17-f066d0578f80",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -163,31 +134,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:17Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "CreateSecurityGroup",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "groupName": "default-web-2"
-        },
-        "eventID": "bd07d5b8-59f2-ec25-ddb3-526ac92e155c",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -212,40 +166,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:24Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "AuthorizeSecurityGroupIngress",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "groupId": "sg-0demo000000000099",
-          "ipPermissions": {
-            "items": [
-              {
-                "fromPort": 22,
-                "toPort": 22,
-                "cidrIp": "0.0.0.0/0"
-              }
-            ]
-          }
-        },
-        "eventID": "57427ca4-6da0-1efe-61ea-eb0d15e17c1b",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -270,43 +198,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:29Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "instanceType": "g5.12xlarge",
-          "minCount": 1,
-          "maxCount": 1
-        },
-        "responseElements": {
-          "instancesSet": {
-            "items": [
-              {
-                "instanceId": "i-0demo00000000001",
-                "privateIpAddress": "10.40.2.21"
-              }
-            ]
-          }
-        },
-        "eventID": "f78dd45f-fa71-f9cd-d05c-42d2f1456583",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "responseElements",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -331,43 +231,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:38Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "instanceType": "g5.12xlarge",
-          "minCount": 1,
-          "maxCount": 1
-        },
-        "responseElements": {
-          "instancesSet": {
-            "items": [
-              {
-                "instanceId": "i-0demo00000000002",
-                "privateIpAddress": "10.40.2.22"
-              }
-            ]
-          }
-        },
-        "eventID": "1a41af32-9eeb-4d3b-9b32-b9ff3e86e7d3",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "responseElements",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -392,43 +264,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:48Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "instanceType": "g5.12xlarge",
-          "minCount": 1,
-          "maxCount": 1
-        },
-        "responseElements": {
-          "instancesSet": {
-            "items": [
-              {
-                "instanceId": "i-0demo00000000003",
-                "privateIpAddress": "10.40.9.23"
-              }
-            ]
-          }
-        },
-        "eventID": "59fc0586-8dba-cc5c-cd25-41a9cf0c10f0",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "responseElements",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -448,24 +292,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000001",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:37:48Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.21",
-        "srcport": "53195",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000001"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -485,24 +318,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000002",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:37:55Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.22",
-        "srcport": "45474",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000002"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -522,24 +344,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000003",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:38:02Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.9.23",
-        "srcport": "58034",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000003"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -559,24 +370,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000001",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:43:48Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.21",
-        "srcport": "53708",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000001"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -596,24 +396,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000002",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:43:55Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.22",
-        "srcport": "39230",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000002"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -633,24 +422,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000003",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:44:02Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.9.23",
-        "srcport": "38778",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000003"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -670,24 +448,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000001",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:49:48Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.21",
-        "srcport": "44417",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000001"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -707,24 +474,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000002",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:49:55Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.22",
-        "srcport": "47305",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000002"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -744,24 +500,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000003",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:50:02Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.9.23",
-        "srcport": "47091",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000003"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -781,24 +526,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000001",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:55:48Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.21",
-        "srcport": "36829",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000001"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -818,24 +552,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000002",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:55:55Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.22",
-        "srcport": "60304",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000002"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -855,24 +578,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000003",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T21:56:02Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.9.23",
-        "srcport": "39163",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000003"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": {
@@ -892,24 +604,13 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0demo00000000001",
-      "raw": {
-        "version": "1.100000",
-        "account_id": "444455556666",
-        "region": "us-west-2",
-        "vpc_id": "vpc-0demo0000000002",
-        "query_timestamp": "2026-11-17T22:01:48Z",
-        "query_name": "pool.coinmine.example.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.40.2.21",
-        "srcport": "48492",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0demo00000000001"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     }
   ]
 }

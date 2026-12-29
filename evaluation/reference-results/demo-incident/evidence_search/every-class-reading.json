@@ -71,27 +71,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:19:20Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListUsers",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "ed61cb25-1e11-a83a-3e43-7c5478cfe4c5",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -116,27 +102,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:19:42Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListRoles",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "7b82504f-75d0-860f-2ee1-94ee491ae39c",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -161,30 +133,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:19:55Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListAttachedUserPolicies",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "requestParameters": {
-          "userName": "vendor.support"
-        },
-        "eventID": "64f717c7-4cb1-8de8-9319-aa27c4827502",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -209,27 +165,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:20:11Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "ListBuckets",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "69befc8f-f1de-4d09-9385-9088d3185934",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -254,27 +196,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:20:20Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeInstances",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "04457b55-17ba-3334-20f6-1d822434af92",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -299,27 +227,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:20:38Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "eventID": "b95d53b8-2cfc-1b5f-3263-2c4ee9518245",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -344,30 +258,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:20:56Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetBucketPolicy",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports"
-        },
-        "eventID": "643d7e95-18c4-99d2-3b94-42e345c2edbb",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -392,30 +290,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:21:06Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetBucketPolicy",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "requestParameters": {
-          "bucketName": "riverbend-finance-archive"
-        },
-        "eventID": "fdb2a8e1-308a-20d3-3328-146d8c10f80a",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -440,29 +322,14 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:21:25Z",
-        "eventSource": "organizations.amazonaws.com",
-        "eventName": "ListAccounts",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "errorCode": "AccessDenied",
-        "errorMessage": "User: arn:aws:iam::444455556666:user/vendor.support is not authorized to perform: organizations:ListAccounts",
-        "eventID": "caa7435e-526d-c9cf-3a9e-169d81fb7394",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -487,28 +354,13 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:00Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "GetCallerIdentity",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "eventID": "0dbd6796-e4b1-1af5-f42a-53ec4c87f0c1",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -533,35 +385,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:03Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports",
-          "key": "customers/2026/part-001.csv"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 7689847
-        },
-        "eventID": "1374e94f-8c43-2ec7-408f-bb517bf976be",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": "unknown",
@@ -581,19 +413,9 @@
       "errorCode": null,
       "bytesSent": 7689847,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[17/Nov/2026:21:28:03 +0000]",
-        "remote_ip": "203.0.113.88",
-        "requester": "arn:aws:iam::444455556666:user/vendor.support",
-        "request_id": "78D05F856B876802",
-        "operation": "REST.GET.OBJECT",
-        "key": "customers/2026/part-001.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "7689847",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": {
@@ -618,35 +440,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:04Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports",
-          "key": "customers/2026/part-002.csv"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 6684741
-        },
-        "eventID": "a6124c37-7509-9eff-efde-d90e0d6a450f",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": "unknown",
@@ -666,19 +468,9 @@
       "errorCode": null,
       "bytesSent": 6684741,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[17/Nov/2026:21:28:04 +0000]",
-        "remote_ip": "203.0.113.88",
-        "requester": "arn:aws:iam::444455556666:user/vendor.support",
-        "request_id": "2D41C0F87B66942A",
-        "operation": "REST.GET.OBJECT",
-        "key": "customers/2026/part-002.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "6684741",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": {
@@ -703,35 +495,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:06Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports",
-          "key": "customers/2026/part-003.csv"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 5387611
-        },
-        "eventID": "2d70b4bd-4e70-e51a-fd11-dda31debc8b6",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": "unknown",
@@ -751,19 +523,9 @@
       "errorCode": null,
       "bytesSent": 5387611,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[17/Nov/2026:21:28:06 +0000]",
-        "remote_ip": "203.0.113.88",
-        "requester": "arn:aws:iam::444455556666:user/vendor.support",
-        "request_id": "334337EE57FF60BA",
-        "operation": "REST.GET.OBJECT",
-        "key": "customers/2026/part-003.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "5387611",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": {
@@ -788,35 +550,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:08Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports",
-          "key": "customers/2026/part-004.csv"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 4986510
-        },
-        "eventID": "192b7a0d-b29c-94e2-820d-3b566067a581",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": "unknown",
@@ -836,19 +578,9 @@
       "errorCode": null,
       "bytesSent": 4986510,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[17/Nov/2026:21:28:08 +0000]",
-        "remote_ip": "203.0.113.88",
-        "requester": "arn:aws:iam::444455556666:user/vendor.support",
-        "request_id": "6F520C4865FBE301",
-        "operation": "REST.GET.OBJECT",
-        "key": "customers/2026/part-004.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "4986510",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": {
@@ -873,35 +605,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:28:11Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-customer-exports",
-          "key": "customers/2026/part-005.csv"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 8562535
-        },
-        "eventID": "5e5c0b72-b861-10d3-91b0-f3f9ed3c7356",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": "unknown",
@@ -921,19 +633,9 @@
       "errorCode": null,
       "bytesSent": 8562535,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[17/Nov/2026:21:28:11 +0000]",
-        "remote_ip": "203.0.113.88",
-        "requester": "arn:aws:iam::444455556666:user/vendor.support",
-        "request_id": "D7372D1D1C7D30F3",
-        "operation": "REST.GET.OBJECT",
-        "key": "customers/2026/part-005.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "8562535",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     }
   ]
 }

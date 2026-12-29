@@ -45,35 +45,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:52Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "eu-west-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "instanceType": "g5.12xlarge",
-          "minCount": 1,
-          "maxCount": 4
-        },
-        "errorCode": "Client.VcpuLimitExceeded",
-        "errorMessage": "You have requested more vCPU capacity than your current limit allows.",
-        "eventID": "717b4821-1dcb-e369-f37d-5b4744a039b0",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "errorMessage",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -98,35 +78,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": "AKIAEXAMPLE0VENDOR01",
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support",
-          "accessKeyId": "AKIAEXAMPLE0VENDOR01"
-        },
-        "eventTime": "2026-11-17T21:33:59Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "eu-west-1",
-        "sourceIPAddress": "203.0.113.88",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "instanceType": "g5.12xlarge",
-          "minCount": 1,
-          "maxCount": 4
-        },
-        "errorCode": "Client.VcpuLimitExceeded",
-        "errorMessage": "You have requested more vCPU capacity than your current limit allows.",
-        "eventID": "ed52ff4b-817b-7818-19ac-7b8d88f50b0b",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "errorMessage",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

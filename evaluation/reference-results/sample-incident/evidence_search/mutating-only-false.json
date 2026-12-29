@@ -45,37 +45,15 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:38Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListUsers",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users",
-        "requestParameters": null,
-        "responseElements": null,
-        "requestID": "dcf82541-ae35-4324-b16f-dccf694c0b89",
-        "eventID": "de16fa3c-b28b-482a-a208-9dd64565f690",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "iam.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -100,37 +78,15 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:39Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListRoles",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-roles",
-        "requestParameters": null,
-        "responseElements": null,
-        "requestID": "98a199ec-4ce7-49ab-accc-d832fcfc9ff1",
-        "eventID": "9c4c52b1-15e9-4d0c-93e6-c55a525dd41e",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "iam.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -155,39 +111,16 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:40Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListAttachedUserPolicies",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-attached-user-policies",
-        "requestParameters": {
-          "userName": "ci-deploy-svc"
-        },
-        "responseElements": null,
-        "requestID": "eb2935e4-f761-4059-ab7c-ccd1ace36764",
-        "eventID": "dc3a09b1-ba25-4129-bf88-c4fca9b1b648",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "iam.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -212,39 +145,16 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:41Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "ListAccessKeys",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-access-keys",
-        "requestParameters": {
-          "userName": "ci-deploy-svc"
-        },
-        "responseElements": null,
-        "requestID": "9be3ec89-e172-44dc-8d6a-f602148e911c",
-        "eventID": "047abde9-10e6-45c7-aaff-f5f327f5d34f",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "iam.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     }
   ]
 }

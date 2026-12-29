@@ -45,40 +45,15 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:44Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "DescribeInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#ec2.describe-instances",
-        "requestParameters": {
-          "instancesSet": {},
-          "filterSet": {}
-        },
-        "responseElements": null,
-        "requestID": "cdaf25b0-692f-44d3-8f77-8ed9c3d50c35",
-        "eventID": "10ce676e-238f-43a4-9d10-9d0cabd1d24a",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "ec2.us-west-2.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -103,57 +78,17 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:15:06Z",
-        "eventSource": "ec2.amazonaws.com",
-        "eventName": "RunInstances",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#ec2.run-instances",
-        "errorCode": "Client.InvalidAMIID.Malformed",
-        "errorMessage": "Invalid id: \"ami-00000000000000000\" (expecting \"ami-...\")",
-        "requestParameters": {
-          "instancesSet": {
-            "items": [
-              {
-                "imageId": "ami-00000000000000000",
-                "minCount": 1,
-                "maxCount": 1
-              }
-            ]
-          },
-          "instanceType": "c6a.4xlarge",
-          "blockDeviceMapping": {},
-          "monitoring": {
-            "enabled": false
-          },
-          "disableApiTermination": false,
-          "disableApiStop": false,
-          "clientToken": "2991bcca-c46a-4885-ad5e-8b24a2e699ca"
-        },
-        "responseElements": null,
-        "requestID": "8adbebfd-6c4b-439b-a353-9c61ef4cc4ba",
-        "eventID": "33487647-8150-4a5d-a5f4-5866272e0486",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "ec2.us-west-2.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "requestParameters",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -178,50 +113,18 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:19:09Z",
-        "eventSource": "bedrock.amazonaws.com",
-        "eventName": "InvokeModel",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
-        "requestParameters": {
-          "modelId": "amazon.nova-lite-v1:0"
-        },
-        "responseElements": null,
-        "additionalEventData": {
-          "inputTokens": 4,
-          "outputTokens": 21
-        },
-        "requestID": "93566f72-f057-4ded-8d37-dda388c8c745",
-        "eventID": "757e52f0-c2df-4dce-b6b6-6d9761027de3",
-        "readOnly": true,
-        "resources": [
-          {
-            "accountId": "111122223333",
-            "type": "AWS::Bedrock::Model",
-            "ARN": "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0"
-          }
-        ],
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "bedrock-runtime.us-west-2.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "requestID",
+        "eventID",
+        "resources",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -246,50 +149,18 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:19:11Z",
-        "eventSource": "bedrock.amazonaws.com",
-        "eventName": "InvokeModel",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
-        "requestParameters": {
-          "modelId": "amazon.nova-lite-v1:0"
-        },
-        "responseElements": null,
-        "additionalEventData": {
-          "inputTokens": 4,
-          "outputTokens": 21
-        },
-        "requestID": "6b42c79f-3ae2-4f6b-b9ca-639282b479ba",
-        "eventID": "7bd1f944-f173-4fbc-ab8a-1b76bf8eae6e",
-        "readOnly": true,
-        "resources": [
-          {
-            "accountId": "111122223333",
-            "type": "AWS::Bedrock::Model",
-            "ARN": "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0"
-          }
-        ],
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "bedrock-runtime.us-west-2.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "requestID",
+        "eventID",
+        "resources",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -314,50 +185,18 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:19:13Z",
-        "eventSource": "bedrock.amazonaws.com",
-        "eventName": "InvokeModel",
-        "awsRegion": "us-west-2",
-        "sourceIPAddress": "198.51.100.42",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
-        "requestParameters": {
-          "modelId": "amazon.nova-lite-v1:0"
-        },
-        "responseElements": null,
-        "additionalEventData": {
-          "inputTokens": 4,
-          "outputTokens": 21
-        },
-        "requestID": "ab00c112-04fa-44ed-ab47-3bc72ce88894",
-        "eventID": "3a6eabd7-11a8-4b7a-82b1-5777e47bd352",
-        "readOnly": true,
-        "resources": [
-          {
-            "accountId": "111122223333",
-            "type": "AWS::Bedrock::Model",
-            "ARN": "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0"
-          }
-        ],
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "bedrock-runtime.us-west-2.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "additionalEventData",
+        "requestID",
+        "eventID",
+        "resources",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     }
   ]
 }

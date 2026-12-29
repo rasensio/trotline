@@ -38,22 +38,9 @@
       "bytes": 13507,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "444455556666",
-        "interface-id": "eni-0demo0000000web1",
-        "srcaddr": "10.20.1.15",
-        "dstaddr": "192.0.2.51",
-        "srcport": "38142",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "17",
-        "bytes": "13507",
-        "start": "1794787203",
-        "end": "1794787263",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     },
     {
       "scope": {
@@ -76,22 +63,9 @@
       "bytes": 33230,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "444455556666",
-        "interface-id": "eni-0demo0000000web1",
-        "srcaddr": "10.20.1.15",
-        "dstaddr": "192.0.2.50",
-        "srcport": "56126",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "42",
-        "bytes": "33230",
-        "start": "1794788109",
-        "end": "1794788169",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     },
     {
       "scope": {
@@ -114,22 +88,9 @@
       "bytes": 11532,
       "action": "ACCEPT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "444455556666",
-        "interface-id": "eni-0demo0000000web1",
-        "srcaddr": "10.20.1.15",
-        "dstaddr": "192.0.2.51",
-        "srcport": "56255",
-        "dstport": "443",
-        "protocol": "6",
-        "packets": "14",
-        "bytes": "11532",
-        "start": "1794788872",
-        "end": "1794788932",
-        "action": "ACCEPT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     }
   ]
 }

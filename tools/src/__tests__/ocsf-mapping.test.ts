@@ -142,9 +142,9 @@ function follow(classUid: string, path: string): { problem?: string; steps: Step
 
 // --- What the tools take and return ---------------------------------------------
 
-/** Names of all fields: "events[].eventTime". What is under `raw`, `attributes` and `hiddenSecrets` is free-form. */
+/** Names of all fields: "events[].eventTime". What is under `attributes` and `hiddenSecrets` is free-form. */
 function fieldNames(value: unknown, name = ""): string[] {
-  if (/(^|\.)(raw|attributes|hiddenSecrets)$/.test(name)) return [name];
+  if (/(^|\.)(attributes|hiddenSecrets)$/.test(name)) return [name];
   if (Array.isArray(value)) {
     // A list of plain values, such as catalog guidance, is one field.
     return value.some((item) => typeof item === "object") ? value.flatMap((item) => fieldNames(item, `${name}[]`)) : [];
@@ -221,7 +221,9 @@ beforeAll(async () => {
   // The count of hidden secrets, which every tool can return.
   const folder = mkdtempSync(join(tmpdir(), "ocsf-mapping-"));
   try {
-    const record = JSON.stringify({ eventName: GITHUB_TOKEN, password: PASSWORD });
+    // One shown field of each log holds a secret, one field is left out, and one has a name that is too long to list.
+    const shown = Object.fromEntries(["eventName", "query_name", "action", "key", "Title"].map((name) => [name, GITHUB_TOKEN]));
+    const record = JSON.stringify({ ...shown, password: PASSWORD, ["x".repeat(65)]: 1 });
     for (const file of ["cloudtrail-mgmt", "dns-queries", "flow-logs", "s3-access"]) writeFileSync(join(folder, `${file}.jsonl`), record);
     writeFileSync(join(folder, "findings.json"), `[${record}]`);
     writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));

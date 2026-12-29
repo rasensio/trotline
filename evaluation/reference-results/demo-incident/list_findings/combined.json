@@ -35,22 +35,9 @@
       "region": "us-east-1",
       "resource": "AccessKey",
       "createdAt": "2026-11-17T21:32:00Z",
-      "raw": {
-        "Id": "6ec9dac8e32e4930e06b509b66d96f50",
-        "AccountId": "444455556666",
-        "Region": "us-east-1",
-        "Type": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B",
-        "Severity": 5,
-        "Title": "Unusual console sign-in.",
-        "Description": "A console sign-in for vendor.support came from an unusual location, 198.51.100.77.",
-        "CreatedAt": "2026-11-17T21:32:00Z",
-        "Resource": {
-          "ResourceType": "AccessKey",
-          "AccessKeyDetails": {
-            "UserName": "vendor.support"
-          }
-        }
-      }
+      "notShown": [
+        "Resource"
+      ]
     }
   ]
 }

@@ -35,175 +35,14 @@
       "region": "us-east-1",
       "resource": "Instance",
       "createdAt": "2026-08-28T16:32:36.000Z",
-      "raw": {
-        "AccountId": "111122223333",
-        "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/4ad0f404384abdfc608c3161ebbaaef4",
-        "CreatedAt": "2026-08-28T16:32:36.000Z",
-        "Description": "A process is querying a domain name associated with a known Command & Control server.",
-        "Id": "4ad0f404384abdfc608c3161ebbaaef4",
-        "Partition": "aws",
-        "Region": "us-east-1",
-        "Resource": {
-          "InstanceDetails": {
-            "AvailabilityZone": "us-east-1b",
-            "IamInstanceProfile": {
-              "Arn": "arn:aws:iam::111122223333:instance-profile/example-build-runner-profile",
-              "Id": "AIPAEXAMPLE05BZ2N5TAZ"
-            },
-            "ImageDescription": "Amazon Linux 2023 AMI 2023.12.20261112.0 x86_64 HVM kernel-6.18",
-            "ImageId": "ami-096ef200a877f36af",
-            "InstanceId": "i-0ac0ffee1deadbeef",
-            "InstanceState": "running",
-            "InstanceType": "t3.micro",
-            "LaunchTime": "2026-08-28T08:01:31.000Z",
-            "NetworkInterfaces": [
-              {
-                "Ipv6Addresses": [],
-                "NetworkInterfaceId": "eni-0b1a2b3c4d5e6f708",
-                "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
-                "PrivateIpAddress": "10.0.3.14",
-                "PrivateIpAddresses": [
-                  {
-                    "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
-                    "PrivateIpAddress": "10.0.3.14"
-                  }
-                ],
-                "PublicDnsName": "ec2-3-88-222-215.compute-1.amazonaws.com",
-                "PublicIp": "3.88.222.215",
-                "SecurityGroups": [
-                  {
-                    "GroupId": "sg-0812280573df3ca7b",
-                    "GroupName": "example-build-runner-sg"
-                  }
-                ],
-                "SubnetId": "subnet-0bb23425a577ba397",
-                "VpcId": "vpc-0a1b2c3d4e5f60718"
-              }
-            ],
-            "ProductCodes": [],
-            "Tags": [
-              {
-                "Key": "Project",
-                "Value": "example-llama"
-              },
-              {
-                "Key": "Name",
-                "Value": "example-build-runner"
-              }
-            ]
-          },
-          "ResourceType": "Instance"
-        },
-        "SchemaVersion": "2.0",
-        "Service": {
-          "Action": {
-            "ActionType": "DNS_REQUEST",
-            "DnsRequestAction": {
-              "Domain": "guarddutyc2activityb.com",
-              "Protocol": "UDP",
-              "Blocked": false,
-              "DomainWithSuffix": "guarddutyc2activityb.com"
-            }
-          },
-          "Evidence": {
-            "ThreatIntelligenceDetails": [
-              {
-                "ThreatListName": "Amazon",
-                "ThreatNames": []
-              }
-            ]
-          },
-          "Archived": false,
-          "Count": 2,
-          "DetectorId": "f4cf7a4fa656df93816777581249b980",
-          "EventFirstSeen": "2026-08-28T16:32:36.000Z",
-          "EventLastSeen": "2026-08-28T16:33:06.000Z",
-          "ServiceName": "guardduty",
-          "AdditionalInfo": {
-            "Value": "{\"threatListName\":\"Amazon\"}",
-            "Type": "default"
-          },
-          "FeatureName": "RuntimeMonitoring",
-          "RuntimeDetails": {
-            "Process": {
-              "Name": "isc-net-0000",
-              "ExecutablePath": "/usr/bin/dig",
-              "ExecutableSha256": "cd8e0b50e6545ad4e5ecbea740fe8156e9933b1185766c342b4b2d180d8332a4",
-              "NamespacePid": 26281,
-              "Pwd": "/usr/bin",
-              "Pid": 26281,
-              "StartTime": "2026-08-28T08:03:53.111Z",
-              "Uuid": "f4174135-fd91-abf5-fa5d-9aa69c008832",
-              "ParentUuid": "e381ace5-ce98-f5c1-2eb7-56190bf01b02",
-              "User": "root",
-              "UserId": 0,
-              "Euid": 0,
-              "Lineage": [
-                {
-                  "StartTime": "2026-08-28T08:03:53.095Z",
-                  "NamespacePid": 26279,
-                  "UserId": 0,
-                  "Name": "sh",
-                  "Pid": 26279,
-                  "Uuid": "e381ace5-ce98-f5c1-2eb7-56190bf01b02",
-                  "ExecutablePath": "/usr/bin/bash",
-                  "Euid": 0,
-                  "ParentUuid": "06d43245-97de-a9b2-cbd8-1a6a67ed5ed1"
-                },
-                {
-                  "StartTime": "2026-08-28T08:03:53.033Z",
-                  "NamespacePid": 26274,
-                  "UserId": 0,
-                  "Name": "ssm-document-wo",
-                  "Pid": 26274,
-                  "Uuid": "06d43245-97de-a9b2-cbd8-1a6a67ed5ed1",
-                  "ExecutablePath": "/usr/bin/ssm-document-worker",
-                  "Euid": 0,
-                  "ParentUuid": "9fd45b6f-37f7-a734-97e2-48a035230401"
-                },
-                {
-                  "StartTime": "2026-08-28T08:01:45.500Z",
-                  "NamespacePid": 1952,
-                  "UserId": 0,
-                  "Name": "ssm-agent-worke",
-                  "Pid": 1952,
-                  "Uuid": "9fd45b6f-37f7-a734-97e2-48a035230401",
-                  "ExecutablePath": "/usr/bin/ssm-agent-worker",
-                  "Euid": 0,
-                  "ParentUuid": "5132d702-953e-cfc0-35a4-1488fc1a7c8f"
-                },
-                {
-                  "StartTime": "2026-08-28T08:01:42.990Z",
-                  "NamespacePid": 1902,
-                  "UserId": 0,
-                  "Name": "amazon-ssm-agen",
-                  "Pid": 1902,
-                  "Uuid": "5132d702-953e-cfc0-35a4-1488fc1a7c8f",
-                  "ExecutablePath": "/usr/bin/amazon-ssm-agent",
-                  "Euid": 0,
-                  "ParentUuid": "1e5d9c5d-2404-3867-0636-bdc2d99021d0"
-                },
-                {
-                  "StartTime": "2026-08-28T08:01:36.270Z",
-                  "NamespacePid": 1,
-                  "UserId": 0,
-                  "Name": "systemd",
-                  "Pid": 1,
-                  "Uuid": "1e5d9c5d-2404-3867-0636-bdc2d99021d0",
-                  "ExecutablePath": "/usr/lib/systemd/systemd",
-                  "Euid": 0,
-                  "ParentUuid": ""
-                }
-              ]
-            },
-            "Context": {}
-          }
-        },
-        "Severity": 8,
-        "Title": "A Command & Control server domain name was queried by EC2 instance i-0ac0ffee1deadbeef.",
-        "Type": "Backdoor:Runtime/C&CActivity.B!DNS",
-        "UpdatedAt": "2026-08-28T16:33:06.000Z"
-      }
+      "notShown": [
+        "Arn",
+        "Partition",
+        "Resource",
+        "SchemaVersion",
+        "Service",
+        "UpdatedAt"
+      ]
     },
     {
       "scope": {
@@ -223,103 +62,14 @@
       "region": "us-east-1",
       "resource": "Instance",
       "createdAt": "2026-08-28T16:25:44.000Z",
-      "raw": {
-        "AccountId": "111122223333",
-        "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/32d0f4047eefa0fee987c8c295b2f72d",
-        "CreatedAt": "2026-08-28T16:25:44.000Z",
-        "Description": "The EC2 instance i-0ac0ffee1deadbeef is querying a domain name associated with a known Command & Control server.",
-        "Id": "32d0f4047eefa0fee987c8c295b2f72d",
-        "Partition": "aws",
-        "Region": "us-east-1",
-        "Resource": {
-          "InstanceDetails": {
-            "AvailabilityZone": "us-east-1b",
-            "IamInstanceProfile": {
-              "Arn": "arn:aws:iam::111122223333:instance-profile/example-build-runner-profile",
-              "Id": "AIPAEXAMPLE05BZ2N5TAZ"
-            },
-            "ImageDescription": "Amazon Linux 2023 AMI 2023.12.20261112.0 x86_64 HVM kernel-6.18",
-            "ImageId": "ami-096ef200a877f36af",
-            "InstanceId": "i-0ac0ffee1deadbeef",
-            "InstanceState": "running",
-            "InstanceType": "t3.micro",
-            "LaunchTime": "2026-08-28T08:01:31.000Z",
-            "NetworkInterfaces": [
-              {
-                "Ipv6Addresses": [],
-                "NetworkInterfaceId": "eni-0b1a2b3c4d5e6f708",
-                "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
-                "PrivateIpAddress": "10.0.3.14",
-                "PrivateIpAddresses": [
-                  {
-                    "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
-                    "PrivateIpAddress": "10.0.3.14"
-                  }
-                ],
-                "PublicDnsName": "ec2-3-88-222-215.compute-1.amazonaws.com",
-                "PublicIp": "3.88.222.215",
-                "SecurityGroups": [
-                  {
-                    "GroupId": "sg-0812280573df3ca7b",
-                    "GroupName": "example-build-runner-sg"
-                  }
-                ],
-                "SubnetId": "subnet-0bb23425a577ba397",
-                "VpcId": "vpc-0a1b2c3d4e5f60718"
-              }
-            ],
-            "ProductCodes": [],
-            "Tags": [
-              {
-                "Key": "Project",
-                "Value": "example-llama"
-              },
-              {
-                "Key": "Name",
-                "Value": "example-build-runner"
-              }
-            ]
-          },
-          "ResourceType": "Instance"
-        },
-        "SchemaVersion": "2.0",
-        "Service": {
-          "Action": {
-            "ActionType": "DNS_REQUEST",
-            "DnsRequestAction": {
-              "Domain": "guarddutyc2activityb.com",
-              "Protocol": "UDP",
-              "Blocked": false,
-              "DomainWithSuffix": "guarddutyc2activityb.com",
-              "VpcOwnerAccountId": "111122223333"
-            }
-          },
-          "Evidence": {
-            "ThreatIntelligenceDetails": [
-              {
-                "ThreatListName": "Amazon",
-                "ThreatNames": []
-              }
-            ]
-          },
-          "Archived": false,
-          "Count": 2,
-          "DetectorId": "f4cf7a4fa656df93816777581249b980",
-          "EventFirstSeen": "2026-08-28T16:25:44.000Z",
-          "EventLastSeen": "2026-08-28T16:26:14.000Z",
-          "ResourceRole": "TARGET",
-          "ServiceName": "guardduty",
-          "AdditionalInfo": {
-            "Value": "{\"threatListName\":\"Amazon\"}",
-            "Type": "default"
-          },
-          "FeatureName": "DnsQueryLogs"
-        },
-        "Severity": 8,
-        "Title": "The EC2 instance i-0ac0ffee1deadbeef queried a known Command & Control server domain name.",
-        "Type": "Backdoor:EC2/C&CActivity.B!DNS",
-        "UpdatedAt": "2026-08-28T16:26:14.000Z"
-      }
+      "notShown": [
+        "Arn",
+        "Partition",
+        "Resource",
+        "SchemaVersion",
+        "Service",
+        "UpdatedAt"
+      ]
     }
   ]
 }

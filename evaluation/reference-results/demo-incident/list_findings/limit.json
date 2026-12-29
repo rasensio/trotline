@@ -35,23 +35,9 @@
       "region": "us-west-2",
       "resource": "Instance",
       "createdAt": "2026-11-17T21:47:48Z",
-      "raw": {
-        "Id": "17802100373fa4992565692f0961f23b",
-        "AccountId": "444455556666",
-        "Region": "us-west-2",
-        "Type": "CryptoCurrency:EC2/BitcoinTool.B!DNS",
-        "Severity": 8,
-        "Title": "A cryptocurrency domain was queried by an EC2 instance.",
-        "Description": "EC2 instance i-0demo00000000001 is querying pool.coinmine.example, a domain associated with cryptocurrency activity.",
-        "CreatedAt": "2026-11-17T21:47:48Z",
-        "Resource": {
-          "ResourceType": "Instance",
-          "InstanceDetails": {
-            "InstanceId": "i-0demo00000000001",
-            "InstanceType": "g5.12xlarge"
-          }
-        }
-      }
+      "notShown": [
+        "Resource"
+      ]
     },
     {
       "scope": {
@@ -71,22 +57,9 @@
       "region": "us-east-1",
       "resource": "AccessKey",
       "createdAt": "2026-11-17T21:32:00Z",
-      "raw": {
-        "Id": "6ec9dac8e32e4930e06b509b66d96f50",
-        "AccountId": "444455556666",
-        "Region": "us-east-1",
-        "Type": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B",
-        "Severity": 5,
-        "Title": "Unusual console sign-in.",
-        "Description": "A console sign-in for vendor.support came from an unusual location, 198.51.100.77.",
-        "CreatedAt": "2026-11-17T21:32:00Z",
-        "Resource": {
-          "ResourceType": "AccessKey",
-          "AccessKeyDetails": {
-            "UserName": "vendor.support"
-          }
-        }
-      }
+      "notShown": [
+        "Resource"
+      ]
     }
   ]
 }

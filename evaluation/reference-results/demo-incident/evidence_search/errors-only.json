@@ -45,32 +45,15 @@
       "actor": "arn:aws:iam::444455556666:user/vendor.support",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/vendor.support",
-          "accountId": "444455556666",
-          "userName": "vendor.support"
-        },
-        "eventTime": "2026-11-17T21:21:34Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "CreateUser",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.77",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "requestParameters": {
-          "userName": "svc-monitoring"
-        },
-        "errorCode": "AccessDenied",
-        "errorMessage": "User: arn:aws:iam::444455556666:user/vendor.support is not authorized to perform: iam:CreateUser",
-        "eventID": "5aa64bf0-1f44-6ea8-301d-dfc8717910b6",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "requestParameters",
+        "errorMessage",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

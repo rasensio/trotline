@@ -45,48 +45,18 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:52Z",
-        "eventSource": "organizations.amazonaws.com",
-        "eventName": "DescribeOrganization",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.44",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#organizations.describe-organization",
-        "errorCode": "AccessDenied",
-        "errorMessage": "User: arn:aws:iam::111122223333:user/ci-deploy-svc is not authorized to perform: organizations:DescribeOrganization on resource: * because no identity-based policy allows the organizations:DescribeOrganization action",
-        "requestParameters": null,
-        "responseElements": null,
-        "requestID": "3602ac8a-be86-4162-92d4-acd6ad511c4a",
-        "eventID": "0349fdee-2f06-3545-9bee-564f94431796",
-        "readOnly": true,
-        "resources": [
-          {
-            "accountId": "HIDDEN_DUE_TO_SECURITY_REASONS",
-            "type": "AWS::Organizations::Organization",
-            "ARN": "arn:aws:organizations::444455556666:organization/o-exampleorgid"
-          }
-        ],
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "sharedEventID": "c99368e3-b05e-4cf8-ad59-5979753bd339",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "organizations.us-east-1.amazonaws.com",
-          "keyExchange": "X25519MLKEM768"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "requestID",
+        "eventID",
+        "resources",
+        "eventType",
+        "managementEvent",
+        "sharedEventID",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -111,48 +81,18 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:52Z",
-        "eventSource": "organizations.amazonaws.com",
-        "eventName": "ListAccounts",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.44",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#organizations.list-accounts",
-        "errorCode": "AccessDenied",
-        "errorMessage": "User: arn:aws:iam::111122223333:user/ci-deploy-svc is not authorized to perform: organizations:ListAccounts on resource: * because no resource-based policy allows the organizations:ListAccounts action",
-        "requestParameters": null,
-        "responseElements": null,
-        "requestID": "1b75c37e-2635-4187-82ca-31b20a319f16",
-        "eventID": "b633276f-3120-3310-8680-b01c17e2c274",
-        "readOnly": true,
-        "resources": [
-          {
-            "accountId": "HIDDEN_DUE_TO_SECURITY_REASONS",
-            "type": "AWS::Organizations::Account",
-            "ARNPrefix": "arn:aws:organizations::444455556666:account/o-exampleorgid/"
-          }
-        ],
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "sharedEventID": "c59f5247-4c0f-45ef-bcb3-24e168918b71",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "organizations.us-east-1.amazonaws.com",
-          "keyExchange": "X25519MLKEM768"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "requestID",
+        "eventID",
+        "resources",
+        "eventType",
+        "managementEvent",
+        "sharedEventID",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -177,40 +117,16 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:53Z",
-        "eventSource": "sts.amazonaws.com",
-        "eventName": "AssumeRole",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.44",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#sts.assume-role",
-        "errorCode": "AccessDenied",
-        "errorMessage": "User: arn:aws:iam::111122223333:user/ci-deploy-svc is not authorized to perform: sts:AssumeRole on resource: arn:aws:iam::123456789012:role/OrganizationAccountAccessRole",
-        "requestParameters": null,
-        "responseElements": null,
-        "requestID": "f59a859c-e5fb-4f88-a8cd-c197a82e3076",
-        "eventID": "9dbde22c-4b5c-4c4c-8bfd-3c114f9df253",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "sts.us-east-1.amazonaws.com",
-          "keyExchange": "X25519MLKEM768"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     },
     {
       "scope": {
@@ -235,42 +151,17 @@
       "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "principalId": "AIDAEXAMPLE03ZKLCP4EW",
-          "arn": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-          "accountId": "111122223333",
-          "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-          "userName": "ci-deploy-svc"
-        },
-        "eventTime": "2026-08-28T16:14:54Z",
-        "eventSource": "iam.amazonaws.com",
-        "eventName": "CreateLoginProfile",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "198.51.100.44",
-        "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.create-login-profile",
-        "errorCode": "NoSuchEntityException",
-        "errorMessage": "The user with name root cannot be found.",
-        "requestParameters": {
-          "userName": "root",
-          "passwordResetRequired": false
-        },
-        "responseElements": null,
-        "requestID": "7df6270d-6f77-430a-b11b-281a74e2589a",
-        "eventID": "e3614af1-5a36-4bd1-8292-f179f4a0eb47",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "111122223333",
-        "eventCategory": "Management",
-        "tlsDetails": {
-          "tlsVersion": "TLSv1.3",
-          "cipherSuite": "TLS_AES_128_GCM_SHA256",
-          "clientProvidedHostHeader": "iam.amazonaws.com"
-        }
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "errorMessage",
+        "requestParameters",
+        "requestID",
+        "eventID",
+        "eventType",
+        "managementEvent",
+        "tlsDetails"
+      ]
     }
   ]
 }

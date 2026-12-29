@@ -46,34 +46,15 @@
       "actor": "arn:aws:iam::444455556666:user/dana.reyes",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/dana.reyes",
-          "accountId": "444455556666",
-          "userName": "dana.reyes"
-        },
-        "eventTime": "2026-11-16T14:04:33Z",
-        "eventSource": "signin.amazonaws.com",
-        "eventName": "ConsoleLogin",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "192.0.2.10",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "responseElements": {
-          "ConsoleLogin": "Success"
-        },
-        "additionalEventData": {
-          "MFAUsed": "Yes",
-          "MobileVersion": "No"
-        },
-        "eventID": "46e2f9a1-758f-9c77-5697-8c205844bd86",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "responseElements",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -99,34 +80,15 @@
       "actor": "arn:aws:iam::444455556666:user/lee.morgan",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/lee.morgan",
-          "accountId": "444455556666",
-          "userName": "lee.morgan"
-        },
-        "eventTime": "2026-11-16T14:37:55Z",
-        "eventSource": "signin.amazonaws.com",
-        "eventName": "ConsoleLogin",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "192.0.2.10",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "responseElements": {
-          "ConsoleLogin": "Success"
-        },
-        "additionalEventData": {
-          "MFAUsed": "Yes",
-          "MobileVersion": "No"
-        },
-        "eventID": "9656a273-068d-2c2d-ec59-bff8919ebce5",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "responseElements",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     },
     {
       "scope": {
@@ -152,34 +114,15 @@
       "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "IAMUser",
-          "arn": "arn:aws:iam::444455556666:user/sam.okafor",
-          "accountId": "444455556666",
-          "userName": "sam.okafor"
-        },
-        "eventTime": "2026-11-16T15:00:00Z",
-        "eventSource": "signin.amazonaws.com",
-        "eventName": "ConsoleLogin",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "192.0.2.10",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-        "responseElements": {
-          "ConsoleLogin": "Success"
-        },
-        "additionalEventData": {
-          "MFAUsed": "Yes",
-          "MobileVersion": "No"
-        },
-        "eventID": "b0b0327e-3d0b-ee39-9eb0-98350c2dcaf0",
-        "readOnly": false,
-        "eventType": "AwsApiCall",
-        "managementEvent": true,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Management"
-      }
+      "notShown": [
+        "eventVersion",
+        "userIdentity",
+        "responseElements",
+        "additionalEventData",
+        "eventID",
+        "eventType",
+        "managementEvent"
+      ]
     }
   ]
 }

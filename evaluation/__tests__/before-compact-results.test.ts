@@ -31,8 +31,8 @@ interface FrozenOther extends ReferenceQuery {
 type Json = Record<string, unknown>;
 
 const LISTS = ["events", "findings", "records"];
-/** What an event has now and did not have then, or the other way round. */
-const CHANGED = ["raw", "signInResult"];
+/** What an event has now and did not have then. The digests leave `raw` out. */
+const CHANGED = ["notShown", "notShownMore", "secretsNotShown", "signInResult"];
 /** The default when the answers were made. */
 const OLD_LIMIT = 100;
 

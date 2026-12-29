@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import type { AggregationMode, EventQuery } from "../types.js";
 import { NOT_PROVIDED, type Json } from "./aws-convert.js";
+import { recordsOf } from "./originals.js";
 
 const NOT_READABLE = "not readable";
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-evidence-honesty/AC-${n}`).join(", ");
@@ -42,7 +43,7 @@ describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
   ];
   const backend = backendWith("cloudtrail-mgmt.jsonl", values.map(([eventID, value]) => ({ ...event, eventID, [name]: wrap(value) })));
   const ids = async (value: string, query: EventQuery = {}) =>
-    (await backend.searchEvents({ ...query, [mode]: value })).map((e) => e.raw.eventID);
+    (await recordsOf(backend, await backend.searchEvents({ ...query, [mode]: value }))).map((record) => record.eventID);
 
   it(`are one group, apart from the same words in a log (${ac(8)})`, async () => {
     expect(await backend.aggregateEvents(mode, {}, () => "inScope")).toEqual([
@@ -81,23 +82,24 @@ describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
 });
 
 describe("the filters of the other tools", () => {
-  const raws = (found: { raw: Json }[]) => found.map(({ raw }) => raw.n);
+  type Found = Parameters<typeof recordsOf>[1];
+  const numbers = async (backend: LocalBundleBackend, found: Found) => (await recordsOf(backend, found)).map((record) => record.n);
 
   it(`find findings without a region, and count them in the total (${ac(9)})`, async () => {
     const backend = backendWith("findings.json", [
       { n: 1, Region: "us-east-1" }, { n: 2 }, { n: 3, Region: "" }, { n: 4, Region: NOT_PROVIDED }, { n: 5, Region: ["a"] },
     ]);
     const { total, findings } = await backend.listFindings({ region: NOT_PROVIDED });
-    expect([total, raws(findings)]).toEqual([3, [2, 3, 4]]);
-    expect(raws((await backend.listFindings({ region: "us-east-1" })).findings)).toEqual([1]);
+    expect([total, await numbers(backend, findings)]).toEqual([3, [2, 3, 4]]);
+    expect(await numbers(backend, (await backend.listFindings({ region: "us-east-1" })).findings)).toEqual([1]);
   });
 
   it(`find DNS queries without an address, also when the instance is known (${ac(9)})`, async () => {
     const backend = backendWith("dns-queries.jsonl", [
       { n: 1, srcaddr: "192.0.2.10" }, { n: 2, srcids: { instance: "i-example" } }, { n: 3, srcaddr: NOT_PROVIDED }, { n: 4, srcaddr: "-" },
     ]);
-    expect(raws(await backend.searchDnsQueries({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3]);
-    expect(raws(await backend.searchDnsQueries({ sourceIP: "i-example" }))).toEqual([2]);
+    expect(await numbers(backend, await backend.searchDnsQueries({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3]);
+    expect(await numbers(backend, await backend.searchDnsQueries({ sourceIP: "i-example" }))).toEqual([2]);
   });
 
   it(`find flows without one of the two addresses (${ac(9, 17)})`, async () => {
@@ -106,16 +108,16 @@ describe("the filters of the other tools", () => {
       { n: 1, srcaddr, dstaddr }, { n: 2, dstaddr }, { n: 3, srcaddr, dstaddr: "-" }, { n: 4, srcaddr: NOT_PROVIDED, dstaddr },
       { n: 5, srcaddr: ["a"], dstaddr },
     ]);
-    expect(raws(await backend.searchFlowLogs({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3, 4]);
-    expect(raws(await backend.searchFlowLogs({ sourceIP: "-" }))).toEqual([3]);
+    expect(await numbers(backend, await backend.searchFlowLogs({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3, 4]);
+    expect(await numbers(backend, await backend.searchFlowLogs({ sourceIP: "-" }))).toEqual([3]);
   });
 
   it(`find S3 requests without an address (${ac(9, 17)})`, async () => {
     const backend = backendWith("s3-access.jsonl", [
       { n: 1, remote_ip: "192.0.2.10" }, { n: 2 }, { n: 3, remote_ip: "-" }, { n: 4, remote_ip: NOT_PROVIDED },
     ]);
-    expect(raws(await backend.searchS3AccessLogs({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3, 4]);
-    expect(raws(await backend.searchS3AccessLogs({ sourceIP: "-" }))).toEqual([3]);
-    expect(raws(await backend.searchS3AccessLogs({ contains: NOT_PROVIDED }))).toEqual([]);
+    expect(await numbers(backend, await backend.searchS3AccessLogs({ sourceIP: NOT_PROVIDED }))).toEqual([2, 3, 4]);
+    expect(await numbers(backend, await backend.searchS3AccessLogs({ sourceIP: "-" }))).toEqual([3]);
+    expect(await numbers(backend, await backend.searchS3AccessLogs({ contains: NOT_PROVIDED }))).toEqual([]);
   });
 });

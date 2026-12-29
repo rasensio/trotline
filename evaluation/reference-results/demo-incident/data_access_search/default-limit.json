@@ -30,19 +30,9 @@
       "errorCode": null,
       "bytesSent": 88384,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:00:03 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "ED025601C567FBB5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-2.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "88384",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -60,19 +50,9 @@
       "errorCode": null,
       "bytesSent": 23054,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:15:09 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "00FDA099BF4FAC9D",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-11.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "23054",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -90,19 +70,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:15:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0267B55CBC8C6948",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-9947.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -120,19 +90,9 @@
       "errorCode": null,
       "bytesSent": 44984,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:27:52 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "F541BECDF3F486BC",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-13.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "44984",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -150,19 +110,9 @@
       "errorCode": null,
       "bytesSent": 70578,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:38:24 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "CB07F116CB471768",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-5.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "70578",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -180,19 +130,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:38:26 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B2819BD1950E4245",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-7950.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -210,19 +150,9 @@
       "errorCode": null,
       "bytesSent": 69144,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:00:52:19 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "7373DF8F2720BC30",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-20.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "69144",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -240,19 +170,9 @@
       "errorCode": null,
       "bytesSent": 41004,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:01:02:45 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "25BA514F124B0B0F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-21.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "41004",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -270,19 +190,9 @@
       "errorCode": null,
       "bytesSent": 73551,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:01:13:50 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "7CD8BFF5DDCEBB54",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-20.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "73551",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -300,19 +210,9 @@
       "errorCode": null,
       "bytesSent": 66411,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:01:25:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "AB9D1CE26BC86FF2",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-14.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "66411",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -330,19 +230,9 @@
       "errorCode": null,
       "bytesSent": 78702,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:01:39:23 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "FAA751599E1417BE",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-19.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "78702",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -360,19 +250,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:01:39:25 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "551731584AFF1EDB",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-7926.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -390,19 +270,9 @@
       "errorCode": null,
       "bytesSent": 48499,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:01:49:41 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "7EE5007FD78BC61A",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-5.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "48499",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -420,19 +290,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:01:49:43 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4762E4C7ADD5C9AF",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2275.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -450,19 +310,9 @@
       "errorCode": null,
       "bytesSent": 38999,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:02:04:26 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "39B51CF292C2D6F7",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "38999",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -480,19 +330,9 @@
       "errorCode": null,
       "bytesSent": 44888,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:02:12:39 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "E7767958E291588F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-4.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "44888",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -510,19 +350,9 @@
       "errorCode": null,
       "bytesSent": 39380,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:02:26:22 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "8C5F948EEFC16BC3",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-5.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "39380",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -540,19 +370,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:02:26:24 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C7358B18F89E9EC1",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-8289.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -570,19 +390,9 @@
       "errorCode": null,
       "bytesSent": 84004,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:02:36:42 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "E1840E1B290F6349",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-29.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "84004",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -600,19 +410,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:02:36:44 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0FC4AC5427EE3897",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2787.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -630,19 +430,9 @@
       "errorCode": null,
       "bytesSent": 62893,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:02:51:34 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "8442C55066DEE896",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-16.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "62893",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -660,19 +450,9 @@
       "errorCode": null,
       "bytesSent": 35090,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:03:03:02 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4B77BB29B3A28EB2",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-19.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "35090",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -690,19 +470,9 @@
       "errorCode": null,
       "bytesSent": 45182,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:03:12:20 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "2533B4EEE73A58F1",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-13.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "45182",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -720,19 +490,9 @@
       "errorCode": null,
       "bytesSent": 48677,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:03:26:52 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "792ED1CC0EB60343",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "48677",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -750,19 +510,9 @@
       "errorCode": null,
       "bytesSent": 38275,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:03:38:52 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "F719D35B0F13270A",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-27.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "38275",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -780,19 +530,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:03:38:54 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "48CA9A4669860825",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2162.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -810,19 +550,9 @@
       "errorCode": null,
       "bytesSent": 54003,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:03:49:59 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B84BA85827CAA3C6",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-8.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "54003",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -840,19 +570,9 @@
       "errorCode": null,
       "bytesSent": 44939,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:04:04:20 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "94B5CEABFD45544B",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-27.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "44939",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -870,19 +590,9 @@
       "errorCode": null,
       "bytesSent": 67685,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:04:16:47 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "E9F0B8231B1FAA09",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-20.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "67685",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -900,19 +610,9 @@
       "errorCode": null,
       "bytesSent": 64220,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:04:25:57 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "8196262325018459",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-17.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "64220",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -930,19 +630,9 @@
       "errorCode": null,
       "bytesSent": 23096,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:04:38:23 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "FD2E7ADA89F55B69",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-12.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "23096",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -960,19 +650,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:04:38:25 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "705776690012EE33",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-1506.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -990,19 +670,9 @@
       "errorCode": null,
       "bytesSent": 41956,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:04:51:02 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "6B2DC248D2ED1F26",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-16.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "41956",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1020,19 +690,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:04:51:04 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "09D082D305B9B316",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-5594.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1050,19 +710,9 @@
       "errorCode": null,
       "bytesSent": 61957,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:05:01:01 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "8F93882C42193F22",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-3.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "61957",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1080,19 +730,9 @@
       "errorCode": null,
       "bytesSent": 47581,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:05:13:24 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "43BD1904813D2AB5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-9.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "47581",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1110,19 +750,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:05:13:26 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0876537AA004F8CF",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-4662.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1140,19 +770,9 @@
       "errorCode": null,
       "bytesSent": 78935,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:05:27:12 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "345E15E514598069",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "78935",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1170,19 +790,9 @@
       "errorCode": null,
       "bytesSent": 55940,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:05:38:06 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "3D11FCEFCAF13AAD",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-19.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "55940",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1200,19 +810,9 @@
       "errorCode": null,
       "bytesSent": 20210,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:05:49:48 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "11D50CDD54579EE8",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "20210",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1230,19 +830,9 @@
       "errorCode": null,
       "bytesSent": 20858,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:06:03:27 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "1B8B6403739D829B",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-2.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "20858",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1260,19 +850,9 @@
       "errorCode": null,
       "bytesSent": 29790,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:06:14:34 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4B778697A205C9A2",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-11.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "29790",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1290,19 +870,9 @@
       "errorCode": null,
       "bytesSent": 40266,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:06:26:03 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "E1B0827A3095CB8E",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-12.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "40266",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1320,19 +890,9 @@
       "errorCode": null,
       "bytesSent": 53454,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:06:40:42 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B129A966D5CA8F00",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-2.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "53454",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1350,19 +910,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:06:40:44 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "A70A038717088939",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-4277.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1380,19 +930,9 @@
       "errorCode": null,
       "bytesSent": 26521,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:06:48:46 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "7B071453B6046300",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "26521",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1410,19 +950,9 @@
       "errorCode": null,
       "bytesSent": 52570,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:07:04:52 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "EB5CC951B73376C5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-26.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "52570",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1440,19 +970,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:07:04:54 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C46BDC39BD4CE1E9",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-3059.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1470,19 +990,9 @@
       "errorCode": null,
       "bytesSent": 42520,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:07:15:01 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "9F0E6788B6B3B9AA",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-29.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "42520",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1500,19 +1010,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:07:15:03 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "A9535557509C7DC9",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-8554.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1530,19 +1030,9 @@
       "errorCode": null,
       "bytesSent": 68789,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:07:27:37 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "66434EE157DF7530",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-23.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "68789",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1560,19 +1050,9 @@
       "errorCode": null,
       "bytesSent": 69605,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:07:39:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0089DF3078C88916",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-13.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "69605",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1590,19 +1070,9 @@
       "errorCode": null,
       "bytesSent": 26236,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:07:49:44 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "863211009C17DC34",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-6.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "26236",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1620,19 +1090,9 @@
       "errorCode": null,
       "bytesSent": 36671,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:08:04:58 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "1601A248CE0BA686",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-16.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "36671",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1650,19 +1110,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:08:05:00 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "010CC5B11901FA5C",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-9908.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1680,19 +1130,9 @@
       "errorCode": null,
       "bytesSent": 36081,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:08:16:21 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "1A8A876549EE5419",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-12.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "36081",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1710,19 +1150,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:08:16:23 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4FB0EF127823D79A",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2153.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1740,19 +1170,9 @@
       "errorCode": null,
       "bytesSent": 80352,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:08:27:33 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "3211405858A1C2D5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-19.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "80352",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1770,19 +1190,9 @@
       "errorCode": null,
       "bytesSent": 75985,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:08:39:41 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "9CE9CD055F35C3A7",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-29.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "75985",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1800,19 +1210,9 @@
       "errorCode": null,
       "bytesSent": 34716,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:08:51:01 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "5619147FD1E03417",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-19.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "34716",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1830,19 +1230,9 @@
       "errorCode": null,
       "bytesSent": 27955,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:09:00:04 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "5D99BAAB0AADFBBF",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-24.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "27955",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1860,19 +1250,9 @@
       "errorCode": null,
       "bytesSent": 72706,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:09:15:15 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "97272B9A4752BF2F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-5.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "72706",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1890,19 +1270,9 @@
       "errorCode": null,
       "bytesSent": 84339,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:09:26:41 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C4649DF40287E790",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-11.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "84339",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1920,19 +1290,9 @@
       "errorCode": null,
       "bytesSent": 27970,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:09:36:46 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "517DA24BA6EA63B7",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "27970",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1950,19 +1310,9 @@
       "errorCode": null,
       "bytesSent": 22944,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:09:48:12 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "5B8506F8EA6A70F5",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-18.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "22944",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -1980,19 +1330,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:09:48:14 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "01B19771D8598C3E",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-4033.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2010,19 +1350,9 @@
       "errorCode": null,
       "bytesSent": 86387,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:10:01:14 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "604A507D209B9B1B",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-6.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "86387",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2040,19 +1370,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:10:01:16 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "04E4606740579393",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-8735.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2070,19 +1390,9 @@
       "errorCode": null,
       "bytesSent": 59338,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:10:15:30 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "3DE9FEE68ACF3505",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "59338",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2100,19 +1410,9 @@
       "errorCode": null,
       "bytesSent": 37111,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:10:24:59 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4E905F087F9B7B7A",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-25.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "37111",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2130,19 +1430,9 @@
       "errorCode": null,
       "bytesSent": 62137,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:10:37:40 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B6CEE8288B5BA100",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-15.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "62137",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2160,19 +1450,9 @@
       "errorCode": null,
       "bytesSent": 41304,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:10:48:36 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0715E30850892116",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-11.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "41304",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2190,19 +1470,9 @@
       "errorCode": null,
       "bytesSent": 58807,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:11:00:35 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C8C6C7C4680A8DFC",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-4.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "58807",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2220,19 +1490,9 @@
       "errorCode": null,
       "bytesSent": 86290,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:11:15:18 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "40DDB617AE183BCE",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-24.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "86290",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2250,19 +1510,9 @@
       "errorCode": null,
       "bytesSent": 35425,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:11:25:39 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4FD5794708E04081",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-13.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "35425",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2280,19 +1530,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:11:25:41 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "F699A0DCCE45A03B",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-4421.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2310,19 +1550,9 @@
       "errorCode": null,
       "bytesSent": 29433,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:11:36:07 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "8877C1B6AFC301B6",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-30.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "29433",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2340,19 +1570,9 @@
       "errorCode": null,
       "bytesSent": 56388,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:11:48:28 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "ABC8982A146D990D",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-16.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "56388",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2370,19 +1590,9 @@
       "errorCode": null,
       "bytesSent": 52645,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:12:01:00 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "2DF83ECE6F0E673E",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-12.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "52645",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2400,19 +1610,9 @@
       "errorCode": null,
       "bytesSent": 61231,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:12:13:42 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "5F6A31EC0EB6CC0F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-23.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "61231",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2430,19 +1630,9 @@
       "errorCode": null,
       "bytesSent": 41546,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:12:25:05 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "16D3751C20B6EC26",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-15.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "41546",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2460,19 +1650,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:12:25:07 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "D604016D73348DFC",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-2010.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2490,19 +1670,9 @@
       "errorCode": null,
       "bytesSent": 57669,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:12:38:33 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "6E000BFE14F1C11D",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-15.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "57669",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2520,19 +1690,9 @@
       "errorCode": null,
       "bytesSent": 49333,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:12:49:43 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "35288C9E3E84461F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-3.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "49333",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2550,19 +1710,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:12:49:45 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "62566D92334B5E3A",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-6355.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2580,19 +1730,9 @@
       "errorCode": null,
       "bytesSent": 63568,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:13:02:13 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "01594A2216D13FBD",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-21.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "63568",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2610,19 +1750,9 @@
       "errorCode": null,
       "bytesSent": 21188,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:13:15:34 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "4E0FD8891338B10B",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-2.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "21188",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2640,19 +1770,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:13:15:36 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "B7FB941983F847C9",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-5938.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2670,19 +1790,9 @@
       "errorCode": null,
       "bytesSent": 75274,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:13:27:17 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "C110D77DC843EABD",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-24.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "75274",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2700,19 +1810,9 @@
       "errorCode": null,
       "bytesSent": 38162,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:13:39:54 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "85003A60BFCA79C6",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-16.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "38162",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2730,19 +1830,9 @@
       "errorCode": null,
       "bytesSent": 61934,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:13:51:23 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "9CF3038866063B9F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-22.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "61934",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2760,19 +1850,9 @@
       "errorCode": null,
       "bytesSent": 38913,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:14:04:17 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "A58211B67087520F",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-4.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "38913",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2790,19 +1870,9 @@
       "errorCode": null,
       "bytesSent": 77175,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:14:12:21 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "6EFE2731AACF2631",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-28.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "77175",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2820,19 +1890,9 @@
       "errorCode": null,
       "bytesSent": 74801,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:14:27:20 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "02FAEA8AE406E952",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-1.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "74801",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2850,19 +1910,9 @@
       "errorCode": null,
       "bytesSent": 55484,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:14:36:01 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "7D0C3F7E905715FC",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-4.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "55484",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2880,19 +1930,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:14:36:03 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "6F924B7CA60A5937",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-3927.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2910,19 +1950,9 @@
       "errorCode": null,
       "bytesSent": 52856,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:14:48:48 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "2BBA82BB6C2962D4",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-9.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "52856",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2940,19 +1970,9 @@
       "errorCode": null,
       "bytesSent": 20566,
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:15:04:00 +0000]",
-        "remote_ip": "192.0.2.10",
-        "requester": "arn:aws:iam::444455556666:user/sam.okafor",
-        "request_id": "1873D1DE11C82005",
-        "operation": "REST.GET.OBJECT",
-        "key": "weekly/sales-40.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "20566",
-        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -2970,19 +1990,9 @@
       "errorCode": null,
       "bytesSent": 58438,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-reports",
-        "time": "[16/Nov/2026:15:04:40 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "AD14862FAA80B7B2",
-        "operation": "REST.GET.OBJECT",
-        "key": "templates/page-28.json",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "58438",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     },
     {
       "scope": "unknown",
@@ -3000,19 +2010,9 @@
       "errorCode": null,
       "bytesSent": null,
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:15:04:42 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "F097E17ADE3AEECD",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-6011.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
+      "notShown": [
+        "request_id"
+      ]
     }
   ]
 }

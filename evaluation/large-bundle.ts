@@ -33,7 +33,7 @@ export interface ExpectedSearch {
   arguments: Record<string, unknown>;
   /** Events in the answer, or the total of all groups. */
   count: number;
-  /** The answer holds events with an invented secret. */
+  /** The answer holds events whose record has an invented secret. */
   hides?: boolean;
 }
 
@@ -236,7 +236,7 @@ export function problemWith(search: ExpectedSearch, text: string): string | unde
   if (count !== search.count) return `${name}: ${count} events, not ${search.count}`;
   if (answer.coverage) return `${name}: some records could not be read`;
   if (text.includes(PASSWORD) || text.includes(SIGNATURE)) return `${name}: the answer shows an invented secret`;
-  if (search.hides && !answer.hiddenSecrets) return `${name}: no secret was hidden, so hiding was not measured`;
+  if (search.hides && !text.includes('"secretsNotShown"')) return `${name}: no secret was found, so finding them was not measured`;
   return undefined;
 }
 

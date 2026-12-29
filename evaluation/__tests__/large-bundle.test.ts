@@ -90,13 +90,13 @@ describe("the measurement", () => {
     expect(failuresOf({ ...good, problems: ["wrong"] })).toEqual(["wrong"]);
   });
 
-  it(`notices a wrong count, unread records, and secrets that were not hidden (${ac(12, 13)})`, () => {
+  it(`notices a wrong count, unread records, and secrets that were not found (${ac(12, 13)})`, () => {
     const answer = (more: object) => JSON.stringify({ records: [1, 2], ...more });
     expect(problemWith(search, answer({}))).toBeUndefined();
     expect(problemWith(search, answer({ records: [1] }))).toBe("dns_search {}: 1 events, not 2");
     expect(problemWith(search, answer({ coverage: {} }))).toContain("could not be read");
     expect(problemWith(search, answer({ note: PASSWORD }))).toContain("shows an invented secret");
-    expect(problemWith({ ...search, hides: true }, answer({}))).toContain("no secret was hidden");
+    expect(problemWith({ ...search, hides: true }, answer({}))).toContain("no secret was found");
   });
 
   it(`runs neither in npm test nor in CI (${ac(14)})`, () => {

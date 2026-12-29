@@ -38,22 +38,9 @@
       "bytes": 44,
       "action": "REJECT",
       "logStatus": "OK",
-      "raw": {
-        "version": "2",
-        "account-id": "111122223333",
-        "interface-id": "eni-0b1a2b3c4d5e6f708",
-        "srcaddr": "185.242.226.73",
-        "dstaddr": "10.0.3.14",
-        "srcport": "45804",
-        "dstport": "60001",
-        "protocol": "6",
-        "packets": "1",
-        "bytes": "44",
-        "start": "1787931949",
-        "end": "1787931981",
-        "action": "REJECT",
-        "log-status": "OK"
-      }
+      "notShown": [
+        "version"
+      ]
     }
   ]
 }

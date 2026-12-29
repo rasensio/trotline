@@ -34,23 +34,13 @@
       "queryType": "AAAA",
       "rcode": "NOERROR",
       "srcInstance": "i-0ac0ffee1deadbeef",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:09Z",
-        "query_name": "guardduty-data-v2.us-east-1.amazonaws.com.",
-        "query_type": "AAAA",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [],
-        "srcaddr": "10.0.3.14",
-        "srcport": "49967",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -67,29 +57,14 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0ac0ffee1deadbeef",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:09Z",
-        "query_name": "guardduty-data-v2.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "169.254.170.249",
-            "Type": "A",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "49967",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -106,29 +81,14 @@
       "queryType": "AAAA",
       "rcode": "NOERROR",
       "srcInstance": "i-0ac0ffee1deadbeef",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:14Z",
-        "query_name": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com.",
-        "query_type": "AAAA",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "s3-r-w.us-east-1.amazonaws.com.",
-            "Type": "CNAME",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "37501",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -145,69 +105,14 @@
       "queryType": "A",
       "rcode": "NOERROR",
       "srcInstance": "i-0ac0ffee1deadbeef",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:14Z",
-        "query_name": "example-deploy-artifacts-.s3.us-east-1.amazonaws.com.",
-        "query_type": "A",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "s3-r-w.us-east-1.amazonaws.com.",
-            "Type": "CNAME",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.237.228",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "52.216.56.242",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.245.60",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.230.149",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.191.145",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.159.214",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "52.217.141.66",
-            "Type": "A",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "16.15.236.13",
-            "Type": "A",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "37501",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     },
     {
       "scope": "unknown",
@@ -224,69 +129,14 @@
       "queryType": "AAAA",
       "rcode": "NOERROR",
       "srcInstance": "i-0ac0ffee1deadbeef",
-      "raw": {
-        "version": "1.100000",
-        "region": "us-east-1",
-        "vpc_id": "vpc-0a1b2c3d4e5f60718",
-        "query_timestamp": "2026-08-28T16:00:15Z",
-        "query_name": "al2023-repos-us-east-1-de612dc2.s3.dualstack.us-east-1.amazonaws.com.",
-        "query_type": "AAAA",
-        "query_class": "IN",
-        "rcode": "NOERROR",
-        "answers": [
-          {
-            "Rdata": "s3-r-w.dualstack.us-east-1.amazonaws.com.",
-            "Type": "CNAME",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:8080:1::100f:ee5e",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:8060::100f:b734",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f61:8080::100f:9c29",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f61:8022::100f:aecd",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:80a0:1::100f:f510",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:80a0:1::100f:f59b",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:80c0:1::100f:d605",
-            "Type": "AAAA",
-            "Class": "IN"
-          },
-          {
-            "Rdata": "2600:1f60:80a0:1::100f:f7a8",
-            "Type": "AAAA",
-            "Class": "IN"
-          }
-        ],
-        "srcaddr": "10.0.3.14",
-        "srcport": "41274",
-        "transport": "UDP",
-        "srcids": {
-          "instance": "i-0ac0ffee1deadbeef"
-        }
-      }
+      "notShown": [
+        "version",
+        "vpc_id",
+        "query_class",
+        "answers",
+        "srcport",
+        "transport"
+      ]
     }
   ]
 }
