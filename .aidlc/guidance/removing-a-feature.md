@@ -1,11 +1,12 @@
 ---
 name: removing-a-feature
-description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers.
+description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected.
 ---
 # Removing or changing a feature
 
 Read this when a feature is removed, renamed, replaced, or changes what it covers: while you write
-the requirements, and again when you review the change.
+the requirements, and again when you review the change. Read it also when a statement about a
+feature is corrected.
 
 A word search finds only the wording someone thought of. When live AWS access was removed, the
 search passed while the agent's prompt still told people to reconnect to an account.
@@ -16,8 +17,8 @@ In the requirements, list every file that describes the feature or tells someone
 
 - guides, web pages and prompts
 - help text, error messages and tool descriptions
-- settings, scripts and package descriptions
-- tests and examples
+- settings, scripts, package descriptions, tests and examples
+- the knowledge entries in `.aidlc/knowledge/`
 
 For each generated file, also list every source it is built from. Open the script that writes it to
 find them. Example: `adapters/claude-code/compose-prompt.sh` builds `adapters/claude-code/prompt.md`
@@ -26,7 +27,8 @@ another, `workflow/system-prompt.md`.
 
 A search for the feature's name is a good start for the list, but not the end of it. Also look for
 files that describe the feature without naming it. When only some features change, check the text
-they share with others: it may no longer be true for all of them.
+they share with others: it may no longer be true for all of them. When a statement about a feature
+is corrected, also after a review finding, look for every other file that repeats it.
 
 The criterion for these files must cover what they say, not only the names in them. When a search
 grew from one log to several, its criterion allowed only new names, so the prompt stayed wrong.
@@ -35,7 +37,6 @@ grew from one log to several, its criterion allowed only new names, so the promp
 
 Read every listed file from start to end, not only the lines a search found. Look for text about
 how the feature worked before, and steps, choices or warnings that make sense only if it exists.
-
 Correct the sources, then generate the generated files again and read the result.
 
 ## 3. Choose the check
