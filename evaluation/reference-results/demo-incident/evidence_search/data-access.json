@@ -1,0 +1,183 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "s3Access",
+      "records": 373
+    }
+  ],
+  "count": 5,
+  "events": [
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "de178d0cb8c857240d3eefec0d6f990c"
+      },
+      "eventTime": "2026-11-16T00:00:03Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-2.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 88384,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:00:03 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "ED025601C567FBB5",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-2.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "88384",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "5887b7e00c28fd8fad70683ea5d4e130"
+      },
+      "eventTime": "2026-11-16T00:15:09Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-11.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 23054,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:15:09 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "00FDA099BF4FAC9D",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-11.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "23054",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "b78648d6f9a46da3b0283aa4e7e069f4"
+      },
+      "eventTime": "2026-11-16T00:15:11Z",
+      "operation": "REST.PUT.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-customer-exports",
+      "key": "outbox/order-9947.csv",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": null,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-customer-exports",
+        "time": "[16/Nov/2026:00:15:11 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "0267B55CBC8C6948",
+        "operation": "REST.PUT.OBJECT",
+        "key": "outbox/order-9947.csv",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "-",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "cf6c316a31ca6dd08af19bc9e514a5d9"
+      },
+      "eventTime": "2026-11-16T00:27:52Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-13.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 44984,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:27:52 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "F541BECDF3F486BC",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-13.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "44984",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "0843b018abd94743b78cb8a71680a09e"
+      },
+      "eventTime": "2026-11-16T00:38:24Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-5.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 70578,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:38:24 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "CB07F116CB471768",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-5.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "70578",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    }
+  ]
+}

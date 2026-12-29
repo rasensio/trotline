@@ -1,0 +1,132 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      },
+      {
+        "source": "dns",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 312
+      },
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 288
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    },
+    {
+      "source": "s3Access",
+      "records": 373
+    },
+    {
+      "source": "dns",
+      "records": 312
+    },
+    {
+      "source": "flowLogs",
+      "records": 288
+    }
+  ],
+  "mode": "sourceIP",
+  "buckets": [
+    {
+      "key": "10.20.1.15",
+      "count": 1104,
+      "blocked": 312,
+      "sources": {
+        "cloudTrail": 312,
+        "s3Access": 312,
+        "dns": 240,
+        "flowLogs": 240
+      }
+    },
+    {
+      "key": "203.0.113.88",
+      "count": 89,
+      "blocked": 40,
+      "sources": {
+        "cloudTrail": 49,
+        "s3Access": 40
+      }
+    },
+    {
+      "key": "192.0.2.10",
+      "count": 85,
+      "blocked": 12,
+      "sources": {
+        "cloudTrail": 73,
+        "s3Access": 12
+      }
+    },
+    {
+      "key": "10.20.1.40",
+      "count": 48
+    },
+    {
+      "key": "10.40.2.21",
+      "count": 48,
+      "sources": {
+        "dns": 24,
+        "flowLogs": 24
+      }
+    },
+    {
+      "key": "10.40.2.22",
+      "count": 48,
+      "sources": {
+        "dns": 24,
+        "flowLogs": 24
+      }
+    },
+    {
+      "key": "198.51.100.77",
+      "count": 27
+    },
+    {
+      "key": "10.20.1.30",
+      "count": 24
+    },
+    {
+      "key": "10.40.9.23",
+      "count": 24
+    },
+    {
+      "key": "192.0.2.201",
+      "count": 21,
+      "blocked": 9,
+      "sources": {
+        "cloudTrail": 12,
+        "s3Access": 9
+      }
+    }
+  ]
+}

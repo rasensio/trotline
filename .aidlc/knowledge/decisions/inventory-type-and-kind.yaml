@@ -1,0 +1,11 @@
+id: inventory-type-and-kind
+type: decision
+name: inventory_search has a neutral type and keeps the kind of the source
+description: The filter is type. Each record has type and kind, and kind is only ever the word of
+  the source, such as iam-users. The table of both is in the local backend and in
+  docs/ocsf-aws-mapping.md.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T00:18:19.604Z

@@ -1,0 +1,105 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 167
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    },
+    {
+      "source": "s3Access",
+      "records": 167
+    }
+  ],
+  "notSearched": [
+    {
+      "class": "dns-lookup",
+      "lacks": [
+        "actor"
+      ]
+    },
+    {
+      "class": "network-connection",
+      "lacks": [
+        "actor"
+      ]
+    }
+  ],
+  "mode": "actor",
+  "buckets": [
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "count": 135,
+      "blocked": 135
+    },
+    {
+      "key": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "count": 107
+    },
+    {
+      "key": "not provided by source",
+      "count": 17,
+      "gap": "notProvided",
+      "blocked": 17
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef",
+      "count": 8,
+      "blocked": 8
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/Admin/operator-session",
+      "count": 5,
+      "blocked": 5
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890296",
+      "count": 2,
+      "blocked": 1,
+      "sources": {
+        "cloudTrail": 1,
+        "s3Access": 1
+      }
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890337",
+      "count": 2,
+      "blocked": 1,
+      "sources": {
+        "cloudTrail": 1,
+        "s3Access": 1
+      }
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794893957",
+      "count": 2
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894001",
+      "count": 2
+    },
+    {
+      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894090",
+      "count": 1
+    }
+  ]
+}

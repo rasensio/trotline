@@ -9,6 +9,7 @@ import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import type { Json } from "./aws-convert.js";
+import { CALLS } from "./classes.js";
 import { backendFor, event, finding, flow, lines, query, request, writeEvidence } from "./scope-evidence.js";
 
 const folders: string[] = [];
@@ -62,14 +63,16 @@ const SEARCHES = [
   ["list_findings", "findings", "findings"],
   ["dns_search", "records", "dns"],
   ["network_search", "records", "flowLogs"],
-  ["s3_access_search", "records", "s3Access"],
+  ["data_access_search", "records", "s3Access"],
 ] as const;
 
 describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
   const backend = () => backendFor(folderWith(mixed), source);
+  /** This tool reads several sources, so it is asked for the classes of one. */
+  const only = tool === "evidence_search" ? { classes: CALLS } : {};
 
   it("compares a tenant, an account, a third scope and none (20261227-typed-scopes/AC-2, 20261227-typed-scopes/AC-7, 20261227-typed-scopes/AC-22)", async () => {
-    const answer = await ask(backend(), readScopePolicy(SCOPES), tool);
+    const answer = await ask(backend(), readScopePolicy(SCOPES), tool, only);
     expect(answer[list].map((r: Json) => [r.scope, r.scopeStatus])).toEqual([
       [TENANT, "inScope"], [account(A), "inScope"], [account(B), "outOfScope"], ["unknown", "blocked"],
     ]);
@@ -89,7 +92,7 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
   it("says that nothing was compared when no scopes are declared (20261227-typed-scopes/AC-9)", async () => {
     // Without a policy, the answer is the strict one.
     for (const policy of [undefined, readScopePolicy()]) {
-      const answer = await ask(backend(), policy, tool);
+      const answer = await ask(backend(), policy, tool, only);
       expect(answer[list].map((r: Json) => r.scopeStatus)).toEqual(["notCompared", "notCompared", "notCompared", "blocked"]);
       expect(answer.scopes).not.toHaveProperty("declared");
       expect(answer.scopes.note).toContain("nothing was compared");
@@ -99,15 +102,15 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 
   it("accepts unknown scope for this source only (20261227-typed-scopes/AC-12)", async () => {
     const statuses = async (accepted: string) =>
-      (await ask(backend(), readScopePolicy(SCOPES, accepted), tool))[list].map((r: Json) => r.scopeStatus);
+      (await ask(backend(), readScopePolicy(SCOPES, accepted), tool, only))[list].map((r: Json) => r.scopeStatus);
     expect(await statuses(source)).toEqual(["inScope", "inScope", "outOfScope", "accepted"]);
     expect(await statuses(source === "dns" ? "s3Access" : "dns")).toEqual(["inScope", "inScope", "outOfScope", "blocked"]);
   });
 
   it("lists every scope of the source, whatever the filters and the limit (20261227-typed-scopes/AC-3)", async () => {
-    const all = (await ask(backend(), undefined, tool)).scopes;
+    const all = (await ask(backend(), undefined, tool, only)).scopes;
     for (const args of [{ limit: 1 }, { contains: "no such text" }]) {
-      const answer = await ask(backend(), undefined, tool, args);
+      const answer = await ask(backend(), undefined, tool, { ...only, ...args });
       expect(answer.count).toBeLessThan(4);
       expect(answer.scopes).toEqual(all);
     }
@@ -115,7 +118,7 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 
   it("gives each original record the scope of its event (20261227-typed-scopes/AC-2)", async () => {
     const [from, policy] = [backend(), readScopePolicy(SCOPES)];
-    const answer = await ask(from, policy, tool);
+    const answer = await ask(from, policy, tool, only);
     for (const { original, scope, scopeStatus } of answer[list]) {
       const record = await ask(from, policy, "get_original", { id: original.id });
       expect(record).toMatchObject({ found: true, scope, scopeStatus, scopes: answer.scopes });
@@ -124,12 +127,12 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 });
 
 describe("the other answers", () => {
-  it("of query_state count all five kinds, and are never taken from CloudTrail (20261227-typed-scopes/AC-3, 20261227-typed-scopes/AC-4)", async () => {
+  it("of inventory_search count all five types, and are never taken from CloudTrail (20261227-typed-scopes/AC-3, 20261227-typed-scopes/AC-4)", async () => {
     const backend = backendFor(folderWith({ ...mixed, "cloudtrail-mgmt.jsonl": lines(event(A)) }));
-    const answer = await ask(backend, readScopePolicy(SCOPES), "query_state", { kind: "iam-users" });
-    expect(answer.records).toEqual([{ scope: "unknown", scopeStatus: "blocked", kind: "iam-users", id: "a", region: null, attributes: { id: "a" } }]);
+    const answer = await ask(backend, readScopePolicy(SCOPES), "inventory_search", { type: "user" });
+    expect(answer.records).toEqual([{ scope: "unknown", scopeStatus: "blocked", type: "user", kind: "iam-users", id: "a", region: null, attributes: { id: "a" } }]);
     expect(answer.scopes.found).toEqual([{ source: "accountState", scope: "unknown", scopeStatus: "blocked", records: 3 }]);
-    const accepted = await ask(backend, readScopePolicy(SCOPES, "accountState"), "query_state", { kind: "iam-users" });
+    const accepted = await ask(backend, readScopePolicy(SCOPES, "accountState"), "inventory_search", { type: "user" });
     expect(accepted.records[0].scopeStatus).toBe("accepted");
   });
 
@@ -161,7 +164,7 @@ describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () =>
     event(B, { eventName: "ListKeys", readOnly: false }),
   ];
   const groups = async (policy: ScopePolicy | undefined, args: Json = {}) =>
-    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", ...args })).buckets;
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "operation", ...args })).buckets;
 
   it("count their events that are out of scope or blocked, and drop none", async () => {
     expect(await groups(readScopePolicy(SCOPES))).toEqual([
@@ -187,7 +190,7 @@ describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () =>
 
 describe("groups that can mix scopes (20261227-typed-scopes/AC-10, code-review F4)", () => {
   const noteFor = async (policy: ScopePolicy | undefined, ...records: Json[]) =>
-    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", eventName: "None" })).note;
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "operation", operation: "None" })).note;
 
   it("say so when several scopes are known and none are declared, whatever the filters", async () => {
     expect(await noteFor(undefined, event(A), event(B))).toContain("a group does not say which of them");
@@ -232,7 +235,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
   // Planted in one record, it would be in every answer of its source, also when the filters leave the record out.
   const listed = async (id: string) => {
     const folder = folderWith({ "cloudtrail-mgmt.jsonl": lines(event(A), event(id, { eventName: "ListRoles" })) });
-    return ask(backendFor(folder), readScopePolicy(SCOPES), "evidence_search", { eventName: "ListUsers" });
+    return ask(backendFor(folder), readScopePolicy(SCOPES), "evidence_search", { operation: "ListUsers" });
   };
 
   it("is replaced by its length, and keeps its status", async () => {
@@ -275,7 +278,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
 describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
   it("cannot declare a scope or accept evidence", async () => {
     const { tools } = await withClient(backendFor(folderWith({})), undefined, (client) => client.listTools());
-    const events = ["contains", "errorsOnly", "eventName", "eventSource", "limit", "mutatingOnly", "principal", "region", "since", "sourceIP", "until"];
+    const events = ["actor", "classes", "contains", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
     const logs = ["contains", "limit", "since", "sourceIP", "until"];
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({
@@ -283,11 +286,11 @@ describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
       evidence_aggregate: [...events, "mode"].sort(),
       list_findings: ["contains", "limit", "minSeverity", "region", "resourceType", "type"],
       get_original: ["id"],
-      query_state: ["kind", "region", "selector"],
+      inventory_search: ["region", "selector", "type"],
       catalog_lookup: ["event", "tacticId", "techniqueId"],
       dns_search: logs,
       network_search: ["action", ...logs],
-      s3_access_search: [...logs, "errorsOnly"].sort(),
+      data_access_search: [...logs, "errorsOnly"].sort(),
     });
   });
 });

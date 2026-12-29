@@ -71,13 +71,15 @@ and prioritized remediation.
 ## What's in the box
 
 - **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
-  - `evidence_search`: search CloudTrail events
-  - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
-  - `query_state`: list IAM users, access keys, and roles, EC2 instances, and S3 buckets
-  - `list_findings`: list Amazon GuardDuty findings
-  - `dns_search`: search Amazon Route 53 Resolver DNS query logs
-  - `network_search`: search Amazon VPC Flow Logs
-  - `s3_access_search`: search Amazon S3 server access logs
+  - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
+    changes, data access, DNS lookups and network connections. One search by actor shows what a
+    person did in all of them, in the order it happened
+  - `evidence_aggregate`: count these events by actor, source IP, operation, region, or service
+  - `inventory_search`: list users, credentials, roles, hosts and data stores
+  - `list_findings`: list security findings, such as those of Amazon GuardDuty, by severity level
+  - `dns_search`: search DNS lookups, such as those in Amazon Route 53 Resolver query logs
+  - `network_search`: search network connections, such as those in Amazon VPC Flow Logs
+  - `data_access_search`: search requests to stored files, such as those in Amazon S3 server access logs
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
@@ -175,9 +177,10 @@ that as a visibility gap. Compare any file against
 
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
-without a usable time (`noUsableTime`), which a time filter cannot find. An answer without
-`coverage` means that every record in the files was read. If `findings.json` as a whole is not a
-valid JSON list, `list_findings` returns an error.
+without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
+`evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
+An answer without `coverage` means that every record in the files was read. If `findings.json` as
+a whole is not a valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example
@@ -279,7 +282,9 @@ and when it does not say where it comes from.
   `SEC_ACCEPT_UNKNOWN_SCOPE=s3Access,accountState`. To change them, start a new session.
 
 **What the results say.** Each record has a `scope` and a `scopeStatus`. `scopes.found` lists every
-scope in the whole source, whatever the filters:
+scope in the whole source, whatever the filters. `evidence_search` and `evidence_aggregate` read
+several sources, and list the scopes of those in `searched`. A source that `classes` or another
+filter leaves out is not among them:
 
 | `scopeStatus` | Meaning | What the agent does |
 |---|---|---|

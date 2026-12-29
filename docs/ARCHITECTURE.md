@@ -17,8 +17,8 @@ not the foundation.
                     |
                     v
           Investigation tool server          (tools/)  — MCP, read-only
-   evidence_search | evidence_aggregate | query_state | list_findings
-   dns_search | network_search | s3_access_search | get_original
+   evidence_search | evidence_aggregate | inventory_search | list_findings
+   dns_search | network_search | data_access_search | get_original
    catalog_lookup
                     |
         +-----------+-----------+
@@ -78,7 +78,9 @@ unknown. It keeps evidence of another customer out of a case.
    not the caller, not another record, not another log. S3 access logs and `account-state.json`
    name no account, so their scope is always unknown.
 2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
-   cannot hide one. It does not judge.
+   cannot hide one of a source that was read. `evidence_search` and `evidence_aggregate` read
+   several sources, and `classes` or another filter can leave a whole source out. Its scopes are
+   then not in the answer. The backend does not judge.
 3. **One policy judges it.** `tools/src/scope-policy.ts` is made once, from the two settings, and only
    `tools/src/tools.ts` applies it. A later backend cannot weaken it, and no tool has a parameter
    that reaches it. So neither the agent nor text in a log can change what the server reports.
@@ -116,6 +118,15 @@ events, but still answer in the AWS shape:
 5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
    temporary: Stage 2 removes it, when the tools return OCSF events.
 
+`evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
+`tools/src/backends/searched-sources.ts` has one entry for each source: its classes of event, the
+filters that these have, and how each filter compares. When a filter does not exist for a class, the
+class is left out and the answer names it. `tools/src/event-classes.ts` lists the classes. Events of
+all sources are in the order of the moment they happened.
+
+No tool, filter or accepted value names a vendor, and `neutral-tools.test.ts` fails when one does.
+An answer can still name one where it says what the evidence is.
+
 A record without a usable time cannot become an event. The tools still return it when no time
 filter is set.
 
@@ -131,7 +142,8 @@ say three things:
   `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
   the same words, so only the lists prove a gap.
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
-  are of an unknown kind or have no usable time. It is left out when there are none.
+  are of an unknown kind or have no usable time. It is left out when there are none. A search over
+  several sources has an entry for each one with a gap, and `searched` names every source it read.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#gaps-in-the-answers) gives the exact rules.
 
@@ -245,24 +257,31 @@ memory, so that answers never depend on later changes to the files. `findings.js
 The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
 `npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
 real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
-free disk space, and is not part of `npm test`. The last run:
+free disk space, and is not part of `npm test`. Five runs were measured first. This is the one of
+them with the slowest search:
 
 | What | Result |
 |---|---|
 | Machine | Apple M4 Pro, 24 GB of memory, macOS (Darwin 27.2.0) |
 | Node.js | v24.15.0 |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 (UTC) |
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
 | Loading, until every source was read | 5.6 seconds |
-| Slowest of 31 searches | 0.23 seconds, `evidence_aggregate` with `{"mode":"sourceIP"}` |
-| Peak memory of the server | 1.2 GB, and 1.3 GB in an earlier run |
+| Slowest of 41 searches | 0.54 seconds, `evidence_aggregate` with `mode` `sourceIP`, over all classes |
+| Peak memory of the server | 1.1 GB |
 
-Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
-bundle has 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows
-with their number: when each of the 450,000 events had an address of its own, grouping by address
-took 2.0 seconds, most of it to move the answer of about 30 MB to the client.
+Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
+0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, after
+only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6
+seconds, and the slowest search 1.63 and 1.79 seconds. Other work on the machine is the likely
+cause, but this was not proven. The third took 5.8 and 0.36 seconds. The searches include some over
+all classes, one of them for a single actor. Every tenth CloudTrail event holds two invented
+secrets, so the times include hiding them. The bundle has 20,000 source addresses.
+`evidence_aggregate` returns every group, so its answer grows with their number: when each of the
+450,000 events had an address of its own, grouping by address took 2.0 seconds, most of it to move
+the answer of about 30 MB to the client.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.

@@ -1,0 +1,59 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 167
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    },
+    {
+      "source": "s3Access",
+      "records": 167
+    }
+  ],
+  "notSearched": [
+    {
+      "class": "dns-lookup",
+      "lacks": [
+        "actor"
+      ]
+    },
+    {
+      "class": "network-connection",
+      "lacks": [
+        "actor"
+      ]
+    }
+  ],
+  "mode": "sourceIP",
+  "buckets": [
+    {
+      "key": "10.0.2.20",
+      "count": 7
+    },
+    {
+      "key": "72.176.233.129",
+      "count": 2,
+      "blocked": 2
+    }
+  ]
+}

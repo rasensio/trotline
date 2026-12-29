@@ -23,10 +23,12 @@ type NamedArguments = Record<string, Arguments>;
 
 interface BundleValues {
   cloudTrail: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
+  /** Values that several logs hold. */
+  everyClass: { actor: string; sourceIP: string; region: string };
   findings: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
   /** Query name -> the ID of one record of each source. */
   originals: Record<string, string>;
-  /** State kind -> selector. */
+  /** Resource type -> selector. */
   state: Record<string, string>;
   dns: LogValues;
   flows: LogValues & { actionUntil: string };
@@ -39,10 +41,13 @@ interface LogValues {
   extra: NamedArguments;
 }
 
+/** The classes that CloudTrail holds. */
+const CALLS = { classes: ["sign-in", "api-activity", "user-change", "role-change"] };
+
 /** The highest `limit` the tools allow. It is more than either bundle holds. */
 const ALL = { limit: 1000 };
 
-const MODES = ["eventName", "principal", "sourceIP", "region", "eventSource"];
+const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 
 const values: Record<BundleName, BundleValues> = {
   "sample-incident": {
@@ -50,15 +55,15 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         since: { since: "2026-08-28T16:19:00Z" },
         until: { until: "2026-08-28T15:20:00Z" },
-        "event-name": { eventName: "InvokeModel" },
-        "event-source": { eventSource: "iam.amazonaws.com" },
-        principal: { principal: "app-backend" },
+        operation: { operation: "InvokeModel" },
+        service: { service: "iam.amazonaws.com" },
+        actor: { actor: "app-backend" },
         "source-ip": { sourceIP: "198.51.100.44" },
         region: { region: "us-west-2" },
         contains: { contains: "app-backend" },
       },
       combined: {
-        principal: "ci-deploy-svc",
+        actor: "ci-deploy-svc",
         region: "us-east-1",
         errorsOnly: true,
         mutatingOnly: true,
@@ -66,21 +71,22 @@ const values: Record<BundleName, BundleValues> = {
         until: "2026-08-28",
       },
       extra: {
-        "contains-event-name": { contains: "AccessKey" },
+        "contains-operation": { contains: "AccessKey" },
         "contains-source-ip": { contains: "10.0.2.20" },
         "contains-user-agent": { contains: "iam.list-users" },
       },
     },
+    everyClass: { actor: "app-backend", sourceIP: "10.0.3.14", region: "us-east-1" },
     findings: {
       filters: {
         region: { region: "us-east-1" },
         type: { type: "C&CActivity" },
-        "min-severity": { minSeverity: 8 },
+        "min-severity": { minSeverity: "High" },
         "resource-type": { resourceType: "S3Bucket" },
         contains: { contains: "Exfiltration" },
         limit: { limit: 2 },
       },
-      combined: { type: "S3", minSeverity: 5, resourceType: "S3Bucket" },
+      combined: { type: "S3", minSeverity: "Medium", resourceType: "S3Bucket" },
       extra: {},
     },
     originals: {
@@ -91,11 +97,11 @@ const values: Record<BundleName, BundleValues> = {
       "s3-access": "06965c02626be239677cd5316ed54e89",
     },
     state: {
-      "iam-users": "data-engineer",
-      "iam-access-keys": "data-engineer",
-      "iam-roles": "web-app",
-      "ec2-instances": "i-0ac0ffee1deadbeef",
-      "s3-buckets": "example-prod-data-lake",
+      user: "data-engineer",
+      credential: "data-engineer",
+      role: "web-app",
+      host: "i-0ac0ffee1deadbeef",
+      "data-store": "example-prod-data-lake",
     },
     dns: {
       filters: {
@@ -141,15 +147,15 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         since: { since: "2026-11-17T23:40:00Z" },
         until: { until: "2026-11-16T00:20:00Z" },
-        "event-name": { eventName: "ConsoleLogin" },
-        "event-source": { eventSource: "iam.amazonaws.com" },
-        principal: { principal: "dana.reyes" },
+        operation: { operation: "ConsoleLogin" },
+        service: { service: "iam.amazonaws.com" },
+        actor: { actor: "dana.reyes" },
         "source-ip": { sourceIP: "192.0.2.201" },
         region: { region: "us-west-2" },
         contains: { contains: "release-pipeline" },
       },
       combined: {
-        principal: "vendor.support",
+        actor: "vendor.support",
         sourceIP: "203.0.113.88",
         errorsOnly: true,
         mutatingOnly: true,
@@ -157,21 +163,22 @@ const values: Record<BundleName, BundleValues> = {
         until: "2026-11-17",
       },
       extra: {
-        "contains-event-name": { contains: "AccessKey" },
-        "until-date-only": { eventName: "ConsoleLogin", until: "2026-11-16" },
-        "contains-user-agent": { contains: "Macintosh", eventSource: "ec2.amazonaws.com" },
+        "contains-operation": { contains: "AccessKey" },
+        "until-date-only": { operation: "ConsoleLogin", until: "2026-11-16" },
+        "contains-user-agent": { contains: "Macintosh", service: "ec2.amazonaws.com" },
       },
     },
+    everyClass: { actor: "vendor.support", sourceIP: "203.0.113.88", region: "us-west-2" },
     findings: {
       filters: {
         region: { region: "us-west-2" },
         type: { type: "Anomalous" },
-        "min-severity": { minSeverity: 5 },
+        "min-severity": { minSeverity: "Medium" },
         "resource-type": { resourceType: "Instance" },
         contains: { contains: "bitcoin" },
         limit: { limit: 2 },
       },
-      combined: { region: "us-east-1", minSeverity: 5, resourceType: "AccessKey" },
+      combined: { region: "us-east-1", minSeverity: "Medium", resourceType: "AccessKey" },
       extra: {
         "contains-title": { contains: "queried" },
         "contains-description": { contains: "pool.coinmine" },
@@ -185,11 +192,11 @@ const values: Record<BundleName, BundleValues> = {
       "s3-access": "de178d0cb8c857240d3eefec0d6f990c",
     },
     state: {
-      "iam-users": "vendor.support",
-      "iam-access-keys": "vendor.support",
-      "iam-roles": "web-app",
-      "ec2-instances": "i-0demo00000000003",
-      "s3-buckets": "riverbend-reports",
+      user: "vendor.support",
+      credential: "vendor.support",
+      role: "web-app",
+      host: "i-0demo00000000003",
+      "data-store": "riverbend-reports",
     },
     dns: {
       filters: {
@@ -238,7 +245,7 @@ function withEach(queries: NamedArguments, added: Arguments): NamedArguments {
   return Object.fromEntries(Object.entries(queries).map(([name, args]) => [name, { ...args, ...added }]));
 }
 
-/** eventName -> event-name, sourceIP -> source-ip */
+/** sourceIP -> source-ip */
 function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
@@ -268,26 +275,50 @@ function logQueries(v: LogValues): NamedArguments {
   };
 }
 
+/** Searches over all classes, or over those of another log than CloudTrail. */
+function everyClass({ everyClass: { actor, sourceIP, region } }: BundleValues): NamedArguments {
+  return {
+    "every-class": { limit: 20 },
+    "every-class-actor": { actor, ...ALL },
+    "every-class-source-ip": { sourceIP, limit: 20 },
+    "every-class-region": { region, limit: 20 },
+    "every-class-gap": { actor: "not provided by source", limit: 20 },
+    "every-class-reading": { actor, mutatingOnly: false, limit: 20 },
+    "data-access": { classes: ["data-access"], limit: 5 },
+    "dns-lookup": { classes: ["dns-lookup"], limit: 5 },
+    "network-connection": { classes: ["network-connection"], limit: 5 },
+    "without-the-filter": { classes: ["dns-lookup", "network-connection"], actor },
+  };
+}
+
 function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
-  const iam = { eventSource: "iam.amazonaws.com" };
-  const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["principal", "contains"]);
+  const iam = { ...CALLS, service: "iam.amazonaws.com" };
+  const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
   return {
     evidence_search: {
-      ...logQueries(v.cloudTrail),
-      ...withEach(eventsInOtherCase, ALL),
+      ...withEach({ ...logQueries(v.cloudTrail), ...withEach(eventsInOtherCase, ALL) }, CALLS),
       "mutating-only-true": { ...iam, mutatingOnly: true },
       "mutating-only-false": { ...iam, mutatingOnly: false },
       "errors-only": { ...iam, errorsOnly: true },
+      ...everyClass(v),
     },
     evidence_aggregate: {
-      ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
-      ...withEach(v.cloudTrail.filters, { mode: "eventName" }),
-      ...withEach(eventsInOtherCase, { mode: "eventName" }),
-      "errors-only": { mode: "eventName", errorsOnly: true },
-      "mutating-only-true": { mode: "eventName", mutatingOnly: true },
-      "mutating-only-false": { mode: "eventName", mutatingOnly: false },
-      "limit-3": { mode: "eventName", limit: 3 },
-      combined: { mode: "principal", ...v.cloudTrail.combined },
+      ...withEach(
+        {
+          ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
+          ...withEach(v.cloudTrail.filters, { mode: "operation" }),
+          ...withEach(eventsInOtherCase, { mode: "operation" }),
+          "errors-only": { mode: "operation", errorsOnly: true },
+          "mutating-only-true": { mode: "operation", mutatingOnly: true },
+          "mutating-only-false": { mode: "operation", mutatingOnly: false },
+          "limit-3": { mode: "operation", limit: 3 },
+          combined: { mode: "actor", ...v.cloudTrail.combined },
+        },
+        CALLS,
+      ),
+      // Over all classes.
+      ...Object.fromEntries(MODES.map((mode) => [`every-class-by-${kebab(mode)}`, { mode }])),
+      "every-class-actor": { mode: "sourceIP", actor: v.everyClass.actor },
     },
     list_findings: {
       all: {},
@@ -300,14 +331,14 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       ...Object.fromEntries(Object.entries(v.originals).map(([name, id]) => [name, { id }])),
       "unknown-id": { id: "0".repeat(32) },
     },
-    query_state: {
+    inventory_search: {
       ...Object.fromEntries(
-        Object.entries(v.state).flatMap(([kind, selector]) => [
-          [kind, { kind }],
-          [`${kind}-selector`, { kind, selector }],
+        Object.entries(v.state).flatMap(([type, selector]) => [
+          [type, { type }],
+          [`${type}-selector`, { type, selector }],
         ]),
       ),
-      "s3-buckets-region": { kind: "s3-buckets", region: "us-west-2" },
+      "data-store-region": { type: "data-store", region: "us-west-2" },
     },
     catalog_lookup: {
       event: { event: "iam:CreateAccessKey" },
@@ -320,7 +351,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       "action-accept": { action: "ACCEPT", until: v.flows.actionUntil },
       "action-reject": { action: "REJECT", until: v.flows.actionUntil },
     },
-    s3_access_search: {
+    data_access_search: {
       ...logQueries(v.s3Access),
       ...withEach(inOtherCase(v.s3Access.filters, ["contains"]), ALL),
       "errors-only": { errorsOnly: true, contains: v.s3Access.errorsContains },

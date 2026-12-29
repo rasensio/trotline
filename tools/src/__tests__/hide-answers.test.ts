@@ -93,9 +93,9 @@ const bundleWith = (secret: string): string =>
   });
 
 const LISTS: Record<string, string> = {
-  evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", s3_access_search: "records",
+  evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", data_access_search: "records",
 };
-const MODES = ["eventName", "principal", "sourceIP", "region", "eventSource"];
+const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 
 /** The calls that show evidence, for every tool. A tool without an entry fails the first test. */
 const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
@@ -105,7 +105,7 @@ const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
     const lists = await Promise.all(Object.entries(LISTS).map(async ([tool, list]) => (await answer(folder, tool))[list]));
     return lists.flat().map((event: Json) => ({ id: event.original.id }));
   },
-  query_state: async () => [{ kind: "iam-users" }, { kind: "ec2-instances" }],
+  inventory_search: async () => [{ type: "user" }, { type: "host" }],
   // It shows no evidence, but repeats what it was asked.
   catalog_lookup: async () => [{ event: `iam:${GITHUB_TOKEN}` }],
 };
@@ -143,10 +143,24 @@ describe("a secret in the evidence", () => {
     }
   });
 
+  it("is hidden in the fields of every class in one search, and in the groups of all sources (20261227-neutral-tools/AC-25)", async () => {
+    const { events } = await answer(folder, "evidence_search");
+    const hidden = (source: string) => {
+      const { raw, ...event } = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
+      return Object.keys(event).filter((name) => event[name] === TOKEN).sort();
+    };
+    expect(hidden("cloudTrail")).toEqual(["accessKeyId", "actor", "errorCode", "eventCategory", "operation", "recipientAccountId", "region", "service", "sourceIP", "userAgent"]);
+    expect(hidden("s3Access")).toEqual(["actor", "bucket", "errorCode", "httpStatus", "key", "operation", "sourceIP", "userAgent"]);
+    expect(hidden("dns")).toEqual(["queryName", "queryType", "rcode", "region", "sourceIP", "srcInstance"]);
+    expect(hidden("flowLogs")).toEqual(expect.arrayContaining(["action", "dstAddr", "interfaceId", "logStatus", "protocol", "sourceIP"]));
+    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "sourceIP" });
+    expect(buckets).toContainEqual(expect.objectContaining({ key: TOKEN, sources: { cloudTrail: 1, s3Access: 1, dns: 1, flowLogs: 1 } }));
+  });
+
   it("is hidden in a scope too (20261227-typed-scopes/AC-23)", async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       const { scopes, ...rest } = await answer(folder, tool);
-      const scope = tool === "s3_access_search" ? "unknown" : { type: "account", id: TOKEN };
+      const scope = tool === "data_access_search" ? "unknown" : { type: "account", id: TOKEN };
       expect(rest[list].map((r: Json) => r.scope), tool).toContainEqual(scope);
       expect(scopes.found.map((entry: Json) => entry.scope), tool).toContainEqual(scope);
     }
@@ -208,7 +222,7 @@ describe("an error", () => {
   it(`does not quote a broken account-state.json (${ac(6)})`, async () => {
     for (const broken of [`{"password":"${PASSWORD}" oops`, `${PASSWORD}`, `{"a": ${PASSWORD}}`]) {
       const folder = folderWith({ "account-state.json": broken });
-      expect(await ask(folder, "query_state", { kind: "iam-users" })).toEqual({ isError: true, text: "account-state.json is not valid JSON." });
+      expect(await ask(folder, "inventory_search", { type: "user" })).toEqual({ isError: true, text: "account-state.json is not valid JSON." });
     }
   });
 
@@ -216,8 +230,10 @@ describe("an error", () => {
     const fail = async () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };
-    const backend = new Proxy({ name: "failing" } as EvidenceBackend, { get: (target, key) => (key === "name" ? target.name : fail) });
-    const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, query_state: { kind: "iam-users" } }[tool] ?? {};
+    // Only this one reads no evidence.
+    const working = { name: "failing", selectClasses: () => ({ sources: ["cloudTrail"], notSearched: [] }) };
+    const backend = new Proxy(working as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
+    const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, inventory_search: { type: "user" } }[tool] ?? {};
     expect(await ask(backend, tool, args)).toEqual({
       isError: true,
       text: 'could not read password=[hidden: password or secret] here (hiddenSecrets: {"password or secret":1})',
@@ -240,17 +256,17 @@ describe("what is asked about evidence with secrets", () => {
   const agents = (result: Json) => result.events.map((e: Json) => e.userAgent);
 
   it(`is answered from the original values, in the same order (${ac(19)})`, async () => {
-    expect(agents(await answer(folder, "evidence_search"))).toEqual(["cli/1", "cli/2", "cli/3", "cli/4", "cli/5"]);
-    expect(agents(await answer(folder, "evidence_search", { principal: GITHUB_TOKEN }))).toEqual(["cli/1", "cli/3"]);
+    expect(agents(await answer(folder, "evidence_search"))).toEqual(["cli/5", "cli/1", "cli/2", "cli/3", "cli/4"]);
+    expect(agents(await answer(folder, "evidence_search", { actor: GITHUB_TOKEN }))).toEqual(["cli/1", "cli/3"]);
     expect(agents(await answer(folder, "evidence_search", { contains: other, limit: 1 }))).toEqual(["cli/2"]);
     expect(agents(await answer(folder, "evidence_search", { contains: "hidden" }))).toEqual([]);
-    expect((await answer(folder, "evidence_search", { limit: 1 })).coverage).toMatchObject({ notParsed: 1, noUsableTime: 1 });
+    expect((await answer(folder, "evidence_search", { limit: 1 })).coverage).toMatchObject([{ source: "cloudTrail", notParsed: 1, noUsableTime: 1 }]);
   });
 
   it(`keeps two groups apart that look the same (${ac(19)})`, async () => {
-    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "principal" });
+    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "actor" });
     expect(buckets).toEqual([
-      { key: TOKEN, count: 2, blocked: 2 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 }, { key: "bob", count: 1, blocked: 1 },
+      { key: TOKEN, count: 2, blocked: 2 }, { key: "bob", count: 1, blocked: 1 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 },
     ]);
   });
 

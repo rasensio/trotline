@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 1,
   "events": [
     {
@@ -22,19 +28,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "449d9b853e52e349fed6e0d1ec8eefb8"
       },
       "eventTime": "2026-11-17T23:48:21Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "10.20.1.15",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {

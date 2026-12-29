@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
   "count": 5,
   "events": [
     {
@@ -22,19 +28,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "7ebf58aa7f21c39045bb6b4963e4b4c5"
       },
       "eventTime": "2026-08-28T16:14:44Z",
-      "eventSource": "ec2.amazonaws.com",
-      "eventName": "DescribeInstances",
-      "awsRegion": "us-west-2",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "ec2.amazonaws.com",
+      "operation": "DescribeInstances",
+      "region": "us-west-2",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#ec2.describe-instances",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -78,19 +86,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "4403ac3f113e6ca3c4646c447e913446"
       },
       "eventTime": "2026-08-28T16:15:06Z",
-      "eventSource": "ec2.amazonaws.com",
-      "eventName": "RunInstances",
-      "awsRegion": "us-west-2",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "ec2.amazonaws.com",
+      "operation": "RunInstances",
+      "region": "us-west-2",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#ec2.run-instances",
       "eventCategory": "Management",
       "readOnly": false,
       "errorCode": "Client.InvalidAMIID.Malformed",
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -151,19 +161,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "8131a2b2ef4e84a45749d044bf2e9ebf"
       },
       "eventTime": "2026-08-28T16:19:09Z",
-      "eventSource": "bedrock.amazonaws.com",
-      "eventName": "InvokeModel",
-      "awsRegion": "us-west-2",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "bedrock.amazonaws.com",
+      "operation": "InvokeModel",
+      "region": "us-west-2",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -217,19 +229,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "3580a1107123cbff1d3facdb45e61210"
       },
       "eventTime": "2026-08-28T16:19:11Z",
-      "eventSource": "bedrock.amazonaws.com",
-      "eventName": "InvokeModel",
-      "awsRegion": "us-west-2",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "bedrock.amazonaws.com",
+      "operation": "InvokeModel",
+      "region": "us-west-2",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -283,19 +297,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "bfa76b076eee087e44ddac58076ee5ad"
       },
       "eventTime": "2026-08-28T16:19:13Z",
-      "eventSource": "bedrock.amazonaws.com",
-      "eventName": "InvokeModel",
-      "awsRegion": "us-west-2",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "bedrock.amazonaws.com",
+      "operation": "InvokeModel",
+      "region": "us-west-2",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-runtime.invoke-model",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {

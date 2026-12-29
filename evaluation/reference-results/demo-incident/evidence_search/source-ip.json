@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 12,
   "events": [
     {
@@ -22,19 +28,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "31b3e560936ca0d35255ee1538c94209"
       },
       "eventTime": "2026-11-17T20:50:00Z",
-      "eventSource": "signin.amazonaws.com",
-      "eventName": "ConsoleLogin",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "signin.amazonaws.com",
+      "operation": "ConsoleLogin",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Management",
       "readOnly": false,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -73,19 +81,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "16a2110a5f1bc3cd39a62d2c4e2e8837"
       },
       "eventTime": "2026-11-17T20:50:25Z",
-      "eventSource": "signin.amazonaws.com",
-      "eventName": "ConsoleLogin",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "signin.amazonaws.com",
+      "operation": "ConsoleLogin",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Management",
       "readOnly": false,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -124,19 +134,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "ff17492e80f0ae5ec338134193940f29"
       },
       "eventTime": "2026-11-17T20:51:10Z",
-      "eventSource": "signin.amazonaws.com",
-      "eventName": "ConsoleLogin",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "signin.amazonaws.com",
+      "operation": "ConsoleLogin",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Management",
       "readOnly": false,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -174,19 +186,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "4308c23a880a99e40c28b0c7ba32e3df"
       },
       "eventTime": "2026-11-17T20:53:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -224,19 +238,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "2b8f5747ef3ac8a1187562acf5772247"
       },
       "eventTime": "2026-11-17T20:59:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -274,19 +290,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "14e7c27f4526c71b19412d41c8340bad"
       },
       "eventTime": "2026-11-17T21:05:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -324,19 +342,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "34b68c1360fcbf63dd50f0ccf4e2923f"
       },
       "eventTime": "2026-11-17T21:11:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -374,19 +394,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "2475022039806d0bbb095c80558fa41f"
       },
       "eventTime": "2026-11-17T21:17:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -424,19 +446,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "fc6f176026b54c1678bdd59393ef540b"
       },
       "eventTime": "2026-11-17T21:23:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -474,19 +498,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "864acfc4d56008805b5a1382e7d2c8c0"
       },
       "eventTime": "2026-11-17T21:29:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -524,19 +550,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "c68d38dbbfbda39cdc4818fa6952cd1c"
       },
       "eventTime": "2026-11-17T21:35:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -574,19 +602,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "0a4a86d8b217e9b35446f2e251edeb81"
       },
       "eventTime": "2026-11-17T21:41:00Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "192.0.2.201",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "192.0.2.201",
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::444455556666:user/sam.okafor",
+      "actor": "arn:aws:iam::444455556666:user/sam.okafor",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {

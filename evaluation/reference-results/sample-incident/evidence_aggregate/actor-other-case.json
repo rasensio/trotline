@@ -1,0 +1,34 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
+  "mode": "operation",
+  "buckets": [
+    {
+      "key": "HeadObject",
+      "count": 5
+    },
+    {
+      "key": "GetObject",
+      "count": 2
+    }
+  ]
+}

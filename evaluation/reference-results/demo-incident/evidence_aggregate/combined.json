@@ -14,7 +14,13 @@
       }
     ]
   },
-  "mode": "principal",
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
+  "mode": "actor",
   "buckets": [
     {
       "key": "arn:aws:iam::444455556666:user/vendor.support",

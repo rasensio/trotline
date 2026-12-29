@@ -23,26 +23,31 @@ const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((fiel
 /** The values as the filters read them from the full record before. */
 const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
-    eventName: read.operationOf(r), eventSource: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
-    principal: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
+    class: read.callClassOf(r),
+    operation: read.operationOf(r), service: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
+    actor: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
     groups: {
-      eventName: readField(r, CLOUDTRAIL_FIELDS.eventName), principal: readField(r, CLOUDTRAIL_FIELDS.principal),
-      sourceIP: readField(r, CLOUDTRAIL_FIELDS.sourceIPAddress), region: readField(r, CLOUDTRAIL_FIELDS.awsRegion),
-      eventSource: readField(r, CLOUDTRAIL_FIELDS.eventSource),
+      operation: readField(r, CLOUDTRAIL_FIELDS.operation), actor: readField(r, CLOUDTRAIL_FIELDS.actor),
+      sourceIP: readField(r, CLOUDTRAIL_FIELDS.sourceIP), region: readField(r, CLOUDTRAIL_FIELDS.region),
+      service: readField(r, CLOUDTRAIL_FIELDS.service),
     },
   }),
-  dns: (r) => ({ queryName: read.queryNameOf(r), source: read.sourceAddressOf(r), instance: read.instanceOf(r), sourceNotProvided: lacks(r, DNS_FIELDS.srcAddr) }),
+  dns: (r) => ({
+    queryName: read.queryNameOf(r), source: read.sourceAddressOf(r), instance: read.instanceOf(r), sourceNotProvided: lacks(r, DNS_FIELDS.srcAddr),
+    region: read.regionOf(r), groups: { sourceIP: readField(r, DNS_FIELDS.srcAddr), region: readField(r, DNS_FIELDS.region) },
+  }),
   flowLogs: (r) => ({
     source: read.flowSourceOf(r), target: read.flowTargetOf(r), targetPort: read.flowTargetPortOf(r), action: read.flowActionOf(r),
-    addressNotProvided: lacks(r, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr),
+    addressNotProvided: lacks(r, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr), groups: { sourceIP: readField(r, FLOW_FIELDS.srcAddr) },
   }),
   s3Access: (r) => ({
     bucket: read.bucketOf(r), key: read.keyOf(r), operation: read.s3OperationOf(r), source: read.s3SourceOf(r), failed: read.isFailure(r),
-    sourceNotProvided: lacks(r, S3_FIELDS.remoteIp),
+    sourceNotProvided: lacks(r, S3_FIELDS.remoteIp), actor: read.requesterOf(r) ?? "", userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r),
+    groups: { operation: readField(r, S3_FIELDS.operation), actor: readField(r, S3_FIELDS.requester), sourceIP: readField(r, S3_FIELDS.remoteIp) },
   }),
   findings: (r) => ({
     region: read.regionOf(r), regionNotProvided: lacks(r, FINDING_FIELDS.region), type: read.findingTypeOf(r), title: read.titleOf(r),
-    description: read.descriptionOf(r), resourceType: read.resourceTypeOf(r), score: read.scoreOf(r),
+    description: read.descriptionOf(r), resourceType: read.resourceTypeOf(r), level: read.severityLevelOf(r), score: read.scoreOf(r),
   }),
 };
 
@@ -89,7 +94,7 @@ describe("a record that is kept", () => {
       const [first, second] = loadLines(file, CLOUDTRAIL).records;
       expect(JSON.stringify({ ...first, reader: undefined, bytes: undefined })).not.toContain("xxxxx");
       expect(first.values).not.toBe(second.values);
-      expect((first.values as { groups: { principal: object } }).groups.principal).toBe(second.values.groups.principal);
+      expect((first.values as { groups: { actor: object } }).groups.actor).toBe(second.values.groups.actor);
       expect(first.open()).not.toBe(first.open());
     });
   });

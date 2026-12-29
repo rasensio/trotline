@@ -7,9 +7,11 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
+import type { EventClass } from "./event-classes.js";
 import type { GapWords } from "./gap-words.js";
 import type { EvidenceScope, ScopeCount } from "./scope.js";
 import type { ScopeStatus } from "./scope-policy.js";
+import type { SeverityFilter, SeverityName } from "./severity.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
@@ -42,37 +44,73 @@ export interface ReturnedEvent {
   raw: Record<string, unknown>;
 }
 
-/** A normalized CloudTrail event (management or data). */
-export interface CloudTrailEvent extends ReturnedEvent {
+/**
+ * An event of any class, in a search over all of them.
+ *
+ * The first fields are shared, and have the names of the filters. A class without a field leaves
+ * it out: that is no gap in the log, so no list names it.
+ */
+export interface ActivityEvent extends ReturnedEvent {
+  class: EventClass;
+  /** The log that the record is from. Two logs can record the same action. */
+  source: EvidenceSource;
   eventTime: string; // ISO 8601
-  eventSource: string; // e.g. "iam.amazonaws.com"
-  eventName: string; // e.g. "CreateAccessKey"
-  awsRegion: string;
-  sourceIPAddress: string;
-  userAgent: string;
-  eventCategory: "Management" | "Data" | string;
-  readOnly: boolean | GapWords;
-  errorCode: string | null;
-  /** Principal identifier (ARN or username) extracted from userIdentity. */
-  principal: string;
+  sourceIP: string;
+  /** Who acted: an ARN, a username or another ID, as the source writes it. */
+  actor?: string;
+  operation?: string; // e.g. "CreateAccessKey"
+  service?: string; // e.g. "iam.amazonaws.com"
+  region?: string;
+  errorCode?: string | null;
+  userAgent?: string;
+
+  // Sign-ins, API activity, user changes and role changes.
+  eventCategory?: string;
+  readOnly?: boolean | GapWords;
   /** Access key id used, if present. */
-  accessKeyId: string | null;
+  accessKeyId?: string | null;
   /** Account id the event was recorded in. */
-  recipientAccountId: string;
+  recipientAccountId?: string;
+
+  // Data access.
+  bucket?: string;
+  key?: string;
+  httpStatus?: string;
+  bytesSent?: number | null;
+
+  // DNS lookups.
+  queryName?: string;
+  queryType?: string;
+  rcode?: string;
+  srcInstance?: string | null;
+
+  // Network connections.
+  end?: string; // ISO 8601
+  interfaceId?: string;
+  dstAddr?: string;
+  srcPort?: number | GapWords;
+  dstPort?: number | GapWords;
+  protocol?: string;
+  packets?: number | GapWords;
+  bytes?: number | GapWords;
+  action?: string;
+  logStatus?: string;
 }
 
-/** Filters for searching CloudTrail evidence. Fields combine with AND. */
+/** Filters for searching the events of all classes. Fields combine with AND. */
 export interface EventQuery {
   /** Only events at/after this ISO time. */
   since?: string;
   /** Only events at/before this ISO time. */
   until?: string;
-  /** Match a specific eventName (exact). */
-  eventName?: string;
-  /** Match a specific eventSource (exact). */
-  eventSource?: string;
-  /** Match a principal substring (ARN/username contains). */
-  principal?: string;
+  /** Only events of these classes. All of them when it is absent. */
+  classes?: EventClass[];
+  /** Match the name of an operation (exact). */
+  operation?: string;
+  /** Match the name of a service (exact). */
+  service?: string;
+  /** Match a part of who acted (ARN/username contains). */
+  actor?: string;
   /** Match a source IP (exact). */
   sourceIP?: string;
   /** Match a region (exact). */
@@ -81,7 +119,7 @@ export interface EventQuery {
   mutatingOnly?: boolean;
   /** Only events that failed when true, including failed sign-ins without an errorCode. */
   errorsOnly?: boolean;
-  /** Free-text substring matched against eventName/principal/userAgent/IP. */
+  /** Free-text substring. Each class has its own fields that it searches. */
   contains?: string;
   /** Max results to return. */
   limit?: number;
@@ -91,7 +129,10 @@ export interface EventQuery {
 export interface SecurityFinding extends ReturnedEvent {
   id: string;
   type: string;
-  severity: number | GapWords; // GuardDuty numeric severity
+  /** The name of the OCSF level. */
+  severity: SeverityName;
+  /** The score as the source gave it, on the scale of that vendor. */
+  vendorScore: number | GapWords;
   title: string;
   description: string;
   region: string;
@@ -105,8 +146,8 @@ export interface FindingQuery {
   region?: string;
   /** Match a finding type substring. */
   type?: string;
-  /** Only findings with this severity or a higher one. */
-  minSeverity?: number;
+  /** Only findings of this level or a higher one. Findings of unknown severity are left out. */
+  minSeverity?: SeverityFilter;
   /** Match a resource type substring. */
   resourceType?: string;
   /** Free-text substring matched against type/title/description. */
@@ -171,21 +212,24 @@ export interface LogQuery {
   limit?: number;
 }
 
-/** The resource families that state queries read. */
-export const RESOURCE_KINDS = ["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"] as const;
+/** The types of resource that the inventory is queried by, whatever the source calls them. */
+export const RESOURCE_TYPES = ["user", "credential", "role", "host", "data-store"] as const;
+export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
   /** Where the record itself says it comes from, or "unknown". */
   scope: EvidenceScope;
-  kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
+  type: ResourceType;
+  /** The name that the source uses for this kind of resource, such as "iam-users". */
+  kind: string;
   id: string;
   region: string | null;
   attributes: Record<string, unknown>;
 }
 
-/** Aggregation modes over CloudTrail evidence. */
-export type AggregationMode = "eventName" | "principal" | "sourceIP" | "region" | "eventSource";
+/** The fields that events can be grouped by. */
+export type AggregationMode = "operation" | "actor" | "sourceIP" | "region" | "service";
 
 export interface AggregationBucket {
   key: string;
@@ -199,6 +243,16 @@ export interface AggregationBucket {
   outOfScope?: number;
   /** How many of the events are of unknown scope, in a source that is not accepted. Left out when there are none. */
   blocked?: number;
+  /** How many of the events are from each source. Left out when all are from one. */
+  sources?: Partial<Record<EvidenceSource, number>>;
+}
+
+/** What a query over the classes of events covers. */
+export interface ClassSelection {
+  /** In a fixed order, also those that hold no record. */
+  sources: EvidenceSource[];
+  /** The classes that were asked for and left out, with the filters, or the field to group by, that they do not have. */
+  notSearched: { class: EventClass; lacks: string[] }[];
 }
 
 /** How complete the evidence behind a query is. */
@@ -241,24 +295,32 @@ export interface EvidenceBackend {
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
 
-  /** Search CloudTrail evidence. */
-  searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;
+  /** Which sources a query searches, and which classes it leaves out. Reads no evidence. */
+  selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection;
 
   /**
-   * Aggregate CloudTrail evidence by a field. `statusOf` says which events are out of scope or
+   * Search the events of all classes, in the order of the moments they happened. Events without
+   * a usable time come first, so that a limit cannot cut them off unseen.
+   */
+  searchEvents(query: EventQuery): Promise<ActivityEvent[]>;
+
+  /**
+   * Group the events of all classes by a field. `statusOf` says which events are out of scope or
    * blocked, so that each group can count them.
    */
   aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
-    statusOf: (scope: EvidenceScope) => ScopeStatus,
+    statusOf: (source: EvidenceSource, scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]>;
 
   /**
-   * List security findings (GuardDuty-style), highest severity first. Empty if unavailable.
-   * `total` counts the findings of the region, before the other filters.
+   * List security findings, highest level first, and within a level the highest score first.
+   * Empty if unavailable. `total` counts the findings of the region, before the other filters.
+   * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
+   * severity is unknown.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
@@ -270,9 +332,7 @@ export interface EvidenceBackend {
   searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
 
   /**
-   * Query resource/identity state. `kind` selects the resource family:
-   * "iam-users" | "iam-access-keys" | "iam-roles" |
-   * "s3-buckets" | "ec2-instances". `selector` is an optional id/name.
+   * Query resource/identity state. `selector` is an optional id/name.
    */
-  queryState(kind: string, selector?: string, region?: string): Promise<ResourceRecord[]>;
+  queryState(type: ResourceType, selector?: string, region?: string): Promise<ResourceRecord[]>;
 }

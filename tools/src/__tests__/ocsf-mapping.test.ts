@@ -11,11 +11,14 @@ import { RESULTS, resolverDns } from "../aws/dns.js";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
-import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { KIND_OF, LocalBundleBackend } from "../backends/local-bundle.js";
+import { selectClasses } from "../backends/searched-sources.js";
 import type { Normalizer } from "../normalizer.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
+import { SEVERITY_FILTER, SEVERITY_NAMES } from "../severity.js";
 import { registerTools } from "../tools.js";
-import type { EvidenceBackend } from "../types.js";
+import { EVENT_CLASSES, type EventClass } from "../event-classes.js";
+import { RESOURCE_TYPES, type AggregationMode, type EvidenceBackend } from "../types.js";
 import { convertOne } from "./aws-convert.js";
 import type { Shape } from "./ocsf/build-schema.js";
 import {
@@ -171,10 +174,11 @@ const standIn: EvidenceBackend = {
   name: "stand-in",
   coverage: async () => notAllLoaded,
   scopes: async () => [],
+  selectClasses,
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
-  listFindings: async () => ({ total: 0, findings: [] }),
+  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, findings: [] }),
   queryState: async () => [],
 };
 
@@ -207,10 +211,10 @@ beforeAll(async () => {
   // Fields that the bundles never show: here records are broken, and have gaps.
   for (const bundle of ["broken-bundle", "incomplete-bundle"]) {
     const fixture = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures", bundle)));
-    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "data_access_search"]) {
       addFields(name, await answerOf(fixture, name));
     }
-    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "eventName" }));
+    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "operation" }));
     await fixture.close();
   }
 
@@ -222,13 +226,13 @@ beforeAll(async () => {
     writeFileSync(join(folder, "findings.json"), `[${record}]`);
     writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));
     const secrets = await connectTo(new LocalBundleBackend(folder));
-    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "data_access_search"]) {
       addFields(name, await answerOf(secrets, name));
     }
     const { events } = JSON.parse(await answerOf(secrets, "evidence_search"));
     addFields("get_original", await answerOf(secrets, "get_original", { id: events[0].original.id }));
-    addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "eventName" }));
-    addFields("query_state", await answerOf(secrets, "query_state", { kind: "iam-users" }));
+    addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "operation" }));
+    addFields("inventory_search", await answerOf(secrets, "inventory_search", { type: "user" }));
     addFields("catalog_lookup", await answerOf(secrets, "catalog_lookup", { event: GITHUB_TOKEN }));
     await secrets.close();
   } finally {
@@ -238,7 +242,7 @@ beforeAll(async () => {
   // Fields that only the stand-in shows.
   const none = async () => [];
   const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
-  for (const name of ["dns_search", "network_search", "s3_access_search"]) addFields(name, await answerOf(withLogs, name));
+  for (const name of ["dns_search", "network_search", "data_access_search"]) addFields(name, await answerOf(withLogs, name));
   await withLogs.close();
   const other = await connectTo(standIn);
   const calls: [string, Record<string, unknown>][] = [
@@ -247,7 +251,7 @@ beforeAll(async () => {
     ["list_findings", {}],
     ["dns_search", {}],
     ["network_search", {}],
-    ["s3_access_search", {}],
+    ["data_access_search", {}],
     ["catalog_lookup", {}],
   ];
   for (const [name, args] of calls) {
@@ -256,7 +260,7 @@ beforeAll(async () => {
   await other.close();
 
   // A group with events that are out of scope, and with events of unknown scope.
-  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1 }] });
+  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1, sources: { cloudTrail: 1, s3Access: 1 } }] });
   addFields("evidence_aggregate", await answerOf(group, "evidence_aggregate", { mode: "region" }));
   await group.close();
 
@@ -266,7 +270,7 @@ beforeAll(async () => {
   addFields("evidence_aggregate", await answerOf(undeclared, "evidence_aggregate", { mode: "region" }));
   await undeclared.close();
   const many = await connectTo({ ...standIn, scopes: async () => scopes }, readScopePolicy("account:1"));
-  for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["query_state", { kind: "iam-users" }]] as typeof calls) {
+  for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["inventory_search", { type: "user" }]] as typeof calls) {
     addFields(name, await answerOf(many, name, args));
   }
   await many.close();
@@ -281,7 +285,7 @@ describe("the mapping document", () => {
     expect(filters.size).toBe(9);
     expect([...fields.values()].reduce((sum, names) => sum + names.size, 0)).toBeGreaterThan(90);
     // Fields that only the stand-in backend shows.
-    expect([...fields.get("evidence_search")!]).toContain("coverage.note");
+    expect([...fields.get("evidence_search")!]).toContain("coverage[].note");
     expect([...fields.get("dns_search")!]).toEqual(expect.arrayContaining(["note", "records[].rcode"]));
     expect([...fields.get("catalog_lookup")!]).toContain("error");
     for (const [tool, names] of fields) expect([...names], tool).toContain("hiddenSecrets");
@@ -323,13 +327,44 @@ describe("the mapping document", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("covers the four CloudTrail classes for every filter and grouping mode (20261227-ocsf-types-and-validation/AC-12)", () => {
-    const cloudTrail = ["3002", "3007", "3008", "6003"];
-    const isCloudTrail = (table: Table) => codes(table.heading).includes("evidence_aggregate");
-    const used = [...tablesOf("Filter"), ...tablesOf("Grouping mode")].filter(isCloudTrail);
+  it("covers every searched class for every filter and grouping mode (20261227-ocsf-types-and-validation/AC-12, 20261227-neutral-tools/AC-22)", () => {
+    const searched = ALL_CLASSES.filter((classUid) => classUid !== "2004");
+    const isEvents = (table: Table) => codes(table.heading).includes("evidence_aggregate");
+    const used = [...tablesOf("Filter"), ...tablesOf("Grouping mode")].filter(isEvents);
     expect(used).toHaveLength(3);
-    for (const { header } of used) expect(header.flatMap(classesIn).sort()).toEqual(cloudTrail);
+    for (const { header } of used) expect(header.flatMap(classesIn).sort()).toEqual(searched);
     expect(documented("Grouping mode").map((row) => row.name).sort()).toEqual([...groupingModes].sort());
+  });
+
+  it("gives the class and the source of each name that `classes` takes (20261227-neutral-tools/AC-7)", () => {
+    const [{ rows }] = tablesOf("Name in the tools");
+    expect(rows.map(([name]) => codes(name)[0])).toEqual([...EVENT_CLASSES]);
+    for (const [name, , source] of rows) {
+      const { sources } = selectClasses({ classes: codes(name) as EventClass[] });
+      expect(sources, name).toEqual(codes(source));
+    }
+    expect(rows.map(([, eventClass]) => classesIn(eventClass)[0]).sort()).toEqual(ALL_CLASSES.filter((classUid) => classUid !== "2004"));
+  });
+
+  it("says None for exactly the classes that a filter or grouping mode leaves out (20261227-neutral-tools/AC-10)", () => {
+    const values: Record<string, unknown> = { mutatingOnly: false, errorsOnly: true };
+    const names = new Map(tablesOf("Name in the tools")[0].rows.map(([name, eventClass]) => [classesIn(eventClass)[0], codes(name)[0]]));
+    const isEvents = (table: Table) => codes(table.heading).includes("evidence_aggregate");
+    let checked = 0;
+    for (const kind of ["Filter", "Grouping mode"]) {
+      for (const { header, rows } of tablesOf(kind).filter(isEvents)) {
+        for (const row of rows) {
+          const [name] = codes(row[0]);
+          if (["limit", "mode", "classes"].includes(name)) continue;
+          const none = header.flatMap((title, i) => (row[i] === "None" ? classesIn(title).map((classUid) => names.get(classUid)) : []));
+          const { notSearched } = kind === "Filter" ? selectClasses({ [name]: values[name] ?? "x" }) : selectClasses({}, name as AggregationMode);
+          expect(notSearched.map((left) => left.class).sort(), row[0]).toEqual(none.sort());
+          for (const { lacks } of notSearched) expect(lacks).toEqual([name]);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(15);
   });
 
   it("does not use the deprecated classes (20261227-ocsf-types-and-validation/AC-3)", () => {
@@ -438,7 +473,7 @@ describe("the class of S3 access logs (20261227-ocsf-types-and-validation/AC-13)
 describe("results that would differ from today (20261227-ocsf-types-and-validation/AC-15)", () => {
   const rows = tablesOf("Tool and filter").flatMap((table) => table.rows);
 
-  // code-review F3 added every row after the first two.
+  // Those tables use the names of their time. code-review F3 added every row after the first two.
   it.each([
     ["evidence_search", "errorsOnly"],
     ["evidence_search", "mutatingOnly"],
@@ -470,7 +505,8 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
     const paths = pathsInTables().filter(({ where }) => /`(mutatingOnly|events\[\]\.readOnly)`/.test(where));
     for (const name of ["class_uid", "activity_id"]) {
       expect(paths.filter(({ path }) => path === name).map(({ classUid }) => classUid).sort()).toEqual(
-        ["3002", "3002", "3007", "3007", "3008", "3008", "6003", "6003"],
+        // Datastore Activity has the filter, but no field that says it.
+        ["3002", "3002", "3007", "3007", "3008", "3008", "6003", "6003", "6005"],
       );
     }
   });
@@ -586,6 +622,46 @@ describe("the document since the conversion (20261227-aws-normalizers/AC-16)", (
     expect(words(section("The rule for CloudTrail"))).toContain(
       "1. A record with `readOnly: true` is API Activity (6003), also for a sign-in or an IAM call",
     );
+  });
+
+  // 20261227-neutral-tools/AC-19
+  it("gives the level that the code uses for every range of GuardDuty scores", () => {
+    const [table] = tablesOf("GuardDuty score");
+    expect(table.header).toEqual(["GuardDuty score", "Level", "`severity_id`"]);
+    const ranges = table.rows.map(([score, name, id]) => {
+      const [from, below] = [/^From (\d+\.\d)/, /[Bb]elow (\d+\.\d)$/].map((limit) => limit.exec(score)?.[1]);
+      return { score, name, id: Number(id), from: Number(from ?? -Infinity), below: Number(below ?? Infinity) };
+    });
+    const [none, ...scores] = ranges;
+    expect(none.score).toBe("None, or one that is not a number");
+    // The ranges follow each other without a hole.
+    expect(scores.map(({ from }) => from)).toEqual([-Infinity, ...scores.slice(0, -1).map(({ below }) => below)]);
+    expect(scores.at(-1)!.below).toBe(Infinity);
+
+    const levelOf = (Severity?: unknown) =>
+      convertOne(guardDuty, { CreatedAt: "2026-08-28T12:00:00Z", Severity }).event.severity_id as keyof typeof SEVERITY_NAMES;
+    for (const { name, id } of ranges) expect(SEVERITY_NAMES[id as keyof typeof SEVERITY_NAMES]).toBe(name);
+    for (const score of [undefined, "high"]) expect(levelOf(score)).toBe(none.id);
+    for (const score of [0.9, 1.0, 3.9, 4.0, 6.9, 7.0, 8.9, 9.0]) {
+      const inRange = scores.filter(({ from, below }) => score >= from && score < below);
+      expect(inRange.map(({ id }) => id), String(score)).toEqual([levelOf(score)]);
+    }
+  });
+
+  // 20261227-neutral-tools/AC-14
+  it("gives the type that the code uses for each key of the snapshot", () => {
+    const [table] = tablesOf("Key in `account-state.json`");
+    const rows = table.rows.map((row) => row.map((cell) => codes(cell)[0]));
+    expect(rows).toEqual(RESOURCE_TYPES.map((type) => [KIND_OF[type], type]));
+    expect(rows).toHaveLength(5);
+  });
+
+  // 20261227-neutral-tools/AC-16
+  it("uses the official names of the levels", () => {
+    const { enum: numbers, names } = schema.classes["2004"].attributes.severity_id as { enum: number[]; names: Record<string, string> };
+    const official = numbers.filter((id) => id !== 99).map((id) => [String(id), names[String(id)]]);
+    expect(Object.entries(SEVERITY_NAMES)).toEqual(official);
+    expect(SEVERITY_FILTER).toEqual(official.slice(1).map(([, name]) => name));
   });
 
   it("gives the DNS results that the code uses (20261227-aws-normalizers/AC-3)", () => {

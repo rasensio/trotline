@@ -1,0 +1,198 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
+  "mode": "operation",
+  "buckets": [
+    {
+      "key": "InvokeModel",
+      "count": 13
+    },
+    {
+      "key": "GetObject",
+      "count": 9
+    },
+    {
+      "key": "Retrieve",
+      "count": 8
+    },
+    {
+      "key": "DeleteObject",
+      "count": 7
+    },
+    {
+      "key": "GetCommandInvocation",
+      "count": 6
+    },
+    {
+      "key": "HeadObject",
+      "count": 5
+    },
+    {
+      "key": "GetCallerIdentity",
+      "count": 5
+    },
+    {
+      "key": "DescribeInstances",
+      "count": 4
+    },
+    {
+      "key": "SendCommand",
+      "count": 4
+    },
+    {
+      "key": "GetAuthorizationToken",
+      "count": 3
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 3
+    },
+    {
+      "key": "RunInstances",
+      "count": 3
+    },
+    {
+      "key": "CreateUser",
+      "count": 2
+    },
+    {
+      "key": "AttachUserPolicy",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketPolicy",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketReplication",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketCors",
+      "count": 2
+    },
+    {
+      "key": "DeleteBucketWebsite",
+      "count": 2
+    },
+    {
+      "key": "PutBucketLogging",
+      "count": 2
+    },
+    {
+      "key": "PutBucketVersioning",
+      "count": 2
+    },
+    {
+      "key": "PutBucketLifecycle",
+      "count": 2
+    },
+    {
+      "key": "ListObjects",
+      "count": 2
+    },
+    {
+      "key": "RetrieveAndGenerate",
+      "count": 2
+    },
+    {
+      "key": "DeleteGuardrail",
+      "count": 2
+    },
+    {
+      "key": "Converse",
+      "count": 2
+    },
+    {
+      "key": "ListUsers",
+      "count": 1
+    },
+    {
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "ListAccessKeys",
+      "count": 1
+    },
+    {
+      "key": "ListBuckets",
+      "count": 1
+    },
+    {
+      "key": "DescribeSecurityGroups",
+      "count": 1
+    },
+    {
+      "key": "ListFoundationModels",
+      "count": 1
+    },
+    {
+      "key": "ListKnowledgeBases",
+      "count": 1
+    },
+    {
+      "key": "DescribeOrganization",
+      "count": 1
+    },
+    {
+      "key": "ListAccounts",
+      "count": 1
+    },
+    {
+      "key": "AssumeRole",
+      "count": 1
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    },
+    {
+      "key": "PutUserPolicy",
+      "count": 1
+    },
+    {
+      "key": "PutRule",
+      "count": 1
+    },
+    {
+      "key": "ListSecrets",
+      "count": 1
+    },
+    {
+      "key": "GetSecretValue",
+      "count": 1
+    },
+    {
+      "key": "StopLogging",
+      "count": 1
+    },
+    {
+      "key": "DescribeInstanceInformation",
+      "count": 1
+    }
+  ]
+}

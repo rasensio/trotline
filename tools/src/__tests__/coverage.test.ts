@@ -13,6 +13,7 @@ import type { Normalizer } from "../normalizer.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend, EvidenceSource } from "../types.js";
 import type { Json } from "./aws-convert.js";
+import { CALLS } from "./classes.js";
 
 const BROKEN = fileURLToPath(new URL("fixtures/broken-bundle", import.meta.url));
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
@@ -46,26 +47,31 @@ const ask = (backend: EvidenceBackend, name: string, args: Json = {}): Promise<J
 
 // Counted by hand in the fixture. The two CloudTrail files are one source.
 const TOOLS: [tool: string, args: Json, source: EvidenceSource, counts: Json][] = [
-  ["evidence_search", {}, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
-  ["evidence_aggregate", { mode: "eventName" }, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
+  ["evidence_search", { classes: CALLS }, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
+  ["evidence_aggregate", { mode: "operation", classes: CALLS }, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
   ["list_findings", {}, "findings", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
   ["dns_search", {}, "dns", { notParsed: 4, unknownKind: 0, noUsableTime: 2 }],
   ["network_search", {}, "flowLogs", { notParsed: 1, unknownKind: 0, noUsableTime: 3 }],
-  ["s3_access_search", {}, "s3Access", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
+  ["data_access_search", {}, "s3Access", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
 ];
+/** The two tools that search several sources say which one has the gap. */
+const reported = (tool: string, source: EvidenceSource, counts: Json) => {
+  const coverage = { complete: false, ...counts, note: NOTE };
+  return tool.startsWith("evidence_") ? [{ source, ...coverage }] : coverage;
+};
 const NOTHING = { contains: "no such text" };
 
 describe("coverage", () => {
-  it.each(TOOLS)(`of %s %j has the counts of its source (${ac(10, 11, 12)})`, async (tool, args, _source, counts) => {
+  it.each(TOOLS)(`of %s %j has the counts of its source (${ac(10, 11, 12)})`, async (tool, args, source, counts) => {
     const answer = await ask(new LocalBundleBackend(BROKEN), tool, args);
-    expect(answer.coverage).toEqual({ complete: false, ...counts, note: NOTE });
+    expect(answer.coverage).toEqual(reported(tool, source, counts));
   });
 
-  it.each(TOOLS)(`of %s %j is the same for every filter, also when nothing is found (${ac(10, 11)})`, async (tool, args, _source, counts) => {
+  it.each(TOOLS)(`of %s %j is the same for every filter, also when nothing is found (${ac(10, 11)})`, async (tool, args, source, counts) => {
     const time = tool === "list_findings" ? {} : { since: "2026-08-28", until: "2026-08-28" };
     for (const filter of [NOTHING, { ...NOTHING, ...time }, { limit: 1 }, time]) {
       const answer = await ask(new LocalBundleBackend(BROKEN), tool, { ...args, ...filter });
-      expect(answer.coverage, JSON.stringify(filter)).toMatchObject(counts);
+      expect(answer.coverage, JSON.stringify(filter)).toEqual(reported(tool, source, counts));
       if ("contains" in filter) expect(answer.buckets ?? answer.count).toEqual(answer.buckets ? [] : 0);
     }
   });
@@ -102,7 +108,7 @@ describe("coverage", () => {
     const sources = { ...SOURCES, [source]: { ...SOURCES[source], source: { ...SOURCES[source].source, normalizer: standIn } } };
     const before = await ask(new LocalBundleBackend(BROKEN), tool, args);
     const answer = await ask(new LocalBundleBackend(BROKEN, sources), tool, args);
-    expect(answer.coverage).toEqual({ complete: false, ...counts, unknownKind: 1, note: NOTE });
+    expect(answer.coverage).toEqual(reported(tool, source, { ...counts, unknownKind: 1 }));
     const size = (a: Json) => a.count ?? a.buckets.reduce((sum: number, b: Json) => sum + b.count, 0);
     expect(size(answer)).toBe(size(before) - 1);
   });

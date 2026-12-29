@@ -5,11 +5,13 @@
  * each value is; nothing is decided here.
  */
 
+import type { EventClass } from "../event-classes.js";
 import type { GapWords } from "../gap-words.js";
 import type { AggregationMode, Gap } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
 import {
   bucketOf,
+  callClassOf,
   callerOf,
   descriptionOf,
   findingTypeOf,
@@ -24,11 +26,13 @@ import {
   queryNameOf,
   readOnlyOf,
   regionOf,
+  requesterOf,
   resourceTypeOf,
   s3OperationOf,
   s3SourceOf,
   scoreOf,
   serviceOf,
+  severityLevelOf,
   sourceAddressOf,
   titleOf,
   userAgentOf,
@@ -65,11 +69,12 @@ const isNotProvided = (record: LoadedRecord, ...fields: ReturnedField[]): boolea
   fields.some((field) => readField(record, field).gap === "notProvided");
 
 export interface CloudTrailValues {
-  eventName: string;
-  eventSource: string;
+  class: EventClass;
+  operation: string;
+  service: string;
   region: string;
   sourceIP: string;
-  principal: string;
+  actor: string;
   userAgent: string;
   readOnly: boolean | null;
   failed: boolean;
@@ -78,20 +83,21 @@ export interface CloudTrailValues {
 }
 
 export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): CloudTrailValues => ({
-  eventName: text(operationOf(record)),
-  eventSource: text(serviceOf(record)),
+  class: callClassOf(record),
+  operation: text(operationOf(record)),
+  service: text(serviceOf(record)),
   region: text(regionOf(record)),
   sourceIP: text(sourceAddressOf(record)),
-  principal: text(callerOf(record)),
+  actor: text(callerOf(record)),
   userAgent: text(userAgentOf(record)),
   readOnly: readOnlyOf(record),
   failed: isFailure(record),
   groups: {
-    eventName: shown(readField<string>(record, CLOUDTRAIL_FIELDS.eventName)),
-    principal: shown(readField<string>(record, CLOUDTRAIL_FIELDS.principal)),
-    sourceIP: shown(readField<string>(record, CLOUDTRAIL_FIELDS.sourceIPAddress)),
-    region: shown(readField<string>(record, CLOUDTRAIL_FIELDS.awsRegion)),
-    eventSource: shown(readField<string>(record, CLOUDTRAIL_FIELDS.eventSource)),
+    operation: shown(readField<string>(record, CLOUDTRAIL_FIELDS.operation)),
+    actor: shown(readField<string>(record, CLOUDTRAIL_FIELDS.actor)),
+    sourceIP: shown(readField<string>(record, CLOUDTRAIL_FIELDS.sourceIP)),
+    region: shown(readField<string>(record, CLOUDTRAIL_FIELDS.region)),
+    service: shown(readField<string>(record, CLOUDTRAIL_FIELDS.service)),
   },
 });
 
@@ -100,13 +106,20 @@ export interface DnsValues {
   source: string;
   instance: string | null;
   sourceNotProvided: boolean;
+  region: string;
+  groups: Record<"sourceIP" | "region", Shown>;
 }
 
-export const dnsValues = (record: LoadedRecord, { text }: Once): DnsValues => ({
+export const dnsValues = (record: LoadedRecord, { text, shown }: Once): DnsValues => ({
   queryName: text(queryNameOf(record)),
   source: text(sourceAddressOf(record)),
   instance: text(instanceOf(record)),
   sourceNotProvided: isNotProvided(record, DNS_FIELDS.srcAddr),
+  region: text(regionOf(record)),
+  groups: {
+    sourceIP: shown(readField<string>(record, DNS_FIELDS.srcAddr)),
+    region: shown(readField<string>(record, DNS_FIELDS.region)),
+  },
 });
 
 export interface FlowValues {
@@ -116,14 +129,17 @@ export interface FlowValues {
   action: string;
   /** For either end of the connection. */
   addressNotProvided: boolean;
+  /** Only the address that the connection comes from. */
+  groups: Record<"sourceIP", Shown>;
 }
 
-export const flowValues = (record: LoadedRecord, { text }: Once): FlowValues => ({
+export const flowValues = (record: LoadedRecord, { text, shown }: Once): FlowValues => ({
   source: text(flowSourceOf(record)),
   target: text(flowTargetOf(record)),
   targetPort: flowTargetPortOf(record),
   action: text(flowActionOf(record)),
   addressNotProvided: isNotProvided(record, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr),
+  groups: { sourceIP: shown(readField<string>(record, FLOW_FIELDS.srcAddr)) },
 });
 
 export interface S3Values {
@@ -133,15 +149,27 @@ export interface S3Values {
   source: string;
   failed: boolean;
   sourceNotProvided: boolean;
+  actor: string;
+  userAgent: string;
+  readOnly: boolean | null;
+  groups: Record<"operation" | "actor" | "sourceIP", Shown>;
 }
 
-export const s3Values = (record: LoadedRecord, { text }: Once): S3Values => ({
+export const s3Values = (record: LoadedRecord, { text, shown }: Once): S3Values => ({
   bucket: text(bucketOf(record)),
   key: text(keyOf(record)),
   operation: text(s3OperationOf(record)),
   source: text(s3SourceOf(record)),
   failed: isFailure(record),
   sourceNotProvided: isNotProvided(record, S3_FIELDS.remoteIp),
+  actor: text(requesterOf(record) ?? ""),
+  userAgent: text(userAgentOf(record)),
+  readOnly: readOnlyOf(record),
+  groups: {
+    operation: shown(readField<string>(record, S3_FIELDS.operation)),
+    actor: shown(readField<string>(record, S3_FIELDS.requester)),
+    sourceIP: shown(readField<string>(record, S3_FIELDS.remoteIp)),
+  },
 });
 
 export interface FindingValues {
@@ -151,6 +179,8 @@ export interface FindingValues {
   title: string;
   description: string;
   resourceType: string | null;
+  /** The OCSF level, 0 when it is unknown. */
+  level: number;
   score: number;
 }
 
@@ -161,5 +191,6 @@ export const findingValues = (record: LoadedRecord, { text }: Once): FindingValu
   title: text(titleOf(record)),
   description: text(descriptionOf(record)),
   resourceType: text(resourceTypeOf(record)),
+  level: severityLevelOf(record),
   score: scoreOf(record),
 });

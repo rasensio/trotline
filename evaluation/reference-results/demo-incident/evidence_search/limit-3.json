@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 3,
   "events": [
     {
@@ -22,19 +28,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "ab1c930272d2d72b23d00dd6b90a2198"
       },
       "eventTime": "2026-11-16T00:00:03Z",
-      "eventSource": "s3.amazonaws.com",
-      "eventName": "GetObject",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "10.20.1.15",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
       "eventCategory": "Data",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -78,19 +86,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "9b6b0fdc7d0a2372efc6e00c8e27aada"
       },
       "eventTime": "2026-11-16T00:10:00Z",
-      "eventSource": "ec2.amazonaws.com",
-      "eventName": "DescribeVolumes",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "10.20.1.40",
+      "service": "ec2.amazonaws.com",
+      "operation": "DescribeVolumes",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.40",
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+      "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {
@@ -127,19 +137,21 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "fd33b129d8848ffe7ed59b3e662df707"
       },
       "eventTime": "2026-11-16T00:10:04Z",
-      "eventSource": "ec2.amazonaws.com",
-      "eventName": "CreateSnapshot",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "10.20.1.40",
+      "service": "ec2.amazonaws.com",
+      "operation": "CreateSnapshot",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.40",
       "userAgent": "Boto3/1.40.0 os/linux lang/python",
       "eventCategory": "Management",
       "readOnly": false,
       "errorCode": null,
-      "principal": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+      "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
       "accessKeyId": null,
       "recipientAccountId": "444455556666",
       "raw": {

@@ -14,7 +14,13 @@
       }
     ]
   },
-  "mode": "eventName",
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
+  "mode": "operation",
   "buckets": [
     {
       "key": "DeleteObject",

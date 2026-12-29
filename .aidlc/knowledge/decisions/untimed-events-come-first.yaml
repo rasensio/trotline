@@ -1,0 +1,10 @@
+id: untimed-events-come-first
+type: decision
+name: Events without a usable time come first
+description: At the end of the list a limit would cut them off unseen. All others are ordered by the
+  moment, and equal moments keep the order of the sources and files.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T00:18:19.435Z

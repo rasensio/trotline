@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
   "count": 4,
   "events": [
     {
@@ -22,19 +28,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "978c8a89d7bb0937da55eac3baf3b225"
       },
       "eventTime": "2026-08-28T16:14:38Z",
-      "eventSource": "iam.amazonaws.com",
-      "eventName": "ListUsers",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "iam.amazonaws.com",
+      "operation": "ListUsers",
+      "region": "us-east-1",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -75,19 +83,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "c7c0582fb4c57b1d7d0543194a141628"
       },
       "eventTime": "2026-08-28T16:14:39Z",
-      "eventSource": "iam.amazonaws.com",
-      "eventName": "ListRoles",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "iam.amazonaws.com",
+      "operation": "ListRoles",
+      "region": "us-east-1",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-roles",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -128,19 +138,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "91f66c4efeae1a4438708150ad0ee4cd"
       },
       "eventTime": "2026-08-28T16:14:40Z",
-      "eventSource": "iam.amazonaws.com",
-      "eventName": "ListAttachedUserPolicies",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "iam.amazonaws.com",
+      "operation": "ListAttachedUserPolicies",
+      "region": "us-east-1",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-attached-user-policies",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {
@@ -183,19 +195,21 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "17772193991bbab88eaae6e0b8f78a1e"
       },
       "eventTime": "2026-08-28T16:14:41Z",
-      "eventSource": "iam.amazonaws.com",
-      "eventName": "ListAccessKeys",
-      "awsRegion": "us-east-1",
-      "sourceIPAddress": "198.51.100.42",
+      "service": "iam.amazonaws.com",
+      "operation": "ListAccessKeys",
+      "region": "us-east-1",
+      "sourceIP": "198.51.100.42",
       "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-access-keys",
       "eventCategory": "Management",
       "readOnly": true,
       "errorCode": null,
-      "principal": "arn:aws:iam::111122223333:user/ci-deploy-svc",
+      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
       "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
       "recipientAccountId": "111122223333",
       "raw": {

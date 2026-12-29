@@ -1,0 +1,62 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
+  "mode": "service",
+  "buckets": [
+    {
+      "key": "s3.amazonaws.com",
+      "count": 376
+    },
+    {
+      "key": "ec2.amazonaws.com",
+      "count": 67
+    },
+    {
+      "key": "iam.amazonaws.com",
+      "count": 33
+    },
+    {
+      "key": "lambda.amazonaws.com",
+      "count": 26
+    },
+    {
+      "key": "signin.amazonaws.com",
+      "count": 23
+    },
+    {
+      "key": "sts.amazonaws.com",
+      "count": 9
+    },
+    {
+      "key": "logs.amazonaws.com",
+      "count": 9
+    },
+    {
+      "key": "organizations.amazonaws.com",
+      "count": 1
+    },
+    {
+      "key": "cloudtrail.amazonaws.com",
+      "count": 1
+    }
+  ]
+}

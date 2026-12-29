@@ -12,7 +12,8 @@ import {
   runQueries,
 } from "../reference-results.js";
 import { updateReferenceResults } from "../update-reference-results.js";
-import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import { KIND_OF, LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import type { ResourceType } from "../../tools/src/types.js";
 
 const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 
@@ -20,50 +21,53 @@ const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 const CHOICES: Record<string, string[]> = {
   evidence_aggregate: ["mode"],
   get_original: ["id"],
-  query_state: ["kind"],
+  inventory_search: ["type"],
   catalog_lookup: ["event", "techniqueId", "tacticId"],
 };
 
 /** Parameters the tools accept but ignore today. */
 const NO_EFFECT: Record<string, string[]> = {
   evidence_aggregate: ["limit"],
-  query_state: ["region"],
+  inventory_search: ["region"],
 };
 
 /** The fields each tool's `contains` looks in. */
 const CONTAINS_FIELDS: Record<string, string[]> = {
-  evidence_search: ["eventName", "principal", "userAgent", "sourceIPAddress"],
+  evidence_search: ["operation", "actor", "userAgent", "sourceIP"],
   list_findings: ["type", "title", "description"],
   dns_search: ["queryName"],
   network_search: ["srcAddr", "dstAddr", "dstPort"],
-  s3_access_search: ["bucket", "key", "operation"],
+  data_access_search: ["bucket", "key", "operation"],
 };
 
 /** Filters that ignore upper and lower case. */
 const ANY_CASE: [tool: string, name: string][] = [
-  ["evidence_search", "principal"],
+  ["evidence_search", "actor"],
   ["evidence_search", "contains"],
-  ["evidence_aggregate", "principal"],
+  ["evidence_aggregate", "actor"],
   ["evidence_aggregate", "contains"],
   ["list_findings", "type"],
   ["list_findings", "resourceType"],
   ["list_findings", "contains"],
   ["dns_search", "contains"],
-  ["s3_access_search", "contains"],
+  ["data_access_search", "contains"],
 ];
 
 /** Answers that are empty today, and correctly so. */
 const EMPTY = [
+  "demo-incident/data_access_search/errors-only.json",
+  "demo-incident/evidence_search/every-class-gap.json",
+  "demo-incident/evidence_search/without-the-filter.json",
   "demo-incident/get_original/unknown-id.json",
   "demo-incident/network_search/action-reject.json",
-  "demo-incident/s3_access_search/errors-only.json",
+  "sample-incident/evidence_search/without-the-filter.json",
   "sample-incident/get_original/unknown-id.json",
-  "sample-incident/query_state/ec2-instances-selector.json",
-  "sample-incident/query_state/ec2-instances.json",
-  "sample-incident/query_state/iam-access-keys-selector.json",
-  "sample-incident/query_state/iam-access-keys.json",
-  "sample-incident/query_state/iam-roles-selector.json",
-  "sample-incident/query_state/iam-roles.json",
+  "sample-incident/inventory_search/credential-selector.json",
+  "sample-incident/inventory_search/credential.json",
+  "sample-incident/inventory_search/host-selector.json",
+  "sample-incident/inventory_search/host.json",
+  "sample-incident/inventory_search/role-selector.json",
+  "sample-incident/inventory_search/role.json",
 ];
 
 interface Answer {
@@ -94,6 +98,9 @@ const client = await connect("sample-incident");
 const { tools } = await client.listTools();
 await client.close();
 
+/** Levels are an order, and the bundles do not hold findings of each one. aws-answers.test.ts tests them all. */
+const ANY_LEVEL = ["minSeverity"];
+
 interface Parameter {
   tool: string;
   name: string;
@@ -105,7 +112,7 @@ const parameters: Parameter[] = tools.flatMap((tool) =>
   Object.entries(tool.inputSchema.properties ?? {}).map(([name, schema]) => ({
     tool: tool.name,
     name,
-    values: name === "mutatingOnly" ? [true, false] : (schema as { enum?: unknown[] }).enum,
+    values: name === "mutatingOnly" ? [true, false] : ANY_LEVEL.includes(name) ? undefined : (schema as { enum?: unknown[] }).enum,
   })),
 );
 const filters = parameters.filter(
@@ -236,7 +243,7 @@ describe("stored results", () => {
     const seen = new Map<string, Set<string>>();
     for (const q of referenceQueries.filter((q) => q.bundle === bundle)) {
       const a = stored(q);
-      const key = q.tool === "query_state" ? `state ${q.arguments.kind}` : q.tool;
+      const key = q.tool === "inventory_search" ? `state ${KIND_OF[q.arguments.type as ResourceType]}` : q.tool;
       const records = seen.get(key) ?? new Set<string>();
       for (const r of [...(a.events ?? []), ...(a.findings ?? []), ...(a.records ?? [])]) {
         records.add(JSON.stringify("raw" in r ? r.raw : (r as { attributes: unknown }).attributes));
@@ -251,7 +258,7 @@ describe("stored results", () => {
       list_findings: JSON.parse(read("findings.json")) as unknown[],
       dns_search: lines("dns-queries.jsonl"),
       network_search: lines("flow-logs.jsonl"),
-      s3_access_search: lines("s3-access.jsonl"),
+      data_access_search: lines("s3-access.jsonl"),
     };
     for (const [kind, records] of Object.entries(JSON.parse(read("account-state.json")) as Record<string, unknown[]>)) {
       evidence[`state ${kind}`] = records;
@@ -308,7 +315,7 @@ describe("comparison", () => {
         ["unexpected", unexpected],
       ]);
       const message = describeDifferences(differences);
-      expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000}');
+      expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000,"classes":["sign-in","api-activity","user-change","role-change"]}');
       const line = text.split("\n").findIndex((l) => l.includes('"count": 5,')) + 1;
       expect(message).toContain(`${RESULTS_DIR}/${changed}:${line}\n  stored:    "count": 6,\n  current:   "count": 5,`);
       expect(message).toContain(

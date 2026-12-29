@@ -38,13 +38,18 @@ describe("the generated bundle", () => {
     }
     await client.close();
     const tools = new Set(expected.map((search) => search.tool));
-    expect([...tools].sort()).toEqual(["dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search", "s3_access_search"]);
+    expect([...tools].sort()).toEqual(["data_access_search", "dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search"]);
     for (const tool of tools) {
       const counts = expected.filter((search) => search.tool === tool).map((search) => search.count);
       expect(Math.min(...counts), tool).toBe(0);
       expect(Math.max(...counts), tool).toBeGreaterThan(0);
     }
     expect(expected.some((search) => search.hides)).toBe(true);
+
+    // Over all classes too, and for one actor (20261227-neutral-tools/AC-27).
+    const everyClass = expected.filter(({ tool, arguments: args }) => tool.startsWith("evidence_") && !("classes" in args));
+    expect(everyClass.filter(({ arguments: args }) => "actor" in args).map(({ tool }) => tool)).toEqual(["evidence_search", "evidence_search", "evidence_aggregate"]);
+    expect(everyClass.find(({ arguments: args }) => args.mode === "sourceIP")?.count).toBe(SMALL.cloudTrail + SMALL.dns + SMALL.flowLogs + SMALL.s3Access);
   });
 
   it(`has the planned number of records, and the size of those in the sample (${ac(11)})`, () => {

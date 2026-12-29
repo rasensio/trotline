@@ -16,39 +16,39 @@ describe("LocalBundleBackend.searchEvents", () => {
     const events = await backend().searchEvents({});
     expect(events.length).toBe(8);
     // sorted ascending: first is the 02:55 baseline InvokeModel
-    expect(events[0].eventName).toBe("InvokeModel");
+    expect(events[0].operation).toBe("InvokeModel");
     expect(events[0].eventTime).toBe("2025-01-15T02:55:00Z");
   });
 
-  it("filters by eventName", async () => {
-    const events = await backend().searchEvents({ eventName: "CreateAccessKey" });
+  it("filters by operation", async () => {
+    const events = await backend().searchEvents({ operation: "CreateAccessKey" });
     expect(events).toHaveLength(1);
-    expect(events[0].principal).toContain("ci-deploy-svc");
+    expect(events[0].actor).toContain("ci-deploy-svc");
   });
 
   it("filters mutatingOnly", async () => {
     const events = await backend().searchEvents({ mutatingOnly: true });
-    const names = events.map((e) => e.eventName).sort();
+    const names = events.map((e) => e.operation).sort();
     expect(names).toEqual(["AttachUserPolicy", "CreateAccessKey", "DeleteObject"]);
   });
 
   it("filters errorsOnly (denied probes)", async () => {
     const events = await backend().searchEvents({ errorsOnly: true });
     expect(events).toHaveLength(1);
-    expect(events[0].eventName).toBe("ListAccounts");
+    expect(events[0].operation).toBe("ListAccounts");
     expect(events[0].errorCode).toBe("AccessDenied");
   });
 
   it("filters by sourceIP", async () => {
     const events = await backend().searchEvents({ sourceIP: "203.0.113.17" });
     expect(events).toHaveLength(1);
-    expect(events[0].eventName).toBe("DeleteObject");
+    expect(events[0].operation).toBe("DeleteObject");
   });
 
   it("free-text contains matches user agent", async () => {
     const events = await backend().searchEvents({ contains: "aiobotocore" });
     expect(events).toHaveLength(1);
-    expect(events[0].eventName).toBe("DeleteObject");
+    expect(events[0].operation).toBe("DeleteObject");
   });
 
   it("filters by time window", async () => {
@@ -56,7 +56,7 @@ describe("LocalBundleBackend.searchEvents", () => {
       since: "2025-01-15T03:00:00Z",
       until: "2025-01-15T03:20:00Z",
     });
-    const names = events.map((e) => e.eventName).sort();
+    const names = events.map((e) => e.operation).sort();
     expect(names).toEqual(["GetCallerIdentity", "ListAccounts", "ListUsers"]);
   });
 
@@ -65,9 +65,9 @@ describe("LocalBundleBackend.searchEvents", () => {
     expect(events).toHaveLength(2);
   });
 
-  it("extracts principal from assumed-role arn", async () => {
-    const events = await backend().searchEvents({ eventName: "InvokeModel" });
-    expect(events[0].principal).toContain("app-backend-role");
+  it("extracts actor from assumed-role arn", async () => {
+    const events = await backend().searchEvents({ operation: "InvokeModel" });
+    expect(events[0].actor).toContain("app-backend-role");
   });
 });
 
@@ -79,33 +79,42 @@ describe("LocalBundleBackend.aggregateEvents", () => {
     expect(buckets[0].count).toBe(5);
   });
 
-  it("aggregates by eventSource with a filter", async () => {
-    const buckets = await backend().aggregateEvents("eventSource", { mutatingOnly: true }, () => "inScope");
+  it("aggregates by service with a filter", async () => {
+    const buckets = await backend().aggregateEvents("service", { mutatingOnly: true }, () => "inScope");
     const iam = buckets.find((b) => b.key === "iam.amazonaws.com");
     expect(iam?.count).toBe(2);
   });
 });
 
 describe("LocalBundleBackend.queryState", () => {
-  it("lists iam-users", async () => {
-    const users = await backend().queryState("iam-users");
+  it("lists users", async () => {
+    const users = await backend().queryState("user");
     expect(users.map((u) => u.id).sort()).toEqual(["backup-monitor-svc", "ci-deploy-svc"]);
   });
 
-  it("filters iam-users by selector", async () => {
-    const users = await backend().queryState("iam-users", "backup-monitor-svc");
+  it("filters users by selector", async () => {
+    const users = await backend().queryState("user", "backup-monitor-svc");
     expect(users).toHaveLength(1);
     expect(users[0].attributes.purpose).toBe("attacker-created");
   });
 
-  it("returns [] for unknown kind", async () => {
-    expect(await backend().queryState("nope")).toEqual([]);
+  it("returns [] for a type that the snapshot does not hold", async () => {
+    expect(await backend().queryState("host")).toEqual([]);
+  });
+
+  // 20261227-neutral-tools/AC-15
+  it("gives each record its neutral type and the name that the source uses", async () => {
+    for (const [type, kind] of [["user", "iam-users"], ["data-store", "s3-buckets"]] as const) {
+      const records = await backend().queryState(type);
+      expect(records).toHaveLength(2);
+      for (const record of records) expect(record).toMatchObject({ type, kind });
+    }
   });
 });
 
 describe("LocalBundleBackend.listFindings", () => {
   it("returns empty array (visibility gap)", async () => {
-    expect(await backend().listFindings()).toEqual({ total: 0, findings: [] });
+    expect(await backend().listFindings()).toEqual({ total: 0, unknownSeverityLeftOut: 0, findings: [] });
   });
 });
 

@@ -166,6 +166,8 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
 
   // --- What the queries must find, worked out from the plan ---
   const NOTHING = "no-record-holds-this";
+  /** The classes that CloudTrail holds. */
+  const CALLS = ["sign-in", "api-activity", "user-change", "role-change"];
   const shown = (count: number, limit = DEFAULT_LIMIT) => Math.min(count, limit);
   const listed = (tool: string, many: Record<string, unknown>, all: number, matching: number): Expected => [
     { tool, arguments: { contains: NOTHING }, count: 0 },
@@ -174,22 +176,37 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     { tool, arguments: { limit: HIGHEST_LIMIT }, count: shown(all, HIGHEST_LIMIT) },
   ];
   const invoked = countOf(plan.cloudTrail, cloudTrail, (r) => `${r.eventName} ${r.userAgent}`.toLowerCase().includes("invokemodel"));
-  const aggregated = ["eventName", "principal", "sourceIP", "region", "eventSource"].flatMap((mode): Expected => [
-    { tool: "evidence_aggregate", arguments: { mode }, count: plan.cloudTrail },
-    { tool: "evidence_aggregate", arguments: { mode, contains: "invokemodel" }, count: invoked },
+  const aggregated = ["operation", "actor", "sourceIP", "region", "service"].flatMap((mode): Expected => [
+    { tool: "evidence_aggregate", arguments: { mode, classes: CALLS }, count: plan.cloudTrail },
+    { tool: "evidence_aggregate", arguments: { mode, classes: CALLS, contains: "invokemodel" }, count: invoked },
   ]);
+  // Over all classes. A field that a class does not have leaves the class out.
+  const { cloudTrail: calls, s3Access: requests, dns: lookups, flowLogs: connections } = plan;
+  const ACTOR = "app-backend";
+  const ofActor =
+    countOf(calls, cloudTrail, (r) => String((r.userIdentity as Fields | undefined)?.arn).includes(ACTOR)) +
+    countOf(requests, s3Access, (r) => String(r.requester).includes(ACTOR));
+  const all = calls + requests + lookups + connections;
+  const inGroups = { operation: calls + requests, actor: calls + requests, sourceIP: all, region: calls + lookups, service: calls };
+  const everyClass: Expected = [
+    ...listed("evidence_search", { actor: ACTOR }, all, ofActor),
+    ...Object.entries(inGroups).map(([mode, count]) => ({ tool: "evidence_aggregate", arguments: { mode }, count })),
+    { tool: "evidence_aggregate", arguments: { mode: "sourceIP", actor: ACTOR }, count: ofActor },
+  ];
   return [
+    ...everyClass,
     ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
       ...search,
+      arguments: { ...search.arguments, classes: CALLS },
       // Only a full answer is sure to hold one of them.
       hides: search.count === HIGHEST_LIMIT,
     })),
     ...aggregated,
-    { tool: "evidence_aggregate", arguments: { mode: "eventName", contains: NOTHING }, count: 0 },
+    { tool: "evidence_aggregate", arguments: { mode: "operation", contains: NOTHING }, count: 0 },
     ...listed("dns_search", { contains: "GUARDDUTY" }, plan.dns, countOf(plan.dns, dns, (r) => String(r.query_name).includes("guardduty"))),
     ...listed("network_search", { action: "REJECT" }, plan.flowLogs, countOf(plan.flowLogs, flowLogs, (r) => r.action === "REJECT")),
-    ...listed("s3_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
-    ...listed("list_findings", { minSeverity: 8 }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 8)),
+    ...listed("data_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
+    ...listed("list_findings", { minSeverity: "High" }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 7)),
   ];
 }
 
@@ -252,7 +269,7 @@ export async function measure(folder: string, expected: Expected): Promise<Measu
   let loadingMs: number;
   try {
     // The lookup of an unknown ID reads all five sources.
-    await ask("query_state", { kind: "iam-users" });
+    await ask("inventory_search", { type: "user" });
     await ask("get_original", { id: "unknown" });
     loadingMs = performance.now() - start;
     for (const search of expected) {

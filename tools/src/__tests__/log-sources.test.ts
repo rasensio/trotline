@@ -60,6 +60,7 @@ describe("LocalBundleBackend findings (raw GuardDuty shape)", () => {
     expect(f.length).toBeGreaterThan(0);
     const cc = f.find((x) => x.type.includes("C&CActivity"));
     expect(cc).toBeTruthy();
-    expect(cc!.severity).toBeGreaterThanOrEqual(7);
+    expect(cc!.severity).toBe("High");
+    expect(cc!.vendorScore).toBeGreaterThanOrEqual(7);
   });
 });

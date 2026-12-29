@@ -1,0 +1,85 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "accountState",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 15
+      }
+    ]
+  },
+  "type": "host",
+  "count": 4,
+  "records": [
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "type": "host",
+      "kind": "ec2-instances",
+      "id": "i-0demo0000000web1",
+      "region": "us-east-1",
+      "attributes": {
+        "id": "i-0demo0000000web1",
+        "region": "us-east-1",
+        "type": "t3.large",
+        "state": "running",
+        "privateIp": "10.20.1.15",
+        "launched": "2026-08-04T12:00:00Z"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "type": "host",
+      "kind": "ec2-instances",
+      "id": "i-0demo00000000001",
+      "region": "us-west-2",
+      "attributes": {
+        "id": "i-0demo00000000001",
+        "region": "us-west-2",
+        "type": "g5.12xlarge",
+        "state": "running",
+        "privateIp": "10.40.2.21",
+        "launched": "2026-11-17T21:33:29Z",
+        "subnetFlowLogs": true
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "type": "host",
+      "kind": "ec2-instances",
+      "id": "i-0demo00000000002",
+      "region": "us-west-2",
+      "attributes": {
+        "id": "i-0demo00000000002",
+        "region": "us-west-2",
+        "type": "g5.12xlarge",
+        "state": "running",
+        "privateIp": "10.40.2.22",
+        "launched": "2026-11-17T21:33:38Z",
+        "subnetFlowLogs": true
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "type": "host",
+      "kind": "ec2-instances",
+      "id": "i-0demo00000000003",
+      "region": "us-west-2",
+      "attributes": {
+        "id": "i-0demo00000000003",
+        "region": "us-west-2",
+        "type": "g5.12xlarge",
+        "state": "running",
+        "privateIp": "10.40.9.23",
+        "launched": "2026-11-17T21:33:48Z",
+        "subnetFlowLogs": false
+      }
+    }
+  ]
+}

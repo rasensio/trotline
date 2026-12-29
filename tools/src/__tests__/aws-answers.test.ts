@@ -90,17 +90,19 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await search([event])).toEqual([
       {
         ...ACCOUNT_SCOPE,
+        class: "api-activity",
+        source: "cloudTrail",
         original,
         eventTime: "2026-08-28T12:00:00Z",
-        eventSource: "ec2.amazonaws.com",
-        eventName: "RunInstances",
-        awsRegion: "us-east-1",
-        sourceIPAddress: "198.51.100.10",
+        service: "ec2.amazonaws.com",
+        operation: "RunInstances",
+        region: "us-east-1",
+        sourceIP: "198.51.100.10",
         userAgent: "example-agent",
         eventCategory: "Data",
         readOnly: false,
         errorCode: "Refused",
-        principal: "arn:aws:iam::111122223333:user/alex",
+        actor: "arn:aws:iam::111122223333:user/alex",
         accessKeyId: "AKIAEXAMPLE",
         recipientAccountId: "111122223333",
         raw: event,
@@ -129,8 +131,8 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
       [{ type: "d" }, "d"],
       [{}, NOT_PROVIDED],
     ];
-    for (const [userIdentity, principal] of callers) {
-      for (const kind of [signIn, event]) expect((await search([{ ...kind, userIdentity }]))[0].principal).toBe(principal);
+    for (const [userIdentity, actor] of callers) {
+      for (const kind of [signIn, event]) expect((await search([{ ...kind, userIdentity }]))[0].actor).toBe(actor);
     }
     const [answer] = await search([{ ...signIn, userIdentity: { accessKeyId: "key" } }]);
     expect(answer.accessKeyId).toBe("key");
@@ -143,11 +145,11 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     const gaps = { ...without(event, "eventName", "sourceIPAddress", "userIdentity"), eventID: "3" };
     expect(await ids([event, same, gaps], { contains: NOT_PROVIDED })).toEqual(["2"]);
     // These filters find both, and the list tells them apart (20261227-evidence-honesty/AC-9).
-    for (const args of [{ principal: NOT_PROVIDED }, { eventName: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
+    for (const args of [{ actor: NOT_PROVIDED }, { operation: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
       const found = await search([event, same, gaps], args);
       expect(found.map((e) => [e.raw.eventID, e.notProvided]), JSON.stringify(args)).toEqual([
         ["2", undefined],
-        ["3", ["eventName", "sourceIPAddress", "principal"]],
+        ["3", ["operation", "sourceIP", "actor"]],
       ]);
     }
   });
@@ -244,7 +246,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   it("refuse an `errorsOnly` that is no boolean, without internals", async () => {
     for (const tool of ["evidence_search", "evidence_aggregate"]) {
       for (const errorsOnly of ["true", 1, null, { status_id: 2 }]) {
-        const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "eventName", errorsOnly });
+        const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "operation", errorsOnly });
         expect(error, `${tool} ${JSON.stringify(errorsOnly)}`).toContain("errorsOnly");
         expect(error).not.toMatch(/node_modules|\n\s+at /);
       }
@@ -252,12 +254,12 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   });
 
   // Passes before and after the change.
-  it("leave `errorsOnly` of `s3_access_search` to the HTTP error (20261228-failed-sign-ins-in-errors-only/AC-10)", async () => {
+  it("leave `errorsOnly` of `data_access_search` to the HTTP error (20261228-failed-sign-ins-in-errors-only/AC-10)", async () => {
     const request = (request_id: string, http_status: string, error_code: string) => ({
       time: "[16/Nov/2026:00:00:03 +0000]", bucket: "example", operation: "REST.GET.OBJECT", request_id, http_status, error_code,
     });
     const log = lines(request("ok", "200", "-"), request("denied", "403", "AccessDenied"));
-    const { records } = await ask("s3-access.jsonl", log, "s3_access_search", { errorsOnly: true });
+    const { records } = await ask("s3-access.jsonl", log, "data_access_search", { errorsOnly: true });
     expect(records.map((r: Json) => r.raw.request_id)).toEqual(["denied"]);
   });
 
@@ -270,15 +272,15 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     ]);
   });
 
-  it("keep the order of the time as text, and the text itself", async () => {
+  it("are in the order of the moment, and keep the time as text (20261227-neutral-tools/AC-9)", async () => {
     const at = (eventID: string, eventTime: string) => ({ ...event, eventID, eventTime });
-    // As instants the order is 3, 2, 1.
+    // As text the order is 1, 2, 3.
     const records = [at("2", "2026-08-28T12:00:00.500Z"), at("1", "2026-08-28T11:59:00-04:00"), at("3", "2026-08-28T14:00:00+04:00")];
     const events = await search(records);
     expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([
-      ["1", "2026-08-28T11:59:00-04:00"],
-      ["2", "2026-08-28T12:00:00.500Z"],
       ["3", "2026-08-28T14:00:00+04:00"],
+      ["2", "2026-08-28T12:00:00.500Z"],
+      ["1", "2026-08-28T11:59:00-04:00"],
     ]);
     // A time filter compares instants.
     expect(await ids(records, { until: "2026-08-28T12:00:00Z" })).toEqual(["3"]);
@@ -300,24 +302,24 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     it("return an event whose time is not text, without a usable time", async () => {
       const records = [event, { ...event, eventID: "2", eventTime: 2026 }, { ...event, eventID: "3", eventTime: ["2026"] }];
       const events = await search(records);
-      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["3", NOT_READABLE], ["2", "2026"], ["1", event.eventTime]]);
+      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["2", "2026"], ["3", NOT_READABLE], ["1", event.eventTime]]);
       expect(await ids(records, SINCE)).toEqual(["1"]);
     });
 
     it("treat a list or an object as unreadable, and a number as text", async () => {
       const [list] = await search([{ ...event, eventName: ["a"], awsRegion: {}, userAgent: [], errorCode: {}, recipientAccountId: ["1"] }]);
       expect(list).toMatchObject({
-        eventName: NOT_READABLE, awsRegion: NOT_READABLE, userAgent: NOT_READABLE, errorCode: null, recipientAccountId: NOT_READABLE,
+        operation: NOT_READABLE, region: NOT_READABLE, userAgent: NOT_READABLE, errorCode: null, recipientAccountId: NOT_READABLE,
       });
       const [numbers] = await search([{ ...event, eventName: 42, errorCode: 403, eventCategory: 1, userIdentity: { userName: 7 } }]);
-      expect(numbers).toMatchObject({ eventName: "42", errorCode: "403", eventCategory: "1", principal: "7" });
+      expect(numbers).toMatchObject({ operation: "42", errorCode: "403", eventCategory: "1", actor: "7" });
     });
 
     it("treat empty text as missing", async () => {
       const userIdentity = { arn: "", userName: "alex", accessKeyId: "" };
       const [answer] = await search([{ ...event, errorCode: "", recipientAccountId: "", eventCategory: "", userIdentity }]);
       expect(answer).toMatchObject({
-        errorCode: null, recipientAccountId: NOT_PROVIDED, eventCategory: NOT_PROVIDED, principal: "alex", accessKeyId: null,
+        errorCode: null, recipientAccountId: NOT_PROVIDED, eventCategory: NOT_PROVIDED, actor: "alex", accessKeyId: null,
       });
     });
   });
@@ -466,7 +468,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
     operation: "REST.GET.OBJECT", key: "report.csv", http_status: "403", error_code: "AccessDenied", bytes_sent: "300", user_agent: "example-agent",
   };
   const search = async (records: unknown[], args?: Json): Promise<Json[]> =>
-    (await ask("s3-access.jsonl", lines(...records), "s3_access_search", args)).records;
+    (await ask("s3-access.jsonl", lines(...records), "data_access_search", args)).records;
 
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const numbers = { ...request, http_status: 403, bytes_sent: 300 };
@@ -555,7 +557,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       {
         ...ACCOUNT_SCOPE,
         original,
-        id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+        id: "1", type: "Recon:EC2/Portscan", severity: "Medium", vendorScore: 5.5, title: "Example title", description: "Example description",
         region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z", raw: finding,
       },
     ]);
@@ -567,23 +569,48 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       resource: "AccessKey", createdAt: "2026-08-27T12:00:00Z",
     };
     const [answer] = await search([{ ...finding, ...lower }]);
-    expect(without(answer, "raw", "original")).toEqual({ ...ACCOUNT_SCOPE, ...lower, severity: 8 });
+    expect(without(answer, "raw", "original")).toEqual({ ...ACCOUNT_SCOPE, ...lower, severity: "High", vendorScore: 8 });
   });
 
   it("name the gaps of the finding", async () => {
     // Without a time as well, so this also shows that such a finding is returned.
     expect(await search([{}])).toEqual([
-      { ...UNKNOWN_SCOPE, original, ...lacks("id", "type", "severity", "title", "description", "region", "resource", "createdAt"), raw: {} },
+      { ...UNKNOWN_SCOPE, original, severity: "Unknown", ...lacks("id", "type", "vendorScore", "title", "description", "region", "resource", "createdAt"), raw: {} },
     ]);
   });
 
-  it("come with the highest score first, and in the order of the file for the same score", async () => {
-    // 7.2 and 8.5 have the same level in OCSF.
+  it("come with the highest level first, then the highest score, and in the order of the file for the same score (20261227-neutral-tools/AC-18)", async () => {
     const all = [["a", 7.2], ["b", 8.5], ["c", 7.2], ["d", undefined], ["e", 9]].map(([Id, Severity]) => ({ ...finding, Id, Severity }));
     expect(await ids(all)).toEqual(["e", "b", "a", "c", "d"]);
     expect(await ids(all, { limit: 2 })).toEqual(["e", "b"]);
-    expect(await ids(all, { minSeverity: 7.2 })).toEqual(["e", "b", "a", "c"]);
-    expect(await ids(all, { minSeverity: 0 })).toEqual(["e", "b", "a", "c", "d"]);
+    expect((await search(all)).map((f) => f.severity)).toEqual(["Critical", "High", "High", "High", "Unknown"]);
+  });
+
+  // 20261227-neutral-tools/AC-17
+  it("of a level and above are kept, and those of unknown severity that this left out are counted", async () => {
+    const all = [["a", 2], ["b", 5], ["c", 8], ["d", 9.5], ["e", 0.5], ["f", undefined]].map(([Id, Severity]) => ({ ...finding, Id, Severity }));
+    const kept = async (args: Json) => {
+      const { findings, unknownSeverityLeftOut } = await list(all, args);
+      return [findings.map((f: Json) => f.id).join(""), unknownSeverityLeftOut];
+    };
+    expect(await kept({ minSeverity: "Informational" })).toEqual(["dcba", 2]);
+    expect(await kept({ minSeverity: "Low" })).toEqual(["dcba", 2]);
+    expect(await kept({ minSeverity: "Medium" })).toEqual(["dcb", 2]);
+    expect(await kept({ minSeverity: "High" })).toEqual(["dc", 2]);
+    expect(await kept({ minSeverity: "Critical" })).toEqual(["d", 2]);
+    expect(await kept({ minSeverity: "Fatal" })).toEqual(["", 2]);
+    // Only what this filter left out is counted, and nothing is said when it left out none.
+    expect(await kept({ minSeverity: "High", contains: "no such text" })).toEqual(["", undefined]);
+    expect(await kept({})).toEqual(["dcbaef", undefined]);
+    expect((await list(all, { minSeverity: "Unknown" })).error).toContain("minSeverity");
+    expect((await list(all, { minSeverity: 8 })).error).toContain("minSeverity");
+  });
+
+  // 20261227-neutral-tools/AC-16
+  it("keep a score below the first level, whose level is unknown", async () => {
+    const [answer] = await search([{ ...finding, Severity: 0.5 }]);
+    expect(answer).toMatchObject({ severity: "Unknown", vendorScore: 0.5 });
+    expect(answer).not.toHaveProperty("notProvided");
   });
 
   it("count the findings of the region in `total`, before the other filters and the limit", async () => {
@@ -643,14 +670,14 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
         const lower = { id: gap, type: gap, severity: gap, title: gap, description: gap, region: gap, resource: gap };
         const [answer] = await search([{ ...finding, ...lower }]);
         expect(without(answer, "raw", "original"), JSON.stringify(gap)).toEqual({
-          ...ACCOUNT_SCOPE, id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+          ...ACCOUNT_SCOPE, id: "1", type: "Recon:EC2/Portscan", severity: "Medium", vendorScore: 5.5, title: "Example title", description: "Example description",
           region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z",
         });
       }
     });
 
     it("show a score that is no number as unreadable", async () => {
-      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0].severity).toBe(NOT_READABLE);
+      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0]).toMatchObject({ severity: "Unknown", vendorScore: NOT_READABLE, notReadable: ["vendorScore"] });
     });
 
     it("treat a list or an object as unreadable, empty text as missing, and a number as text", async () => {
