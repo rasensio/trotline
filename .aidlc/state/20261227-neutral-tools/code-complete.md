@@ -37,7 +37,7 @@ On macOS with Node 24.15.0:
 - **Build and tests:** both pass, 2,159 tests in 57 files. Before the change there were 2,030 in 52.
 - **Demo tour:** a test runs it to its end, and it reports the same facts as before.
 - **Longest answer:** `evidence_search` with the `limit` of 10 from the prompt gives at most about 48,000 characters, so no limit had to change.
-- **500,000 events:** loading takes 5.7 seconds, and the slowest of 41 searches 0.31 seconds.
+- **500,000 events:** loading takes 5.7 seconds, and the slowest of 41 searches 0.31 seconds. A later run, in review, took 0.54 seconds; `docs/ARCHITECTURE.md` has that one.
 
 ## Not checked yet
 

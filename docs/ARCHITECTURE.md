@@ -255,22 +255,24 @@ memory, so that answers never depend on later changes to the files. `findings.js
 The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
 `npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
 real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
-free disk space, and is not part of `npm test`. The last run:
+free disk space, and is not part of `npm test`. Five runs were measured. This is the one with
+the slowest search:
 
 | What | Result |
 |---|---|
 | Machine | Apple M4 Pro, 24 GB of memory, macOS (Darwin 27.2.0) |
 | Node.js | v24.15.0 |
-| Date | 2026-12-28 |
+| Date | 2026-12-29 (UTC) |
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
-| Loading, until every source was read | 5.7 seconds |
-| Slowest of 41 searches | 0.31 seconds, `evidence_aggregate` with `mode` `sourceIP` and the four CloudTrail classes |
-| Peak memory of the server | 1.3 GB |
+| Loading, until every source was read | 5.6 seconds |
+| Slowest of 41 searches | 0.54 seconds, `evidence_aggregate` with `mode` `sourceIP`, over all classes |
+| Peak memory of the server | 1.1 GB |
 
-The searches include some over all classes, one of them for a single actor, so each of those was
-faster than the slowest one above. Every tenth CloudTrail event holds two invented secrets, so the
+Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
+0.28 to 0.31 seconds, and memory reached 1.3 GB. The searches include some over all classes, one of
+them for a single actor. Every tenth CloudTrail event holds two invented secrets, so the
 times include hiding them. The bundle has 20,000 source addresses. `evidence_aggregate` returns
 every group, so its answer grows with their number: when each of the 450,000 events had an address
 of its own, grouping by address took 2.0 seconds, most of it to move the answer of about 30 MB to

@@ -109,3 +109,110 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief carries no compliance check result, so there are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F11: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..4a099f7)
+- **Issue:** The whole change was read again from the merge base, against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **F1 is fixed.** f1be299 adds `.max(EVENT_CLASSES.length)` to `classes` in `tools/src/tools.ts`. The new case in `strict-arguments.test.ts` cites "code-review F1 of 20261227-neutral-tools", accepts seven names and refuses eight, for both tools. The brief says it failed for both tools on the old `tools.ts`. A list of up to seven entries may still repeat a name, which costs nothing.
+  - **Trust boundaries.** They are the ones F2 names, and f1be299 adds none: it changes one schema bound, three test files, the README and two records. 4a099f7 changes only files under `.aidlc/state/20261227-neutral-tools/`.
+  - **The list of scopes.** `evidence_search` and `evidence_aggregate` now share the 20 entries of `scopes.found` among four sources. A source has at most three statuses under one policy, so no status of a source can be pushed out.
+  - **Secrets in the diff.** None found.
+  - **A correction to F2.** F2 says the stored answers use documentation addresses. Some do not: for example `72.176.233.129` in `evaluation/reference-results/sample-incident/evidence_search/every-class-gap.json`. It comes from `evidence/sample-incident/s3-access.jsonl`, which this change does not touch, and it is already in the stored `s3_access_search` answers on `main`. It is an address, not a secret, and not from this change.
+  - **Dependencies.** `git diff --stat main...HEAD` is empty for `evidence/`, `package.json` and the lock file. `npm audit` on b1a0888 reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: The recorded benchmark names a worst case that the latest run does not show [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ARCHITECTURE.md, "Large bundles", the table under "The last run" and the sentence after it
+- **Issue:** `docs/ARCHITECTURE.md` gives "the last run" as 5.7 seconds to load and 0.31 seconds for the slowest of 41 searches, `evidence_aggregate` with `mode` `sourceIP` and the four CloudTrail classes. The next sentence concludes that each search over all classes was faster than that. `npm run benchmark` on the final code (f1be299 or 4a099f7; the brief gives no exit code) reports 5.6 seconds, and 0.54 seconds for the slowest search: `evidence_aggregate` with `{"mode":"sourceIP"}` and no class filter. So in the latest run the slowest search is one over all classes, and it took almost twice the recorded time. AC-27 is still met by a wide margin: the targets are 60 seconds and 2 seconds. Three runs now give 0.30, 0.31 and 0.54 seconds. The document presents one of them as the last, and draws from it a conclusion that does not hold from run to run.
+- **Suggestion:** Record the slowest result seen, with the search and the commit it ran on, and say that runs differ. Drop the sentence that searches over all classes were faster, or say that grouping all classes by source address is the slowest search. No test can show this: the benchmark is not part of `npm test`.
+- **Status:** open
+
+## F13: No findings — adversarial, beyond F12 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 21 commits; f1be299 against F3 and F4
+- **Issue:** What was checked:
+  - **F3 is fixed.** f1be299 asserts in the `evidence_search` branch of `answer-size.test.ts` that each of the seven per-class answers holds fewer than 1000 events, with a comment that cites code-review F3. The test now fails when a class reaches the limit.
+  - **F4 is fixed.** `translate()` in `before-neutral-names.test.ts` goes through `levelFor`, which throws for a score without a level. A new case cites code-review F4: 8 becomes `High`, and 7 throws.
+  - **Check results.** macOS, Node 24.15.0: `npm run build` exit 0 and `npm test` exit 0, 2186 of 2186, on the content of f1be299. Linux, Node 22.24.0, fresh clone of 4a099f7: build and tests exit 0, 2185 passed and 1 skipped. This settles what F5 left unconfirmed for Linux. The three tests added since the first pass account for the count: two for F1, one for F4. The benchmark is F12.
+  - **Criteria.** AC-1 to AC-27 were read against the code again. The paths traced by hand:
+    - A query that leaves out every class it asks for answers `searched: []`, `count: 0` and `notSearched`.
+    - Events without a usable time sort first, and the sort is stable.
+    - The S3 normalizer gives only the activities Read, Write, Delete, List, Unknown and Other, which are the six that `readOnlyOf` handles.
+    - The CloudTrail normalizer never gives class 6005, so the new branch in `readOnlyOf` cannot change a CloudTrail answer.
+  - **Frozen answers.** `git log` shows only 6b122ea for `evaluation/before-neutral-names/`.
+  - **Hunk tracing.** Each hunk of f1be299 traces to F1, F3, F4, F7 or F8. 4a099f7 adds the first-pass findings and entry 18. No untraced hunk.
+  - **A small point, not a defect.** The comment "(code-review F3)" in `answer-size.test.ts` stands eleven lines below "The planted scopes are code-review F3", which is the F3 of `20261227-typed-scopes`. The citation for F1 names its instance; those for F3 and F4 do not.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: F6 is marked `rejected` although its defect stands, and the release plan does not say that a person must decide first [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-tools/code-review.md.review.md, the status of F6; .aidlc/state/20261227-neutral-tools/deployment-record.md, "Steps, in order" and "Checklist"
+- **Issue:** I judged the handling of F6 on my own reading of the prompt, the criteria and the rules.
+  - **Leaving the prompt alone in an unattended run is right.**
+    - AC-20 says "No other wording changes", and `roadmap-item.md` puts "Prompt wording, beyond the tool names it must use to keep working" out of scope.
+    - `.aidlc/resources/rules/departures.md` says "A criterion changed to answer a review finding goes through an amendment too, never rewritten in place", and that unattended a run builds what was agreed.
+    - The fix that F6 suggests would change a criterion, so only a person may order it.
+    - Logging it as an `open-question` with the way to switch is what `.aidlc/resources/rules/unattended.md` asks.
+  - **The defect is real, and I would rate it as the first pass did.**
+    - `workflow/system-prompt.md` line 16 still describes `evidence_search` as a search of CloudTrail events. The sentence AC-20 added, that one search by `actor` covers sign-ins, API calls and data access, follows in the same bullet, so the bullet contradicts itself.
+    - `adapters/claude-code/prompt-preamble.md` line 36 still says "to size CloudTrail queries first".
+    - `adapters/claude-code/prompt.md` carries both.
+  - **`rejected` is not the right word for it.** `.aidlc/skills/aidlc-code-review.md`, step 4, says "A finding you judge wrong is `rejected`". The status line of F6 itself says the sentences are outdated, so the finding was not judged wrong. The skill has no status for a correct finding that waits for a person. A reader who counts statuses in `code-review.md` would take F6 for a dismissed finding.
+  - **The release plan does not carry the question.**
+    - `unattended.md` says an `open-question` reaches a pull request "which autopilot does not merge until a person has answered".
+    - `deployment-record.md` lists four steps that end with "Merge", and its checklist says "Deferred tasks | none".
+    - Nothing in the record names entry 18 or says that the prompt still describes `evidence_search` as a CloudTrail search.
+    - f1be299 corrected this record for F8 and not for F6.
+- **Suggestion:** Keep the prompt as it is until a person has answered entry 18. In `code-review.md`, list F6 as a correct finding left to a person, not as a wrong one. In `deployment-record.md`, add a step before the merge that a person answers entry 18, name the outdated prompt text among the differences that people will notice, and correct "Deferred tasks | none". No test can show this: only records change.
+- **Status:** open
+
+## F15: Entry 18 understates what is outdated and overstates what covers it [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-tools/unattended-stops.md, entry 18
+- **Issue:** A person decides from this entry, so its facts were checked against the files.
+  - **Correct.**
+    - Both quoted instructions match AC-20 and `roadmap-item.md`.
+    - The two sentences are where the entry says, and the prompt does not name `classes`.
+    - The tool descriptions do say what they cover and that two logs can record one action.
+    - The type `open-question` fits, and the entry says how to switch.
+  - **"Two sentences are outdated" is too narrow.** F6 also says the prompt never mentions `searched`, `notSearched`, the per-source `coverage` list, or that a group can count one action from two logs. `workflow/system-prompt.md` lines 45 to 51 still describe `coverage` as the counts of one source per answer. The "To switch" list in the entry (two sentences, `classes`) would leave all of these as they are.
+  - **"The session in `test-results.md` reported this correctly" is weaker evidence than it sounds.** That session asked what one actor did, and all three of its calls had `actor`. That is the case the new sentence in the prompt covers, and the one in which DNS and network records are left out. It did not run an unfiltered search or count, or one by address, which is the case F6 describes. `test-results.md` itself says "This is one question and one run".
+  - **"Otherwise `20261227-neutral-workflow` rewrites the prompt later" is not assured.** I read `.aidlc/roadmap/backlog/20261227-neutral-workflow.md`.
+    - It is in the backlog and depends on `compact-results` and `list-sources`, which are in the backlog too.
+    - Its AC-1 covers vendor names in `workflow/system-prompt.md`, `workflow/communication-guidelines.md` and `workflow/schemas/`. It does not cover `adapters/claude-code/prompt-preamble.md`, where the second sentence is.
+    - None of its criteria asks the prompt to describe the search over all classes, `classes`, `searched` or `notSearched`.
+    - Until it ships, the prompt stays as it is.
+- **Suggestion:** Correct entry 18, or append an entry that corrects it, before a person reads it: name everything F6 lists, say what the one session did and did not try, and say what `20261227-neutral-workflow` covers and when it can start. No test can show this: only a record changes.
+- **Status:** open
+
+## F16: No findings — project rules, beyond F14 and F15 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature; f1be299 against F7 and F8
+- **Issue:** What was checked:
+  - **F7 is fixed as far as it was taken.** The README passage on `coverage.notParsed` now says that the two event tools give a list with an entry for each source. The status line gives the reason no test was added, and the reasons the manual's headings and the `logResult` notes stay. Both reasons hold: the manual's table still has a row for the planned `list_sources`, and the notes are in answers, which entry 7 leaves alone.
+  - **F8 is fixed.** `deployment-record.md` now lists the changes to the shape of an answer and points to "Answers that changed to neutral names" and "Types of resource in `inventory_search`", both of which exist in `docs/ocsf-aws-mapping.md`. `test-results.md` says the two benchmark figures are two runs. The third run of this pass is F12.
+  - **removing-a-feature.** A search of the whole tree for `query_state`, `s3_access_search` and `sourceIPAddress` finds them only where they belong: the mapping document, the frozen answers, the tests that refuse them, the PRD, raw records and their fixtures, and the lifecycle records. `demo/README.md`, `adapters/claude-code/README.md` and `AGENTS.md` name none. The leftover behaviour is F6.
+  - **secure-defaults.** See F11.
+  - **accessibility, api-conventions, lessons-digest.** As F9 says; nothing in f1be299 touches a page or an endpoint, and the digest is still a stub.
+  - **Style guide.** The new lines keep 2-space indentation and camelCase.
+  - **Constitution and decision register.** There is neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open

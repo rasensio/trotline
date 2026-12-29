@@ -22,6 +22,7 @@ People who update will notice these differences. `docs/ocsf-aws-mapping.md`, "An
 - **Old names fail.** There are no aliases. A script or prompt of their own that uses an old tool, filter or resource kind gets an error.
 - **A search without `classes` returns more.** It no longer covers CloudTrail alone, and an action that two logs recorded is returned twice, each with its source.
 - **`minSeverity` takes a level, such as `High`**, and no longer a score, such as `8`.
+- **The prompt describes the two event tools too narrowly.** It still calls `evidence_search` a search of CloudTrail events, and does not mention `classes`. The descriptions of the tools are right. Entry 18 in `unattended-stops.md` asks a person about it.
 - **A script that reads answers must be adapted.** In findings, `severity` is a level name and the score is in `vendorScore`. In events, `principal`, `eventName`, `eventSource`, `sourceIPAddress` and `awsRegion` are `actor`, `operation`, `service`, `sourceIP` and `region`. In the two event tools, `coverage` is a list with an entry per source, and events are ordered by moment, with those without a usable time first. Inventory records have a neutral `type` beside `kind`.
 
 ### Steps, in order
@@ -31,7 +32,8 @@ Whatever runs this instance does these, not the review session.
 1. Bring the branch up to date with `main`. When this plan was written, `main` was one commit ahead, at `0630095`. It changes only `.aidlc/guidance/lessons.md` and the retrospective of another instance, and a trial merge had no conflict.
 2. Open the pull request from `feat/20261227-neutral-tools` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on GitHub.
-4. Merge.
+4. Wait for a person to answer entry 18 in `unattended-stops.md`: may the wording of the prompt change now, or does it stay as agreed?
+5. Merge.
 
 If a later merge fails the test that the generated prompt is up to date, run `adapters/claude-code/compose-prompt.sh` and commit the result.
 
@@ -56,7 +58,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 | Code review, security included | see `code-review.md` |
 | Check passes on GitHub | not seen yet; needs the pull request |
 | A real session with the new names | one question, in testing. Whether the model chooses tools as well as before is left to the evaluation runs of Stage 4 |
-| Deferred tasks | none |
+| Deferred tasks | none in `tasks.md`. Open: the prompt wording, entry 18 in `unattended-stops.md` |
 
 ## Docs
 
