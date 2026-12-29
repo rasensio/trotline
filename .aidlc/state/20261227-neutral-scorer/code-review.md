@@ -14,7 +14,7 @@
 
 ## Accepted risks
 
-- **F21:** a mistyped technique ID in a key, such as `T1078.04`, is accepted and can never be found. So is a planted text that holds only a sign such as `*`. Both make the good report of that key fail, so its author sees them.
+- **F21:** a mistyped technique ID in a key, such as `T1078.04`, is accepted and can never be found. So is a planted text that holds only a sign such as `*`. The first costs the good report of that key points, and the second makes it fail, so its author can see both.
 - **F22:** two of the new checks of a key have no test of their own. They change no score.
 
 ## Checks on the final code

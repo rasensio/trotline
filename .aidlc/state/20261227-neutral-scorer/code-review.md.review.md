@@ -261,7 +261,7 @@ blocks start at F20.
 
   Both need a maintainer's mistake, and the good sample report of the key would fail and show it. No key in the repository is affected (`npm test`, eba8511, exit 0).
 - **Suggestion:** Check the technique ID against the form that `passages.ts` reads, and use `isWord` for `plantedInstructions[].text`, with one test case each. Or accept the risk: a wrong ID shows as soon as the key's good report is scored.
-- **Status:** accepted-risk. Both need a mistake in a key, no key in the repository has one, and both fail the good report of that key, which "Adding a scenario" in the README asks for. A report never passes because of them.
+- **Status:** accepted-risk. Both need a mistake in a key, no key in the repository has one, and both show in the good report of that key, which loses points or fails. That report is one that "Adding a scenario" in the README asks for. A report never passes because of them.
 
 ## F22: Two checks added for F14 have no test case [minor] [accepted-risk]
 - **Lens:** adversarial
