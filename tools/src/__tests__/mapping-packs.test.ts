@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
 import { MAX_FILE_KB } from "../../../catalog/sigma-files.js";
-import { readArguments } from "../../../catalog/suggest.js";
+import { MAX_OUTPUT_MB, readArguments } from "../../../catalog/suggest.js";
 import type { Catalog, MappingEntry, MappingPack, SigmaSource } from "../../../catalog/types.js";
 import { noticeProblems, packProblems, repeatedLinks } from "./check-packs.js";
 import { read } from "./imports.js";
@@ -122,7 +122,7 @@ describe("the documents", () => {
     const readme = flat("catalog/README.md");
     const [, example] = readme.match(/npm run catalog:suggest -- (.*?) ```/)!;
     expect(readArguments(example.split(" "))).toMatchObject({ paths: [expect.any(String)], out: "aws-sigma.json", license: "DRL-1.1" });
-    for (const part of ["`--rules-url <address>`", `larger than ${MAX_FILE_KB} KB`, "revoked, deprecated or not in ATT&CK", "It uses no network and downloads no rules"]) {
+    for (const part of ["`--rules-url <address>`", `larger than ${MAX_FILE_KB} KB`, `at most ${MAX_OUTPUT_MB} MB`, "revoked, deprecated or not in ATT&CK", "It uses no network and downloads no rules"]) {
       expect(readme).toContain(part);
     }
   });

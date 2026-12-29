@@ -21,7 +21,12 @@ const NOT_STATED = "not stated";
 /** The services that the AWS pack names differently than CloudTrail: `cloudwatch:DeleteLogGroup` is recorded by logs.amazonaws.com. */
 const OTHER_NAMES = new Map([["logs", "cloudwatch"], ["cognito-idp", "cognito"]]);
 
-/** Far above what a real rule has. They keep a hostile rule from filling the disk. */
+/** The largest file that is written. README.md names it. Each link repeats the texts of its rule, so few rules can give very much. */
+export const MAX_OUTPUT_MB = 20;
+/** What one link adds to the file beside the texts of its rule and its event: the names of the fields, and the notes. */
+const LINK_SIZE = 1000;
+
+/** Limits for one rule. Far above what a real rule has. */
 const MAX_LINKS = 1000;
 const MAX_TAGS = 100;
 const MAX_TEXT = 1000;
@@ -39,6 +44,13 @@ export interface SuggestOptions {
 
 /** Control and direction characters. They could steer a terminal, or make a text look like another one. */
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/** JSON with hidden characters written as \uXXXX, so that the reviewer sees them. */
+const jsonOf = (value: MappingPack | SigmaSource) =>
+  JSON.stringify(value, null, 2).replace(HIDDEN, (character) =>
+    // The only control character that JSON.stringify leaves is its own line break.
+    character === "\n" ? character : [...Array(character.length).keys()].map((i) => `\\u${character.charCodeAt(i).toString(16).padStart(4, "0")}`).join(""),
+  );
 
 const linkKey = (event: string, technique: string) => JSON.stringify([eventKey(event), technique]);
 
@@ -120,6 +132,8 @@ function suggestions(options: SuggestOptions): Result {
   const entries = new Map<string, MappingEntry>();
   /** The rules of each entry, to leave out copies. */
   const kept = new Set<string>();
+  /** At most this many bytes are written for the rules so far. */
+  let size = 0;
   const result: Result = {
     rulesRead: 0,
     entries: [],
@@ -155,7 +169,17 @@ function suggestions(options: SuggestOptions): Result {
     else if (selected.events.length * techniques.length > MAX_LINKS) skip(`this kind of rule is not supported: it has more than ${MAX_LINKS} links`);
     else if (selected.events.some(({ service, name }) => service.length + name.length > MAX_TEXT)) skip(`one of its event names has more than ${MAX_TEXT} characters`);
     else if (Object.values(source).some((text) => text.length > MAX_TEXT)) skip(`its ID, title, author, licence or path has more than ${MAX_TEXT} characters`);
-    else for (const event of selected.events) for (const technique of techniques) addLink(event, technique, source, label);
+    else {
+      // Twice, because an entry has the reference of its first rule too.
+      const perLink = 2 * Buffer.byteLength(jsonOf(source)) + LINK_SIZE;
+      const added = techniques.length * selected.events.reduce((sum, { service, name }) => sum + service.length + name.length + perLink, 0);
+      if (size + added > MAX_OUTPUT_MB * 1024 * 1024) {
+        skip(`the file with the suggestions would be larger than ${MAX_OUTPUT_MB} MB`);
+        return;
+      }
+      size += added;
+      for (const event of selected.events) for (const technique of techniques) addLink(event, technique, source, label);
+    }
   }
 
   function addLink(selected: SelectedEvent, technique: string, source: SigmaSource, label: string): void {
@@ -229,13 +253,6 @@ function commonLicense(entries: MappingEntry[]): string {
   const licenses = new Set(entries.flatMap(({ sigmaRules }) => sigmaRules!.map(({ license }) => license)));
   return licenses.size === 1 ? [...licenses][0] : "See each entry";
 }
-
-/** A pack as JSON, with hidden characters written as \uXXXX, so that the reviewer sees them. */
-const jsonOf = (pack: MappingPack) =>
-  JSON.stringify(pack, null, 2).replace(HIDDEN, (character) =>
-    // The only control character that JSON.stringify leaves is its own line break.
-    character === "\n" ? character : [...Array(character.length).keys()].map((i) => `\\u${character.charCodeAt(i).toString(16).padStart(4, "0")}`).join(""),
-  );
 
 /** Writes the file and prints the lists, or throws and changes nothing. */
 export function suggest(options: SuggestOptions, print: (line: string) => void): void {

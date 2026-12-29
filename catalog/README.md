@@ -99,6 +99,8 @@ numbers:
   excludes is not suggested.
 - **A kind of rule** that is not supported: correlations, filters, conditions that count events, and
   rules far larger than usual or with more than 100 techniques.
+- **What does not fit into the file.** It gets at most 20 MB. Run the command again for the rules that
+  were skipped for this reason, with another output file.
 - **A technique** that is revoked, deprecated or not in ATT&CK. For a revoked one, the list names the
   technique that replaced it. The other techniques of the rule are still suggested.
 

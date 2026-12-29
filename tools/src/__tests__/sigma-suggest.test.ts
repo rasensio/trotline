@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
-import { readArguments, suggest, writeNew, type SuggestOptions } from "../../../catalog/suggest.js";
+import { MAX_OUTPUT_MB, readArguments, suggest, writeNew, type SuggestOptions } from "../../../catalog/suggest.js";
 import type { MappingPack } from "../../../catalog/types.js";
 import { packProblems } from "./check-packs.js";
 import { reachedFrom, read } from "./imports.js";
@@ -280,6 +280,26 @@ describe("rule files as data (20261227-sigma-import/AC-15)", () => {
       "this kind of rule is not supported: it has more than 1000 links",
       "its ID, title, author, licence or path has more than 1000 characters",
     ]);
+  });
+
+  it("cannot make the file very large together (code-review F11)", () => {
+    // 1,000 links for each rule, and each link repeats its texts. Without the limit this is about 90 MB.
+    const techniques = [...loadCatalog().active.keys()].slice(0, 100).map((technique) => `attack.${technique}`).join(", ");
+    const names = Array.from({ length: 10 }, (_, i) => `MadeUp${i}`).join(", ");
+    for (let i = 0; i < 20; i++) {
+      const text = `${i} ${"\u00e9".repeat(900)}`;
+      rule(`a${10 + i}.yml`, { title: text, author: text, license: text, tags: `[${techniques}]`, detection: `{a: {eventSource: iam.amazonaws.com, eventName: [${names}]}, condition: a}` });
+    }
+    rule("b.yml", { title: "Usual" });
+    const lines = run({ paths: [join(folder, "rules")] });
+    const { length } = readFileSync(out);
+    expect(length).toBeGreaterThan(1024 * 1024);
+    expect(length).toBeLessThanOrEqual(MAX_OUTPUT_MB * 1024 * 1024);
+    const skipped = listed(lines, "Rules that were skipped");
+    expect(skipped.length).toBeGreaterThan(10);
+    for (const line of skipped) expect(line).toMatch(/: the file with the suggestions would be larger than 20 MB$/);
+    // The others are still suggested.
+    expect(written().entries.some(({ sigmaRules }) => sigmaRules!.some(({ title }) => title === "Usual"))).toBe(true);
   });
 
   it("cannot make the printed lists very large (code-review F3)", () => {
