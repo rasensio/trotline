@@ -14,7 +14,7 @@ export function runLimit(env) {
 /**
  * How long a run waits for its processes to end before it stops them by force. A test can start
  * `npm test` itself, and only that inner run can stop its own processes. So each run inside
- * another one has half the time of the outer run, and is done before the outer run stops it.
+ * another one has half the time of the outer run. The other half is its margin on a busy machine.
  */
 export const stopPause = (depth) => STOP_PAUSE_MS / 2 ** depth;
 

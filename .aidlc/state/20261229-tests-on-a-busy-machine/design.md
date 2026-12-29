@@ -53,7 +53,7 @@ What it does:
 
 A signal to a group with no running process gives `ESRCH`, or `EPERM` on macOS. Both mean there is nothing left to stop.
 
-**Setting:** `TEST_RUN_LIMIT_MS`, a whole number of milliseconds above 0, shortens the limit. It is for the test of the script. A value that is not such a number, or is above 7 minutes, is ignored, so the setting cannot remove the limit.
+**Setting:** `TEST_RUN_LIMIT_MS`, a whole number of milliseconds above 0, shortens the limit. It is for the test of the script. A value that is not such a number, or is above 7 minutes, is ignored, so the setting cannot remove the limit. `TEST_RUN_DEPTH` is not for people: the script sets it for runs inside other runs (step 5). A value that is not a whole number counts as 0.
 
 The longest possible run is 7 minutes and 5 seconds, below the 8 minutes of AC-2.
 

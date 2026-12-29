@@ -58,14 +58,15 @@ All 2,485 tests of `0f959d2` are still listed under the same names, once the fol
 
 ## Security
 
-The new script takes two inputs: its arguments, which go to Vitest as a list without a shell, and `TEST_RUN_LIMIT_MS`. Tests show that a wrong or longer value of the setting is ignored.
+The new script takes three inputs. Its arguments go to Vitest as a list without a shell. `TEST_RUN_LIMIT_MS` can shorten the limit of the run. `TEST_RUN_DEPTH`, which the script sets itself for runs inside other runs, can shorten the pause before a run is stopped by force. Tests show that a wrong value of either, and a longer limit, is ignored.
 
 ## Findings
 
-No fault was found. Two limits of the solution are worth knowing:
+Testing found no fault. The review found faults in how runs inside other runs were stopped, and they are fixed. Three limits of the solution are worth knowing:
 
 - **A quadratic search that stays under 320 ms at the full length passes the check.** Shorter times are too noisy for a ratio. The check that it replaces allowed 2 seconds.
 - **The looping test in `run-tests.test.ts` needs Vitest to start within 15 seconds.** It did in every run here. The other tests of the script had the same limit until the review (F2).
+- **A run inside another one must stop its processes within its margin.** That is half the pause of the run around it: 2.5 seconds inside `npm test`, and 1.25 seconds one level deeper, which the tests reach. If a machine is too busy for that, processes of the inner run can stay.
 
 ## Not checked
 

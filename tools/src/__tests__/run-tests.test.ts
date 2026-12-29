@@ -12,7 +12,7 @@ const AC_2 = "20261229-tests-on-a-busy-machine/AC-2";
 const AC_5 = "20261229-tests-on-a-busy-machine/AC-5";
 // Loaded by path: the Docker build compiles this file without the Vitest configuration.
 const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
-const { RUN_LIMIT_MS, STOP_PAUSE_MS, runLimit } = await load("tools/run-limit.mjs");
+const { RUN_LIMIT_MS, STOP_PAUSE_MS, runDepth, runLimit, stopPause } = await load("tools/run-limit.mjs");
 const { default: config } = await load("vitest.config.ts");
 const SCRIPT = join(ROOT, "tools/run-tests.mjs");
 /** For the run that has to reach its limit. Long enough for Vitest to reach the test on a busy machine. */
@@ -162,9 +162,18 @@ describe("the result of a run", () => {
 
 describe("the limits", () => {
   it(`end a run within 8 minutes, and a waiting test before that (${AC_2})`, () => {
-    expect(RUN_LIMIT_MS + STOP_PAUSE_MS).toBeLessThan(8 * 60_000);
+    expect(RUN_LIMIT_MS + stopPause(0)).toBeLessThan(8 * 60_000);
     expect(config.test.testTimeout).toBeLessThan(RUN_LIMIT_MS);
     expect(config.test.hookTimeout).toBeLessThan(RUN_LIMIT_MS);
+  });
+
+  it(`give a run inside another one half the time to stop (${AC_2}, code-review F13)`, () => {
+    expect([0, 1, 2].map(stopPause)).toEqual([STOP_PAUSE_MS, STOP_PAUSE_MS / 2, STOP_PAUSE_MS / 4]);
+    expect(runDepth({ TEST_RUN_DEPTH: "1" })).toBe(1);
+    expect(runDepth({ TEST_RUN_DEPTH: "10" })).toBe(10);
+    for (const value of [undefined, "", "-1", "1.5", "1e3", "abc", "Infinity"]) {
+      expect(runDepth({ TEST_RUN_DEPTH: value }), value).toBe(0);
+    }
   });
 
   it(`can be shortened and not removed (${AC_2})`, () => {
