@@ -33,7 +33,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F3: test-results.md and code-complete.md checked the tools before main changed them [minor] [open]
+## F3: test-results.md and code-complete.md checked the tools before main changed them [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/test-results.md`, "Results" and "Coverage"; `code-complete.md`, "What was checked"; `design.md`, "Risks", first row
@@ -45,9 +45,9 @@ reviewer: aidlc-reviewer
   - The first risk in `design.md` says "The check counts the tools again on this branch". A count on this branch cannot see a tool that another item adds on `main`.
   - The delta is still true: F2 confirms it from the source of `main` and from the brief. This finding is about the records only.
 - **Suggestion:** Add a short section to `test-results.md`, for example "After `main` moved", with the trial-merge results from the review brief. It should name the commits merged, 2485 tests in 67 files, the 10 tools, the calls on the three bundles including the second page of `evidence_search`, and the fold. Point the checklist row of `deployment-record.md` at it. No test can show this: it corrects a record.
-- **Status:** open
+- **Status:** resolved (1db02c1). No test can show it: it corrects a record. `test-results.md` has the new section, with the checks repeated on `0f959d2`.
 
-## F4: main is at 0f959d2, not at 7f76b36 as the release plan says [minor] [open]
+## F4: main is at 0f959d2, not at 7f76b36 as the release plan says [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/deployment-record.md`, "Steps, in order", step 1, and "Checklist", second row; `unattended-stops.md`, entry 9
@@ -56,9 +56,9 @@ reviewer: aidlc-reviewer
   - `git diff 7f76b36 main --stat` lists two files: `.aidlc/guidance/lessons.md` and `.aidlc/state/20261227-compact-results/retrospective.md`. No code and no spec file changes.
   - So the results of the trial merge still hold for the tools and for the three `Base` revisions, but they are not results for the tip of `main`.
 - **Suggestion:** Correct the two places in `deployment-record.md` to say that `main` is at 0f959d2 and that the commit after 7f76b36 changes only a retrospective and the lessons file. Or repeat the trial merge on 0f959d2 and name that. Step 1 of the plan already merges whatever `main` holds. No test can show this: it corrects a record.
-- **Status:** open
+- **Status:** resolved (1db02c1). No test can show it: it corrects a record. The trial merge was repeated on `0f959d2`, and the record names it.
 
-## F5: A line range in requirements.md runs past the three tools it names [minor] [open]
+## F5: A line range in requirements.md runs past the three tools it names [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/requirements.md`, "What happens today", last bullet
@@ -67,9 +67,9 @@ reviewer: aidlc-reviewer
   - Lines 534 to 545 are `logQueryShape` and the comment of `logResult`, which belong to the tools that do give `coverage`.
   - The statement itself is right. The other references that were read are exact: `tools.ts:306-613`, `neutral-tools.test.ts:80`, `README.md:184-186`, `workflow/README.md:75-77`, and `coverageField` and `coverageOfEach` at lines 41-53.
 - **Suggestion:** Write `438-532`. The record is pinned to e17e93f, so the numbers need no update for `main`. This may be left as accepted risk: nothing reads the range but a person.
-- **Status:** open
+- **Status:** accepted-risk. The statement is right and only the end of the line range is off by 13 lines. `requirements.md` is a finished artifact, which only an amendment changes.
 
-## F6: The second design decision has no decision entity [minor] [open]
+## F6: The second design decision has no decision entity [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/design.md`, "Decisions", decision 2; `.aidlc/knowledge/decisions/spec-text-checked-on-a-folded-copy.yaml`
@@ -79,7 +79,7 @@ reviewer: aidlc-reviewer
   - The one entity that exists has `source: agent-inferred` and no tags. The entries of `20261227-compact-results` on `main` that come from a design name it, for example `source: .aidlc/state/20261227-compact-results/design.md` in `cursor-without-key.yaml`.
   - The entity's text agrees with decision 1 and with how this instance worked. The always-read layers, the style guide and the rest of the decisions in `.aidlc/knowledge/decisions/` raise nothing else: the change holds no code and no API.
 - **Suggestion:** Add an entity for decision 2 with `aidlc knowledge add --type decision`. It should say that the spec keeps a fixed number of tools, so an item that adds a tool must change the two requirements in its own spec delta. Give both entities `source: .aidlc/state/20261229-spec-text-for-list-sources/design.md`. No test can show this: it adds a knowledge entry.
-- **Status:** open
+- **Status:** resolved (1db02c1). No test can show it: it adds a knowledge entry, `spec-keeps-number-of-tools`, and both entries now name `design.md` as their source.
 
 ## F7: No findings — compliance [info] [open]
 - **Lens:** compliance
