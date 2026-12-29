@@ -1,0 +1,4 @@
+from: catalog-update-command
+to: catalog-first-paragraph-description
+type: depends-on
+lastVerified: 2026-12-29T19:53:14.091Z

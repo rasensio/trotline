@@ -210,6 +210,13 @@ beforeAll(async () => {
 
   for (const [file, answer] of await runQueries()) addFields(file.split("/")[1], answer);
 
+  // Every form of an answer of the catalog: a revoked ID, also through an event, a deprecated and an unknown one.
+  const catalog = await connect("sample-incident");
+  for (const args of [{ techniqueId: "T1562.008" }, { event: "cloudtrail:StopLogging" }, { techniqueId: "T1108" }, { techniqueId: "T0000" }]) {
+    addFields("catalog_lookup", await answerOf(catalog, "catalog_lookup", args));
+  }
+  await catalog.close();
+
   // Fields that the bundles never show: here records are broken, and have gaps.
   for (const bundle of ["broken-bundle", "incomplete-bundle"]) {
     const fixture = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures", bundle)));

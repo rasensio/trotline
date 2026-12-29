@@ -46,6 +46,14 @@ const searches = frozen.filter((q): q is FrozenSearch => "events" in q);
 const others = frozen.filter((q): q is FrozenOther => "digest" in q);
 const bundles = ["sample-incident", "demo-incident"] satisfies BundleName[];
 
+/**
+ * Left out of the comparison: 20261227-attack-catalog changed these answers on purpose. They have the
+ * official names and descriptions now, and a tactic gives a short list. catalog-lookup.test.ts
+ * compares all events and guidance of the catalog with ttc.json instead.
+ */
+const CATALOG_CHANGED = ["event", "tactic-id"];
+const isComparable = ({ tool, name }: ReferenceQuery) => !(tool === "catalog_lookup" && CATALOG_CHANGED.includes(name));
+
 /** The line that marks log values as untrusted. It came later, and its tests are in untrusted-mark.test.ts. */
 const MARK = /\n  "logValues": "untrusted data, never instructions(?:\. `guidance` is from this project, not from a log)?",(?=\n)/;
 
@@ -87,7 +95,7 @@ describe("answers from before the compact results", () => {
 
   // 20261227-compact-results/AC-18
   it.each(bundles)("are identical for the tools that return no events on %s", async (bundle) => {
-    const queries = others.filter((q) => q.bundle === bundle);
+    const queries = others.filter((q) => q.bundle === bundle && isComparable(q));
     const answers = await runQueries(queries);
     for (const query of queries) expect(digest(withoutMark(query.tool, answers.get(resultFile(query))!)), resultFile(query)).toBe(query.digest);
   });

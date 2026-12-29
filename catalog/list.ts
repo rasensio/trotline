@@ -1,5 +1,5 @@
 /**
- * catalog:list — human-readable view of the public TTC catalog.
+ * catalog:list — human-readable view of the technique catalog.
  *
  * Usage:
  *   npm run catalog:list                 # summary + techniques grouped by tactic
@@ -8,73 +8,85 @@
  *   npm run catalog:list -- --id T1496.A007               # lookup by technique id
  */
 
-import { loadCatalog, techniquesForEvent, techniqueById } from "./load.js";
-import type { Technique } from "./types.js";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { loadCatalog } from "./load.js";
+import { lookUpEvent, lookUpTactic, lookUpTechnique } from "./lookup.js";
+import type { CatalogTechnique } from "./types.js";
 
-function printTechnique(t: Technique, indent = ""): void {
-  const tactics = t.tactics.map((x) => x.name).join(", ") || "(none)";
-  console.log(`${indent}${t.id}  ${t.name}  [${t.source}]`);
-  console.log(`${indent}  tactics: ${tactics}`);
-  if (t.cloudtrailEvents.length) {
-    console.log(`${indent}  events:  ${t.cloudtrailEvents.join(", ")}`);
-  }
+type Print = (line: string) => void;
+
+function printTechnique(t: CatalogTechnique, print: Print, indent = ""): void {
+  const source = "attackVersion" in t ? `ATT&CK ${t.attackVersion}` : t.source;
+  print(`${indent}${t.id}  ${t.name}  [${source}]`);
+  if ("idChanged" in t) print(`${indent}  changed: ${t.idChanged}`);
+  print(`${indent}  tactics: ${t.tactics.map((x) => x.name).join(", ") || "(none)"}`);
+  if (t.cloudtrailEvents?.length) print(`${indent}  events:  ${t.cloudtrailEvents.join(", ")}`);
   const url = t.ttcUrl ?? t.mitreUrl;
-  if (url) console.log(`${indent}  ref:     ${url}`);
+  if (url) print(`${indent}  ref:     ${url}`);
 }
 
-function main(): void {
-  const args = process.argv.slice(2);
+function listEvent(event: string, print: Print): void {
+  const { techniques } = lookUpEvent(event);
+  print(`Techniques for event "${event}": ${techniques.length}`);
+  for (const t of techniques) printTechnique(t, print, "  ");
+}
 
-  const eventIdx = args.indexOf("--event");
-  if (eventIdx !== -1) {
-    const ev = args[eventIdx + 1];
-    const matches = techniquesForEvent(ev);
-    console.log(`Techniques for event "${ev}": ${matches.length}`);
-    for (const t of matches) printTechnique(t, "  ");
+function listId(id: string, print: Print): void {
+  const { technique, deprecated, note } = lookUpTechnique(id);
+  if (technique) {
+    printTechnique(technique, print);
+    if (technique.description) print(`  description: ${technique.description}`);
+    if (technique.detection) print(`  detection:   ${technique.detection}`);
+    if (technique.mitigation) print(`  mitigation:  ${technique.mitigation}`);
     return;
   }
+  print(`No current technique for ${id}. ${note}`);
+  for (const suggestion of deprecated?.suggestions ?? []) print(`  suggested: ${suggestion.id}  ${suggestion.name}`);
+}
 
-  const idIdx = args.indexOf("--id");
-  if (idIdx !== -1) {
-    const id = args[idIdx + 1];
-    const t = techniqueById(id);
-    if (!t) {
-      console.log(`No technique found with id ${id}`);
-      return;
-    }
-    printTechnique(t);
-    if (t.description) console.log(`  description: ${t.description}`);
-    if (t.detection) console.log(`  detection:   ${t.detection}`);
-    if (t.mitigation) console.log(`  mitigation:  ${t.mitigation}`);
-    return;
-  }
+function listAll(eventsOnly: boolean, print: Print): void {
+  const { attack, aws, awsOnly } = loadCatalog();
+  const { counts, generatedAt, license } = aws.metadata;
+  print("Technique catalog");
+  print(`  ${attack.source.name} ${attack.source.version}`);
+  print(`    license:     ${attack.licenseFile}. ${attack.copyright}`);
+  print(`    techniques:  ${attack.techniques.length} active, ${attack.revoked.length} revoked, ${attack.deprecated.length} deprecated`);
+  print("  AWS events and guidance (catalog/ttc.json)");
+  print(`    generated:   ${generatedAt}`);
+  print(`    license:     ${license}, except MITRE's material. See catalog/README.md`);
+  print(`    entries:     ${counts.total} (${awsOnly.size} not in ATT&CK, ${counts.withCloudtrailEvents} with events)`);
+  print("");
 
-  const eventsOnly = args.includes("--events");
-  const { catalog } = loadCatalog();
-  const m = catalog.metadata;
-
-  console.log("Threat Technique Catalog for AWS (public)");
-  console.log(`  generated:   ${m.generatedAt}`);
-  console.log(`  license:     ${m.license}`);
-  console.log(
-    `  techniques:  ${m.counts.total} (aws-ttc ${m.counts.awsTtc}, mitre ${m.counts.mitre}, with events ${m.counts.withCloudtrailEvents})`,
-  );
-  console.log("");
-
-  // Group by tactic (by first tactic listed), stable ordered by tactic id.
-  const byTacticName = new Map<string, Technique[]>();
-  for (const t of catalog.techniques) {
-    if (eventsOnly && t.cloudtrailEvents.length === 0) continue;
-    const tac = t.tactics[0]?.name ?? "(untagged)";
-    (byTacticName.get(tac) ?? byTacticName.set(tac, []).get(tac)!).push(t);
-  }
-
-  for (const tac of [...byTacticName.keys()].sort()) {
-    const list = byTacticName.get(tac)!;
-    console.log(`== ${tac} (${list.length}) ==`);
-    for (const t of list) printTechnique(t, "  ");
-    console.log("");
+  // A technique with several tactics is under each of them, as in a lookup by tactic.
+  for (const { id, name } of attack.tactics) {
+    const techniques = lookUpTactic(id)
+      .techniques.map((t) => lookUpTechnique(t.id).technique!)
+      .filter((t) => !eventsOnly || t.cloudtrailEvents?.length);
+    if (techniques.length === 0) continue;
+    print(`== ${name} (${id}, ${techniques.length}) ==`);
+    for (const t of techniques) printTechnique(t, print, "  ");
+    print("");
   }
 }
 
-main();
+export function list(args: string[], print: Print): void {
+  const valueOf = (option: string) => {
+    const value = args[args.indexOf(option) + 1];
+    if (!value) throw new Error(`${option} needs a value.`);
+    return value;
+  };
+  if (args.includes("--event")) listEvent(valueOf("--event"), print);
+  else if (args.includes("--id")) listId(valueOf("--id"), print);
+  else listAll(args.includes("--events"), print);
+}
+
+// Run only when invoked directly.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  try {
+    list(process.argv.slice(2), console.log);
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
+}

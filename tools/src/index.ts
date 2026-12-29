@@ -3,7 +3,7 @@
  * Incident Response Agent - Tool Server (MCP, stdio).
  *
  * Read-only investigation tools over CloudTrail, IAM, EC2, GuardDuty, S3, and the
- * public TTC catalog. Evidence comes from a folder of exported files, chosen from
+ * public technique catalog. Evidence comes from a folder of exported files, chosen from
  * the environment (SEC_BACKEND=aws is refused: live AWS access was removed):
  *
  *   SEC_BACKEND=local SEC_BUNDLE=/path/to/evidence

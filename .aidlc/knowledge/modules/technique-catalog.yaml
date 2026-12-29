@@ -1,0 +1,11 @@
+id: technique-catalog
+type: module
+name: Technique catalog
+description: catalog/attack.json (ATT&CK Enterprise 20.2, generated) and catalog/ttc.json (AWS links
+  and guidance, never edited), joined by load.ts. lookup.ts gives all answers of catalog_lookup and
+  catalog:list, and turns revoked IDs into current ones.
+confidence: 0.9
+source: catalog/lookup.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T19:53:13.330Z

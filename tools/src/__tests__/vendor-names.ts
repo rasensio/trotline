@@ -31,7 +31,7 @@ export function vendorsIn(text: string): string[] {
 
 /** The calls that this project knows. A name of one word, such as "Encrypt", is also an ordinary word. */
 const CALLS = new Set(
-  [...loadCatalog().catalog.techniques.flatMap(({ cloudtrailEvents }) => cloudtrailEvents.map((event) => event.split(":").at(-1)!)), ...USER_CALLS.keys(), ...ROLE_CALLS.keys(), "ConsoleLogin"]
+  [...loadCatalog().aws.techniques.flatMap(({ cloudtrailEvents }) => cloudtrailEvents.map((event) => event.split(":").at(-1)!)), ...USER_CALLS.keys(), ...ROLE_CALLS.keys(), "ConsoleLogin"]
     .filter((name) => /^[A-Z][a-z0-9]+[A-Z]/.test(name)),
 );
 /** What other calls look like: a verb and what it acts on, as in "CreateSomething". */

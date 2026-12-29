@@ -20,8 +20,19 @@ See catalog/README.md for its provenance.
 MITRE ATT&CK(R)
 ---------------
 
-This project, including catalog/ttc.json, contains material from MITRE ATT&CK.
-ATT&CK is a registered trademark of The MITRE Corporation.
+This project contains material from MITRE ATT&CK. ATT&CK is a registered trademark
+of The MITRE Corporation. These files hold that material:
+
+  catalog/attack.json           made from ATT&CK Enterprise 20.2:
+                                https://github.com/mitre-attack/attack-stix-data
+  catalog/ttc.json              names, descriptions and links of techniques
+  catalog/ATTACK-LICENSE.txt    MITRE's copyright notice, licence and disclaimers, as
+                                published with version 20.2
+
+catalog/attack.json was changed from the original: reduced to techniques and tactics,
+and of each active technique to its ID, name, tactics, parent, official page and the
+first paragraph of its description, without citations and markup. Each revoked
+technique names the technique that is active today.
 
 The following is reproduced from the ATT&CK Terms of Use:
 https://attack.mitre.org/resources/legal-and-branding/terms-of-use/

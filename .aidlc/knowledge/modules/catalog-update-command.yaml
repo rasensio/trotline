@@ -1,0 +1,11 @@
+id: catalog-update-command
+type: module
+name: Command that rebuilds the catalog
+description: npm run catalog:update downloads the release named in attack-source.ts, checks its
+  SHA-256, reduces it with reduce.ts and replaces attack.json in one step. Any problem leaves the
+  file as it was. The server loads none of it; ocsf-isolation.test.ts guards that.
+confidence: 0.9
+source: catalog/update.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T19:53:13.558Z

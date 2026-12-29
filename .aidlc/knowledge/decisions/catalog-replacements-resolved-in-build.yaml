@@ -1,0 +1,10 @@
+id: catalog-replacements-resolved-in-build
+type: decision
+name: Replaced technique IDs are resolved in the build
+description: attack.json stores for each revoked ID the technique that is active today, also after
+  several steps. A loop is a build error, so the server needs no guard against one.
+confidence: 0.9
+source: .aidlc/state/20261227-attack-catalog/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T19:40:30.846Z

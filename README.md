@@ -86,7 +86,8 @@ and prioritized remediation.
   - `data_access_search`: search requests to stored files, such as those in Amazon S3 server access logs
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
-  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
+  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques, and look up a
+    technique or tactic. A replaced ATT&CK ID gives the current one
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. For a source the bundle leaves out, a tool returns no records rather
@@ -107,9 +108,9 @@ and prioritized remediation.
   communication guidelines, which name no vendor, and separate advice for AWS sources.
   [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
   agent or makes it stop.
-- **Technique catalog** (`catalog/`): public (TLP:CLEAR) entries from the Threat
-  Technique Catalog for AWS, plus a few MITRE ATT&CK techniques the TTC doesn't cover,
-  with detection and mitigation guidance.
+- **Technique catalog** (`catalog/`): all active techniques of MITRE ATT&CK Enterprise 20.2, with
+  replaced and deprecated IDs. The AWS event links and the detection and mitigation guidance are in
+  `catalog/ttc.json`, mostly from the public (TLP:CLEAR) Threat Technique Catalog for AWS.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
   placeholders or reserved documentation values.
@@ -388,7 +389,7 @@ The scorer prints a score for each of four dimensions and an overall pass or fai
 tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines, AWS advice
-catalog/        Technique catalog (TLP:CLEAR) and its loader
+catalog/        Technique catalog: MITRE ATT&CK 20.2, AWS event links and guidance, and lookups
 evidence/       Bundled sample incident (scrubbed), and two synthetic incidents
 demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer keys and scorer
@@ -472,5 +473,6 @@ information.
 This library is licensed under the MIT-0 License. See the [LICENSE](./LICENSE) file.
 
 Includes material from MITRE ATT&CK®, used under its own license. See
-[NOTICE](./NOTICE) for the license text and attribution, and
+[catalog/ATTACK-LICENSE.txt](./catalog/ATTACK-LICENSE.txt) for the license text,
+[NOTICE](./NOTICE) for the attribution and the files it covers, and
 [catalog/README.md](./catalog/README.md) for sources.

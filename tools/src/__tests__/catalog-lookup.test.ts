@@ -1,0 +1,242 @@
+/**
+ * What `catalog_lookup` answers. An MCP client asks.
+ *
+ * The expected answers come from ttc.json and attack.json and from a table written by hand, not from
+ * the code that makes the answers.
+ *
+ * The last group gives it input that is hostile or malformed.
+ *
+ * Verifies:
+ *   20261227-attack-catalog/AC-8, 20261227-attack-catalog/AC-9, 20261227-attack-catalog/AC-10,
+ *   20261227-attack-catalog/AC-11, 20261227-attack-catalog/AC-12, 20261227-attack-catalog/AC-13,
+ *   20261227-attack-catalog/AC-14, 20261227-attack-catalog/AC-15, 20261227-attack-catalog/AC-16,
+ *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24
+ */
+
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import type { AttackData, AttackTechniqueAnswer, Catalog, TacticAnswer, Technique, TechniqueAnswer } from "../../../catalog/types.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { withServer } from "./ask.js";
+import { read } from "./imports.js";
+
+const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
+const ac = (...numbers: number[]) => numbers.map((n) => `20261227-attack-catalog/AC-${n}`).join(", ");
+
+const aws = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques;
+const attack = JSON.parse(read("catalog/attack.json")) as AttackData;
+
+/** The AWS entries whose ID ATT&CK replaced. Written by hand, from the replacements in the official data. */
+const REPLACED: Record<string, string> = { T1562: "T1685", "T1562.007": "T1686.001", "T1562.008": "T1685.002" };
+const official = new Map(attack.techniques.map((t) => [t.id, t]));
+const isAwsOnly = ({ id }: Technique) => !(id in REPLACED) && !official.has(id);
+const awsOnly = aws.filter(isAwsOnly);
+
+const lookUp = <T>(args: Record<string, string>[]): Promise<(T & { query: unknown })[]> =>
+  withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+    const answers = [];
+    for (const one of args) answers.push(JSON.parse(await ask("catalog_lookup", one)));
+    return answers;
+  });
+const byId = async (techniqueId: string) => (await lookUp<TechniqueAnswer>([{ techniqueId }]))[0];
+
+/** What the answer must have for an AWS entry. */
+function expectEntry(answer: unknown, entry: Technique): void {
+  if (isAwsOnly(entry)) return expect(answer, entry.id).toEqual(entry);
+  const id = REPLACED[entry.id] ?? entry.id;
+  const { cloudtrailEvents, awsServices, detection, mitigation, ttcUrl } = entry;
+  expect(answer, entry.id).toMatchObject({ id, name: official.get(id)!.name, source: "mitre", cloudtrailEvents, awsServices, detection, mitigation, ttcUrl });
+  expect((answer as AttackTechniqueAnswer).guidanceSource, entry.id).toBe(entry.source === "mitre" ? "hand-written" : "aws-ttc");
+  const changed = entry.id in REPLACED ? `${entry.id} was revoked in ATT&CK and replaced by ${id}. Use ${id}.` : undefined;
+  expect((answer as AttackTechniqueAnswer).idChanged, entry.id).toBe(changed);
+}
+
+describe("a lookup by technique ID", () => {
+  it(`gives an active technique with its official name and tactics (${ac(8)})`, async () => {
+    expect(await byId("T1014")).toEqual({
+      query: { techniqueId: "T1014" },
+      technique: {
+        id: "T1014",
+        name: "Rootkit",
+        tactics: [{ shortName: "stealth", name: "Stealth", id: "TA0005" }],
+        parentId: null,
+        description: official.get("T1014")!.description,
+        mitreUrl: "https://attack.mitre.org/techniques/T1014",
+        source: "mitre",
+        attackVersion: "20.2",
+      },
+    });
+    // The AWS entry has another name for it.
+    expect(aws.find(({ id }) => id === "T1619")?.name).not.toBe(official.get("T1619")!.name);
+    expect((await byId("T1619")).technique).toMatchObject({ name: "Cloud Storage Object Discovery", guidanceSource: "aws-ttc" });
+  });
+
+  it(`finds every active technique (${ac(8)})`, async () => {
+    const answers = await lookUp<TechniqueAnswer>(attack.techniques.map(({ id }) => ({ techniqueId: id })));
+    answers.forEach(({ technique, note }, i) => {
+      const { id, name, tactics, parentId, url } = attack.techniques[i];
+      expect(technique, id).toMatchObject({ id, name, parentId, mitreUrl: url });
+      expect(technique!.tactics.map((t) => t.id), id).toEqual(tactics);
+      expect([note, (technique as AttackTechniqueAnswer).idChanged], id).toEqual([undefined, undefined]);
+    });
+  });
+
+  it(`gives every AWS entry its guidance and events (${ac(8, 9, 14, 24)})`, async () => {
+    expect(aws).toHaveLength(85);
+    expect(awsOnly).toHaveLength(32);
+    const answers = await lookUp<TechniqueAnswer>(aws.map(({ id }) => ({ techniqueId: id })));
+    answers.forEach(({ technique }, i) => expectEntry(technique, aws[i]));
+  });
+
+  it(`replaces a revoked ID and says so (${ac(9)})`, async () => {
+    const { technique } = await byId("T1562.008");
+    expect(technique).toMatchObject({
+      id: "T1685.002",
+      idChanged: "T1562.008 was revoked in ATT&CK and replaced by T1685.002. Use T1685.002.",
+      tactics: [{ id: "TA0112", name: "Defense Impairment" }],
+    });
+    expect(technique!.cloudtrailEvents).toContain("cloudtrail:StopLogging");
+    // The current ID gives the same, without the change.
+    const { idChanged, ...same } = technique as AttackTechniqueAnswer;
+    expect((await byId("T1685.002")).technique).toEqual(same);
+  });
+
+  it(`gives the technique that is active today for every revoked ID (${ac(9, 10)})`, async () => {
+    const answers = await lookUp<TechniqueAnswer>(attack.revoked.map(({ id }) => ({ techniqueId: id })));
+    answers.forEach(({ technique }, i) => {
+      const { id, replacedBy } = attack.revoked[i];
+      expect(official.has(technique!.id), id).toBe(true);
+      expect(technique!.id, id).toBe(replacedBy);
+      expect((technique as AttackTechniqueAnswer).idChanged, id).toContain(`${id} was revoked`);
+    });
+    // Two steps each.
+    for (const [id, now] of [["T1150", "T1647"], ["T1162", "T1647"], ["T1073", "T1574.001"]]) expect((await byId(id)).technique!.id, id).toBe(now);
+  });
+
+  it(`says that a deprecated technique has no replacement (${ac(11)})`, async () => {
+    expect(await byId("T1108")).toEqual({
+      query: { techniqueId: "T1108" },
+      technique: null,
+      deprecated: {
+        id: "T1108",
+        name: "Redundant Access",
+        suggestions: [{ id: "T1133", name: "External Remote Services" }, { id: "T1136", name: "Create Account" }, { id: "T1505.003", name: "Web Shell" }],
+      },
+      note: "T1108 is deprecated in ATT&CK and has no official replacement. MITRE suggests the techniques in suggestions where they fit.",
+    });
+    expect(await byId("T1062")).toEqual({
+      query: { techniqueId: "T1062" },
+      technique: null,
+      deprecated: { id: "T1062", name: "Hypervisor", suggestions: [] },
+      note: "T1062 is deprecated in ATT&CK and has no official replacement.",
+    });
+    const answers = await lookUp<TechniqueAnswer>(attack.deprecated.map(({ id }) => ({ techniqueId: id })));
+    expect(answers.filter(({ technique }) => technique !== null)).toEqual([]);
+    expect(answers.filter(({ deprecated }) => deprecated!.suggestions.length > 0).map(({ deprecated }) => deprecated!.id)).toEqual([
+      "T1034", "T1043", "T1061", "T1064", "T1108", "T1175",
+    ]);
+  });
+
+  it.each(["T0000", "T1496.A999", "nonsense", "constructor"])(`says that %s is not in the catalog (${ac(12)})`, async (techniqueId) => {
+    expect(await byId(techniqueId)).toEqual({
+      query: { techniqueId },
+      technique: null,
+      note: "This ID is not in MITRE ATT&CK Enterprise 20.2 or in the AWS entries.",
+    });
+  });
+
+  it.each(["T1014", "T1562.008", "T1108", "T1496.A007"])(`does not depend on letter case or blanks for %s (${ac(13)})`, async (id) => {
+    const { query, ...exact } = await byId(id);
+    for (const written of [id.toLowerCase(), `  ${id}\n`]) {
+      const { query: asked, ...answer } = await byId(written);
+      expect(answer).toEqual(exact);
+      expect(asked).toEqual({ techniqueId: written });
+    }
+  });
+
+  it(`marks an AWS-only technique with its source and no version (${ac(14)})`, async () => {
+    expect(new Set(awsOnly.map(({ source }) => source))).toEqual(new Set(["aws-ttc"]));
+    expect((await byId("T1496.A007")).technique).not.toHaveProperty("attackVersion");
+  });
+});
+
+describe("a lookup by event", () => {
+  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)})`, async () => {
+    const events = [...new Set(aws.flatMap(({ cloudtrailEvents }) => cloudtrailEvents))];
+    expect(events.length).toBeGreaterThan(100);
+    const answers = await lookUp<{ techniques: unknown[] }>(events.map((event) => ({ event })));
+    answers.forEach(({ techniques }, i) => {
+      const linked = aws.filter(({ cloudtrailEvents }) => cloudtrailEvents.some((event) => event.toLowerCase() === events[i].toLowerCase()));
+      expect(techniques, events[i]).toHaveLength(linked.length);
+      linked.forEach((entry, n) => expectEntry(techniques[n], entry));
+    });
+  });
+
+  it("does not depend on letter case or blanks, and gives an empty list for an event without a link", async () => {
+    const [exact, written, none] = await lookUp<{ techniques: unknown[] }>([
+      { event: "cloudtrail:StopLogging" }, { event: " CloudTrail:stoplogging " }, { event: "example:Nothing" },
+    ]);
+    expect(written.techniques).toEqual(exact.techniques);
+    expect(none).toEqual({ query: { event: "example:Nothing" }, techniques: [] });
+  });
+});
+
+describe("a lookup by tactic", () => {
+  it(`lists every active and AWS-only technique in short form (${ac(16)})`, async () => {
+    const answers = await lookUp<TacticAnswer>(attack.tactics.map(({ id }) => ({ tacticId: id })));
+    answers.forEach(({ query, ...answer }, i) => {
+      const { id, name } = attack.tactics[i];
+      expect(answer, id).toEqual({
+        tactic: { id, name },
+        techniques: [
+          ...attack.techniques.filter(({ tactics }) => tactics.includes(id)).map((t) => ({ id: t.id, name: t.name })),
+          ...awsOnly.filter(({ tactics }) => tactics.some((t) => t.id === id)).map((t) => ({ id: t.id, name: t.name, source: "aws-ttc" })),
+        ],
+        note: "Each entry has only its ID and name. Look up a techniqueId for the rest.",
+      });
+    });
+    // No technique is left out, and none is revoked.
+    const listed = new Set(answers.flatMap(({ techniques }) => techniques.map(({ id }) => id)));
+    expect([...listed].sort()).toEqual([...attack.techniques, ...awsOnly].map(({ id }) => id).sort());
+  });
+
+  it(`is shorter than what Claude Code shows (${ac(17)})`, async () => {
+    await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+      expect(attack.tactics).toHaveLength(15);
+      for (const { id } of attack.tactics) expect((await ask("catalog_lookup", { tacticId: id })).length, id).toBeLessThan(50_000);
+    });
+  });
+
+  it(`says when a tactic is unknown, and does not depend on letter case (${ac(13)})`, async () => {
+    const [exact, written, unknown] = await lookUp<TacticAnswer>([{ tacticId: "TA0003" }, { tacticId: " ta0003" }, { tacticId: "TA9999" }]);
+    expect(written.techniques).toEqual(exact.techniques);
+    expect(unknown).toEqual({ query: { tacticId: "TA9999" }, techniques: [], note: "This tactic ID is not in MITRE ATT&CK Enterprise 20.2." });
+  });
+});
+
+describe("input that is hostile or malformed", () => {
+  const UNKNOWN = "This ID is not in MITRE ATT&CK Enterprise 20.2 or in the AWS entries.";
+  const HOSTILE = ["__proto__", "toString", "../../../etc/passwd", "T1014'; DROP TABLE x;--", "$(id)", "T1014\u0000", "T1014 T1685", "A".repeat(10_000)];
+
+  it(`finds nothing for it, by ID, event or tactic (${ac(12)})`, async () => {
+    const ids = await lookUp<TechniqueAnswer>(HOSTILE.map((techniqueId) => ({ techniqueId })));
+    ids.forEach(({ query, ...answer }, i) => expect(answer, HOSTILE[i]).toEqual({ technique: null, note: UNKNOWN }));
+    const events = await lookUp<{ techniques: unknown[] }>(HOSTILE.map((event) => ({ event })));
+    events.forEach(({ techniques }, i) => expect(techniques, HOSTILE[i]).toEqual([]));
+    const tactics = await lookUp<TacticAnswer>(HOSTILE.map((tacticId) => ({ tacticId })));
+    tactics.forEach(({ tactic, techniques }, i) => expect([tactic, techniques], HOSTILE[i]).toEqual([undefined, []]));
+  });
+
+  it("asks for one argument when it is empty", async () => {
+    const answers = await lookUp<{ error: string }>([{ techniqueId: "" }, { event: "" }, { tacticId: "" }]);
+    for (const { error } of answers) expect(error).toBe("Provide exactly one of: event, techniqueId, tacticId");
+  });
+
+  it.each([1014, null, ["T1014"], { id: "T1014" }])("refuses %j as an ID, without a stack trace", async (techniqueId) => {
+    await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+      const error = await ask("catalog_lookup", { techniqueId }).then(() => undefined, (e: Error) => e.message);
+      expect(error).toContain("techniqueId");
+      expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
+    });
+  });
+});
