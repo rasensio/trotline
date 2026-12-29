@@ -1,7 +1,8 @@
 /**
  * The core workflow names no vendor, and nothing that only the logs of one vendor have.
  *
- * Verifies: 20261227-neutral-workflow/AC-1, 20261227-neutral-workflow/AC-2
+ * Verifies: 20261227-neutral-workflow/AC-1, 20261227-neutral-workflow/AC-2, 20261227-neutral-workflow/AC-3
+ * 20261227-neutral-workflow/AC-20
  */
 
 import { readdirSync } from "node:fs";
@@ -12,8 +13,13 @@ import { vendorWordingIn } from "./vendor-names.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-workflow/AC-${n}`).join(", ");
 
-const SCHEMAS = readdirSync(fileURLToPath(new URL("../../../workflow/schemas", import.meta.url))).sort().map((name) => `workflow/schemas/${name}`);
-const FILES = ["workflow/communication-guidelines.md", ...SCHEMAS];
+const PREAMBLE = "adapters/claude-code/prompt-preamble.md";
+/** Every file under workflow/, also a new one. Not the guide for developers, and not the guidance for one vendor. */
+const WORKFLOW = readdirSync(fileURLToPath(new URL("../../../workflow", import.meta.url)), { recursive: true, encoding: "utf8" })
+  .filter((path) => path.endsWith(".md") && path !== "README.md" && !path.startsWith("guidance/"))
+  .sort()
+  .map((path) => `workflow/${path}`);
+const FILES = [...WORKFLOW, PREAMBLE];
 
 interface Approved {
   file: string;
@@ -39,9 +45,12 @@ const problemsOf = (approved: Approved[], readFile = read): string[] => [
   ]),
 ];
 
-describe(`the core workflow (${ac(1)})`, () => {
-  it("is read in full", () => {
-    expect(SCHEMAS.length).toBeGreaterThanOrEqual(4);
+describe(`the core workflow and the preamble (${ac(1, 3)})`, () => {
+  it("are read in full", () => {
+    expect(WORKFLOW).toEqual([
+      "workflow/communication-guidelines.md", "workflow/schemas/indicator-matrix.md", "workflow/schemas/technique-coverage.md",
+      "workflow/schemas/timeline.md", "workflow/schemas/triage-report.md", "workflow/system-prompt.md",
+    ]);
   });
 
   it.each(FILES)("%s has no vendor wording", (file) => {
@@ -76,5 +85,18 @@ describe(`the approved list (${ac(2)})`, () => {
     expect(problemsOf([EXAMPLE], () => "")).toEqual(["not used: such as Okta"]);
     expect(problemsOf([{ ...EXAMPLE, reason: " " }], withExample)).toEqual(["no reason: such as Okta"]);
     expect(problemsOf(Array(11).fill(EXAMPLE), withExample)).toEqual(["more than 10 entries"]);
+  });
+});
+
+describe(`the generated prompt (${ac(20)})`, () => {
+  const prompt = read("adapters/claude-code/prompt.md");
+
+  it("holds every reference file that it names", () => {
+    const named = [...new Set([...prompt.matchAll(/`((?:[\w-]+\/)*[\w-]+\.md)`/g)].map(([, path]) => path))];
+    const held = [...prompt.matchAll(/^<reference_file path="([^"]+)">$/gm)].map(([, path]) => path);
+    // Guards against passing because no name was found.
+    expect(named).toEqual(expect.arrayContaining(["schemas/technique-coverage.md", "schemas/triage-report.md", "communication-guidelines.md"]));
+    expect(named.filter((name) => !held.some((path) => path === name || path.endsWith(`/${name}`)))).toEqual([]);
+    expect(held.map((path) => `workflow/${path}`).sort()).toEqual(WORKFLOW.filter((path) => path !== "workflow/system-prompt.md"));
   });
 });
