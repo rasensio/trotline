@@ -40,3 +40,27 @@
 **Decided:** completed the design, committed it and ended the session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only. Nothing is left open.
+
+## 6. The task is done in this session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, so the rule recommends one session. There is only one task.
+
+## 7. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 8. The session ends after the implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed the implementation, committed it and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only. Nothing is left open.
