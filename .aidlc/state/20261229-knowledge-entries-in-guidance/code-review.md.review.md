@@ -16,7 +16,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The new knowledge entry traces to no task, and three records count the change without it [minor] [open]
+## F2: The new knowledge entry traces to no task, and three records count the change without it [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/guidance-corrected-statement-in-step-one.yaml (new file, commit 7898149)
@@ -26,7 +26,7 @@ reviewer: aidlc-reviewer
   - **Not read again after the page changed, by the records.** `code-complete.md` says the five entries that `requirements.md` names were read against the new text. This sixth entry also describes the page. Its `lastVerified` (19:30:34) is before the design phase closed (19:31:04), so it was written from the design text before the page changed in 4eeae94.
   - **Why it matters here.** This change tells readers to list the knowledge entries about a feature, and its own records do not list this one.
 - **Suggestion:** Add the entry to "What was built" in `code-complete.md`, with one line saying it was read against the page as built. Correct "Two files change" in `design.md` and the sentence in `test-results.md` in the same commit. Or mark this `accepted-risk`, because the entry is accurate and `deployment-record.md` names it. No test can show it: these are records.
-- **Status:** open
+- **Status:** resolved (826d0da). No test can show it: only records changed.
 
 ## F3: Criteria, tests and record claims checked [info] [open]
 - **Lens:** adversarial
