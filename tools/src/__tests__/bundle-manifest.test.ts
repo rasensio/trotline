@@ -92,6 +92,7 @@ describe("a manifest that is refused", () => {
     ["an empty list", manifestOf(), '"files" must be a list of 1 to 500 files.'],
     ["too many files", manifestOf(...Array.from({ length: 501 }, (_, i) => listed(`${i}`, "dns"))), '"files" must be a list of 1 to 500 files.'],
     ["a version that is written twice", '{"version":2,"version":1,"files":[]}', "a field is written twice."],
+    ["a field that every object has", '{"version":1,"files":[],"__proto__":{}}', 'the field "__proto__" is not known.'],
     ["files that are written twice", '{"version":1,"files":[],"files":[]}', "a field is written twice."],
   ])(`with %s (${ac(4)})`, (_what, manifest, message) => {
     expect(problemOf(manifest)).toContain(`${MANIFEST_FILE}: ${message}`);

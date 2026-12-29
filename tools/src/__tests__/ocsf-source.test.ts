@@ -270,6 +270,26 @@ describe("a field of an event", () => {
     expect(await entryOf(folder)).toMatchObject({ state: "available", events: events.length });
   });
 
+  it(`can be nested very deep or be at the end of its range, in every tool (${ac(17)})`, async () => {
+    // Written as text, because `JSON.stringify` cannot write such a value.
+    const deep = `${'{"a":'.repeat(20_000)}1${"}".repeat(20_000)}`;
+    const events = examples.flatMap((event) => {
+      const names = Object.keys(event).filter((name) => !["class_uid", "time", "metadata"].includes(name));
+      const nested = [...names, "nothing"].map((name) => `${JSON.stringify({ ...event, [name]: undefined }).slice(0, -1)},${JSON.stringify(name)}:${deep}}`);
+      const extreme = [{ time: 8.64e15 }, { time: -8.64e15 }, { activity_id: 1e300 }, { status_id: -1 }, { severity_id: 1e300 }];
+      return [...nested, ...extreme.map((more) => JSON.stringify({ ...event, ...more }))];
+    });
+    const folder = bundleWith({ "o.jsonl": events.join("\n") }, listed("o.jsonl", "ocsf"));
+    const tools = ["list_sources", "evidence_search", "list_findings", "dns_search", "network_search", "data_access_search"];
+    await withServer(new LocalBundleBackend(folder), async (send) => {
+      // An answer with an error would be thrown.
+      for (const tool of tools) await send(tool);
+      for (const mode of ["operation", "actor", "sourceIP", "region", "service"]) await send("evidence_aggregate", { mode });
+      await send("evidence_search", { contains: "a", since: "2000-01-01" });
+    });
+    expect(await entryOf(folder)).toMatchObject({ state: "available", events: events.length, notParsed: 0 });
+  });
+
   it(`is counted as a gap of the source (${ac(17)})`, async () => {
     const { missingFields } = await entryOf(ocsfWith({ ...authentication, user: {} }, { ...userManagement, actor: undefined }, { ...apiActivity, actor: { user: 5 } }));
     expect(missingFields.find((entry: Json) => entry.field === "actor")).toEqual({ field: "actor", notProvided: 2, notReadable: 1 });

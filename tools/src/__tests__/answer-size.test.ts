@@ -13,6 +13,7 @@ import { EVENT_CLASSES } from "../event-classes.js";
 import { DEFAULT_LIMIT, partField } from "../paging.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
+import { listed, manifestOf, writeBundle } from "./manifest-evidence.js";
 import { RESOURCE_TYPES } from "../types.js";
 
 const evidence = (bundle: string) => fileURLToPath(new URL(`../../../evidence/${bundle}`, import.meta.url));
@@ -50,6 +51,23 @@ async function ask(bundle: string, name: string, args: Record<string, unknown>, 
     await client.close();
   }
 }
+
+describe("list_sources for a bundle with a manifest", () => {
+  // Each name is in the answer twice here: none of the files is there, and each has a stated scope.
+  it("is short enough with 200 listed files (20261227-bundle-manifest/AC-6, 20261227-bundle-manifest/AC-10)", async () => {
+    const paths = Array.from({ length: 200 }, (_, i) => `exports/2026-01/example-product-events-${1000 + i}.jsonl`);
+    const bundle = writeBundle({}, manifestOf(...paths.map((path) => listed(path, "ocsf", { type: "account", id: "111122223333" }))));
+    try {
+      const text = await ask(bundle, "list_sources", {});
+      const entry = JSON.parse(text).sources.find(({ source }: { source: string }) => source === "ocsf");
+      expect(entry.absentFiles).toEqual(paths);
+      expect(entry.scopeFromManifest).toEqual(paths);
+      expect(text.length).toBeLessThan(SHOWN);
+    } finally {
+      rmSync(bundle, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("the default answer of dns_search", () => {
   // "s3" gives some of the longest answers in the sample, because S3 names resolve to many addresses.
