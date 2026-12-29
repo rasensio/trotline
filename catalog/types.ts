@@ -62,3 +62,60 @@ export interface Catalog {
   };
   techniques: Technique[];
 }
+
+/** Which ATT&CK release the catalog is built from, and the notice that has to go with it. */
+export interface AttackSource {
+  name: string;
+  version: string;
+  url: string;
+  /** Of the file at `url`, in lower case. */
+  sha256: string;
+  copyright: string;
+  /** Relative to the root of this repository. */
+  licenseFile: string;
+}
+
+export interface AttackTactic {
+  /** e.g. "TA0003" */
+  id: string;
+  name: string;
+  /** e.g. "persistence" */
+  shortName: string;
+}
+
+export interface AttackTechnique {
+  id: string;
+  name: string;
+  /** Tactic IDs */
+  tactics: string[];
+  parentId: string | null;
+  /** The official page */
+  url: string;
+  /** The first paragraph of the official description, as plain text */
+  description: string;
+}
+
+export interface RevokedTechnique {
+  id: string;
+  name: string;
+  /** The technique that is active today, also when there were steps between. */
+  replacedBy: string;
+}
+
+export interface DeprecatedTechnique {
+  id: string;
+  name: string;
+  /** Active techniques that MITRE's text names. None is an official replacement. */
+  suggestions: string[];
+}
+
+/** catalog/attack.json, written only by `npm run catalog:update`. */
+export interface AttackData {
+  source: Pick<AttackSource, "name" | "version" | "url" | "sha256">;
+  copyright: string;
+  licenseFile: string;
+  tactics: AttackTactic[];
+  techniques: AttackTechnique[];
+  revoked: RevokedTechnique[];
+  deprecated: DeprecatedTechnique[];
+}

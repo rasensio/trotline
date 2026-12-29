@@ -21,3 +21,7 @@ npm-debug.log*
 *.swo
 .DS_Store
 Thumbs.db
+
+# The ATT&CK source file, when somebody downloads it by hand, and what a stopped catalog:update leaves
+enterprise-attack*.json
+catalog/*.tmp
