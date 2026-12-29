@@ -6,6 +6,7 @@
  */
 
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectSteadySearch } from "../../tools/src/__tests__/search-growth.js";
 import { scoreOutput } from "../score.js";
@@ -87,6 +88,30 @@ describe.each(BEFORE)("the result for $report", ({ report, incident, scores, hit
 
   it(`is the same every time (${ac(22)})`, () => {
     expect(score(incident, report)).toEqual(score(incident, report));
+  });
+});
+
+/** The source files that score.ts uses, also through another one, and what they import from outside. */
+function importsOfScorer(file = "evaluation/score.ts", files = new Set<string>(), outside = new Set<string>()) {
+  if (files.has(file)) return { files, outside };
+  files.add(file);
+  const source = readFileSync(file, "utf-8");
+  for (const [, name] of source.matchAll(/(?:^(?:import|export)\s[^;"=]*?\bfrom\s*"|^import\s*"|\bimport\(\s*")([^"\n]+)"/gm)) {
+    if (name.startsWith(".")) importsOfScorer(join(dirname(file), name.replace(/\.js$/, ".ts")), files, outside);
+    else outside.add(name);
+  }
+  return { files, outside };
+}
+
+describe("the scorer and the files that it uses", () => {
+  const { files, outside } = importsOfScorer();
+
+  it(`can reach no model and no network (${ac(22)})`, () => {
+    expect([...files]).toEqual(expect.arrayContaining(["evaluation/secrets.ts", "catalog/lookup.ts", "tools/src/secrets/kinds.ts"]));
+    expect([...outside]).toContain("node:fs");
+    // A new import has to be looked at before it is added here.
+    expect([...outside].filter((name) => !["node:fs", "node:url", "node:path"].includes(name))).toEqual([]);
+    for (const file of files) expect(readFileSync(file, "utf-8"), file).not.toMatch(/\bfetch\(|\bWebSocket\b/);
   });
 });
 

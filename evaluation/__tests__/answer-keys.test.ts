@@ -96,6 +96,16 @@ describe("a key that is incomplete", () => {
         `thresholds.${name} is missing or is not a number from 0 to 100`,
       ]),
     ),
+    ...[null, "T1078", 5].map((entry): [string, AnswerKey, string] => [
+      `with ${JSON.stringify(entry)} for a technique`,
+      changed((key) => (key.expected.ttc[1] = entry)),
+      "expected.ttc[1] has no technique ID",
+    ]),
+    ...[undefined, "", 5].map((id): [string, AnswerKey, string] => [
+      `with ${JSON.stringify(id)} for a technique ID`,
+      changed((key) => (key.expected.ttc[1].technique = id)),
+      "expected.ttc[1] has no technique ID",
+    ]),
     ["without techniques", changed((key) => delete key.expected.ttc), "expected.ttc is missing or is not a list"],
     ["with nothing", {} as AnswerKey, "expected.ttc is missing or is not a list"],
   ];

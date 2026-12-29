@@ -16,7 +16,12 @@ export function checkAnswerKey(key: AnswerKey): void {
   const techniques: unknown = key?.expected?.ttc;
   if (!Array.isArray(techniques)) throw new AnswerKeyError("expected.ttc is missing or is not a list");
   const problems: string[] = [];
-  for (const { technique, tactic, evidenceWords } of techniques) {
+  for (const [i, entry] of techniques.entries()) {
+    const { technique, tactic, evidenceWords } = entry ?? {};
+    if (typeof technique !== "string" || !isWord(technique)) {
+      problems.push(`expected.ttc[${i}] has no technique ID`);
+      continue;
+    }
     const name = `${technique} (${tactic})`;
     if (!Array.isArray(evidenceWords) || evidenceWords.length === 0) problems.push(`${name} has no evidenceWords`);
     else if (!evidenceWords.every(isWord)) problems.push(`${name} has an entry in evidenceWords without a letter or digit`);
