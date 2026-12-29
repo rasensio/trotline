@@ -68,8 +68,9 @@ describe("CI workflow", () => {
     expect(run.stdout + run.stderr).toContain("No test files found");
     expect(run.status).toBe(1);
     expect(JSON.parse(read("package.json")).scripts.test).not.toContain("passWithNoTests");
+    expect(read("tools/run-tests.mjs")).not.toContain("passWithNoTests");
     expect(read("vitest.config.ts")).not.toContain("passWithNoTests");
-  }, 30_000);
+  });
 
   it("can only read repository contents (20261227-automated-checks/AC-6)", () => {
     expect(workflow.match(/permissions:/g)).toHaveLength(1);

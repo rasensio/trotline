@@ -14,7 +14,7 @@ const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety
 let copy: string;
 beforeAll(() => {
   copy = compileCopy("offline");
-}, 60_000);
+});
 afterAll(() => {
   if (copy) rmSync(copy, { recursive: true, force: true });
 });
@@ -83,7 +83,7 @@ describe("a run of the server with exported files", () => {
     expect(answered.sort()).toEqual(tools.sort());
     // The first line shows that the watcher was there.
     expect(report).toEqual(["watching"]);
-  }, 30_000);
+  });
 });
 
 describe("the check for connections", () => {
@@ -107,5 +107,5 @@ describe("the check for connections", () => {
     const report = await watch((client) => client.listTools(), attempt);
     expect(report[0]).toBe("watching");
     expect(report).toContain(type);
-  }, 30_000);
+  });
 });

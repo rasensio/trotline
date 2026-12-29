@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
-    "test": "vitest run",
+    "test": "node tools/run-tests.mjs",
     "start": "node dist/tools/src/index.js",
     "evaluate": "node dist/evaluation/score.js",
     "benchmark": "npm run build && node dist/evaluation/large-bundle.js",
