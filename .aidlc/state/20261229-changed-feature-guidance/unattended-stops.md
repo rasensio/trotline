@@ -15,6 +15,7 @@
 **Decided:** added AC-4, which the item does not list: step 2 also asks for text that describes how the feature worked before.
 **Type:** interpretation
 **Why:** step 2 looks only for text that needs the feature to exist, so it would miss the outdated text this item is about. It is one more phrase on the same page. To switch, retire AC-4 and leave step 2 as it is.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 3. Session ends after requirements — phase-end-turn
 
