@@ -13,7 +13,7 @@ No code, guide, prompt, test, dependency or version number changes, so nothing i
 
 ### Where it takes effect
 
-The GitHub repository `rasensio/trotline`. The pull request holds only the records of this item and one entry in `.aidlc/knowledge/decisions/`. **The spec itself changes at the close-out, after the merge,** when the delta in `requirements.md` is folded into it.
+The GitHub repository `rasensio/trotline`. The pull request holds only the records of this item and two entries in `.aidlc/knowledge/decisions/`. **The spec itself changes at the close-out, after the merge,** when the delta in `requirements.md` is folded into it.
 
 ### Steps, in order
 

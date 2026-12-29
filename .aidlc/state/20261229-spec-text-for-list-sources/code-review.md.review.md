@@ -88,3 +88,69 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows no installed pack, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F8: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (HEAD 372b8c3, 8 commits, 18 files)
+- **Issue:** Read again from the merge base against `.aidlc/guidance/secure-defaults.md`. No vulnerability and no secret was found.
+  - **What the diff holds.** Sixteen files under `.aidlc/state/20261229-spec-text-for-list-sources/` and two entries in `.aidlc/knowledge/decisions/`. Nothing under `tools/`, `workflow/`, `adapters/`, `evaluation/`, `bin/`, `.github/`, `package.json` or `package-lock.json`.
+  - **The fix commits.** `git diff 370eb34 1db02c1` touches `test-results.md`, `deployment-record.md`, `unattended-stops.md`, this findings file and the two decision entries. `git diff 1db02c1 372b8c3` changes only eight status lines of this file. Neither adds code, a dependency or a permission.
+  - **Trust boundaries.** None is touched: no user input, file path, subprocess, query, secret, authentication, authorization or deserialization changes.
+  - **Secrets.** The new text holds commit ids, test counts and a timestamp. None is a credential.
+  - **The text that will be folded.** Unchanged since the first pass. `adapters/claude-code/start.sh:84-86` still has `--tools ""`, `--strict-mcp-config` and `--allowedTools "mcp__sec_tools__*"`, and `git diff --stat HEAD main -- adapters/claude-code/start.sh` lists nothing.
+  - **Check result.** `npm audit` on 372b8c3: 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: The resolved findings hold, and the delta is still true of main [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; `git diff 370eb34 1db02c1`; `.aidlc/state/20261229-spec-text-for-list-sources/requirements.md`, `## Spec delta`
+- **Issue:** No finding. The earlier findings were checked against 1db02c1, and the delta was read again against `main` at 0f959d2.
+  - **F3, confirmed resolved.** 1db02c1 adds "After `main` moved" to `test-results.md`. It names the trial merge of 370eb34 with `main` at 0f959d2, 2,485 tests in 67 files, 10 tools, 10 folders for each bundle, the calls on the three bundles with the second page of `evidence_search`, and the fold. Each figure agrees with the brief. The checklist rows of `deployment-record.md` point to the section. The status gives the line saying why no test can show it.
+  - **F4, confirmed resolved.** `deployment-record.md` step 1 and the checklist now name 0f959d2, which `git log main` shows as the tip. Entry 9 of `unattended-stops.md` no longer names 7f76b36. No current record still names 7f76b36; only the earlier blocks F2 and F4 of this file do, and they stay as written.
+  - **F6, confirmed resolved.** `spec-keeps-number-of-tools.yaml` exists and agrees with decision 2 of `design.md`, with "every tool" as the rejected option. Both entries have `source: .aidlc/state/20261229-spec-text-for-list-sources/design.md`.
+  - **F5, accepted risk stands.** The finding is `minor` and the status gives its reason. At HEAD, `catalog_lookup` ends at `tools/src/tools.ts:532`, as the finding says. The sentence the range supports is true.
+  - **AC-1 on `main`.** `git diff HEAD main -- tools/src/tools.ts` adds no call of `registerTool` and removes none. `main` has ten folders under `evaluation/reference-results/` for each of `demo-incident` and `sample-incident`, `list_sources` included. `neutral-tools.test.ts:80-84` lists the ten names, and `main` does not change that file.
+  - **AC-2 and AC-3 on `main`.** `main` does not change `list-sources.ts`, nor the handlers of `list_sources`, `get_original`, `inventory_search` and `catalog_lookup`. In the new `logResult` and `list_findings`, `coverageField` is still called for every part, and `searched` still calls `coverageOfEach`, so a part fetched with a cursor has `coverage` too. A refused cursor throws before anything is searched, so it is an error and not an answer without `coverage`.
+  - **AC-4 on `main`.** `git diff HEAD main -- .aidlc/specs` changes "How to tell whether a call failed" and adds three requirements. It does not touch the three requirements of the delta, which agrees with the three matching `Base` revisions in the brief.
+  - **AC-5.** `git diff --stat main...HEAD` lists nothing under `tools/src/`, `workflow/` or `adapters/`.
+  - **Check results.** `npm run build` on 372b8c3, exit 0. `npm test` on 372b8c3, 2368 tests in 63 files pass. The trial merge used 370eb34. Since then, `git log --stat` shows that 1db02c1 and 372b8c3 change only this instance's records and the two decision entries, so its results stand for HEAD: no conflict, build passes, `npm test` exit 0 with 2485 tests. The fold and the calls through an MCP client rest on the brief, because no command of this review can repeat them.
+  - **Tracing.** Each hunk of 1db02c1 traces to F3, F4 or F6. 372b8c3 traces to step 4 of the review skill. No hunk is untraced.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: The release plan still says the pull request holds one decision entry [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/deployment-record.md`, "Where it takes effect"
+- **Issue:** The record says: "The pull request holds only the records of this item and one entry in `.aidlc/knowledge/decisions/`."
+  - 1db02c1 added a second entry, `spec-keeps-number-of-tools.yaml`, to resolve F6. `git diff --stat main...HEAD` now lists two files in that folder.
+  - The same commit edited `deployment-record.md` for F4 and left this sentence as it was.
+  - Step 4 of the review skill asks a fix that corrects a claim to correct every copy in the instance's records. This claim became untrue through the fix itself.
+  - Nothing that runs depends on it. Autopilot or a person reading the plan would expect one file fewer in the pull request.
+- **Suggestion:** Write "two entries". No test can show this: it corrects a record. The file is inside `.aidlc/state/20261229-spec-text-for-list-sources/`, so the correction does not make a review record stale. It may also be left as accepted risk, with that reason.
+- **Status:** open
+
+## F11: No findings — project rules, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No finding. What was checked:
+  - **Always-read layers.** `secure-defaults.md`: see F8. `accessibility.md` and `api-conventions.md` are about user interfaces and REST APIs, and the change has neither. `lessons-digest.md` has no entries yet.
+  - **Constitution.** There is none.
+  - **Style guide.** `.aidlc/context/style-guide.md` gives rules for TypeScript and Python. The change holds Markdown and YAML only.
+  - **Decision register.** The two new entries in `.aidlc/knowledge/decisions/` have the same fields as the others there. Their text agrees with the two decisions of `design.md`, and no other entry contradicts them. `spec-text-checked-on-a-folded-copy.yaml` still has `tags: []`, as do other entries such as `list-sources-tool-names-state.yaml`. No rule asks for tags.
+  - **The review skill.** Every `resolved` status names its commit. The `minor` findings resolved without a test each give the line saying why no test can show them. The `accepted-risk` finding is `minor` and gives its reason. `git diff 1db02c1 372b8c3` shows that the first reply was saved as given and that only statuses changed afterwards.
+  - **The spec.** The files in `.aidlc/specs/` are not in the diff. They change only by the fold at the close-out, as their own headers say.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows no installed pack, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
