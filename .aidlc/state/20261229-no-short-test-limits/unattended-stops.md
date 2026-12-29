@@ -33,3 +33,11 @@
 **Decided:** completed the design, committed it and ended the session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only. Nothing is left open.
+
+## 5. One session does both tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
