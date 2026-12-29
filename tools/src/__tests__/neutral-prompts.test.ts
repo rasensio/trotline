@@ -46,6 +46,7 @@ beforeAll(async () => {
   await client.close();
 });
 
+// 20261227-neutral-tools/AC-20
 describe.each([...PROMPTS.map((file) => [file, ac(20)]), ...DOCUMENTS.map((file) => [file, ac(22)])])("%s", (file, criterion) => {
   it(`names every tool, and no other (${criterion})`, () => {
     expect(toolsIn(read(file))).toEqual(tools.map(({ name }) => name).sort());

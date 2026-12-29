@@ -80,6 +80,7 @@ const connection = (start: number, more: Json = {}): Json => ({
 /** 2026-08-28T12:00:00Z, in seconds. */
 const NOON = Date.parse("2026-08-28T12:00:00Z") / 1000;
 
+// 20261227-neutral-tools/AC-5, 20261227-neutral-tools/AC-6, 20261227-neutral-tools/AC-12
 describe("a search without classes", () => {
   it.each([[SAMPLE], [DEMO]])(`finds every record of every log but the findings, in %s (${ac(5, 12)})`, async (bundle) => {
     const { events, searched, notSearched } = await search(bundle, { limit: 1000 });
@@ -117,6 +118,7 @@ describe("a search without classes", () => {
   });
 });
 
+// 20261227-neutral-tools/AC-8
 describe("classes", () => {
   it.each([["evidence_search"], ["evidence_aggregate"]])(`of %s refuses an unknown one with the list, and an empty list (${ac(7)})`, async (tool) => {
     const mode = tool === "evidence_aggregate" ? { mode: "sourceIP" } : {};
@@ -292,6 +294,7 @@ describe("a filter that a class does not have", () => {
   });
 });
 
+// 20261227-neutral-tools/AC-11
 it(`mutatingOnly tells reads of data from changes, and keeps what does not say it (${ac(11)})`, async () => {
   const operations = ["REST.GET.OBJECT", "REST.HEAD.OBJECT", "REST.GET.BUCKET", "REST.PUT.OBJECT", "REST.DELETE.OBJECT", "SOMETHING.NEW"];
   const bundle = folderWith({ "s3-access": operations.map((operation, i) => access(`[28/Aug/2026:12:00:0${i} +0000]`, { operation })) });
@@ -302,6 +305,7 @@ it(`mutatingOnly tells reads of data from changes, and keeps what does not say i
   expect(buckets.map(({ key }: Json) => key)).toEqual(["REST.PUT.OBJECT", "REST.DELETE.OBJECT", "SOMETHING.NEW"]);
 });
 
+// 20261227-neutral-tools/AC-12
 describe("what was searched", () => {
   it(`names a source without any record, in both tools (${ac(12)})`, async () => {
     const bundle = folderWith({ "cloudtrail-mgmt": [call("2026-08-28T12:00:00Z")] });
@@ -341,6 +345,7 @@ describe("what was searched", () => {
   });
 });
 
+// 20261227-neutral-tools/AC-13
 describe("one action in two logs", () => {
   it(`is returned from both, each with its source, and each group says how many are from which (${ac(13)})`, async () => {
     const { buckets } = await group(DEMO, { mode: "actor", actor: "vendor.support" });
