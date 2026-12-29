@@ -3,11 +3,13 @@ id: item-20261229-tests-on-a-busy-machine
 title: "Stop correct code from failing the tests on a busy machine"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-tests-on-a-busy-machine
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
   - { status: backlog, at: 2026-12-29 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: []
 milestone: none
 run: autopilot
