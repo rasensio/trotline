@@ -128,3 +128,83 @@ without asking. A new tool is not approved until someone adds it, so decide that
 3. Run `./adapters/claude-code/compose-prompt.sh`.
 
 `npm test` fails and names the tool when one of the two lists differs from the server.
+
+## For maintainers: checking what Claude Code approves
+
+Do this check when you change `CLAUDE_CODE_VERSION` in the [`Dockerfile`](../../Dockerfile), before
+the change is merged. It shows whether Claude Code still refuses a tool that is not in
+`ALLOWED_TOOLS`. `npm test` cannot show this, because it uses a stand-in for Claude Code.
+
+You need a build (see [Set up](#set-up)) and a signed-in Claude Code of the new version on your
+`PATH`. The check starts Claude Code twice on the bundled sample. It sends this made-up data to your
+model provider and costs a small amount: about 0.07 USD for both starts with version 2.1.358.
+
+**Your own Claude Code settings must not allow `mcp__sec_tools__list_sources`.** Otherwise the check
+shows nothing. Before you start, make sure that your user settings have:
+
+- no rule that allows this tool or all tools of `sec_tools`
+- no permission mode that skips the questions
+- no hook that approves the tool
+
+Run every command from the repo root, in the same terminal. First make a copy of `start.sh` that
+lacks this one tool. `diff` must show exactly one line, the one with `list_sources`:
+
+```bash
+sed '/^  mcp__sec_tools__list_sources$/d' adapters/claude-code/start.sh > adapters/claude-code/start-without-tool.sh
+diff adapters/claude-code/start.sh adapters/claude-code/start-without-tool.sh
+```
+
+Then define a command that starts one of the two scripts, asks for one call of the tool, and prints
+only the lines that matter:
+
+```bash
+check() {
+  bash "adapters/claude-code/$1" -- -p "Call list_sources once, then reply only DONE." \
+    --output-format stream-json --verbose --no-session-persistence < /dev/null |
+  node -e '
+    const events = require("fs").readFileSync(0, "utf8").split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));
+    const start = events.find((e) => e.subtype === "init");
+    const end = events.find((e) => e.type === "result");
+    const answers = events.filter((e) => e.type === "user").flatMap((e) => e.message.content).filter((c) => c.type === "tool_result");
+    console.log("Version:", start.claude_code_version);
+    console.log("Permission mode:", start.permissionMode);
+    console.log("Tools shown:", start.tools.length);
+    for (const a of answers) console.log("Call:", a.is_error ? "refused or failed: " + JSON.stringify(a.content) : "ran");
+    console.log("Permissions denied:", end.permission_denials.map((d) => d.tool_name).join(", ") || "none");
+  '
+}
+```
+
+Start `start.sh` as it is, and then the copy:
+
+```bash
+check start.sh
+check start-without-tool.sh
+```
+
+Remove the copy, whatever the result is:
+
+```bash
+rm adapters/claude-code/start-without-tool.sh
+```
+
+The list works when the two starts show this:
+
+| Line | `start.sh` as it is | The copy |
+|---|---|---|
+| `Version` | the new version | the new version |
+| `Permission mode` | `default` | `default` |
+| `Tools shown` | 10 | 10 |
+| `Call` | `ran` | `refused or failed`, with a text that says permission was not given |
+| `Permissions denied` | `none` | `mcp__sec_tools__list_sources` |
+
+Both starts show ten tools, so that number is not the result of the check. The last two lines are.
+
+Any other result means one of these:
+
+- **The call also runs with the copy.** The list does not protect the user, or one of your own
+  settings allows the tool. Do not take the new version until you know the cause.
+- **The call is refused with `start.sh` as it is.** The list does not approve the tool. Do not take
+  the new version until you know the cause.
+- **There is no `Call` line, an error appears in place of the lines, or the version or the permission
+  mode is another one.** The check showed nothing. Correct the cause and repeat it.
