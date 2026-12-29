@@ -159,6 +159,7 @@
 **Type:** open-question
 **Why:** to correct the prompt changes what was agreed, which only a person may do. The risk is that the agent takes a count over all logs for a count of API calls. The descriptions of the tools, which the agent also gets, state all five points. One session was run, in `test-results.md`, and it counted the actions of one person correctly, but all its searches had `actor`. A search or count without it was not tried.
 **To switch:** amend AC-20, correct the points above, run `adapters/claude-code/compose-prompt.sh`, add a test to `neutral-prompts.test.ts`, and add the two `MODIFIED` blocks of entry 19 to the spec delta in the same amendment. This is the recommendation, because it is a small change and the prompt is wrong until then. The alternative is to wait for `20261227-neutral-workflow`. That item is in the backlog behind two others, and its criteria do not cover the preamble or ask the prompt to describe the search over all classes, so they would need both.
+**Review:** rejected 2026-12-29 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 19. Two sentences of the spec stay too wide — spec-delta
 
@@ -168,6 +169,7 @@
 **Type:** open-question
 **Why:** no code or answer is affected, and the requirement "Search all event classes at once", which the delta adds, states the right behaviour. From testing onwards, only a person can confirm an amendment.
 **To switch:** decide it together with entry 18. If AC-20 is amended, add two `MODIFIED` blocks to the spec delta in the same amendment, one for "Report the scope of every piece of evidence" and one for "Count records that could not be read". If AC-20 stays, the two sentences stay too, and need a roadmap item of their own. The recommendation is the amendment.
+**Review:** rejected 2026-12-29 (by Claude (watcher), following Rodrigo's answer to entry 18 in the autopilot watcher)
 
 ## 20. The session ends after review — release-boundary
 
@@ -176,3 +178,27 @@
 **Decided:** ended the session when the review phase completed.
 **Type:** default
 **Why:** review follows testing, so it is the release phase. Entries 18 and 19 wait for a person before the merge.
+
+## 21. Sentences about CloudTrail as a log stay in the prompt — cloudtrail-as-a-log
+
+**Source:** `requirements.md`, AC-28
+**Instruction:** "Every stop and rule stays, and no other wording changes." and "A test fails when one of these files [...] describes either tool as a CloudTrail search."
+**Decided:** only sentences that say what `evidence_search` or `evidence_aggregate` covers are corrected. "CloudTrail search is the primary evidence source and must be attempted" and the two mentions in Phase 4 stay.
+**Type:** interpretation
+**Why:** they name a log and neither tool, and the first is a rule. They stay true, because a search without `classes` includes CloudTrail. To switch, change these sentences to "search all events", which needs another amendment of AC-28.
+
+## 22. The details stand in the system prompt, not in the preamble too — details-once
+
+**Source:** `requirements.md`, AC-28
+**Instruction:** "`workflow/system-prompt.md`, `adapters/claude-code/prompt-preamble.md` and the generated prompt [...] describe `evidence_search` and `evidence_aggregate` as they work now"
+**Decided:** the system prompt states all five points. In the preamble, only its outdated sentence about sizing CloudTrail queries is corrected. The generated prompt, which the agent reads, holds both files.
+**Type:** interpretation
+**Why:** the agent never reads the preamble alone, so it gets every point. To switch, copy the new list of the system prompt into the preamble.
+
+## 23. The session ends after the reopened design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.

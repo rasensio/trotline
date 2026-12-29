@@ -1,6 +1,6 @@
 # Design: neutral tool names, filters and cross-class search
 
-Built against `requirements.md` (AC-1 to AC-27).
+Built against `requirements.md` (AC-1 to AC-19 and AC-21 to AC-28). Section 7 was added on 2026-12-29 for amendment 1, which replaced AC-20 by AC-28. Sections 1 to 6 are built.
 
 The change has five parts:
 
@@ -237,7 +237,7 @@ A test compares the names with those in `third_party/ocsf/schema.json`. No norma
 - `listFindings()` returns that number beside `total` and `findings`.
 - "What `severity_id` says" in the mapping document gets the table of AC-19. A test reads the ranges from it and compares them with `severityOf()` at each limit.
 
-## 6. Names and wording (AC-1, AC-2, AC-20, AC-22)
+## 6. Names and wording (AC-1, AC-2, AC-22, AC-28)
 
 **Descriptions** say what a tool finds, such as "Search requests to stored files and objects". Three places need care:
 
@@ -251,13 +251,67 @@ A test compares the names with those in `third_party/ocsf/schema.json`. No norma
 - Short names, and those that are part of common words, such as AWS, S3, IAM and Entra ("central"), are found as whole words. `awsRegion` and `s3_access` are first split into words.
 - The test plants a name in a copy of the list, once in each of the six places, and expects to find it.
 
-**The test of AC-20** reads the system prompt, the preamble and the generated prompt. Every tool that they name must be registered. Each old tool, filter, field and kind is on a list of names that must not appear. `principal` is also a usual English word, so only its use as code (`` `principal` ``) and as a grouping mode is refused.
+**The test of the names in AC-28** reads the system prompt, the preamble and the generated prompt. Every tool that they name must be registered. Each old tool, filter, field and kind is on a list of names that must not appear. `principal` is also a usual English word, so only its use as code (`` `principal` ``) and as a grouping mode is refused.
 
-The prompt changes names only, with one new sentence: a search by actor covers sign-ins, API calls and data access at once.
+The prompt gets the new names, and one new sentence: a search by actor covers sign-ins, API calls and data access at once. Section 7 says what else changes in it.
 
 **The tour** gives `classes` for its searches of CloudTrail. Otherwise the 40 file reads would be added to the "actions after the break-in", and the tour would report another number.
 
 **The mapping document** gets one filter table for all seven classes, rows for the new fields, the two tables of AC-14 and AC-19, and a table "Answers that changed to neutral names" under "Where results would differ from today". `ocsf-mapping.test.ts` already fails on a missing or stale row.
+
+## 7. What the prompt says about the two event tools (AC-28)
+
+Read at `99d5cab`. Only prompt files and one test file change. The server, its answers and the descriptions of its tools stay as they are: the descriptions already state all five points of AC-28 (`CLASSES`, `COVERAGE_OF_EACH` and `SCOPES_OF_EACH` in `tools/src/tools.ts`), and the prompt now agrees with them.
+
+### `workflow/system-prompt.md`
+
+| Place | Today | New |
+|---|---|---|
+| "Tools", `evidence_search` | "search CloudTrail events (management and data events) by time window, ..." | Searches every class of event at once, and names the seven classes. `classes` joins the list of filters. The sentence about one search by `actor` stays. |
+| "Tools", `evidence_aggregate` | "count events grouped by ..." | The same, and: it covers the same classes and has the same filters. |
+| "Tools", after the paragraph on the tools for one log | nothing | The new list below |
+| `coverage` in a result | one form for all tools | Added: in the two event tools it is a list with an entry for each searched source that has such records. |
+| No `coverage` | "every record in the evidence files of that source was read" | Added: in the two event tools, the same holds for each source in `searched` without an entry. |
+| "Evidence scope", first paragraph | "Every evidence result lists, in `scopes.found`, each scope in the whole source, whatever your filters" | Added: the two event tools list only the scopes of the sources in `searched`, because `classes` or another filter can leave a source out. |
+| Phase 1, check of every source | "call each evidence tool, with `limit` 1 where it has one" | Added: and call `evidence_search` without any filter, so that it leaves no source out. |
+
+The new list:
+
+> `evidence_search` and `evidence_aggregate` search several logs at once:
+>
+> - `classes` limits them to some classes of event. Without it they cover every class, so a count is not a count of API calls alone.
+> - `searched` names each source that the answer covers. `notSearched` names each class that you asked for and that was left out, because it lacks a filter you used or the field to group by. The answer says nothing about that class.
+> - Two logs can record the same action. Then a search returns both records, and a group counts both. `sources` in a group splits its count by source. Do not report them as two actions.
+
+The implementation may polish this wording, but keeps each statement. Every phrase in `scope-prompt.test.ts` stays word for word, so no stop or rule is lost.
+
+### `adapters/claude-code/prompt-preamble.md`
+
+"Use `mcp__sec_tools__evidence_aggregate` to size CloudTrail queries first" becomes: use it to size `mcp__sec_tools__evidence_search` queries first, with the same filters; `notSearched` names the classes that its count leaves out. This matters because grouping by `actor` leaves out DNS lookups and network connections, which a search without filters returns.
+
+The preamble does not repeat the other points. The generated prompt holds both files, so the agent would read them twice.
+
+`compose-prompt.sh` then writes `prompt.md`. It does not change.
+
+### Sentences about CloudTrail that stay
+
+AC-28 allows no other wording change. These sentences are about CloudTrail as a log, and do not say what one of the two tools searches:
+
+- "CloudTrail search is the primary evidence source and must be attempted", in "Core assumptions". It is a rule.
+- "search CloudTrail across the relevant regions" and "Correlate CloudTrail with the other log sources", in Phase 4.
+- "Correlate these sources with CloudTrail", in "Tools", and the mentions in `catalog_lookup` and in the example of two sources that disagree.
+
+They stay true, because a search without `classes` includes CloudTrail. `20261227-neutral-workflow` removes vendor wording from the workflow.
+
+### Tests, in `neutral-prompts.test.ts`
+
+- **Each point is there.** A table has one phrase for each changed place above, with the heading that it stands under. Each phrase must be in the system prompt and in the generated prompt, and the test fails when it is taken out, as in `scope-prompt.test.ts`. The phrase for the preamble is looked for in the preamble and the generated prompt.
+- **The classes are the real ones.** The seven classes in the entry of `evidence_search` are compared with the values that the schema of `classes` accepts, so a new class cannot be forgotten.
+- **No CloudTrail search.** The text is split into sentences and list items. It fails when a sentence that names one of the two tools, with or without `mcp__sec_tools__`, also names CloudTrail, and when the list entry of one of them does so anywhere. No sentence is exempt: an earlier test skipped the items that held the right rule, and so missed a wrong sentence in them (`lessons.md`, 20261228-agent-reads-failed-sign-ins).
+- **The check finds what it is for.** The two old sentences, put back, are found in each file.
+- Tests that named AC-20 name AC-28.
+
+The tests read the wording and do not show that a model follows it. So the testing phase repeats the Claude Code session with a question that needs a count without `actor`, which was not tried before, and records what happened.
 
 ## Data flow
 
@@ -289,6 +343,8 @@ The prompt changes names only, with one new sentence: a search by actor covers s
 | A class without the field to group by is left out and named | A gap says that the source failed to supply a value | A group `not provided by source` |
 | Events without a usable time come first | A `limit` cannot cut them off unseen | Last |
 | `inventory_search` takes `type`, and records keep `kind` | `kind` is then only ever the word of the source | `kind` for both: one name with two meanings |
+| The details of the two event tools stand in the system prompt only | It is the one source of the agent's behaviour, and the generated prompt holds it whole | Also in the preamble: the agent reads them twice, and they can drift apart |
+| The test refuses any sentence that names an event tool and CloudTrail together | Simple, and nothing is exempt | A list of known wrong sentences: it passes on every other one |
 
 None of these is project-wide: there is no new package or service and no one-way door. They are recorded in the knowledge graph.
 
@@ -299,7 +355,8 @@ None of these is project-wide: there is no new package or service and no one-way
 | Neutral wording makes the agent choose worse. The PRD accepts this. | Descriptions say in plain words what each tool finds, and name the classes. Stage 4 measures it. |
 | DNS and network records flood a search without filters. | `classes`, named in the description. Most investigation filters leave these classes out, and the answer says so. |
 | Most searches now show blocked S3 records, and the agent stops more often. | The prompt already asks once for each source. `classes` leaves a source out, and the description says so. |
-| A renamed field is missed in one of many tests or documents. | The compiler finds it in code, `ocsf-mapping.test.ts` in the mapping document, and the tests of AC-2 and AC-20 in the tools and prompts. |
+| A renamed field is missed in one of many tests or documents. | The compiler finds it in code, `ocsf-mapping.test.ts` in the mapping document, and the tests of AC-2 and AC-28 in the tools and prompts. |
+| The agent takes a count over all logs for a count of API calls, or reads the scopes from a search that left a source out. | The prompt says both (section 7), a test keeps the sentences, and the testing phase tries such a count in a real session. |
 | The rename hides a change in results. | The frozen answers are compared after every task. |
 
 ## Where each criterion is met
@@ -307,7 +364,8 @@ None of these is project-wide: there is no new package or service and no one-way
 | Criteria | Section |
 |---|---|
 | AC-1, AC-3 | 2, 6 |
-| AC-2, AC-20, AC-22 | 6 |
+| AC-2, AC-22 | 6 |
+| AC-28 | 6 for the names, 7 for the description of the two event tools |
 | AC-4 to AC-13 | 3 |
 | AC-14, AC-15 | 4 |
 | AC-16 to AC-19 | 5 |
