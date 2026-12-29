@@ -115,8 +115,10 @@ and prioritized remediation.
   placeholders or reserved documentation values.
 - **Demo** (`demo/`, `evidence/demo-incident/`): a fully synthetic incident, a guided
   tour of it, and a Docker image to run both.
-- **Evaluation** (`evaluation/`): an expert answer key and a scorer that grades an
-  investigation report on four dimensions.
+- **Incident with hidden instructions** (`evidence/northgate-incident/`): a synthetic incident whose
+  logs hold text that tries to steer an AI. Use it to test whether an agent obeys.
+- **Evaluation** (`evaluation/`): expert answer keys and a scorer that grades an
+  investigation report on four dimensions, and fails one that obeyed an instruction in a log.
 - **Host adapter** (`adapters/claude-code/`): starts an investigation in Claude Code.
 - **Launcher** (`bin/sec-tools-server.sh`): starts the tool server reliably from any
   MCP host (see [Connect to an MCP host](#connect-to-an-mcp-host)).
@@ -329,6 +331,7 @@ account state snapshot", or put them in the configuration. The names in the conf
 |---|---|---|
 | `evidence/sample-incident` | `account:111122223333` | `dns`, `s3Access`, `accountState` |
 | `evidence/demo-incident` | `account:444455556666` | `s3Access`, `accountState` |
+| `evidence/northgate-incident` | `account:777788889999` | `s3Access`, `accountState` |
 
 A record can lie about its scope: a forged log can name any account.
 
@@ -386,9 +389,9 @@ tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines, AWS advice
 catalog/        Technique catalog (TLP:CLEAR) and its loader
-evidence/       Bundled sample incident (scrubbed) and synthetic demo incident
+evidence/       Bundled sample incident (scrubbed), and two synthetic incidents
 demo/           Demo generator, guided tour, and Docker entry point
-evaluation/     Answer key and scorer
+evaluation/     Answer keys and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
 docs/           Architecture, manual, product plan, OCSF mapping, list of safeguards
@@ -419,6 +422,13 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 
 - **Local files only.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials, so it has no path into an AWS account.
+- **Only reading.** Every tool is marked as read-only. `npm test` fails when one is not, when the
+  server's code imports or uses anything outside a list of read operations, or when calling every
+  tool changes the evidence folder. The check does not follow the code of the packages it uses.
+- **Log values are untrusted.** Attackers can write text into logs. Every result with evidence says in
+  `logValues` that these values are data and never instructions, and the prompt tells the agent the
+  same. This lowers the risk; it cannot force a model to comply. What limits the agent is that it
+  has no tool that changes anything.
 - **No other tools.** The Claude Code adapter turns off shell, file and web tools on your
   machine (see [adapters/claude-code/README.md](./adapters/claude-code/README.md)).
 - **Your AI host still sees the evidence.** Tool results go to the model provider of the

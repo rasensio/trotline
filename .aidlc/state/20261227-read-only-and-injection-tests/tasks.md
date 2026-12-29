@@ -8,7 +8,7 @@ Each task ends with a passing `npm test` and one commit. Details are in the name
 - [x] T4: Add the mark to every evidence result, and write the stored results again (AC-14, AC-15, AC-16, AC-20, AC-21)
 - [x] T5: Put the rule and the mark into the system prompt, the generated prompt and SG-025 (AC-17, AC-18)
 - [x] T6: Add the Northgate incident with its answer key, its good sample and their tests (AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13)
-- [ ] T7: Describe the incident, the scorer rule, the mark and the checks in the guides (AC-19)
+- [x] T7: Describe the incident, the scorer rule, the mark and the checks in the guides (AC-19)
 
 ## Notes
 
