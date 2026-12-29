@@ -1,4 +1,12 @@
-/** The answer of `list_sources`. An MCP client asks. */
+/**
+ * The answer of `list_sources`. An MCP client asks.
+ *
+ * Verifies:
+ * 20261227-list-sources/AC-1, 20261227-list-sources/AC-2, 20261227-list-sources/AC-3, 20261227-list-sources/AC-4
+ * 20261227-list-sources/AC-5, 20261227-list-sources/AC-6, 20261227-list-sources/AC-7, 20261227-list-sources/AC-8
+ * 20261227-list-sources/AC-9, 20261227-list-sources/AC-10, 20261227-list-sources/AC-11, 20261227-list-sources/AC-12
+ * 20261227-list-sources/AC-13, 20261227-list-sources/AC-14, 20261227-list-sources/AC-15, 20261227-list-sources/AC-16
+ */
 
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdirSync, rmSync } from "node:fs";

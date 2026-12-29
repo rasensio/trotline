@@ -1,4 +1,10 @@
-/** What the local bundle says about the resource snapshot. */
+/**
+ * What the local bundle says about the resource snapshot.
+ *
+ * Verifies:
+ * 20261227-list-sources/AC-7, 20261227-list-sources/AC-9, 20261227-list-sources/AC-10, 20261227-list-sources/AC-11
+ * 20261227-list-sources/AC-21
+ */
 
 import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, mkdirSync, rmSync, symlinkSync } from "node:fs";

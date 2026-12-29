@@ -1,4 +1,10 @@
-/** What the local bundle says about each source: absent, failed, or what was read from it. */
+/**
+ * What the local bundle says about each source: absent, failed, or what was read from it.
+ *
+ * Verifies:
+ * 20261227-list-sources/AC-4, 20261227-list-sources/AC-5, 20261227-list-sources/AC-9, 20261227-list-sources/AC-10
+ * 20261227-list-sources/AC-11, 20261227-list-sources/AC-12, 20261227-list-sources/AC-21
+ */
 
 import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";

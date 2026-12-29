@@ -47,6 +47,7 @@ async function watch(use: (client: Client) => Promise<unknown>, attempt?: string
 
 /** A call of each tool that reads evidence, and what its answer must hold. */
 const CALLS: Record<string, { args: Json; list: string }> = {
+  // 20261227-list-sources/AC-18
   list_sources: { args: {}, list: "sources" },
   evidence_search: { args: { limit: 5 }, list: "events" },
   evidence_aggregate: { args: { mode: "actor" }, list: "buckets" },
