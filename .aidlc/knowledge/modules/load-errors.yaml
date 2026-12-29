@@ -1,0 +1,12 @@
+id: load-errors
+type: module
+name: Errors of loading evidence
+description: EvidenceError holds text that is safe to return. FileError wraps any error of one file
+  and keeps its message for the other tools. reasonOf() gives the reason that list_sources shows.
+confidence: 0.95
+source: tools/src/backends/load-errors.ts
+author: Rodrigo Asensio
+tags:
+  - evidence
+  - security
+lastVerified: 2026-12-29T14:19:04.656Z

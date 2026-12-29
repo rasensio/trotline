@@ -70,7 +70,9 @@ and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with ten read-only tools:
+  - `list_sources`: list every source of evidence, with the scopes and dates it covers and what it
+    lacks. An absent, an empty and a broken source are three different results
   - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
     changes, data access, DNS lookups and network connections. One search by actor shows what a
     person did in all of them, in the order it happened
@@ -179,8 +181,10 @@ A line that is not a JSON object does not stop the investigation. It is in no an
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
 without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
 `evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
-An answer without `coverage` means that every record in the files was read. If `findings.json` as
-a whole is not a valid JSON list, `list_findings` returns an error.
+Without `coverage`, every record in the files was read. Four tools never have `coverage`:
+`list_sources` gives these counts in the entry of each source instead, and `get_original`,
+`inventory_search` and `catalog_lookup` do not give them. If `findings.json` as a whole is not a
+valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example

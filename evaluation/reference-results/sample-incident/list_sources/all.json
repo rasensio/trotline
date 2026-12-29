@@ -1,0 +1,174 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared."
+  },
+  "sources": [
+    {
+      "source": "cloudTrail",
+      "state": "available",
+      "events": 114,
+      "timeRange": {
+        "from": "2026-08-28T15:13:33.000Z",
+        "to": "2026-08-28T16:19:36.000Z"
+      },
+      "notParsed": 0,
+      "unknownKind": 0,
+      "noUsableTime": 0,
+      "missingFields": "none",
+      "scopes": {
+        "found": [
+          {
+            "scope": {
+              "type": "account",
+              "id": "111122223333"
+            },
+            "scopeStatus": "notCompared",
+            "records": 114
+          }
+        ]
+      }
+    },
+    {
+      "source": "findings",
+      "state": "available",
+      "events": 16,
+      "timeRange": {
+        "from": "2026-08-28T16:12:30.000Z",
+        "to": "2026-08-28T17:55:30.000Z"
+      },
+      "notParsed": 0,
+      "unknownKind": 0,
+      "noUsableTime": 0,
+      "missingFields": "none",
+      "scopes": {
+        "found": [
+          {
+            "scope": {
+              "type": "account",
+              "id": "111122223333"
+            },
+            "scopeStatus": "notCompared",
+            "records": 16
+          }
+        ]
+      }
+    },
+    {
+      "source": "dns",
+      "state": "available",
+      "events": 129,
+      "timeRange": {
+        "from": "2026-08-28T16:00:09.000Z",
+        "to": "2026-08-28T16:29:35.000Z"
+      },
+      "notParsed": 0,
+      "unknownKind": 0,
+      "noUsableTime": 0,
+      "missingFields": "none",
+      "scopes": {
+        "found": [
+          {
+            "scope": "unknown",
+            "scopeStatus": "blocked",
+            "records": 129
+          }
+        ]
+      }
+    },
+    {
+      "source": "flowLogs",
+      "state": "available",
+      "events": 193,
+      "timeRange": {
+        "from": "2026-08-28T15:45:23.000Z",
+        "to": "2026-08-28T16:16:30.000Z"
+      },
+      "notParsed": 0,
+      "unknownKind": 0,
+      "noUsableTime": 0,
+      "missingFields": "none",
+      "scopes": {
+        "found": [
+          {
+            "scope": {
+              "type": "account",
+              "id": "111122223333"
+            },
+            "scopeStatus": "notCompared",
+            "records": 193
+          }
+        ]
+      }
+    },
+    {
+      "source": "s3Access",
+      "state": "available",
+      "events": 167,
+      "timeRange": {
+        "from": "2026-08-28T15:08:39.000Z",
+        "to": "2026-08-28T15:30:14.000Z"
+      },
+      "notParsed": 0,
+      "unknownKind": 0,
+      "noUsableTime": 0,
+      "missingFields": [
+        {
+          "field": "sourceIP",
+          "notProvided": 135,
+          "notReadable": 0
+        },
+        {
+          "field": "actor",
+          "notProvided": 17,
+          "notReadable": 0
+        },
+        {
+          "field": "userAgent",
+          "notProvided": 135,
+          "notReadable": 0
+        }
+      ],
+      "scopes": {
+        "found": [
+          {
+            "scope": "unknown",
+            "scopeStatus": "blocked",
+            "records": 167
+          }
+        ]
+      }
+    },
+    {
+      "source": "accountState",
+      "state": "available",
+      "records": 10,
+      "timeRange": "does not apply",
+      "unknownKind": 0,
+      "types": [
+        {
+          "type": "user",
+          "records": 4
+        },
+        {
+          "type": "data-store",
+          "records": 6
+        }
+      ],
+      "missingTypes": [
+        "credential",
+        "role",
+        "host"
+      ],
+      "scopes": {
+        "found": [
+          {
+            "scope": "unknown",
+            "scopeStatus": "blocked",
+            "records": 10
+          }
+        ]
+      }
+    }
+  ]
+}

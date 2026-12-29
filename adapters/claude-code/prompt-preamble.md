@@ -8,6 +8,7 @@ Environment notes for this runtime:
 
 - Your investigation tools are provided by the `sec_tools` MCP server and are
   read-only. Claude Code exposes them as `mcp__sec_tools__<tool>`:
+  `mcp__sec_tools__list_sources`,
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__inventory_search`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,

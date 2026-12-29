@@ -38,8 +38,13 @@ describe("the generated bundle", () => {
     }
     await client.close();
     const tools = new Set(expected.map((search) => search.tool));
-    expect([...tools].sort()).toEqual(["data_access_search", "dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search"]);
+    expect([...tools].sort()).toEqual(["data_access_search", "dns_search", "evidence_aggregate", "evidence_search", "list_findings", "list_sources", "network_search"]);
     for (const tool of tools) {
+      // It has no filter, so its only answer covers everything (20261227-list-sources/AC-19).
+      if (tool === "list_sources") {
+        expect(expected.filter((search) => search.tool === tool)).toEqual([{ tool, arguments: {}, count: Object.values(SMALL).reduce((sum, count) => sum + count) }]);
+        continue;
+      }
       const counts = expected.filter((search) => search.tool === tool).map((search) => search.count);
       expect(Math.min(...counts), tool).toBe(0);
       expect(Math.max(...counts), tool).toBeGreaterThan(0);

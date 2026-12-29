@@ -13,7 +13,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readScopePolicy, type ScopePolicy, type ScopeStatus } from "./scope-policy.js";
 import { EVENT_CLASSES } from "./event-classes.js";
 import { SEVERITY_FILTER } from "./severity.js";
-import { RESOURCE_TYPES, scopeKey } from "./types.js";
+import { LIST_SOURCES_DESCRIPTION, listSource } from "./list-sources.js";
+import { RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "./types.js";
 import type {
   AggregationMode,
   EventQuery,
@@ -23,6 +24,7 @@ import type {
   FindingQuery,
   LogQuery,
   ResourceType,
+  ScopeCount,
   ScopedSource,
 } from "./types.js";
 import {
@@ -52,6 +54,9 @@ async function coverageOfEach(backend: EvidenceBackend, from: readonly EvidenceS
 
 /** An organization's log can hold thousands of accounts, and an answer has to stay short. */
 const MAX_SCOPES = 20;
+
+/** `list_sources` has a list for each source. A source has at most three statuses, so none is lost. */
+const MAX_SCOPES_OF_SOURCE = 10;
 
 /** No real ID is longer. A domain name has at most 253 characters. */
 const MAX_LISTED_ID = 256;
@@ -94,11 +99,12 @@ const GROUPS_NOT_SPLIT =
   "which of them its events are from. Do not use the groups while one of these scopes is not in the case: read the " +
   "`scope` of each event of evidence_search, or declare the scopes in the server configuration.";
 
-/** Every scope in the whole of these sources, whatever the filters, with its status. */
-async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: readonly ScopedSource[]) {
-  const counts = await Promise.all(from.map(async (source) => (await backend.scopes(source)).map((count) => ({ source, ...count }))));
+/** The declared scopes, or the note that there are none. */
+const declaredField = (policy: ScopePolicy) => (policy.declared === undefined ? { note: NOTHING_DECLARED } : { declared: policy.declared });
+
+/** The scopes with their status, at most `most` of them. */
+function foundScopes(policy: ScopePolicy, counts: { source: ScopedSource; scope: EvidenceScope; records: number }[], most: number) {
   const all = counts
-    .flat()
     .map(({ source, scope, records }) => ({ source, scope, scopeStatus: policy.statusOf(source, scope), records }))
     .sort((a, b) => b.records - a.records);
   // The largest of each status in each source comes first, so that no status is ever left out.
@@ -108,16 +114,24 @@ async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: 
     if (!largest.has(kind)) largest.set(kind, entry);
   }
   const found = [...new Set([...largest.values(), ...all])]
-    .slice(0, MAX_SCOPES)
+    .slice(0, most)
     .sort((a, b) => STATUS_ORDER.indexOf(a.scopeStatus) - STATUS_ORDER.indexOf(b.scopeStatus) || b.records - a.records);
   const shown = withListedIds(found);
   // A scope whose ID is not listed is left out too. Its entry stays, so that no status is lost.
   const leftOut = all.length - shown.filter(({ idLength }) => idLength === undefined).length;
-  return {
-    ...(policy.declared === undefined ? { note: NOTHING_DECLARED } : { declared: policy.declared }),
-    found: shown,
-    ...(leftOut > 0 && { leftOut }),
-  };
+  return { found: shown, ...(leftOut > 0 && { leftOut }) };
+}
+
+/** Every scope in the whole of these sources, whatever the filters, with its status. */
+async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: readonly ScopedSource[]) {
+  const counts = await Promise.all(from.map(async (source) => (await backend.scopes(source)).map((count) => ({ source, ...count }))));
+  return { ...declaredField(policy), ...foundScopes(policy, counts.flat(), MAX_SCOPES) };
+}
+
+/** For one source of `list_sources`, whose entry names it already. */
+function scopesOfSource(policy: ScopePolicy, source: ScopedSource, counts: ScopeCount[]) {
+  const { found, ...rest } = foundScopes(policy, counts.map((count) => ({ source, ...count })), MAX_SCOPES_OF_SOURCE);
+  return { found: found.map(({ source: _named, ...entry }) => entry), ...rest };
 }
 
 /** Every answer leaves through here, so that known secrets are hidden in all of it. */
@@ -198,6 +212,9 @@ const SCOPES = scopesOf("the whole source, whatever the filters");
 const SCOPES_OF_EACH = scopesOf(
   "each searched source as a whole, but none of a source that is not in `searched`, because `classes` or another filter left it out",
 );
+
+/** As `SCOPES`, for `list_sources`. */
+const SCOPES_OF_ENTRY = scopesOf("the whole source of its entry");
 
 /** For the description of every tool that returns records. */
 const SCOPE_OF_RECORD = " Each record has its own `scope` and `scopeStatus`; an unknown scope is never a match.";
@@ -283,6 +300,22 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     };
     server.registerTool(name, { ...config, inputSchema: z.strictObject(config.inputSchema) }, safely as never);
   }
+
+  // --- list_sources --------------------------------------------------------
+  registerTool(
+    "list_sources",
+    {
+      title: "List the available evidence and its gaps",
+      description: LIST_SOURCES_DESCRIPTION + SCOPES_OF_ENTRY + HIDDEN,
+      inputSchema: {},
+      annotations: READ_ONLY_TOOL,
+    },
+    async () => ({
+      backend: backend.name,
+      scopes: declaredField(policy),
+      sources: await Promise.all(SCOPED_SOURCES.map((name) => listSource(backend, name, (counts) => scopesOfSource(policy, name, counts)))),
+    }),
+  );
 
   // --- evidence_search -----------------------------------------------------
   registerTool(

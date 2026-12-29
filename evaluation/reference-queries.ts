@@ -295,6 +295,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
   const iam = { ...CALLS, service: "iam.amazonaws.com" };
   const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
   return {
+    list_sources: { all: {} },
     evidence_search: {
       ...withEach({ ...logQueries(v.cloudTrail), ...withEach(eventsInOtherCase, ALL) }, CALLS),
       "mutating-only-true": { ...iam, mutatingOnly: true },

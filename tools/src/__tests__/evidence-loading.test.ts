@@ -57,7 +57,7 @@ describe("counts of records that cannot be used", () => {
   });
 
   it(`leave out blank lines and a missing file (${ac(12)})`, () => {
-    const none = { records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 }, scopes: [] };
+    const none = { records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 }, scopes: [], missingFields: [] };
     expect(load("\n  \n\t\r\n")).toEqual(none);
     expect(loadLines(join(newFolder(), "cloudtrail-mgmt.jsonl"), CLOUDTRAIL)).toEqual(none);
     expect(loadList(join(newFolder(), "findings.json"), GUARDDUTY)).toEqual(none);
