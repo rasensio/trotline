@@ -143,3 +143,11 @@
 **Decided:** `catalog-lookup.test.ts` and `before-neutral-names.test.ts` now load `aws.json` and no other pack. What they compare did not change.
 **Type:** deviation
 **Why:** they compare with answers from before the packs, so they failed as soon as somebody added a reviewed pack as `catalog/README.md` says. To switch, remove the lines with `PACKS` and store new answers with each new pack.
+
+## 19. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release. The question about the package `yaml` (entry 9) is still open, so the pull request waits for the owner.

@@ -190,3 +190,84 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief says so and carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F16: Fix of F11 confirmed, and F1 to F3 still hold [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** catalog/suggest.ts:24-27 (`MAX_OUTPUT_MB`, `LINK_SIZE`), 49-53 (`jsonOf`), 136 and 172-182 (`size`, `perLink`, `added`); catalog/sigma-rule.ts:82-83 (`EXACT`); catalog/README.md, "What is skipped"; tools/src/__tests__/sigma-suggest.test.ts:285-303; mapping-packs.test.ts:125
+- **Issue:** I read 9670dd5 and the code at HEAD, with the test that cites `code-review F11`. After 9670dd5 only files under `.aidlc/state/` changed.
+  - **F11, what the fix does.** `addRule` counts what a rule would add before any of its links is kept. Above 20 MB the rule is listed as skipped with a reason of its own, and the next rules are still read. The comment is corrected, the README names the limit, a test holds that sentence against `MAX_OUTPUT_MB`, and `code-complete.md` names the third limit. That is what the finding asked.
+  - **F11, the part that was not done.** `kept` still holds one text for each link. Only links of counted rules reach it, so it stays below the limit. I accept that.
+  - **The count is an upper limit.** By reading, the file cannot be larger than `size`.
+    - `jsonOf(source)` is the function that writes the file, and it is measured with `Buffer.byteLength`. So a hidden character counts with the 6 bytes of its `\uXXXX`, and other text with its UTF-8 bytes.
+    - A service and an event name can only be ASCII (`EXACT`), so their length is their bytes.
+    - What a link writes beside these is the names of the fields, an active technique ID, the indentation and at most three fixed notes. I count about 600 bytes, below the 1,000 of `LINK_SIZE`.
+    - The second copy of the source covers the reference of the entry and the licence in the head of the pack.
+    - A link that is already there, or a copy of a rule, is counted and not written. That only makes the count larger. See F18.
+  - **The test fails without the fix, by reading.** On the old code its 20 rules give 20,000 copies of about 5.6 KB, a file of about 110 MB, so `toBeLessThanOrEqual` fails. No rule is skipped there, so `toBeGreaterThan(10)` fails too. With the fix the first rule counts about 12.1 MB, the other 19 are skipped, and the rule "Usual" is still written. The brief says that the test was not run on the old code. Its own check shows the old fault with three files: "Invalid string length" and no file before, and 0.25 s, a file of 6.0 MB and 281 skipped rules after.
+  - **Real rules.** The brief says that the file for the public SigmaHQ rules is byte for byte the same as before 9670dd5.
+  - **F1, F2 and F3 hold.** 9670dd5 does not touch `sigma-rule.ts` or `sigma-files.ts`. It moves `jsonOf` up and lets it take one rule as well; its body is the same. The tests citing F1, F2 and F3 are unchanged, and the brief gives exit 0 for the build, `npx tsc --noEmit` and the three shards of `npm test` on 46314b7, with 3,274 of 3,274 tests passed.
+  - **Checked again, nothing new.** The command reaches the same six files and five packages. `yaml` is pinned at 2.9.1, and `npm audit` found 0 vulnerabilities on 46314b7. No text of a rule is used as a path. I found no secret in the diff.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: One hostile file can use up the 20 MB, and every real rule after it is then skipped [minor] [accepted-risk]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** catalog/suggest.ts:174-180 (`added`, `size`); catalog/sigma-files.ts:123-124 (the order of the files); catalog/README.md, "What does not fit into the file"
+- **Issue:** Unconfirmed: no check result shows this with real rules after the hostile file; I found it by reading, and the sizes are estimates. `npm run catalog:suggest -- <folder below> --out o.json` settles it. The limit is one amount for the whole run, and rules take from it in the order of the file names. One rule may take about 12 MB of it.
+  - **Input:** a folder with the 58 public AWS rules and one more file, `0.yml`, which sorts first. Its first rule is the one of the F11 test: 1,000 links and three texts of about 900 characters, counted as about 12.1 MB. Its next rules have the same texts and fewer links, and take the rest down to under 2 KB.
+  - **Result:** each real rule needs about 1.7 KB or more for one link, so all 58 are skipped with "the file with the suggestions would be larger than 20 MB". The written file holds only the made-up links. The brief's check shows the same effect among hostile rules: 281 of 282 were skipped.
+  - **The advice does not help here.** The README says to run the command again for the skipped rules. A second run on the same folder reads `0.yml` first again and gives the same result. Nothing printed says which rules took the room.
+
+  The command ends normally and names every skipped rule, so the user can see it and remove the file. That is why this is minor.
+- **Suggestion:** Limit what one rule may add, for example to 1 MB, with a reason of its own, so that a single rule cannot take most of the file. When rules were skipped for the size, print the files whose rules took the most. Say in the README that files are read in the order of their names, and that the user names the files of the skipped rules in the second run. Or mark this `accepted-risk`: any limit for the whole run can be used up by the input.
+- **Status:** accepted-risk: the command ends normally and lists every skipped rule. The user chooses the files and can leave the hostile one out. The 58 public AWS rules need 61 KB of the 20 MB.
+
+## F18: The reason "would be larger than 20 MB" is given at about a third to a half of that size [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** catalog/suggest.ts:173-177 (`perLink`, the reason); tools/src/__tests__/sigma-suggest.test.ts:296-297
+- **Issue:** `perLink` counts the whole rule twice and adds 1,000 bytes. The file gets the rule once, plus its reference and about 600 bytes at most. Links that are already in a pack and copies of a rule are counted too, and they are not written.
+  - **Input and result, from the brief:** three files of 256 KB with 94 rules each. One rule was written, the file has 6.0 MB, and 281 rules are listed with "the file with the suggestions would be larger than 20 MB". With the second rule the file would have about 12 MB.
+  - **Usual rules:** a rule of about 350 bytes of texts is counted as about 1.7 KB for a link that writes about 650 bytes. So the reason appears when the file has about 7 to 8 MB.
+
+  The sentence in the README, "It gets at most 20 MB", is true. The printed reason is not: it states what the file would be, and that is wrong by a factor of 2 to 3. The test accepts any file between 1 MB and 20 MB, so it does not show how close the count is.
+- **Suggestion:** Count what is written: the bytes of `jsonOf(source)` once, plus the bytes of the reference, plus `LINK_SIZE`. Or keep the count and word the reason as an estimate, for example "the file with the suggestions could be larger than 20 MB". Then let the test expect a file above a stated part of the limit.
+- **Status:** accepted-risk: the count is too high on purpose, so that the file never gets larger than the limit. Only the wording of the reason is not exact, and usual rules stay far below it.
+
+## F19: Fixes of F5 to F8 still hold, and 9670dd5 traces to F11 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** catalog/suggest.ts; catalog/sigma-rule.ts; catalog/sigma-files.ts; catalog/load.ts; tools/src/__tests__/check-packs.ts, mapping-packs.test.ts, mapping-packs-review.test.ts, sigma-rule.test.ts, sigma-files.test.ts, sigma-suggest.test.ts; catalog/README.md; the records in `.aidlc/state/20261227-sigma-import/`
+- **Issue:** I read the whole change again from the merge base. One new finding in this lens is F18.
+  - **F5 to F8 hold.** 9670dd5 changes none of their code or tests: the check for `.yml` files, the notice built from an empty text, `vi.mock` of `packs.js` in the two older tests, the message for `reviewed: true` without `sigmaRules`, the refusal of `--rules-url` with a file, and the test of `writeNew` with an existing file. The brief gives exit 0 for all tests on 46314b7.
+  - **Tracing.** Every hunk of 9670dd5 traces to F11: the limit and its count, the move of `jsonOf` that the count needs, the export of `MAX_OUTPUT_MB` that two tests need, the README line and the sentence in `code-complete.md`. It adds no option.
+  - **Criteria.** AC-12: a rule skipped for the size is in the list of skipped rules and in their number. AC-13: the run goes on after such a rule, and the test shows it with the rule "Usual". AC-17: the count depends only on the rules and their order, so the same input gives the same file. AC-24: the diff has no file under `catalog/packs/` and no change to `NOTICE`.
+  - **Rules read again without a finding.** The condition logic of `sigma-rule.ts` against the tables of `design.md`, the order of the skip reasons, the join of two rules in one entry, and `isInUse` against AC-18 and AC-19.
+  - **Records.** `deployment-record.md` names the trial merge with `main` at `a8c67e3` and 3,328 tests, as the brief does. The numbers of tests in `code-complete.md` and `test-results.md` are those of their own phases.
+  - **Not run.** Linux with Node 22. The F11 test writes a file of about 6 MB to the temporary folder and will run there for the first time on the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md; .aidlc/decisions/decision-register.md; .aidlc/context/style-guide.md; .aidlc/context/architecture.md
+- **Issue:** Nothing new in this lens.
+  - **Secure defaults.** "Enforce maximum length, type, and format constraints on every input field": one file, one rule's work, its texts, tags and links, and now the written file all have a limit. The dependency is pinned, with the lock file.
+  - **Style guide.** The code of 9670dd5 uses 2 spaces and camelCase.
+  - **Decision register.** The limit of 20 MB is easy to change and binds nothing outside the command, so it needs no entry. ADR-0001 is still Proposed, with its question open for the owner, which the brief names as known.
+  - **F9.** The rejection stands, for the reasons in F14.
+  - **Other layers.** There is no REST API and no user interface, so the API and accessibility layers do not apply. The lessons digest has no entries. There is no constitution.
+  - **The skill's rule on fixes.** 9670dd5 adds a test that cites `code-review F11`, and the claim it corrects is corrected in the comment, the README and `code-complete.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief says so and carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
