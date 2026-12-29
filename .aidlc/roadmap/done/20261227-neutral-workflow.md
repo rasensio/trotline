@@ -4,11 +4,13 @@ title: "Remove vendor wording from the investigation workflow"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-neutral-workflow
 depends_on: [item-20261227-compact-results, item-20261227-list-sources]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: [WRK-001, WRK-002, WRK-003, WRK-004]
 milestone: stage-2
 run: autopilot
