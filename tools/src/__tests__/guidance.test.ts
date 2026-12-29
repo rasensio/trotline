@@ -10,7 +10,7 @@ const FILE = "removing-a-feature.md";
 const read = (name: string) => readFileSync(join(ROOT, ".aidlc/guidance", name), "utf8");
 const oneLine = (text: string) => text.replace(/\s+/g, " ");
 
-describe("the guidance for removing a feature", () => {
+describe("the guidance for removing or changing a feature", () => {
   // These phrases are checked word for word. After a rewording, confirm that each
   // instruction is still there, then update the phrase.
   it.each([
@@ -19,8 +19,26 @@ describe("the guidance for removing a feature", () => {
     "Read every listed file from start to end",
     "Compare with an expected or allowed list where one is possible",
     "Otherwise, treat a word search as a safety net only.",
-  ])("says: %s (20261228-feature-removal-guidance/AC-1)", (instruction) => {
+  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7)", (instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
+  });
+
+  it.each([
+    ["20261229-changed-feature-guidance/AC-2", "must cover what they say, not only the names in them"],
+    ["20261229-changed-feature-guidance/AC-3", "When only some features change, check the text they share with others"],
+    [
+      "20261229-changed-feature-guidance/AC-4",
+      "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists.",
+    ],
+  ])("covers a feature that changes (%s): %s", (_criterion, instruction) => {
+    expect(oneLine(read(FILE))).toContain(instruction);
+  });
+
+  it("says in its opening when to read it (20261229-changed-feature-guidance/AC-1)", () => {
+    const opening = read(FILE).match(/^# .+\n\n([\s\S]*?)\n\n/m)?.[1] ?? "";
+    expect(oneLine(opening)).toContain(
+      "Read this when a feature is removed, renamed, replaced, or changes what it covers",
+    );
   });
 
   it("names only repository files that exist (20261228-feature-removal-guidance/AC-1)", () => {
@@ -36,7 +54,7 @@ describe("the guidance for removing a feature", () => {
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 
-  it("is in the index once, as an on-demand layer (20261228-feature-removal-guidance/AC-2)", () => {
+  it("is in the index once, as an on-demand layer (20261228-feature-removal-guidance/AC-2, 20261229-changed-feature-guidance/AC-5)", () => {
     // The index is read as text: the project has no YAML parser.
     const entries = read("index.yaml")
       .split(/^ {2}- /m)
@@ -49,18 +67,18 @@ describe("the guidance for removing a feature", () => {
     expect(entriesFor("mermaid-diagrams.md").map(fields)).toEqual(entriesFor(FILE).map(fields));
   });
 
-  it("fits on one page (20261228-feature-removal-guidance/AC-3)", () => {
+  it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6)", () => {
     const text = read(FILE);
     // Counted as `wc` counts them.
     expect(text.split("\n").length - 1).toBeLessThanOrEqual(50);
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(450);
   });
 
-  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4)", () => {
+  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5)", () => {
     const frontMatter = read(FILE).match(/^---\n([\s\S]*?)\n---\n/)?.[1].split("\n");
     expect(frontMatter).toContain("name: removing-a-feature");
     expect(frontMatter).toContainEqual(
-      expect.stringMatching(/^description: .*\bRead when a feature is removed or renamed\./),
+      expect.stringMatching(/^description: .*\bRead when a feature is removed, renamed, replaced, or changes what it covers\.$/),
     );
   });
 });

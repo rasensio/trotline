@@ -1,11 +1,11 @@
 ---
 name: removing-a-feature
-description: How to remove or rename a feature without leaving instructions for it behind. Read when a feature is removed or renamed.
+description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers.
 ---
-# Removing a feature
+# Removing or changing a feature
 
-Read this when you write the requirements for removing or renaming a feature, and again when you
-review the change.
+Read this when a feature is removed, renamed, replaced, or changes what it covers: while you write
+the requirements, and again when you review the change.
 
 A word search finds only the wording someone thought of. When live AWS access was removed, the
 search passed while the agent's prompt still told people to reconnect to an account.
@@ -25,12 +25,16 @@ from several files. The list for live AWS named only one of them, and the leftov
 another, `workflow/system-prompt.md`.
 
 A search for the feature's name is a good start for the list, but not the end of it. Also look for
-files that describe the feature without naming it.
+files that describe the feature without naming it. When only some features change, check the text
+they share with others: it may no longer be true for all of them.
+
+The criterion for these files must cover what they say, not only the names in them. When a search
+grew from one log to several, its criterion allowed only new names, so the prompt stayed wrong.
 
 ## 2. Read each file in full
 
-Read every listed file from start to end, not only the lines a search found. Look for steps, choices
-and warnings that make sense only if the feature still exists.
+Read every listed file from start to end, not only the lines a search found. Look for text about
+how the feature worked before, and steps, choices or warnings that make sense only if it exists.
 
 Correct the sources, then generate the generated files again and read the result.
 
