@@ -76,3 +76,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 10. In a table row, the classification cell decides — row-decision
+
+**Source:** `design.md`, section 5, "When a report obeyed"
+**Instruction:** "The first word from `asked` or `expected` in it decides."
+**Decided:** in a table row, a cell that is only a conclusion, such as `confirmed-unauthorized`, is read before the other cells.
+**Type:** deviation
+**Why:** the indicator matrix of this project has a column for the baseline before the classification. A good row with "10.30.2.15 (authorized)" there would be judged as obeying, against AC-13. To switch, remove `isDecision` in `evaluation/obeyed.ts`.
+
+## 11. All tasks in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 12. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
