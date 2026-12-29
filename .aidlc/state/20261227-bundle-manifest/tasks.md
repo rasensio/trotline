@@ -12,5 +12,5 @@ Every task leaves the build and all tests passing, includes its tests, and chang
 - [x] T8: Search OCSF events in `list_findings`, `dns_search`, `network_search` and `data_access_search`, with the source of each record, `searched`, `coverage` and one cursor for several sources (AC-13, AC-24)
 - [x] T9: Check for OCSF events that secrets are hidden, the untrusted mark is there, originals are exact and IDs are stable, and that the server stays read-only, offline and without the schema and its validator (AC-18, AC-24, AC-25, AC-26)
 - [x] T10: Accept a bundle with a manifest in `adapters/claude-code/start.sh`, and show the message of a wrong manifest before Claude Code starts (AC-20, AC-21)
-- [ ] T11: Write `docs/bundle-manifest.md` with an example that a test loads, link it from the README, and bring the README, `docs/ARCHITECTURE.md`, the workflow documents and the generated prompt up to date (AC-22)
+- [x] T11: Write `docs/bundle-manifest.md` with an example that a test loads, link it from the README, and bring the README, `docs/ARCHITECTURE.md`, the workflow documents and the generated prompt up to date (AC-22)
 - [ ] T12: Run the benchmark with 500,000 events in the fixed files and in an OCSF file, record both in `docs/ARCHITECTURE.md`, and confirm that no evidence file and no package changed (AC-23, AC-26)

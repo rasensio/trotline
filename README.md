@@ -191,13 +191,22 @@ you leave out, the tools return no records rather than an error, and the agent t
 that as a visibility gap. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
+**Other file names, several files for one source, or events in OCSF?** Put a `bundle-manifest.json` in
+the folder. It lists your files, what is in each one, and which account or tenant it comes from. Then
+no file name is fixed, and `cloudtrail-mgmt.jsonl` is not required. This is also how evidence of a
+product outside AWS gets in, when it is exported as OCSF 1.10.0 events.
+[docs/bundle-manifest.md](./docs/bundle-manifest.md) has an example and every rule.
+
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
 without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
 `evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
-Without `coverage`, every record in the files was read. Four tools never have `coverage`:
-`list_sources` gives these counts in the entry of each source instead, and `get_original`,
-`inventory_search` and `catalog_lookup` do not give them. If `findings.json` as a whole is not a
+Without `coverage`, every record in the files was read. Four tools never give these
+counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
+`get_original`, `inventory_search` and `catalog_lookup` do not give them.
+With a manifest, `coverage` also names files that could not be loaded (`notLoaded`), and
+`get_original` names them when it does not find a record. The tools for one kind of record then have a
+list too, when they search several sources. If `findings.json` as a whole is not a
 valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
@@ -327,7 +336,8 @@ it, a group cannot tell them apart, and the agent does not use the groups while 
 
 **Some sources never name their account.** S3 server access logs have no field for it, and neither
 has `account-state.json`. So you meet this stop with real exports too. Accept a source only when
-you know where the file came from. One step is enough: reply "I accept the S3 access logs and the
+you know where the file came from. A [manifest](./docs/bundle-manifest.md#the-scope-of-a-file) can
+instead state the account or tenant of such a file. One step is enough: reply "I accept the S3 access logs and the
 account state snapshot", or put them in the configuration. The names in the configuration are
 `cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access`, `accountState` and `ocsf`.
 
@@ -398,7 +408,7 @@ demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer keys and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
-docs/           Architecture, manual, product plan, OCSF mapping, list of safeguards
+docs/           Architecture, manual, product plan, bundle manifest, OCSF mapping, list of safeguards
 third_party/    OCSF schema copy that the tests use, with its own licence
 ```
 
@@ -412,6 +422,7 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, the
   limits of each evidence source, and the size of evidence that was measured
+- [docs/bundle-manifest.md](./docs/bundle-manifest.md): how to list your own files, and load OCSF events
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow

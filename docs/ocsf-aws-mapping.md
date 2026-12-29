@@ -925,8 +925,8 @@ whatever the filters:
 | `noUsableTime` | Records without a time, or with one that cannot be read. | Yes, when no time filter is set |
 
 `coverage` never quotes a record. Without it, every record in the files of the source was read and
-has a usable time. It does not say that the files hold everything that happened. Four tools never have
-`coverage`: `list_sources` gives these counts in the entry of each source instead, and
+has a usable time. It does not say that the files hold everything that happened. Four tools never give
+these counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
 `get_original`, `inventory_search` and `catalog_lookup` do not give them.
 
 ## Which gaps are listed

@@ -81,14 +81,27 @@ The tool server reads its backend from the environment (see `tools/`):
 Without a bundle, the server stops with an error that names the first two settings. A wrong entry in
 the last two stops it too.
 
+The folder has files with fixed names, or a `bundle-manifest.json` that lists them:
+
+- `tools/src/bundle-manifest.ts` reads the manifest when the server starts, before any
+  evidence. Any mistake in it stops the start, and so does a path that leads out of the folder.
+- `tools/src/backends/sources.ts` has one entry for each source: its fixed files, and how to read them.
+  A source can have several files.
+- A file that is listed and not there, or there and not listed, does not stop the start. `list_sources`
+  names it.
+
+[bundle-manifest.md](./bundle-manifest.md) gives the rules.
+
 ## Evidence scope
 
 A scope is a type (`account`, `subscription`, `project`, `tenant` or `domain`) and an ID, or
 unknown. It keeps evidence of another customer out of a case.
 
-1. **The record says it.** A normalizer reads the scope from the record. Nothing else fills it in:
-   not the caller, not another record, not another log. S3 access logs and `account-state.json`
-   name no account, so their scope is always unknown.
+1. **The record says it.** A normalizer reads the scope from the record. When the record names
+   none, the scope that the manifest states for its file is used. Nothing else fills it in: not the
+   caller, not another record, not another log. S3 access logs and `account-state.json` name no
+   account, so without a manifest their scope is always unknown. `list_sources` names the files
+   with a stated scope in `scopeFromManifest`.
 2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
    cannot hide one of a source that was read. `evidence_search` and `evidence_aggregate` read
    several sources, and `classes` or another filter can leave a whole source out. Its scopes are
@@ -119,7 +132,7 @@ events, but still answer in the AWS shape:
 
 1. A **normalizer** in `tools/src/aws/` converts the records of one log source. There is one
    for each of CloudTrail, GuardDuty, Route 53 Resolver DNS, VPC Flow Logs and S3 access logs.
-2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It gives each
+2. `tools/src/backends/records.ts` loads a file through its normalizer. It gives each
    record an ID, and counts the records that cannot be used. An event is large, so it keeps only
    the text of the record and the values that filters use, and makes the event again when it is
    returned.
@@ -130,8 +143,13 @@ events, but still answer in the AWS shape:
 5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
    temporary: Stage 2 removes it, when the tools return OCSF events.
 
+A file that already holds OCSF events takes the same way, with two differences.
+`tools/src/ocsf/events.ts` takes each event as it is, and refuses a file with an event of another OCSF
+version. `tools/src/backends/ocsf-shape.ts` writes the returned fields: one table says from which places
+of the event each field comes. It reaches no code for AWS, and a test checks that.
+
 `evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
-`tools/src/backends/searched-sources.ts` has one entry for each source: its classes of event, the
+`tools/src/backends/searched-sources.ts` has one entry for each kind of record in a source: its classes of event, the
 filters that these have, and how each filter compares. When a filter does not exist for a class, the
 class is left out and the answer names it. `tools/src/event-classes.ts` lists the classes. Events of
 all sources are in the order of the moment they happened.
@@ -148,7 +166,7 @@ An analyst has to be able to tell "nothing happened" from "we could not see". So
 say four things:
 
 - **Where a claim comes from.** Every returned event has `original.id`, and `get_original` returns
-  the record for it, as the source wrote it except for hidden secrets. The ID comes from the file name and the content of the record, so
+  the record for it, as the source wrote it except for hidden secrets. The ID comes from the path of the file in the bundle and the content of the record, so
   it stays the same when the evidence is loaded again.
 - **What the source did not supply.** Such a value is `not provided by source`, and the list
   `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
@@ -156,6 +174,8 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
+  When a manifest lists a file that cannot be loaded, `notLoaded` gives the reason. The other files
+  still answer.
   `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
 - **What evidence there is.** `list_sources` has an entry for each source: every log, the findings
   and the snapshot of resources. It tells four states apart: `available`, `empty`, `absent` and
