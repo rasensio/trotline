@@ -3,7 +3,7 @@
 Every task leaves the build and all tests passing. A task that changes a file under `workflow/` or the preamble also runs `./adapters/claude-code/compose-prompt.sh`, and updates `docs/workflow-safeguards.md` with the old and new words. Tasks run in order, because most of them change the same prompt.
 
 - [x] T1: Write `docs/workflow-safeguards.md` from the unchanged system prompt, guidelines, report formats and preamble, read in full, and add `workflow-safeguards.test.ts`, which passes on the old text and fails for a lost sentence, phase, loop-back rule or "stop" (AC-5, AC-7, AC-24)
-- [ ] T2: Move the vendor lists of `neutral-tools.test.ts` to `vendor-names.ts`, and add `vendorWordingIn()` for calls, regions, command line tools, SDKs and record fields, with tests of what it finds and does not find (AC-1)
+- [x] T2: Move the vendor lists of `neutral-tools.test.ts` to `vendor-names.ts`, and add `vendorWordingIn()` for calls, regions, command line tools, SDKs and record fields, with tests of what it finds and does not find (AC-1)
 - [ ] T3: Keep digests of the two answers of `list_sources`, then add `workflow/guidance/aws.md`, `tools/src/guidance.ts` and the field `guidance`, describe it in the tool, update the two stored answers, and test all cases of the design with planted text, size and an unreadable file (AC-13, AC-14, AC-15, AC-16, AC-17, AC-19, AC-21, AC-23, AC-26)
 - [ ] T4: Test that the guidance is found by the compiled server when `start.sh` runs from another folder, with `workflow/` in the compiled copy, and that the Docker image gets the folder (AC-22)
 - [ ] T5: Add the section "Guidance for sources" to the system prompt, with a test for each of its rules (AC-18)
