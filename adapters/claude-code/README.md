@@ -79,8 +79,9 @@ For a starting report on the bundled sample, see the scenario description in
   (`--tools ""`), so the agent can't change files or run commands.
 - **No other MCP servers.** Servers you have configured elsewhere are not loaded
   (`--strict-mcp-config`), so case data can't reach them through the agent.
-- **No approval prompts.** The `sec_tools` tools are pre-approved because all ten are
-  read-only.
+- **No approval prompts.** `start.sh` approves the ten `sec_tools` tools by name, because all
+  ten are read-only. Claude Code asks you before it uses any tool that is not on that list,
+  unless your own Claude Code settings allow it.
 - **No access to AWS.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials. Tool results still go to Claude Code's
   model provider.
@@ -116,3 +117,14 @@ Do not edit `prompt.md` by hand; the compose step overwrites it.
 
 The advice for AWS sources in `workflow/guidance/` is not a part of `prompt.md`. The agent gets it
 from `list_sources` when the evidence has AWS sources, so a change of it needs no new `prompt.md`.
+
+## For maintainers: adding or removing a tool
+
+The tool server decides which tools exist, and `start.sh` decides which of them the agent may use
+without asking. A new tool is not approved until someone adds it, so decide that on purpose:
+
+1. Change `ALLOWED_TOOLS` in [`start.sh`](./start.sh).
+2. Change the list of tools in [`prompt-preamble.md`](./prompt-preamble.md).
+3. Run `./adapters/claude-code/compose-prompt.sh`.
+
+`npm test` fails and names the tool when one of the two lists differs from the server.

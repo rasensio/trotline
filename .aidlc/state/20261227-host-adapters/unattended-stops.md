@@ -67,3 +67,11 @@
 **Decided:** one session, recorded in `implementation-questions.md`.
 **Type:** default
 **Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 9. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
