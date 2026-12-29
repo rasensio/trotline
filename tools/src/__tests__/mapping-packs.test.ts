@@ -8,7 +8,8 @@
  *   20261227-mapping-packs/AC-1, 20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-5,
  *   20261227-mapping-packs/AC-6,
  *   20261227-mapping-packs/AC-12, 20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14,
- *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24
+ *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24,
+ *   20261227-sigma-import/AC-20, 20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23
  */
 
 import { createHash } from "node:crypto";
@@ -16,17 +17,20 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
-import type { Catalog, MappingEntry, MappingPack } from "../../../catalog/types.js";
-import { packProblems } from "./check-packs.js";
+import type { Catalog, MappingEntry, MappingPack, SigmaSource } from "../../../catalog/types.js";
+import { noticeProblems, packProblems, repeatedLinks } from "./check-packs.js";
 import { read } from "./imports.js";
 
 const CATALOG = fileURLToPath(new URL("../../../catalog", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-mapping-packs/AC-${n}`).join(", ");
+const sigma = (...numbers: number[]) => numbers.map((n) => `20261227-sigma-import/AC-${n}`).join(", ");
 
 /** The data files of the catalog that are not packs. */
 const NOT_PACKS = ["attack.json", "ttc.json"];
 /** Read from the folder, so a pack that nobody registered is found too. */
 const packFiles = readdirSync(CATALOG, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".json") && !NOT_PACKS.includes(file));
+
+const packs = packFiles.map((file): [string, MappingPack] => [file, JSON.parse(read(`catalog/${file}`)) as MappingPack]);
 
 const aws = JSON.parse(read("catalog/packs/aws.json")) as MappingPack;
 const ttc = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques;
@@ -43,6 +47,14 @@ describe("every pack in catalog/", () => {
 
   it.each(packFiles)(`has no fault: %s (${ac(12, 13, 14)})`, (file) => {
     expect(packProblems(file, JSON.parse(read(`catalog/${file}`)), loadCatalog())).toEqual([]);
+  });
+
+  it(`has no link that another pack has (${sigma(22)})`, () => {
+    expect(repeatedLinks(packs)).toEqual([]);
+  });
+
+  it.each(packs)(`is attributed in NOTICE when it has links from Sigma rules: %s (${sigma(23)})`, (file, pack) => {
+    expect(noticeProblems(file, pack, read("NOTICE"))).toEqual([]);
   });
 });
 
@@ -90,7 +102,7 @@ describe("the documents", () => {
       expect(readme).toContain(part);
     }
     // code-review F4
-    for (const part of ["Write it the same in every entry: here, letter case matters.", "The links of a source are all in one pack"]) {
+    for (const part of ["Write it the same in every entry: here, letter case matters.", "A source has one pack, and can have a second one for its links from Sigma rules. No link is in both"]) {
       expect(readme).toContain(part);
     }
   });
@@ -170,5 +182,92 @@ describe("the check of a pack", () => {
       "made-up.json, entry 1 (app:SignIn): T9999 is unknown",
       "made-up.json, entry 3 (app:SignIn): repeats entry 2",
     ]);
+  });
+});
+
+describe("the check of links from Sigma rules", () => {
+  const rule: SigmaSource = { id: "00000000-0000-4000-8000-000000000001", title: "Made-up rule", author: "A. Author", license: "DRL-1.1", reference: "https://example.com/rule.yml" };
+  const link: MappingEntry = { source: "cloudTrail", event: "iam:CreateUser", technique: "T1136.003", reason: "", reference: rule.reference, reviewed: false, sigmaRules: [rule] };
+  const checked = (change: Record<string, unknown>) => problemsOf({ entries: [{ ...link, ...change }] });
+  const problem = (text: string) => `made-up.json, entry 1 (iam:CreateUser): ${text}`;
+
+  it(`asks for a reason only when the entry is marked as reviewed (${sigma(20)})`, () => {
+    expect(checked({})).toEqual([]);
+    expect(checked({ reviewed: undefined })).not.toContain(problem("has no reason"));
+    expect(checked({ reviewed: true, reason: "Made up." })).toEqual([]);
+    for (const reason of ["", " ", undefined]) expect(checked({ reviewed: true, reason })).toEqual([problem("has no reason")]);
+  });
+
+  it(`asks for the reason of an entry that is not from a Sigma rule, whatever its mark (${sigma(20)})`, () => {
+    const { sigmaRules: _, ...other } = link;
+    expect(problemsOf({ entries: [other] })).toEqual([problem("has no reason")]);
+  });
+
+  it(`makes every other check of an entry that is not reviewed (${sigma(20)})`, () => {
+    expect(checked({ technique: "T1562.008" })).toEqual([problem("T1562.008 is revoked. Use T1685.002")]);
+    expect(checked({ reference: "" })).toEqual([problem("has no reference")]);
+    expect(problemsOf({ entries: [link, link] })).toEqual(["made-up.json, entry 2 (iam:CreateUser): repeats entry 1"]);
+  });
+
+  it.each(["true", "yes", 1, null])(`finds the mark %j, which is neither true nor false (${sigma(20)})`, (reviewed) => {
+    expect(checked({ reviewed })).toEqual([problem("reviewed is neither true nor false")]);
+  });
+
+  it.each([undefined, null, [], {}, "text"])(`finds that %j is no list of rules (${sigma(23)})`, (sigmaRules) => {
+    expect(checked({ sigmaRules })).toEqual([problem("has no Sigma rule")]);
+  });
+
+  it.each(["id", "title", "author", "reference"])(`finds a rule without its %s, and accepts "not stated" (${sigma(23)})`, (part) => {
+    expect(checked({ sigmaRules: [rule, { ...rule, [part]: "" }] })).toEqual([problem(`Sigma rule 2 has no ${part}`)]);
+    expect(checked({ sigmaRules: [{ ...rule, [part]: "not stated" }] })).toEqual([]);
+  });
+
+  it.each([undefined, "", "not stated", " Not stated "])(`finds the licence %j, which states none, reviewed or not (${sigma(23)})`, (license) => {
+    for (const change of [{}, { reviewed: true, reason: "Made up." }]) {
+      expect(checked({ ...change, sigmaRules: [{ ...rule, license }] })).toEqual([problem("Sigma rule 1 states no licence")]);
+    }
+  });
+
+  it(`finds a link that two packs have, and names both (${sigma(22)})`, () => {
+    const pack = (...entries: MappingEntry[]): MappingPack => ({ description: "", license: "", entries });
+    const one = pack({ ...link, event: "iam:Other" }, link);
+    expect(repeatedLinks([["a.json", one], ["b.json", pack({ ...link, event: " IAM:createuser" })]])).toEqual([
+      "b.json, entry 1 ( IAM:createuser): repeats entry 2 of a.json",
+    ]);
+    // Another source or technique makes another link.
+    expect(repeatedLinks([["a.json", one], ["b.json", pack({ ...link, source: "other" }, { ...link, technique: "T1078" })]])).toEqual([]);
+    expect(repeatedLinks([["packs/aws.json", aws], ["packs/aws-sigma.json", pack(link)]])).toEqual([
+      expect.stringMatching(/^packs\/aws-sigma\.json, entry 1 \(iam:CreateUser\): repeats entry \d+ of packs\/aws\.json$/),
+    ]);
+  });
+
+  describe("in NOTICE", () => {
+    const pack: MappingPack = { description: "", license: "DRL-1.1", entries: [link] };
+    const other = "MITRE ATT&CK(R)\n---------------\n\ncatalog/attack.json\n";
+    const notice = (text: string) => `Trotline\n========\n\nDetection Rule License 1.1\n--------------------------\n\n${text}\n\n\n${other}`;
+    const ADDRESS = "https://github.com/SigmaHQ/Detection-Rule-License";
+    const problems = (text: string, checkedPack = pack) => noticeProblems("packs/made-up.json", checkedPack, text);
+    const missing = (wanted: string) => `packs/made-up.json: the section "Detection Rule License 1.1" of NOTICE does not name ${wanted}`;
+
+    it(`accepts a section with the file and the address (${sigma(23)})`, () => {
+      expect(problems(notice(`catalog/packs/made-up.json has links from Sigma rules:\n${ADDRESS}.`))).toEqual([]);
+    });
+
+    it(`finds that the section, the file or the address is missing (${sigma(23)})`, () => {
+      expect(problems(other)).toEqual(['packs/made-up.json: NOTICE has no section "Detection Rule License 1.1"']);
+      expect(problems(notice(ADDRESS))).toEqual([missing("catalog/packs/made-up.json")]);
+      expect(problems(notice("catalog/packs/made-up.json"))).toEqual([missing(ADDRESS)]);
+      expect(problems(notice(""))).toEqual([missing("catalog/packs/made-up.json"), missing(ADDRESS)]);
+    });
+
+    it(`does not take another section or a longer name for it (${sigma(23)})`, () => {
+      expect(problems(`${notice(ADDRESS)}\ncatalog/packs/made-up.json\n`)).toEqual([missing("catalog/packs/made-up.json")]);
+      expect(problems(notice(`catalog/packs/made-up.json.old ${ADDRESS}`))).toEqual([missing("catalog/packs/made-up.json")]);
+    });
+
+    it(`asks for it also when a link is reviewed, and for no pack without such links (${sigma(23)})`, () => {
+      expect(problems(other, { ...pack, entries: [{ ...link, reviewed: true, reason: "Made up." }] })).toHaveLength(1);
+      expect(problems(other, aws)).toEqual([]);
+    });
   });
 });
