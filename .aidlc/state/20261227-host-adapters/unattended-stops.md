@@ -116,6 +116,7 @@
 **Decided:** started Claude Code twice on the bundled sample with the sign-in of this machine, from a temporary copy of the repository: once with `start.sh` as released and once with a copy of it that lacks one tool. The permission rules in the user's Claude Code settings were read, to see that none allows a `sec_tools` tool. No credential was read, and no setting was changed.
 **Type:** interpretation
 **Why:** the guide promises that a tool off the list needs approval, and only the real program can show it. The maintainer allowed checks by hand with this sign-in for the autopilot run (2026-12-28). Only made-up sample data went to the model. The cost was about 0.07 USD.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 15. The session ends after review — release-boundary
 
