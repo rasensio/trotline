@@ -2,7 +2,7 @@
 
 Each task ends with a passing `npm run build` and `npm test`, and one commit. Details are in the named section of `design.md`.
 
-- [ ] T1: Add evidence words to the three answer keys, and prove that nothing else in them changed (AC-14, AC-20)
+- [x] T1: Add evidence words to the three answer keys, and prove that nothing else in them changed (AC-14, AC-20)
 - [ ] T2: Refuse a key without evidence words or thresholds, with exit code 2 (AC-11)
 - [ ] T3: Give the points of a technique only for its ID and evidence in one passage (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-15, AC-16)
 - [ ] T4: Find secrets of any vendor, outside `score.ts`, and show that a new vendor needs only a key (AC-9, AC-10, AC-12, AC-13, AC-19)
