@@ -25,7 +25,7 @@ People who update will notice these differences:
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main`. At the start of the review, `main` was at `161bcd8`. A trial merge had no conflict, and the build and all 2,631 tests passed on the merged code (macOS, Node 24).
+1. Bring the branch up to date with `main`. At the last check in review, `main` was at `161bcd8`. A trial merge had no conflict, and the build and all 2,638 tests passed on the merged code (macOS, Node 24).
 2. Open the pull request from `feat/20261227-neutral-workflow` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on GitHub.
 4. Merge. No question to a person is open.
@@ -61,6 +61,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 ## Docs
 
 - Updated during implementation: `README.md`, `AGENTS.md`, `workflow/README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `docs/product/manual.html` and `adapters/claude-code/README.md`. New: `docs/workflow-safeguards.md`.
+- Changed again in review: `docs/workflow-safeguards.md` also lists the safeguards that this change adds, and `workflow/system-prompt.md` and the generated prompt got the corrections of code-review F2 and F4.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 
