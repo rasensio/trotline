@@ -40,9 +40,12 @@ not the foundation.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a
   folder of exported evidence, set in the environment.
 - **Catalog** (`catalog/`) holds the techniques of MITRE ATT&CK Enterprise 20.2 in `attack.json`,
-  and the AWS event links and guidance in `ttc.json`. `catalog/lookup.ts` joins them by technique ID
-  and turns a replaced ID into the current one. `npm run catalog:update` rebuilds `attack.json`. A
-  maintainer runs it by hand, and the server cannot start it.
+  and the AWS guidance in `ttc.json`. The links from events to techniques are in mapping packs in
+  `catalog/packs/`, one per source, and `catalog/packs.ts` lists the packs to load. A new source needs
+  its pack and one line there. `npm test` checks every pack. `catalog/load.ts` joins all of this by
+  technique ID, and `catalog/lookup.ts` answers from it and turns a replaced ID into the current one.
+  `npm run catalog:update` rebuilds `attack.json`. A maintainer runs it by hand, and the server cannot
+  start it.
 - **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
   Claude Code.
 
@@ -58,8 +61,10 @@ not the foundation.
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
 5. `catalog_lookup` resolves observed events to techniques/tactics. A revoked technique ID is replaced
-   by the current one. The AWS-only techniques are returned as they are in `ttc.json`, so the parent
-   or tactic name of one can be out of date.
+   by the current one. An event that no pack links gives `noMapping`, which says that this does not mean
+   harmless. The AWS-only techniques have the label `extension`, because they are not official. Apart
+   from that and their events, they are returned as they are in `ttc.json`, so the parent or tactic name
+   of one can be out of date.
 6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
 

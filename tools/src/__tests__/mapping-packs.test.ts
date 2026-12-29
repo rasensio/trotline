@@ -5,7 +5,8 @@
  * the AWS pack. It was made from that commit and not from the pack.
  *
  * Verifies:
- *   20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-5, 20261227-mapping-packs/AC-6,
+ *   20261227-mapping-packs/AC-1, 20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-5,
+ *   20261227-mapping-packs/AC-6,
  *   20261227-mapping-packs/AC-12, 20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14,
  *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24
  */
@@ -68,6 +69,33 @@ describe("the AWS pack", () => {
   it(`is attributed in NOTICE (${ac(16)})`, () => {
     const section = read("NOTICE").split(/^Threat Technique Catalog for AWS$/m)[1].split(/^MITRE ATT&CK\(R\)$/m)[0];
     expect(section).toContain("catalog/packs/aws.json");
+  });
+});
+
+describe("the documents", () => {
+  const flat = (file: string) => read(file).replace(/\s+/g, " ");
+
+  it(`show an example of a pack that has no fault and is part of the AWS pack (${ac(1)})`, () => {
+    const [, example] = read("catalog/README.md").match(/```json\n([\s\S]*?)```/)!;
+    const pack = JSON.parse(example) as MappingPack;
+    expect(packProblems("README.md", pack, loadCatalog())).toEqual([]);
+    expect(pack.entries).toHaveLength(1);
+    expect(aws.entries).toContainEqual(pack.entries[0]);
+  });
+
+  it(`describe each field, how an event is matched, and how to add a pack (${ac(1)})`, () => {
+    const readme = flat("catalog/README.md");
+    for (const field of ["source", "event", "technique", "reason", "reference"]) expect(readme).toContain(`| \`${field}\` | Yes |`);
+    for (const part of ["the whole name of the event. Letter case and blanks around it do not matter.", "### Adding a pack", "[`packs.ts`](./packs.ts)"]) {
+      expect(readme).toContain(part);
+    }
+  });
+
+  it.each(["catalog/README.md", "README.md", "docs/ARCHITECTURE.md", "docs/ocsf-aws-mapping.md"])(`say in %s where the links are, and what the new parts of an answer mean (${ac(16)})`, (file) => {
+    const text = flat(file);
+    expect(text).toMatch(/packs\//);
+    expect(text).toMatch(/not mean (?:that the event is )?harmless/);
+    expect(text).toMatch(/extension/);
   });
 });
 

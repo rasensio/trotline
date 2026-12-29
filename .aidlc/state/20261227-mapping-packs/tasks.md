@@ -5,7 +5,7 @@ Each task ends with a passing `npm run build` and `npm test`, and one commit. De
 - [x] T1: Write the AWS pack with a reason for each link, and check every pack in the tests (AC-4, AC-6, AC-12, AC-13, AC-14)
 - [x] T2: Answer from the packs, and take the links out of `ttc.json` (AC-2, AC-3, AC-5, AC-11, AC-17, AC-18, AC-21)
 - [x] T3: Say when an event has no mapping, and label the 32 extensions, in the tool and the command (AC-7, AC-8, AC-9, AC-10, AC-15, AC-19, AC-20)
-- [ ] T4: Describe the pack format and the new answers in the documents (AC-1, AC-16)
+- [x] T4: Describe the pack format and the new answers in the documents (AC-1, AC-16)
 
 ## Notes
 

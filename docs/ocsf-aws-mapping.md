@@ -592,7 +592,8 @@ records. It changes when the record or the name of its file changes.
 ## Tools that do not return events: `inventory_search` and `catalog_lookup`
 
 `inventory_search` returns a snapshot of users, credentials, roles, hosts and data stores.
-`catalog_lookup` returns threat techniques from a catalog. OCSF classes describe things that
+`catalog_lookup` returns threat techniques from a catalog. The links from AWS events to techniques are
+in the mapping pack `catalog/packs/aws.json`. OCSF classes describe things that
 happened, so neither has a path in the classes used here.
 
 ### Types of resource in `inventory_search`
