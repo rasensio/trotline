@@ -438,7 +438,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F30: The mapping document does not list the changed order of groups with equal counts [minor] [open]
+## F30: The mapping document does not list the changed order of groups with equal counts [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** docs/ocsf-aws-mapping.md, "Answers that changed to neutral names"; tools/src/backends/local-bundle.ts, `load` (the sort of `cloudTrail`) and `aggregateEvents`; .aidlc/state/20261227-neutral-tools/design.md, "Order (AC-9)"
@@ -450,7 +450,7 @@ reviewer: aidlc-reviewer
   - Over several sources there is a second rule that no document states. Groups are made source by source, so equal counts come in the order `cloudTrail`, `s3Access`, `dns`, `flowLogs`, and not in the order of the moment.
   - No count is wrong. AC-23 holds: the frozen groups of both bundles are compared in their order, and `npm test` on e37f79c passed 2187 of 2187.
 - **Suggestion:** Add a row to "Answers that changed to neutral names" for `evidence_aggregate`: groups with equal counts follow the first event by moment, events without a usable time first, and over several sources the order of the sources. No test can show this: only a document changes.
-- **Status:** open
+- **Status:** resolved (264b672) — no test, because only a document changed.
 
 ## F31: No findings — adversarial, beyond F30 [info] [open]
 - **Lens:** adversarial
@@ -481,7 +481,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F32: The accepted risk of F26 does not reach the person who can correct it [minor] [open]
+## F32: The accepted risk of F26 does not reach the person who can correct it [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/unattended-stops.md, entries 18 and 19; .aidlc/state/20261227-neutral-tools/deployment-record.md, "Steps, in order" and "Checklist"
@@ -498,7 +498,7 @@ reviewer: aidlc-reviewer
   - **The type hides it.** Entry 19 has **Type:** `interpretation`. `.aidlc/resources/rules/unattended.md` defines that as "how an unclear requirement was read", and `open-question` as "needs a person". Nothing here was unclear, and the entry itself says that only a person can confirm the amendment. Entries 3 to 13 show that the autopilot watcher keeps an `interpretation` without a person.
   - **The other branch has no owner.** "Otherwise the next instance that changes these requirements can correct them." No roadmap item or record tells that instance. `.aidlc/specs/evidence-access.md` then keeps two sentences that the added requirement contradicts.
 - **Suggestion:** Carry entry 19 to the person with entry 18. Add the two `MODIFIED` blocks to "To switch" in entry 18. Name entry 19 in step 4 and in the checklist of `deployment-record.md`. Set the type of entry 19 to `open-question`, or say in it why a person need not see it. For the case that AC-20 stays, say where the correction is recorded. No test can show this: only records change.
-- **Status:** open
+- **Status:** resolved (264b672) — no test, because only records changed.
 
 ## F33: No findings — project rules, beyond F32 [info] [open]
 - **Lens:** project rules
