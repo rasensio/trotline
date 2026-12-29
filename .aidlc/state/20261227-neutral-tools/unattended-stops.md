@@ -1,0 +1,57 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Which names change inside the answers — open-question
+
+**Source:** `requirements-questions.md`, question 1
+**Instruction:** "Which names change inside the answers of `evidence_search`?"
+**Decided:** the recommended option: only the fields that match a filter.
+**Type:** default
+**Why:** filter and answer then agree, with the fewest changes. To switch, change the field names in the answers of `evidence_search`, the prompt and `docs/ocsf-aws-mapping.md`.
+
+## 3. A search without a class filter covers DNS and network too — all-classes-by-default
+
+**Source:** `roadmap-item.md`, "What it is"
+**Instruction:** "search all event classes at once"
+**Decided:** `evidence_search` and `evidence_aggregate` cover seven classes unless `classes` limits them. Findings stay in `list_findings`.
+**Type:** interpretation
+**Why:** it is what the sentence says. A finding is an alert about activity, not activity, and has its own tool in PRD section 6. To switch, give `classes` a default without DNS and network.
+
+## 4. A filter that a class does not have leaves the class out — class-without-filter
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "One search by actor returns that actor's sign-ins, API calls and data access in time order"
+**Decided:** DNS and network records have no actor, so a search by actor leaves them out and says so in the answer. The same holds for the other filters in the table of AC-10.
+**Type:** interpretation
+**Why:** to return them would bury the actor's events. To leave them out silently would break PRD principle 1, "Unknown is not clean".
+
+## 5. The same action in two logs is returned twice — no-joining
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "One search by actor returns that actor's sign-ins, API calls and data access in time order"
+**Decided:** both records are returned with their source, and groups count each source.
+**Type:** interpretation
+**Why:** the records are separate evidence, and no shared ID proves that they are one action. Joining them could hide a record.
+
+## 6. The sign-ins are tested on the demo bundle — sign-ins-in-demo
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "tested on `evidence/sample-incident/`"
+**Decided:** the test runs on `evidence/sample-incident` for API calls and data access, and on `evidence/demo-incident` for all three.
+**Type:** interpretation
+**Why:** `evidence/sample-incident` holds no event from `signin.amazonaws.com`, and the evidence must not change. A test on it alone would pass without showing a sign-in.
+
+## 7. What the evidence says is not translated — evidence-keeps-its-words
+
+**Source:** `roadmap-item.md`, "What success looks like" and acceptance criterion 2
+**Instruction:** "No tool mentions a vendor" and "fails if a tool name, description or filter contains a vendor name"
+**Decided:** source names such as `cloudTrail`, secret markers, `raw`, and the text of the filter `resourceType` of `list_findings` stay as the source or the server settings write them. The description of `resourceType` says so.
+**Type:** interpretation
+**Why:** criterion 2 names what must be neutral, and answers are not in it. The analyst has to know which log a record is from, and the settings of the scope check use the same source names.
