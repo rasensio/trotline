@@ -309,7 +309,7 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     // A setting left over from live AWS has no effect here, as before.
     const environments: Record<string, string>[] = [{}, { SEC_BACKEND: "aws" }];
     for (const env of environments) {
-      const path = needsNode ? { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin` } : {};
+      const path: Record<string, string> = needsNode ? { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin` } : {};
       expect(start(args, { ...path, ...env }).status).toBe(0);
       const passed = readFileSync(record, "utf8").split("\n").slice(0, -1);
       passed[passed.indexOf("--allowedTools") + 1] = ALLOWED;
