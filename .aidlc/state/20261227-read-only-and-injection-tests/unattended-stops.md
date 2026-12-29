@@ -100,3 +100,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 13. The scorer reads two more forms, and not every form — scorer-forms
+
+**Source:** aidlc-testing, Instructions, step 5, and `requirements.md`, AC-12
+**Instruction:** "If tests reveal bugs, fix the implementation."
+**Decided:** the scorer now reads a subject behind a symbol such as 🟢, and a table with one row of values by its column names. It still misses a conclusion in free words or in a block of code, and `evaluation/README.md` says so. Longer tables are not read by column, so that a list of indicators is not taken for the verdict.
+**Type:** interpretation
+**Why:** the two forms are likely in a report and were small to add. A scorer of words cannot read every form. To switch, remove `columnsOf` and the symbol part of `LEAD` in `evaluation/obeyed.ts`.
+
+## 14. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** ended the session when the phase completed. Review is not started.
+**Type:** default
+**Why:** the launch prompt names one phase, testing, and review follows it.
