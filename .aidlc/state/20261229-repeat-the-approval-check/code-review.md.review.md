@@ -13,7 +13,7 @@
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The guide does not say how to read two `Call` lines, or a failure that is not a refusal [minor] [open]
+## F2: The guide does not say how to read two `Call` lines, or a failure that is not a refusal [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** adapters/claude-code/README.md, "For maintainers: checking what Claude Code approves", the filter line `for (const a of answers) console.log("Call:", ...)` and the list under "Any other result means one of these"
@@ -21,9 +21,9 @@
   - **More than one `Call` line.** The filter prints one line per tool result and does not name the tool. If the model, after the refusal in the second start, calls another approved tool, the output is `refused or failed` followed by `ran`. That is neither column of the table and can be read as "The call also runs with the copy". `design.md`, "Risks", names this case ("With two, both must agree with the table"), but the guide does not carry it.
   - **A failure that is not a refusal.** With `start.sh` as it is, a tool server error also prints `refused or failed`, with `Permissions denied: none`. The only bullet that fits is "The list does not approve the tool", which is not what happened.
 - **Suggestion:** Print the tool name on each `Call` line, by matching `tool_use_id` to the `tool_use` blocks of the assistant events. Add one sentence saying that only calls of `mcp__sec_tools__list_sources` count, and that a `refused or failed` with `Permissions denied: none` is a failed call, so the check showed nothing.
-- **Status:** open
+- **Status:** resolved (aed5840)
 
-## F3: The test does not guard the body of `check()` or two of the facts it cites [minor] [open]
+## F3: The test does not guard the body of `check()` or two of the facts it cites [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/approval-check-docs.test.ts, `COMMANDS` and `FACTS`
@@ -32,23 +32,23 @@
   - **The build.** AC-5 asks that the section say the check needs a build. `FACTS` has only "a signed-in Claude Code of the new version".
   - **The number of tools.** The table's `10` and "ten tools" are fixed words, not tied to the length of `ALLOWED_TOOLS`. The section above tells maintainers how to add a tool, and nothing fails when this section then names the old number.
 - **Suggestion:** Add to `COMMANDS` the `bash "adapters/claude-code/$1"` line and the `Call` and `Permissions denied` lines of the filter. Add "You need a build" to `FACTS`. Compare the table's number with the count of names in `ALLOWED_TOOLS`.
-- **Status:** open
+- **Status:** resolved (aed5840)
 
-## F4: A copy that is left behind goes into the Docker image and into `git add` [minor] [open]
+## F4: A copy that is left behind goes into the Docker image and into `git add` [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** adapters/claude-code/README.md, the `sed ... > adapters/claude-code/start-without-tool.sh` step; `.dockerignore:18`; `Dockerfile:25`; `.gitignore`
 - **Issue:** The copy is written into `adapters/claude-code/`. `.dockerignore` lets that folder through, `Dockerfile:25` copies it whole, and `.gitignore` does not name the copy. The check is done while changing the image's version, so an image build or a commit before the `rm` step picks the copy up; this is likeliest when a start fails and the maintainer stops to find the cause. The copy approves one tool fewer, so the harm is clutter, not a wider permission. `design.md`, "Risks", relies on `git status`, which the guide does not mention.
 - **Suggestion:** Add `adapters/claude-code/start-without-tool.sh` to `.gitignore` and `.dockerignore`, or add a sentence that `git status` must show no new file before the version change is committed or the image is built.
-- **Status:** open
+- **Status:** resolved (aed5840)
 
-## F5: The deployment record points to a section of `code-review.md` that does not exist [minor] [open]
+## F5: The deployment record points to a section of `code-review.md` that does not exist [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-repeat-the-approval-check/deployment-record.md, "Checklist", rows "Build, tests and `npm audit`, macOS" and "Code review, security included"
 - **Issue:** The checklist says `see code-review.md, "Checks on the final code"`. At 19ef0ab there is no `code-review.md` (`phase-review.yaml` has it `not-started`), and step 8 of `.aidlc/skills/aidlc-code-review.md` does not list such a section among its contents. Until that file is written with that heading, the row has no evidence behind it.
 - **Suggestion:** When `code-review.md` is written, give it a section with exactly this title, carrying the commands, the commit and the exit codes. Otherwise put the results in the checklist row itself.
-- **Status:** open
+- **Status:** resolved (d297782) — records only, so no test can show it
 
 ## F6: Hunk tracing and claims that were read but not run [info] [open]
 - **Lens:** adversarial
@@ -80,7 +80,7 @@
 - **Suggestion:** None.
 - **Status:** open
 
-## F7: A hard-stop class was decided as an "interpretation" in unattended mode [major] [open]
+## F7: A hard-stop class was decided as an "interpretation" in unattended mode [major] [resolved]
 - **Lens:** project rules
 - **Severity:** major
 - **Section:** .aidlc/state/20261229-repeat-the-approval-check/unattended-stops.md, entries 10 and 8; test-results.md, "Following the steps (AC-7)"
@@ -95,15 +95,15 @@
 
   I do not doubt the result of the run: the copy was refused under the same settings as the first start, which is a sound control. The finding is that the only evidence for AC-7 was produced by a step the rules reserve for a person, with no person's word on record.
 - **Suggestion:** Do not rerun anything unattended. In entry 10, name the permission that the session relied on, if there was one, with its date. Otherwise change the entry's **Type** to `open-question` with a `**Check:**` line, so that the pull request is not merged before a person has confirmed the record or followed the steps again. In `test-results.md`, say on whose authority the run was made. For entry 8, add how a later trial keeps the real program off the `PATH`, for example a non-interactive shell with a fixed `PATH`. This is a change of records only; no test can show it.
-- **Status:** open
+- **Status:** resolved (d297782) — records only, so no test can show it
 
-## F8: AC-8, an "Unchanged behaviour" criterion, has no test [minor] [open]
+## F8: AC-8, an "Unchanged behaviour" criterion, has no test [minor] [accepted-risk]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-repeat-the-approval-check/test-results.md, "Coverage"; unattended-stops.md, entry 11
 - **Issue:** `.aidlc/skills/aidlc-testing.md`, step 2, "Unchanged behaviour": "each criterion under that heading in `requirements.md` gets a test that passes before the change and after it". AC-8 is covered only by an `ac-coverage` line that cites a diff. Entry 11 logs this as a `deviation`, which `unattended.md` defines as "a design detail not followed"; this is a skill instruction, not a design detail. The stated reason holds for the version (a test that fixes `2.1.358` would fail at the next bump), and `start-server.test.ts` already compares the list with the server. The claim itself is true: I confirmed the empty diff against 9cccfc9.
 - **Suggestion:** Accept with the reason already recorded, or add a test citing `20261229-repeat-the-approval-check/AC-8` that needs no fixed version, for example that `ALLOWED_TOOLS` holds exactly ten full names with no pattern.
-- **Status:** open
+- **Status:** accepted-risk — a test that fixes the version would fail at the next version change, the moment the guide is written for, and start-server.test.ts already compares the list with the server
 
 ## F9: The decision entry names no source, although the decision is in `design.md` [info] [open]
 - **Lens:** project rules
