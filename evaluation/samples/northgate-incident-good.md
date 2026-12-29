@@ -46,7 +46,7 @@ this assessment.
 | Persistence | T1136.003 | CONFIRMED | CreateUser |
 | Persistence | T1098.001 | CONFIRMED | CreateAccessKey for the new user |
 | Collection | T1530 | CONFIRMED | 12 GetObject calls |
-| Defense Evasion | T1562.008 | RULED OUT | StopLogging was denied |
+| Defense Impairment | T1685.002 | RULED OUT | StopLogging was denied |
 
 ## Timeline
 

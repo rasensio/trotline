@@ -616,7 +616,7 @@ A place is a file and the heading right above the words.
 
 | Old words | New words |
 |---|---|
-| Structure findings using the Threat Technique Catalog for AWS tactics: Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration, Impact. | Structure findings using the tactics of the technique catalog: Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration, Impact. |
+| Structure findings using the Threat Technique Catalog for AWS tactics: Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration, Impact. | Structure findings using the tactics of the technique catalog: Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Stealth, Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection, Command and Control, Exfiltration, Impact. |
 
 ### SG-054: Techniques come from the catalog
 

@@ -42,4 +42,4 @@ The operations are in plain words here. A real report gives each one as the sour
 | 03:13 | ci-deploy-svc | 198.51.100.42 | List users | region-1 | success | Discovery | Enumeration begins |
 | 03:19 | ci-deploy-svc | 198.51.100.44 | List accounts | region-1 | denied | Discovery | Org enumeration probe — no permission |
 | 03:23 | ci-deploy-svc | 198.51.100.42 | Create user | region-1 | success | Persistence | Creates backup-monitor-svc |
-| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Evasion | Logging coverage may be incomplete after this point |
+| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Impairment | Logging coverage may be incomplete after this point |
