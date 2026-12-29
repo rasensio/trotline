@@ -1,0 +1,10 @@
+id: list-sources-presence-by-lstat
+type: decision
+name: Presence of a file is checked with lstat for list_sources only
+description: existsSync cannot tell a missing file from one that cannot be opened. The other tools
+  keep existsSync, because their answers must not change.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T13:59:37.123Z

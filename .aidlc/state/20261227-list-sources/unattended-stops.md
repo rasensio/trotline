@@ -55,3 +55,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 8. What the snapshot has and lacks — snapshot-types
+
+**Source:** `requirements.md`, AC-7 and AC-10
+**Instruction:** "it names the resource types of `inventory_search` that the snapshot does not have" and "IF the files of a source are there and hold no record at all, THEN THE SYSTEM SHALL report it as empty"
+**Decided:** a type is missing when its key is not in `account-state.json`. A type with an empty list is there, with zero records. Items under keys that the server does not know are counted in `unknownKind`, so a snapshot with only such keys is available and not empty.
+**Type:** interpretation
+**Why:** an empty list says that nothing was found, and a missing key says nothing. To switch, treat an empty list as missing too, and leave out `unknownKind` for the snapshot.
+
+## 9. The name of the tool in the system prompt — system-prompt-names-tool
+
+**Source:** `requirements.md`, AC-20
+**Instruction:** "`adapters/claude-code/prompt-preamble.md` has it in its list of tools, and `adapters/claude-code/prompt.md` is generated again. No step or rule of the prompt changes."
+**Decided:** `workflow/system-prompt.md` gets an entry in its list of tools, and the name in the guardrail that repeats this list in brackets. The rule itself, to use only the listed tools, keeps its words. No step is added.
+**Type:** interpretation
+**Why:** the generated prompt includes this file. Without the name, the guardrail would forbid a tool that the preamble offers, and a test of `20261227-neutral-tools` wants every tool named in it. To switch, take the entry and the name out of the file, and except it in that test.
+
+## 10. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
