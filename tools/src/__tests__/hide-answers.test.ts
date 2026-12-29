@@ -100,6 +100,7 @@ const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 /** The calls that show evidence, for every tool. A tool without an entry fails the first test. */
 const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
   ...Object.fromEntries(Object.keys(LISTS).map((tool) => [tool, async () => [{}]])),
+  list_sources: async () => [{}],
   evidence_aggregate: async () => MODES.map((mode) => ({ mode })),
   get_original: async (folder) => {
     const lists = await Promise.all(Object.entries(LISTS).map(async ([tool, list]) => (await answer(folder, tool))[list]));
@@ -137,6 +138,8 @@ describe("a secret in the evidence", () => {
       // Everything else is as in the same evidence without a secret of this kind.
       const same = await answer(clean, tool, cleanCalls[i]);
       delete same.hiddenSecrets;
+      // Except the kind of the secret, in each event that leaves it out.
+      for (const event of rest[LISTS[tool]] ?? []) event.secretsNotShown = event.secretsNotShown.filter((kind: string) => kind !== "GitHub or Slack token");
       const plain = JSON.stringify(rest).replaceAll(TOKEN, "just-text").replaceAll(folder, clean);
       const ids = /"original":\{"id":"[0-9a-f]{32}"\}/g;
       expect(plain.replace(ids, "")).toBe(JSON.stringify(same).replace(ids, ""));
@@ -146,7 +149,7 @@ describe("a secret in the evidence", () => {
   it("is hidden in the fields of every class in one search, and in the groups of all sources (20261227-neutral-tools/AC-25)", async () => {
     const { events } = await answer(folder, "evidence_search");
     const hidden = (source: string) => {
-      const { raw, ...event } = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
+      const event = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
       return Object.keys(event).filter((name) => event[name] === TOKEN).sort();
     };
     expect(hidden("cloudTrail")).toEqual(["accessKeyId", "actor", "errorCode", "eventCategory", "operation", "recipientAccountId", "region", "service", "sourceIP", "userAgent"]);
@@ -166,11 +169,27 @@ describe("a secret in the evidence", () => {
     }
   });
 
-  it(`is hidden in the same places of \`raw\` and of the original record (${ac(2, 5)})`, async () => {
+  it("is hidden in the scopes and the reasons of list_sources (20261227-list-sources/AC-18)", async () => {
+    const scopesOf = (result: Json, source: string) => result.sources.find((entry: Json) => entry.source === source).scopes.found.map((entry: Json) => entry.scope);
+    const listed = await answer(folder, "list_sources");
+    for (const source of ["cloudTrail", "findings", "dns", "flowLogs"]) expect(scopesOf(listed, source), source).toContainEqual({ type: "account", id: TOKEN });
+
+    // The local bundle has no such reason. Another backend could have one.
+    const real = new LocalBundleBackend(folder);
+    const describeSource = async () => ({ state: "failed" as const, reason: `password=${PASSWORD}`, absentFiles: [GITHUB_TOKEN] });
+    const backend = new Proxy(real as EvidenceBackend, { get: (target, key) => (key === "describeSource" ? describeSource : Reflect.get(target, key)) });
+    const failed = await answer(backend, "list_sources");
+    expect(failed.sources[0]).toEqual({ source: "cloudTrail", state: "failed", reason: "password=[hidden: password or secret]", absentFiles: [TOKEN] });
+    expect(failed.hiddenSecrets).toEqual({ "password or secret": 6, "GitHub or Slack token": 6 });
+  });
+
+  it(`is hidden in the original record, and named by its kind in the event that leaves it out (${ac(2, 5)}, 20261227-compact-results/AC-5)`, async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       for (const event of (await answer(folder, tool))[list]) {
-        const { original } = await answer(folder, "get_original", { id: event.original.id });
-        expect(JSON.parse(original), tool).toEqual(event.raw);
+        const { original, hiddenSecrets } = await answer(folder, "get_original", { id: event.original.id });
+        expect(original, tool).toContain(TOKEN);
+        expect(event.secretsNotShown, tool).toEqual(expect.arrayContaining(["AWS secret key", "GitHub or Slack token"]));
+        expect(Object.keys(hiddenSecrets), tool).toEqual(expect.arrayContaining(event.secretsNotShown));
       }
     }
   });
@@ -190,10 +209,10 @@ describe("a secret that the record writes in another form", () => {
   const written = line(SECRET_KEY.replaceAll("/", "\\/").replaceAll("+", "\\u002b"), encodeURIComponent(SESSION_TOKEN), PASSWORD);
   const marked = line("[hidden: AWS secret key]", "[hidden: AWS session token]", "[hidden: password or secret]");
 
-  it(`is hidden whole in \`raw\` and in the original record (${ac(3, 5)})`, async () => {
+  it(`is hidden whole in the original record, and named by its kind in the event (${ac(3, 5)})`, async () => {
     const folder = folderWith({ "cloudtrail-mgmt.jsonl": written });
     const [event] = (await answer(folder, "evidence_search")).events;
-    expect(event.raw).toEqual(JSON.parse(marked));
+    expect(event.secretsNotShown).toEqual(["AWS secret key", "AWS session token", "password or secret"]);
     const { original, hiddenSecrets } = await answer(folder, "get_original", { id: event.original.id });
     expect(original).toBe(marked);
     expect(hiddenSecrets).toEqual({ "AWS secret key": 1, "AWS session token": 1, "password or secret": 3 });
@@ -204,17 +223,20 @@ describe("the field hiddenSecrets", () => {
   it(`is the first field, and counts each kind (${ac(4)})`, async () => {
     const event = { eventTime: TIME, eventName: "X", userAgent: `x ${GITHUB_TOKEN}`, requestParameters: { password: PASSWORD } };
     const { text } = await ask(folderWith({ "cloudtrail-mgmt.jsonl": JSON.stringify(event) }), "evidence_search");
-    // The user agent is returned in its own field and in `raw`.
-    expect(text.slice(0, 120)).toMatch(/^\{\n  "hiddenSecrets": \{\n    "password or secret": 1,\n    "GitHub or Slack token": 2\n  \},\n  "backend": /);
+    // The password is in no part of the answer, so it is not counted.
+    expect(text.slice(0, 120)).toMatch(/^\{\n  "hiddenSecrets": \{\n    "GitHub or Slack token": 1\n  \},\n  "backend": /);
     const { hiddenSecrets, ...rest } = JSON.parse(text);
-    expect(text.slice(text.indexOf('  "backend"'))).toBe(JSON.stringify(rest, null, 2).slice(2));
+    const { events, ...around } = rest;
+    // The answer is indented, and each event is one line.
+    expect(text.slice(text.indexOf('  "backend"'))).toBe(`${JSON.stringify(around, null, 2).slice(2, -2)},\n  "events": [\n    ${JSON.stringify(events[0])}\n  ]\n}`);
   });
 
   it(`is left out when nothing was hidden, and for the words of a marker (${ac(4)})`, async () => {
     const event = { eventTime: TIME, eventName: "X", userAgent: `x ${TOKEN}`, password: "[hidden: password or secret]", hiddenSecrets: { "private key": 1 } };
     const result = await answer(folderWith({ "cloudtrail-mgmt.jsonl": JSON.stringify(event) }), "evidence_search");
     expect(result.hiddenSecrets).toBeUndefined();
-    expect(result.events[0].raw).toEqual(event);
+    expect(result.events[0].userAgent).toBe(event.userAgent);
+    expect(result.events[0].secretsNotShown).toBeUndefined();
   });
 });
 
@@ -226,7 +248,7 @@ describe("an error", () => {
     }
   });
 
-  it.each(Object.keys(CALLS).filter((tool) => tool !== "catalog_lookup"))(`of %s has its secrets hidden and counted (${ac(2, 6)})`, async (tool) => {
+  it.each(Object.keys(CALLS).filter((tool) => !["catalog_lookup", "list_sources"].includes(tool)))(`of %s has its secrets hidden and counted (${ac(2, 6)})`, async (tool) => {
     const fail = async () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };
@@ -238,6 +260,17 @@ describe("an error", () => {
       isError: true,
       text: 'could not read password=[hidden: password or secret] here (hiddenSecrets: {"password or secret":1})',
     });
+  });
+
+  it("of a backend is not passed on by list_sources, which has an entry for each source all the same (20261227-list-sources/AC-11, 20261227-list-sources/AC-18)", async () => {
+    const fail = async () => {
+      throw new Error(`could not read password=${PASSWORD} in /home/alex/evidence`);
+    };
+    const backend = new Proxy({ name: "failing" } as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
+    const { sources } = await answer(backend, "list_sources");
+    expect(sources).toEqual(
+      ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"].map((source) => ({ source, state: "failed", reason: "The source could not be described." })),
+    );
   });
 
   it(`without a secret stays as it was (${ac(6, 19)})`, async () => {
@@ -271,7 +304,7 @@ describe("what is asked about evidence with secrets", () => {
   });
 
   it(`gives the IDs that the evidence has always had (${ac(19)})`, async () => {
-    const direct = await new LocalBundleBackend(folder).searchEvents({});
+    const direct = (await new LocalBundleBackend(folder).searchEvents({})).records;
     const ids = (await answer(folder, "evidence_search")).events.map((e: Json) => e.original);
     expect(ids).toEqual(direct.map((e) => e.original));
   });

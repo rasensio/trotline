@@ -14,10 +14,9 @@ from where.
 - **Source IP** — where it came from.
 - **Event** — the CloudTrail event name.
 - **Region** — the AWS region.
-- **Result** — `denied` for a failed call: one with an `errorCode`, or a sign-in
-  event (`signin.amazonaws.com`) whose `responseElements` in `raw` says `Failure`,
-  even without an `errorCode`. `unknown` for a sign-in event that shows neither a
-  failure nor `Success`. `success` for every other call.
+- **Result** — `denied` for a failed call: one with an `errorCode`, or one whose
+  `signInResult` is `failed`, even without an `errorCode`. `unknown` for a sign-in
+  whose `signInResult` is `unclear`. `success` for every other call.
 - **Tactic** — the TTC/MITRE tactic this event maps to, if any.
 - **Notes** — what this step means in the narrative.
 

@@ -173,3 +173,22 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A check was replaced by a wider one, and the manual still described the old one until the fifth review pass." — from 20261227-typed-scopes, 2026-12-28
 - A test that translated old queries into new ones left out a filter value it had no translation for, so it could have compared the wrong queries without failing. Another test relied on a limit never being reached, and only a comment said so. Making each test fail when its assumption does not hold closed both gaps. [test: evaluation/__tests__/before-neutral-names.test.ts] — from 20261227-neutral-tools, 2026-12-29
   repeats: "A test collected the file paths named in a text with a pattern and checked that each one existed. It passed although the pattern had skipped a file named without its folder, because it only required that at least one path was found." — from 20261228-feature-removal-guidance, 2026-12-28
+
+## 20261227-list-sources — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A test that the manual lists a new tool looked only for the tool's name. The manual already had the name, as a planned tool marked "Not available", so the test passed without the change. Comparing it with the manual from before the change showed it. The test now checks the table cell that says the tool is available. [test: tools/src/__tests__/list-sources-docs.test.ts] — from 20261227-list-sources, 2026-12-29
+  repeats: "A guide told people to confirm that a new profile was loaded by checking that its tools were listed. An older setup listed the same tools, so the check would have passed without the profile, and the program gave no error for a missing one." — from 20261227-free-root-agent-instructions, 2026-12-28
+- A new tool made a general sentence about all answers untrue in several guides and the prompt. The correction said that only the new tool was an exception, but three older tools were exceptions too, and a new test held the wrong sentence in place. Checking the sentence against every tool, not only the new one, found it. [test: tools/src/__tests__/list-sources-docs.test.ts] — from 20261227-list-sources, 2026-12-29
+  repeats: "Several tools shared one sentence in their descriptions, and a change made it untrue for two of them." — from 20261227-neutral-tools, 2026-12-29
+- Tests with a limit of a few seconds failed on correct code while other work used the processor. Runs were repeated until they passed, and the names of some failed tests were not kept, so nobody could show that those failures had the same cause. Running the same commit with a longer limit separated slow tests from wrong results. Making the tests independent of the load is queued as `20261229-tests-on-a-busy-machine`. [observation] — from 20261227-list-sources, 2026-12-29
+
+## 20261227-compact-results — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A list of names taken from a log had a length limit, but the length was counted before a later step replaced secrets with markers. A marker can be longer than the secret, so planted names could make the list over three times as long as allowed. The only test with a secret in a name used one that gets shorter. Counting the names as the answer writes them closed the gap. [test: tools/src/__tests__/not-shown.test.ts] — from 20261227-compact-results, 2026-12-29
+  repeats: "A limit on the length of one value from a log did not limit the list that holds it: 20 values just under the limit could still make every answer too long to read." — from 20261227-typed-scopes, 2026-12-28
+- A test checked that each value of an original record is either shown or reported as left out, and it passed for every sample record. Test and code both read the record after JSON parsing, which keeps only the last value when a name is written twice, so neither could see the lost one. Asking what parsing itself drops found it. Numbers that parsing rounds are still not reported, which was accepted. [test: tools/src/__tests__/not-shown.test.ts] — from 20261227-compact-results, 2026-12-29
+  repeats: "A test took its expected numbers from the document that the code follows, so the same mistake in both would pass." — from 20261228-aws-event-names, 2026-12-28

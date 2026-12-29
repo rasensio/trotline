@@ -56,10 +56,10 @@ describe("LocalBundleBackend time filtering", () => {
 
   it("includes the final day when until is date-only", async () => {
     // All 8 fixture events are on 2025-01-15.
-    expect(await b.searchEvents({ since: "2025-01-15", until: "2025-01-15" })).toHaveLength(8);
+    expect((await b.searchEvents({ since: "2025-01-15", until: "2025-01-15" })).records).toHaveLength(8);
   });
 
   it("still excludes events outside a date-only window", async () => {
-    expect(await b.searchEvents({ until: "2025-01-14" })).toHaveLength(0);
+    expect((await b.searchEvents({ until: "2025-01-14" })).records).toHaveLength(0);
   });
 });

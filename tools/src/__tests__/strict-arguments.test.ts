@@ -13,6 +13,7 @@ const NEEDED: Record<string, Record<string, unknown>> = {
   inventory_search: { type: "user" },
 };
 
+// 20261227-compact-results/AC-19
 describe("an argument that a tool does not know", () => {
   // 20261227-neutral-tools/AC-3
   it.each(tools.map(({ name }) => name))("is refused by %s, and named", async (name) => {
@@ -25,7 +26,7 @@ describe("an argument that a tool does not know", () => {
 
   // 20261227-neutral-tools/AC-3
   it("is excluded by the schema that a client sees", () => {
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
     for (const { name, inputSchema } of tools) expect(inputSchema.additionalProperties, name).toBe(false);
   });
 });

@@ -1,11 +1,12 @@
 id: reference-results
 type: module
 name: Reference results
-description: Stored answers of all nine tools for both AWS bundles, compared by npm test and
+description: Stored answers of all ten tools for both AWS bundles, compared by npm test and
   rewritten only by npm run reference:update. Queries are in evaluation/reference-queries.ts;
   answers in evaluation/reference-results/.
 confidence: 0.9
 source: evaluation/reference-results.ts
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T19:25:27.000Z
+lastVerified: 2026-12-29T14:20:09.366Z
+metadata: {}

@@ -70,15 +70,20 @@ const EMPTY = [
   "sample-incident/inventory_search/role.json",
 ];
 
+interface Returned {
+  original: { id: string };
+}
+
 interface Answer {
   count?: number;
   buckets?: { count: number }[];
   techniques?: unknown[];
   technique?: unknown;
   found?: boolean;
-  events?: { raw: unknown }[];
-  findings?: { raw: unknown }[];
-  records?: { raw?: unknown; attributes?: unknown }[];
+  events?: Returned[];
+  findings?: Returned[];
+  records?: (Returned | { attributes: unknown })[];
+  sources?: { events?: number; records?: number }[];
 }
 
 function stored(q: ReferenceQuery): Answer {
@@ -91,6 +96,7 @@ function size(a: Answer): number {
   if (a.techniques) return a.techniques.length;
   if (a.technique !== undefined) return a.technique === null ? 0 : 1;
   if (a.found !== undefined) return a.found ? 1 : 0;
+  if (a.sources) return a.sources.reduce((sum, s) => sum + (s.events ?? s.records ?? 0), 0);
   return a.count!;
 }
 
@@ -193,6 +199,8 @@ describe("stored results", () => {
       }
       expect(narrows).toBe(true);
     },
+    // On a busy machine the default of 5 seconds is too short (code-review F5, 20261227-compact-results).
+    30_000,
   );
 
   // 20261227-aws-reference-results/AC-4
@@ -239,14 +247,15 @@ describe("stored results", () => {
   });
 
   // 20261227-aws-reference-results/AC-5
-  it.each(bundles)("contain every record of %s", (bundle) => {
+  it.each(bundles)("contain every record of %s", async (bundle) => {
+    const backend = new LocalBundleBackend(`evidence/${bundle}`);
     const seen = new Map<string, Set<string>>();
     for (const q of referenceQueries.filter((q) => q.bundle === bundle)) {
       const a = stored(q);
       const key = q.tool === "inventory_search" ? `state ${KIND_OF[q.arguments.type as ResourceType]}` : q.tool;
       const records = seen.get(key) ?? new Set<string>();
       for (const r of [...(a.events ?? []), ...(a.findings ?? []), ...(a.records ?? [])]) {
-        records.add(JSON.stringify("raw" in r ? r.raw : (r as { attributes: unknown }).attributes));
+        records.add(JSON.stringify("original" in r ? JSON.parse((await backend.getOriginal(r.original.id))!.original) : r.attributes));
       }
       seen.set(key, records);
     }

@@ -25,6 +25,13 @@ export type ScopedSource = (typeof SCOPED_SOURCES)[number];
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
 
+/** How many events of a source lack a field, by the kind of gap. */
+export interface MissingField {
+  field: string;
+  notProvided: number;
+  notReadable: number;
+}
+
 /**
  * What every returned event has, whichever source it comes from.
  *
@@ -40,9 +47,16 @@ export interface ReturnedEvent {
   notProvided?: string[];
   /** Names of the fields that cannot be read. A time is still returned as written. */
   notReadable?: string[];
-  /** The parsed original, in the shape of its source. */
-  raw: Record<string, unknown>;
+  /** Names of the fields of the original that hold a value this event does not show, as the source writes them. */
+  notShown?: string[];
+  /** How many more names there are. Left out when all are listed. */
+  notShownMore?: number;
+  /** The kinds of known secret in those fields. Never the secret, or where it is. */
+  secretsNotShown?: string[];
 }
+
+/** Whether a sign-in failed. "unclear" when the record shows neither a failure nor a success. */
+export type SignInResult = "failed" | "succeeded" | "unclear";
 
 /**
  * An event of any class, in a search over all of them.
@@ -65,6 +79,8 @@ export interface ActivityEvent extends ReturnedEvent {
   userAgent?: string;
 
   // Sign-ins, API activity, user changes and role changes.
+  /** Only for events from the sign-in service. A failed sign-in can lack an `errorCode`. */
+  signInResult?: SignInResult;
   eventCategory?: string;
   readOnly?: boolean | GapWords;
   /** Access key id used, if present. */
@@ -123,6 +139,8 @@ export interface EventQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A GuardDuty-style finding. */
@@ -154,6 +172,8 @@ export interface FindingQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A Route 53 Resolver DNS query-log record (normalized). */
@@ -210,6 +230,8 @@ export interface LogQuery {
   /** S3 only: only entries with an HTTP error (4xx/5xx) when true. */
   errorsOnly?: boolean;
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** The types of resource that the inventory is queried by, whatever the source calls them. */
@@ -247,6 +269,14 @@ export interface AggregationBucket {
   sources?: Partial<Record<EvidenceSource, number>>;
 }
 
+/** One part of what a search found. */
+export interface Found<T> {
+  /** How many records match, in all parts together. */
+  matched: number;
+  /** Those of this part. */
+  records: T[];
+}
+
 /** What a query over the classes of events covers. */
 export interface ClassSelection {
   /** In a fixed order, also those that hold no record. */
@@ -273,6 +303,41 @@ export interface EvidenceCoverage {
   note?: string;
 }
 
+/** The backend cannot say. Never zero, and never an empty list. */
+export const NOT_KNOWN = "not known";
+export type Known<T> = T | typeof NOT_KNOWN;
+
+/** What a log, or the findings, hold. */
+export interface EventsDescribed {
+  kind: "events";
+  /** The records that the tools can return. */
+  events: Known<number>;
+  /** Milliseconds since 1970. Null when no event has a usable time. */
+  timeRange: Known<{ from: number; to: number } | null>;
+  unusable: Known<{ notParsed: number; unknownKind: number; noUsableTime: number }>;
+  missingFields: Known<MissingField[]>;
+}
+
+/** What the resource snapshot holds. */
+export interface SnapshotDescribed {
+  kind: "snapshot";
+  records: Known<number>;
+  /** Only the types that the snapshot has, also those with an empty list. */
+  types: Known<{ type: ResourceType; records: number }[]>;
+  /** Records under names that are none of the known types. No tool returns them. */
+  unknownKind: Known<number>;
+}
+
+/** What a backend has of a source. It never says "empty": the tool works that out. */
+export type SourceDescription = {
+  /** Names, without the folder, of the files of the source that are not there. */
+  absentFiles?: string[];
+} & (
+  | { state: "absent" }
+  | { state: "failed"; reason: string }
+  | { state: "read"; scopes: Known<ScopeCount[]>; content: EventsDescribed | SnapshotDescribed }
+);
+
 /**
  * Read-only evidence backend. Implementations must never mutate state.
  */
@@ -292,6 +357,15 @@ export interface EvidenceBackend {
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
+  /** The same text as long as the source holds the same records in the same order, also after a restart. */
+  fingerprint(source: EvidenceSource): Promise<string>;
+
+  /**
+   * What the backend has of a source. A source that it does not have is `absent`. One that cannot
+   * be loaded is `failed`: `reason` is fixed text, without a folder and without a quote.
+   */
+  describeSource(source: ScopedSource): Promise<SourceDescription>;
+
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
 
@@ -302,7 +376,7 @@ export interface EvidenceBackend {
    * Search the events of all classes, in the order of the moments they happened. Events without
    * a usable time come first, so that a limit cannot cut them off unseen.
    */
-  searchEvents(query: EventQuery): Promise<ActivityEvent[]>;
+  searchEvents(query: EventQuery): Promise<Found<ActivityEvent>>;
 
   /**
    * Group the events of all classes by a field. `statusOf` says which events are out of scope or
@@ -318,18 +392,18 @@ export interface EvidenceBackend {
    * List security findings, highest level first, and within a level the highest score first.
    * Empty if unavailable. `total` counts the findings of the region, before the other filters.
    * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
-   * severity is unknown.
+   * severity is unknown. `matched` counts the findings that pass every filter.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
    * omits these, and the tools report the source as a visibility gap rather than
    * erroring.
    */
-  searchDnsQueries?(query: LogQuery): Promise<DnsQuery[]>;
-  searchFlowLogs?(query: LogQuery): Promise<FlowLog[]>;
-  searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
+  searchDnsQueries?(query: LogQuery): Promise<Found<DnsQuery>>;
+  searchFlowLogs?(query: LogQuery): Promise<Found<FlowLog>>;
+  searchS3AccessLogs?(query: LogQuery): Promise<Found<S3AccessLog>>;
 
   /**
    * Query resource/identity state. `selector` is an optional id/name.

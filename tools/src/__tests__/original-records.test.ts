@@ -108,8 +108,8 @@ describe("get_original", () => {
     const folder = folderWith({ [file]: content });
     const found = (await ask(folder, tool))[list] as Json[];
     expect(found).toHaveLength(2);
-    for (const { original, raw } of found) {
-      const expected = "same" in raw ? text : timeless;
+    for (const { original, notShown } of found) {
+      const expected = notShown.includes("same") ? text : timeless;
       expect(await ask(folder, "get_original", { id: original.id })).toEqual({
         backend: `local-bundle:${folder}`, scopes: expect.any(Object), found: true, scope: "unknown", scopeStatus: "blocked", file, original: expected,
       });
@@ -169,7 +169,7 @@ describe("get_original", () => {
   it(`is marked as read-only, like every tool (${ac(21)})`, async () => {
     const { tools } = await withClient(BROKEN, (client) => client.listTools());
     expect(tools.map((tool) => tool.name)).toContain("get_original");
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
     for (const { name, annotations } of tools) {
       expect(annotations, name).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     }

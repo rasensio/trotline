@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "base": "a33b5569446de32eff92742ed8920058939af4c2",
+  "commit": "207b9596486554de2fad25a6344de250c375fd05",
+  "reviewer": {
+    "agent": "aidlc-reviewer",
+    "harness": "claude-code",
+    "model": "claude-fable-5-2",
+    "model_source": "flag"
+  },
+  "reviewed_at": "2026-12-29T15:08:02.821Z",
+  "cli_version": "2.111.0",
+  "findings_sha256": "a690714b798111f3d5d4cb480986813757cef4a54a1c49bceab56bfc0d458714",
+  "summary_sha256": "04cefdc3d36d3a5cf8d3081838ffcc2b8d808ef96040bddf4986f34cbc7553cb",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "minor",
+      "lens": "security",
+      "status": "resolved",
+      "resolved_by": "833a345382f6a6f3d517ae99a7ea1745e2257537"
+    },
+    {
+      "id": "F2",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "rejected",
+      "resolved_by": null
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "833a345382f6a6f3d517ae99a7ea1745e2257537"
+    },
+    {
+      "id": "F5",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "833a345382f6a6f3d517ae99a7ea1745e2257537"
+    },
+    {
+      "id": "F6",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "accepted-risk",
+      "resolved_by": null
+    },
+    {
+      "id": "F7",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F8",
+      "severity": "minor",
+      "lens": "project rules",
+      "status": "resolved",
+      "resolved_by": "833a345382f6a6f3d517ae99a7ea1745e2257537"
+    },
+    {
+      "id": "F9",
+      "severity": "info",
+      "lens": "project rules",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F10",
+      "severity": "info",
+      "lens": "compliance",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F11",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F12",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "accepted-risk",
+      "resolved_by": null
+    },
+    {
+      "id": "F13",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F14",
+      "severity": "info",
+      "lens": "project rules",
+      "status": "open",
+      "resolved_by": null
+    }
+  ]
+}

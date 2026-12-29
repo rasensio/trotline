@@ -278,13 +278,15 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
 describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
   it("cannot declare a scope or accept evidence", async () => {
     const { tools } = await withClient(backendFor(folderWith({})), undefined, (client) => client.listTools());
-    const events = ["actor", "classes", "contains", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
-    const logs = ["contains", "limit", "since", "sourceIP", "until"];
+    const events = ["actor", "classes", "contains", "cursor", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
+    const logs = ["contains", "cursor", "limit", "since", "sourceIP", "until"];
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
+    // `cursor` only moves the start of a cut result. It holds a digest of the evidence, so a log cannot contain a valid one.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({
+      list_sources: [],
       evidence_search: events,
-      evidence_aggregate: [...events, "mode"].sort(),
-      list_findings: ["contains", "limit", "minSeverity", "region", "resourceType", "type"],
+      evidence_aggregate: [...events.filter((name) => name !== "cursor"), "mode"].sort(),
+      list_findings: ["contains", "cursor", "limit", "minSeverity", "region", "resourceType", "type"],
       get_original: ["id"],
       inventory_search: ["region", "selector", "type"],
       catalog_lookup: ["event", "tacticId", "techniqueId"],

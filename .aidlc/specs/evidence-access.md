@@ -84,3 +84,18 @@ _Last changed by 20261227-neutral-tools, 2026-12-29._
 `list_findings` returns the name of the OCSF severity level of each finding, and the unchanged score of the vendor beside it. `minSeverity` takes a level, and the answer says how many findings of unknown severity it left out. Findings are ordered by level and then by score. `docs/ocsf-aws-mapping.md` gives the level for each range of GuardDuty scores.
 
 _Last changed by 20261227-neutral-tools, 2026-12-29._
+
+### Requirement: List the sources and their gaps
+The read-only tool `list_sources` takes no argument and returns an entry for each source: the logs, the findings and the resource snapshot. An entry says whether the source is available, empty, absent or failed. For an available source it gives the scopes with their status, the earliest and latest time, the number of events, the counts of records that could not be parsed, are of an unknown kind or have no usable time, and each field that events lack, with their number. For the snapshot it names the resource types that are not in it, and gives no time range. An absent or failed source has no number of events, a failed one has a reason, and neither hides the others. An absent file of a source that has other files is named. A value that a source does not know is reported as not known, never as zero. The tool does not judge whether the evidence is enough.
+
+_Last changed by 20261227-list-sources, 2026-12-29._
+
+### Requirement: Return compact events
+`evidence_search`, `list_findings`, `dns_search`, `network_search` and `data_access_search` return events without their original record. Each event names the fields of the original that hold a value it does not show, and says how many names it did not list when there are too many. A sign-in event says whether it failed, succeeded or shows no clear result. When a left-out field holds a known kind of secret, the event names the kind. `get_original` returns the whole record. Without `limit`, each of these tools answers in fewer than 50,000 characters for both sample bundles, and `npm test` checks it.
+
+_Last changed by 20261227-compact-results, 2026-12-29._
+
+### Requirement: Say when a result is cut
+When a search returns fewer events than match, the answer gives the number of all matches and a cursor for the next part. Following the cursors returns every match exactly once, in the order of one uncut search. A cursor that is changed, or used with another tool or other filters, is refused. An answer without these signs is whole.
+
+_Last changed by 20261227-compact-results, 2026-12-29._

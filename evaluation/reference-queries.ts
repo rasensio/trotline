@@ -33,6 +33,11 @@ interface BundleValues {
   dns: LogValues;
   flows: LogValues & { actionUntil: string };
   s3Access: LogValues & { errorsContains: string };
+  /**
+   * The cursor for the last part of each search without a filter, and for the part that follows
+   * the first three events. See "Reference results" in README.md for how to replace one.
+   */
+  cursors: Record<"evidence_search" | "list_findings" | "dns_search" | "network_search" | "data_access_search", string> & { next: string };
 }
 
 interface LogValues {
@@ -51,6 +56,14 @@ const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 
 const values: Record<BundleName, BundleValues> = {
   "sample-incident": {
+    cursors: {
+      next: "3.95c09132c2aaab7718c6420ce04091d1",
+      evidence_search: "110.d88bdc1addfe67ef073e75365b8c50aa",
+      list_findings: "15.74676f051e8c89e0f2b254174b28eece",
+      dns_search: "125.553988a283c68c5b706886c7f0a2d9d4",
+      network_search: "189.c0bbaa3cf948b046691377b12bb926d5",
+      data_access_search: "163.2d6baf1297a02839c49fb266ae8acb11",
+    },
     cloudTrail: {
       filters: {
         since: { since: "2026-08-28T16:19:00Z" },
@@ -143,6 +156,14 @@ const values: Record<BundleName, BundleValues> = {
     },
   },
   "demo-incident": {
+    cursors: {
+      next: "3.5ad7b2451a9bc84b647247dcff6c6a4b",
+      evidence_search: "541.0c6f987fd1aff627aad24542049be4c1",
+      list_findings: "2.2462b8e11e501d76fe6e6b4b0f279aed",
+      dns_search: "308.618e2fb2a4f3e15830997006e4ecb185",
+      network_search: "284.8e417aa19c285d6b8955d08b1187c52c",
+      data_access_search: "369.11f896d77c2b68816ce10f436a865a57",
+    },
     cloudTrail: {
       filters: {
         since: { since: "2026-11-17T23:40:00Z" },
@@ -294,13 +315,16 @@ function everyClass({ everyClass: { actor, sourceIP, region } }: BundleValues): 
 function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
   const iam = { ...CALLS, service: "iam.amazonaws.com" };
   const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
+  const lastPart = (tool: keyof typeof v.cursors): NamedArguments => ({ "last-part": { limit: 10, cursor: v.cursors[tool] } });
   return {
+    list_sources: { all: {} },
     evidence_search: {
       ...withEach({ ...logQueries(v.cloudTrail), ...withEach(eventsInOtherCase, ALL) }, CALLS),
       "mutating-only-true": { ...iam, mutatingOnly: true },
       "mutating-only-false": { ...iam, mutatingOnly: false },
       "errors-only": { ...iam, errorsOnly: true },
       ...everyClass(v),
+      ...withEach({ "next-part": { limit: 3, cursor: v.cursors.next }, ...lastPart("evidence_search") }, CALLS),
     },
     evidence_aggregate: {
       ...withEach(
@@ -326,6 +350,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       ...inOtherCase(v.findings.filters, ["type", "resource-type", "contains"]),
       combined: v.findings.combined,
       ...v.findings.extra,
+      ...lastPart("list_findings"),
     },
     get_original: {
       ...Object.fromEntries(Object.entries(v.originals).map(([name, id]) => [name, { id }])),
@@ -345,16 +370,18 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       "technique-id": { techniqueId: "T1496.A007" },
       "tactic-id": { tacticId: "TA0003" },
     },
-    dns_search: { ...logQueries(v.dns), ...withEach(inOtherCase(v.dns.filters, ["contains"]), ALL) },
+    dns_search: { ...logQueries(v.dns), ...withEach(inOtherCase(v.dns.filters, ["contains"]), ALL), ...lastPart("dns_search") },
     network_search: {
       ...logQueries(v.flows),
       "action-accept": { action: "ACCEPT", until: v.flows.actionUntil },
-      "action-reject": { action: "REJECT", until: v.flows.actionUntil },
+      "action-reject": { action: "REJECT", until: v.flows.actionUntil, ...ALL },
+      ...lastPart("network_search"),
     },
     data_access_search: {
       ...logQueries(v.s3Access),
       ...withEach(inOtherCase(v.s3Access.filters, ["contains"]), ALL),
       "errors-only": { errorsOnly: true, contains: v.s3Access.errorsContains },
+      ...lastPart("data_access_search"),
     },
   };
 }

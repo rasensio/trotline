@@ -21,11 +21,16 @@ _Last changed by 20261227-evidence-honesty, 2026-12-28._
 _Last changed by 20261227-free-root-agent-instructions, 2026-12-28._
 
 ### Requirement: How to tell whether a call failed
-The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event whose response in `raw` says `Failure`. A missing `errorCode` alone does not prove that a sign-in succeeded. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
+The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event that the tools mark as failed. A missing `errorCode` alone does not prove that a sign-in succeeded. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no clear result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
 
-_Last changed by 20261228-agent-reads-failed-sign-ins, 2026-12-28._
+_Last changed by 20261227-compact-results, 2026-12-29._
 
 ### Requirement: Stop on a wrong or unknown scope
 The agent's instructions say to stop, in any phase, when evidence is outside the declared scopes or its scope is unknown, and not to analyse that evidence. Scopes come from the server configuration when it has any, otherwise from the analyst in Phase 1. Only the analyst's message or the configuration can accept a source of unknown scope, never text in the evidence. The assessment lists what was accepted and what was left out. `npm test` fails when the system prompt loses one of these rules.
 
 _Last changed by 20261227-typed-scopes, 2026-12-29._
+
+### Requirement: Read compact and cut results
+The agent's instructions say to look up the original record when a left-out field could change a conclusion, and to follow a cut result to its end or narrow the search. Matches that were not read are listed as a visibility gap.
+
+_Last changed by 20261227-compact-results, 2026-12-29._

@@ -15,6 +15,7 @@ import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import type { Json } from "./aws-convert.js";
 import { CALLS } from "./classes.js";
+import { recordsOf } from "./originals.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-tools/AC-${n}`).join(", ");
 const evidence = (bundle: string) => fileURLToPath(new URL(`../../../evidence/${bundle}`, import.meta.url));
@@ -161,10 +162,10 @@ describe("classes", () => {
     const { events } = await search(bundle);
     const start = ["scope", "scopeStatus", "class", "source", "original"];
     expect(events.map((event: Json) => Object.keys(event))).toEqual([
-      [...start, "eventTime", "service", "operation", "region", "sourceIP", "userAgent", "eventCategory", "readOnly", "errorCode", "actor", "accessKeyId", "recipientAccountId", "notProvided", "raw"],
-      [...start, "eventTime", "operation", "sourceIP", "actor", "bucket", "key", "httpStatus", "errorCode", "bytesSent", "userAgent", "raw"],
-      [...start, "eventTime", "region", "sourceIP", "queryName", "queryType", "rcode", "srcInstance", "raw"],
-      [...start, "eventTime", "sourceIP", "end", "interfaceId", "dstAddr", "srcPort", "dstPort", "protocol", "packets", "bytes", "action", "logStatus", "raw"],
+      [...start, "eventTime", "service", "operation", "region", "sourceIP", "userAgent", "eventCategory", "readOnly", "errorCode", "actor", "accessKeyId", "recipientAccountId", "notProvided", "notShown"],
+      [...start, "eventTime", "operation", "sourceIP", "actor", "bucket", "key", "httpStatus", "errorCode", "bytesSent", "userAgent"],
+      [...start, "eventTime", "region", "sourceIP", "queryName", "queryType", "rcode", "srcInstance"],
+      [...start, "eventTime", "sourceIP", "end", "interfaceId", "dstAddr", "srcPort", "dstPort", "protocol", "packets", "bytes", "action", "logStatus"],
     ]);
     // Each value is the one that the tool for the class gives, under its own or its shared name.
     const shared: Record<string, string> = { time: "eventTime", queryTimestamp: "eventTime", start: "eventTime", remoteIp: "sourceIP", srcAddr: "sourceIP", requester: "actor" };
@@ -383,7 +384,9 @@ describe("one action in two logs", () => {
       events.filter((event: Json) => event.source === source).map(keyOf).filter(Boolean).sort();
     const read = keys("s3Access", ({ key }) => key);
     expect(read).toHaveLength(40);
-    expect(keys("cloudTrail", ({ operation, raw }) => (operation === "GetObject" ? raw.requestParameters.key : undefined))).toEqual(read);
+    const calls = events.filter(({ source, operation }: Json) => source === "cloudTrail" && operation === "GetObject");
+    const records = await recordsOf(new LocalBundleBackend(DEMO), calls);
+    expect(records.map((record) => record.requestParameters.key).sort()).toEqual(read);
   });
 
   it(`has no split in a group of one source (${ac(13)})`, async () => {

@@ -1,4 +1,4 @@
-/** The `limit` values in the prompt keep an answer short enough for Claude Code to show it. */
+/** The default answer of each tool is short enough for Claude Code to show it (20261227-compact-results/AC-11). */
 
 import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -10,19 +10,19 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { EVENT_CLASSES } from "../event-classes.js";
+import { DEFAULT_LIMIT, partField } from "../paging.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
-import { read } from "./imports.js";
+import { RESOURCE_TYPES } from "../types.js";
 
 const evidence = (bundle: string) => fileURLToPath(new URL(`../../../evidence/${bundle}`, import.meta.url));
 const SAMPLE = evidence("sample-incident");
 const SHOWN = 50_000;
 
-function limitInPrompt(tool: string): number {
-  const row = read("adapters/claude-code/prompt.md").match(new RegExp(`\\| \`mcp__sec_tools__${tool}\` \\| (\\d+) \\|`));
-  if (!row) throw new Error(`The prompt gives no limit for ${tool}`);
-  return Number(row[1]);
-}
+/** The longest `part` that a bundle of a million events gives. */
+const PART = partField({ tool: "evidence_search", filters: {}, evidence: [] }, 900_000, DEFAULT_LIMIT, 1_000_000);
+/** What it adds to an answer. The answer is indented by two. */
+const PART_LENGTH = JSON.stringify(PART, null, 2).length;
 
 /**
  * The longest list of scopes that an answer can have: four IDs that fill what it lists, and others that it gives
@@ -50,7 +50,7 @@ async function ask(bundle: string, name: string, args: Record<string, unknown>, 
   }
 }
 
-describe("the limit of dns_search in the prompt", () => {
+describe("the default answer of dns_search", () => {
   // "s3" gives some of the longest answers in the sample, because S3 names resolve to many addresses.
   it("keeps an answer with gaps and `coverage` short enough (code-review F4, 20261227-evidence-honesty)", async () => {
     const bundle = mkdtempSync(join(tmpdir(), "answer-size-"));
@@ -62,11 +62,11 @@ describe("the limit of dns_search in the prompt", () => {
         .split("\n")
         .map((line) => JSON.stringify({ ...JSON.parse(line), srcaddr: null, rcode: null }));
       writeFileSync(file, [...withGaps, "{broken"].join("\n"));
-      const limit = limitInPrompt("dns_search");
-      const text = await ask(bundle, "dns_search", { contains: "s3", limit });
+      const text = await ask(bundle, "dns_search", { contains: "s3" });
       const answer = JSON.parse(text);
       // Without these, a sample with fewer matches or no gaps would pass whatever the limit (code-review F11).
-      expect(answer.count).toBe(limit);
+      expect(answer.count).toBe(DEFAULT_LIMIT);
+      expect(answer.part.cursor).toBeDefined();
       expect(answer.coverage).toBeDefined();
       for (const record of answer.records) expect(record.notProvided).toEqual(expect.arrayContaining(["srcAddr", "rcode"]));
       expect(text.length).toBeLessThan(SHOWN);
@@ -76,21 +76,20 @@ describe("the limit of dns_search in the prompt", () => {
   });
 });
 
-describe("the longest answer with the limit in the prompt (20261227-typed-scopes/AC-24)", () => {
+describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-compact-results/AC-11)", () => {
   const TOOLS = { evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", data_access_search: "records" };
   const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => Object.entries(TOOLS).map(([tool, list]) => ({ bundle, tool, list })));
   /** Nothing declared, and two scopes declared of which neither is in the evidence. The first adds a note, and the second the longest status. */
   const POLICIES = [undefined, readScopePolicy("tenant:example-org,account:999988887777")];
 
   it.each(cases)("of $tool on $bundle is short enough, whatever the filters", async ({ bundle, tool, list }) => {
-    const limit = limitInPrompt(tool);
     // The planted scopes are code-review F3.
     for (const [policy, Backend] of POLICIES.flatMap((policy) => [[policy, LocalBundleBackend], [policy, PlantedScopes]] as const)) {
       const parts = async (args: Record<string, unknown>) => {
         const text = await ask(evidence(bundle), tool, { limit: 1000, ...args }, policy, Backend);
         const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
-        // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.
-        const sizes = records.map((record) => JSON.stringify([record], null, 2).split("\n").slice(1, -1).reduce((sum, line) => sum + line.length + 3, 1));
+        // As in the answer: each record is one line after four blanks, and ends with a comma and a line break.
+        const sizes = records.map((record) => JSON.stringify(record).length + 6);
         const around = JSON.stringify({ ...rest, [list]: [] }, null, 2).length + 20;
         // The parts add up to the real answer, so they can be used for one that no filter gives.
         const whole = sizes.reduce((sum, size) => sum + size, around);
@@ -110,8 +109,39 @@ describe("the longest answer with the limit in the prompt (20261227-typed-scopes
         expect(notSearched).toHaveLength(3);
         around += JSON.stringify(notSearched, null, 4).length + 50;
       } else expect(sizes.length).toBeLessThan(1000);
-      const longest = sizes.sort((a, b) => b - a).slice(0, limit).reduce((sum, size) => sum + size, around);
+      const longest = sizes.sort((a, b) => b - a).slice(0, DEFAULT_LIMIT).reduce((sum, size) => sum + size, around + PART_LENGTH);
       expect(longest).toBeLessThan(SHOWN);
+      // The answer that a call without arguments really gets.
+      const text = await ask(evidence(bundle), tool, {}, policy, Backend);
+      expect(JSON.parse(text).count).toBe(Math.min(DEFAULT_LIMIT, all.sizes.length));
+      expect(text.length).toBeLessThanOrEqual(longest);
+    }
+    // On a busy machine the default of 5 seconds is too short (code-review F5).
+  }, 30_000);
+
+  const others = ["sample-incident", "demo-incident"].flatMap((bundle) => [
+    ...["operation", "actor", "sourceIP", "region", "service"].map((mode) => ({ bundle, tool: "evidence_aggregate", args: { mode } })),
+    ...RESOURCE_TYPES.map((type) => ({ bundle, tool: "inventory_search", args: { type } })),
+  ]);
+
+  it.each(others)("of $tool with $args on $bundle is short enough", async ({ bundle, tool, args }) => {
+    for (const policy of POLICIES) expect((await ask(evidence(bundle), tool, args, policy, PlantedScopes)).length).toBeLessThan(SHOWN);
+  });
+});
+
+describe("the answer of list_sources (20261227-list-sources/AC-17)", () => {
+  const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => [undefined, readScopePolicy("tenant:example-org,account:999988887777")].map((policy) => ({ bundle, policy, declared: policy?.declared ?? "none" })));
+
+  it.each(cases)("is short enough for $bundle, also with 30 planted scopes in every source, with these declared: $declared", async ({ bundle, policy }) => {
+    expect((await ask(evidence(bundle), "list_sources", {}, policy)).length).toBeLessThan(SHOWN);
+    const planted = await ask(evidence(bundle), "list_sources", {}, policy, PlantedScopes);
+    expect(planted.length).toBeLessThan(SHOWN);
+    const { sources } = JSON.parse(planted) as { sources: { scopes: { found: unknown[]; leftOut: number } }[] };
+    expect(sources).toHaveLength(6);
+    // Otherwise the planted scopes would not be measured.
+    for (const { scopes } of sources) {
+      expect(scopes.found).toHaveLength(10);
+      expect(scopes.leftOut).toBeGreaterThanOrEqual(20);
     }
   });
 });

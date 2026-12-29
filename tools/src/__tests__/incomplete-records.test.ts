@@ -21,6 +21,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { CALLS } from "./classes.js";
 import { registerTools } from "../tools.js";
+import { withRecords } from "./originals.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BUNDLE = join(HERE, "fixtures", "incomplete-bundle");
@@ -195,23 +196,23 @@ async function call(tool: string, args: Args): Promise<any> {
   const result = await client.callTool({ name: tool, arguments: args });
   const [{ text }] = result.content as { text: string }[];
   if (result.isError) throw new Error(`${tool} ${JSON.stringify(args)}: ${text}`);
-  return JSON.parse(text);
+  return withRecords(client, JSON.parse(text));
 }
 
 /** Where each tool lists its records, and where a record holds its ID. */
-const RECORDS: Record<string, { list: string; idOf: (raw: Fields) => string }> = {
-  evidence_search: { list: "events", idOf: (raw) => raw.eventID },
-  network_search: { list: "records", idOf: (raw) => raw["interface-id"] },
-  data_access_search: { list: "records", idOf: (raw) => raw.request_id },
-  dns_search: { list: "records", idOf: (raw) => raw.srcids.instance },
-  list_findings: { list: "findings", idOf: (raw) => raw.Id },
+const RECORDS: Record<string, { list: string; idOf: (record: Fields) => string }> = {
+  evidence_search: { list: "events", idOf: (record) => record.eventID },
+  network_search: { list: "records", idOf: (record) => record["interface-id"] },
+  data_access_search: { list: "records", idOf: (record) => record.request_id },
+  dns_search: { list: "records", idOf: (record) => record.srcids.instance },
+  list_findings: { list: "findings", idOf: (record) => record.Id },
 };
 
 /** The IDs of the returned records, in the order of the answer. */
 async function ids(tool: string, args: Args): Promise<string[]> {
   const { list, idOf } = RECORDS[tool];
   const answer = await call(tool, args);
-  return answer[list].map((record: Fields) => idOf(record.raw));
+  return answer[list].map((event: Fields) => idOf(event.record));
 }
 
 /** evidence_aggregate as { key: count }. */
@@ -360,7 +361,7 @@ describe("today's answers: flow, S3 access and DNS logs", () => {
   // code-review F4
   it(`${ac(9)}: dns_search names the missing queryName of the i-no-name record`, async () => {
     const answer = await call("dns_search", {});
-    const names = answer.records.map((r: Fields) => [RECORDS.dns_search.idOf(r.raw), r.queryName]);
+    const names = answer.records.map((r: Fields) => [RECORDS.dns_search.idOf(r.record), r.queryName]);
     expect(names).toContainEqual(["i-no-name", NOT_PROVIDED]);
   });
 });
@@ -385,7 +386,7 @@ describe("today's answers: findings", () => {
 
   it(`${ac(11)}: list_findings returns findings without a creation time, and names the gap`, async () => {
     const answer = await call("list_findings", {});
-    const createdAt = answer.findings.map((f: Fields) => [RECORDS.list_findings.idOf(f.raw), f.createdAt]);
+    const createdAt = answer.findings.map((f: Fields) => [RECORDS.list_findings.idOf(f.record), f.createdAt]);
     expect(createdAt).toEqual([
       ["high-higher", "2026-08-28T12:00:00.000Z"],
       ["high-lower", "2026-08-28T12:00:00.000Z"],
@@ -433,7 +434,7 @@ describe("today's answers: other CloudTrail fallbacks", () => {
 
   const callOther = async (name: string, args: Args) => {
     const result = await other!.callTool({ name, arguments: args });
-    return JSON.parse((result.content as { text: string }[])[0].text);
+    return withRecords(other!, JSON.parse((result.content as { text: string }[])[0].text));
   };
 
   beforeAll(async () => {
@@ -449,7 +450,7 @@ describe("today's answers: other CloudTrail fallbacks", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  const event = (id: string) => events.find((e) => e.raw.eventID === id)!;
+  const event = (id: string) => events.find((e) => e.record.eventID === id)!;
 
   it.each(callers)("evidence_search returns the actor of the %s caller", (id, _userIdentity, actor) => {
     expect(event(id).actor).toBe(actor);
@@ -468,7 +469,7 @@ describe("today's answers: other CloudTrail fallbacks", () => {
 
   it(`${ac(9)}: evidence_search contains, across a missing user agent`, async () => {
     const found = (await callOther("evidence_search", acrossUserAgent)).events;
-    expect(found.map((e: Fields) => e.raw.eventID)).toEqual(["no-user-agent"]);
+    expect(found.map((e: Fields) => e.record.eventID)).toEqual(["no-user-agent"]);
   });
 
   it(`${ac(9)}: evidence_aggregate contains, across a missing user agent`, async () => {

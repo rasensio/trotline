@@ -53,6 +53,8 @@ export interface ReturnedField<V extends Value = Value> {
   read(record: LoadedRecord): V | null | undefined;
   /** Only for times: they are returned as written, also when they cannot be read. */
   isReadable?(record: LoadedRecord): boolean;
+  /** Only for values that are returned in another form: whether `shown` says all that `written` does. */
+  rewrites?(written: string, shown: string): boolean;
 }
 
 // --- The rule ---------------------------------------------------------------
@@ -158,7 +160,10 @@ const RESULT_NAMES = new Map([...RESULTS].map(([name, { rcode_id }]) => [rcode_i
 export const DNS_FIELDS = {
   queryTimestamp: { ...field("query_timestamp", (r) => r.timeText), isReadable: hasTime },
   // The event has no text for the root name, because the dot at the end is removed.
-  queryName: field("query_name", (r) => (get(r.raw, "query_name") === "." ? "." : queryNameOf(r))),
+  queryName: {
+    ...field("query_name", (r) => (get(r.raw, "query_name") === "." ? "." : queryNameOf(r))),
+    rewrites: (written: string, shown: string) => written === `${shown}.`,
+  },
   queryType: field("query_type", (r) => ofClass(r, 4003)?.query?.type),
   rcode: field("rcode", (r) => {
     const event = ofClass(r, 4003);
@@ -168,6 +173,9 @@ export const DNS_FIELDS = {
   region: field("region", regionOf),
 };
 
+/** Seconds since 1970, written as ISO 8601. */
+const isSecondsOf = (written: string, shown: string) => Number(written) * 1000 === Date.parse(shown);
+
 /** Seconds since 1970 as ISO 8601. Other text was written as a date, and stays as it is. */
 function isoOfFlowTime(written: string): string {
   const time = readSeconds(written);
@@ -175,11 +183,12 @@ function isoOfFlowTime(written: string): string {
 }
 
 export const FLOW_FIELDS = {
-  start: { ...logField("start", (r) => isoOfFlowTime(r.timeText)), isReadable: hasTime },
+  start: { ...logField("start", (r) => isoOfFlowTime(r.timeText)), isReadable: hasTime, rewrites: isSecondsOf },
   // The event does not hold how an end that is a date was written.
   end: {
     ...logField("end", ({ raw }) => isoOfFlowTime(text(get(raw, "end")) ?? "")),
     isReadable: (r: LoadedRecord) => ofClass(r, 4001)?.end_time !== undefined,
+    rewrites: isSecondsOf,
   },
   interfaceId: logField("interface-id", (r) => ofClass(r, 4001)?.device?.interface_uid),
   srcAddr: logField("srcaddr", flowSourceOf),
@@ -196,9 +205,12 @@ export const FLOW_FIELDS = {
   logStatus: logField("log-status", (r) => ofClass(r, 4001)?.status_code),
 };
 
+/** Text around the time, or another time zone, is not in the answer. */
+const isS3TimeOf = (written: string, shown: string) => /^\[[^\s[\]]+ \+0000\]$/.test(written) && isoOfS3Time(written) === shown;
+
 export const S3_FIELDS = {
-  time: { ...logField("time", (r) => (hasTime(r) ? isoOfS3Time(r.timeText) : r.timeText)), isReadable: hasTime },
-  bucket: logField("bucket", bucketOf),
+  time: { ...logField("time", (r) => (hasTime(r) ? isoOfS3Time(r.timeText) : r.timeText)), isReadable: hasTime, rewrites: isS3TimeOf },
+  bucket: { ...logField("bucket", bucketOf), rewrites: (written: string, shown: string) => written === `${shown}-` },
   remoteIp: logField("remote_ip", s3SourceOf),
   requester: logField("requester", requesterOf),
   operation: logField("operation", s3OperationOf),

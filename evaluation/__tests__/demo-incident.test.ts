@@ -45,27 +45,25 @@ describe("demo incident", () => {
   });
 
   it("supports the facts in the answer key", async () => {
-    const signIns = (await backend.searchEvents({ operation: "ConsoleLogin", actor: "vendor.support", ...all }))
-      .map((e) => (e.raw.responseElements as { ConsoleLogin: string }).ConsoleLogin);
-    expect(signIns).toEqual([...Array(14).fill("Failure"), "Success"]);
-    expect(await backend.searchS3AccessLogs({ sourceIP: "203.0.113.88", ...all })).toHaveLength(40);
+    const signIns = ((await backend.searchEvents({ operation: "ConsoleLogin", actor: "vendor.support", ...all })).records)
+      .map((e) => e.signInResult);
+    expect(signIns).toEqual([...Array(14).fill("failed"), "succeeded"]);
+    expect((await backend.searchS3AccessLogs({ sourceIP: "203.0.113.88", ...all })).records).toHaveLength(40);
 
     for (const operation of ["CreateUser", "StopLogging"]) {
-      const events = await backend.searchEvents({ operation, ...all });
+      const events = (await backend.searchEvents({ operation, ...all })).records;
       expect(events.map((e) => e.errorCode), operation).toEqual(["AccessDenied"]);
     }
   });
 
-  it("shows every failed event with `errorsOnly`, including failed sign-ins (20261228-failed-sign-ins-in-errors-only/AC-1, 20261228-failed-sign-ins-in-errors-only/AC-9)", async () => {
-    const events = await backend.searchEvents({ errorsOnly: true, ...all });
+  it("shows every failed event with `errorsOnly`, including failed sign-ins (20261227-compact-results/AC-4, 20261228-failed-sign-ins-in-errors-only/AC-1, 20261228-failed-sign-ins-in-errors-only/AC-9)", async () => {
+    const events = (await backend.searchEvents({ errorsOnly: true, ...all })).records;
     expect(events).toHaveLength(21);
     expect(events.filter((e) => e.errorCode !== null)).toHaveLength(5);
 
     const signIns = events.filter((e) => e.errorCode === null);
     expect(signIns).toHaveLength(16);
-    for (const { operation, raw } of signIns) {
-      expect([operation, raw.responseElements]).toEqual(["ConsoleLogin", { ConsoleLogin: "Failure" }]);
-    }
+    for (const { operation, signInResult } of signIns) expect([operation, signInResult]).toEqual(["ConsoleLogin", "failed"]);
     const by = (name: string) => signIns.filter((e) => e.actor!.includes(name)).length;
     expect([by("vendor.support"), by("sam.okafor")]).toEqual([14, 2]);
 
@@ -76,8 +74,8 @@ describe("demo incident", () => {
   });
 
   it("keeps its deliberate gaps", async () => {
-    expect(await backend.searchS3AccessLogs({ contains: "riverbend-finance-archive", ...all })).toEqual([]);
-    expect(await backend.searchDnsQueries({ sourceIP: "10.40.9.23", ...all })).not.toEqual([]);
-    expect(await backend.searchFlowLogs({ sourceIP: "10.40.9.23", ...all })).toEqual([]);
+    expect((await backend.searchS3AccessLogs({ contains: "riverbend-finance-archive", ...all })).records).toEqual([]);
+    expect((await backend.searchDnsQueries({ sourceIP: "10.40.9.23", ...all })).records).not.toEqual([]);
+    expect((await backend.searchFlowLogs({ sourceIP: "10.40.9.23", ...all })).records).toEqual([]);
   });
 });

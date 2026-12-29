@@ -13,6 +13,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { registerTools } from "../tools.js";
 import { NOT_PROVIDED, without, type Json } from "./aws-convert.js";
+import { withRecords } from "./originals.js";
 
 const NOT_READABLE = "not readable";
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-evidence-honesty/AC-${n}`).join(", ");
@@ -127,10 +128,10 @@ async function search({ tool, file, list }: Log, records: Json[]): Promise<Json[
   await server.connect(serverSide);
   await client.connect(clientSide);
   const result = await client.callTool({ name: tool, arguments: {} });
+  const answers = (await withRecords(client, JSON.parse((result.content as { text: string }[])[0].text)))[list] as Json[];
   await client.close();
-  const answers = JSON.parse((result.content as { text: string }[])[0].text)[list] as Json[];
   // Some answers are sorted, so put them in the order of the records.
-  return records.map((record) => answers.find((a) => JSON.stringify(a.raw) === JSON.stringify(record))!);
+  return records.map((record) => answers.find((a) => JSON.stringify(a.record) === JSON.stringify(record))!);
 }
 
 /** A copy with a value in one place. `undefined` removes the place. */
@@ -167,7 +168,7 @@ describe("a returned field", () => {
       const scope = name === "recipientAccountId" ? ["scope", "scopeStatus"] : [];
       // And the level, which comes from the score (20261227-neutral-tools/AC-16).
       const level = name === "vendorScore" ? ["severity"] : [];
-      const rest = (a: Json) => without(a, name, "notProvided", "original", "raw", ...scope, ...level);
+      const rest = (a: Json) => without(a, name, "notProvided", "original", "record", "notShown", ...scope, ...level);
       expect(rest(answer)).toEqual(rest(before));
     }
   });

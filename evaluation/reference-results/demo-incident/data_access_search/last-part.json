@@ -1,0 +1,28 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
+  "available": true,
+  "part": {
+    "matched": 373,
+    "from": 370,
+    "to": 373,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 4,
+  "records": [
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"e29b27950b4338f6540672270882e60d"},"time":"2026-11-17T23:28:23Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-11.json","httpStatus":"200","errorCode":null,"bytesSent":45786,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"32efaf8f4fa4b76ef9bb581184d8dc1b"},"time":"2026-11-17T23:28:25Z","bucket":"riverbend-customer-exports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.PUT.OBJECT","key":"outbox/order-4223.csv","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"1eb0745a0f25a3a19b47346dbe233097"},"time":"2026-11-17T23:36:39Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-17.json","httpStatus":"200","errorCode":null,"bytesSent":29186,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"63a18b3a5d1d845b37d4ad1484884dea"},"time":"2026-11-17T23:48:21Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-26.json","httpStatus":"200","errorCode":null,"bytesSent":79827,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]}
+  ]
+}

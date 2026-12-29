@@ -43,6 +43,7 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
         tool server (tools/)  ── evidence_search / aggregate / inventory_search
               |                   list_findings / dns_search / network_search
               |                   data_access_search / get_original / catalog_lookup
+              |                   list_sources
               v
      workflow spec (this dir) ── six phases + schemas + comms rules
               |
@@ -71,7 +72,9 @@ as proof of a clean environment. Known limits the agent should surface:
   not proof that nothing happened.
 - Automated findings (`list_findings`) may be empty if no detector is enabled.
 - Records that could not be read are counted in `coverage`, in every answer from their
-  source. Without `coverage`, every record in the files was read.
+  source. Without `coverage`, every record in the files was read. Four tools never have
+  `coverage`: `list_sources` gives these counts in the entry of each source instead, and
+  `get_original`, `inventory_search` and `catalog_lookup` do not give them.
 - A value that the log did not supply is `not provided by source`, and `notProvided` names
   the field.
 - Known kinds of secret are hidden, also in original records, and `hiddenSecrets` counts them.

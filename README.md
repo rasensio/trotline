@@ -70,7 +70,9 @@ and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with ten read-only tools:
+  - `list_sources`: list every source of evidence, with the scopes and dates it covers and what it
+    lacks. An absent, an empty and a broken source are three different results
   - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
     changes, data access, DNS lookups and network connections. One search by actor shows what a
     person did in all of them, in the order it happened
@@ -92,6 +94,10 @@ and prioritized remediation.
   Results also say what the evidence lacks. A detail that the log did not supply is shown as
   `not provided by source`, never as an empty value. When records of a source could not be
   read, every answer from it includes `coverage`, with their number.
+
+  Search results are compact. Each event names the fields of its log record that it leaves out,
+  and `get_original` returns the whole record. A search returns 40 events unless it asks for
+  another number. When more match, the result says how many, and how to get the next part.
 
   Every record says which account, tenant or other [scope](#evidence-scope) it comes from, so the
   agent can stop when evidence is from the wrong place, or does not say where it is from.
@@ -179,8 +185,10 @@ A line that is not a JSON object does not stop the investigation. It is in no an
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
 without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
 `evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
-An answer without `coverage` means that every record in the files was read. If `findings.json` as
-a whole is not a valid JSON list, `list_findings` returns an error.
+Without `coverage`, every record in the files was read. Four tools never have `coverage`:
+`list_sources` gives these counts in the entry of each source instead, and `get_original`,
+`inventory_search` and `catalog_lookup` do not give them. If `findings.json` as a whole is not a
+valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example
@@ -411,7 +419,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 
 Logs can hold passwords and keys. Every tool replaces known kinds of secret with a marker such
 as `[hidden: AWS secret key]`, also in original records and in errors. The field
-`hiddenSecrets` counts them. These kinds are known:
+`hiddenSecrets` counts them. When a search result leaves out the field that holds a secret,
+`secretsNotShown` names its kind. These kinds are known:
 
 | Kind | What is recognized |
 |---|---|
