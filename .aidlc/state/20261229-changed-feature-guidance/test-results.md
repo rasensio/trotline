@@ -45,3 +45,19 @@ This closes the two gaps in `code-complete.md`: Linux with Node 22 is now run, a
 - **`main` has moved** since the branch started. The merge is clean in a trial (`git merge-tree`), and `main` changed neither the page, its test nor the index. The tests were not run on the merged result.
 - **The checks compare exact phrases.** They show the wording is there, not that readers will follow it.
 - **System diagram:** none applies.
+
+## Repeated in review
+
+At `3674aac`, which made the AC-4 check read step 2 only (`code-review.md.review.md` F2). The page did not change.
+
+| Check | Result |
+|---|---|
+| Build and tests, macOS, Node 24.15.0 | 58 files, 2220 tests passed |
+| The same, Linux arm64 container, Node 22 | 58 files, 2219 passed, 1 skipped |
+| Trial merge with `main` at `0f959d2`: conflicts | None |
+| The merged result, macOS, Node 24.15.0 | 67 files, 2489 tests passed |
+| The merged result, Linux arm64 container, Node 22 | 67 files, 2482 passed, 7 skipped |
+| A copy of the page with the AC-4 sentence moved to step 3 | The old check passed; the new one fails |
+| `npm audit` | 0 vulnerabilities |
+
+This replaces the note above that the merged result was not tested. The test skipped on both Linux runs is for macOS only. The six others came with `main` and are skipped because the container runs as root.
