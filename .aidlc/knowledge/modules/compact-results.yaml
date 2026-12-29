@@ -1,0 +1,13 @@
+id: compact-results
+type: module
+name: Compact events
+description: tools/src/backends/not-shown.ts compares an original record with the returned fields.
+  notShown, notShownMore and secretsNotShown name what an event leaves out; get_original returns the
+  record. A new returned field needs its source path there, and not-shown.test.ts fails without it.
+confidence: 0.95
+source: tools/src/backends/not-shown.ts
+author: Rodrigo Asensio
+tags:
+  - tools
+  - evidence
+lastVerified: 2026-12-29T14:29:40.964Z
