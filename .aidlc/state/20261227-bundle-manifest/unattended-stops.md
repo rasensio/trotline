@@ -120,3 +120,11 @@
 **Decided:** no name is left out. With about 500 files that are absent or have a stated scope, the answer can pass 50,000 characters, which Claude Code may not show. `test-results.md` has the sizes.
 **Type:** interpretation
 **Why:** the criteria ask for each name, and 200 such files still fit. To switch, list the first names and a count of the others, and change AC-6 and AC-10.
+
+## 16. No release blog post — no-release-blog-post
+
+**Source:** launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none is written. The release plan says so.
+**Type:** interpretation
+**Why:** the project has no blog and no earlier instance wrote a post. To switch, write one from `deployment-record.md`.
