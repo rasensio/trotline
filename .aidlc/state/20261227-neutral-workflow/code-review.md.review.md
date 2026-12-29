@@ -5,6 +5,8 @@ reviewer: aidlc-reviewer
 
 Reviewed `git diff main...HEAD` at `585edc2` (first pass), tests included. Check results in the brief: `npm run build` exit 0 and `npm test` exit 0 (73 files, 2627 tests) at `535a995`; `npm audit` 0 vulnerabilities.
 
+Re-review: read `git diff main...HEAD` again in full at `7cef268`, tests included, and the fix commit `a86410d` on its own. Check results in the brief, run at `ea8be2a`: `npm run build` exit 0 and `npm test` exit 0 (73 files, 2634 tests) on macOS with Node 24.15.0; build and test exit 0 on Linux with Node 22.24.0 (2633 passed, 1 skipped); `npm audit` 0 vulnerabilities; trial merge with `main` at `161bcd8` without conflict, build and test exit 0 (2638 tests). The only later commit, `7cef268`, changes `deployment-record.md` alone. F2 to F5 are confirmed as resolved; F10 is new.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -96,6 +98,65 @@ Reviewed `git diff main...HEAD` at `585edc2` (first pass), tests included. Check
 - **Status:** open
 
 ## F8: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed, per the check result in the brief (`aidlc compliance list`). There is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — security (re-review) [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/guidance.ts; tools/src/tools.ts; tools/src/list-sources.ts; workflow/system-prompt.md; the fix commit `a86410d`
+- **Issue:** Nothing new. The whole diff was read again, and the boundaries of F1 hold as described there.
+  - **Product code.** `a86410d` changes none under `tools/src/` outside `__tests__/`. The path of the guidance, the fixed `guidance` key and `notRead` without a path are as in the first pass.
+  - **Prompt.** The fix adds two limits on conclusions (an address of a known provider, a user agent that can be forged) and widens two correlation rules. It removes or loosens no rule about scope, secrets, log content or guidance.
+  - **Secrets and dependencies.** No secret in the diff. `npm audit` reports 0 vulnerabilities (brief, at `ea8be2a`), and `package.json` is unchanged.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: `code-complete.md` still says that one reworded safeguard was weaker and names one difference from the design [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-workflow/code-complete.md, "The list of safeguards, compared with the old files (T10)" and "Differences from the design"
+- **Issue:** Two statements of this record no longer match the code after `a86410d`.
+  - **Weaker pairs.** It says "Each of the 25 pairs was compared. One was weaker with the words of the design, and was corrected: see entry 11 in `unattended-stops.md`." Three were weaker: SG-030 (entry 11), and SG-008 and SG-082 (entry 17, code-review F2).
+  - **Differences from the design.** The list names entry 11 only. The prompt now also differs from `design.md` in the words of SG-008 and SG-082 (entry 17) and in the two sentences of Phase 2 and Phase 3 (entry 18, SG-188 and SG-189).
+  - **Why it counts.** The same commit corrected the line about the new entries in this file, so the file reads as current. Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a fix corrects every copy of a claim in the instance's records in the same commit.
+  - **Effect.** Records only. No code, prompt or test is wrong, and `unattended-stops.md` and `deployment-record.md` state the changes correctly.
+- **Suggestion:** In `code-complete.md`, say that the review found two more weaker pairs (entry 17, code-review F2), and add entries 17 and 18 to "Differences from the design". The change is inside the instance's state folder. No test can show it: it is a docs-only change.
+- **Status:** resolved (3a67d59). No test can show it: only a record changed.
+
+## F11: Resolved findings confirmed, and nothing further — adversarial (re-review) [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** the fix commit `a86410d`; docs/workflow-safeguards.md SG-001 to SG-189; the whole diff against tasks.md and requirements.md
+- **Issue:** What was checked against `a86410d` and found sound. `npm test` exit 0 at `ea8be2a` (brief); the brief also says that the new tests for F2, F3 and F4 failed on the texts from before the fix.
+  - **F2 holds.** SG-008 and SG-082 name "the sign-ins, API activity, and changes of users and roles" in `workflow/system-prompt.md`, in the generated prompt and in their entries. `tools/src/backends/searched-sources.ts` gives the source `cloudTrail` exactly the classes `sign-in`, `api-activity`, `user-change` and `role-change`, so the new words are as wide as "CloudTrail". The test "names the same classes wherever the old words named the primary source" cites code-review F2 and counts the phrase in SG-008, SG-030 and SG-082.
+  - **F3 holds.** SG-174 to SG-189 are marked `Words: new`. Every sentence of "Coverage report" and "Guidance for sources" is quoted by an entry, and so are the two new steps of Phase 1 and the new step of Phase 5. The test now reports text of these two sections that no entry covers, with two cases and one test that cite code-review F3. The introduction of the document says what `new` means. The claims in `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md` and the spec delta are now true.
+  - **F4 holds.** Phase 2 says "That a known provider owns an address is not proof of legitimate use", and Phase 3 says that a user agent "can be forged: a match alone does not prove that the activity is legitimate". Both have entries (SG-188, SG-189), and a test citing code-review F4 requires each sentence in the guidance and in the prompt. The rest of `workflow/guidance/aws.md` was read again for a limit that the core lacks: the start of a visibility gap is SG-146, the time discrepancy is SG-032, and denied attempts are SG-028.
+  - **F5 holds.** The `it.each` has the case for `technique-coverage.md`, with the comment `code-review F5`. The brief says that it passes on the old text, because the columns had not changed, and fails when a column is removed. That fits a finding about a missing pin.
+  - **Nothing weakened by the fix.** The older entries of Phase 2 and Phase 3 (SG-067, SG-073) keep their words, and the new sentences follow them. The count of steps stays 7, 5, 5, 7, 9 and 3.
+  - **Hunk tracing.** Each hunk of `a86410d` traces to F2, F3, F4 or F5. The rest of the diff traces as F6 says.
+  - **Records against code.** `deployment-record.md` gives the trial merge and the 2,638 tests as in the brief, and names the changes of the review. `unattended-stops.md` has entries 17 and 18 for F2 and F4. The numbers in `test-results.md` and in "What was checked" of `code-complete.md` are those of their own phases. `code-complete.md` is F10.
+  - **A limit of the test, stated by the document.** An entry that is deleted together with its words fails no test, unless it is a phase, a loop-back rule, a "stop" or a sentence of the two new sections. The document says that a person has to compare.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — project rules (re-review) [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** the whole diff; the fix commit `a86410d`
+- **Issue:** Nothing new. Checked again against `secure-defaults`, `accessibility`, `api-conventions`, `lessons-digest` (no entries) and the style guide. No `constitution.md` and no decision register exist under `.aidlc/context/`.
+  - **Style guide.** The test code added by the fix uses 2-space indentation, camelCase and ungrouped imports.
+  - **secure-defaults.** The fix adds no input, path, query, secret or dependency.
+  - **accessibility.** The fix does not touch `docs/product/manual.html`.
+  - **The rule of the review skill about copies of a corrected claim** is F10.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — compliance (re-review) [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** whole change

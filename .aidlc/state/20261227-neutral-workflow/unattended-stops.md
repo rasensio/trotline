@@ -151,3 +151,11 @@
 **Type:** interpretation
 **Why:** both limit a conclusion, so they count as safeguards, and neither is specific to AWS. To switch, take out the two sentences and their entries, SG-188 and SG-189.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 19. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase.
