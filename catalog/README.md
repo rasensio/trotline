@@ -14,6 +14,10 @@ Some IDs in `ttc.json` were revoked later, such as `T1562.008`. The file keeps t
 the lookup returns the current technique with that guidance. `metadata.counts.withCloudtrailEvents` in
 the file describes the snapshot: its event links are in the AWS pack now.
 
+The tactics in `ttc.json` were updated to the names of ATT&CK 20.2: Stealth or Defense Impairment
+replaced Defense Evasion. An AWS-only technique has the one that ATT&CK gives its current parent. All
+other tactics are those of the snapshot.
+
 ## Mapping packs
 
 A mapping pack says which events of one source suggest which technique. It is a JSON file in

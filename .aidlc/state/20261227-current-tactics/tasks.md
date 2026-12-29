@@ -2,7 +2,7 @@
 
 Each task ends with a passing `npm run build` and `npm test`, and one commit. Details are in the named section of `design.md`.
 
-- [ ] T1: Give the 21 AWS entries of the catalog their current tactic, and check them against ATT&CK (AC-4, AC-5, AC-6, AC-13)
+- [x] T1: Give the 21 AWS entries of the catalog their current tactic, and check them against ATT&CK (AC-4, AC-5, AC-6, AC-13)
 - [ ] T2: List the 15 tactics in the prompt and the coverage format, and correct the timeline example (AC-3, AC-16)
 - [ ] T3: Use the current tactic and technique ID in the answer keys, the good reports and the sample README, and prove that only names changed (AC-1, AC-2, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12)
 - [ ] T4: Check that nothing else changed, and that build and tests pass offline (AC-14, AC-15, AC-17)
