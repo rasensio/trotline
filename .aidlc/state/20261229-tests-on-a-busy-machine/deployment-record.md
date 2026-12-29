@@ -5,7 +5,7 @@
 ### What is released
 
 - **`npm test` starts Vitest through `tools/run-tests.mjs`.** The script stops the whole run after 7 minutes, with every process that the run started, and the run then fails.
-- **Every test and its setup may take 2 minutes**, set once in `vitest.config.ts`. Before, the limit was 5 seconds, or 30 to 60 in some files.
+- **Every test and its setup may take 2 minutes**, set once in `vitest.config.ts`. Before, the limit was 5 seconds, or between 30 seconds and 2 minutes where a test set its own.
 - **The search for secrets is judged by how its time grows** with the length of the text, no longer by a fixed 2 seconds.
 - `AGENTS.md` describes the limits.
 
