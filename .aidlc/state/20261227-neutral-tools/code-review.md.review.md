@@ -361,7 +361,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F25: docs/ARCHITECTURE.md still says that a filter cannot hide a scope [minor] [open]
+## F25: docs/ARCHITECTURE.md still says that a filter cannot hide a scope [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** docs/ARCHITECTURE.md, "Evidence scope", item 2 (lines 80-81)
@@ -372,9 +372,9 @@ reviewer: aidlc-reviewer
   - e37f79c corrected two documents and not this one. A search for the words of the README sentence does not find it, because the wording differs.
   - No answer is wrong. A developer or analyst who reads this section takes a filtered answer for the full list of scopes.
 - **Suggestion:** Add to item 2 that the two tools that search several sources list the scopes of the sources in `searched`, and none of a source that a filter leaves out. No test can show this: only a document changes.
-- **Status:** open
+- **Status:** resolved (45da208) — no test, because only a document changed.
 
-## F26: The spec delta leaves a requirement in place that this change makes untrue [minor] [open]
+## F26: The spec delta leaves a requirement in place that this change makes untrue [minor] [accepted-risk]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/requirements.md, "Spec delta"; .aidlc/specs/evidence-access.md, "Requirement: Report the scope of every piece of evidence" and "Requirement: Count records that could not be read"
@@ -385,7 +385,7 @@ reviewer: aidlc-reviewer
   - After the fold, the spec states the claim that e37f79c removed from the tool descriptions. Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a corrected claim is corrected in every copy in the instance's records. The delta is the copy that reaches the spec.
   - No code or answer is affected.
 - **Suggestion:** Add two `MODIFIED` entries to the delta, each with its `Base:` line as the other two have, that restrict the sentences to the searched sources for the two event tools. No criterion changes. It alters a completed `requirements.md`, so make it through the amendment that `.aidlc/resources/rules/departures.md` names. If the unattended run may not amend, add the point to entry 18 so that the person decides it with the prompt. No test can show this: only a record changes.
-- **Status:** open
+- **Status:** accepted-risk — it affects no code or answer, and only a person can confirm an amendment in this phase. Entry 19 in `unattended-stops.md` says how to correct it.
 
 ## F27: No findings — project rules, beyond F25 and F26 [info] [open]
 - **Lens:** project rules
