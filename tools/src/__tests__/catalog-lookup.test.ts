@@ -4,6 +4,8 @@
  * The expected answers come from ttc.json and attack.json and from a table written by hand, not from
  * the code that makes the answers.
  *
+ * The last group gives it input that is hostile or malformed.
+ *
  * Verifies:
  *   20261227-attack-catalog/AC-8, 20261227-attack-catalog/AC-9, 20261227-attack-catalog/AC-10,
  *   20261227-attack-catalog/AC-11, 20261227-attack-catalog/AC-12, 20261227-attack-catalog/AC-13,
@@ -209,5 +211,32 @@ describe("a lookup by tactic", () => {
     const [exact, written, unknown] = await lookUp<TacticAnswer>([{ tacticId: "TA0003" }, { tacticId: " ta0003" }, { tacticId: "TA9999" }]);
     expect(written.techniques).toEqual(exact.techniques);
     expect(unknown).toEqual({ query: { tacticId: "TA9999" }, techniques: [], note: "This tactic ID is not in MITRE ATT&CK Enterprise 20.2." });
+  });
+});
+
+describe("input that is hostile or malformed", () => {
+  const UNKNOWN = "This ID is not in MITRE ATT&CK Enterprise 20.2 or in the AWS entries.";
+  const HOSTILE = ["__proto__", "toString", "../../../etc/passwd", "T1014'; DROP TABLE x;--", "$(id)", "T1014\u0000", "T1014 T1685", "A".repeat(10_000)];
+
+  it(`finds nothing for it, by ID, event or tactic (${ac(12)})`, async () => {
+    const ids = await lookUp<TechniqueAnswer>(HOSTILE.map((techniqueId) => ({ techniqueId })));
+    ids.forEach(({ query, ...answer }, i) => expect(answer, HOSTILE[i]).toEqual({ technique: null, note: UNKNOWN }));
+    const events = await lookUp<{ techniques: unknown[] }>(HOSTILE.map((event) => ({ event })));
+    events.forEach(({ techniques }, i) => expect(techniques, HOSTILE[i]).toEqual([]));
+    const tactics = await lookUp<TacticAnswer>(HOSTILE.map((tacticId) => ({ tacticId })));
+    tactics.forEach(({ tactic, techniques }, i) => expect([tactic, techniques], HOSTILE[i]).toEqual([undefined, []]));
+  });
+
+  it("asks for one argument when it is empty", async () => {
+    const answers = await lookUp<{ error: string }>([{ techniqueId: "" }, { event: "" }, { tacticId: "" }]);
+    for (const { error } of answers) expect(error).toBe("Provide exactly one of: event, techniqueId, tacticId");
+  });
+
+  it.each([1014, null, ["T1014"], { id: "T1014" }])("refuses %j as an ID, without a stack trace", async (techniqueId) => {
+    await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+      const error = await ask("catalog_lookup", { techniqueId }).then(() => undefined, (e: Error) => e.message);
+      expect(error).toContain("techniqueId");
+      expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
+    });
   });
 });
