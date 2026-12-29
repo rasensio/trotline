@@ -738,11 +738,10 @@ reviewer: aidlc-reviewer
 - **Status:** open
 
 ## F44: No findings — security, eighth pass [info] [open]
-
-- **Lens**: security
-- **Severity**: info
-- **Section**: whole change, `git diff main...HEAD` (93a1441..54d3665, 269 files)
-- **Issue**: Nothing new in this lens. What I checked, and what I did not:
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..54d3665, 269 files)
+- **Issue:** Nothing new in this lens. What I checked, and what I did not:
   - **Since the seventh pass**: `git diff 3af120b HEAD --stat` shows two files. 5465bba adds two comment lines to `/Users/rodrigo/projects/trotline-20261227-neutral-tools/tools/src/__tests__/neutral-prompts.test.ts`, and 54d3665 changes only the findings file. Neither touches code that runs in the server.
   - **Tool arguments**: every tool is registered through `z.strictObject` in `tools/src/tools.ts`, so an unknown argument is refused. Class, severity and inventory type are enums.
   - **F1** (resolved, f1be299): confirmed. `classes` is `.min(1).max(EVENT_CLASSES.length)`. `git log -S"max(EVENT_CLASSES.length)"` names f1be299, and `strict-arguments.test.ts` cites `code-review F1`.
@@ -752,15 +751,14 @@ reviewer: aidlc-reviewer
   - **New surface**: no new file path built from input, no new network use and no new dependency. The only subprocess is the fixed `process.execPath` in the tour test.
   - **Dependencies and evidence**: `git log main..HEAD -- evidence package.json package-lock.json tools/package.json .github` names only 6b122ea, which does not change the package files or the workflow. `npm audit` at 54d3665 reports 0 vulnerabilities.
   - **Not read**: most of the stored JSON under `evaluation/` (three files sampled), the full generated `adapters/claude-code/prompt.md` and the full `docs/product/manual.html` (diffs only).
-- **Suggestion**: None.
-- **Status**: open
+- **Suggestion:** None.
+- **Status:** open
 
 ## F45: No findings — adversarial, eighth pass [info] [open]
-
-- **Lens**: adversarial
-- **Severity**: info
-- **Section**: whole change, `git diff main...HEAD`; `requirements.md` AC-1 to AC-28; `tasks.md` T1 to T12
-- **Issue**: Nothing new in this lens, and I do not disagree with the status of any earlier finding.
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD`; `requirements.md` AC-1 to AC-28; `tasks.md` T1 to T12
+- **Issue:** Nothing new in this lens, and I do not disagree with the status of any earlier finding.
   - **Check results this rests on** (from the brief):
     - `npm run build` at 54d3665, macOS, Node 24.15.0: exit 0.
     - `npm test` at 54d3665, macOS: exit 0, 58 files, 2216 of 2216 passed.
@@ -787,15 +785,14 @@ reviewer: aidlc-reviewer
     - `docs/ARCHITECTURE.md` still calls `aws-shape.ts` temporary until Stage 2 (F20, F31), which agrees with decision `aws-filters-read-events`.
     - In `docs/ocsf-aws-mapping.md`, "A filter with **None** for a class leaves the events of that class out" also covers the `limit` row if read literally. The test that compares the table with the code skips `limit`, `mode` and `classes`.
   - **Not read**: `design.md`, `roadmap-item.md`, `review-record.json`, and most of the stored JSON.
-- **Suggestion**: None before release. Let the pull request's "Build and test" job finish on the merged tree before merging, as the release plan already says.
-- **Status**: open
+- **Suggestion:** None before release. Let the pull request's "Build and test" job finish on the merged tree before merging, as the release plan already says.
+- **Status:** open
 
 ## F46: No findings — project rules, eighth pass [info] [open]
-
-- **Lens**: project rules
-- **Severity**: info
-- **Section**: `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`, `.aidlc/skills/aidlc-code-review.md` step 4, the instance records
-- **Issue**: Nothing new in this lens.
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`, `.aidlc/skills/aidlc-code-review.md` step 4, the instance records
+- **Issue:** Nothing new in this lens.
   - **F41** (resolved, 5465bba): confirmed. The commit adds `// code-review F6 of 20261227-neutral-tools` above the two `describe` blocks whose tests show the fix of F6 ("what the prompts say about the two event tools" and "no prompt calls an event tool a CloudTrail search"). That is the form the tests for F1 and F19 use. `git log -S"code-review F6" main..HEAD -- tools evaluation` names only 5465bba. The commit changes no behaviour, so the one-line reason in its status holds.
   - **Other resolved findings confirmed**:
     - F7 (f1be299): the coverage list is in `README.md`.
@@ -812,14 +809,13 @@ reviewer: aidlc-reviewer
   - **Unchanged by the branch**: `git diff --stat main...HEAD -- .aidlc/specs .aidlc/guidance .aidlc/context .aidlc/config.yaml .aidlc/roadmap .claude CLAUDE.md AGENTS.md` is empty.
   - **Decisions**: the project has no constitution and no decision register file. I read all 52 decisions on `main` and the eight this change adds, and found no contradiction. The ones that bear on the change (`scope-status-given-in-tools`, `hide-secrets-in-finished-answer`, `record-id-in-original`, `errors-only-reads-status`, `aws-filters-read-events`, `reference-results-verbatim`, `failed-sign-in-rule-in-one-item`) are kept.
   - **Release plan**: `deployment-record.md` agrees with entries 18 and 19 of `unattended-stops.md` and with the check results in the brief. `verify.command` is not set, so there is no receipt. The project has no lint or docs check.
-- **Suggestion**: None.
-- **Status**: open
+- **Suggestion:** None.
+- **Status:** open
 
 ## F47: No findings — compliance, eighth pass [info] [open]
-
-- **Lens**: compliance
-- **Severity**: info
-- **Section**: compliance packs
-- **Issue**: No compliance pack is installed, so there is no check to run, no result to cite and no `code-review.md.compliance.md`. I ran no compliance command this pass and rely on the brief for this.
-- **Suggestion**: None.
-- **Status**: open
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No compliance pack is installed, so there is no check to run, no result to cite and no `code-review.md.compliance.md`. I ran no compliance command this pass and rely on the brief for this.
+- **Suggestion:** None.
+- **Status:** open
