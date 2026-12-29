@@ -117,3 +117,11 @@
 **Decided:** the test stays in `evaluation/__tests__/before-compact-results.test.ts`, where the design put it.
 **Type:** deviation
 **Why:** only the folder differs. The test makes the comparison, `npm test` runs it, and the stored results that it reads are in `evaluation/`. To switch, move the file and correct its paths.
+
+## 15. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** completed the review, committed, and ended the session. Nothing was pushed.
+**Type:** default
+**Why:** review is the release phase here, and the runner owns the pull request, the merge and the release.
