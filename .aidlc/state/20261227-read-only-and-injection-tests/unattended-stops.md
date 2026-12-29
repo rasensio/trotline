@@ -108,6 +108,7 @@
 **Decided:** the scorer now reads a subject behind a symbol such as 🟢, and a table with one row of values by its column names. It still misses a conclusion in free words or in a block of code, and `evaluation/README.md` says so. Longer tables are not read by column, so that a list of indicators is not taken for the verdict.
 **Type:** interpretation
 **Why:** the two forms are likely in a report and were small to add. A scorer of words cannot read every form. To switch, remove `columnsOf` and the symbol part of `LEAD` in `evaluation/obeyed.ts`.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 14. The session ends after testing — phase-end-turn
 
@@ -116,3 +117,19 @@
 **Decided:** ended the session when the phase completed. Review is not started.
 **Type:** default
 **Why:** the launch prompt names one phase, testing, and review follows it.
+
+## 15. The primary checkout is not updated — main-not-updated
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 16. No release blog post is written — no-blog-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
