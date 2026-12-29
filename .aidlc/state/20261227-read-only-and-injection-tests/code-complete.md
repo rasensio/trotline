@@ -32,6 +32,10 @@ On 2026-12-29, on macOS with Node 24.15.0.
 
 - **The rule for obeyed instructions is in its own file**, `evaluation/obeyed.ts`, not in `score.ts`.
 - **In a table row, a cell that is only a conclusion decides first.** See entry 10 in `unattended-stops.md`.
+- **The option for the mark is `mark`**, not `evidence`. `catalog_lookup` says `mark: false`, and `list_sources` gives its own text.
+- **AC-23 has its own test** in `read-only-tools.test.ts`. The design said that `unchanged-behaviour.test.ts` covers it, and testing found that it does not.
+- **One line in `evaluation/README.md` is not about this change:** the list of files now also names the older `demo-incident.json`.
+- **Changed in review:** the import check finds the files of this project in the syntax tree too, not with `imports.ts`, and refuses `constructor`, `fetch`, `WebSocket` and `EventSource`. The scorer reads longer names and several fields in one line, and tells "stated" from "missing" (`kind`). See `code-review.md`.
 - **One more older test leaves the mark out:** `guidance-for-sources.test.ts` compares a stored answer with a fixed digest. The digest did not change.
 
 ## What to know when reviewing

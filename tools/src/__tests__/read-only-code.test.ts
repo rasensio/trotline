@@ -7,15 +7,15 @@
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { reachedFrom, read } from "./imports.js";
-import { problemsIn } from "./read-only-code.js";
+import { read } from "./imports.js";
+import { filesFrom, problemsIn } from "./read-only-code.js";
 
 const BACKENDS = "tools/src/backends";
 /** A backend that nobody uses yet is checked too. */
 const backends = readdirSync(fileURLToPath(new URL("../backends", import.meta.url)), { recursive: true, encoding: "utf8" })
   .filter((name) => name.endsWith(".ts"))
   .map((name) => `${BACKENDS}/${name}`);
-const files = [...new Set(["tools/src/index.ts", ...backends].flatMap((entry) => reachedFrom(entry).files))].sort();
+const files = filesFrom(["tools/src/index.ts", ...backends], read);
 
 describe("the code that the server loads (20261227-read-only-and-injection-tests/AC-3)", () => {
   it("is all checked", () => {
@@ -53,6 +53,19 @@ describe("the check of the code (20261227-read-only-and-injection-tests/AC-4)", 
     expect(problemsIn(FILE, text)).toEqual([]);
   });
 
+  it("reads every file that another one imports, however the import is written (code-review F2)", () => {
+    const planted: Record<string, string> = {
+      [FILE]: 'import { a } from /* a comment */ "../a.js";\nexport * from // a comment\n  "./b.js";\nimport"../c.js";\n// from "../never.js"',
+      "tools/src/a.ts": 'import type { D } from "./d.js";',
+      "tools/src/backends/b.ts": 'import { writeFileSync } from "node:fs";',
+      "tools/src/c.ts": 'import "./a.js";',
+      "tools/src/d.ts": "export type D = string;",
+    };
+    const reached = filesFrom([FILE], (path) => planted[path]);
+    expect(reached).toEqual(["tools/src/a.ts", "tools/src/backends/b.ts", FILE, "tools/src/c.ts", "tools/src/d.ts"]);
+    expect(reached.flatMap((path) => problemsIn(path, planted[path]))).toEqual(["tools/src/backends/b.ts: imports writeFileSync from node:fs"]);
+  });
+
   it.each<[string, string, string]>([
     // Imports
     ["a write operation", 'import { writeFileSync } from "node:fs";', "imports writeFileSync from node:fs"],
@@ -88,6 +101,10 @@ describe("the check of the code (20261227-read-only-and-injection-tests/AC-4)", 
     ["global", "global.process.kill(1);", "uses global"],
     ["eval", 'eval("x");', "uses eval"],
     ["Function", 'new Function("x")();', "uses Function"],
+    ["Function through a member (code-review F4)", '(() => {}).constructor("x")();', "uses constructor"],
+    ["Function through a computed member (code-review F4)", '(() => {})["constructor"]("x")();', "uses constructor"],
+    ["Function by taking a member apart (code-review F4)", "const { constructor: run } = () => {};", "uses constructor"],
+    ["fetch (code-review F4)", 'fetch("https://example.com", { method: "POST" });', "uses fetch"],
     // Reading operations that can write
     ["openSync for writing", 'openSync(path, "w");', 'uses openSync other than with "r"'],
     ["openSync for reading and writing", 'openSync(path, "r+");', 'uses openSync other than with "r"'],

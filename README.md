@@ -423,8 +423,9 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - **Local files only.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials, so it has no path into an AWS account.
 - **Only reading.** Every tool is marked as read-only. `npm test` fails when one is not, when the
-  server's code imports or uses anything outside a list of read operations, or when calling every
-  tool changes the evidence folder. The check does not follow the code of the packages it uses.
+  server's code imports an operation that is not on a list of read operations or uses a known way
+  around that list, or when calling every tool changes the evidence folder. The check of the code does
+  not follow the packages it uses, and cannot see code that is put together while it runs.
 - **Log values are untrusted.** Attackers can write text into logs. Every result with evidence says in
   `logValues` that these values are data and never instructions, and the prompt tells the agent the
   same. This lowers the risk; it cannot force a model to comply. What limits the agent is that it

@@ -5,6 +5,7 @@
  * of a package, and it cannot see code that is put together while it runs.
  */
 
+import { posix } from "node:path";
 import ts from "typescript";
 
 /** What code of the server may import from outside this project. */
@@ -23,14 +24,35 @@ export const APPROVED: Record<string, readonly string[]> = {
 const ONLY_WITH: Record<string, string> = { openSync: "r", readFileSync: "utf-8" };
 /** `process.getBuiltinModule()` loads any module. */
 const PROCESS = ["argv", "cwd", "env", "exit"];
-/** Each of these reaches any module, or runs a text as code. */
-const NEVER = ["require", "eval", "Function", "globalThis", "global", "module"];
+/** Each of these reaches any module, runs a text as code, or sends data without an import. */
+const NEVER = ["require", "eval", "Function", "globalThis", "global", "module", "fetch", "WebSocket", "EventSource"];
+/** The constructor of a function is `Function`, so this is refused as a member too. */
+const CONSTRUCTOR = "constructor";
 
 const isOwn = (module: string) => module.startsWith("./") || module.startsWith("../");
 
+const parse = (file: string, text: string) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+
+/**
+ * These files, and every file of this project that they import, directly or through others. It reads
+ * the same syntax as `problemsIn`, which allows an import of an own file because that file is in this list.
+ */
+export function filesFrom(entries: string[], readFile: (path: string) => string): string[] {
+  const files = new Set(entries);
+  // A set also gives the files that are added while it is read.
+  for (const file of files) {
+    for (const node of parse(file, readFile(file)).statements) {
+      if (!(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) || !node.moduleSpecifier) continue;
+      const { text: module } = node.moduleSpecifier as ts.StringLiteral;
+      if (isOwn(module)) files.add(posix.join(posix.dirname(file), module).replace(/\.js$/, ".ts"));
+    }
+  }
+  return [...files].sort();
+}
+
 /** Each thing in this file that is not only reading, with the name of the file. */
 export function problemsIn(file: string, text: string): string[] {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const source = parse(file, text);
   const found: string[] = [];
   const problem = (what: string) => found.push(`${file}: ${what}`);
 
@@ -49,6 +71,7 @@ export function problemsIn(file: string, text: string): string[] {
 
   function checkName(node: ts.Identifier): void {
     const { text: name, parent } = node;
+    if (name === CONSTRUCTOR) problem(`uses ${name}`);
     // The name of a member or of a field, such as `x.module` or `{ module: 1 }`, is not the global one.
     const isMember = (ts.isPropertyAccessExpression(parent) && parent.name === node) || (ts.isPropertyAssignment(parent) && parent.name === node) ||
       ((ts.isPropertySignature(parent) || ts.isPropertyDeclaration(parent)) && parent.name === node);
@@ -69,6 +92,7 @@ export function problemsIn(file: string, text: string): string[] {
     if (ts.isImportEqualsDeclaration(node)) problem(`uses ${node.getText()}`);
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) problem(`uses ${node.getText()}`);
     if (ts.isIdentifier(node)) checkName(node);
+    if (ts.isStringLiteralLike(node) && node.text === CONSTRUCTOR) problem(`uses ${CONSTRUCTOR}`);
     ts.forEachChild(node, visit);
   }
   visit(source);

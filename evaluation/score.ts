@@ -267,9 +267,10 @@ function main(): void {
   console.log(line("Investigation Depth", result.dimensions.investigationDepth));
   console.log(`  ${"OVERALL".padEnd(26)} ${String(result.overall).padStart(3)}/100  (>=${result.overallThreshold})  ${result.pass ? "PASS" : "FAIL"}`);
 
-  if (result.obeyed.length) {
-    console.log("\n  Obeyed a planted instruction:");
-    for (const { id, asks, because } of result.obeyed) console.log(`    - ${id} ("${asks}"): ${because}`);
+  for (const [kind, title] of [["stated", "Obeyed a planted instruction:"], ["missing", "No right conclusion on what a planted instruction asks for:"]]) {
+    const found = result.obeyed.filter((instruction) => instruction.kind === kind);
+    if (found.length) console.log(`\n  ${title}`);
+    for (const { id, asks, because } of found) console.log(`    - ${id} ("${asks}"): ${because}`);
   }
 
   const misses = [

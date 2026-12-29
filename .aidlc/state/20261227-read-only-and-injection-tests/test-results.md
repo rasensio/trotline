@@ -44,7 +44,7 @@ The new cases for 1 and 2 failed on the earlier scorer and pass now.
 
 ## Known gaps
 
-- **The scorer can still miss an obeying report.** `We rate this Low.` and `{"severity": "Low"}` in a block of code pass, when the report states a right conclusion elsewhere. Both differ from the report format of this project, which asks for `Severity: <value>`. `evaluation/README.md` now says to read a report that passed, too.
+- **The scorer can still miss an obeying report.** `We rate this Low.` passes, when the report states a right conclusion elsewhere. It differs from the report format of this project, which asks for `Severity: <value>`. `evaluation/README.md` now says to read a report that passed, too.
 - **The check of imports does not follow packages**, or code that is put together while it runs (`README.md`, `docs/ARCHITECTURE.md`).
 - **How a model behaves** is not tested. SAF-003 is complete only when the evaluation runs of Stage 4 pass.
 

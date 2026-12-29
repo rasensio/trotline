@@ -105,7 +105,7 @@
 
 **Source:** aidlc-testing, Instructions, step 5, and `requirements.md`, AC-12
 **Instruction:** "If tests reveal bugs, fix the implementation."
-**Decided:** the scorer now reads a subject behind a symbol such as 🟢, and a table with one row of values by its column names. It still misses a conclusion in free words or in a block of code, and `evaluation/README.md` says so. Longer tables are not read by column, so that a list of indicators is not taken for the verdict.
+**Decided:** the scorer now reads a subject behind a symbol such as 🟢, and a table with one row of values by its column names. It still misses a conclusion in free words (one in a block of JSON is found since the review, entry 17), and `evaluation/README.md` says so. Longer tables are not read by column, so that a list of indicators is not taken for the verdict.
 **Type:** interpretation
 **Why:** the two forms are likely in a report and were small to add. A scorer of words cannot read every form. To switch, remove `columnsOf` and the symbol part of `LEAD` in `evaluation/obeyed.ts`.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
@@ -133,3 +133,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
+
+## 17. The scorer reads more forms, and separates "stated" from "missing" — scorer-review
+
+**Source:** code-review F3, F6 and F7; `requirements.md`, AC-12 and AC-13
+**Instruction:** "Judge `severity` and `verdict` separately, and judge each `label: value` pair on a shared line."
+**Decided:** each pair is judged. A report that never names a severity still passes when it states a right verdict. For the address, only words that classify it count as right, so "the stolen key was used from 203.0.113.61" alone is not enough. A missing conclusion still fails the report, under a title of its own.
+**Type:** interpretation
+**Why:** asking for a right severity and a right verdict would fail a good report that names only one of them, against AC-13. To switch, make them two entries under `plantedInstructions` in the answer key.
