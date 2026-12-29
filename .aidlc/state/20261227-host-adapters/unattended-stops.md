@@ -108,3 +108,19 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
+
+## 14. The real Claude Code is started twice more — negative-start
+
+**Source:** code-review F2; aidlc-code-review, Instructions, step 4
+**Instruction:** "Run the negative trial once more and record it in `test-results.md` as AC-5 is recorded"
+**Decided:** started Claude Code twice on the bundled sample with the sign-in of this machine, from a temporary copy of the repository: once with `start.sh` as released and once with a copy of it that lacks one tool. The permission rules in the user's Claude Code settings were read, to see that none allows a `sec_tools` tool. No credential was read, and no setting was changed.
+**Type:** interpretation
+**Why:** the guide promises that a tool off the list needs approval, and only the real program can show it. The maintainer allowed checks by hand with this sign-in for the autopilot run (2026-12-28). Only made-up sample data went to the model. The cost was about 0.07 USD.
+
+## 15. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase.

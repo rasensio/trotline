@@ -168,7 +168,7 @@ None of these is project-wide in the sense of the decision register. Two are kep
 ## Quality
 
 - **Security:** a tool that is not on the list needs the user's approval. A user can still add tools after `--`, as before; that is their own choice.
-- **Performance:** one more start of the server for each run of the stand-in, four in total. Nothing changes for the user.
+- **Performance:** one more start of the server for each run of the stand-in, five in total. Nothing changes for the user.
 - **Compatibility:** Bash 3.2 and Linux. The tests run the script with `/bin/bash`, which is 3.2 on macOS.
 - **Accessibility:** see part 3.
 

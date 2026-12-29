@@ -44,7 +44,7 @@ So the list in `start.sh` decides what is approved in advance, not what the sess
 
 ## Coverage and gaps
 
-- Linux with Node 22 was not run here. The checks on GitHub do this for the pull request.
+- Linux with Node 22 was not run in the testing phase. The review phase ran it; `code-review.md` has the result. The checks on GitHub run it again for the pull request.
 - A later version of Claude Code can read the arguments in another way, and no test here would find that.
 - This change drew no `architecture-diagram.md`, so no system diagram was changed.
 
