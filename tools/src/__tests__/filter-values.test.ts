@@ -22,7 +22,7 @@ const BUNDLES = [
 const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((field) => readField(r, field).gap === "notProvided");
 
 /** The values as the filters read them from the full record before. */
-const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
+const EXPECTED: Record<Exclude<EvidenceSource, "ocsf">, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
     kind: "calls",
     class: read.callClassOf(r),
@@ -57,13 +57,13 @@ const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   }),
 };
 
-function load(folder: string, source: EvidenceSource): StoredRecord[] {
+function load(folder: string, source: keyof typeof EXPECTED): StoredRecord[] {
   const { fixedFiles, load: read, format } = SOURCES[source];
   return fixedFiles.flatMap((file) => read(join(folder, file), format).records);
 }
 
 describe("a record that is kept", () => {
-  it.each(Object.keys(EXPECTED) as EvidenceSource[])(`has the values of the full record, in every bundle: %s (${ac(18, 19)})`, (source) => {
+  it.each(Object.keys(EXPECTED) as (keyof typeof EXPECTED)[])(`has the values of the full record, in every bundle: %s (${ac(18, 19)})`, (source) => {
     let count = 0;
     for (const bundle of BUNDLES) {
       for (const record of load(join(ROOT, bundle), source)) {

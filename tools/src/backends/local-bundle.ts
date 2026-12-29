@@ -15,7 +15,7 @@
  *   flow-logs.jsonl          VPC Flow Log records                       (optional)
  *   s3-access.jsonl          S3 server access log records               (optional)
  *
- * JSONL records are the raw JSON that AWS writes. Every record becomes an OCSF event, and
+ * JSONL records are the raw JSON that AWS writes, or OCSF events when a manifest says so. Every record becomes an OCSF event, and
  * filters, groups and order read the events. Answers are written back in the AWS shape.
  */
 
@@ -57,9 +57,9 @@ import { levelOf } from "../severity.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import type { Shown, ValuesOf } from "./filter-values.js";
 import { EvidenceError, FileError, codeOf, reasonOf } from "./load-errors.js";
-import { formatOf, sumMissing, type LoadedFile, type Shapes, type StoredRecord, type UnusableCounts } from "./records.js";
+import { formatOf, nothing, sumMissing, type LoadedFile, type Shapes, type StoredRecord, type UnusableCounts } from "./records.js";
 import { flowText, isDnsSource, isFlowEnd, isMatch, isS3Source, lacks, selectClasses, type Holder } from "./searched-sources.js";
-import { SOURCES, STATE_FILE, inSearchOrder, kindsOf, type Sources } from "./sources.js";
+import { SOURCES, STATE_FILE, inSearchOrder, kindsOf, needsManifest, type Sources } from "./sources.js";
 
 /** Events without a usable time come first. */
 const byMoment = ({ time: a = -Infinity }: { time?: number }, { time: b = -Infinity }: { time?: number }): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -69,6 +69,19 @@ const COVERAGE_NOTE =
   "These counts are for the whole source, whatever the filters. Records that could not be parsed or are of " +
   "an unknown kind are not in any answer. A time filter cannot find a record without a usable time. " +
   "Treat them as a visibility gap.";
+
+const NOT_LOADED_NOTE =
+  "`notLoaded` names files that could not be loaded. None of their records is in any answer, so an answer " +
+  "without events does not mean that nothing happened. Treat them as a visibility gap.";
+
+/** A bundle can have hundreds of files, and this is in every answer. */
+const MAX_REASONS = 5;
+
+/** The reasons in one text. */
+function listReasons(errors: FileError[]): string {
+  const more = errors.length - MAX_REASONS;
+  return [...errors.slice(0, MAX_REASONS).map(reasonOf), ...(more > 0 ? [`${more} more files could not be loaded.`] : [])].join(" ");
+}
 
 /** The key of each type in account-state.json, which is the name that AWS evidence uses for it. */
 export const KIND_OF: Record<ResourceType, string> = {
@@ -120,6 +133,8 @@ function failureOf({ name, fromManifest }: BundleFile, error: unknown): FileErro
 interface LoadedSource extends LoadedFile {
   /** As they were at loading, because the answers come from memory. In the order of the files. */
   presence: Presence[];
+  /** Of a source that needs a manifest: the files that gave nothing, because they were refused or could not be opened. */
+  notLoaded: FileError[];
 }
 
 /** What one file holds of the resource snapshot. */
@@ -196,21 +211,35 @@ export class LocalBundleBackend implements EvidenceBackend {
     );
     const isListed = listedIn(bundleRoot, manifest ?? []);
     this.notListed = ofEach((name) => (manifest ? fixed(name).filter((file) => isThere(join(bundleRoot, file)) && !isListed(file)) : []));
-    this.holders = inSearchOrder(sources).map((name) => ({ name, kinds: kindsOf(sources[name]) }));
+    this.holders = inSearchOrder(sources)
+      .filter((name) => !needsManifest(sources[name]) || this.files[name].length > 0)
+      .map((name) => ({ name, kinds: kindsOf(sources[name]) }));
   }
 
-  /** Reads the files of a source once. */
+  /**
+   * Reads the files of a source once. A file that cannot be loaded makes the source fail. In a source
+   * that needs a manifest it does not: that source is in every search, so one such file would leave
+   * the analyst without an answer from any source. `coverage` names it in each answer instead.
+   */
   private load(name: EvidenceSource): LoadedSource {
     const known = this.loaded[name];
     if (known) return known;
     const { load, format } = this.sources[name];
     const files = this.files[name];
     const presence = this.presenceOfEach(name);
-    const parts = files.map((file) => {
+    const notLoaded: FileError[] = [];
+    const parts = files.map((file, i) => {
       try {
-        return load(this.pathOf(file), format, file);
+        const part = load(this.pathOf(file), format, file);
+        // Such a file gives no records and no error.
+        const unopened = presence[i];
+        if (unopened instanceof FileError && needsManifest(this.sources[name])) notLoaded.push(unopened);
+        return part;
       } catch (error) {
-        throw failureOf(file, error);
+        const failure = failureOf(file, error);
+        if (!needsManifest(this.sources[name])) throw failure;
+        notLoaded.push(failure);
+        return nothing();
       }
     });
     const records = parts.flatMap((part) => part.records);
@@ -226,7 +255,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
     const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
     const missingFields = sumMissing(format, parts.flatMap((part) => part.missingFields));
-    const all: LoadedSource = { records, counts, scopes, missingFields, presence };
+    const all: LoadedSource = { records, counts, scopes, missingFields, presence, notLoaded };
     this.loaded[name] = all;
     this.fingerprints[name] = ids.digest("hex");
     return all;
@@ -286,8 +315,9 @@ export class LocalBundleBackend implements EvidenceBackend {
     } catch (error) {
       return { state: "failed", reason: reasonOf(error), ...this.aboutFiles(source, this.presenceOfEach(source)) };
     }
-    const { records, counts, missingFields, presence } = loaded;
+    const { records, counts, missingFields, presence, notLoaded } = loaded;
     const about = this.aboutFiles(source, presence);
+    if (notLoaded.length > 0) return { state: "failed", reason: listReasons(notLoaded), ...about };
     // The other tools treat such a file as one without records.
     const unopened = presence.find((found) => found instanceof FileError);
     if (unopened) return { state: "failed", reason: reasonOf(unopened), ...about };
@@ -297,9 +327,11 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async coverage(source: EvidenceSource): Promise<EvidenceCoverage> {
-    const { counts } = this.load(source);
-    const complete = Object.values(counts).every((count) => count === 0);
-    return complete ? { complete } : { complete, ...counts, note: COVERAGE_NOTE };
+    const { counts, notLoaded } = this.load(source);
+    const isCounted = Object.values(counts).some((count) => count > 0);
+    if (notLoaded.length === 0) return isCounted ? { complete: false, ...counts, note: COVERAGE_NOTE } : { complete: true };
+    const note = isCounted ? `${NOT_LOADED_NOTE} ${COVERAGE_NOTE}` : NOT_LOADED_NOTE;
+    return { complete: false, notLoaded: listReasons(notLoaded), ...(isCounted && counts), note };
   }
 
   async scopes(source: ScopedSource): Promise<ScopeCount[]> {
@@ -329,6 +361,10 @@ export class LocalBundleBackend implements EvidenceBackend {
       }
     }
     return undefined;
+  }
+
+  sourcesOf(kind: Exclude<Kind, "calls">): EvidenceSource[] {
+    return this.holders.filter(({ kinds }) => kinds.includes(kind)).map(({ name }) => name);
   }
 
   selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection {

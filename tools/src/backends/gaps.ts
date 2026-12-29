@@ -8,9 +8,10 @@
  */
 
 import { RESULTS } from "../aws/dns.js";
-import { get, isFields, readDate, text } from "../aws/fields.js";
+import { readDate } from "../aws/fields.js";
 import { readSeconds } from "../aws/flow-logs.js";
 import { isoOfS3Time } from "../aws/s3-access.js";
+import { FIRST, get, isFields, text } from "../fields.js";
 import { NOT_PROVIDED, NOT_READABLE, type GapWords } from "../gap-words.js";
 import type { OcsfEvent } from "../ocsf/types.js";
 import type { Gap } from "../types.js";
@@ -53,6 +54,8 @@ export interface ReturnedField<V extends Value = Value> {
   read(record: LoadedRecord): V | null | undefined;
   /** Only for times: they are returned as written, also when they cannot be read. */
   isReadable?(record: LoadedRecord): boolean;
+  /** Only for numbers that stand for "Unknown": whether this value says that there is none. */
+  isGap?(value: unknown): boolean;
   /** Only for values that are returned in another form: whether `shown` says all that `written` does. */
   rewrites?(written: string, shown: string): boolean;
 }
@@ -60,13 +63,14 @@ export interface ReturnedField<V extends Value = Value> {
 // --- The rule ---------------------------------------------------------------
 
 /** Whether the record has anything in this place, also something that cannot be read. */
-function isSupplied(raw: unknown, path: string[], dashIsGap: boolean): boolean {
-  const isGap = (value: unknown) => value === undefined || value === null || value === "" || (dashIsGap && value === "-");
+export function isSupplied(raw: unknown, path: string[], field: Pick<ReturnedField, "dashIsGap" | "isGap">): boolean {
+  const isGap = (value: unknown) =>
+    value === undefined || value === null || value === "" || (field.dashIsGap && value === "-") || field.isGap?.(value) === true;
   let value = raw;
   for (const name of path) {
     if (isGap(value)) return false;
     // Something stands where an object should be, so the value may be in it.
-    if (!isFields(value)) return true;
+    if (!isFields(value) && !(name === FIRST && Array.isArray(value))) return true;
     value = get(value, name);
   }
   return !isGap(value);
@@ -74,7 +78,7 @@ function isSupplied(raw: unknown, path: string[], dashIsGap: boolean): boolean {
 
 /** What an answer shows for a field, and what is wrong with it. */
 export function readField<V extends Value>(record: LoadedRecord, field: ReturnedField<V>): { value: V | GapWords; gap?: Gap } {
-  if (!field.from.some((path) => isSupplied(record.raw, path, field.dashIsGap))) return { value: NOT_PROVIDED, gap: "notProvided" };
+  if (!field.from.some((path) => isSupplied(record.raw, path, field))) return { value: NOT_PROVIDED, gap: "notProvided" };
   const value = field.read(record);
   if (value === undefined || value === null || value === "") return { value: NOT_READABLE, gap: "notReadable" };
   return field.isReadable && !field.isReadable(record) ? { value, gap: "notReadable" } : { value };
@@ -155,7 +159,8 @@ export const FINDING_FIELDS = {
   createdAt: { ...field(["createdAt", "CreatedAt"], createdText), isReadable: (r: LoadedRecord) => readDate(createdText(r)) !== undefined },
 };
 
-const RESULT_NAMES = new Map([...RESULTS].map(([name, { rcode_id }]) => [rcode_id, name]));
+/** The names that DNS answers use, by number. */
+export const RESULT_NAMES: ReadonlyMap<number, string> = new Map([...RESULTS].map(([name, { rcode_id }]) => [rcode_id, name]));
 
 export const DNS_FIELDS = {
   queryTimestamp: { ...field("query_timestamp", (r) => r.timeText), isReadable: hasTime },

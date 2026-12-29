@@ -7,7 +7,7 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
-import type { EventClass } from "./event-classes.js";
+import type { EventClass, Kind } from "./event-classes.js";
 import type { GapWords } from "./gap-words.js";
 import type { EvidenceScope, ScopeCount } from "./scope.js";
 import type { ScopeStatus } from "./scope-policy.js";
@@ -15,12 +15,12 @@ import type { SeverityFilter, SeverityName } from "./severity.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
-/** The logs and findings that evidence can hold. */
-export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
-
 /** What scopes are counted for, and what an analyst can accept: the logs, the findings and the resource snapshot. */
-export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"] as const;
+export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf"] as const;
 export type ScopedSource = (typeof SCOPED_SOURCES)[number];
+
+/** The logs and findings that evidence can hold. "ocsf" has events of any product and any class. */
+export type EvidenceSource = Exclude<ScopedSource, "accountState">;
 
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
@@ -299,6 +299,8 @@ export interface EvidenceCoverage {
   unknownKind?: number;
   /** Records of the source without a usable time. No time filter finds them. */
   noUsableTime?: number;
+  /** The files that could not be loaded, with the reasons. None of their records is in any answer. */
+  notLoaded?: string;
   /** When incomplete: plain-language explanation for the agent. */
   note?: string;
 }
@@ -373,6 +375,9 @@ export interface EvidenceBackend {
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
+
+  /** The sources that can hold this kind of record, in a fixed order. Reads no evidence. */
+  sourcesOf(kind: Exclude<Kind, "calls">): EvidenceSource[];
 
   /** Which sources a query searches, and which classes it leaves out. Reads no evidence. */
   selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection;

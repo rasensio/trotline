@@ -6,7 +6,7 @@
  * can choose them, so they must not make an answer long.
  */
 
-import { isFields } from "../aws/fields.js";
+import { FIRST, isFields } from "../fields.js";
 import { hideInJson } from "../secrets/hide.js";
 import type { ReturnedEvent } from "../types.js";
 import type { LoadedRecord } from "./records.js";
@@ -162,7 +162,7 @@ export function notShownBy(fields: Record<string, ShownField>, documentedNames: 
       for (let next = open.pop(); next; next = open.pop()) {
         const { value, place } = next;
         if (value === null || value === "" || (dashIsGap && value === "-")) continue;
-        if (Array.isArray(value)) for (const item of value) open.push({ value: item, place: undefined });
+        if (Array.isArray(value)) value.forEach((item, i) => open.push({ value: item, place: i === 0 ? place?.inner.get(FIRST) : undefined }));
         else if (isFields(value)) for (const name of Object.keys(value)) open.push({ value: value[name], place: place?.inner.get(name) });
         else if (!place?.fields.some((field) => isShown(field, String(value)))) return true;
       }

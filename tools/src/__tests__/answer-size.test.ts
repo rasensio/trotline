@@ -136,10 +136,12 @@ describe("the answer of list_sources (20261227-list-sources/AC-17)", () => {
     expect((await ask(evidence(bundle), "list_sources", {}, policy)).length).toBeLessThan(SHOWN);
     const planted = await ask(evidence(bundle), "list_sources", {}, policy, PlantedScopes);
     expect(planted.length).toBeLessThan(SHOWN);
-    const { sources } = JSON.parse(planted) as { sources: { scopes: { found: unknown[]; leftOut: number } }[] };
-    expect(sources).toHaveLength(6);
+    const { sources } = JSON.parse(planted) as { sources: { state: string; scopes: { found: unknown[]; leftOut: number } }[] };
+    // These bundles have no OCSF file.
+    const there = sources.filter(({ state }) => state !== "absent");
+    expect(there).toHaveLength(6);
     // Otherwise the planted scopes would not be measured.
-    for (const { scopes } of sources) {
+    for (const { scopes } of there) {
       expect(scopes.found).toHaveLength(10);
       expect(scopes.leftOut).toBeGreaterThanOrEqual(20);
     }

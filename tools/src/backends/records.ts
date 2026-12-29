@@ -76,6 +76,8 @@ export interface Shapes {
 interface KindFormat<K extends Kind> {
   /** The fields whose gaps are counted, under the names of evidence_search, or of list_findings. */
   gapFields: Record<string, ReturnedField>;
+  /** Only when the classes of the kind have a field in different places. It has the names of `gapFields`. */
+  gapFieldsOf?(record: LoadedRecord): Record<string, ReturnedField>;
   shape: Shapes[K];
 }
 
@@ -261,9 +263,6 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
   const kept = once();
   // The event of a record is not kept, so its gaps are counted while it is here.
   const missing = new Map<string, MissingField>(gapNamesOf(source).map((field) => [field, { field, notProvided: 0, notReadable: 0 }]));
-  const gapFields = new Map(
-    Object.entries(source.kinds).map(([kind, format]) => [kind, Object.entries(format.gapFields).map(([name, field]) => ({ field, count: missing.get(name)! }))]),
-  );
   for (const place of places) {
     let original: string;
     try {
@@ -299,9 +298,11 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
     const id = sameBefore === 0 ? first : idOf(file, sameBefore, original);
     const record: LoadedRecord = { id, original, file, ...read };
     const values = source.valuesOf(record, kept);
-    for (const { field, count } of gapFields.get(values.kind)!) {
-      const { gap } = readField(record, field);
-      if (gap) count[gap]++;
+    const { gapFields, gapFieldsOf } = formatOf(source, values.kind);
+    const fields = gapFieldsOf?.(record) ?? gapFields;
+    for (const name in fields) {
+      const { gap } = readField(record, fields[name]);
+      if (gap) missing.get(name)![gap]++;
     }
     records.push(new StoredRecord(id, { ...read, scope }, values, place, reader));
   }
@@ -309,7 +310,8 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
   return { records, counts, scopes: [...scopes.values()], missingFields };
 }
 
-const nothing = (): LoadedFile<never> => ({
+/** A file that gave nothing. */
+export const nothing = (): LoadedFile<never> => ({
   records: [],
   counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 },
   scopes: [],

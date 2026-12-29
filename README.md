@@ -329,7 +329,7 @@ it, a group cannot tell them apart, and the agent does not use the groups while 
 has `account-state.json`. So you meet this stop with real exports too. Accept a source only when
 you know where the file came from. One step is enough: reply "I accept the S3 access logs and the
 account state snapshot", or put them in the configuration. The names in the configuration are
-`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access` and `accountState`.
+`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access`, `accountState` and `ocsf`.
 
 | Bundle | Scope | Sources to accept |
 |---|---|---|
