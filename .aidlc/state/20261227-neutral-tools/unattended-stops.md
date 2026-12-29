@@ -186,6 +186,7 @@
 **Decided:** only sentences that say what `evidence_search` or `evidence_aggregate` covers are corrected. "CloudTrail search is the primary evidence source and must be attempted" and the two mentions in Phase 4 stay.
 **Type:** interpretation
 **Why:** they name a log and neither tool, and the first is a rule. They stay true, because a search without `classes` includes CloudTrail. To switch, change these sentences to "search all events", which needs another amendment of AC-28.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 22. The details stand in the system prompt, not in the preamble too — details-once
 
@@ -194,6 +195,7 @@
 **Decided:** the system prompt states all five points. In the preamble, only its outdated sentence about sizing CloudTrail queries is corrected. The generated prompt, which the agent reads, holds both files.
 **Type:** interpretation
 **Why:** the agent never reads the preamble alone, so it gets every point. To switch, copy the new list of the system prompt into the preamble.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 23. The session ends after the reopened design — phase-end-turn
 
