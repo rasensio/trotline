@@ -93,7 +93,7 @@ describe("a snapshot that cannot be loaded", () => {
     const isLink = folderWith({});
     symlinkSync(join(isLink, "gone"), join(isLink, FILE));
     const backend = new LocalBundleBackend(isLink);
-    // Unchanged: the inventory has no records then (AC-21).
+    // Unchanged: the inventory has no records then (20261227-list-sources/AC-21).
     expect(await backend.queryState("user")).toEqual([]);
     expect(await backend.describeSource("accountState")).toEqual(failed("account-state.json could not be opened or read (ENOENT)."));
   });

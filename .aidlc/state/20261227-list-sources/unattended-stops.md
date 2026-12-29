@@ -86,3 +86,28 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 11. All tasks in one session — task-agents-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session (unattended default).
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor `roadmap-item.md` names a mode.
+
+## 12. A single value under an unknown key is no record — snapshot-single-values
+
+**Source:** `requirements.md`, AC-10; `design.md`, "The snapshot (AC-7)"
+**Instruction:** "Items under other keys are counted in `unknownKind`."
+**Decided:** a list or an object under an unknown key is counted by its items. A number, text or true/false there counts as nothing, so a snapshot with only `{"version": 3}` is empty.
+**Type:** interpretation
+**Why:** such a value describes the file and is no record of a resource. To switch, count each one as an item in `snapshotOf()`.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 13. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
