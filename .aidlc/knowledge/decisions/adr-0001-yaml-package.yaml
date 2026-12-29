@@ -1,0 +1,9 @@
+id: adr-0001-yaml-package
+type: decision
+name: "ADR-0001: Read YAML with the package `yaml`"
+description: "ADR-0001 in .aidlc/decisions/decision-register.md: Read YAML with the package `yaml`"
+confidence: 0.9
+source: .aidlc/decisions/decision-register.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T21:59:44.306Z

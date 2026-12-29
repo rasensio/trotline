@@ -1,0 +1,11 @@
+id: sigma-unreviewed-dropped-at-load
+type: decision
+name: Entries that are not reviewed are taken out when packs are loaded
+description: loadCatalog() indexes only mapping pack entries in use, so no lookup can return a Sigma
+  suggestion before a person marks it as reviewed. Filtering in each lookup could be forgotten in a
+  new one.
+confidence: 0.9
+source: .aidlc/state/20261227-sigma-import/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T21:59:44.604Z

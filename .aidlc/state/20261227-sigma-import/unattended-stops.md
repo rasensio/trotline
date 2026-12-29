@@ -63,3 +63,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 9. The new package waits for the owner — yaml-package-proposed
+
+**Source:** `.aidlc/resources/rules/decision-register.md`, "Unattended"
+**Instruction:** "A new entry stays Proposed. Its acceptance question is logged as an `open-question`, and no `(unattended default)` answer accepts it"
+**Decided:** the command is designed with the package `yaml` 2.9.1 as a development dependency. ADR-0001 in `.aidlc/decisions/decision-register.md` is Proposed, and the question is in `design-questions.md`.
+**Type:** open-question
+**Why:** the requirements allow one YAML parser, and only the owner accepts a new dependency. To switch, replace the parser in `catalog/sigma-files.ts`, the only file that imports it, and remove the package.
+
+## 10. Several services with several events give every pair — every-pair-with-note
+
+**Source:** `requirements.md`, AC-4
+**Instruction:** "WHEN a rule for AWS CloudTrail selects events by exact service and event name, THE SYSTEM SHALL name each as the AWS pack does"
+**Decided:** a rule that names several services and several events gives an entry for each pair, with a note that the reviewer has to check whether the service has the event.
+**Type:** interpretation
+**Why:** the rule matches each pair, but some may not exist. Nothing is used before a person reviewed it. To switch, skip such rules with the reason "no exact event name".
+
+## 11. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
