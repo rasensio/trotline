@@ -53,6 +53,7 @@ import {
   S3_ACCESS,
   loadLines,
   loadList,
+  sumMissing,
   type AwsSource,
   type LoadedFile,
   type StoredRecord,
@@ -159,7 +160,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
     const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
-    const all: LoadedFile<Values[S]> = { records, counts, scopes };
+    const missingFields = sumMissing(source.gapFields, parts.flatMap((part) => part.missingFields));
+    const all: LoadedFile<Values[S]> = { records, counts, scopes, missingFields };
     Object.assign(this.loaded, { [name]: all });
     return all;
   }

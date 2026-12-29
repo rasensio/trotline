@@ -25,6 +25,13 @@ export type ScopedSource = (typeof SCOPED_SOURCES)[number];
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
 
+/** How many events of a source lack a field, by the kind of gap. */
+export interface MissingField {
+  field: string;
+  notProvided: number;
+  notReadable: number;
+}
+
 /**
  * What every returned event has, whichever source it comes from.
  *
