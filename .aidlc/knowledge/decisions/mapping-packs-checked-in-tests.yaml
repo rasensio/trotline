@@ -1,0 +1,11 @@
+id: mapping-packs-checked-in-tests
+type: decision
+name: Mapping packs are checked in tests, not at start
+description: npm test checks every pack file in catalog/, registered or not. The server does not
+  check packs, because a fault is found before a merge and a check at start could only stop an
+  investigation.
+confidence: 0.9
+source: .aidlc/state/20261227-mapping-packs/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T20:36:34.527Z

@@ -1,0 +1,11 @@
+id: mapping-entry-names-former-technique
+type: decision
+name: A link says which ID its technique replaced
+description: A pack entry names the current technique and, when its reference uses a replaced ID,
+  formerTechnique. idChanged of an event lookup comes from it, so links of other sources never claim
+  a change.
+confidence: 0.9
+source: .aidlc/state/20261227-mapping-packs/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T20:36:33.918Z

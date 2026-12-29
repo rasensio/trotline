@@ -55,3 +55,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 8. Events of a second source get a field of their own — other-events-field
+
+**Source:** `requirements.md`, AC-2 and AC-18
+**Instruction:** "THE SYSTEM SHALL answer lookups for its events with no change to the lookup, the tools, the types or another pack."
+**Decided:** a technique gets the optional field `otherEvents` for events that are not from CloudTrail. It never appears with the AWS pack alone.
+**Type:** interpretation
+**Why:** `cloudtrailEvents` would be a false name for them, and without a field the next source would have to change the lookup. Today's answers stay the same. To switch, leave the field out of `types.ts` and `lookup.ts`.
+
+## 9. The old count stays in ttc.json — snapshot-count-stays
+
+**Source:** `requirements.md`, AC-5
+**Instruction:** "Everything else in the file is unchanged, and a test shows it."
+**Decided:** `metadata.counts.withCloudtrailEvents` stays at 40, although the file holds no events any more. No code reads it, and `catalog/README.md` explains it.
+**Type:** interpretation
+**Why:** it is a number about the snapshot and not a link, and AC-5 keeps everything else. To switch, remove it and change the checksum test.
+
+## 10. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
