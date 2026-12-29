@@ -1,0 +1,11 @@
+title: Made-up rule without details
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: sts.amazonaws.com
+    eventName: MadeUpAssume
+  condition: selection
+tags:
+  - attack.t1078

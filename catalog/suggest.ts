@@ -1,0 +1,268 @@
+/**
+ * Suggests entries of a mapping pack from Sigma rules (npm run catalog:suggest).
+ *
+ * It reads files that the user already has and writes a new file. A person reviews each suggestion
+ * before a lookup uses it. It uses no network, and the server never loads it. See README.md.
+ */
+
+import { closeSync, lstatSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { eventKey, loadCatalog } from "./load.js";
+import { readRules, type RuleDocument } from "./sigma-files.js";
+import { selectedEvents, techniqueTags, type SelectedEvent } from "./sigma-rule.js";
+import type { MappingEntry, MappingPack, SigmaSource } from "./types.js";
+
+const USAGE = "Usage: npm run catalog:suggest -- <file or folder>... --out <file> [--license <id>] [--rules-url <address>]";
+const DESCRIPTION = "Suggestions from Sigma rules for AWS CloudTrail events. Each entry needs a review: see catalog/README.md.";
+const SOURCE = "cloudTrail";
+const NOT_STATED = "not stated";
+
+/** The services that the AWS pack names differently than CloudTrail: `cloudwatch:DeleteLogGroup` is recorded by logs.amazonaws.com. */
+const OTHER_NAMES = new Map([["logs", "cloudwatch"], ["cognito-idp", "cognito"]]);
+
+/** Far above what a real rule has. They keep a hostile rule from filling the disk. */
+const MAX_LINKS = 1000;
+const MAX_TEXT = 1000;
+
+export interface SuggestOptions {
+  /** Files and folders with Sigma rules. */
+  paths: string[];
+  /** The file to write. It must not exist. */
+  out: string;
+  /** The licence of the rules that state none. */
+  license?: string;
+  /** The address of the folder in `paths`. */
+  rulesUrl?: string;
+}
+
+const linkKey = (event: string, technique: string) => JSON.stringify([eventKey(event), technique]);
+
+// --- What the packs have ----------------------------------------------------
+
+interface Known {
+  /** Events as a pack writes them, by `eventKey`. */
+  events: Map<string, string>;
+  /** Where a link is, by `linkKey`. */
+  links: Map<string, string>;
+}
+
+/** The CloudTrail events and links of the registered packs, also of the entries that wait for a review. */
+function knownLinks(): Known {
+  const { packs, notReviewed } = loadCatalog();
+  const events: Known["events"] = new Map();
+  const links: Known["links"] = new Map();
+  const add = (entries: MappingEntry[], where: string) => {
+    for (const { source, event, technique } of entries) {
+      if (source !== SOURCE) continue;
+      if (!events.has(eventKey(event))) events.set(eventKey(event), event);
+      if (!links.has(linkKey(event, technique))) links.set(linkKey(event, technique), where);
+    }
+  };
+  for (const [name, { entries }] of packs) add(entries, name);
+  for (const [name, entries] of notReviewed) add(entries, `${name}, not reviewed`);
+  return { events, links };
+}
+
+/** The name of an event as the packs write it, or else with the service that CloudTrail records. */
+function eventName({ service, name }: SelectedEvent, events: Known["events"]): string {
+  const names = [service, OTHER_NAMES.get(service) ?? service].map((prefix) => `${prefix}:${name}`);
+  return names.map((candidate) => events.get(eventKey(candidate))).find((known) => known !== undefined) ?? names[0];
+}
+
+// --- One rule ---------------------------------------------------------------
+
+/** A text of a rule, or the texts of a list. Undefined when there is none. */
+function statedText(value: unknown): string | undefined {
+  const texts = (Array.isArray(value) ? value : [value]).filter((item): item is string => typeof item === "string" && item.trim() !== "");
+  return texts.length > 0 ? texts.map((text) => text.trim()).join(", ") : undefined;
+}
+
+function sourceOf({ rule, path }: RuleDocument, { license, rulesUrl }: SuggestOptions): SigmaSource {
+  const stated = (key: string) => statedText(rule.get(key));
+  const id = stated("id") ?? NOT_STATED;
+  return {
+    id,
+    title: stated("title") ?? NOT_STATED,
+    author: stated("author") ?? NOT_STATED,
+    license: stated("license") ?? license ?? NOT_STATED,
+    reference: rulesUrl === undefined ? id : `${rulesUrl.replace(/\/+$/, "")}/${path.split("/").map(encodeURIComponent).join("/")}`,
+  };
+}
+
+/** Why an ID gives no suggestion, or undefined when it does. */
+function techniqueProblem(id: string): string | undefined {
+  const { active, revoked, deprecated } = loadCatalog();
+  if (active.has(id)) return undefined;
+  const replacedBy = revoked.get(id)?.replacedBy;
+  if (replacedBy) return `${id} is revoked. ATT&CK replaced it by ${replacedBy}, which is not suggested`;
+  return `${id} is ${deprecated.has(id) ? "deprecated" : "not in ATT&CK"}`;
+}
+
+// --- The command ------------------------------------------------------------
+
+interface Result {
+  rulesRead: number;
+  entries: MappingEntry[];
+  unread: string[];
+  skippedRules: string[];
+  skippedTechniques: string[];
+  /** By `linkKey`: the link and where it is, and the rules that have it. */
+  alreadyLinked: Map<string, { link: string; rules: string[] }>;
+}
+
+function suggestions(options: SuggestOptions): Result {
+  const { documents, unread } = readRules(options.paths);
+  const known = knownLinks();
+  const entries = new Map<string, MappingEntry>();
+  const result: Result = {
+    rulesRead: documents.length,
+    entries: [],
+    unread: unread.map(({ file, reason }) => `${file} ${reason}`),
+    skippedRules: [],
+    skippedTechniques: [],
+    alreadyLinked: new Map(),
+  };
+
+  for (const document of documents) {
+    const source = sourceOf(document, options);
+    const label = `${document.file} (${source.title.slice(0, MAX_TEXT)})`;
+    const skip = (reason: string) => result.skippedRules.push(`${label}: ${reason}`);
+
+    const tagged = techniqueTags(document.rule);
+    if (tagged.length === 0) {
+      skip("no tag of an ATT&CK technique");
+      continue;
+    }
+    const techniques = tagged.filter((id) => {
+      const problem = techniqueProblem(id);
+      if (problem) result.skippedTechniques.push(`${label}: ${problem}`);
+      return !problem;
+    });
+    const selected = selectedEvents(document.rule);
+    if ("reason" in selected) skip(selected.reason);
+    else if (techniques.length === 0) skip("none of its techniques can be suggested");
+    else if (selected.events.length * techniques.length > MAX_LINKS) skip(`this kind of rule is not supported: it has more than ${MAX_LINKS} links`);
+    else if (Object.values(source).some((text) => text.length > MAX_TEXT)) skip(`its ID, title, author, licence or path has more than ${MAX_TEXT} characters`);
+    else for (const event of selected.events) for (const technique of techniques) addLink(event, technique, source, label);
+  }
+
+  function addLink(selected: SelectedEvent, technique: string, source: SigmaSource, label: string): void {
+    const event = eventName(selected, known.events);
+    const key = linkKey(event, technique);
+    const where = known.links.get(key);
+    if (where !== undefined) {
+      const linked = result.alreadyLinked.get(key) ?? { link: `${event} to ${technique} is in ${where}`, rules: [] };
+      linked.rules.push(label);
+      result.alreadyLinked.set(key, linked);
+      return;
+    }
+    const rule: SigmaSource = { ...source, ...(selected.notes.length > 0 && { notes: selected.notes }) };
+    const entry = entries.get(key);
+    if (!entry) {
+      entries.set(key, { source: SOURCE, event, technique, reason: "", reference: rule.reference, reviewed: false, sigmaRules: [rule] });
+    } else if (!entry.sigmaRules!.some((other) => JSON.stringify(other) === JSON.stringify(rule))) {
+      entry.sigmaRules!.push(rule);
+    }
+  }
+
+  result.entries = [...entries.values()];
+  return result;
+}
+
+const exists = (file: string) => lstatSync(file, { throwIfNoEntry: false }) !== undefined;
+const existsMessage = (file: string) => `${file} exists. Name a new file, so that no reviewed work is lost. Nothing was changed.`;
+
+function checkOptions({ paths, out, license, rulesUrl }: SuggestOptions): void {
+  if (paths.length === 0) throw new Error(`Name at least one file or folder with Sigma rules.\n${USAGE}`);
+  if (!out) throw new Error(`Name the file to write with --out.\n${USAGE}`);
+  if (license !== undefined && license.trim() === "") throw new Error(`--license needs a value.\n${USAGE}`);
+  if (rulesUrl !== undefined) {
+    const url = URL.canParse(rulesUrl) ? new URL(rulesUrl) : undefined;
+    if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password || /[?#\s]/.test(rulesUrl)) {
+      throw new Error("--rules-url needs an address with https: or http:, without a user name, password, query or fragment.");
+    }
+    if (paths.length > 1) throw new Error("--rules-url is the address of one folder. Name only one path with it.");
+  }
+  if (exists(out)) throw new Error(existsMessage(out));
+}
+
+/** Writes a new file completely, or not at all. */
+function writeNew(file: string, text: string): void {
+  let handle: number;
+  try {
+    // Fails when the file exists, also when it appeared in the meantime.
+    handle = openSync(file, "wx");
+  } catch (error) {
+    const { code, message } = error as NodeJS.ErrnoException;
+    throw new Error(code === "EEXIST" ? existsMessage(file) : `${file} could not be written: ${message}.`);
+  }
+  try {
+    writeFileSync(handle, text);
+  } catch (error) {
+    rmSync(file, { force: true });
+    throw new Error(`${file} could not be written: ${(error as Error).message}.`);
+  } finally {
+    closeSync(handle);
+  }
+}
+
+/** The licence of the pack: that of the rules when all have the same. */
+function commonLicense(entries: MappingEntry[]): string {
+  const licenses = new Set(entries.flatMap(({ sigmaRules }) => sigmaRules!.map(({ license }) => license)));
+  return licenses.size === 1 ? [...licenses][0] : "See each entry";
+}
+
+/** Writes the file and prints the lists, or throws and changes nothing. */
+export function suggest(options: SuggestOptions, print: (line: string) => void): void {
+  checkOptions(options);
+  const { rulesRead, entries, unread, skippedRules, skippedTechniques, alreadyLinked } = suggestions(options);
+  if (entries.length > 0) {
+    const pack: MappingPack = { description: DESCRIPTION, license: commonLicense(entries), entries };
+    writeNew(options.out, `${JSON.stringify(pack, null, 2)}\n`);
+  }
+
+  // Text of a rule or a file name could steer the terminal.
+  const printClean = (line: string) => print(line.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " "));
+  const lists: [title: string, lines: string[]][] = [
+    ["Files that were not read, or only in part", unread],
+    ["Rules that were skipped", skippedRules],
+    ["Techniques that were skipped", skippedTechniques],
+    ["Links that were already there", [...alreadyLinked.values()].map(({ link, rules }) => `${link}: ${rules.join(", ")}`)],
+  ];
+  for (const [title, lines] of lists) {
+    if (lines.length === 0) continue;
+    printClean(`${title}:`);
+    for (const line of lines) printClean(`  ${line}`);
+    print("");
+  }
+  printClean(entries.length > 0 ? `Wrote ${options.out}. No lookup uses an entry before a person reviewed it: see catalog/README.md.` : "There is nothing to suggest, so no file was written.");
+  print(`Rules read: ${rulesRead}`);
+  print(`Entries suggested: ${entries.length}`);
+  print(`Rules skipped: ${skippedRules.length}`);
+  print(`Links already there: ${alreadyLinked.size}`);
+}
+
+/** The options from the arguments of the command. Throws for one that it does not know. */
+export function readArguments(args: string[]): SuggestOptions {
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      allowPositionals: true,
+      options: { out: { type: "string" }, license: { type: "string" }, "rules-url": { type: "string" } },
+    });
+    return { paths: positionals, out: values.out ?? "", license: values.license, rulesUrl: values["rules-url"] };
+  } catch (error) {
+    throw new Error(`${(error as Error).message}\n${USAGE}`);
+  }
+}
+
+// Run only when invoked directly.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  try {
+    suggest(readArguments(process.argv.slice(2)), console.log);
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
+}
