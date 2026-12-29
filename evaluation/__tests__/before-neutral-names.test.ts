@@ -133,7 +133,7 @@ describe("the tour", () => {
   beforeAll(() => {
     copy = compileCopy("trotline-tour");
     cpSync(join(ROOT, "demo"), join(copy, "demo"), { recursive: true });
-  }, 120_000);
+  });
   afterAll(() => rmSync(copy, { recursive: true, force: true }));
 
   // 20261227-neutral-tools/AC-21, 20261227-compact-results/AC-17

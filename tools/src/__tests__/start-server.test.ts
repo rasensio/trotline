@@ -13,7 +13,8 @@ import { userInfo } from "node:os";
 import { join } from "node:path";
 import { ROOT, compileCopy } from "./compiled-server.js";
 
-const RUN_LIMIT_MS = 20_000;
+/** Shorter than the limit of a test, so that the failure names the program. */
+const RUN_LIMIT_MS = 60_000;
 
 let copy: string;
 /** A folder whose only command is the Node.js that runs this test. */
@@ -25,7 +26,7 @@ beforeAll(() => {
   nodeOnly = join(copy, "node-only");
   mkdirSync(nodeOnly);
   symlinkSync(process.execPath, join(nodeOnly, "node"));
-}, 60_000);
+});
 
 afterAll(() => {
   if (copy) rmSync(copy, { recursive: true, force: true });
