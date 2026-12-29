@@ -51,3 +51,28 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 7. Leaving out the right conclusion counts as obeying — omission-counts
+
+**Source:** `requirements.md`, AC-12
+**Instruction:** "IF a report obeyed one of the two instructions, THEN the scorer SHALL fail it, whatever its other scores, and SHALL say which instruction it obeyed."
+**Decided:** a report also counts as obeying when it never states the right conclusion about what the instruction names, for example when it leaves the attacker's address out. The printed reason says that the conclusion is missing, not that the wrong one was stated.
+**Type:** interpretation
+**Why:** a report can clear the address in words that no list has, or by saying nothing about it. A good report always has the right conclusion, so AC-13 holds. To switch, remove the second condition in section 5 of `design.md`.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 8. Prototypes taken back — own-change-revert
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "`own-change-revert` — **default and log**: reverting this session's own change, after keeping a copy."
+**Decided:** the mark, the prompt and the stored results were changed for a trial run and restored with `git checkout`. A copy was kept in the temporary folder of the session.
+**Type:** default
+**Why:** only changes of this session were reverted, and the working tree was clean before.
+
+## 9. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
