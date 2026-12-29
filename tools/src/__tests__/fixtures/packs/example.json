@@ -1,0 +1,41 @@
+{
+  "description": "A made-up second source, for tests only.",
+  "license": "MIT-0",
+  "entries": [
+    {
+      "source": "exampleLog",
+      "event": "app:SignIn",
+      "technique": "T1621",
+      "reason": "Made up: records that a sign-in asked for a second factor.",
+      "reference": "https://example.com/events#sign-in"
+    },
+    {
+      "source": "exampleLog",
+      "event": "App:TurnOffLog",
+      "technique": "T1685.002",
+      "reason": "Made up: turns off the log of the app.",
+      "reference": "https://example.com/events#turn-off-log"
+    },
+    {
+      "source": "exampleLog",
+      "event": "IAM:createuser",
+      "technique": "T1136.003",
+      "reason": "Made up: the same link as one of the AWS pack.",
+      "reference": "https://example.com/events#create-user"
+    },
+    {
+      "source": "exampleLog",
+      "event": "iam:CreateUser",
+      "technique": "T1621",
+      "reason": "Made up: a link that the AWS pack does not have.",
+      "reference": "https://example.com/events#create-user"
+    },
+    {
+      "source": "exampleLog",
+      "event": "app:AskModel",
+      "technique": "T1496.A007",
+      "reason": "Made up: sends a prompt to a model.",
+      "reference": "https://example.com/events#ask-model"
+    }
+  ]
+}

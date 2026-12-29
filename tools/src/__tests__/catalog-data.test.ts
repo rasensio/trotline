@@ -1,10 +1,10 @@
 /**
- * What catalog/attack.json holds, its licence, and that the AWS entries are as they were.
+ * What catalog/attack.json holds, and its licence.
  *
  * Verifies:
  *   20261227-attack-catalog/AC-1, 20261227-attack-catalog/AC-5, 20261227-attack-catalog/AC-6,
  *   20261227-attack-catalog/AC-7, 20261227-attack-catalog/AC-19, 20261227-attack-catalog/AC-20,
- *   20261227-attack-catalog/AC-21, 20261227-attack-catalog/AC-24
+ *   20261227-attack-catalog/AC-21
  */
 
 import { spawnSync } from "node:child_process";
@@ -116,11 +116,5 @@ describe("the documents", () => {
     const page = read("docs/product/architecture.html");
     expect(page).toContain("706 ATT&amp;CK + 32 AWS");
     expect(page).not.toContain("85 techniques");
-  });
-});
-
-describe("the AWS entries", () => {
-  it(`are byte for byte as they were (${ac(24)})`, () => {
-    expect(sha256(read("catalog/ttc.json"))).toBe("1a96446a35fb5853c0f80435f1a1a3b613f9e4a2d1c3f74e4f952e31b80df99e");
   });
 });

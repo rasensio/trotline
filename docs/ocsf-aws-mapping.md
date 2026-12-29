@@ -592,7 +592,8 @@ records. It changes when the record or the name of its file changes.
 ## Tools that do not return events: `inventory_search` and `catalog_lookup`
 
 `inventory_search` returns a snapshot of users, credentials, roles, hosts and data stores.
-`catalog_lookup` returns threat techniques from a catalog. OCSF classes describe things that
+`catalog_lookup` returns threat techniques from a catalog. The links from AWS events to techniques are
+in the mapping pack `catalog/packs/aws.json`. OCSF classes describe things that
 happened, so neither has a path in the classes used here.
 
 ### Types of resource in `inventory_search`
@@ -647,6 +648,8 @@ vendor:
 | `technique.mitreUrl`, `technique.ttcUrl`, `technique.source` | None | The same entry, when one technique is asked for. |
 | `techniques[].attackVersion`, `techniques[].guidanceSource`, `technique.attackVersion`, `technique.guidanceSource` | None | The version of ATT&CK that has the technique, and who wrote the guidance. |
 | `techniques[].idChanged`, `technique.idChanged` | None | Says that ATT&CK replaced the ID, and by which one. |
+| `techniques[].extension`, `technique.extension` | None | Says that the technique is an extension and not an official ATT&CK technique. |
+| `noMapping` | None | Says that no mapping pack links the event to a technique, and that this does not mean harmless. |
 | `deprecated.id`, `deprecated.name`, `deprecated.suggestions[].id`, `deprecated.suggestions[].name` | None | A technique that ATT&CK withdrew, and what MITRE suggests instead. |
 | `tactic.id`, `tactic.name` | None | The tactic whose techniques are listed. |
 | `technique` | None | `null` when no current technique has the ID. |

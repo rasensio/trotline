@@ -12,7 +12,8 @@ Services, Amazon.com, Inc. or its affiliates, or The MITRE Corporation.
 Threat Technique Catalog for AWS
 --------------------------------
 
-catalog/ttc.json is derived from the Threat Technique Catalog for AWS:
+catalog/ttc.json and catalog/packs/aws.json are derived from the Threat Technique
+Catalog for AWS:
 https://aws-samples.github.io/threat-technique-catalog-for-aws/
 See catalog/README.md for its provenance.
 

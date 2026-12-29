@@ -187,7 +187,7 @@ describe("reference queries", () => {
   });
 });
 
-describe("stored results (20261227-attack-catalog/AC-26)", () => {
+describe("stored results (20261227-attack-catalog/AC-26, 20261227-mapping-packs/AC-19)", () => {
   // 20261227-aws-reference-results/AC-4
   it.each(filters.flatMap((f) => (f.values ?? [undefined]).map((value) => ({ ...f, value }))))(
     "show $tool $name $value keeping some records and dropping others",

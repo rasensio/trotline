@@ -1,12 +1,13 @@
 /**
- * Types of the catalog: of its two files and of the answers.
+ * Types of the catalog: of its two files, of the mapping packs and of the answers.
  *
- *   - ttc.json:    AWS CloudTrail event names, detection and mitigation guidance for techniques.
+ *   - ttc.json:    AWS detection and mitigation guidance for techniques.
  *                  `Technique` and `Catalog`. Two sources feed it:
  *       "aws-ttc": Threat Technique Catalog for AWS (public, TLP:CLEAR only)
  *       "mitre":   techniques the TTC does not publish AWS-specific content for. A person
  *                  wrote their guidance
  *   - attack.json: the official MITRE ATT&CK techniques. `AttackData`
+ *   - packs/:      the links from events to techniques, one file per source. `MappingPack`
  */
 
 export type CatalogSource = "aws-ttc" | "mitre";
@@ -29,8 +30,6 @@ export interface Technique {
   tactics: TechniqueTactic[];
   /** Parent technique id when this is a sub-technique, else null */
   parentId: string | null;
-  /** CloudTrail event names in "service:ApiCall" form (may be empty) */
-  cloudtrailEvents: string[];
   /** AWS services referenced (may be empty) */
   awsServices: string[];
   /** Plain-text detection guidance (HTML stripped), may be empty */
@@ -58,10 +57,33 @@ export interface Catalog {
       total: number;
       awsTtc: number;
       mitre: number;
+      /** Of the snapshot. The events themselves are in packs/aws.json now. */
       withCloudtrailEvents: number;
     };
   };
   techniques: Technique[];
+}
+
+/** One link from an event to a technique, in a pack in catalog/packs/. README.md describes the format. */
+export interface MappingEntry {
+  /** The log that records the event, e.g. "cloudTrail". */
+  source: string;
+  /** The whole name of the event. Letter case and blanks around it do not matter. */
+  event: string;
+  /** An active ATT&CK technique, or one of the 32 extensions. */
+  technique: string;
+  /** What the event does that fits the technique. */
+  reason: string;
+  /** Where the link comes from. */
+  reference: string;
+  /** Only when the reference names an ID that ATT&CK replaced by `technique`. */
+  formerTechnique?: string;
+}
+
+export interface MappingPack {
+  description: string;
+  license: string;
+  entries: MappingEntry[];
 }
 
 /** Which ATT&CK release the catalog is built from, and the notice that has to go with it. */
@@ -121,7 +143,13 @@ export interface AttackData {
   deprecated: DeprecatedTechnique[];
 }
 
-/** An active technique as `catalog_lookup` returns it. The fields from `cloudtrailEvents` on need an AWS entry. */
+/** The linked events of a source other than CloudTrail. */
+export interface OtherEvents {
+  source: string;
+  events: string[];
+}
+
+/** An active technique as `catalog_lookup` returns it. The fields from `awsServices` on need an AWS entry. */
 export interface AttackTechniqueAnswer {
   id: string;
   name: string;
@@ -133,7 +161,9 @@ export interface AttackTechniqueAnswer {
   mitreUrl: string;
   source: "mitre";
   attackVersion: string;
+  /** Also there, and empty, for a technique with an AWS entry and no event. */
   cloudtrailEvents?: string[];
+  otherEvents?: OtherEvents[];
   awsServices?: string[];
   detection?: string;
   mitigation?: string;
@@ -142,8 +172,21 @@ export interface AttackTechniqueAnswer {
   guidanceSource?: "aws-ttc" | "hand-written";
 }
 
-/** An active technique, or an AWS-only one exactly as it is in ttc.json. */
-export type CatalogTechnique = AttackTechniqueAnswer | Technique;
+/** An AWS-only technique as it is in ttc.json, with its events and its label. */
+export interface ExtensionAnswer extends Technique {
+  /** Says that this is not an official ATT&CK technique. No official one has it. */
+  extension: string;
+  cloudtrailEvents: string[];
+  otherEvents?: OtherEvents[];
+}
+
+export type CatalogTechnique = AttackTechniqueAnswer | ExtensionAnswer;
+
+export interface EventAnswer {
+  techniques: CatalogTechnique[];
+  /** Only without a technique: says so, and that the event can still be harmful. */
+  noMapping?: string;
+}
 
 export interface TechniqueAnswer {
   technique: CatalogTechnique | null;
@@ -154,6 +197,6 @@ export interface TechniqueAnswer {
 
 export interface TacticAnswer {
   tactic?: { id: string; name: string };
-  techniques: { id: string; name: string; source?: CatalogSource }[];
+  techniques: { id: string; name: string; extension?: string; source?: CatalogSource }[];
   note: string;
 }

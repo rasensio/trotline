@@ -573,7 +573,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "of: event (recorded API call -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
         "Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
         "A replaced id gives the current technique, and idChanged says so. " +
-        "A tacticId gives a short list with only the id and name of each technique.",
+        "A tacticId gives a short list with only the id and name of each technique. " +
+        "An event can have no mapping, and noMapping says so: that does not mean that it is harmless. " +
+        "A technique with extension is not an official ATT&CK technique.",
       inputSchema: {
         event: z.string().optional().describe("Service and operation of a recorded API call, e.g. signin:ConsoleLogin"),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),

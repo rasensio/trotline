@@ -1,8 +1,9 @@
 /**
  * What `catalog_lookup` answers. An MCP client asks.
  *
- * The expected answers come from ttc.json and attack.json and from a table written by hand, not from
- * the code that makes the answers.
+ * The expected answers come from ttc.json and attack.json, from the stored copy of the events that
+ * ttc.json had before they moved to the AWS pack, and from a table written by hand. None comes from
+ * the code that makes the answers, or from the pack.
  *
  * The last group gives it input that is hostile or malformed.
  *
@@ -10,12 +11,15 @@
  *   20261227-attack-catalog/AC-8, 20261227-attack-catalog/AC-9, 20261227-attack-catalog/AC-10,
  *   20261227-attack-catalog/AC-11, 20261227-attack-catalog/AC-12, 20261227-attack-catalog/AC-13,
  *   20261227-attack-catalog/AC-14, 20261227-attack-catalog/AC-15, 20261227-attack-catalog/AC-16,
- *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24
+ *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24,
+ *   20261227-mapping-packs/AC-7, 20261227-mapping-packs/AC-8, 20261227-mapping-packs/AC-9,
+ *   20261227-mapping-packs/AC-10, 20261227-mapping-packs/AC-11, 20261227-mapping-packs/AC-17, 20261227-mapping-packs/AC-18
  */
 
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { AttackData, AttackTechniqueAnswer, Catalog, TacticAnswer, Technique, TechniqueAnswer } from "../../../catalog/types.js";
+import type { AttackData, AttackTechniqueAnswer, Catalog, EventAnswer, TacticAnswer, Technique, TechniqueAnswer } from "../../../catalog/types.js";
+import { connect } from "../../../evaluation/reference-results.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { withServer } from "./ask.js";
 import { read } from "./imports.js";
@@ -23,7 +27,11 @@ import { read } from "./imports.js";
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-attack-catalog/AC-${n}`).join(", ");
 
-const aws = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques;
+const packs = (...numbers: number[]) => numbers.map((n) => `20261227-mapping-packs/AC-${n}`).join(", ");
+
+type Entry = Technique & { cloudtrailEvents: string[] };
+const eventsBefore = JSON.parse(read("tools/src/__tests__/fixtures/ttc-events.json")) as Record<string, string[]>;
+const aws: Entry[] = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques.map((t) => ({ ...t, cloudtrailEvents: eventsBefore[t.id] }));
 const attack = JSON.parse(read("catalog/attack.json")) as AttackData;
 
 /** The AWS entries whose ID ATT&CK replaced. Written by hand, from the replacements in the official data. */
@@ -40,15 +48,19 @@ const lookUp = <T>(args: Record<string, string>[]): Promise<(T & { query: unknow
   });
 const byId = async (techniqueId: string) => (await lookUp<TechniqueAnswer>([{ techniqueId }]))[0];
 
+const EXTENSION = "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.";
+const NO_MAPPING = "No mapping pack links this event to a technique. This does not mean that the event is harmless: judge it by the evidence.";
+
 /** What the answer must have for an AWS entry. */
-function expectEntry(answer: unknown, entry: Technique): void {
-  if (isAwsOnly(entry)) return expect(answer, entry.id).toEqual(entry);
+function expectEntry(answer: unknown, entry: Entry): void {
+  if (isAwsOnly(entry)) return expect(answer, entry.id).toEqual({ ...entry, extension: EXTENSION });
   const id = REPLACED[entry.id] ?? entry.id;
   const { cloudtrailEvents, awsServices, detection, mitigation, ttcUrl } = entry;
   expect(answer, entry.id).toMatchObject({ id, name: official.get(id)!.name, source: "mitre", cloudtrailEvents, awsServices, detection, mitigation, ttcUrl });
   expect((answer as AttackTechniqueAnswer).guidanceSource, entry.id).toBe(entry.source === "mitre" ? "hand-written" : "aws-ttc");
   const changed = entry.id in REPLACED ? `${entry.id} was revoked in ATT&CK and replaced by ${id}. Use ${id}.` : undefined;
   expect((answer as AttackTechniqueAnswer).idChanged, entry.id).toBe(changed);
+  expect(answer, entry.id).not.toHaveProperty("extension");
 }
 
 describe("a lookup by technique ID", () => {
@@ -78,10 +90,11 @@ describe("a lookup by technique ID", () => {
       expect(technique, id).toMatchObject({ id, name, parentId, mitreUrl: url });
       expect(technique!.tactics.map((t) => t.id), id).toEqual(tactics);
       expect([note, (technique as AttackTechniqueAnswer).idChanged], id).toEqual([undefined, undefined]);
+      expect(technique, id).not.toHaveProperty("extension");
     });
   });
 
-  it(`gives every AWS entry its guidance and events (${ac(8, 9, 14, 24)})`, async () => {
+  it(`gives every AWS entry its guidance and events (${ac(8, 9, 14, 24)}, ${packs(11, 18)})`, async () => {
     expect(aws).toHaveLength(85);
     expect(awsOnly).toHaveLength(32);
     const answers = await lookUp<TechniqueAnswer>(aws.map(({ id }) => ({ techniqueId: id })));
@@ -154,35 +167,51 @@ describe("a lookup by technique ID", () => {
     }
   });
 
-  it(`marks an AWS-only technique with its source and no version (${ac(14)})`, async () => {
+  it(`marks an AWS-only technique as an extension, with its source and no version (${ac(14)}, ${packs(10)})`, async () => {
     expect(new Set(awsOnly.map(({ source }) => source))).toEqual(new Set(["aws-ttc"]));
-    expect((await byId("T1496.A007")).technique).not.toHaveProperty("attackVersion");
+    const { technique } = await byId("T1496.A007");
+    expect(technique).not.toHaveProperty("attackVersion");
+    // Directly after the name, where a reader sees it with the ID.
+    expect(Object.keys(technique!).slice(0, 3)).toEqual(["id", "name", "extension"]);
+    expect(technique).toMatchObject({ extension: EXTENSION });
   });
 });
 
 describe("a lookup by event", () => {
-  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)})`, async () => {
+  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)}, ${packs(8, 10, 17)})`, async () => {
     const events = [...new Set(aws.flatMap(({ cloudtrailEvents }) => cloudtrailEvents))];
-    expect(events.length).toBeGreaterThan(100);
-    const answers = await lookUp<{ techniques: unknown[] }>(events.map((event) => ({ event })));
-    answers.forEach(({ techniques }, i) => {
+    expect(events).toHaveLength(130);
+    const answers = await lookUp<EventAnswer>(events.map((event) => ({ event })));
+    answers.forEach(({ techniques, ...rest }, i) => {
+      expect(rest, events[i]).toEqual({ query: { event: events[i] } });
       const linked = aws.filter(({ cloudtrailEvents }) => cloudtrailEvents.some((event) => event.toLowerCase() === events[i].toLowerCase()));
       expect(techniques, events[i]).toHaveLength(linked.length);
       linked.forEach((entry, n) => expectEntry(techniques[n], entry));
     });
   });
 
-  it("does not depend on letter case or blanks, and gives an empty list for an event without a link", async () => {
-    const [exact, written, none] = await lookUp<{ techniques: unknown[] }>([
-      { event: "cloudtrail:StopLogging" }, { event: " CloudTrail:stoplogging " }, { event: "example:Nothing" },
-    ]);
+  it("does not depend on letter case or blanks", async () => {
+    const [exact, written] = await lookUp<EventAnswer>([{ event: "cloudtrail:StopLogging" }, { event: " CloudTrail:stoplogging " }]);
     expect(written.techniques).toEqual(exact.techniques);
-    expect(none).toEqual({ query: { event: "example:Nothing" }, techniques: [] });
+  });
+
+  // The second is in the sample incident, and the third is only a part of a linked name.
+  it.each(["example:Nothing", "iam:AttachUserPolicy", "CreateUser", " "])(`says that "%s" has no mapping, which does not mean harmless (${packs(7)})`, async (event) => {
+    expect(await lookUp<EventAnswer>([{ event }])).toEqual([{ query: { event }, techniques: [], noMapping: NO_MAPPING }]);
+  });
+
+  it(`says in the description of the tool that an event can have no mapping (${packs(9)})`, async () => {
+    const client = await connect("sample-incident");
+    const { tools } = await client.listTools();
+    await client.close();
+    const { description } = tools.find(({ name }) => name === "catalog_lookup")!;
+    expect(description).toContain("An event can have no mapping, and noMapping says so: that does not mean that it is harmless.");
+    expect(description).toContain("A technique with extension is not an official ATT&CK technique.");
   });
 });
 
 describe("a lookup by tactic", () => {
-  it(`lists every active and AWS-only technique in short form (${ac(16)})`, async () => {
+  it(`lists every active and AWS-only technique in short form (${ac(16)}, ${packs(10)})`, async () => {
     const answers = await lookUp<TacticAnswer>(attack.tactics.map(({ id }) => ({ tacticId: id })));
     answers.forEach(({ query, ...answer }, i) => {
       const { id, name } = attack.tactics[i];
@@ -190,7 +219,7 @@ describe("a lookup by tactic", () => {
         tactic: { id, name },
         techniques: [
           ...attack.techniques.filter(({ tactics }) => tactics.includes(id)).map((t) => ({ id: t.id, name: t.name })),
-          ...awsOnly.filter(({ tactics }) => tactics.some((t) => t.id === id)).map((t) => ({ id: t.id, name: t.name, source: "aws-ttc" })),
+          ...awsOnly.filter(({ tactics }) => tactics.some((t) => t.id === id)).map((t) => ({ id: t.id, name: t.name, extension: EXTENSION, source: "aws-ttc" })),
         ],
         note: "Each entry has only its ID and name. Look up a techniqueId for the rest.",
       });
@@ -218,11 +247,11 @@ describe("input that is hostile or malformed", () => {
   const UNKNOWN = "This ID is not in MITRE ATT&CK Enterprise 20.2 or in the AWS entries.";
   const HOSTILE = ["__proto__", "toString", "../../../etc/passwd", "T1014'; DROP TABLE x;--", "$(id)", "T1014\u0000", "T1014 T1685", "A".repeat(10_000)];
 
-  it(`finds nothing for it, by ID, event or tactic (${ac(12)})`, async () => {
+  it(`finds nothing for it, by ID, event or tactic (${ac(12)}, ${packs(7)})`, async () => {
     const ids = await lookUp<TechniqueAnswer>(HOSTILE.map((techniqueId) => ({ techniqueId })));
     ids.forEach(({ query, ...answer }, i) => expect(answer, HOSTILE[i]).toEqual({ technique: null, note: UNKNOWN }));
-    const events = await lookUp<{ techniques: unknown[] }>(HOSTILE.map((event) => ({ event })));
-    events.forEach(({ techniques }, i) => expect(techniques, HOSTILE[i]).toEqual([]));
+    const events = await lookUp<EventAnswer>(HOSTILE.map((event) => ({ event })));
+    events.forEach(({ query, ...answer }, i) => expect(answer, HOSTILE[i]).toEqual({ techniques: [], noMapping: NO_MAPPING }));
     const tactics = await lookUp<TacticAnswer>(HOSTILE.map((tacticId) => ({ tacticId })));
     tactics.forEach(({ tactic, techniques }, i) => expect([tactic, techniques], HOSTILE[i]).toEqual([undefined, []]));
   });
@@ -236,6 +265,16 @@ describe("input that is hostile or malformed", () => {
     await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
       const error = await ask("catalog_lookup", { techniqueId }).then(() => undefined, (e: Error) => e.message);
       expect(error).toContain("techniqueId");
+      expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
+    });
+  });
+
+  // A refusal is not a "no mapping" answer, which would read as an answer about the event.
+  it.each([1014, null, ["iam:CreateUser"], { event: "iam:CreateUser" }])("refuses %j as an event, without a stack trace", async (event) => {
+    await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+      const error = await ask("catalog_lookup", { event }).then(() => undefined, (e: Error) => e.message);
+      expect(error).toContain("event");
+      expect(error).not.toContain("noMapping");
       expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
     });
   });

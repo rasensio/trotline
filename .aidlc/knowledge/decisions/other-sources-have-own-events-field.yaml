@@ -1,0 +1,10 @@
+id: other-sources-have-own-events-field
+type: decision
+name: Events of other sources have their own field
+description: cloudtrailEvents holds only events whose source is cloudTrail. Events of other packs go
+  into otherEvents, so a new source changes neither the lookup nor the types.
+confidence: 0.9
+source: .aidlc/state/20261227-mapping-packs/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T20:36:34.228Z

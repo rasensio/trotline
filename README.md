@@ -87,7 +87,9 @@ and prioritized remediation.
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques, and look up a
-    technique or tactic. A replaced ATT&CK ID gives the current one
+    technique or tactic. A replaced ATT&CK ID gives the current one. An event can have no mapping, and
+    the answer then says that this does not mean harmless. Techniques that are not in ATT&CK are
+    labelled as an extension
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. For a source the bundle leaves out, a tool returns no records rather
@@ -109,8 +111,9 @@ and prioritized remediation.
   [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
   agent or makes it stop.
 - **Technique catalog** (`catalog/`): all active techniques of MITRE ATT&CK Enterprise 20.2, with
-  replaced and deprecated IDs. The AWS event links and the detection and mitigation guidance are in
-  `catalog/ttc.json`, mostly from the public (TLP:CLEAR) Threat Technique Catalog for AWS.
+  replaced and deprecated IDs. Mapping packs in `catalog/packs/`, one per source, link events
+  to techniques. The AWS detection and mitigation guidance is in `catalog/ttc.json`. The AWS links and
+  most of the guidance are from the public (TLP:CLEAR) Threat Technique Catalog for AWS.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
   placeholders or reserved documentation values.
@@ -389,7 +392,7 @@ The scorer prints a score for each of four dimensions and an overall pass or fai
 tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines, AWS advice
-catalog/        Technique catalog: MITRE ATT&CK 20.2, AWS event links and guidance, and lookups
+catalog/        Technique catalog: MITRE ATT&CK 20.2, mapping packs, AWS guidance, and lookups
 evidence/       Bundled sample incident (scrubbed), and two synthetic incidents
 demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer keys and scorer

@@ -1,0 +1,987 @@
+{
+  "description": "Links CloudTrail events to techniques. The links come from the Threat Technique Catalog for AWS (TTC). The reasons were written for this project. See catalog/README.md.",
+  "license": "MIT-0",
+  "entries": [
+    {
+      "source": "cloudTrail",
+      "event": "rds:DescribeDBClusters",
+      "technique": "AT1023.001",
+      "reason": "Lists the RDS database clusters of the account and their settings.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1023.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DescribeDBClusterSnapshots",
+      "technique": "AT1023.001",
+      "reason": "Lists the snapshots of database clusters, which shows what backups exist.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1023.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DescribeDBInstances",
+      "technique": "AT1023.001",
+      "reason": "Lists the RDS database instances of the account and their settings.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1023.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DescribeDBSnapshots",
+      "technique": "AT1023.001",
+      "reason": "Lists the snapshots of database instances, which shows what backups exist.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1023.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "apigateway:CreateDeployment",
+      "technique": "AT1667.001",
+      "reason": "Makes an API callable from outside, so that an endpoint can start other resources.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "apigateway:CreateResource",
+      "technique": "AT1667.001",
+      "reason": "Adds a path to an API, which can become an endpoint that starts other resources.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "apigateway:CreateRestApi",
+      "technique": "AT1667.001",
+      "reason": "Creates an API, the first step to an endpoint that can start other resources.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "apigateway:PutIntegration",
+      "technique": "AT1667.001",
+      "reason": "Connects an API method to what it calls, such as a Lambda function.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1667.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudshell:CreateEnvironment",
+      "technique": "T1059.009",
+      "reason": "Creates a CloudShell environment, in which commands can be run against the account from a browser.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1059.009.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudshell:CreateSession",
+      "technique": "T1059.009",
+      "reason": "Opens a session in CloudShell, from which commands can be run against the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1059.009.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:DeleteRole",
+      "technique": "T1070.A001",
+      "reason": "Deletes a role; if an intruder created it, a trace of its use goes with it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1070.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:DeleteUser",
+      "technique": "T1070.A001",
+      "reason": "Deletes an IAM user; if an intruder created it, a trace of its use goes with it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1070.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:ListUsers",
+      "technique": "T1087.004",
+      "reason": "Lists the IAM users of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1087.004.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:ListRoles",
+      "technique": "T1087.004",
+      "reason": "Lists the IAM roles of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1087.004.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:GetUser",
+      "technique": "T1087.004",
+      "reason": "Reads the details of one IAM user, which also confirms that it exists.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1087.004.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:GetRole",
+      "technique": "T1087.004",
+      "reason": "Reads the details of one IAM role, including who may assume it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1087.004.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "identitystore:ListUsers",
+      "technique": "T1087.004",
+      "reason": "Lists the users in the identity store of IAM Identity Center.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1087.004.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:CreateKeyPair",
+      "technique": "T1098.001",
+      "reason": "Creates an SSH key pair, whose private key can give access to instances that use it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:ImportKeyPair",
+      "technique": "T1098.001",
+      "reason": "Adds a public key made elsewhere, so whoever has the private key can access instances that use it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2-instance-connect:SendSSHPublicKey",
+      "technique": "T1098.001",
+      "reason": "Sends an SSH public key to an instance, which lets the holder of the private key connect.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateAccessKey",
+      "technique": "T1098.001",
+      "reason": "Creates an access key for an IAM user, which is one more credential for that account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:UpdateAccessKey",
+      "technique": "T1098.001",
+      "reason": "Changes the status of an access key, so it can make an inactive key usable again.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateLoginProfile",
+      "technique": "T1098.001",
+      "reason": "Gives an IAM user a password, so that the user can sign in to the console.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:UpdateLoginProfile",
+      "technique": "T1098.001",
+      "reason": "Changes the console password of an IAM user, so that whoever set the new one knows it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:GetFederationToken",
+      "technique": "T1098.001",
+      "reason": "Issues temporary credentials for a federated session, which stay valid if the access key of the user is deleted.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:GetSessionToken",
+      "technique": "T1098.001",
+      "reason": "Issues temporary credentials for the calling user, which stay valid if the access key is deleted.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:AttachRolePolicy",
+      "technique": "T1098.003",
+      "reason": "Attaches a managed policy to a role, which can give the role more permissions.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateRole",
+      "technique": "T1098.003",
+      "reason": "Creates a role, which is one more identity that can be given permissions.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:PutRolePolicy",
+      "technique": "T1098.003",
+      "reason": "Writes an inline policy into a role, which can give the role more permissions.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:UpdateAssumeRolePolicy",
+      "technique": "T1098.003",
+      "reason": "Changes who may assume a role, which can let in another identity or an external account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso:CreateAccountAssignment",
+      "technique": "T1098.003",
+      "reason": "Gives a user or group access to an account with a permission set.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso:AttachManagedPolicyToPermissionSet",
+      "technique": "T1098.003",
+      "reason": "Attaches a managed policy to a permission set, which can widen what its users may do.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso-directory:CreateGroup",
+      "technique": "T1098.003",
+      "reason": "Creates a group in the directory of Identity Center; the group has no access until it is assigned some.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso-directory:AddMemberToGroup",
+      "technique": "T1098.003",
+      "reason": "Adds a user to a group, which gives the user the access that the group has.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso-directory:CreatePermissionSet",
+      "technique": "T1098.003",
+      "reason": "Creates a permission set, which defines access that can then be assigned to users and groups.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "support:ResolveCase",
+      "technique": "T1098.A001",
+      "reason": "Closes a support case, which can be one that warns the owner about unintended activity.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cognito-idp:GetTokensFromRefreshToken",
+      "technique": "T1098.A006",
+      "reason": "Exchanges a refresh token for new ID and access tokens, so access goes on without signing in again.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateUser",
+      "technique": "T1136.003",
+      "reason": "Creates an IAM user, a new account that can be given credentials of its own.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1136.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso-directory:CreateUser",
+      "technique": "T1136.003",
+      "reason": "Creates a user in the directory of Identity Center, a new account that can be given access.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1136.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:AssumeRole",
+      "technique": "T1199.A002",
+      "reason": "Issues temporary credentials for a role, which can be in another account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:AssumeRoleWithSAML",
+      "technique": "T1199.A002",
+      "reason": "Issues temporary credentials for a role to someone who signed in at a SAML identity provider.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:AssumeRoleWithWebIdentity",
+      "technique": "T1199.A002",
+      "reason": "Issues temporary credentials for a role to someone who signed in at a web identity provider.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso:Federate",
+      "technique": "T1199.A002",
+      "reason": "Signs a user of Identity Center in to an account through federated access.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sts:SwitchRole",
+      "technique": "T1199.A002",
+      "reason": "By its name, a change to a role and its permissions. STS documents no call with this name.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateSAMLProvider",
+      "technique": "T1484.002",
+      "reason": "Adds a SAML identity provider that the account can trust for signing in.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:DeleteSAMLProvider",
+      "technique": "T1484.002",
+      "reason": "Removes a SAML identity provider, which changes whose sign-ins the account trusts.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:CreateOpenIDConnectProvider",
+      "technique": "T1484.002",
+      "reason": "Adds an OpenID Connect identity provider that the account can trust for signing in.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso:CreateInstance",
+      "technique": "T1484.002",
+      "reason": "Creates an instance of Identity Center, which is another way to sign in to accounts.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sso:StartSSO",
+      "technique": "T1484.002",
+      "reason": "Enables Identity Center, which is another way to sign in to the accounts of an organization.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:PutBucketLifecycleConfiguration",
+      "technique": "T1485.001",
+      "reason": "Sets the lifecycle rules of a bucket, which can delete its objects after a set time.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBCluster",
+      "technique": "T1485.A001",
+      "reason": "Deletes a database cluster, and the data in it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBInstance",
+      "technique": "T1485.A001",
+      "reason": "Deletes a database instance, and the data in it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBParameterGroup",
+      "technique": "T1485.A001",
+      "reason": "Deletes a group of database settings; it deletes neither data nor a backup.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBSnapshot",
+      "technique": "T1485.A001",
+      "reason": "Deletes a database snapshot, so data can no longer be restored from it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:ModifyDBInstance",
+      "technique": "T1485.A001",
+      "reason": "Changes a database instance, and can turn off its deletion protection or its automated backups.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBClusterSnapshot",
+      "technique": "T1485.A001",
+      "reason": "Deletes a snapshot of a database cluster, so the cluster can no longer be restored from it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:ModifyDBCluster",
+      "technique": "T1485.A001",
+      "reason": "Changes a database cluster, and can turn off its deletion protection.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeregisterImage",
+      "technique": "T1485.A002",
+      "reason": "Deregisters a machine image, so that no new instance can be launched from it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:DeleteObject",
+      "technique": "T1485.A003",
+      "reason": "Deletes one object from a bucket.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:DeleteBucket",
+      "technique": "T1485.A003",
+      "reason": "Deletes a bucket, which has to be empty first.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:DeleteObjects",
+      "technique": "T1485.A003",
+      "reason": "Deletes many objects from a bucket in one call.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:PutBucketVersioning",
+      "technique": "T1485.A003",
+      "reason": "Enables or suspends versioning, which affects whether deleted objects can be recovered; it deletes nothing itself.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:CopyObject",
+      "technique": "T1486.A001",
+      "reason": "Copies an object, and can encrypt the copy with a key that only the caller has.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1486.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:CopySnapshot",
+      "technique": "T1486.A003",
+      "reason": "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1486.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "rds:DeleteDBSnapshot",
+      "technique": "T1486.A003",
+      "reason": "Deletes a database backup, which can prevent recovery after the data was encrypted.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1486.A003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cognito:SignUp",
+      "technique": "T1496.003",
+      "reason": "Registers a user in a Cognito user pool, which can send a verification code by SMS.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cognito:ForgotPassword",
+      "technique": "T1496.003",
+      "reason": "Starts a password reset in Cognito, which can send a code by SMS.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "sns:Publish",
+      "technique": "T1496.003",
+      "reason": "Publishes a message through SNS, which can deliver it as an SMS.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ses:SendEmail",
+      "technique": "T1496.A001",
+      "reason": "Sends an email through SES from the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ses:SendRawEmail",
+      "technique": "T1496.A001",
+      "reason": "Sends an email through SES whose whole content, with headers and attachments, comes from the caller.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:CreateCluster",
+      "technique": "T1496.A006",
+      "reason": "Creates an ECS cluster, in which containers can run at the cost of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:CreateService",
+      "technique": "T1496.A006",
+      "reason": "Creates an ECS service, which keeps containers running at the cost of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:RegisterTaskDefinition",
+      "technique": "T1496.A006",
+      "reason": "Defines which container images a task runs and how much compute it gets; it starts nothing itself.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:StartTask",
+      "technique": "T1496.A006",
+      "reason": "Starts containers on chosen container instances, which uses compute that the account pays for.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:UpdateService",
+      "technique": "T1496.A006",
+      "reason": "Changes an ECS service, such as which containers it runs and how many.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A006.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "bedrock:InvokeModel",
+      "technique": "T1496.A007",
+      "reason": "Sends a prompt to a model on Bedrock, and the account pays for the use.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A007.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "bedrock:InvokeModelWithResponseStream",
+      "technique": "T1496.A007",
+      "reason": "Sends a prompt to a model on Bedrock and streams the response, at the cost of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A007.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "bedrock:Converse",
+      "technique": "T1496.A007",
+      "reason": "Sends messages of a conversation to a model on Bedrock, and the account pays for the use.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A007.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "bedrock:ConverseStream",
+      "technique": "T1496.A007",
+      "reason": "Sends messages of a conversation to a model on Bedrock and streams the response, at the cost of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A007.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:RunInstances",
+      "technique": "T1496.A008",
+      "reason": "Launches EC2 instances, whose compute the account pays for.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A008.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:GetObject",
+      "technique": "T1530.A001",
+      "reason": "Reads an object from a bucket, with its content.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1530.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:CopyObject",
+      "technique": "T1530.A001",
+      "reason": "Copies an object, and the copy can go to another bucket.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1530.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:DeleteUser",
+      "technique": "T1531",
+      "reason": "Deletes an IAM user; if the user is legitimate, someone loses access to the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1531.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "iam:DeleteRole",
+      "technique": "T1531",
+      "reason": "Deletes a role; if the role is legitimate, whoever relies on it loses that access.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1531.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "account:EnableRegion",
+      "technique": "T1535",
+      "reason": "Enables a region for the account, so that resources can be created there.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1535.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "account:GetRegionOptStatus",
+      "technique": "T1535",
+      "reason": "Shows whether a region is enabled for the account; it does not enable one.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1535.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "signin:ConsoleLogin",
+      "technique": "T1538",
+      "reason": "Records a sign-in to the Management Console, the dashboard where resources can be viewed.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1538.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "signin:SwitchRole",
+      "technique": "T1538",
+      "reason": "Records a change to a role in the Management Console, which then shows what that role may see.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1538.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:AuthorizeSecurityGroupEgress",
+      "technique": "T1686.001",
+      "reason": "Adds a rule that allows outgoing traffic to a security group.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:AuthorizeSecurityGroupIngress",
+      "technique": "T1686.001",
+      "reason": "Adds a rule that allows incoming traffic to a security group.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:CreateNetworkAcl",
+      "technique": "T1686.001",
+      "reason": "Creates a network ACL, a set of rules for the traffic of subnets.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:CreateNetworkAclEntry",
+      "technique": "T1686.001",
+      "reason": "Adds a rule to a network ACL, which can allow traffic that was blocked.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:CreateSecurityGroup",
+      "technique": "T1686.001",
+      "reason": "Creates a security group, whose rules can allow traffic that the existing groups do not.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeleteNetworkAcl",
+      "technique": "T1686.001",
+      "reason": "Deletes a network ACL, and with it the traffic rules that it held.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeleteSecurityGroup",
+      "technique": "T1686.001",
+      "reason": "Deletes a security group, and with it the traffic rules that it held.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:ModifySecurityGroupRules",
+      "technique": "T1686.001",
+      "reason": "Changes rules of a security group, which can allow traffic from more addresses or to more ports.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.007.html",
+      "formerTechnique": "T1562.007"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudtrail:DeleteTrail",
+      "technique": "T1685.002",
+      "reason": "Deletes a trail, so that it no longer records or delivers events.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudtrail:StopLogging",
+      "technique": "T1685.002",
+      "reason": "Stops a trail from recording, so later calls are missing from its log.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudtrail:UpdateTrail",
+      "technique": "T1685.002",
+      "reason": "Changes the settings of a trail, such as whether it covers all regions and where its logs go.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudtrail:PutEventSelectors",
+      "technique": "T1685.002",
+      "reason": "Sets which events a trail records, so that some can be left out.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudwatch:DeleteLogGroup",
+      "technique": "T1685.002",
+      "reason": "Deletes a log group with all log events stored in it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudwatch:DeleteLogStream",
+      "technique": "T1685.002",
+      "reason": "Deletes a log stream with all log events stored in it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "cloudwatch:PutRetentionPolicy",
+      "technique": "T1685.002",
+      "reason": "Sets how long the events of a log group are kept, so that a shorter time removes older ones.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
+      "formerTechnique": "T1562.008"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "guardduty:DeleteDetector",
+      "technique": "T1562.A001",
+      "reason": "Deletes the GuardDuty detector, which ends its monitoring in that region.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "guardduty:DeleteMembers",
+      "technique": "T1562.A001",
+      "reason": "Removes member accounts from a GuardDuty administrator account, which then no longer manages them.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "guardduty:DisableOrganizationAdminAccount",
+      "technique": "T1562.A001",
+      "reason": "Removes the delegated GuardDuty administrator of the organization, which ends its central management.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "guardduty:UpdateDetector",
+      "technique": "T1562.A001",
+      "reason": "Changes the settings of the GuardDuty detector, and can suspend its monitoring.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:AttachVolume",
+      "technique": "T1578.001",
+      "reason": "Attaches a volume to an instance, where its data can be read; it creates no snapshot, but the volume can come from one.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:CreateSnapshot",
+      "technique": "T1578.001",
+      "reason": "Creates a snapshot of an EBS volume, a copy of its data at that time.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "eks:CreateCluster",
+      "technique": "T1578.002",
+      "reason": "Creates an EKS cluster, on which new workloads can run apart from the existing ones.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "eks:UpdateClusterConfig",
+      "technique": "T1578.002",
+      "reason": "Changes the configuration of an existing EKS cluster; it creates no compute itself.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:CreateCluster",
+      "technique": "T1578.002",
+      "reason": "Creates an ECS cluster, on which new workloads can run apart from the existing ones.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:CreateService",
+      "technique": "T1578.002",
+      "reason": "Creates an ECS service, which starts new containers beside the workloads that already run.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:UpdateService",
+      "technique": "T1578.002",
+      "reason": "Changes an ECS service, and can make it start new containers.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:RunInstances",
+      "technique": "T1578.002",
+      "reason": "Launches new EC2 instances, which can have other network rules and permissions than the existing ones.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:RequestSpotFleet",
+      "technique": "T1578.002",
+      "reason": "Requests a fleet of spot instances, which launches new EC2 instances.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.002.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ecs:DeleteService",
+      "technique": "T1578.003",
+      "reason": "Deletes an ECS service. With the force option, this also works while it has running tasks.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "eks:DeleteCluster",
+      "technique": "T1578.003",
+      "reason": "Deletes the control plane of an EKS cluster.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "eks:DeleteNodegroup",
+      "technique": "T1578.003",
+      "reason": "Deletes a node group of an EKS cluster, and the instances in it are terminated.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeleteRouteTable",
+      "technique": "T1578.003",
+      "reason": "Deletes a route table, which is part of the network around instances and not an instance.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeleteSnapshot",
+      "technique": "T1578.003",
+      "reason": "Deletes a snapshot of a volume, which can hold evidence of what was on an instance.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:DeleteSubnet",
+      "technique": "T1578.003",
+      "reason": "Deletes a subnet, which is part of the network around instances and not an instance.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:ModifyInstanceAttribute",
+      "technique": "T1578.003",
+      "reason": "Changes an attribute of an instance, such as its termination protection; it does not delete the instance.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:StopInstances",
+      "technique": "T1578.003",
+      "reason": "Stops instances without deleting them, and evidence that is only in their memory can be lost.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ec2:TerminateInstances",
+      "technique": "T1578.003",
+      "reason": "Terminates instances, which removes them and the evidence on them that was not kept elsewhere.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "servicequotas:RequestServiceQuotaIncrease",
+      "technique": "T1578.005",
+      "reason": "Asks for a higher service quota, which can allow more compute than before.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.005.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "route53domains:RegisterDomain",
+      "technique": "T1583.001",
+      "reason": "Registers a domain, and the account pays for it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1583.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "route53:ChangeResourceRecordSets",
+      "technique": "T1583.001",
+      "reason": "Changes the DNS records of a hosted zone, which decide where its names point.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1583.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "route53:CreateHostedZone",
+      "technique": "T1583.001",
+      "reason": "Creates a hosted zone, which holds the DNS records of a domain or subdomain.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1583.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "route53domains:TransferDomainToAnotherAwsAccount",
+      "technique": "T1583.001",
+      "reason": "Starts the transfer of a registered domain to another AWS account, which can then control it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1583.001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:ListBuckets",
+      "technique": "T1619.A001",
+      "reason": "Lists the buckets of the account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1619.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "s3:ListObjects",
+      "technique": "T1619.A001",
+      "reason": "Lists the objects in a bucket, without their content.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1619.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "lambda:Invoke",
+      "technique": "T1648.A001",
+      "reason": "Runs a Lambda function, and with it the code that the function holds.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1648.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ssm:SendCommand",
+      "technique": "T1651",
+      "reason": "Runs commands on managed instances through Systems Manager.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1651.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "ssm:StartSession",
+      "technique": "T1651",
+      "reason": "Opens a session on a managed instance through Systems Manager, in which commands can be run.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1651.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "organizations:CreateAccount",
+      "technique": "T1666.A001",
+      "reason": "Creates an account in the organization, which is billed to its management account.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1666.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "organizations:InviteAccountToOrganization",
+      "technique": "T1666.A001",
+      "reason": "Invites an existing account, which can be one that someone else controls, to join the organization.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1666.A001.html"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "organizations:LeaveOrganization",
+      "technique": "T1666.A002",
+      "reason": "Takes an account out of its organization, whose Service Control Policies then no longer apply to it.",
+      "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1666.A002.html"
+    }
+  ]
+}

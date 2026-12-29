@@ -462,51 +462,61 @@
     {
       "id": "AT1667",
       "name": "Application API Abuse",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "AT1667.001",
       "name": "API Gateway",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1078.A001",
       "name": "IAM Users",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1078.A002",
       "name": "Account Root User",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1098.A001",
       "name": "AWS Support Case Closure",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1098.A006",
       "name": "Cognito Refresh Token Abuse",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1199.A002",
       "name": "Role Assumption and Federated Access",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1648.A001",
       "name": "Invoking Lambda Function",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1648.A002",
       "name": "Malicious code from Compromised Third Party Packages",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     },
     {
       "id": "T1666.A001",
       "name": "Create or Invite AWS Account",
+      "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
       "source": "aws-ttc"
     }
   ],

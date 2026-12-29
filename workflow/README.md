@@ -64,8 +64,9 @@ compares them.
 - **Evidence** comes from a bundle: a folder of exported files, read by the tool server's
   backend. The workflow does not depend on where the files are; it just calls the tools.
 - **The catalog** (`catalog_lookup`) resolves observed CloudTrail events to techniques of MITRE
-  ATT&CK 20.2 and the TTC, feeding Phases 3-5. The event links and the AWS detection and
-  mitigation guidance are in `catalog/ttc.json`. A replaced ID gives the current technique.
+  ATT&CK 20.2 and the TTC, feeding Phases 3-5. The event links are in the mapping
+  packs in `catalog/packs/`, and the AWS detection and mitigation guidance is in `catalog/ttc.json`. A
+  replaced ID gives the current technique. An event without a mapping is not therefore harmless.
 - **The schemas** define the structured artifacts each phase produces, so output is
   consistent and checkable (and so the evaluation suite can score it).
 
