@@ -23,8 +23,8 @@ not the foundation.
                     |
         +-----------+-----------+
         v                       v
-  Evidence backend         TTC catalog        (catalog/)
-  local-bundle              public TLP:CLEAR + MITRE
+  Evidence backend         Technique catalog  (catalog/)
+  local-bundle              MITRE ATT&CK 20.2 + AWS links
         |                       ^
         v                       |
   Evidence sources -------------+
@@ -39,8 +39,10 @@ not the foundation.
   backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a
   folder of exported evidence, set in the environment.
-- **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
-  techniques with detection and mitigation guidance.
+- **Catalog** (`catalog/`) holds the techniques of MITRE ATT&CK Enterprise 20.2 in `attack.json`,
+  and the AWS event links and guidance in `ttc.json`. `catalog/lookup.ts` joins them by technique ID
+  and turns a replaced ID into the current one. `npm run catalog:update` rebuilds `attack.json`. A
+  maintainer runs it by hand, and the server cannot start it.
 - **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
   Claude Code.
 
@@ -55,7 +57,7 @@ not the foundation.
    Events are compact, and a long result comes in parts: see [Compact results](#compact-results).
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
-5. `catalog_lookup` resolves observed events to techniques/tactics.
+5. `catalog_lookup` resolves observed events to techniques/tactics, always with current IDs.
 6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
 
@@ -373,7 +375,7 @@ many groups. The search tools stay far below it: 1,000 findings of the benchmark
 
 ## Sample data
 
-The TTC catalog contains only public (TLP:CLEAR) content; see
-[catalog/README.md](../catalog/README.md). The bundled sample evidence uses
-placeholder and documentation-reserved identifiers only. See the README for the
-full layout.
+The technique catalog contains only public content: MITRE ATT&CK, and TLP:CLEAR entries of the
+Threat Technique Catalog for AWS. See [catalog/README.md](../catalog/README.md). The bundled
+sample evidence uses placeholder and documentation-reserved identifiers only. See the README
+for the full layout.

@@ -1,7 +1,7 @@
 /**
  * What catalog/attack.json holds, its licence, and that the AWS entries are as they were.
  *
- * Verifies: 20261227-attack-catalog/AC-5, AC-6, AC-7, AC-19, AC-20, AC-24
+ * Verifies: 20261227-attack-catalog/AC-1, AC-5, AC-6, AC-7, AC-19 to AC-21, AC-24
  */
 
 import { spawnSync } from "node:child_process";
@@ -83,6 +83,30 @@ describe("the licence of MITRE", () => {
     for (const part of ["catalog/attack.json", "catalog/ttc.json", "catalog/ATTACK-LICENSE.txt", "ATT&CK Enterprise 20.2", "was changed from the original", "© 2026 The MITRE Corporation."]) {
       expect(mitre).toContain(part);
     }
+  });
+});
+
+describe("the documents", () => {
+  const flat = (file: string) => read(file).replace(/\s+/g, " ");
+
+  it(`name the command, and which licence covers what (${ac(1, 20)})`, () => {
+    const readme = flat("catalog/README.md");
+    for (const part of [
+      "npm run catalog:update",
+      "ATT&CK Enterprise 20.2",
+      "The version, the address and the checksum are in [`attack-source.ts`]",
+      "**Code and AWS entries:** MIT-0",
+      "**MITRE's material:** MITRE's own licence, not MIT-0.",
+      "(./ATTACK-LICENSE.txt)",
+    ]) {
+      expect(readme).toContain(part);
+    }
+    expect(readme).not.toContain("This catalog is distributed under **MIT-0**");
+  });
+
+  it.each(["catalog/README.md", "README.md", "docs/ARCHITECTURE.md", "workflow/README.md"])(`say in %s where the techniques and the AWS links are (${ac(21)})`, (file) => {
+    expect(flat(file)).toMatch(/ATT&CK (?:Enterprise )?20\.2/);
+    expect(flat(file)).toMatch(/ttc\.json/);
   });
 });
 

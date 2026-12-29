@@ -6,7 +6,7 @@ Each task ends with a passing `npm test` and one commit. Details are in the name
 - [x] T2: Run the command and commit the catalog with MITRE's licence, and test its content (AC-5, AC-6, AC-7, AC-19, AC-24)
 - [x] T3: Load both files and answer lookups by ID, event and tactic, and write the stored results again (AC-8, AC-9, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-23, AC-24, AC-25, AC-26)
 - [x] T4: Print the same answers in `npm run catalog:list` (AC-18)
-- [ ] T5: Describe the catalog, the command and the licences in the documents and `NOTICE` (AC-1, AC-20, AC-21)
+- [x] T5: Describe the catalog, the command and the licences in the documents and `NOTICE` (AC-1, AC-20, AC-21)
 
 ## Notes
 
