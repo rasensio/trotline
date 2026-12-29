@@ -227,3 +227,13 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "One of two overlapping rules for finding secrets could be turned off without a failing test, because the other rule also found the simple examples." — from 20261227-offline-safety-and-scale, 2026-12-28
 - A change that removed short time limits from the tests, because they fail on a busy machine, gave two of its own new tests a limit of 15 seconds that they did not need. Five full runs under load passed, so they did not show it. Asking of each new limit whether the test has to reach it did. [guidance: AGENTS.md] — from 20261229-tests-on-a-busy-machine, 2026-12-29
   repeats: "Tests with a limit of a few seconds failed on correct code while other work used the processor." — from 20261227-list-sources, 2026-12-29
+
+## 20261227-host-adapters — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- New tests had a time limit of 30 seconds, while another item merged during the work had just removed such limits from `main`. A trial merge had no conflict and passed, because a short limit fails only on a busy machine. Comparing the new tests with the current rules on `main` found it. A test for this is queued as `20261229-no-short-test-limits`. [test: tools/src/__tests__/test-limits.test.ts] — from 20261227-host-adapters, 2026-12-29
+  repeats: "A change that removed short time limits from the tests, because they fail on a busy machine, gave two of its own new tests a limit of 15 seconds that they did not need." — from 20261229-tests-on-a-busy-machine, 2026-12-29
+- A criterion asked for one start of the real program, to check a list of approved tools. The program shows every tool whether or not it is on the list, and the user's own settings can approve a tool too, so the start would have looked the same with a wrong list. A second start with one tool removed from the list was refused, and that showed it. Steps for repeating this are queued as `20261229-repeat-the-approval-check`. [guidance: adapters/claude-code/README.md] — from 20261227-host-adapters, 2026-12-29
+  repeats: "A guide told people to confirm that a new profile was loaded by checking that its tools were listed. An older setup listed the same tools, so the check would have passed without the profile, and the program gave no error for a missing one." — from 20261227-free-root-agent-instructions, 2026-12-28
+- A small fix in a test file was committed after all tests had passed, although the file had a type error and the build failed. The test runner does not check types, so only the build shows such an error. [guidance: AGENTS.md] — from 20261227-host-adapters, 2026-12-29
