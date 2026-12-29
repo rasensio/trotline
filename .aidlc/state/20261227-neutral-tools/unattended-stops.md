@@ -110,6 +110,7 @@
 **Decided:** the tables of filters and returned fields use the new names only. The tables that say how earlier changes differed, such as "Answers that changed to report scopes", still say `query_state` or `principal`, and the text above the newest table says so.
 **Type:** interpretation
 **Why:** they describe answers that had these names. To switch, replace the names in the tables under "Where results would differ from today".
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 14. The session ends after implementation — phase-end-turn
 
