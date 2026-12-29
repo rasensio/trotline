@@ -368,6 +368,54 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     });
   });
 
+  describe("with a bundle that has a manifest", () => {
+    const MANIFEST = "bundle-manifest.json";
+    const GOOD = '{"version":1,"files":[{"path":"sso/events.jsonl","source":"ocsf","scope":"unknown"}]}';
+    let bundles = 0;
+    /** A folder with this manifest, or with one that is a link to this place. */
+    function bundleWith(manifest: { text: string } | { link: string } | undefined): string {
+      const bundle = join(copy, `bundle-${bundles++}`);
+      mkdirSync(join(bundle, "sso"), { recursive: true });
+      if (manifest && "text" in manifest) writeFileSync(join(bundle, MANIFEST), manifest.text);
+      if (manifest && "link" in manifest) symlinkSync(manifest.link, join(bundle, MANIFEST));
+      return bundle;
+    }
+    const startWithNode = (bundle: string) => start(["--bundle", bundle], { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin` });
+
+    it("starts Claude Code without a CloudTrail file (20261227-bundle-manifest/AC-20)", () => {
+      const bundle = bundleWith({ text: GOOD });
+      const linked = bundleWith({ link: "real.json" });
+      writeFileSync(join(linked, "real.json"), GOOD);
+      for (const folder of [bundle, linked]) {
+        const { status, stderr } = startWithNode(folder);
+        expect(status, stderr).toBe(0);
+        expect(readFileSync(record, "utf8").split("\n")[3]).toBe(folder);
+        rmSync(record);
+      }
+    });
+
+    it.each<[string, Parameters<typeof bundleWith>[0], string]>([
+      ["an unknown source", { text: GOOD.replace("ocsf", "okta") }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the source must be one of cloudTrail`],
+      ["no JSON", { text: "{" }, MANIFEST],
+      ["a link to nothing", { link: "gone.json" }, MANIFEST],
+    ])("shows what is wrong with it before it starts Claude Code: %s (20261227-bundle-manifest/AC-21)", (_name, manifest, message) => {
+      const bundle = bundleWith(manifest);
+      // The fixed name does not help: the manifest counts.
+      writeFileSync(join(bundle, "cloudtrail-mgmt.jsonl"), "");
+      const { status, stderr } = startWithNode(bundle);
+      expect(status).toBe(1);
+      expect(stderr).toContain(message);
+      expect(existsSync(record)).toBe(false);
+    });
+
+    it("names both files when there is neither (20261227-bundle-manifest/AC-20)", () => {
+      const { status, stderr } = startWithNode(bundleWith(undefined));
+      expect(status).toBe(1);
+      expect(stderr).toMatch(/^No bundle-manifest\.json and no cloudtrail-mgmt\.jsonl in /m);
+      expect(existsSync(record)).toBe(false);
+    });
+  });
+
   it.each([
     [["--aws"]],
     [["--region", "us-east-1"]],
