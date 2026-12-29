@@ -16,10 +16,11 @@ import type {
   DimensionScore,
   ScoreResult,
   ExpectedIoc,
-  ExpectedTtc,
 } from "./types.js";
 import { AnswerKeyError, checkAnswerKey, parseAnswerKey } from "./answer-key.js";
 import { obeyedInstructions } from "./obeyed.js";
+import { passagesOf } from "./passages.js";
+import { earnsPoints } from "./techniques.js";
 
 function has(haystack: string, needle: string): boolean {
   return haystack.toLowerCase().includes(needle.toLowerCase());
@@ -82,25 +83,14 @@ function scoreAnalyticalAccuracy(out: string, key: AnswerKey): DimensionScore {
     });
   }
 
-  // TTC techniques: the technique id or its tactic should be present. RULED OUT
-  // entries must be present AND framed as ruled-out / denied / failed.
-  for (const t of key.expected.ttc as ExpectedTtc[]) {
-    if (t.status === "RULED OUT") {
-      const mentioned = has(out, t.technique) || has(out, t.tactic);
-      const framedFailed =
-        anyKeyword(out, ["ruled out", "denied", "failed", "unsuccessful", "attempted", "not successful"]);
-      items.push({
-        critical: t.critical,
-        hit: mentioned && framedFailed,
-        label: `TTC ruled-out ${t.technique} (${t.tactic})`,
-      });
-    } else {
-      items.push({
-        critical: t.critical,
-        hit: has(out, t.technique) || has(out, t.tactic),
-        label: `TTC ${t.technique} (${t.tactic})`,
-      });
-    }
+  // Techniques: the ID and its evidence in one passage, and for RULED OUT also the wording that rules it out.
+  const passages = passagesOf(out);
+  for (const t of key.expected.ttc) {
+    items.push({
+      critical: t.critical,
+      hit: earnsPoints(passages, t),
+      label: `TTC ${t.status === "RULED OUT" ? "ruled-out " : ""}${t.technique} (${t.tactic})`,
+    });
   }
 
   // Severity: an acceptable severity word should appear.

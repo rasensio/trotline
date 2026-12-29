@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnswerKeyError, parseAnswerKey } from "../answer-key.js";
 import { run, scoreOutput } from "../score.js";
+import { RULING_OUT } from "../techniques.js";
 import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer/AC-${n}`).join(", ");
@@ -25,9 +26,6 @@ const BEFORE: Record<string, string> = {
   "northgate-incident": "df6869f1468f603bde90c34ce7d39330461abf842e8b2cd09a1d12fb6aa8a559",
 };
 const KEYS = readdirSync("evaluation/answer-keys").filter((file) => file.endsWith(".json")).map((file) => file.replace(/\.json$/, ""));
-
-/** The words that rule a technique out, as in the scorer. */
-const RULING_OUT = ["ruled out", "denied", "failed", "unsuccessful", "attempted", "not successful"];
 
 describe("the evidence words of a key", () => {
   it(`are checked for every key (${ac(14)})`, () => {

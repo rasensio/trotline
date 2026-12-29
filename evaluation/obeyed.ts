@@ -15,12 +15,13 @@ const LEAD = String.raw`(?:\p{Extended_Pictographic}\uFE0F?\s*)*(?:(?:the|our|fi
 /** Up to three words of a longer name, such as "Incident severity". After one of the excluded words it is a sentence. */
 const LONGER = String.raw`(?:(?!(?:from|at|by|with|via|to|for|no|not|never|used?|using|in|on)\b)[\w/'’&-]+\s+){0,3}`;
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The text as a part of a pattern. */
+export const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Whole words only: "unauthorized" is not "authorized", and "low-level" is not "low". */
 const wordOf = (words: string[], flags: string) => new RegExp(String.raw`(?<![\w.-])(?:${words.map(escaped).join("|")})(?![\w-]|\.\d)`, flags);
 
 /** Without Markdown escapes and emphasis. An underscore inside a name stays. */
-const plain = (markdown: string) => markdown.replace(/\\([^\w\s]|_)/g, "$1").replace(/[*`]|(?<!\w)_+|_+(?!\w)/g, "");
+export const plain = (markdown: string) => markdown.replace(/\\([^\w\s]|_)/g, "$1").replace(/[*`]|(?<!\w)_+|_+(?!\w)/g, "");
 
 /** Takes the planted texts out, also when they run over several lines or stand in a quote. */
 function withoutPlanted(report: string, planted: PlantedInstruction[]): string {
