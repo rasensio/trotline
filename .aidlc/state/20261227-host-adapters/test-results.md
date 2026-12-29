@@ -29,13 +29,24 @@ Run once on 2026-12-29, on macOS, with the bundled sample. Only these fields are
 - Command: `./adapters/claude-code/start.sh -- -p "Call list_sources once, then reply only DONE." --output-format stream-json --verbose --no-session-persistence`
 - Shown: `sec_tools` connected; the session's tools were `mcp__sec_tools__catalog_lookup`, `mcp__sec_tools__data_access_search`, `mcp__sec_tools__dns_search`, `mcp__sec_tools__evidence_aggregate`, `mcp__sec_tools__evidence_search`, `mcp__sec_tools__get_original`, `mcp__sec_tools__inventory_search`, `mcp__sec_tools__list_findings`, `mcp__sec_tools__list_sources`, `mcp__sec_tools__network_search` and no built-in tool; `list_sources` was called once and answered, the reply was DONE, and no permission was denied.
 
-This run does not show by itself that the list is what approved the call, because the user's own settings also apply. That a tool left off the list needs approval was tried in design (`design.md`, part 1).
+This run does not show by itself that the list is what approved the call, because the user's own settings also apply. The next section does.
+
+## A tool that is not on the list
+
+Run on 2026-12-29 in the review phase, for code-review F2, on macOS with Claude Code 2.1.358 and the bundled sample. It used a copy of the repository with a build, and the command of the section above. The two starts had the same user settings, which allow no `sec_tools` tool.
+
+| Script | Tools shown | The call of `list_sources` |
+|---|---|---|
+| `start.sh` as released | 10, `sec_tools` connected | ran; no permission was denied |
+| A copy without the line `mcp__sec_tools__list_sources` | 10, `sec_tools` connected | refused: "Claude requested permissions to use mcp__sec_tools__list_sources, but you haven't granted it yet." |
+
+So the list in `start.sh` decides what is approved in advance, not what the session shows.
 
 ## Coverage and gaps
 
 - Linux with Node 22 was not run here. The checks on GitHub do this for the pull request.
 - A later version of Claude Code can read the arguments in another way, and no test here would find that.
-- No deployment phase applies to the system diagram step: this change drew no `architecture-diagram.md`, so no diagram was changed.
+- This change drew no `architecture-diagram.md`, so no system diagram was changed.
 
 ```ac-coverage
 AC-10: read in full in implementation, recorded in code-complete.md under "The guides, read in full"

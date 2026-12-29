@@ -163,7 +163,7 @@ In `adapters/claude-code/README.md`:
 | The tests extend `start-server.test.ts` | One compiled copy serves all tests of the start | A new file, which compiles again |
 | The same notice in both files | One set of checks, and no version that says less | A short notice with a link: users could miss half of it |
 
-None of these is project-wide in the sense of the decision register.
+None of these is project-wide in the sense of the decision register. Two are kept as entries in `.aidlc/knowledge/decisions/`, as for every other decision.
 
 ## Quality
 

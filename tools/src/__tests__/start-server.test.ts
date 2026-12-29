@@ -302,13 +302,15 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
       args: ["--scope", "account:111122223333", "--bundle", "evidence/demo-incident", "--accept-unknown-scope", "s3Access", "--", "--model", "opus"],
       bundle: "evidence/demo-incident",
       extra: ["--model", "opus"],
+      // With a scope, the script starts the server once to check it, and that needs Node.js.
+      needsNode: true,
     },
-  ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16, 20261227-host-adapters/AC-11)", ({ args, bundle, extra }) => {
+  ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16, 20261227-host-adapters/AC-11)", ({ args, bundle, extra, needsNode }) => {
     // A setting left over from live AWS has no effect here, as before.
     const environments: Record<string, string>[] = [{}, { SEC_BACKEND: "aws" }];
     for (const env of environments) {
-      // With a scope, the script starts the server once to check it, and that needs Node.js.
-      expect(start(args, { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin`, ...env }).status).toBe(0);
+      const path = needsNode ? { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin` } : {};
+      expect(start(args, { ...path, ...env }).status).toBe(0);
       const passed = readFileSync(record, "utf8").split("\n").slice(0, -1);
       passed[passed.indexOf("--allowedTools") + 1] = ALLOWED;
       expect(passed).toEqual(expected(bundle, extra));
@@ -396,6 +398,8 @@ function differences(tools: string[], allowed: string[]): string[] {
 }
 
 describe("the tools that start.sh allows", () => {
+  /** Longer than the limit of the program, so that a failure names the program. */
+  const LISTING_LIMIT_MS = 120_000;
   let folder: string;
 
   // A stand-in for Claude Code. It starts the server from the file after --mcp-config, as Claude Code does,
@@ -450,7 +454,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     expect(servers).toEqual(["sec_tools"]);
     expect(tools).not.toEqual([]);
     expect(differences(tools, allowed)).toEqual([]);
-  }, 30_000);
+  }, LISTING_LIMIT_MS);
 
   const LINE = "  mcp__sec_tools__dns_search\n";
   it.each<[string, string, string, string[]]>([
@@ -464,7 +468,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     writeFileSync(join(copy, "adapters/claude-code/planted.sh"), planted);
     const { allowed, tools } = list("planted.sh");
     expect(differences(tools, allowed)).toEqual(expected);
-  }, 30_000);
+  }, LISTING_LIMIT_MS);
 
   it("are reported when a pattern stands in place of the names (20261227-host-adapters/AC-1)", () => {
     const script = readFileSync(join(copy, "adapters/claude-code/start.sh"), "utf8");
@@ -474,7 +478,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     const { allowed, tools } = list("planted.sh");
     expect(allowed).toEqual(["mcp__sec_tools__*"]);
     expect(differences(tools, allowed)).toContain("start.sh allows mcp__sec_tools__*, but the server has no such tool");
-  }, 30_000);
+  }, LISTING_LIMIT_MS);
 });
 
 describe("the guidance for sources (20261227-neutral-workflow/AC-22)", () => {
