@@ -265,3 +265,10 @@ Drafted by the agent from the record; not reviewed by a person.
 - A scorer that fails a report for a wrong conclusion missed it when the label had one more word ("Incident severity: Low") or shared a line with another field. Testing had just corrected two other forms, and only those. A correct sentence elsewhere in the report then let it pass. Trying variants of the label, each in a report that is otherwise good, showed it. Three rare forms are still read wrong, which was accepted. [test: evaluation/__tests__/score.test.ts] — from 20261227-read-only-and-injection-tests, 2026-12-29
   repeats: "The first fix listed one exact name and left a possible sibling wrong." — from 20261227-aws-normalizers, 2026-12-28
 - A design said that an existing test already covered one criterion, and the task that named the criterion was closed without a test for it. The existing test did not cover it, and all tests passed. The testing phase found the gap and added a test. [test: tools/src/__tests__/read-only-tools.test.ts] — from 20261227-read-only-and-injection-tests, 2026-12-29
+
+## 20261229-knowledge-entries-in-guidance — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A review finding named three records with a wrong claim, and said of a fourth only that it had the right fact. The three were corrected, but the fourth repeated the wrong claim in two other lines, one of them in the rollback steps. The change under review had just added the instruction to look for other copies, and it was not followed. Reading every record in full for the claim, also those that are right in one place, found them in the next pass. [guidance: .aidlc/guidance/removing-a-feature.md] — from 20261229-knowledge-entries-in-guidance, 2026-12-29
+  repeats: "The sentence was corrected in the guide and in the record, and a knowledge entry kept the wider claim until the next review pass, because only the places named in the finding were corrected." — from 20261229-no-short-test-limits, 2026-12-29
