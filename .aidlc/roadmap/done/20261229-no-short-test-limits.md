@@ -3,11 +3,13 @@ id: item-20261229-no-short-test-limits
 title: "Fail when a test has a shorter time limit than the common one"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-no-short-test-limits
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
   - { status: backlog, at: 2026-12-29 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: []
 milestone: none
 run: autopilot

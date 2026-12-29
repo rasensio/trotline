@@ -16,6 +16,6 @@ The check can only read repository contents and uses no secrets. Pull requests r
 _Last changed by 20261227-automated-checks, 2026-12-28._
 
 ### Requirement: Fail for the code, not for the load
-`npm test` gives the same result on a busy computer as on an idle one: its time limits leave room for other work that uses the processor. A test that never ends still fails the run within 8 minutes, whether it waits or loops, and no process is left behind. The tests of the search for secrets fail when its time grows with the square of the length of the text.
+`npm test` gives the same result on a busy computer as on an idle one: its time limits leave room for other work that uses the processor. It fails when a test or its setup has a shorter limit than the common one in `vitest.config.ts`, written as a number or as a constant from the same file, and names the file and line. A test that never ends still fails the run within 8 minutes, whether it waits or loops, and no process is left behind. The tests of the search for secrets fail when its time grows with the square of the length of the text.
 
-_Last changed by 20261229-tests-on-a-busy-machine, 2026-12-29._
+_Last changed by 20261229-no-short-test-limits, 2026-12-29._
