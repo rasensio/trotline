@@ -216,3 +216,14 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A test that guards a configuration file by looking for known bad settings passed on every setting nobody had listed, and trying only the listed breakages did not reveal it." — from 20261227-automated-checks, 2026-12-27
 - Advice that is loaded only for one vendor's data held two limits on conclusions that apply to any data, so other cases would have run without them. A criterion ruled this out in its last sentence, and no test covered that sentence. Reading the advice for limits, and looking for each in the main instructions, found both. The test holds these two and does not find a new one. [test: tools/src/__tests__/guidance-for-sources.test.ts] — from 20261227-neutral-workflow, 2026-12-29
   repeats: "Tests that pinned the main statements of a guide left two required ones unprotected, and the deliberate breakages tried were only of statements the tests covered." — from 20261228-update-existing-copy, 2026-12-28
+
+## 20261229-tests-on-a-busy-machine — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A script that stops a test run and its processes left some behind when a test had started a run of its own, because the inner run has a process group that the outer one cannot reach. This was corrected for Ctrl-C first, and the same fault remained when the run ended by itself. The test for Ctrl-C had covered only one level. Going through every way a run can end, each with a run inside a run, found both. [test: tools/src/__tests__/run-tests.test.ts] — from 20261229-tests-on-a-busy-machine, 2026-12-29
+  repeats: "The author noticed this in one rule and corrected it there, and two other rules with the same replacement stayed too narrow." — from 20261227-neutral-workflow, 2026-12-29
+- A check limited both how fast the time of a search grows and how long it takes in total. The second limit could be deleted without a failing test, because the slow searches tried were all rejected by the first. A search that grows steadily but is slow throughout closed the gap, because only the second limit rejects it. [test: tools/src/__tests__/search-growth.test.ts] — from 20261229-tests-on-a-busy-machine, 2026-12-29
+  repeats: "One of two overlapping rules for finding secrets could be turned off without a failing test, because the other rule also found the simple examples." — from 20261227-offline-safety-and-scale, 2026-12-28
+- A change that removed short time limits from the tests, because they fail on a busy machine, gave two of its own new tests a limit of 15 seconds that they did not need. Five full runs under load passed, so they did not show it. Asking of each new limit whether the test has to reach it did. [guidance: AGENTS.md] — from 20261229-tests-on-a-busy-machine, 2026-12-29
+  repeats: "Tests with a limit of a few seconds failed on correct code while other work used the processor." — from 20261227-list-sources, 2026-12-29
