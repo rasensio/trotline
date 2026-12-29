@@ -17,7 +17,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: Two reasons in the AWS pack say more than the call supports (AC-6) [minor] [open]
+## F2: Two reasons in the AWS pack say more than the call supports (AC-6) [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** catalog/packs/aws.json:836 and catalog/packs/aws.json:310
@@ -26,17 +26,17 @@ reviewer: aidlc-reviewer
   - **`sts:SwitchRole` → T1199.A002 (line 310):** "Changes from the current identity to a role and its permissions." STS has no operation `SwitchRole`; a role switch is recorded by the console sign-in service, as the entry `signin:SwitchRole` at line 618 says. The reason describes as a fact what a call of that name would do. The TTC's text for T1199.A002 does not name the event. This is the weaker objection: the reason follows the event's name.
   The other 136 claim nothing I could not find in the call's purpose or the TTC's text. The reasons are not returned by `catalog_lookup`, so a reader of the pack is the only one misled.
 - **Suggestion:** Write the first as "Deletes an ECS service; with `force`, its running tasks are stopped too." Write the second as what the name says and no more, such as "Records a switch to a role; STS has no call of this name, and the console records role switches." Correcting the link itself is out of scope. No test can show either fix: AC-6 is judged by reading.
-- **Status:** open
+- **Status:** resolved (1339646). Both facts were checked in the AWS API reference first. No test can show it: AC-6 is judged by reading.
 
-## F3: The deviation that shows CloudTrail events without an AWS entry has no test [minor] [open]
+## F3: The deviation that shows CloudTrail events without an AWS entry has no test [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** catalog/lookup.ts:52
 - **Issue:** `...((aws || cloudtrailEvents.length > 0) && { cloudtrailEvents })` adds a second condition that `design.md` section 4 does not have. `unattended-stops.md` entry 12 records it as a deviation. No test reaches it: every link of the AWS pack has an AWS entry, and the made-up pack in `tools/src/__tests__/fixtures/packs/example.json` uses only the source `exampleLog`. With `|| cloudtrailEvents.length > 0` removed, all tests in the diff would still pass. Unconfirmed: no check result shows this; `npm test` with the condition removed settles it.
 - **Suggestion:** Add one entry to the made-up pack with the source `cloudTrail` and a technique that has no AWS entry, and expect `cloudtrailEvents` in the answer by ID. Or drop the condition and entry 12.
-- **Status:** open
+- **Status:** resolved (1339646). Test in `mapping-packs-order.test.ts`; it fails with the condition removed.
 
-## F4: Three cases of links across packs are neither handled nor tested [minor] [open]
+## F4: Three cases of links across packs are neither handled nor tested [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** catalog/load.ts:81-85, tools/src/__tests__/check-packs.ts
@@ -45,15 +45,15 @@ reviewer: aidlc-reviewer
   - **The source is compared exactly, the event is not.** `lookup.ts` puts events into `cloudtrailEvents` only when `source` is exactly `cloudTrail`. A pack that writes `cloudtrail` passes `packProblems` and its events land in `otherEvents` without a word.
   - **A link repeated across two packs is listed twice.** `packProblems` finds a repeat only inside one pack. Two packs with the same source, event and technique both push the event into `eventsByTechnique`, so a lookup by ID lists it twice.
 - **Suggestion:** Prefer the link that has `formerTechnique` when two packs link the same event to the same technique, and add the reversed order to `mapping-packs-source.test.ts`. For the other two, either check all packs together in `mapping-packs.test.ts` (one spelling per source, no link repeated across packs) or say in `catalog/README.md` that `source` is matched exactly and that each source has one pack.
-- **Status:** open
+- **Status:** resolved (1339646). `idChanged` is kept in any order of the packs; its test in `mapping-packs-order.test.ts` fails on the old `load.ts`. For the other two cases `catalog/README.md` now says that letter case matters in `source` and that the links of a source are all in one pack, and `mapping-packs.test.ts` checks that text.
 
-## F5: Two records say that test files are unchanged which the branch changed [minor] [open]
+## F5: Two records say that test files are unchanged which the branch changed [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-mapping-packs/code-complete.md:26, .aidlc/state/20261227-mapping-packs/design.md:211-212
 - **Issue:** `code-complete.md` lists `score.test.ts` and `unchanged-behaviour.test.ts` under "Not changed", and the test table in `design.md` says "Not changed" for both. Commit 75f5365 changed both, and `reference-results.test.ts`: `git diff main...HEAD` shows the new criteria in their test names. Only names changed, no assertion. `test-results.md` does say that references to AC-19 and AC-20 were added to existing tests, so the records disagree with each other and two of them with the code.
 - **Suggestion:** Say in `code-complete.md` that the testing phase later added criteria to the names of tests in these files, or accept the risk: the claim was true at 189a91e. Docs only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (1339646). Records only, so no test can show it.
 
 ## F6: No findings — project rules [info] [open]
 - **Lens:** project rules
