@@ -19,7 +19,7 @@ afterEach(() => vi.restoreAllMocks());
 const path = join(folder, "cloudtrail-mgmt.jsonl");
 const load = (content: string | Buffer, blockSize?: number) => {
   fs.writeFileSync(path, content);
-  return loadLines(path, CLOUDTRAIL, blockSize);
+  return loadLines(path, CLOUDTRAIL, undefined, blockSize);
 };
 const summary = ({ records, counts }: LoadedFile) => ({
   counts, records: records.map((r) => [r.id, r.original, r.timeText, r.values, r.open().raw]),
@@ -63,7 +63,7 @@ describe("a log file that is read in blocks", () => {
         return CLOUDTRAIL.normalizer.convert(...args);
       } },
     };
-    for (const blockSize of [1, 10, 1000]) expect(() => loadLines(path, source, blockSize)).toThrow("cloudtrail-mgmt.jsonl, line 4: ");
+    for (const blockSize of [1, 10, 1000]) expect(() => loadLines(path, source, undefined, blockSize)).toThrow("cloudtrail-mgmt.jsonl, line 4: ");
   });
 
   it(`gives the same records in every bundle (${ac(15, 18)})`, () => {
@@ -71,7 +71,7 @@ describe("a log file that is read in blocks", () => {
       for (const { fixedFiles, format } of [SOURCES.cloudTrail, SOURCES.dns, SOURCES.flowLogs, SOURCES.s3Access]) {
         for (const file of fixedFiles) {
           const at = join(ROOT, bundle, file);
-          const ids = (blockSize?: number) => loadLines(at, format, blockSize).records.map((r) => r.id);
+          const ids = (blockSize?: number) => loadLines(at, format, undefined, blockSize).records.map((r) => r.id);
           expect(ids(1000), at).toEqual(ids());
         }
       }

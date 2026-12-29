@@ -25,6 +25,9 @@ export const SOURCES: Sources = {
   findings: { fixedFiles: ["findings.json"], load: loadList, format: GUARDDUTY },
 };
 
+/** The resource snapshot, in a bundle that has no manifest. */
+export const STATE_FILE = "account-state.json";
+
 /** The kinds that a source can hold. */
 export const kindsOf = ({ format }: SourceEntry): Kind[] => KINDS.filter((kind) => format.kinds[kind]);
 

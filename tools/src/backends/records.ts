@@ -8,7 +8,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readFileSync, readSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { basename } from "node:path";
 import type { Kind } from "../event-classes.js";
 import { isFields, type Fields } from "../fields.js";
@@ -25,7 +25,7 @@ export interface LoadedRecord {
   id: string;
   /** The record exactly as the source wrote it, without white space around it. */
   original: string;
-  /** Name of the file it is in, without the folder. */
+  /** The file it is in: its name, or its path in the manifest of the bundle. */
   file: string;
   /**
    * When `time` is undefined, this was made from a copy of the record with a stand-in time. Then
@@ -348,12 +348,14 @@ function* linesOf(path: string, blockSize: number): Iterable<Place> {
   }
 }
 
-/** Reads a file with one record per line. A missing file gives no records. Only tests give a block size. */
-export function loadLines<V extends KindValues>(path: string, source: SourceFormat<V>, blockSize = BLOCK_SIZE): LoadedFile<V> {
+/** Reads a file with one record per line. A missing file gives no records. `file` is its name in answers. Only tests give a block size. */
+export function loadLines<V extends KindValues>(path: string, source: SourceFormat<V>, file = basename(path), blockSize = BLOCK_SIZE): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
+  // A block stays in memory as a whole, so many small files must not take a full one each.
+  const size = Math.min(blockSize, statSync(path).size + 1);
   // The normalizer takes the text. It is written again only for a copy with a stand-in time.
   const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
-  return loadRecords(linesOf(path, blockSize), { file: basename(path), source, asGiven });
+  return loadRecords(linesOf(path, size), { file, source, asGiven });
 }
 
 /**
@@ -385,10 +387,9 @@ export function itemTexts(list: string): string[] {
   return items.filter((item) => item !== "");
 }
 
-/** Reads a file with one JSON list of records. A missing file gives no records. */
-export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>): LoadedFile<V> {
+/** As `loadLines`, for a file with one JSON list of records. */
+export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>, file = basename(path)): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
-  const file = basename(path);
   const list = readFileSync(path, "utf-8");
   const items = parse(list);
   if (!Array.isArray(items)) throw new EvidenceError(`${file} is not a valid JSON list.`);

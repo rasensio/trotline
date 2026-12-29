@@ -330,8 +330,10 @@ export interface SnapshotDescribed {
 
 /** What a backend has of a source. It never says "empty": the tool works that out. */
 export type SourceDescription = {
-  /** Names, without the folder, of the files of the source that are not there. */
+  /** The files of the source that are not there, without the folder of the bundle. */
   absentFiles?: string[];
+  /** Files that would be loaded without a manifest. They are there, and the manifest of the bundle does not list them. */
+  notListedFiles?: string[];
 } & (
   | { state: "absent" }
   | { state: "failed"; reason: string }
