@@ -222,8 +222,32 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     for (const args of [{}, { errorsOnly: false }]) expect(await ids(records, args)).toEqual(["1", "2", "3"]);
 
     const [first, second] = await search(records);
-    expect(Object.keys(second)).toEqual(Object.keys(first));
+    expect(Object.keys(without(second, "signInResult"))).toEqual(Object.keys(first));
     expect([second.errorCode, second.raw]).toEqual([null, failed]);
+  });
+
+  it("say whether a sign-in failed, by the rule of the prompt (20261227-compact-results/AC-4)", async () => {
+    const signIn = { ...without(event, "errorCode"), eventSource: "signin.amazonaws.com", eventName: "ConsoleLogin" };
+    const cases: [Json, string | undefined][] = [
+      [{ ...signIn, responseElements: { ConsoleLogin: "Failure" } }, "failed"],
+      [{ ...signIn, responseElements: { ConsoleLogin: "Success" } }, "succeeded"],
+      // An error code wins over the response.
+      [{ ...signIn, errorCode: "Refused", responseElements: { ConsoleLogin: "Success" } }, "failed"],
+      [{ ...signIn, errorCode: "Refused" }, "failed"],
+      [signIn, "unclear"],
+      [{ ...signIn, responseElements: null }, "unclear"],
+      [{ ...signIn, responseElements: { ConsoleLogin: "Other" } }, "unclear"],
+      // The class of a read-only sign-in event is api-activity.
+      [{ ...signIn, eventName: "CheckMfa", readOnly: true, responseElements: { CheckMfa: "Success" } }, "succeeded"],
+      [{ ...signIn, eventTime: "never", responseElements: { ConsoleLogin: "Failure" } }, "failed"],
+      [event, undefined],
+      [{ ...signIn, eventSource: "signin.amazonaws.com.example.net", responseElements: { ConsoleLogin: "Failure" } }, undefined],
+    ];
+    for (const [record, result] of cases) {
+      const [answer] = await search([record]);
+      expect(answer.signInResult, JSON.stringify(record)).toBe(result);
+      expect("signInResult" in answer).toBe(result !== undefined);
+    }
   });
 
   // Only a sign-in response can turn an event without an error code into a failure.

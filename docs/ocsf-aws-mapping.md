@@ -357,6 +357,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].eventCategory` | None | None | OCSF does not separate management events from data events. The value stays in `unmapped`. |
 | `events[].readOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | As for the filter `mutatingOnly`. |
 | `events[].errorCode` | `status_code` | `status_code` | See "What `status_id` says" for how a failure is marked. |
+| `events[].signInResult` | `status_id` | `status_id` | Only for events from `signin.amazonaws.com`: `failed` (2), `succeeded` (1) or `unclear` (0). Left out for every other event. See "What `status_id` says". |
 | `events[].actor` | `actor.user.uid` | `user.uid` | See "How `actor` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |

@@ -292,8 +292,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       description:
         `Search every class of event at once: ${ALL_CLASSES}. Returns one list in the order in which the events ` +
         "happened, so a search by `actor` shows a person's sign-ins, API calls and data access together. Events " +
-        "without a usable time come first. Each event names its `class` and the `source` it is from. Findings are " +
-        "in list_findings. Read-only." +
+        "without a usable time come first. Each event names its `class` and the `source` it is from. An event of a " +
+        "sign-in service has `signInResult`: `failed`, `succeeded`, or `unclear` when the record shows neither. Findings " +
+        "are in list_findings. Read-only." +
         CLASSES +
         SCOPES_OF_EACH +
         SCOPE_OF_RECORD +

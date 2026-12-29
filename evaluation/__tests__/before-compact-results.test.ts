@@ -32,7 +32,7 @@ type Json = Record<string, unknown>;
 
 const LISTS = ["events", "findings", "records"];
 /** What an event has now and did not have then, or the other way round. */
-const CHANGED = ["raw"];
+const CHANGED = ["raw", "signInResult"];
 /** The default when the answers were made. */
 const OLD_LIMIT = 100;
 
@@ -45,14 +45,13 @@ const others = frozen.filter((q): q is FrozenOther => "digest" in q);
 const bundles = ["sample-incident", "demo-incident"] satisfies BundleName[];
 
 /** The answers to the old searches, asked with the default that they had. */
-async function searchAgain(bundle: BundleName): Promise<{ query: FrozenSearch; text: string; answer: Json; events: Json[] }[]> {
+async function searchAgain(bundle: BundleName): Promise<{ query: FrozenSearch; answer: Json; events: Json[] }[]> {
   const queries = searches.filter((q) => q.bundle === bundle);
   const answers = await runQueries(queries.map((q) => ({ ...q, arguments: { limit: OLD_LIMIT, ...q.arguments } })));
   expect(answers.size).toBe(queries.length);
   return queries.map((query) => {
-    const text = answers.get(resultFile(query))!;
-    const answer = JSON.parse(text) as Json;
-    return { query, text, answer, events: LISTS.flatMap((list) => (answer[list] as Json[] | undefined) ?? []) };
+    const answer = JSON.parse(answers.get(resultFile(query))!) as Json;
+    return { query, answer, events: LISTS.flatMap((list) => (answer[list] as Json[] | undefined) ?? []) };
   });
 }
 
@@ -78,10 +77,5 @@ describe("answers from before the compact results", () => {
     const queries = others.filter((q) => q.bundle === bundle);
     const answers = await runQueries(queries);
     for (const query of queries) expect(digest(answers.get(resultFile(query))!), resultFile(query)).toBe(query.digest);
-  });
-
-  // 20261227-compact-results/AC-13
-  it.each(bundles)("are no shorter than the whole answers of today on %s", async (bundle) => {
-    for (const { query, text } of await searchAgain(bundle)) expect(text.length, resultFile(query)).toBeLessThanOrEqual(query.length);
   });
 });

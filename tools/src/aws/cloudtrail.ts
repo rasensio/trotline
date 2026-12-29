@@ -32,7 +32,7 @@ import {
 import { ACTS_ON_CALLER, ROLE_CALLS, USER_CALLS } from "./iam-calls.js";
 
 const ARN_ACCOUNT = /^arn:aws[a-z-]*:[^:]*:[^:]*:(\d{12}):/;
-const SIGN_IN = "signin.amazonaws.com";
+export const SIGN_IN = "signin.amazonaws.com";
 const IAM = "iam.amazonaws.com";
 
 type ApiKind = Pick<ApiActivity, "activity_id" | "activity_name" | "type_uid">;

@@ -11,7 +11,7 @@ import { SEVERITY_NAMES } from "../severity.js";
 import type { EventClass } from "../event-classes.js";
 import type { ActivityEvent, DnsQuery, EvidenceSource, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
-import { accessKeyOf, callClassOf, errorCodeOf, instanceOf, keyOf, severityLevelOf } from "./event-values.js";
+import { accessKeyOf, callClassOf, errorCodeOf, instanceOf, keyOf, severityLevelOf, signInResultOf } from "./event-values.js";
 import {
   CLOUDTRAIL_FIELDS,
   CONNECTION_FIELDS,
@@ -30,10 +30,12 @@ const startOf = ({ scope, id }: LoadedRecord, eventClass: EventClass, source: Ev
 export function toCallEvent(record: LoadedRecord): ActivityEvent {
   const { values, gaps } = withGaps(record, CLOUDTRAIL_FIELDS);
   const { actor, recipientAccountId, ...call } = values;
+  const signInResult = signInResultOf(record);
   return {
     ...startOf(record, callClassOf(record), "cloudTrail"),
     ...call,
     errorCode: errorCodeOf(record),
+    ...(signInResult && { signInResult }),
     actor,
     accessKeyId: accessKeyOf(record),
     recipientAccountId,

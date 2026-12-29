@@ -44,6 +44,9 @@ export interface ReturnedEvent {
   raw: Record<string, unknown>;
 }
 
+/** Whether a sign-in failed. "unclear" when the record shows neither a failure nor a success. */
+export type SignInResult = "failed" | "succeeded" | "unclear";
+
 /**
  * An event of any class, in a search over all of them.
  *
@@ -65,6 +68,8 @@ export interface ActivityEvent extends ReturnedEvent {
   userAgent?: string;
 
   // Sign-ins, API activity, user changes and role changes.
+  /** Only for events from the sign-in service. A failed sign-in can lack an `errorCode`. */
+  signInResult?: SignInResult;
   eventCategory?: string;
   readOnly?: boolean | GapWords;
   /** Access key id used, if present. */

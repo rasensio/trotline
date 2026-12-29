@@ -155,11 +155,9 @@ are known.
   Assume a credential may be compromised even when authentication succeeds.
 - Failed calls are evidence, not noise — they often reveal an actor probing for
   permissions they do not have. A call failed when it has an `errorCode` (e.g.
-  AccessDenied), or when it is a sign-in event (`signin.amazonaws.com`) whose
-  `responseElements` in `raw` says `Failure`. A missing `errorCode` alone does not
-  prove that a sign-in succeeded: it succeeded only when `responseElements` says
-  `Success` and there is no `errorCode`. When it shows neither a failure nor
-  `Success`, the result is unclear; say so.
+  AccessDenied), or when its `signInResult` is `failed`. A missing `errorCode` alone
+  does not prove that a sign-in succeeded: it succeeded only when `signInResult` is
+  `succeeded`. When it is `unclear`, the record shows neither; say so.
 - Absence of a log source is a visibility gap to surface, never silent proof that
   nothing happened.
 - Determine tool availability by calling the tool, not by memory of a past failure.
@@ -656,10 +654,9 @@ from where.
 - **Source IP** — where it came from.
 - **Event** — the CloudTrail event name.
 - **Region** — the AWS region.
-- **Result** — `denied` for a failed call: one with an `errorCode`, or a sign-in
-  event (`signin.amazonaws.com`) whose `responseElements` in `raw` says `Failure`,
-  even without an `errorCode`. `unknown` for a sign-in event that shows neither a
-  failure nor `Success`. `success` for every other call.
+- **Result** — `denied` for a failed call: one with an `errorCode`, or one whose
+  `signInResult` is `failed`, even without an `errorCode`. `unknown` for a sign-in
+  whose `signInResult` is `unclear`. `success` for every other call.
 - **Tactic** — the TTC/MITRE tactic this event maps to, if any.
 - **Notes** — what this step means in the narrative.
 
