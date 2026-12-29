@@ -19,9 +19,11 @@ evaluation/
   reference-queries.ts      # the queries behind those answers
   reference-results.ts      # runs the queries and compares the answers
   update-reference-results.ts   # rewrites the answers (npm run reference:update)
+  before-neutral-names/     # answers from before the tools got neutral names, never rewritten
   large-bundle.ts           # generates and measures 500,000 events (npm run benchmark)
   __tests__/score.test.ts   # locks in scorer behavior
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
+  __tests__/before-neutral-names.test.ts   # compares today's answers with those from before
   __tests__/large-bundle.test.ts        # checks the generator with a small bundle
   README.md
 ```
@@ -119,6 +121,13 @@ npm run reference:update
 
 If you add a tool or a parameter, the test fails until `reference-queries.ts` has a
 query that uses it.
+
+### Answers from before the neutral names
+
+`before-neutral-names/` holds what the same queries, and the tour in `demo/`, answered before
+the tools and filters got neutral names: the record IDs, counts and groups. A test translates
+each old query to the names of today and compares. No command writes these files again, and
+nobody should edit them: they prove that the rename lost no record.
 
 ## Adding a scenario
 

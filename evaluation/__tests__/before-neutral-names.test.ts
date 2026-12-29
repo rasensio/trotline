@@ -1,0 +1,113 @@
+/**
+ * Compares today's answers with those from before the tools got neutral names.
+ *
+ * The files in evaluation/before-neutral-names/ were made once, at 4af896f. No command writes
+ * them again, so they still prove that the new names find the same records.
+ */
+
+import { spawnSync } from "node:child_process";
+import { cpSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { compileCopy, ROOT } from "../../tools/src/__tests__/compiled-server.js";
+import { runQueries } from "../reference-results.js";
+import type { BundleName, ReferenceQuery } from "../reference-queries.js";
+
+const FROZEN = "evaluation/before-neutral-names";
+
+interface Group {
+  key: string;
+  count: number;
+  gap?: string;
+  outOfScope?: number;
+  blocked?: number;
+}
+
+/** The parts of an answer that the new names must not change. */
+interface Parts {
+  /** The records in their order. A resource has no original record, so it has its own ID. */
+  ids?: string[];
+  count?: number;
+  total?: number;
+  groups?: Group[];
+  found?: boolean;
+  original?: string;
+  techniques?: string[];
+}
+
+interface Frozen extends ReferenceQuery {
+  answer: Parts;
+}
+
+interface Answer {
+  events?: { original: { id: string } }[];
+  findings?: { original: { id: string } }[];
+  records?: { id?: string; original?: { id: string } }[];
+  count?: number;
+  total?: number;
+  buckets?: Group[];
+  found?: boolean;
+  original?: string;
+  techniques?: { id: string }[];
+  technique?: { id: string };
+}
+
+function partsOf(a: Answer): Parts {
+  const records: { id?: string; original?: { id: string } }[] | undefined = a.events ?? a.findings ?? a.records;
+  const techniques = a.techniques ?? (a.technique && [a.technique]);
+  return {
+    ...(records && { ids: records.map((r) => (r.original?.id ?? r.id)!) }),
+    ...(a.count !== undefined && { count: a.count }),
+    ...(a.total !== undefined && { total: a.total }),
+    ...(a.buckets && { groups: a.buckets }),
+    ...(a.found !== undefined && { found: a.found, ...(a.original !== undefined && { original: a.original }) }),
+    ...(techniques && { techniques: techniques.map((t) => t.id) }),
+  };
+}
+
+type Call = Pick<ReferenceQuery, "tool" | "arguments">;
+
+/** An old call in the names of today. */
+function translate(tool: string, args: Record<string, unknown>): Call {
+  return { tool, arguments: args };
+}
+
+const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];
+
+describe("answers from before the neutral names", () => {
+  it("are all there", () => {
+    expect(frozen).toHaveLength(211);
+    expect(new Set(frozen.map((q) => q.tool)).size).toBe(9);
+  });
+
+  // 20261227-neutral-tools/AC-23
+  it.each(["sample-incident", "demo-incident"] satisfies BundleName[])("are the same for each query on %s", async (bundle) => {
+    const queries = frozen.filter((q) => q.bundle === bundle);
+    // The old tool is in the name, because two old queries can become the same new one.
+    const answers = await runQueries(
+      queries.map((q) => ({ bundle, name: `${q.tool}-${q.name}`, ...translate(q.tool, q.arguments) })),
+    );
+    expect(answers.size).toBe(queries.length);
+    const now = [...answers.values()].map((text) => partsOf(JSON.parse(text) as Answer));
+    queries.forEach((q, i) => expect(now[i], `${q.tool} ${q.name}`).toEqual(q.answer));
+  });
+});
+
+describe("the tour", () => {
+  let copy: string;
+  beforeAll(() => {
+    copy = compileCopy("trotline-tour");
+    cpSync(join(ROOT, "demo"), join(copy, "demo"), { recursive: true });
+  }, 120_000);
+  afterAll(() => rmSync(copy, { recursive: true, force: true }));
+
+  // 20261227-neutral-tools/AC-21
+  it("runs to its end and reports the same facts", () => {
+    const tour = spawnSync(process.execPath, ["demo/tour.mjs", "--no-pause"], { cwd: copy, encoding: "utf8" });
+    expect(tour.stderr).toBe("");
+    expect(tour.status).toBe(0);
+    // The lines that show a query have the names of today.
+    const facts = (text: string) => text.split("\n").filter((line) => !line.startsWith("  > "));
+    expect(facts(tour.stdout)).toEqual(facts(readFileSync(join(FROZEN, "tour.txt"), "utf-8")));
+  });
+});

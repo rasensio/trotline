@@ -1,0 +1,103 @@
+
+Trotline demo: the alert at Riverbend Supply
+Riverbend Supply is a fictional company. This tour is scripted and uses no AI:
+it shows the tools and the six-phase method the AI agent follows.
+
+=== PHASE 1: CASE INTAKE ===
+  > list_findings 
+    severity  region     finding
+    8         us-west-2  A cryptocurrency domain was queried by an EC2 instance.
+    5         us-east-1  Unusual console sign-in.
+    2         us-east-1  Sign-in from a new address.
+
+  The case: i-0demo00000000001 in account 444455556666 looked up a cryptocurrency domain.
+  Question: did someone in the company start this, or is it an intruder?
+
+=== PHASE 2: ENVIRONMENT BASELINE ===
+  > query_state kind=iam-users
+    user            who                                      MFA
+    dana.reyes      employee, IT administrator               yes
+    lee.morgan      employee, developer                      yes
+    sam.okafor      employee, sales analyst                  yes
+    vendor.support  contractor, engagement ended 2026-03-31  NO
+  > query_state kind=ec2-instances
+    instance            region     type         started
+    i-0demo0000000web1  us-east-1  t3.large     2026-08-04T12:00:00Z
+    i-0demo00000000001  us-west-2  g5.12xlarge  2026-11-17T21:33:29Z
+    i-0demo00000000002  us-west-2  g5.12xlarge  2026-11-17T21:33:38Z
+    i-0demo00000000003  us-west-2  g5.12xlarge  2026-11-17T21:33:48Z
+
+  Normal is one small server in us-east-1. 3 large GPU servers in another region are not.
+
+=== PHASE 3: INDICATOR ANALYSIS ===
+  > evidence_search eventName=RunInstances
+  vendor.support started it, using key AKIAEXAMPLE0VENDOR01 from 203.0.113.88.
+
+  > evidence_search eventName=ConsoleLogin
+    user            failed  succeeded  MFA  addresses
+    dana.reyes      0       2          yes  192.0.2.10
+    lee.morgan      0       2          yes  192.0.2.10
+    sam.okafor      2       2          yes  192.0.2.10, 192.0.2.201
+    vendor.support  14      1          NO   198.51.100.77
+
+  Unauthorized: vendor.support. 14 failed passwords, then a success at 21:18:00 UTC without MFA.
+  Benign: sam.okafor. 2 failed passwords from a new address look similar, but the
+  sign-in used MFA and the activity after it was the person's usual reports.
+
+=== PHASE 4: SCOPE DETERMINATION ===
+  > evidence_search principal=user/vendor.support
+  62 actions after the break-in, 5 of them refused:
+    time          refused action  region     reason
+    21:21:25 UTC  ListAccounts    us-east-1  AccessDenied
+    21:21:34 UTC  CreateUser      us-east-1  AccessDenied
+    21:21:45 UTC  StopLogging     us-east-1  AccessDenied
+    21:33:52 UTC  RunInstances    eu-west-1  Client.VcpuLimitExceeded
+    21:33:59 UTC  RunInstances    eu-west-1  Client.VcpuLimitExceeded
+  A new access key, AKIAEXAMPLE0VENDOR01, was created at 21:22:00 UTC: a second way in.
+
+  > s3_access_search sourceIP=203.0.113.88
+  40 files, 261 MB, read from riverbend-customer-exports.
+
+  > dns_search contains=pool.coinmine.example
+  > network_search sourceIP=10.40.2.21
+  > network_search sourceIP=10.40.2.22
+  > network_search sourceIP=10.40.9.23
+  3 servers looked up pool.coinmine.example. Network logs cover 2 of them.
+
+  > query_state kind=s3-buckets
+  What the logs cannot show
+    ! riverbend-finance-archive: the intruder inspected it, but file access is not logged. Reads cannot be ruled out.
+    ! i-0demo00000000003: no flow logs, so its connections are unknown.
+
+=== PHASE 5: TRIAGE ASSESSMENT ===
+  > catalog_lookup event=signin:ConsoleLogin
+  > catalog_lookup event=iam:CreateAccessKey
+  > catalog_lookup event=s3:GetObject
+  > catalog_lookup event=ec2:RunInstances
+    event                candidate techniques
+    signin:ConsoleLogin  T1538
+    iam:CreateAccessKey  T1098.001
+    s3:GetObject         T1530.A001
+    ec2:RunInstances     T1496.A008, T1578.002
+  The catalog lists candidates. Choosing the ones the evidence supports is the
+  agent's job, and the analyst's to check.
+
+  Severity:   CRITICAL (customer data read, access still active)
+  Confidence: HIGH for the intrusion. UNKNOWN for the gaps above.
+  Cause:      guessed password on an old contractor account that had no MFA.
+
+=== PHASE 6: DOCUMENTATION & HANDOFF ===
+  DRAFT FINDING (scripted demo, not reviewed by a person)
+
+  At 21:18:00 UTC someone signed in as vendor.support after 14 failed
+  passwords. They created a new access key, read 40 files (261 MB) from
+  riverbend-customer-exports, and started 3 GPU servers that contacted
+  a mining pool.
+
+  Do now      Disable vendor.support and its access key. Isolate, then stop, the 3 servers.
+  This week   Require MFA. Turn on the missing file-access and network logs.
+  Later       Remove accounts when contracts end. Alert on unused accounts.
+
+  Trotline only reads evidence. A person decides and acts.
+
+  Next: let the AI agent investigate the same evidence. See demo/README.md.

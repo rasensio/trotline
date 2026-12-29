@@ -2,7 +2,7 @@
 
 Every task leaves the build and all tests passing, and changes no file under `evidence/`. Each task includes its tests, and updates every place that uses a name it changes: the prompts, the tour, the mapping document, the benchmark and the stored results. Tasks run in order, because most of them change `tools/src/tools.ts`.
 
-- [ ] T1: Freeze the answers of all reference queries and the output of the tour from before the change, with a test that runs each query and the tour again and compares (AC-21, AC-23)
+- [x] T1: Freeze the answers of all reference queries and the output of the tour from before the change, with a test that runs each query and the tour again and compares (AC-21, AC-23)
 - [ ] T2: Refuse unknown arguments in every tool (AC-3)
 - [ ] T3: Return the OCSF level of a finding with the unchanged score beside it, filter and order by level, count the findings of unknown severity that were left out, and document the conversion table (AC-16, AC-17, AC-18, AC-19)
 - [ ] T4: Replace `query_state` by `inventory_search` with the five neutral types, keep the name of the source on each record, and document the table of types (AC-1, AC-14, AC-15)
