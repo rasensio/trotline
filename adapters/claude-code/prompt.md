@@ -73,7 +73,8 @@ You investigate through a read-only tool server. You never mutate account state.
 - `list_sources` — list every source of evidence: each log, the findings and the resource
   snapshot, with its scopes, time range, number of events and missing fields. `state` tells
   an `available` source from one that is `empty`, `absent` or `failed`. These three are
-  visibility gaps, and `not known` is not zero. It takes no argument.
+  visibility gaps, and `not known` is not zero. It has no `coverage`: each entry gives the
+  counts of records that could not be read or have no usable time. It takes no argument.
 - `evidence_search` — search every class of event at once: `sign-in`, `api-activity`,
   `user-change`, `role-change`, `data-access`, `dns-lookup` and `network-connection`.
   Filter by time window, `classes`, operation, service, actor, source IP, region,

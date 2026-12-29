@@ -127,6 +127,7 @@
 **Decided:** added two MODIFIED blocks to the spec delta in `requirements.md`, which change "nine" to "ten" and nothing else. No criterion changes. The close-out folds them into the spec.
 **Type:** interpretation
 **Why:** this change makes both sentences untrue, and the spec is changed only by folding a delta. To switch, take the two blocks out.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 16. No blog post files — release-post
 
@@ -135,3 +136,17 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
+
+## 17. Three sentences of the spec need an amendment — spec-delta
+
+**Source:** code-review F4 and F5; aidlc-requirements, "Amending a Completed Phase"
+**Instruction:** "A completed phase's artifact is changed **only through an amendment**." and, from testing onwards, "it requires `--confirm`, which only a person can give".
+**Decided:** replaces entry 15, whose edit was the wrong route. `requirements.md` is as the requirements phase left it, so the spec will keep three sentences that this change makes untrue:
+
+- `.aidlc/specs/agent-instructions.md`, "Claude Code is the only supported host": the adapter offers "the nine `sec_tools` tools".
+- `.aidlc/specs/reference-results.md`, "Detect changes in tool answers": the repository stores the output of "all nine tools".
+- `.aidlc/specs/evidence-access.md`, "Count records that could not be read": "every answer from that source includes `coverage`". `list_sources` gives the same counts in the entry of each source, and never has `coverage`.
+
+**Type:** open-question
+**Why:** no code, answer, guide or prompt is affected. The guides and the prompt already say the right thing, and only the spec would be out of date. Only a person can confirm an amendment now.
+**To switch:** confirm an amendment of `requirements.md` that retires no criterion, has `Reopens: none`, and adds three `MODIFIED` blocks to the spec delta. Two change "nine" to "ten" (`Base: a7e7ad5a` and `Base: 6655bbe0`). The third adds to its requirement: "`list_sources` has no `coverage` and gives the counts in the entry of each source, also when they are zero." If the answer is no, the three sentences stay and need a roadmap item. The recommendation is the amendment.

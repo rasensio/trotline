@@ -855,7 +855,8 @@ whatever the filters:
 | `noUsableTime` | Records without a time, or with one that cannot be read. | Yes, when no time filter is set |
 
 `coverage` never quotes a record. Without it, every record in the files of the source was read and
-has a usable time. It does not say that the files hold everything that happened.
+has a usable time. It does not say that the files hold everything that happened. Only `list_sources`
+never has `coverage`: it gives these counts in the entry of each source instead.
 
 ## Which gaps are listed
 

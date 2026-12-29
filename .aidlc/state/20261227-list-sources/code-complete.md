@@ -35,7 +35,7 @@ On macOS with Node 24.15.0:
 - **Type check and tests:** both pass after T6, 2,344 tests in 62 files. Before the change there were 2,216 in 58.
 - **Tests that ran out of time:** in two later runs, existing tests reached their limit of 5 seconds while other work was using the processor: three in one run, one in the other. They passed when run again. The one that failed twice, about `classes` in `reference-results.test.ts`, was timed five times on the code from before the change and five times on this one, in turns: 0.7 to 4.8 seconds before, 0.6 to 4.7 after. So this change is not the cause, but the test can fail on a busy machine. The failure at T1 was probably the same, which is not proven.
 - **The nine other tools:** their names, descriptions and filters, as a client gets them, are equal to those of `8daab12`. No stored result of them changed.
-- **500,000 events:** `list_sources` answers in 0.02 to 0.12 seconds. Two of three runs of `npm run benchmark` met every target, with 6.2 and 7.4 seconds for loading. The first missed the target for searches while other work was using the processor. `docs/ARCHITECTURE.md` has all three.
+- **500,000 events:** `list_sources` answers in 0.02 to 0.12 seconds. Two of three runs of `npm run benchmark` met every target, with 6.2 and 7.4 seconds for loading. The other one missed the target for searches, with 5.7 seconds, while other work was using the processor. `docs/ARCHITECTURE.md` has all three.
 - **Evidence and packages:** no file under `evidence/`, and neither `package.json` nor `package-lock.json`, differs from `8daab12`.
 
 ## Not checked yet
@@ -49,4 +49,4 @@ On macOS with Node 24.15.0:
 
 ## For the deployment phase
 
-`.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md` still say nine tools. The spec delta covers them since the review phase (entry 15 in `unattended-stops.md`), and the close-out folds it.
+`.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md` still say nine tools. The spec delta does not cover them. Entry 17 in `unattended-stops.md` asks a person about it.

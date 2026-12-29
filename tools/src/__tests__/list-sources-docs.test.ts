@@ -32,4 +32,22 @@ describe("the documents and prompts", () => {
   ])(`%s counts ten: "%s" (${AC})`, (file, count) => {
     expect(oneLine(file)).toContain(count);
   });
+
+  // The name alone proves nothing here: the manual held it before, as a tool still to come.
+  it(`the manual lists the tool as available today (${AC}, code-review F2)`, () => {
+    const manual = read("docs/product/manual.html");
+    expect(manual).toContain('<td data-l="Tool today"><code>list_sources</code></td>');
+    expect(manual).not.toContain('<td data-l="Tool today">Not available</td>');
+  });
+
+  it.each([
+    ["README.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
+    ["workflow/README.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
+    ["docs/ocsf-aws-mapping.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
+    ["docs/ARCHITECTURE.md", "`list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
+    ["workflow/system-prompt.md", "It has no `coverage`: each entry gives the counts of records that could not be read or have no usable time."],
+    ["adapters/claude-code/prompt.md", "It has no `coverage`: each entry gives the counts of records that could not be read or have no usable time."],
+  ])("%s says where the counts are, as this tool has no `coverage` (code-review F4)", (file, text) => {
+    expect(oneLine(file)).toContain(text);
+  });
 });

@@ -30,8 +30,9 @@ Whatever runs this instance does these, not the review session.
 1. Bring the branch up to date with `main`. When this plan was written, `main` was three commits ahead, at `75f52db`. They change only files under `.aidlc/`, and a trial merge had no conflict.
 2. Open the pull request from `feat/20261227-list-sources` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on GitHub.
-4. Merge. No question to a person is open.
-5. At the close-out, fold the spec delta. It adds one requirement and corrects the number of tools in two others.
+4. Wait until a person has answered entry 17 in `unattended-stops.md`: whether to amend the spec delta, so that three sentences of the spec are corrected. The recommendation is yes.
+5. Merge.
+6. At the close-out, fold the spec delta. It adds one requirement, and corrects the three others only if the amendment was made.
 
 If "Build and test" fails only because tests ran out of time, run it again before looking for a fault. Existing tests did so on a busy laptop, see `test-results.md`. If a later merge fails the test that the generated prompt is up to date, run `adapters/claude-code/compose-prompt.sh` and commit the result.
 
@@ -50,18 +51,20 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 | Check | State |
 |---|---|
 | Build and tests on macOS (Node 24) and Linux (Node 22) | passed in testing, `test-results.md`; see `code-review.md` for the final code |
-| 500,000 events within the targets | yes, in the second run of testing: loading 6.7 seconds, slowest search 0.36. At least one earlier run, on a busy laptop, missed the target for searches; `docs/ARCHITECTURE.md` describes it |
+| 500,000 events within the targets | yes, in three of five runs: two of three in implementation (`docs/ARCHITECTURE.md`) and the second of two in testing (`test-results.md`). One run missed the target for searches on a busy laptop, and the figures of another were not kept. See `code-review.md` for the run in review |
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | Check passes on GitHub | not seen yet; needs the pull request |
 | A real session with the new tool | not done. How a model reads the list is left to the evaluation runs of Stage 4 |
+| Questions to a person | one, entry 17 in `unattended-stops.md` |
 | Deferred tasks | none in `tasks.md` |
 
 ## Docs
 
 - Updated during implementation: `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `docs/product/manual.html`, `docs/product/architecture.html`, `workflow/README.md`, `workflow/system-prompt.md`, and the Claude Code adapter with its generated prompt.
-- Checked at the start of the review: no guide still counts nine tools.
+- Changed again in review: `README.md`, `workflow/README.md`, `workflow/system-prompt.md`, the generated prompt, `docs/ARCHITECTURE.md` and `docs/ocsf-aws-mapping.md` say that `list_sources` has no `coverage` and where its counts are.
+- Checked in review: no guide still counts nine tools.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 

@@ -144,6 +144,7 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
+  `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
 - **What evidence there is.** `list_sources` has an entry for each source: every log, the findings
   and the snapshot of resources. It tells four states apart: `available`, `empty`, `absent` and
   `failed`. The backend says what it found, and only the tool decides that a source is empty. So a
@@ -293,7 +294,7 @@ seconds once the evidence is loaded, and every time under 0.12 seconds. To make 
 missing fields of each source are counted at loading, which takes about 0.7 seconds more of
 processor time. Three runs of `npm run benchmark` followed on 2026-12-29, on the same machine. In two
 of them, loading took 6.2 and 7.4 seconds and the slowest search 1.28 and 0.39 seconds, and memory
-reached 1.2 GB. The third missed the target for searches: loading took 56.7 seconds and the slowest
+reached 1.2 GB. The other one missed the target for searches: loading took 56.7 seconds and the slowest
 search 5.7 seconds. Other work was using the processor then, and the code from before the change
 loaded just as slowly at that time.
 

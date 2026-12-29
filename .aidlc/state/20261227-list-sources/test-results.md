@@ -28,7 +28,7 @@ Source test files are under `tools/src/__tests__/`, and `large-bundle.test.ts` i
 | `npx tsc --noEmit`, macOS, Node 24.15.0 | passes |
 | `npm test`, macOS | 2,358 tests in 63 files, all pass with `--testTimeout=60000`. With the normal limit of 5 seconds, two of five runs passed all of them |
 | Build and `npm test`, Linux, Node 22.24.0 (`node:22` container, without root) | passes: 2,357 and 1 skipped |
-| `npm run benchmark` | every target met in the second run: loading 6.7 seconds, slowest search 0.36 seconds |
+| `npm run benchmark` | two runs. The second met every target: loading 6.7 seconds, slowest search 0.36 seconds. The figures of the first were not kept, so it counts as not met |
 | `npm audit` | 0 vulnerabilities |
 | Built server over stdio, both bundles | ten tools; all six sources available, with the numbers of the requirements |
 | The nine tools of `main`, as a client gets them | equal in name, description and schema |
