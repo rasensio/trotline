@@ -1,0 +1,13 @@
+id: sigma-suggestions
+type: module
+name: Suggestions from Sigma rules
+description: "npm run catalog:suggest reads local Sigma rule files and writes suggested pack entries
+  for CloudTrail events to a new file, with reviewed: false. sigma-files.ts reads and parses the
+  files as data and is the only file that imports yaml. sigma-rule.ts evaluates the condition of one
+  rule into ways to match, so excluded events are not suggested. suggest.ts compares with the packs,
+  joins, prints and writes. The server loads none of it; sigma-suggest.test.ts guards that."
+confidence: 0.9
+source: catalog/suggest.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T22:15:25.719Z

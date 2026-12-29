@@ -1,0 +1,4 @@
+from: sigma-suggestions
+to: adr-0001-yaml-package
+type: implements
+lastVerified: 2026-12-29T22:16:03.061Z

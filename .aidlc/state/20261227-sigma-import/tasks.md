@@ -7,7 +7,7 @@ Each task ends with a passing `npm run build` and `npm test`, and one commit. De
 - [x] T3: Read the events and techniques of one Sigma rule (AC-4, AC-5, AC-8, AC-10)
 - [x] T4: Find, read and parse rule files safely, with the package `yaml` (AC-13, AC-15, AC-27)
 - [x] T5: Write the suggestions with `npm run catalog:suggest`, and list what was skipped (AC-1, AC-2, AC-3, AC-6, AC-7, AC-9, AC-11, AC-12, AC-14, AC-16, AC-17)
-- [ ] T6: Describe the command, the review and the text for `NOTICE` (AC-1, AC-21, AC-22, AC-24)
+- [x] T6: Describe the command, the review and the text for `NOTICE` (AC-1, AC-21, AC-22, AC-24)
 
 ## Notes
 

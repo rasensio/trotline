@@ -9,7 +9,8 @@
  *   20261227-mapping-packs/AC-6,
  *   20261227-mapping-packs/AC-12, 20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14,
  *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24,
- *   20261227-sigma-import/AC-20, 20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23
+ *   20261227-sigma-import/AC-1, 20261227-sigma-import/AC-20, 20261227-sigma-import/AC-21,
+ *   20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23, 20261227-sigma-import/AC-24
  */
 
 import { createHash } from "node:crypto";
@@ -17,6 +18,8 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
+import { MAX_FILE_KB } from "../../../catalog/sigma-files.js";
+import { readArguments } from "../../../catalog/suggest.js";
 import type { Catalog, MappingEntry, MappingPack, SigmaSource } from "../../../catalog/types.js";
 import { noticeProblems, packProblems, repeatedLinks } from "./check-packs.js";
 import { read } from "./imports.js";
@@ -55,6 +58,15 @@ describe("every pack in catalog/", () => {
 
   it.each(packs)(`is attributed in NOTICE when it has links from Sigma rules: %s (${sigma(23)})`, (file, pack) => {
     expect(noticeProblems(file, pack, read("NOTICE"))).toEqual([]);
+  });
+});
+
+describe("the repository", () => {
+  it(`holds no Sigma rule outside the made-up ones of the tests, and no link from one (${sigma(24)})`, () => {
+    expect(packs.flatMap(([, { entries }]) => entries).filter((entry) => "sigmaRules" in entry || "reviewed" in entry)).toEqual([]);
+    const files = readdirSync(CATALOG, { recursive: true, encoding: "utf8" });
+    expect(files.filter((file) => /\.ya?ml$/i.test(file))).toEqual([]);
+    expect(read("NOTICE")).not.toContain("Detection Rule License");
   });
 });
 
@@ -105,6 +117,39 @@ describe("the documents", () => {
     for (const part of ["Write it the same in every entry: here, letter case matters.", "A source has one pack, and can have a second one for its links from Sigma rules. No link is in both"]) {
       expect(readme).toContain(part);
     }
+  });
+
+  it(`show the command for Sigma rules, its arguments and what it skips (${sigma(1)})`, () => {
+    const readme = flat("catalog/README.md");
+    const [, example] = readme.match(/npm run catalog:suggest -- (.*?) ```/)!;
+    expect(readArguments(example.split(" "))).toMatchObject({ paths: [expect.any(String)], out: "aws-sigma.json", license: "DRL-1.1" });
+    for (const part of ["`--rules-url <address>`", `larger than ${MAX_FILE_KB} KB`, "revoked, deprecated or not in ATT&CK", "It uses no network and downloads no rules"]) {
+      expect(readme).toContain(part);
+    }
+  });
+
+  it(`describe the review of a suggestion, and where the file goes (${sigma(21, 22)})`, () => {
+    const readme = flat("catalog/README.md");
+    for (const part of [
+      "Sigma tags describe what a rule detects, not what a single event means.", "So many suggestions are poor, and you have to reject them.",
+      "Ask whether the event alone, without the other conditions of the rule, fits the technique.", "**Write the reason**",
+      'change `"reviewed": false` to `"reviewed": true`', "Move it to `catalog/packs/aws-sigma.json`", "Do not put a link into both",
+      "| `reviewed` | With `sigmaRules` |", "| `sigmaRules` | Only for a link from Sigma rules |",
+    ]) {
+      expect(readme).toContain(part);
+    }
+    for (const file of ["README.md", "docs/ARCHITECTURE.md"]) {
+      expect(flat(file)).toContain("can have a second one for");
+      expect(flat(file)).toContain("npm run catalog:suggest");
+      expect(flat(file)).not.toContain("one per source");
+    }
+  });
+
+  it(`have the text for NOTICE, which the check accepts (${sigma(24)})`, () => {
+    const [, text] = read("catalog/README.md").match(/```text\n(Detection Rule License[\s\S]*?)```/)!;
+    const pack: MappingPack = { description: "", license: "DRL-1.1", entries: [{ ...aws.entries[0], sigmaRules: [] }] };
+    expect(noticeProblems("packs/aws-sigma.json", pack, `${read("NOTICE")}\n\n${text}`)).toEqual([]);
+    expect(noticeProblems("packs/aws-sigma.json", pack, read("NOTICE"))).toHaveLength(1);
   });
 
   it.each(["catalog/README.md", "README.md", "docs/ARCHITECTURE.md", "docs/ocsf-aws-mapping.md"])(`say in %s where the links are, and what the new parts of an answer mean (${ac(16)})`, (file) => {
