@@ -109,6 +109,7 @@
 **Decided:** ran `adapters/claude-code/start.sh` twice on the synthetic demo bundle, for Phase 1 only. No credential was read, copied or changed.
 **Type:** interpretation
 **Why:** the maintainer allowed checks by hand with the Claude login on this laptop for the autopilot run (2026-12-28). The evidence is made up. The cost was about 0.73 USD.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 14. The session ends after testing — phase-end-turn
 
@@ -117,3 +118,19 @@
 **Decided:** ran the transition to review and ended the session.
 **Type:** default
 **Why:** the launch prompt names one phase, testing.
+
+## 15. main is not updated in the primary checkout — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After the fetch, `main` was not behind `origin/main`, so nothing was out of date.
+
+## 16. No release blog post is written — no-blog-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
