@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { hideInJson } from "../secrets/hide.js";
+import { expectSteadySearch } from "./search-growth.js";
 import { ACCESS_KEY_ID, EXAMPLES, HARMLESS, PASSWORD, PRIVATE_KEY, SECRET_KEY, SESSION_TOKEN, WEB_TOKEN } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
@@ -132,35 +133,32 @@ describe("the text around a secret", () => {
 });
 
 describe("hostile JSON", () => {
-  const within = (json: string) => {
-    const start = performance.now();
-    const result = hideInJson(json);
-    expect(performance.now() - start).toBeLessThan(2000);
-    return result;
-  };
+  // Each text is made for a length of about one million characters, and for shorter ones.
+  const within = (jsonOf: (length: number) => string) => expectSteadySearch(hideInJson, jsonOf);
 
   it(`can be nested as deep as it likes (${ac(8)})`, () => {
-    const depth = 400_000;
-    const { hidden: counts } = within(`${"[".repeat(depth)}{"password":"${PASSWORD}"}${"]".repeat(depth)}`);
+    const { hidden: counts } = within((length) => `${"[".repeat(length * 0.4)}{"password":"${PASSWORD}"}${"]".repeat(length * 0.4)}`);
     expect(counts).toEqual({ "password or secret": 1 });
-    within(`${'{"a":'.repeat(depth / 2)}1${"}".repeat(depth / 2)}`);
-    within(JSON.stringify({ a: "[".repeat(1_000_000) }));
-    within(JSON.stringify({ a: "[".repeat(400_000) + "]".repeat(400_000) }));
+    within((length) => `${'{"a":'.repeat(length * 0.2)}1${"}".repeat(length * 0.2)}`);
+    within((length) => JSON.stringify({ a: "[".repeat(length) }));
+    within((length) => JSON.stringify({ a: "[".repeat(length * 0.4) + "]".repeat(length * 0.4) }));
   });
 
-  it.each([
-    ["pairs", `{${'"name":"password","value":"x",'.repeat(35_000)}"a":1}`],
-    ["escapes", JSON.stringify({ a: "\\".repeat(500_000) })],
-    ["quotes", JSON.stringify({ a: '"'.repeat(500_000) })],
-    ["encoded quotes", JSON.stringify({ a: "%2522".repeat(200_000) })],
-    ["tokens", JSON.stringify({ a: `${WEB_TOKEN} `.repeat(15_000) })],
-  ])(`with very many %s is searched within two seconds (${ac(8)})`, (_what, json) => {
-    within(json);
+  it.each<[string, (length: number) => string]>([
+    ["pairs", (length) => `{${'"name":"password","value":"x",'.repeat(length * 0.035)}"a":1}`],
+    ["escapes", (length) => JSON.stringify({ a: "\\".repeat(length * 0.5) })],
+    ["quotes", (length) => JSON.stringify({ a: '"'.repeat(length * 0.5) })],
+    ["encoded quotes", (length) => JSON.stringify({ a: "%2522".repeat(length * 0.2) })],
+    ["tokens", (length) => JSON.stringify({ a: `${WEB_TOKEN} `.repeat(length * 0.015) })],
+  ])(`with very many %s is searched within two seconds (${ac(8)})`, (_what, jsonOf) => {
+    within(jsonOf);
   });
 
   it(`with JSON inside JSON many times over is searched within two seconds (${ac(8)})`, () => {
-    let json = JSON.stringify({ name: "password", value: "x".repeat(1000) });
-    while (json.length < 1_000_000) json = JSON.stringify({ name: "a", value: json });
-    within(json);
+    within((length) => {
+      let json = JSON.stringify({ name: "password", value: "x".repeat(1000) });
+      while (json.length < length) json = JSON.stringify({ name: "a", value: json });
+      return json;
+    });
   });
 });
