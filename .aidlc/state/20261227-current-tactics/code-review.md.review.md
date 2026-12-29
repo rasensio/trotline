@@ -17,21 +17,21 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The check of the answer keys parses every file in the folder as JSON [minor] [open]
+## F2: The check of the answer keys parses every file in the folder as JSON [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/current-tactics.test.ts:95-96, with `filesIn` at :34-38
 - **Issue:** Unconfirmed: no check result shows this; `npm test` with a file `.DS_Store` in `evaluation/answer-keys/` settles it. `KEYS` is every file under `evaluation/answer-keys/`, and `keyIn` passes each to `JSON.parse`. A file that is not an answer key fails the test "has only current techniques" with a JSON syntax error that says nothing about tactics. Examples are the `.DS_Store` that Finder writes on macOS, where this project is developed, or a README added to the folder later. `readdirSync` also sees files that git ignores, so the failure can appear on one machine and not in CI. The other folders that `filesIn` reads are only searched as text, so a stray file there does no harm.
 - **Suggestion:** Keep only names that end in `.json` in `KEYS`. The check "are found" already guards against an empty list. A test on a made-up list of names, citing `code-review F2`, can show it.
-- **Status:** open
+- **Status:** resolved (8049bd2). Confirmed first: with a `.DS_Store` in the folder, the old test fails with a JSON syntax error and the new one passes. The new test cites `code-review F2` and fails without the filter.
 
-## F3: The README of the sample incident still calls the stage "evasion" in its table of sources [minor] [open]
+## F3: The README of the sample incident still calls the stage "evasion" in its table of sources [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evidence/sample-incident/README.md:70
 - **Issue:** The row for `cloudtrail-mgmt.jsonl` says "Identity, discovery, persistence, escalation, evasion, model invocation, SSM pivot". Stage 5 at line 36 and the mapping at line 116 of the same file now say Defense Impairment, as AC-12 asks. The word names the same stage: turning off S3 access logging and the `StopLogging` attempt. The test for AC-12 does not see it, because `OLD_NAME` needs both words. No tool reads this file, so only a reader of the README is affected.
 - **Suggestion:** Write "impairment of logging" or "turning off logging" in place of "evasion". Or accept the risk: it is a plain word, not a tactic name. Docs only, so no test needs to show it.
-- **Status:** open
+- **Status:** resolved (8049bd2). The row says "turning off logs". Docs only, so no test can show it.
 
 ## F4: Checked: only names changed in the keys and reports, and every hunk traces [info] [open]
 - **Lens:** adversarial
