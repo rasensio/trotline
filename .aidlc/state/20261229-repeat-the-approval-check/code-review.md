@@ -34,7 +34,7 @@ Run on `42912e9`, on macOS with Node 24.15. Only records of this instance change
 |---|---|---|---|---|
 | Security | 0 | 0 | 0 | 2 |
 | Adversarial | 0 | 0 | 5 resolved | 2 |
-| Project rules | 0 | 1 resolved | 1 accepted-risk, 1 open | 2 |
+| Project rules | 0 | 1 resolved | 1 accepted-risk, 1 resolved | 2 |
 | Compliance | 0 | 0 | 0 | 2 (No pack installed) |
 
 ## Findings
@@ -55,5 +55,5 @@ Run on `42912e9`, on macOS with Node 24.15. Only records of this instance change
 | F12 | The resolved findings F2 to F5 hold against their commits and tests | adversarial | info | info |
 | F13 | Two calls that both ran with the copy are read as "the check showed nothing" | adversarial | minor | resolved (42912e9) |
 | F14 | F7 and F8 hold; the permission that F7 rests on is not in the repository | project rules | info | info |
-| F15 | Two records describe the review as finished before its second pass | project rules | minor | open |
+| F15 | Two records describe the review as finished before its second pass | project rules | minor | resolved (334de61) |
 | F16 | No pack installed | compliance | info | info |

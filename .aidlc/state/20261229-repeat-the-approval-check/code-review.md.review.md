@@ -185,7 +185,7 @@
 - **Suggestion:** None needed for the gate. The maintainer can confirm the cited permission in the pull request, so that the repository's history holds a person's word.
 - **Status:** open
 
-## F15: Two records describe the review as finished before its second pass [minor] [open]
+## F15: Two records describe the review as finished before its second pass [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-repeat-the-approval-check/unattended-stops.md, entry 14; code-review.md
@@ -193,7 +193,7 @@
   - **Entry 14** says "ended the session when the phase completed". `.aidlc/resources/rules/unattended.md`, "The log", asks for one entry per default, decision or hard stop, which means one that was taken. At 26d19f8 the phase is not complete, and a new `major` finding would send the work back to step 4.
   - **`code-review.md`** was written before step 7 of `.aidlc/skills/aidlc-code-review.md`, although step 8 comes after it. F5 needed the section "Checks on the final code", so writing it early is understandable. Step 8 asks for "a count per lens by severity and status, and one line per finding: its id, title, lens and status". The file has neither, and it describes only the first pass.
 - **Suggestion:** After this pass, rewrite `code-review.md` as step 8 says, with F1 to F16, and keep the section "Checks on the final code" under that exact title, because `deployment-record.md` points to it. Keep entry 14 only if the phase closes in that session; otherwise correct it to what happened.
-- **Status:** open
+- **Status:** resolved (334de61) — records only, so no test can show it
 
 ## F16: No pack installed [info] [open]
 - **Lens:** compliance
