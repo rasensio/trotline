@@ -122,3 +122,71 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F11: One file of 256 KB can give an output of several hundred MB, and a few such files end the run [major] [open]
+- **Lens:** security
+- **Severity:** major
+- **Section:** catalog/suggest.ts:24-27 (`MAX_LINKS`, `MAX_TAGS`, `MAX_TEXT`), 155-157 (the checks for one rule), 122 and 172-174 (`kept`), 234-238 (`jsonOf`), 244-246 (the write)
+- **Issue:** Unconfirmed: no check result shows this. I found it by reading, and the sizes are estimates. `npm run catalog:suggest -- <folder with the file below> --out o.json` settles it. The hostile files named in the brief do not include this one.
+
+  Every limit is for one rule. Nothing limits a file or a run. One rule may have 1,000 links, and each link is written with its own copy of the rule's ID, title, author, licence and reference, of up to 1,000 characters each. That is about 5 MB of output for one rule of about 6 KB.
+  - **Input:** one file of 256 KB with 45 rules for AWS CloudTrail, separated by `---`. Each rule has a title, ID, author and licence of 1,000 characters, and the titles differ in one character. It has 100 tags of active techniques, such as `attack.t1001`, and `eventSource: x.amazonaws.com` with a list of 10 made-up names in `eventName`. `--rules-url` is not given, so the reference is the ID.
+  - **Why no limit applies:** 10 events and 100 techniques are 1,000 links, which is not above `MAX_LINKS`. 100 tags are not above `MAX_TAGS`. No text is above `MAX_TEXT`. The work for the rule is a few dozen, far below `MAX_WORK`.
+  - **Result:** 45,000 copies of about 5.1 KB, so a file of about 230 MB. When `id`, `author` and `license` are aliases of the title (`title: &a …`, `id: *a`), a rule is about 2.7 KB, the file holds about 95 rules, and the output is about 480 MB.
+  - **Memory:** `kept`, which 4267178 added, holds one text of about 5 KB for each link until the run ends. That is the size of the output once more, beside the JSON text itself.
+  - **Several files:** with three such files, 768 KB in total, the JSON text is longer than the longest text that Node allows, about 512 MB. `JSON.stringify` throws "Invalid string length", or Node ends before that with "heap out of memory". No file is written and no list is printed. AC-13 asks that the command goes on with the other files.
+
+  The comment at `:24` says that the limits "keep a hostile rule from filling the disk". `test-results.md`, fault 2, counted 45 MB from one rule as a fault against AC-15. Secure defaults ask for a maximum size on every input.
+- **Suggestion:** Count what the run will write, for example the characters of the rule texts for each link, against one documented limit for the whole run, such as 20 MB. Above it, list the rule as skipped with a reason of its own, or stop with a clear message before anything is written. In `kept`, store each distinct rule text once and keep only its number with the link key and the notes. Add a test with a few rules at the limits of one rule that expects a small output file, citing `code-review F11`. Correct the comment at `:24`, and name the limit in `catalog/README.md` under "What is skipped".
+- **Status:** open
+
+## F12: Fixes of F1, F2 and F3 confirmed [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** catalog/sigma-rule.ts:62-68, 93, 114, 125, 145, 186, 244, 265; catalog/suggest.ts:41, 143-146, 234-238, 250; catalog/sigma-files.ts:48, 141-169; the tests citing `code-review F1`, `F2` and `F3`
+- **Issue:** Each fix was read in 4267178 and at HEAD, together with its test. Nothing outside `.aidlc/state/` changed after 4267178.
+  - **F1, confirmed.** `spend` counts the work before each copy or comparison: the values of a field, both sides of every pair in `both`, the parts in `either` and `noneOf`, the names for a pattern, and the exclusions for each event. `eventsOfRule` sets the count to 0 for each rule. The finding's rule adds 100,000 exclusions with the first `and`, so it is refused there. The test at `sigma-rule.test.ts:225` builds that rule and the variant with 1,000 events, and expects the skip in under 4 seconds of processor time. The brief says that the file with this test ends with out of memory on the old code, and that both rules now take 0.13 s. The test at `:241` shows that one rule does not use up the limit of the next.
+  - **F1, the part that was not done.** Errors other than a skip are still thrown. I accept the reason: by reading, no text of a rule reaches another error inside `selectedEvents`. The levels are limited to 50, and the joins are loops. F11 is an error outside it.
+  - **F1, real rules.** The brief gives the same numbers for the public SigmaHQ rules as before the fix, so the limit refuses none of them.
+  - **F2, confirmed.** `jsonOf` writes every character of the four classes as `\uXXXX` in the whole text, a character above U+FFFF as two, and keeps only the line breaks of `JSON.stringify`. The test puts U+202E, U+009B, U+007F, U+2028 and U+E0041 into the title of a rule that reaches the file, reads the file, and checks that parsing gives the title back. The brief says that it fails on the old code.
+  - **F3, confirmed for the printed text.** A rule with more than 100 techniques is skipped. `shown` cuts titles, technique IDs, words of a condition and parser messages to 200 characters. The tests check the 100 lines, the skip at 101 tags, and lines under 700 characters. By my estimate the printed lists can still be about 20 times the input (100 lines for a rule of 1.6 KB), down from about 80 times. That stays in proportion to the input, so I add no finding.
+  - **F3, confirmed for the parsed rules.** `readRules` gives each rule to `use` before the next file is read. The test deletes the second file from inside the callback and expects it as unread. What the run keeps of each rule is still not limited: see F11.
+  - **Checked again, nothing new.** The new `statSync` in `checkOptions` reads a path from the user. The command reaches the same six files and five packages. `yaml` is still pinned at 2.9.1, and `npm audit` found 0 vulnerabilities on ef11a5a. I found no secret in the diff.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** tools/src/__tests__/mapping-packs.test.ts, check-packs.ts:55, sigma-suggest.test.ts, catalog-lookup.test.ts:28, evaluation/__tests__/before-neutral-names.test.ts:20 and 145; catalog/suggest.ts:202, 208; catalog/README.md, "Reviewing suggestions"
+- **Issue:** Nothing new in this lens. The fixes of F5 to F8 are confirmed. The build, `npx tsc --noEmit` and the three shards of `npm test` ended with exit 0 on ef11a5a, with 3,273 of 3,273 tests passed.
+  - **F5, confirmed.** The first test now checks only that `catalog/` has no `.yml` file. The second builds its notice from an empty text. `vi.mock` of `catalog/packs.js` works in both older tests, because their server runs in the test's own process (`connect` in `evaluation/reference-results.ts`). The copy for the tour gets a `packs.js` with the same export. Step 5 of the README names `npm run reference:update`, which `package.json` has. Entry 18 of `unattended-stops.md` records the change to the older tests.
+  - **F5, its test.** The test that cites `code-review F5` also passes on the old code, because the fault was in other tests and not in the code under test. What shows the fix is the run in the brief: the README steps in a copy with 106 real links, then 3,275 tests passed. I accept that.
+  - **F6, confirmed.** `packProblems` reports `reviewed: true` without `sigmaRules`, and the test expects that exact message. `reviewed: false` without `sigmaRules` is still allowed, as the fixture entry `example:MarkedByHand` needs. `design.md` now says what the check cannot see.
+  - **F7, confirmed.** `checkOptions` refuses `--rules-url` when the one path is a file, the test row expects the message, and the README row says "which is a folder".
+  - **F8, confirmed.** `writeNew` is exported, and its test fails with `"w"` in place of `"wx"`. I accept the reasons for the two guards without a test.
+  - **Tracing.** Every hunk of 4267178 traces to one of F1 to F8. `kept` gives the same file as the comparison it replaced, and the test "keeps two copies of a rule once" covers it. `code-complete.md` no longer has the sentence about 2.4 seconds.
+  - **AC-24.** The diff from `main` has no file under `catalog/packs/`, no change to `NOTICE`, and no change to `catalog/lookup.ts`, `catalog/list.ts` or `tools/src/index.ts`.
+  - **Not run.** Linux with Node 22, as the brief says. Two tests limit processor time to 4 seconds and will run there for the first time on the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/resources/rules/decision-register.md; .aidlc/decisions/decision-register.md; .aidlc/context/architecture.md; .aidlc/context/style-guide.md; .aidlc/guidance/secure-defaults.md, lessons-digest.md
+- **Issue:** Nothing new in this lens.
+  - **F9, the rejection stands.** The rule counts a change to a constraint that is stated "in the constitution, the architecture doc, or an Accepted entry". There is no constitution. `.aidlc/context/architecture.md` says nothing about packs. The register has only ADR-0001, which is Proposed. The choice is a two-way door, and entry 6 of `unattended-stops.md` and `requirements.md` record it.
+  - **F9, one detail of its reason is not exact.** The words "one per source" were also in `README.md` and `docs/ARCHITECTURE.md`, and this change edits both. They are documents of the project, not the context document that the rule names, so the judgment does not change.
+  - **Other rules.** The code of 4267178 uses 2 spaces and camelCase. The dependency stays pinned, with the lock file. ADR-0001 is still Proposed, with its question open for the owner, as the unattended rule requires. The API and accessibility layers do not apply. The lessons digest has no entries.
+  - **Secure defaults.** The rule on a maximum size for every input is the basis of F11, which is filed under security.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief says so and carries no compliance check result, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
