@@ -18,7 +18,7 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The proof that the list decides approval is two sentences in design.md [minor] [open]
+## F2: The proof that the list decides approval is two sentences in design.md [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-host-adapters/design.md:55-60; test-results.md:32; adapters/claude-code/README.md:82-84
@@ -31,9 +31,9 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
   - Run it where no user setting can approve the tool, for example the `agent` image with an empty configuration folder.
   - Expect the call of that tool to be refused or asked about.
   - No unit test can show this; say so on the status line.
-- **Status:** open
+- **Status:** resolved (4815ed3) — no unit test can show what Claude Code approves; the negative run and its control are recorded in `test-results.md`, "A tool that is not on the list"
 
-## F3: `npm test` now depends on a file in the lifecycle state folder [minor] [open]
+## F3: `npm test` now depends on a file in the lifecycle state folder [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/start-record.test.ts:6-31
@@ -42,17 +42,17 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
   - The seven tests check the form of a hand-written line, so they pass with `start.sh` removed. AC-5 asks for exactly this, so the criterion is met, but they show nothing about the adapter.
   - `design.md:108` rests on "no state folder of this repository was ever deleted", which is a habit, not a rule.
 - **Suggestion:** Either move the three recorded fields to a file the product owns, for example next to the adapter, and point the test there. Or mark this `accepted-risk` and name what keeps the state folder in place.
-- **Status:** open
+- **Status:** accepted-risk — AC-5 asks for a test of the record in `test-results.md`, and the state folders of finished instances stay in the repository; if they are ever moved, the test fails at once and names the file
 
-## F4: The three old cases of the unchanged-arguments test now run with Node.js on PATH [minor] [open]
+## F4: The three old cases of the unchanged-arguments test now run with Node.js on PATH [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/start-server.test.ts:309-311
 - **Issue:** Only the new scope case needs Node.js, because `start.sh` starts the server once to check a scope. The hunk adds `nodeOnly` to `PATH` for all four cases. Before, "no options", "--bundle DIR" and "arguments after --" ran with `standIn:/usr/bin:/bin` only. That showed a plain start needs no Node.js of its own. T1 asks for "a case for the scope options", not for a change to the old ones.
 - **Suggestion:** Give each case its own `PATH`: the old three as before, the new one with `nodeOnly`.
-- **Status:** open
+- **Status:** resolved (4815ed3) — the change is in the test itself: the three old cases run without Node.js on PATH again
 
-## F5: The manual shows the command for the user's own logs with no notice before it [minor] [open]
+## F5: The manual shows the command for the user's own logs with no notice before it [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** docs/product/manual.html, sections "Try it in a few minutes" and "Use your own evidence" (line 31)
@@ -61,7 +61,7 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
   - Its sentence on where data goes comes several sections later, under "Safety rules".
   - `code-complete.md:27` says the manual "says the same as the notice". That is true of the content, not of the place.
 - **Suggestion:** Mark `accepted-risk` as out of scope, or add one sentence before the `--bundle` command in the manual. Either way, correct `code-complete.md:27` to say that the manual's notice comes after its commands.
-- **Status:** open
+- **Status:** accepted-risk — the manual is out of scope by AC-10 and its notice is true, only later in the page; `code-complete.md` now says so (4815ed3)
 
 ## F6: The seven tests skipped on Linux are not from this change [info] [open]
 - **Lens:** adversarial
@@ -94,7 +94,7 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
 - **Suggestion:** None.
 - **Status:** open
 
-## F8: After the merge with main, five new tests carry a 30-second limit that main just removed elsewhere [minor] [open]
+## F8: After the merge with main, five new tests carry a 30-second limit that main just removed elsewhere [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** tools/src/__tests__/start-server.test.ts:453, :467, :477
@@ -105,9 +105,9 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
   - **Not from this change.** Main keeps one older `30_000` at line 511 of this branch.
   - **A repeated lesson.** `lessons.md` on main records the same mistake for 20261229-tests-on-a-busy-machine.
 - **Suggestion:** When the branch is brought up to date with main, remove the three `30_000` arguments so the tests take the limit of `vitest.config.ts`. A test cannot show this without loading the machine; say so on the status line.
-- **Status:** open
+- **Status:** resolved (4815ed3) — the three limits are now 2 minutes, the same as on `main` and longer than the limit of the program; no test can show this without loading the machine
 
-## F9: The knowledge records disagree with the design, and one relationship has no basis [minor] [open]
+## F9: The knowledge records disagree with the design, and one relationship has no basis [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/adapter-allows-tools-by-name.yaml; decisions/provider-notice-before-start.yaml; relationships/generated-prompts-depends-on-allowed-tools-d4fb1487.yaml; design.md:166
@@ -116,7 +116,7 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
   - Other entries give the instance's `design.md` as `source`. These give `adapters/claude-code/start.sh` and `agent-inferred`.
   - The relationship says the generated prompts depend on the allowed tools. Nothing in the code supports it: `compose-prompt.sh` does not read `start.sh`, and each list is compared with the server separately.
 - **Suggestion:** Decide which is right. Either remove the two decisions, or correct the sentence in `design.md` and point `source` at it. Remove the relationship, or replace it with one the code supports. This is a records-only change, so no test applies.
-- **Status:** open
+- **Status:** resolved (4815ed3) — records only, so no test applies; the decisions name `design.md` as source, the relationship is gone, and `design.md` says why the two entries exist
 
 ## F10: No findings — compliance [info] [open]
 - **Lens:** compliance
