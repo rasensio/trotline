@@ -119,3 +119,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, testing.
+
+## 15. The spec says ten tools too — spec-delta-count
+
+**Source:** `code-complete.md`, "For the deployment phase"; aidlc-code-review, Instructions, step 4
+**Instruction:** "`.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md` still say nine tools. The spec delta does not cover them."
+**Decided:** added two MODIFIED blocks to the spec delta in `requirements.md`, which change "nine" to "ten" and nothing else. No criterion changes. The close-out folds them into the spec.
+**Type:** interpretation
+**Why:** this change makes both sentences untrue, and the spec is changed only by folding a delta. To switch, take the two blocks out.
+
+## 16. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.

@@ -119,3 +119,15 @@ Nothing open
 ### ADDED evidence-access: List the sources and their gaps
 
 The read-only tool `list_sources` takes no argument and returns an entry for each source: the logs, the findings and the resource snapshot. An entry says whether the source is available, empty, absent or failed. For an available source it gives the scopes with their status, the earliest and latest time, the number of events, the counts of records that could not be parsed, are of an unknown kind or have no usable time, and each field that events lack, with their number. For the snapshot it names the resource types that are not in it, and gives no time range. An absent or failed source has no number of events, a failed one has a reason, and neither hides the others. An absent file of a source that has other files is named. A value that a source does not know is reported as not known, never as zero. The tool does not judge whether the evidence is enough.
+
+### MODIFIED agent-instructions: Claude Code is the only supported host
+
+Base: a7e7ad5a
+
+`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the ten `sec_tools` tools and no others.
+
+### MODIFIED reference-results: Detect changes in tool answers
+
+Base: 6655bbe0
+
+The repository stores the output of all ten tools for both AWS evidence bundles, covering every grouping mode and every input parameter. `npm test` compares current output with the stored results, offline, and fails naming the bundle, tool and arguments of each query that differs. It also fails when a stored result is missing or has no matching query.
