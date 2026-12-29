@@ -288,6 +288,15 @@ secrets, so the times include hiding them. The bundle has 20,000 source addresse
 450,000 events had an address of its own, grouping by address took 2.0 seconds, most of it to move
 the answer of about 30 MB to the client.
 
+`list_sources` was added after these runs, and is now one of 42 searches. It answers in about 0.02
+seconds once the evidence is loaded, and every time under 0.12 seconds. To make this possible, the
+missing fields of each source are counted at loading, which takes about 0.7 seconds more of
+processor time. Three runs of `npm run benchmark` followed on 2026-12-29, on the same machine. In two
+of them, loading took 6.2 and 7.4 seconds and the slowest search 1.28 and 0.39 seconds, and memory
+reached 1.2 GB. The third missed the target for searches: loading took 56.7 seconds and the slowest
+search 5.7 seconds. Other work was using the processor then, and the code from before the change
+loaded just as slowly at that time.
+
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
 
