@@ -1,0 +1,26 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Three more tools never have coverage — other-tools-without-coverage
+
+**Source:** `roadmap-item.md`, "What success looks like" and acceptance criterion 3
+**Instruction:** "Each of the three requirements is true of the tools on `main`." and "Nothing else in the three requirements changes its meaning."
+**Decided:** the corrected sentence about `coverage` also names `get_original`, `inventory_search` and `catalog_lookup`, which never have it and do not give the counts.
+**Type:** interpretation
+**Why:** the item names only `list_sources`, but the sentence would stay false without the other three. It is the same sentence, no tool changes, and the guides already say this. To switch, take AC-3 and the sentence about the three tools out, and say "except in `list_sources`".
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
