@@ -91,6 +91,6 @@ describe("a log file that is read in blocks", () => {
     });
     const { records, counts } = load([event("a"), event("x".repeat(200)), event("b")].join("\n"), 16);
     expect(counts.notParsed).toBe(1);
-    expect(records.map((r) => r.values.eventName)).toEqual(["a", "b"]);
+    expect(records.map((r) => r.values.operation)).toEqual(["a", "b"]);
   });
 });

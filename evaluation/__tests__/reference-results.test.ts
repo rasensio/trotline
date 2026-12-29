@@ -33,31 +33,31 @@ const NO_EFFECT: Record<string, string[]> = {
 
 /** The fields each tool's `contains` looks in. */
 const CONTAINS_FIELDS: Record<string, string[]> = {
-  evidence_search: ["eventName", "principal", "userAgent", "sourceIPAddress"],
+  evidence_search: ["operation", "actor", "userAgent", "sourceIP"],
   list_findings: ["type", "title", "description"],
   dns_search: ["queryName"],
   network_search: ["srcAddr", "dstAddr", "dstPort"],
-  s3_access_search: ["bucket", "key", "operation"],
+  data_access_search: ["bucket", "key", "operation"],
 };
 
 /** Filters that ignore upper and lower case. */
 const ANY_CASE: [tool: string, name: string][] = [
-  ["evidence_search", "principal"],
+  ["evidence_search", "actor"],
   ["evidence_search", "contains"],
-  ["evidence_aggregate", "principal"],
+  ["evidence_aggregate", "actor"],
   ["evidence_aggregate", "contains"],
   ["list_findings", "type"],
   ["list_findings", "resourceType"],
   ["list_findings", "contains"],
   ["dns_search", "contains"],
-  ["s3_access_search", "contains"],
+  ["data_access_search", "contains"],
 ];
 
 /** Answers that are empty today, and correctly so. */
 const EMPTY = [
+  "demo-incident/data_access_search/errors-only.json",
   "demo-incident/get_original/unknown-id.json",
   "demo-incident/network_search/action-reject.json",
-  "demo-incident/s3_access_search/errors-only.json",
   "sample-incident/get_original/unknown-id.json",
   "sample-incident/inventory_search/credential-selector.json",
   "sample-incident/inventory_search/credential.json",
@@ -255,7 +255,7 @@ describe("stored results", () => {
       list_findings: JSON.parse(read("findings.json")) as unknown[],
       dns_search: lines("dns-queries.jsonl"),
       network_search: lines("flow-logs.jsonl"),
-      s3_access_search: lines("s3-access.jsonl"),
+      data_access_search: lines("s3-access.jsonl"),
     };
     for (const [kind, records] of Object.entries(JSON.parse(read("account-state.json")) as Record<string, unknown[]>)) {
       evidence[`state ${kind}`] = records;

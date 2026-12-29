@@ -15,13 +15,13 @@ import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, 
 
 export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
   const { values, gaps } = withGaps(record, CLOUDTRAIL_FIELDS);
-  const { principal, recipientAccountId, ...call } = values;
+  const { actor, recipientAccountId, ...call } = values;
   return {
     scope: record.scope,
     original: { id: record.id },
     ...call,
     errorCode: errorCodeOf(record),
-    principal,
+    actor,
     accessKeyId: accessKeyOf(record),
     recipientAccountId,
     ...gaps,

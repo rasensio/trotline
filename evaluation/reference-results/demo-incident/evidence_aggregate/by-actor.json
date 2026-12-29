@@ -14,7 +14,7 @@
       }
     ]
   },
-  "mode": "principal",
+  "mode": "actor",
   "buckets": [
     {
       "key": "arn:aws:sts::444455556666:assumed-role/web-app/session",

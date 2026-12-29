@@ -76,7 +76,7 @@ describe("the limit of dns_search in the prompt", () => {
 });
 
 describe("the longest answer with the limit in the prompt (20261227-typed-scopes/AC-24)", () => {
-  const TOOLS = { evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", s3_access_search: "records" };
+  const TOOLS = { evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", data_access_search: "records" };
   const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => Object.entries(TOOLS).map(([tool, list]) => ({ bundle, tool, list })));
   /** Nothing declared, and two scopes declared of which neither is in the evidence. The first adds a note, and the second the longest status. */
   const POLICIES = [undefined, readScopePolicy("tenant:example-org,account:999988887777")];

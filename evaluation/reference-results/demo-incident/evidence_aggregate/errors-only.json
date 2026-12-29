@@ -14,7 +14,7 @@
       }
     ]
   },
-  "mode": "eventName",
+  "mode": "operation",
   "buckets": [
     {
       "key": "ConsoleLogin",

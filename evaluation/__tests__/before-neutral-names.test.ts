@@ -71,7 +71,8 @@ type Call = Pick<ReferenceQuery, "tool" | "arguments">;
 const LEVELS = new Map<unknown, string>([[8, "High"], [5, "Medium"]]);
 
 /** Old name -> new name. */
-const TOOLS: Record<string, string> = { query_state: "inventory_search" };
+const TOOLS: Record<string, string> = { query_state: "inventory_search", s3_access_search: "data_access_search" };
+const FILTERS: Record<string, string> = { principal: "actor", eventName: "operation", eventSource: "service" };
 const TYPES: Record<string, string> = {
   "iam-users": "user", "iam-access-keys": "credential", "iam-roles": "role", "ec2-instances": "host", "s3-buckets": "data-store",
 };
@@ -81,7 +82,8 @@ function translate(tool: string, args: Record<string, unknown>): Call {
   const renamed = Object.entries(args).map(([name, value]) =>
     name === "minSeverity" ? [name, LEVELS.get(value)]
     : name === "kind" ? ["type", TYPES[String(value)]]
-    : [name, value],
+    : name === "mode" ? [name, FILTERS[String(value)] ?? value]
+    : [FILTERS[name] ?? name, value],
   );
   return { tool: TOOLS[tool] ?? tool, arguments: Object.fromEntries(renamed) as Record<string, unknown> };
 }

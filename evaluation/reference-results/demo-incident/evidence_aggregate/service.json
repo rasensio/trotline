@@ -14,7 +14,7 @@
       }
     ]
   },
-  "mode": "eventName",
+  "mode": "operation",
   "buckets": [
     {
       "key": "ListMFADevices",
@@ -22,15 +22,27 @@
     },
     {
       "key": "ListUsers",
-      "count": 9
+      "count": 10
     },
     {
       "key": "GetUser",
       "count": 7
     },
     {
-      "key": "ConsoleLogin",
-      "count": 2
+      "key": "ListRoles",
+      "count": 1
+    },
+    {
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "CreateUser",
+      "count": 1
+    },
+    {
+      "key": "CreateAccessKey",
+      "count": 1
     }
   ]
 }

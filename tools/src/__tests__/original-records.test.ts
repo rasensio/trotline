@@ -60,7 +60,7 @@ const LISTS: [tool: string, list: string][] = [
   ["list_findings", "findings"],
   ["dns_search", "records"],
   ["network_search", "records"],
-  ["s3_access_search", "records"],
+  ["data_access_search", "records"],
 ];
 
 describe("the ID of an event", () => {
@@ -98,7 +98,7 @@ describe("get_original", () => {
     ["GuardDuty", "findings.json", "list_findings", "findings", odd(`"CreatedAt": "${TIME}"`)],
     ["DNS", "dns-queries.jsonl", "dns_search", "records", odd(`"query_timestamp": "${TIME}"`)],
     ["flow log", "flow-logs.jsonl", "network_search", "records", odd('"start": 1787918400')],
-    ["S3 access", "s3-access.jsonl", "s3_access_search", "records", odd('"time": "[28/Aug/2026:12:00:00 +0000]"')],
+    ["S3 access", "s3-access.jsonl", "data_access_search", "records", odd('"time": "[28/Aug/2026:12:00:00 +0000]"')],
   ];
 
   it.each(cases)(`returns the exact text of a %s record (${ac(3)})`, async (_log, file, tool, list, text) => {
@@ -142,7 +142,7 @@ describe("get_original", () => {
 
   it(`finds a log line beside a broken findings.json, and does not say "not found" for another ID (${ac(4, 19)})`, async () => {
     const folder = folderWith({ "s3-access.jsonl": '{"bucket":"b"}', "findings.json": "{ secret" });
-    const [{ original }] = (await ask(folder, "s3_access_search")).records;
+    const [{ original }] = (await ask(folder, "data_access_search")).records;
     expect((await ask(folder, "get_original", { id: original.id })).original).toBe('{"bucket":"b"}');
     expect(await ask(folder, "get_original", { id: "x" })).toEqual({ error: "findings.json is not a valid JSON list." });
   });

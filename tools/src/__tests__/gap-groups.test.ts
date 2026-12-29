@@ -28,11 +28,11 @@ const event = {
 
 /** Grouping mode, which is also the filter -> the field of the record, and a value for it. */
 const MODES: [AggregationMode, string, (value: unknown) => unknown][] = [
-  ["eventName", "eventName", (value) => value],
-  ["eventSource", "eventSource", (value) => value],
+  ["operation", "eventName", (value) => value],
+  ["service", "eventSource", (value) => value],
   ["region", "awsRegion", (value) => value],
   ["sourceIP", "sourceIPAddress", (value) => value],
-  ["principal", "userIdentity", (value) => ({ userName: value })],
+  ["actor", "userIdentity", (value) => ({ userName: value })],
 ];
 
 describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
@@ -70,13 +70,13 @@ describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
     expect(await ids(NOT_READABLE)).toEqual(["unreadable-words"]);
     expect(await ids("-")).toEqual(["dash"]);
     // A missing or unreadable caller is still found by "unknown".
-    expect(await ids("unknown")).toEqual(mode === "principal" ? ["absent", "null", "empty", "list", "unknown"] : ["unknown"]);
+    expect(await ids("unknown")).toEqual(mode === "actor" ? ["absent", "null", "empty", "list", "unknown"] : ["unknown"]);
     for (const other of ["Not provided by source", "not provided", " not provided by source"]) {
-      // `principal` finds a part of the caller, in any letter case.
-      const isPart = mode === "principal" && !other.startsWith(" ");
+      // `actor` finds a part of the caller, in any letter case.
+      const isPart = mode === "actor" && !other.startsWith(" ");
       expect(await ids(other), other).toEqual(isPart ? ["words"] : []);
     }
-    expect(await ids("", { contains: NOT_PROVIDED })).toEqual(mode === "region" || mode === "eventSource" ? [] : ["words"]);
+    expect(await ids("", { contains: NOT_PROVIDED })).toEqual(mode === "region" || mode === "service" ? [] : ["words"]);
   });
 });
 

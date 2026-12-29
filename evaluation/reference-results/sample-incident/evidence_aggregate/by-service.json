@@ -14,7 +14,7 @@
       }
     ]
   },
-  "mode": "eventSource",
+  "mode": "service",
   "buckets": [
     {
       "key": "s3.amazonaws.com",

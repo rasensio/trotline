@@ -66,11 +66,11 @@ const isNotProvided = (record: LoadedRecord, ...fields: ReturnedField[]): boolea
   fields.some((field) => readField(record, field).gap === "notProvided");
 
 export interface CloudTrailValues {
-  eventName: string;
-  eventSource: string;
+  operation: string;
+  service: string;
   region: string;
   sourceIP: string;
-  principal: string;
+  actor: string;
   userAgent: string;
   readOnly: boolean | null;
   failed: boolean;
@@ -79,20 +79,20 @@ export interface CloudTrailValues {
 }
 
 export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): CloudTrailValues => ({
-  eventName: text(operationOf(record)),
-  eventSource: text(serviceOf(record)),
+  operation: text(operationOf(record)),
+  service: text(serviceOf(record)),
   region: text(regionOf(record)),
   sourceIP: text(sourceAddressOf(record)),
-  principal: text(callerOf(record)),
+  actor: text(callerOf(record)),
   userAgent: text(userAgentOf(record)),
   readOnly: readOnlyOf(record),
   failed: isFailure(record),
   groups: {
-    eventName: shown(readField<string>(record, CLOUDTRAIL_FIELDS.eventName)),
-    principal: shown(readField<string>(record, CLOUDTRAIL_FIELDS.principal)),
-    sourceIP: shown(readField<string>(record, CLOUDTRAIL_FIELDS.sourceIPAddress)),
-    region: shown(readField<string>(record, CLOUDTRAIL_FIELDS.awsRegion)),
-    eventSource: shown(readField<string>(record, CLOUDTRAIL_FIELDS.eventSource)),
+    operation: shown(readField<string>(record, CLOUDTRAIL_FIELDS.operation)),
+    actor: shown(readField<string>(record, CLOUDTRAIL_FIELDS.actor)),
+    sourceIP: shown(readField<string>(record, CLOUDTRAIL_FIELDS.sourceIP)),
+    region: shown(readField<string>(record, CLOUDTRAIL_FIELDS.region)),
+    service: shown(readField<string>(record, CLOUDTRAIL_FIELDS.service)),
   },
 });
 

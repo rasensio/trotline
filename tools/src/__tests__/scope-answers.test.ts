@@ -62,7 +62,7 @@ const SEARCHES = [
   ["list_findings", "findings", "findings"],
   ["dns_search", "records", "dns"],
   ["network_search", "records", "flowLogs"],
-  ["s3_access_search", "records", "s3Access"],
+  ["data_access_search", "records", "s3Access"],
 ] as const;
 
 describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
@@ -161,7 +161,7 @@ describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () =>
     event(B, { eventName: "ListKeys", readOnly: false }),
   ];
   const groups = async (policy: ScopePolicy | undefined, args: Json = {}) =>
-    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", ...args })).buckets;
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "operation", ...args })).buckets;
 
   it("count their events that are out of scope or blocked, and drop none", async () => {
     expect(await groups(readScopePolicy(SCOPES))).toEqual([
@@ -187,7 +187,7 @@ describe("the groups of evidence_aggregate (20261227-typed-scopes/AC-10)", () =>
 
 describe("groups that can mix scopes (20261227-typed-scopes/AC-10, code-review F4)", () => {
   const noteFor = async (policy: ScopePolicy | undefined, ...records: Json[]) =>
-    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "eventName", eventName: "None" })).note;
+    (await ask(backendFor(folderWith({ "cloudtrail-mgmt.jsonl": lines(...records) })), policy, "evidence_aggregate", { mode: "operation", operation: "None" })).note;
 
   it("say so when several scopes are known and none are declared, whatever the filters", async () => {
     expect(await noteFor(undefined, event(A), event(B))).toContain("a group does not say which of them");
@@ -232,7 +232,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
   // Planted in one record, it would be in every answer of its source, also when the filters leave the record out.
   const listed = async (id: string) => {
     const folder = folderWith({ "cloudtrail-mgmt.jsonl": lines(event(A), event(id, { eventName: "ListRoles" })) });
-    return ask(backendFor(folder), readScopePolicy(SCOPES), "evidence_search", { eventName: "ListUsers" });
+    return ask(backendFor(folder), readScopePolicy(SCOPES), "evidence_search", { operation: "ListUsers" });
   };
 
   it("is replaced by its length, and keeps its status", async () => {
@@ -275,7 +275,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
 describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
   it("cannot declare a scope or accept evidence", async () => {
     const { tools } = await withClient(backendFor(folderWith({})), undefined, (client) => client.listTools());
-    const events = ["contains", "errorsOnly", "eventName", "eventSource", "limit", "mutatingOnly", "principal", "region", "since", "sourceIP", "until"];
+    const events = ["actor", "contains", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
     const logs = ["contains", "limit", "since", "sourceIP", "until"];
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({
@@ -287,7 +287,7 @@ describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
       catalog_lookup: ["event", "tacticId", "techniqueId"],
       dns_search: logs,
       network_search: ["action", ...logs],
-      s3_access_search: [...logs, "errorsOnly"].sort(),
+      data_access_search: [...logs, "errorsOnly"].sort(),
     });
   });
 });

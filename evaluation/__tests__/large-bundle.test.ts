@@ -38,7 +38,7 @@ describe("the generated bundle", () => {
     }
     await client.close();
     const tools = new Set(expected.map((search) => search.tool));
-    expect([...tools].sort()).toEqual(["dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search", "s3_access_search"]);
+    expect([...tools].sort()).toEqual(["data_access_search", "dns_search", "evidence_aggregate", "evidence_search", "list_findings", "network_search"]);
     for (const tool of tools) {
       const counts = expected.filter((search) => search.tool === tool).map((search) => search.count);
       expect(Math.min(...counts), tool).toBe(0);

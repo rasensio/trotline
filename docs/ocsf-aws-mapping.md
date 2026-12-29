@@ -270,17 +270,17 @@ in `user`. All other paths are the same.
 |---|---|---|---|
 | `since` | `time` | `time` | |
 | `until` | `time` | `time` | |
-| `eventName` | `api.operation` | `api.operation` | |
-| `eventSource` | `api.service.name` | `api.service.name` | |
-| `principal` | `actor.user.uid`, `actor.user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `actor.user.uid_alt`, `actor.user.type` | `user.uid`, `user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `user.uid_alt`, `user.type` | The first path holds the ARN. The others are for records without one. See "How `principal` is filled". |
+| `operation` | `api.operation` | `api.operation` | |
+| `service` | `api.service.name` | `api.service.name` | |
+| `actor` | `actor.user.uid`, `actor.user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `actor.user.uid_alt`, `actor.user.type` | `user.uid`, `user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `user.uid_alt`, `user.type` | The first path holds the ARN. The others are for records without one. See "How `actor` is filled". |
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
 | `region` | `cloud.region` | `cloud.region` | |
 | `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
 | `errorsOnly` | `status_id` | `status_id` | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". |
-| `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `principal` paths. |
+| `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `actor` paths. |
 | `limit` | None | None | Limits how many results come back. It is not part of an event. |
 
-#### How `principal` is filled
+#### How `actor` is filled
 
 Today the tool takes the first of these values that the record has.
 
@@ -293,7 +293,7 @@ Today the tool takes the first of these values that the record has.
 | `userIdentity.principalId` | `actor.user.uid_alt` | `user.uid_alt` |
 | `userIdentity.type` | `actor.user.type` | `user.type` |
 
-When the record has none of them, the answer says `not provided by source`. The filter `principal`
+When the record has none of them, the answer says `not provided by source`. The filter `actor`
 still finds such an event by `unknown`. In the event, `actor.user.name`, or
 `user.name` for a sign-in, holds `not provided by source` when the record has neither an ARN nor
 a user name. A role, a principal ID or a type stays in its own field.
@@ -306,11 +306,11 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 | Grouping mode | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
 |---|---|---|---|
-| `eventName` | `api.operation` | `api.operation` | |
-| `principal` | `actor.user.uid` | `user.uid` | For records without an ARN, the first other `principal` path that has a value. |
+| `operation` | `api.operation` | `api.operation` | |
+| `actor` | `actor.user.uid` | `user.uid` | For records without an ARN, the first other `actor` path that has a value. |
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | An event has one of them: an address, the name of a service, or `not provided by source` in `name`. |
 | `region` | `cloud.region` | `cloud.region` | |
-| `eventSource` | `api.service.name` | `api.service.name` | |
+| `service` | `api.service.name` | `api.service.name` | |
 
 ### Fields returned by `evidence_search` and `evidence_aggregate`
 
@@ -328,15 +328,15 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].scope.id` | `cloud.account.uid` | `cloud.account.uid` | The account that recorded the event, never that of the caller. |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
-| `events[].eventSource` | `api.service.name` | `api.service.name` | |
-| `events[].eventName` | `api.operation` | `api.operation` | |
-| `events[].awsRegion` | `cloud.region` | `cloud.region` | |
-| `events[].sourceIPAddress` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | As for the filter `sourceIP`. |
+| `events[].service` | `api.service.name` | `api.service.name` | |
+| `events[].operation` | `api.operation` | `api.operation` | |
+| `events[].region` | `cloud.region` | `cloud.region` | |
+| `events[].sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | As for the filter `sourceIP`. |
 | `events[].userAgent` | `http_request.user_agent` | `http_request.user_agent` | |
 | `events[].eventCategory` | None | None | OCSF does not separate management events from data events. The value stays in `unmapped`. |
 | `events[].readOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | As for the filter `mutatingOnly`. |
 | `events[].errorCode` | `status_code` | `status_code` | See "What `status_id` says" for how a failure is marked. |
-| `events[].principal` | `actor.user.uid` | `user.uid` | See "How `principal` is filled" for records without an ARN. |
+| `events[].actor` | `actor.user.uid` | `user.uid` | See "How `actor` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
@@ -454,9 +454,9 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].raw` | `raw_data` | The original record, as text. |
 
-## S3 server access logs: `s3_access_search`
+## S3 server access logs: `data_access_search`
 
-### Filters of `s3_access_search`
+### Filters of `data_access_search`
 
 | Filter | Datastore Activity (6005) | Notes |
 |---|---|---|
@@ -467,7 +467,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `errorsOnly` | `status_id` | Failure (2) when the record has an error code, as today. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
 
-### Fields returned by `s3_access_search`
+### Fields returned by `data_access_search`
 
 | Returned field | Datastore Activity (6005) | Notes |
 |---|---|---|
@@ -623,7 +623,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 |---|---|---|
 | `api`, `api.operation` | `eventName` | `not provided by source` |
 | `api.service.name` | `eventSource` | Leave out `api.service`. |
-| `actor`, `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor`, `actor.user.uid` | The caller. See "How `actor` is filled". | `actor.user.name` is `not provided by source`. |
 | `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint`, `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
@@ -632,7 +632,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 
 | Required field | Filled with | When the record does not have it |
 |---|---|---|
-| `user`, `user.uid` | The person who signs in. See "How `principal` is filled". | `user.name` is `not provided by source`. |
+| `user`, `user.uid` | The person who signs in. See "How `actor` is filled". | `user.name` is `not provided by source`. |
 | `service`, `service.name` | `eventSource`. OCSF requires `service` or `dst_endpoint`. | Always known: the class depends on it. |
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
@@ -647,7 +647,7 @@ object needs at least one of several fields, the table lists the ones this mappi
 | `user`, `user.name` | `userName` in the request: the user that is changed | The caller, for calls that AWS documents as acting on the caller when no user is named. Otherwise `not provided by source`. |
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
-| `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor.user.uid` | The caller. See "How `actor` is filled". | `actor.user.name` is `not provided by source`. |
 | `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
@@ -668,7 +668,7 @@ prove that the call named no user.
 | `iam_role`, `iam_role.name` | `roleName` in the request. For `CreateServiceLinkedRole`, the role name in the response. | `not provided by source` |
 | `api.operation` | `eventName` | Always known: the class depends on it. |
 | `api.service.name` | `eventSource` | Always known: the class depends on it. |
-| `actor.user.uid` | The caller. See "How `principal` is filled". | `actor.user.name` is `not provided by source`. |
+| `actor.user.uid` | The caller. See "How `actor` is filled". | `actor.user.name` is `not provided by source`. |
 | `actor.user.account.uid` | The account of the caller: `userIdentity.accountId`, or the account in its ARN | Leave out `actor.user.account`. |
 | `actor.iam_role.uid` | The role behind the session | Leave out `actor.iam_role`. |
 | `src_endpoint.ip` | `sourceIPAddress`, or `src_endpoint.svc_name` for the name of a service | `src_endpoint.name` is `not provided by source`. |
@@ -759,7 +759,7 @@ the key `not readable` and `"gap": "notReadable"`. A real value with the same wo
 its own, without `gap`.
 
 **Filters.** The exact words `not provided by source` find the events without the value in
-`eventName`, `eventSource`, `region`, `principal` and `sourceIP`, in every tool that has the
+`operation`, `service`, `region`, `actor` and `sourceIP`, in every tool that has the
 filter. In `network_search`, one missing address is enough. They also find an event that holds
 the words as a real value, so nobody can hide behind them. `not readable` finds no gap. `contains`
 does not search the words for a gap.
@@ -887,12 +887,17 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 
 ### Answers that changed to neutral names
 
-The tables above use the names of their time. This one gives the names of today.
+The tables above use the names of their time. This one gives the names of today. The old names are
+refused, and so is every other argument that a tool does not know. Before, such an argument was
+ignored, so the answer looked complete.
 
 | Answer | Before | Now | Reason |
 |---|---|---|---|
 | `list_findings`: `severity` | The GuardDuty score, such as `8`. | The name of the OCSF level, such as `High`. The score is in `vendorScore`, unchanged, and a missing one is named there in `notProvided`. | Each vendor has its own scale. |
 | `list_findings`: `minSeverity` | A score, such as `5.5`. | The name of a level. It can no longer separate two scores of one level. `unknownSeverityLeftOut` counts the findings of unknown severity that it left out. | A filter on the scale of one vendor is wrong for every other. |
+| `s3_access_search` | The name of the tool. | The tool is `data_access_search`. Its filters and fields are the same. | The old name was that of one product. |
+| `evidence_search`, `evidence_aggregate`: `principal`, `eventName`, `eventSource` | The names of the filters and of the grouping modes. | `actor`, `operation` and `service`. | A filter has the same name for every source. |
+| `evidence_search`: `principal`, `eventName`, `eventSource`, `sourceIPAddress`, `awsRegion` | The names of the returned fields, also in `notProvided` and `notReadable`. | `actor`, `operation`, `service`, `sourceIP` and `region`. | The answer uses the names of the filters. |
 | `query_state` | Took a `kind` that AWS uses, such as `iam-users`. | The tool is `inventory_search`, and takes a `type`, such as `user`. The old name is refused. Each record has `type`, and `kind` still holds the name that the source uses. | A type can be the same for every vendor. |
 
 ### Values that come from the original record

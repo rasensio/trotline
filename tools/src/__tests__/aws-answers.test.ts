@@ -92,15 +92,15 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
         ...ACCOUNT_SCOPE,
         original,
         eventTime: "2026-08-28T12:00:00Z",
-        eventSource: "ec2.amazonaws.com",
-        eventName: "RunInstances",
-        awsRegion: "us-east-1",
-        sourceIPAddress: "198.51.100.10",
+        service: "ec2.amazonaws.com",
+        operation: "RunInstances",
+        region: "us-east-1",
+        sourceIP: "198.51.100.10",
         userAgent: "example-agent",
         eventCategory: "Data",
         readOnly: false,
         errorCode: "Refused",
-        principal: "arn:aws:iam::111122223333:user/alex",
+        actor: "arn:aws:iam::111122223333:user/alex",
         accessKeyId: "AKIAEXAMPLE",
         recipientAccountId: "111122223333",
         raw: event,
@@ -129,8 +129,8 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
       [{ type: "d" }, "d"],
       [{}, NOT_PROVIDED],
     ];
-    for (const [userIdentity, principal] of callers) {
-      for (const kind of [signIn, event]) expect((await search([{ ...kind, userIdentity }]))[0].principal).toBe(principal);
+    for (const [userIdentity, actor] of callers) {
+      for (const kind of [signIn, event]) expect((await search([{ ...kind, userIdentity }]))[0].actor).toBe(actor);
     }
     const [answer] = await search([{ ...signIn, userIdentity: { accessKeyId: "key" } }]);
     expect(answer.accessKeyId).toBe("key");
@@ -143,11 +143,11 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     const gaps = { ...without(event, "eventName", "sourceIPAddress", "userIdentity"), eventID: "3" };
     expect(await ids([event, same, gaps], { contains: NOT_PROVIDED })).toEqual(["2"]);
     // These filters find both, and the list tells them apart (20261227-evidence-honesty/AC-9).
-    for (const args of [{ principal: NOT_PROVIDED }, { eventName: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
+    for (const args of [{ actor: NOT_PROVIDED }, { operation: NOT_PROVIDED }, { sourceIP: NOT_PROVIDED }]) {
       const found = await search([event, same, gaps], args);
       expect(found.map((e) => [e.raw.eventID, e.notProvided]), JSON.stringify(args)).toEqual([
         ["2", undefined],
-        ["3", ["eventName", "sourceIPAddress", "principal"]],
+        ["3", ["operation", "sourceIP", "actor"]],
       ]);
     }
   });
@@ -244,7 +244,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   it("refuse an `errorsOnly` that is no boolean, without internals", async () => {
     for (const tool of ["evidence_search", "evidence_aggregate"]) {
       for (const errorsOnly of ["true", 1, null, { status_id: 2 }]) {
-        const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "eventName", errorsOnly });
+        const { error } = await ask("cloudtrail-mgmt.jsonl", lines(event), tool, { mode: "operation", errorsOnly });
         expect(error, `${tool} ${JSON.stringify(errorsOnly)}`).toContain("errorsOnly");
         expect(error).not.toMatch(/node_modules|\n\s+at /);
       }
@@ -252,12 +252,12 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
   });
 
   // Passes before and after the change.
-  it("leave `errorsOnly` of `s3_access_search` to the HTTP error (20261228-failed-sign-ins-in-errors-only/AC-10)", async () => {
+  it("leave `errorsOnly` of `data_access_search` to the HTTP error (20261228-failed-sign-ins-in-errors-only/AC-10)", async () => {
     const request = (request_id: string, http_status: string, error_code: string) => ({
       time: "[16/Nov/2026:00:00:03 +0000]", bucket: "example", operation: "REST.GET.OBJECT", request_id, http_status, error_code,
     });
     const log = lines(request("ok", "200", "-"), request("denied", "403", "AccessDenied"));
-    const { records } = await ask("s3-access.jsonl", log, "s3_access_search", { errorsOnly: true });
+    const { records } = await ask("s3-access.jsonl", log, "data_access_search", { errorsOnly: true });
     expect(records.map((r: Json) => r.raw.request_id)).toEqual(["denied"]);
   });
 
@@ -307,17 +307,17 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     it("treat a list or an object as unreadable, and a number as text", async () => {
       const [list] = await search([{ ...event, eventName: ["a"], awsRegion: {}, userAgent: [], errorCode: {}, recipientAccountId: ["1"] }]);
       expect(list).toMatchObject({
-        eventName: NOT_READABLE, awsRegion: NOT_READABLE, userAgent: NOT_READABLE, errorCode: null, recipientAccountId: NOT_READABLE,
+        operation: NOT_READABLE, region: NOT_READABLE, userAgent: NOT_READABLE, errorCode: null, recipientAccountId: NOT_READABLE,
       });
       const [numbers] = await search([{ ...event, eventName: 42, errorCode: 403, eventCategory: 1, userIdentity: { userName: 7 } }]);
-      expect(numbers).toMatchObject({ eventName: "42", errorCode: "403", eventCategory: "1", principal: "7" });
+      expect(numbers).toMatchObject({ operation: "42", errorCode: "403", eventCategory: "1", actor: "7" });
     });
 
     it("treat empty text as missing", async () => {
       const userIdentity = { arn: "", userName: "alex", accessKeyId: "" };
       const [answer] = await search([{ ...event, errorCode: "", recipientAccountId: "", eventCategory: "", userIdentity }]);
       expect(answer).toMatchObject({
-        errorCode: null, recipientAccountId: NOT_PROVIDED, eventCategory: NOT_PROVIDED, principal: "alex", accessKeyId: null,
+        errorCode: null, recipientAccountId: NOT_PROVIDED, eventCategory: NOT_PROVIDED, actor: "alex", accessKeyId: null,
       });
     });
   });
@@ -466,7 +466,7 @@ describe("S3 access answers (20261227-aws-normalizers/AC-7, 20261227-aws-normali
     operation: "REST.GET.OBJECT", key: "report.csv", http_status: "403", error_code: "AccessDenied", bytes_sent: "300", user_agent: "example-agent",
   };
   const search = async (records: unknown[], args?: Json): Promise<Json[]> =>
-    (await ask("s3-access.jsonl", lines(...records), "s3_access_search", args)).records;
+    (await ask("s3-access.jsonl", lines(...records), "data_access_search", args)).records;
 
   it("hold every field in the AWS shape, from text and from numbers", async () => {
     const numbers = { ...request, http_status: 403, bytes_sent: 300 };

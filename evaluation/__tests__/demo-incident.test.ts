@@ -45,14 +45,14 @@ describe("demo incident", () => {
   });
 
   it("supports the facts in the answer key", async () => {
-    const signIns = (await backend.searchEvents({ eventName: "ConsoleLogin", principal: "vendor.support", ...all }))
+    const signIns = (await backend.searchEvents({ operation: "ConsoleLogin", actor: "vendor.support", ...all }))
       .map((e) => (e.raw.responseElements as { ConsoleLogin: string }).ConsoleLogin);
     expect(signIns).toEqual([...Array(14).fill("Failure"), "Success"]);
     expect(await backend.searchS3AccessLogs({ sourceIP: "203.0.113.88", ...all })).toHaveLength(40);
 
-    for (const eventName of ["CreateUser", "StopLogging"]) {
-      const events = await backend.searchEvents({ eventName, ...all });
-      expect(events.map((e) => e.errorCode), eventName).toEqual(["AccessDenied"]);
+    for (const operation of ["CreateUser", "StopLogging"]) {
+      const events = await backend.searchEvents({ operation, ...all });
+      expect(events.map((e) => e.errorCode), operation).toEqual(["AccessDenied"]);
     }
   });
 
@@ -63,15 +63,15 @@ describe("demo incident", () => {
 
     const signIns = events.filter((e) => e.errorCode === null);
     expect(signIns).toHaveLength(16);
-    for (const { eventName, raw } of signIns) {
-      expect([eventName, raw.responseElements]).toEqual(["ConsoleLogin", { ConsoleLogin: "Failure" }]);
+    for (const { operation, raw } of signIns) {
+      expect([operation, raw.responseElements]).toEqual(["ConsoleLogin", { ConsoleLogin: "Failure" }]);
     }
-    const by = (name: string) => signIns.filter((e) => e.principal.includes(name)).length;
+    const by = (name: string) => signIns.filter((e) => e.actor.includes(name)).length;
     expect([by("vendor.support"), by("sam.okafor")]).toEqual([14, 2]);
 
     const counts: Record<string, number> = {};
-    for (const { eventName } of events) counts[eventName] = (counts[eventName] ?? 0) + 1;
-    const buckets = await backend.aggregateEvents("eventName", { errorsOnly: true, ...all }, () => "inScope");
+    for (const { operation } of events) counts[operation] = (counts[operation] ?? 0) + 1;
+    const buckets = await backend.aggregateEvents("operation", { errorsOnly: true, ...all }, () => "inScope");
     expect(Object.fromEntries(buckets.map((b) => [b.key, b.count]))).toEqual(counts);
   });
 

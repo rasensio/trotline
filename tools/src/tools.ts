@@ -131,9 +131,9 @@ const OR_GAP = "; `not provided by source` finds events without one";
 const eventQueryShape = {
   since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
   until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
-  eventName: z.string().optional().describe("Exact CloudTrail eventName, e.g. CreateAccessKey" + OR_GAP),
-  eventSource: z.string().optional().describe("Exact eventSource, e.g. iam.amazonaws.com" + OR_GAP),
-  principal: z.string().optional().describe("Substring match against principal ARN/username" + OR_GAP),
+  operation: z.string().optional().describe("Exact name of the operation, e.g. CreateAccessKey" + OR_GAP),
+  service: z.string().optional().describe("Exact name of the service, e.g. iam.amazonaws.com" + OR_GAP),
+  actor: z.string().optional().describe("Part of the name or ID of who acted, in any letter case" + OR_GAP),
   sourceIP: z.string().optional().describe("Exact source IP address" + OR_GAP),
   region: z.string().optional().describe("Exact AWS region" + OR_GAP),
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
@@ -141,7 +141,7 @@ const eventQueryShape = {
     "true = only events that failed, including failed sign-ins. A failed sign-in can have no errorCode, " +
     "so a missing errorCode does not mean success.",
   ),
-  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
+  contains: z.string().optional().describe("Free-text substring over operation, actor, user agent and source IP"),
   limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
 };
 
@@ -247,9 +247,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     {
       title: "Aggregate CloudTrail evidence",
       description:
-        "Count CloudTrail events grouped by a field (eventName, principal, sourceIP, " +
-        "region, or eventSource), with the same filters as evidence_search. Useful for " +
-        "spotting bursts, enumeration, and anomalous principals. Read-only. Events without the " +
+        "Count CloudTrail events grouped by a field (operation, actor, sourceIP, " +
+        "region, or service), with the same filters as evidence_search. Useful for " +
+        "spotting bursts, enumeration, and anomalous actors. Read-only. Events without the " +
         "value are one group with the key `not provided by source` and `gap: notProvided`. Values " +
         "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
         "is not a filter value. A group with such a key and no `gap` holds a real value." +
@@ -261,7 +261,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         HIDDEN,
       inputSchema: {
         mode: z
-          .enum(["eventName", "principal", "sourceIP", "region", "eventSource"])
+          .enum(["operation", "actor", "sourceIP", "region", "service"])
           .describe("Field to group by"),
         ...eventQueryShape,
       },
@@ -501,9 +501,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     async (args) => logResult(backend.searchFlowLogs?.bind(backend), "flowLogs", "VPC Flow Logs", args as LogQuery),
   );
 
-  // --- s3_access_search ----------------------------------------------------
+  // --- data_access_search ----------------------------------------------------
   registerTool(
-    "s3_access_search",
+    "data_access_search",
     {
       title: "Search S3 server access logs",
       description:

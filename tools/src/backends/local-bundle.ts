@@ -71,17 +71,17 @@ const lacks = (wanted: string, isNotProvided: boolean): boolean => wanted === NO
 function matches({ time, values: v }: StoredRecord<CloudTrailValues>, q: EventQuery, w: TimeWindow): boolean {
   if (!inWindow(time, w)) return false;
   const lacksField = (wanted: string, mode: AggregationMode) => lacks(wanted, v.groups[mode].gap === "notProvided");
-  if (q.eventName && v.eventName !== q.eventName && !lacksField(q.eventName, "eventName")) return false;
-  if (q.eventSource && v.eventSource !== q.eventSource && !lacksField(q.eventSource, "eventSource")) return false;
+  if (q.operation && v.operation !== q.operation && !lacksField(q.operation, "operation")) return false;
+  if (q.service && v.service !== q.service && !lacksField(q.service, "service")) return false;
   if (q.region && v.region !== q.region && !lacksField(q.region, "region")) return false;
   if (q.sourceIP && v.sourceIP !== q.sourceIP && !lacksField(q.sourceIP, "sourceIP")) return false;
-  if (q.principal && !v.principal.toLowerCase().includes(q.principal.toLowerCase()) && !lacksField(q.principal, "principal")) return false;
+  if (q.actor && !v.actor.toLowerCase().includes(q.actor.toLowerCase()) && !lacksField(q.actor, "actor")) return false;
   // An event that does not say whether it only reads is kept for both values.
   if (q.mutatingOnly === true && v.readOnly === true) return false;
   if (q.mutatingOnly === false && v.readOnly === false) return false;
   if (q.errorsOnly === true && !v.failed) return false;
   if (q.contains) {
-    const hay = `${v.eventName} ${v.principal} ${v.userAgent} ${v.sourceIP}`.toLowerCase();
+    const hay = `${v.operation} ${v.actor} ${v.userAgent} ${v.sourceIP}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;
   }
   return true;

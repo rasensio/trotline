@@ -84,22 +84,22 @@ table([["instance", "region", "type", "started"], ...servers.map((s) => [s.id, s
 say(`\n  Normal is one small server in us-east-1. ${yellow(`${servers.filter((s) => s.region !== "us-east-1").length} large GPU servers in another region are not.`)}`);
 
 await phase(3, "INDICATOR ANALYSIS");
-const launches = (await ask("evidence_search", { eventName: "RunInstances", limit: ALL })).events;
+const launches = (await ask("evidence_search", { operation: "RunInstances", limit: ALL })).events;
 const launch = must(launches.find((e) => JSON.stringify(e.raw.responseElements ?? {}).includes(instance)), "launch event");
-const suspect = launch.principal.split("/").pop();
-say(`  ${bold(suspect)} started it, using key ${launch.accessKeyId} from ${launch.sourceIPAddress}.\n`);
+const suspect = launch.actor.split("/").pop();
+say(`  ${bold(suspect)} started it, using key ${launch.accessKeyId} from ${launch.sourceIP}.\n`);
 
-const signIns = (await ask("evidence_search", { eventName: "ConsoleLogin", limit: ALL })).events;
+const signIns = (await ask("evidence_search", { operation: "ConsoleLogin", limit: ALL })).events;
 const summary = (name) => {
-  const mine = signIns.filter((e) => e.principal.endsWith(`/${name}`));
+  const mine = signIns.filter((e) => e.actor.endsWith(`/${name}`));
   const failed = mine.filter((e) => e.raw.responseElements.ConsoleLogin === "Failure");
   const ok = mine.filter((e) => e.raw.responseElements.ConsoleLogin === "Success");
   return { mine, failed, ok, last: ok.at(-1), mfa: ok.length > 0 && ok.every((e) => e.raw.additionalEventData.MFAUsed === "Yes") };
 };
-const names = [...new Set(signIns.map((e) => e.principal.split("/").pop()))];
+const names = [...new Set(signIns.map((e) => e.actor.split("/").pop()))];
 table([["user", "failed", "succeeded", "MFA", "addresses"], ...names.map((n) => {
   const s = summary(n);
-  return [n, s.failed.length, s.ok.length, s.mfa ? "yes" : "NO", [...new Set(s.mine.map((e) => e.sourceIPAddress))].join(", ")];
+  return [n, s.failed.length, s.ok.length, s.mfa ? "yes" : "NO", [...new Set(s.mine.map((e) => e.sourceIP))].join(", ")];
 })]);
 const bad = summary(suspect);
 const entry = must(bad.last, "successful sign-in for the suspect");
@@ -112,15 +112,15 @@ if (decoy) {
 }
 
 await phase(4, "SCOPE DETERMINATION");
-const activity = (await ask("evidence_search", { principal: `user/${suspect}`, limit: ALL })).events;
+const activity = (await ask("evidence_search", { actor: `user/${suspect}`, limit: ALL })).events;
 const after = activity.filter((e) => e.eventTime >= entry.eventTime);
 const denied = after.filter((e) => e.errorCode);
 say(`  ${after.length} actions after the break-in, ${denied.length} of them refused:`);
-table([["time", "refused action", "region", "reason"], ...denied.map((e) => [clock(e.eventTime), e.eventName, e.awsRegion, e.errorCode])]);
-const keyEvent = after.find((e) => e.eventName === "CreateAccessKey" && !e.errorCode);
+table([["time", "refused action", "region", "reason"], ...denied.map((e) => [clock(e.eventTime), e.operation, e.region, e.errorCode])]);
+const keyEvent = after.find((e) => e.operation === "CreateAccessKey" && !e.errorCode);
 if (keyEvent) say(`  A new access key, ${bold(keyEvent.raw.responseElements.accessKey.accessKeyId)}, was created at ${clock(keyEvent.eventTime)}: a second way in.\n`);
 
-const reads = (await ask("s3_access_search", { sourceIP: launch.sourceIPAddress, limit: ALL })).records;
+const reads = (await ask("data_access_search", { sourceIP: launch.sourceIP, limit: ALL })).records;
 const megabytes = Math.round(reads.reduce((n, r) => n + (r.bytesSent ?? 0), 0) / 1e6);
 const bucket = must(reads[0], "S3 reads by the intruder").bucket;
 say(`  ${red(`${reads.length} files, ${megabytes} MB`)}, read from ${bold(bucket)}.\n`);
@@ -137,7 +137,7 @@ for (const id of miners) {
 say(`  ${miners.length} servers looked up ${pool}. Network logs cover ${seenInFlows.length} of them.\n`);
 
 const buckets = (await ask("inventory_search", { type: "data-store" })).records;
-const touched = new Set(after.filter((e) => e.eventName === "GetBucketPolicy").map((e) => e.raw.requestParameters.bucketName));
+const touched = new Set(after.filter((e) => e.operation === "GetBucketPolicy").map((e) => e.raw.requestParameters.bucketName));
 const gaps = [
   ...buckets.filter((b) => touched.has(b.id) && b.attributes.objectLogging === false)
     .map((b) => `${b.id}: the intruder inspected it, but file access is not logged. Reads cannot be ruled out.`),

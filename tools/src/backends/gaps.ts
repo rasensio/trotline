@@ -117,14 +117,14 @@ function ofClass<C extends OcsfEvent["class_uid"]>({ event }: LoadedRecord, clas
 
 export const CLOUDTRAIL_FIELDS = {
   eventTime: { ...field("eventTime", (r) => r.timeText), isReadable: hasTime },
-  eventSource: field("eventSource", serviceOf),
-  eventName: field("eventName", operationOf),
-  awsRegion: field("awsRegion", regionOf),
-  sourceIPAddress: field("sourceIPAddress", sourceAddressOf),
+  service: field("eventSource", serviceOf),
+  operation: field("eventName", operationOf),
+  region: field("awsRegion", regionOf),
+  sourceIP: field("sourceIPAddress", sourceAddressOf),
   userAgent: field("userAgent", userAgentOf),
   eventCategory: field("eventCategory", ({ event }) => text(event.unmapped?.eventCategory)),
   readOnly: field("readOnly", readOnlyOf),
-  principal: field(
+  actor: field(
     [
       "userIdentity.arn",
       "userIdentity.userName",

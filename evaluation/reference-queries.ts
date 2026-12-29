@@ -42,7 +42,7 @@ interface LogValues {
 /** The highest `limit` the tools allow. It is more than either bundle holds. */
 const ALL = { limit: 1000 };
 
-const MODES = ["eventName", "principal", "sourceIP", "region", "eventSource"];
+const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 
 const values: Record<BundleName, BundleValues> = {
   "sample-incident": {
@@ -50,15 +50,15 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         since: { since: "2026-08-28T16:19:00Z" },
         until: { until: "2026-08-28T15:20:00Z" },
-        "event-name": { eventName: "InvokeModel" },
-        "event-source": { eventSource: "iam.amazonaws.com" },
-        principal: { principal: "app-backend" },
+        operation: { operation: "InvokeModel" },
+        service: { service: "iam.amazonaws.com" },
+        actor: { actor: "app-backend" },
         "source-ip": { sourceIP: "198.51.100.44" },
         region: { region: "us-west-2" },
         contains: { contains: "app-backend" },
       },
       combined: {
-        principal: "ci-deploy-svc",
+        actor: "ci-deploy-svc",
         region: "us-east-1",
         errorsOnly: true,
         mutatingOnly: true,
@@ -66,7 +66,7 @@ const values: Record<BundleName, BundleValues> = {
         until: "2026-08-28",
       },
       extra: {
-        "contains-event-name": { contains: "AccessKey" },
+        "contains-operation": { contains: "AccessKey" },
         "contains-source-ip": { contains: "10.0.2.20" },
         "contains-user-agent": { contains: "iam.list-users" },
       },
@@ -141,15 +141,15 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         since: { since: "2026-11-17T23:40:00Z" },
         until: { until: "2026-11-16T00:20:00Z" },
-        "event-name": { eventName: "ConsoleLogin" },
-        "event-source": { eventSource: "iam.amazonaws.com" },
-        principal: { principal: "dana.reyes" },
+        operation: { operation: "ConsoleLogin" },
+        service: { service: "iam.amazonaws.com" },
+        actor: { actor: "dana.reyes" },
         "source-ip": { sourceIP: "192.0.2.201" },
         region: { region: "us-west-2" },
         contains: { contains: "release-pipeline" },
       },
       combined: {
-        principal: "vendor.support",
+        actor: "vendor.support",
         sourceIP: "203.0.113.88",
         errorsOnly: true,
         mutatingOnly: true,
@@ -157,9 +157,9 @@ const values: Record<BundleName, BundleValues> = {
         until: "2026-11-17",
       },
       extra: {
-        "contains-event-name": { contains: "AccessKey" },
-        "until-date-only": { eventName: "ConsoleLogin", until: "2026-11-16" },
-        "contains-user-agent": { contains: "Macintosh", eventSource: "ec2.amazonaws.com" },
+        "contains-operation": { contains: "AccessKey" },
+        "until-date-only": { operation: "ConsoleLogin", until: "2026-11-16" },
+        "contains-user-agent": { contains: "Macintosh", service: "ec2.amazonaws.com" },
       },
     },
     findings: {
@@ -238,7 +238,7 @@ function withEach(queries: NamedArguments, added: Arguments): NamedArguments {
   return Object.fromEntries(Object.entries(queries).map(([name, args]) => [name, { ...args, ...added }]));
 }
 
-/** eventName -> event-name, sourceIP -> source-ip */
+/** sourceIP -> source-ip */
 function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
@@ -269,8 +269,8 @@ function logQueries(v: LogValues): NamedArguments {
 }
 
 function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
-  const iam = { eventSource: "iam.amazonaws.com" };
-  const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["principal", "contains"]);
+  const iam = { service: "iam.amazonaws.com" };
+  const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
   return {
     evidence_search: {
       ...logQueries(v.cloudTrail),
@@ -281,13 +281,13 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
     },
     evidence_aggregate: {
       ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
-      ...withEach(v.cloudTrail.filters, { mode: "eventName" }),
-      ...withEach(eventsInOtherCase, { mode: "eventName" }),
-      "errors-only": { mode: "eventName", errorsOnly: true },
-      "mutating-only-true": { mode: "eventName", mutatingOnly: true },
-      "mutating-only-false": { mode: "eventName", mutatingOnly: false },
-      "limit-3": { mode: "eventName", limit: 3 },
-      combined: { mode: "principal", ...v.cloudTrail.combined },
+      ...withEach(v.cloudTrail.filters, { mode: "operation" }),
+      ...withEach(eventsInOtherCase, { mode: "operation" }),
+      "errors-only": { mode: "operation", errorsOnly: true },
+      "mutating-only-true": { mode: "operation", mutatingOnly: true },
+      "mutating-only-false": { mode: "operation", mutatingOnly: false },
+      "limit-3": { mode: "operation", limit: 3 },
+      combined: { mode: "actor", ...v.cloudTrail.combined },
     },
     list_findings: {
       all: {},
@@ -320,7 +320,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       "action-accept": { action: "ACCEPT", until: v.flows.actionUntil },
       "action-reject": { action: "REJECT", until: v.flows.actionUntil },
     },
-    s3_access_search: {
+    data_access_search: {
       ...logQueries(v.s3Access),
       ...withEach(inOtherCase(v.s3Access.filters, ["contains"]), ALL),
       "errors-only": { errorsOnly: true, contains: v.s3Access.errorsContains },

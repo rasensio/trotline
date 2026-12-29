@@ -93,9 +93,9 @@ const bundleWith = (secret: string): string =>
   });
 
 const LISTS: Record<string, string> = {
-  evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", s3_access_search: "records",
+  evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", data_access_search: "records",
 };
-const MODES = ["eventName", "principal", "sourceIP", "region", "eventSource"];
+const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 
 /** The calls that show evidence, for every tool. A tool without an entry fails the first test. */
 const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
@@ -146,7 +146,7 @@ describe("a secret in the evidence", () => {
   it("is hidden in a scope too (20261227-typed-scopes/AC-23)", async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       const { scopes, ...rest } = await answer(folder, tool);
-      const scope = tool === "s3_access_search" ? "unknown" : { type: "account", id: TOKEN };
+      const scope = tool === "data_access_search" ? "unknown" : { type: "account", id: TOKEN };
       expect(rest[list].map((r: Json) => r.scope), tool).toContainEqual(scope);
       expect(scopes.found.map((entry: Json) => entry.scope), tool).toContainEqual(scope);
     }
@@ -241,14 +241,14 @@ describe("what is asked about evidence with secrets", () => {
 
   it(`is answered from the original values, in the same order (${ac(19)})`, async () => {
     expect(agents(await answer(folder, "evidence_search"))).toEqual(["cli/1", "cli/2", "cli/3", "cli/4", "cli/5"]);
-    expect(agents(await answer(folder, "evidence_search", { principal: GITHUB_TOKEN }))).toEqual(["cli/1", "cli/3"]);
+    expect(agents(await answer(folder, "evidence_search", { actor: GITHUB_TOKEN }))).toEqual(["cli/1", "cli/3"]);
     expect(agents(await answer(folder, "evidence_search", { contains: other, limit: 1 }))).toEqual(["cli/2"]);
     expect(agents(await answer(folder, "evidence_search", { contains: "hidden" }))).toEqual([]);
     expect((await answer(folder, "evidence_search", { limit: 1 })).coverage).toMatchObject({ notParsed: 1, noUsableTime: 1 });
   });
 
   it(`keeps two groups apart that look the same (${ac(19)})`, async () => {
-    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "principal" });
+    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "actor" });
     expect(buckets).toEqual([
       { key: TOKEN, count: 2, blocked: 2 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 }, { key: "bob", count: 1, blocked: 1 },
     ]);

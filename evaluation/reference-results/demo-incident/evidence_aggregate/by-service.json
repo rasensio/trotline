@@ -14,34 +14,42 @@
       }
     ]
   },
-  "mode": "eventName",
+  "mode": "service",
   "buckets": [
     {
-      "key": "ListMFADevices",
-      "count": 12
+      "key": "s3.amazonaws.com",
+      "count": 376
     },
     {
-      "key": "ListUsers",
-      "count": 10
+      "key": "ec2.amazonaws.com",
+      "count": 67
     },
     {
-      "key": "GetUser",
-      "count": 7
+      "key": "iam.amazonaws.com",
+      "count": 33
     },
     {
-      "key": "ListRoles",
+      "key": "lambda.amazonaws.com",
+      "count": 26
+    },
+    {
+      "key": "signin.amazonaws.com",
+      "count": 23
+    },
+    {
+      "key": "sts.amazonaws.com",
+      "count": 9
+    },
+    {
+      "key": "logs.amazonaws.com",
+      "count": 9
+    },
+    {
+      "key": "organizations.amazonaws.com",
       "count": 1
     },
     {
-      "key": "ListAttachedUserPolicies",
-      "count": 1
-    },
-    {
-      "key": "CreateUser",
-      "count": 1
-    },
-    {
-      "key": "CreateAccessKey",
+      "key": "cloudtrail.amazonaws.com",
       "count": 1
     }
   ]

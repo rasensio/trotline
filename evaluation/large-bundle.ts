@@ -174,7 +174,7 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     { tool, arguments: { limit: HIGHEST_LIMIT }, count: shown(all, HIGHEST_LIMIT) },
   ];
   const invoked = countOf(plan.cloudTrail, cloudTrail, (r) => `${r.eventName} ${r.userAgent}`.toLowerCase().includes("invokemodel"));
-  const aggregated = ["eventName", "principal", "sourceIP", "region", "eventSource"].flatMap((mode): Expected => [
+  const aggregated = ["operation", "actor", "sourceIP", "region", "service"].flatMap((mode): Expected => [
     { tool: "evidence_aggregate", arguments: { mode }, count: plan.cloudTrail },
     { tool: "evidence_aggregate", arguments: { mode, contains: "invokemodel" }, count: invoked },
   ]);
@@ -185,10 +185,10 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
       hides: search.count === HIGHEST_LIMIT,
     })),
     ...aggregated,
-    { tool: "evidence_aggregate", arguments: { mode: "eventName", contains: NOTHING }, count: 0 },
+    { tool: "evidence_aggregate", arguments: { mode: "operation", contains: NOTHING }, count: 0 },
     ...listed("dns_search", { contains: "GUARDDUTY" }, plan.dns, countOf(plan.dns, dns, (r) => String(r.query_name).includes("guardduty"))),
     ...listed("network_search", { action: "REJECT" }, plan.flowLogs, countOf(plan.flowLogs, flowLogs, (r) => r.action === "REJECT")),
-    ...listed("s3_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
+    ...listed("data_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
     ...listed("list_findings", { minSeverity: "High" }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 7)),
   ];
 }

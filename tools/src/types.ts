@@ -46,16 +46,16 @@ export interface ReturnedEvent {
 /** A normalized CloudTrail event (management or data). */
 export interface CloudTrailEvent extends ReturnedEvent {
   eventTime: string; // ISO 8601
-  eventSource: string; // e.g. "iam.amazonaws.com"
-  eventName: string; // e.g. "CreateAccessKey"
-  awsRegion: string;
-  sourceIPAddress: string;
+  service: string; // e.g. "iam.amazonaws.com"
+  operation: string; // e.g. "CreateAccessKey"
+  region: string;
+  sourceIP: string;
   userAgent: string;
   eventCategory: "Management" | "Data" | string;
   readOnly: boolean | GapWords;
   errorCode: string | null;
-  /** Principal identifier (ARN or username) extracted from userIdentity. */
-  principal: string;
+  /** Who acted: an ARN or username extracted from userIdentity. */
+  actor: string;
   /** Access key id used, if present. */
   accessKeyId: string | null;
   /** Account id the event was recorded in. */
@@ -68,12 +68,12 @@ export interface EventQuery {
   since?: string;
   /** Only events at/before this ISO time. */
   until?: string;
-  /** Match a specific eventName (exact). */
-  eventName?: string;
-  /** Match a specific eventSource (exact). */
-  eventSource?: string;
-  /** Match a principal substring (ARN/username contains). */
-  principal?: string;
+  /** Match the name of an operation (exact). */
+  operation?: string;
+  /** Match the name of a service (exact). */
+  service?: string;
+  /** Match a part of who acted (ARN/username contains). */
+  actor?: string;
   /** Match a source IP (exact). */
   sourceIP?: string;
   /** Match a region (exact). */
@@ -82,7 +82,7 @@ export interface EventQuery {
   mutatingOnly?: boolean;
   /** Only events that failed when true, including failed sign-ins without an errorCode. */
   errorsOnly?: boolean;
-  /** Free-text substring matched against eventName/principal/userAgent/IP. */
+  /** Free-text substring matched against operation/actor/userAgent/IP. */
   contains?: string;
   /** Max results to return. */
   limit?: number;
@@ -192,7 +192,7 @@ export interface ResourceRecord {
 }
 
 /** Aggregation modes over CloudTrail evidence. */
-export type AggregationMode = "eventName" | "principal" | "sourceIP" | "region" | "eventSource";
+export type AggregationMode = "operation" | "actor" | "sourceIP" | "region" | "service";
 
 export interface AggregationBucket {
   key: string;

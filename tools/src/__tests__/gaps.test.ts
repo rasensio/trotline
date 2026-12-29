@@ -49,9 +49,9 @@ const logs: Log[] = [
       },
     },
     fields: {
-      eventTime: ["eventTime"], eventSource: ["eventSource"], eventName: ["eventName"], awsRegion: ["awsRegion"],
-      sourceIPAddress: ["sourceIPAddress"], userAgent: ["userAgent"], eventCategory: ["eventCategory"], readOnly: ["readOnly"],
-      principal: [
+      eventTime: ["eventTime"], service: ["eventSource"], operation: ["eventName"], region: ["awsRegion"],
+      sourceIP: ["sourceIPAddress"], userAgent: ["userAgent"], eventCategory: ["eventCategory"], readOnly: ["readOnly"],
+      actor: [
         "userIdentity.arn", "userIdentity.userName", "userIdentity.sessionContext.sessionIssuer.arn",
         "userIdentity.sessionContext.sessionIssuer.userName", "userIdentity.principalId", "userIdentity.type",
       ],
@@ -101,7 +101,7 @@ const logs: Log[] = [
     unreadable: { srcPort: "70000", dstPort: "-1", packets: "1.5", bytes: "many" },
   },
   {
-    tool: "s3_access_search", file: "s3-access.jsonl", list: "records", dash: true,
+    tool: "data_access_search", file: "s3-access.jsonl", list: "records", dash: true,
     complete: {
       bucket: "examplebucket", time: "[28/Aug/2026:12:00:00 +0000]", remote_ip: "198.51.100.10", requester: "alex",
       operation: "REST.GET.OBJECT", key: "report.csv", http_status: "200", error_code: "-", bytes_sent: "300", user_agent: "example-agent",
@@ -235,7 +235,7 @@ describe("the lists of gaps", () => {
 
   it(`do not treat 0, false or a real "unknown" as a gap (${ac(5)})`, async () => {
     const [event] = await search(cloudTrail, [{ ...cloudTrail.complete, readOnly: false, userIdentity: { userName: "unknown" } }]);
-    expect(event).toMatchObject({ readOnly: false, principal: "unknown" });
+    expect(event).toMatchObject({ readOnly: false, actor: "unknown" });
     const [finding] = await search(findings, [{ ...findings.complete, Severity: 0 }]);
     expect(finding.vendorScore).toBe(0);
     const [flow] = await search(flows, [{ ...flows.complete, srcport: "0", packets: 0, bytes: "0", protocol: 0 }]);
@@ -253,11 +253,11 @@ describe("the lists of gaps", () => {
   it(`call a value unreadable when something else stands where its object should be (${ac(7)})`, async () => {
     for (const userIdentity of ["x", ["x"], 7, { sessionContext: "x" }]) {
       const [answer] = await search(cloudTrail, [{ ...cloudTrail.complete, userIdentity }]);
-      expect(answer).toMatchObject({ principal: NOT_READABLE, notReadable: ["principal"] });
+      expect(answer).toMatchObject({ actor: NOT_READABLE, notReadable: ["actor"] });
     }
     for (const userIdentity of [null, "", {}, { sessionContext: {} }, { sessionContext: { sessionIssuer: null } }]) {
       const [answer] = await search(cloudTrail, [{ ...cloudTrail.complete, userIdentity }]);
-      expect(answer).toMatchObject({ principal: NOT_PROVIDED, notProvided: ["principal"] });
+      expect(answer).toMatchObject({ actor: NOT_PROVIDED, notProvided: ["actor"] });
     }
   });
 

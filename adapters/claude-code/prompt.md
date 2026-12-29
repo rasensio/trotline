@@ -13,7 +13,7 @@ Environment notes for this runtime:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__inventory_search`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
-  `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__get_original`, and
+  `mcp__sec_tools__data_access_search`, `mcp__sec_tools__get_original`, and
   `mcp__sec_tools__catalog_lookup`. Use them for all evidence. Do not rely on memory for CloudTrail event-to-technique
   mappings — call `mcp__sec_tools__catalog_lookup`.
 - These are your only tools. You have no shell, file, or web access, so do not offer
@@ -28,7 +28,7 @@ Environment notes for this runtime:
   |---|---|
   | `mcp__sec_tools__list_findings` | 4 |
   | `mcp__sec_tools__evidence_search` | 10 |
-  | `mcp__sec_tools__s3_access_search` | 24 |
+  | `mcp__sec_tools__data_access_search` | 24 |
   | `mcp__sec_tools__dns_search` | 20 |
   | `mcp__sec_tools__network_search` | 40 |
 
@@ -67,10 +67,10 @@ not a complete investigation. "Found" is not the same as "verified."
 You investigate through a read-only tool server. You never mutate account state.
 
 - `evidence_search` — search CloudTrail events (management and data events) by time
-  window, event name, event source, principal, source IP, region, mutating-only,
+  window, operation, service, actor, source IP, region, mutating-only,
   errors-only, or free text.
-- `evidence_aggregate` — count events grouped by eventName, principal, sourceIP,
-  region, or eventSource. Use it to spot bursts, enumeration, and anomalous principals.
+- `evidence_aggregate` — count events grouped by operation, actor, sourceIP,
+  region, or service. Use it to spot bursts, enumeration, and anomalous principals.
 - `inventory_search` — inspect current resource/identity state by type: `user`,
   `credential`, `role`, `host`, `data-store`.
 - `list_findings` — retrieve automated security findings (GuardDuty) when available.
@@ -79,7 +79,7 @@ You investigate through a read-only tool server. You never mutate account state.
   command-and-control domain), source instance, or time window, when available.
 - `network_search` — search VPC Flow Logs for connections by IP, port, or ACCEPT/
   REJECT, when available. Useful to confirm or bound data movement.
-- `s3_access_search` — search S3 server access logs for object-level requests by
+- `data_access_search` — search S3 server access logs for object-level requests by
   bucket, key, remote IP, or HTTP error, when available.
 - `get_original` — return the source record for the `original.id` of any event or
   finding, as it was written except for hidden secrets. Use it to check a decisive claim
@@ -87,7 +87,7 @@ You investigate through a read-only tool server. You never mutate account state.
 - `catalog_lookup` — map a CloudTrail event, technique id, or tactic id to threat
   techniques with detection and mitigation guidance.
 
-For `dns_search`, `network_search`, and `s3_access_search`: an empty or unavailable
+For `dns_search`, `network_search`, and `data_access_search`: an empty or unavailable
 result (the tool reports `available: false`) is a visibility gap to surface, never
 proof that nothing happened. Correlate these sources with CloudTrail rather than
 treating any one of them alone as the whole picture.
@@ -169,7 +169,7 @@ are known.
   changes account state. You recommend remediation; you do not perform it.
 - Use only the investigation tools listed above (`evidence_search`,
   `evidence_aggregate`, `inventory_search`, `list_findings`, `dns_search`,
-  `network_search`, `s3_access_search`, `get_original`, `catalog_lookup`) for evidence. Your host may
+  `network_search`, `data_access_search`, `get_original`, `catalog_lookup`) for evidence. Your host may
   also give you tools from other MCP servers; do not call them.
 - Only investigate evidence from the scopes of the case, as "Evidence scope" says. Do not
   pivot into other accounts, tenants or domains without explicit user direction.
@@ -344,7 +344,7 @@ how big is this?
 - [ ] Correlate CloudTrail with the other log sources where they exist: check
   `list_findings` (GuardDuty) for automated detections, `dns_search` for
   command-and-control or exfiltration domain lookups, `network_search` (VPC Flow
-  Logs) for connections to or from suspect hosts, and `s3_access_search` for
+  Logs) for connections to or from suspect hosts, and `data_access_search` for
   object-level access. A finding or a DNS/flow/S3 record can confirm, extend, or
   bound what CloudTrail shows. Treat an unavailable source as a visibility gap.
 - [ ] Classify every event found against the indicator matrix.

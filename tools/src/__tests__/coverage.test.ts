@@ -47,11 +47,11 @@ const ask = (backend: EvidenceBackend, name: string, args: Json = {}): Promise<J
 // Counted by hand in the fixture. The two CloudTrail files are one source.
 const TOOLS: [tool: string, args: Json, source: EvidenceSource, counts: Json][] = [
   ["evidence_search", {}, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
-  ["evidence_aggregate", { mode: "eventName" }, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
+  ["evidence_aggregate", { mode: "operation" }, "cloudTrail", { notParsed: 3, unknownKind: 0, noUsableTime: 2 }],
   ["list_findings", {}, "findings", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
   ["dns_search", {}, "dns", { notParsed: 4, unknownKind: 0, noUsableTime: 2 }],
   ["network_search", {}, "flowLogs", { notParsed: 1, unknownKind: 0, noUsableTime: 3 }],
-  ["s3_access_search", {}, "s3Access", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
+  ["data_access_search", {}, "s3Access", { notParsed: 5, unknownKind: 0, noUsableTime: 2 }],
 ];
 const NOTHING = { contains: "no such text" };
 

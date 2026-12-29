@@ -208,10 +208,10 @@ beforeAll(async () => {
   // Fields that the bundles never show: here records are broken, and have gaps.
   for (const bundle of ["broken-bundle", "incomplete-bundle"]) {
     const fixture = await connectTo(new LocalBundleBackend(join(ROOT, "tools/src/__tests__/fixtures", bundle)));
-    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "data_access_search"]) {
       addFields(name, await answerOf(fixture, name));
     }
-    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "eventName" }));
+    addFields("evidence_aggregate", await answerOf(fixture, "evidence_aggregate", { mode: "operation" }));
     await fixture.close();
   }
 
@@ -223,12 +223,12 @@ beforeAll(async () => {
     writeFileSync(join(folder, "findings.json"), `[${record}]`);
     writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));
     const secrets = await connectTo(new LocalBundleBackend(folder));
-    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"]) {
+    for (const name of ["evidence_search", "list_findings", "dns_search", "network_search", "data_access_search"]) {
       addFields(name, await answerOf(secrets, name));
     }
     const { events } = JSON.parse(await answerOf(secrets, "evidence_search"));
     addFields("get_original", await answerOf(secrets, "get_original", { id: events[0].original.id }));
-    addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "eventName" }));
+    addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "operation" }));
     addFields("inventory_search", await answerOf(secrets, "inventory_search", { type: "user" }));
     addFields("catalog_lookup", await answerOf(secrets, "catalog_lookup", { event: GITHUB_TOKEN }));
     await secrets.close();
@@ -239,7 +239,7 @@ beforeAll(async () => {
   // Fields that only the stand-in shows.
   const none = async () => [];
   const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
-  for (const name of ["dns_search", "network_search", "s3_access_search"]) addFields(name, await answerOf(withLogs, name));
+  for (const name of ["dns_search", "network_search", "data_access_search"]) addFields(name, await answerOf(withLogs, name));
   await withLogs.close();
   const other = await connectTo(standIn);
   const calls: [string, Record<string, unknown>][] = [
@@ -248,7 +248,7 @@ beforeAll(async () => {
     ["list_findings", {}],
     ["dns_search", {}],
     ["network_search", {}],
-    ["s3_access_search", {}],
+    ["data_access_search", {}],
     ["catalog_lookup", {}],
   ];
   for (const [name, args] of calls) {
@@ -439,7 +439,7 @@ describe("the class of S3 access logs (20261227-ocsf-types-and-validation/AC-13)
 describe("results that would differ from today (20261227-ocsf-types-and-validation/AC-15)", () => {
   const rows = tablesOf("Tool and filter").flatMap((table) => table.rows);
 
-  // code-review F3 added every row after the first two.
+  // Those tables use the names of their time. code-review F3 added every row after the first two.
   it.each([
     ["evidence_search", "errorsOnly"],
     ["evidence_search", "mutatingOnly"],

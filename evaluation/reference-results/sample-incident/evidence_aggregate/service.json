@@ -14,30 +14,42 @@
       }
     ]
   },
-  "mode": "principal",
+  "mode": "operation",
   "buckets": [
     {
-      "key": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-      "count": 107
+      "key": "CreateAccessKey",
+      "count": 3
     },
     {
-      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794893957",
+      "key": "CreateUser",
       "count": 2
     },
     {
-      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894001",
+      "key": "AttachUserPolicy",
       "count": 2
     },
     {
-      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890296",
+      "key": "ListUsers",
       "count": 1
     },
     {
-      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890337",
+      "key": "ListRoles",
       "count": 1
     },
     {
-      "key": "arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794894090",
+      "key": "ListAttachedUserPolicies",
+      "count": 1
+    },
+    {
+      "key": "ListAccessKeys",
+      "count": 1
+    },
+    {
+      "key": "CreateLoginProfile",
+      "count": 1
+    },
+    {
+      "key": "PutUserPolicy",
       "count": 1
     }
   ]

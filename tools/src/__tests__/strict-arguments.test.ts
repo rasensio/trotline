@@ -32,10 +32,22 @@ describe("an argument that a tool does not know", () => {
 describe("the tools", () => {
   // 20261227-neutral-tools/AC-1
   it("answer the old names with an error, because there are no aliases", async () => {
-    for (const name of ["query_state"]) {
+    for (const name of ["query_state", "s3_access_search"]) {
       const { isError, content } = await client.callTool({ name, arguments: {} });
       expect(isError, name).toBe(true);
       expect(JSON.stringify(content)).toContain("not found");
     }
+  });
+});
+
+describe("the old names of filters and grouping modes", () => {
+  // 20261227-neutral-tools/AC-3
+  it.each(["principal", "eventName", "eventSource"])("are refused: %s", async (old) => {
+    for (const [name, args] of [["evidence_search", {}], ["evidence_aggregate", { mode: "actor" }]] as const) {
+      const { isError, content } = await client.callTool({ name, arguments: { ...args, [old]: "x" } });
+      expect(isError, name).toBe(true);
+      expect(JSON.stringify(content)).toContain(old);
+    }
+    expect((await client.callTool({ name: "evidence_aggregate", arguments: { mode: old } })).isError).toBe(true);
   });
 });

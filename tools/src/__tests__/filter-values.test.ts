@@ -23,12 +23,12 @@ const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((fiel
 /** The values as the filters read them from the full record before. */
 const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
-    eventName: read.operationOf(r), eventSource: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
-    principal: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
+    operation: read.operationOf(r), service: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
+    actor: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
     groups: {
-      eventName: readField(r, CLOUDTRAIL_FIELDS.eventName), principal: readField(r, CLOUDTRAIL_FIELDS.principal),
-      sourceIP: readField(r, CLOUDTRAIL_FIELDS.sourceIPAddress), region: readField(r, CLOUDTRAIL_FIELDS.awsRegion),
-      eventSource: readField(r, CLOUDTRAIL_FIELDS.eventSource),
+      operation: readField(r, CLOUDTRAIL_FIELDS.operation), actor: readField(r, CLOUDTRAIL_FIELDS.actor),
+      sourceIP: readField(r, CLOUDTRAIL_FIELDS.sourceIP), region: readField(r, CLOUDTRAIL_FIELDS.region),
+      service: readField(r, CLOUDTRAIL_FIELDS.service),
     },
   }),
   dns: (r) => ({ queryName: read.queryNameOf(r), source: read.sourceAddressOf(r), instance: read.instanceOf(r), sourceNotProvided: lacks(r, DNS_FIELDS.srcAddr) }),
@@ -89,7 +89,7 @@ describe("a record that is kept", () => {
       const [first, second] = loadLines(file, CLOUDTRAIL).records;
       expect(JSON.stringify({ ...first, reader: undefined, bytes: undefined })).not.toContain("xxxxx");
       expect(first.values).not.toBe(second.values);
-      expect((first.values as { groups: { principal: object } }).groups.principal).toBe(second.values.groups.principal);
+      expect((first.values as { groups: { actor: object } }).groups.actor).toBe(second.values.groups.actor);
       expect(first.open()).not.toBe(first.open());
     });
   });
