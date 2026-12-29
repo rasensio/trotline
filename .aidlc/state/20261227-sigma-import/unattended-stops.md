@@ -87,3 +87,35 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 12. All tasks in one session — task-agents-default
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session for all tasks.
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the roadmap item names a mode.
+
+## 13. Repeated keys are found by our own check — own-repeated-key-check
+
+**Source:** `design.md`, section 2, "Finding and reading files"
+**Instruction:** "The largest cost measured for a file of that size was half a second."
+**Decided:** the parser's check for repeated keys is off, and `catalog/sigma-files.ts` makes its own. A few more limits refuse rules that are far larger than usual. `code-complete.md` lists them.
+**Type:** deviation
+**Why:** the measurement missed a case: 32,000 keys took 12.7 seconds. AC-15 asks for protection against such files. A file with a repeated key is still refused. To switch, remove `uniqueKeys: false` and `repeatsKey`.
+
+## 14. A test that lists the packages has one more — package-list-test
+
+**Source:** `design.md`, section 6
+**Instruction:** "Existing tests and stored results | Unchanged: AC-25 to AC-27"
+**Decided:** `unchanged-behaviour.test.ts` expects `yaml` among the development packages. The list of packages that the server needs did not change.
+**Type:** deviation
+**Why:** the test holds the exact list, and the requirements allow one new package. If ADR-0001 is rejected, this line goes back with the package.
+
+## 15. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
