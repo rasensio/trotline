@@ -268,4 +268,14 @@ describe("input that is hostile or malformed", () => {
       expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
     });
   });
+
+  // A refusal is not a "no mapping" answer, which would read as an answer about the event.
+  it.each([1014, null, ["iam:CreateUser"], { event: "iam:CreateUser" }])("refuses %j as an event, without a stack trace", async (event) => {
+    await withServer(new LocalBundleBackend(SAMPLE), async (ask) => {
+      const error = await ask("catalog_lookup", { event }).then(() => undefined, (e: Error) => e.message);
+      expect(error).toContain("event");
+      expect(error).not.toContain("noMapping");
+      expect(error).not.toMatch(/\n\s+at |catalog\/|node_modules/);
+    });
+  });
 });
