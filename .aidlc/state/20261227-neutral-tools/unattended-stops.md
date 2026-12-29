@@ -159,3 +159,11 @@
 **Type:** open-question
 **Why:** to correct the prompt changes what was agreed, which only a person may do. The risk is that the agent takes a count over all logs for a count of API calls. The descriptions of the tools, which the agent also gets, state all five points. One session was run, in `test-results.md`, and it counted the actions of one person correctly, but all its searches had `actor`. A search or count without it was not tried.
 **To switch:** amend AC-20, correct the points above, run `adapters/claude-code/compose-prompt.sh`, and add a test to `neutral-prompts.test.ts`. This is the recommendation, because it is a small change and the prompt is wrong until then. The alternative is to wait for `20261227-neutral-workflow`. That item is in the backlog behind two others, and its criteria do not cover the preamble or ask the prompt to describe the search over all classes, so they would need both.
+
+## 19. Two sentences of the spec stay too wide — spec-delta
+
+**Source:** code-review F26; `requirements.md`, "Spec delta"; aidlc-requirements, "Amending a Completed Phase"
+**Instruction:** "A completed phase's artifact is changed **only through an amendment**."
+**Decided:** the spec delta stays as it is. `.aidlc/specs/evidence-access.md` will keep two sentences that are too wide for `evidence_search` and `evidence_aggregate`: that each result counts the scopes "in the whole source, whatever the filters", and that "every answer from that source includes `coverage` with the three counts". For these two tools, both hold only for the sources that were searched, and `coverage` is a list.
+**Type:** interpretation
+**Why:** no code or answer is affected, and the requirement "Search all event classes at once", which the delta adds, states the right behaviour. From testing onwards, only a person can confirm an amendment. If the answer to entry 18 is to amend AC-20, add two `MODIFIED` blocks to the delta in the same amendment. Otherwise the next instance that changes these requirements can correct them.

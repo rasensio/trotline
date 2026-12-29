@@ -319,3 +319,107 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F23: No findings — security, fourth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..897f5ee)
+- **Issue:** The whole change was read again from the merge base, against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **F1 stays fixed.** `classes` in `tools/src/tools.ts` still has `.max(EVENT_CLASSES.length)`. The case in `strict-arguments.test.ts` that cites "code-review F1 of 20261227-neutral-tools" accepts seven names and refuses eight, for both tools.
+  - **Trust boundaries.** They are the ones F2 names. e37f79c changes the text of two tool descriptions, one test, the README, the mapping document and two records. 897f5ee changes only `code-review.md.review.md`. Neither adds a boundary, an argument or a code path.
+  - **Scope authorization.** e37f79c touches the words about `scopes.found`, not the code behind it. Statuses are still given only in `tools.ts`, through `policy.statusOf(source, scope)`, and each event of a search over several sources gets the status of its own source. The new text makes the description claim less, which is the safer direction.
+  - **Secrets.** Every answer still leaves through `json()` and every error through `withoutSecrets`. No secret was found in the diff or in the stored JSON sampled again.
+  - **Dependencies.** `git diff --stat main...HEAD` is empty for `evidence/`, `package.json`, the lock file and `.github`. The brief reports `npm audit` with 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F24: No findings — adversarial, fourth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 25 commits; e37f79c against F19
+- **Issue:** What was checked:
+  - **F19 is fixed.**
+    - `tools/src/tools.ts` now builds the sentence with `scopesOf`. `SCOPES` keeps the old text for the seven tools that read one source.
+    - `SCOPES_OF_EACH` says "each searched source as a whole, but none of a source that is not in `searched`", and only `evidence_search` and `evidence_aggregate` use it.
+    - The text matches the code: `searched` passes to `scopesField` only the sources that `selectClasses` keeps.
+    - README.md, "Evidence scope", and `docs/ocsf-aws-mapping.md`, "Where evidence comes from", were corrected in the same commit.
+  - **Its test.** `across-classes.test.ts`, "the list of scopes", cites "code-review F19 of 20261227-neutral-tools".
+    - With a DNS log from another account, a search by `actor` and a grouping by `actor` list only the CloudTrail account.
+    - An unfiltered search, and one with `contains`, list both accounts.
+    - Both descriptions must hold the new sentence and not the old one, and `dns_search` must keep the old one.
+    - The brief says the test failed on the old `tools.ts` at the description assertion. That agrees with the code: the behaviour was there before, and only the text changed.
+  - **F3, F4 and F12 stay fixed.** The assertion in `answer-size.test.ts`, the throwing `levelFor` with its case in `before-neutral-names.test.ts`, and "Large bundles" in `docs/ARCHITECTURE.md` are as F13 and F20 describe.
+  - **Check results.**
+    - macOS, Node 24.15.0, on the content of e37f79c: `npm run build` exit 0, and `npm test` 58 files, 2187 of 2187 passed.
+    - Linux, `node:22`, fresh clone of 897f5ee: `npm ci`, build and tests, 2186 passed and 1 skipped. This settles what F20 left unconfirmed for Linux.
+    - The one test added since the third pass accounts for the count.
+    - Unconfirmed on e37f79c: `npm run benchmark` was not repeated. Since the last run on 4a099f7, the only source change is the text of two descriptions, which no search reads.
+  - **Criteria.** AC-1 to AC-27 were read against the code a fourth time, with `searched-sources.ts`, `local-bundle.ts` and `tools.ts` in full and the diffs of the other sources. Nothing new.
+  - **Stored answers.** Sampled again: `without-the-filter.json` and `every-class-actor.json` of the demo bundle, and `every-class-by-region.json` of the sample bundle. They agree with the code, including an empty `scopes.found` when no source is searched. `git log` still shows only 6b122ea for `evaluation/before-neutral-names/`.
+  - **Hunk tracing.** Each hunk of e37f79c traces to F19. It also carries the findings of the third pass and the change to entry 18. 897f5ee changes two status lines. No untraced hunk.
+  - **A small point, not a defect.** `scope-answers.test.ts` still has a case named "lists every scope of the source, whatever the filters and the limit". For `evidence_search` it runs with the CloudTrail classes and with filters every class has, so it holds.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: docs/ARCHITECTURE.md still says that a filter cannot hide a scope [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/ARCHITECTURE.md, "Evidence scope", item 2 (lines 80-81)
+- **Issue:** The item says: "`scopes()` gives every scope in a whole source, so that a filter cannot hide one." This is the claim that F19 corrected in the tool descriptions, the README and the mapping document.
+  - The first half is still true of the backend method.
+  - The conclusion is not true of an answer of `evidence_search` or `evidence_aggregate`. A filter that a class lacks, `classes`, or a `mode` without the field leaves the source out, and its scopes with it.
+  - `.aidlc/guidance/removing-a-feature.md`, step 2, says to read each file in full for text "that make sense only if the feature still exists". T9 and AC-22 put this file on the list.
+  - e37f79c corrected two documents and not this one. A search for the words of the README sentence does not find it, because the wording differs.
+  - No answer is wrong. A developer or analyst who reads this section takes a filtered answer for the full list of scopes.
+- **Suggestion:** Add to item 2 that the two tools that search several sources list the scopes of the sources in `searched`, and none of a source that a filter leaves out. No test can show this: only a document changes.
+- **Status:** open
+
+## F26: The spec delta leaves a requirement in place that this change makes untrue [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-tools/requirements.md, "Spec delta"; .aidlc/specs/evidence-access.md, "Requirement: Report the scope of every piece of evidence" and "Requirement: Count records that could not be read"
+- **Issue:** `.aidlc/specs/evidence-access.md` says what the system does, and is "changed only by folding a finished instance's spec delta". The delta of this instance adds four requirements and modifies two. It does not modify two others that the change alters.
+  - **Scopes.** The spec says: "Each evidence result also counts the records of every scope in the whole source, whatever the filters." For `evidence_search` and `evidence_aggregate` this is the sentence F19 found wrong. AC-12 agreed the new behaviour: scopes are given for each searched source.
+  - **Coverage.** The spec says that "every answer from that source includes `coverage` with the three counts". In the two event tools `coverage` is now a list with an entry per source, and a source that a filter leaves out has none.
+  - The added requirement "Search all event classes at once" does say that the answer names every searched source "with its scopes and its unreadable records". But a fold adds it beside the old sentences and leaves them as they are.
+  - After the fold, the spec states the claim that e37f79c removed from the tool descriptions. Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a corrected claim is corrected in every copy in the instance's records. The delta is the copy that reaches the spec.
+  - No code or answer is affected.
+- **Suggestion:** Add two `MODIFIED` entries to the delta, each with its `Base:` line as the other two have, that restrict the sentences to the searched sources for the two event tools. No criterion changes. It alters a completed `requirements.md`, so make it through the amendment that `.aidlc/resources/rules/departures.md` names. If the unattended run may not amend, add the point to entry 18 so that the person decides it with the prompt. No test can show this: only a record changes.
+- **Status:** open
+
+## F27: No findings — project rules, beyond F25 and F26 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature, departures and unattended rules; f1be299, aafd13f and e37f79c against their findings; entry 18 of unattended-stops.md
+- **Issue:** What was checked:
+  - **F7 and F8 stay fixed (f1be299).** README.md says that the two event tools give `coverage` as a list with an entry for each source. `deployment-record.md` lists the changes to the shape of an answer and points to the two sections of `docs/ocsf-aws-mapping.md`.
+  - **F12, F14 and F15 stay fixed (aafd13f).**
+    - `docs/ARCHITECTURE.md` has the slowest of five runs and the range of the other four, and `code-complete.md` and `test-results.md` point to it.
+    - `deployment-record.md` names the outdated prompt, has the step "Wait for a person to answer entry 18" before the merge, and no longer says "Deferred tasks | none".
+    - Entry 18 names everything F6 lists and says what the one session did not try.
+  - **The status line of F19.** It names e37f79c, and the test cites the finding. It says that the same sentence in the prompt waits for a person, which is right: AC-20 keeps prompt wording out of an unattended run.
+  - **The facts of entry 18 that e37f79c changed.**
+    - **Source** now names F19. Correct.
+    - The new point quotes `workflow/system-prompt.md`, "Evidence scope", as saying "in the whole source, whatever your filters". Correct: lines 134 to 136.
+    - "Phase 1 still tells the agent to read the scopes of each evidence tool." Correct: lines 230 to 231. The entry could add that this check stays complete, because it runs each tool without filters. The risk is a filtered answer in a later phase.
+    - "state all five points". Correct: the list has five points, and `ALL_CLASSES`, `CLASSES`, `COVERAGE_OF_EACH` and `SCOPES_OF_EACH` in `tools/src/tools.ts` state each one.
+    - "it counted the actions of one person correctly, but all its searches had `actor`". Correct against `test-results.md`. This replaces the wording that F21 called slightly generous.
+    - **To switch** names `neutral-prompts.test.ts`. No phrase in `scope-prompt.test.ts` pins the sentence about `scopes.found`, so correcting it breaks no test there.
+    - The points about `20261227-neutral-workflow` did not change, and F21 checked them.
+  - **F6.** Still correct, still `major`, and rightly `open` for a person. The release plan holds the merge until entry 18 is answered.
+  - **A small point for that person, not a defect.** Phase 4 and "Core assumptions" of the prompt also say "search CloudTrail". That is vendor wording, which `20261227-neutral-workflow` covers, and it describes no tool wrongly.
+  - **removing-a-feature.** As F16 says. The leftovers are F6, F25 and F26.
+  - **secure-defaults.** See F23.
+  - **accessibility, api-conventions, lessons-digest.** As F9 says. Nothing since the third pass touches a page or an endpoint.
+  - **Style guide.** The new lines in `tools.ts` and the test keep 2-space indentation and camelCase.
+  - **Constitution and decision register.** There is neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F28: No findings — compliance, fourth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open

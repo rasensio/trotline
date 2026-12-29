@@ -78,7 +78,9 @@ unknown. It keeps evidence of another customer out of a case.
    not the caller, not another record, not another log. S3 access logs and `account-state.json`
    name no account, so their scope is always unknown.
 2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
-   cannot hide one. It does not judge.
+   cannot hide one of a source that was read. `evidence_search` and `evidence_aggregate` read
+   several sources, and `classes` or another filter can leave a whole source out. Its scopes are
+   then not in the answer. The backend does not judge.
 3. **One policy judges it.** `tools/src/scope-policy.ts` is made once, from the two settings, and only
    `tools/src/tools.ts` applies it. A later backend cannot weaken it, and no tool has a parameter
    that reaches it. So neither the agent nor text in a log can change what the server reports.
