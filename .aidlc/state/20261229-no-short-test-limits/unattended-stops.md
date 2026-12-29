@@ -1,0 +1,27 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Every way to give a limit counts — ways-to-give-a-limit
+
+**Source:** `roadmap-item.md`, "What success looks like" and acceptance criterion 1
+**Instruction:** "`npm test` fails and names the file and line when a test or its setup has a shorter limit than the common one."
+**Decided:** AC-1 covers a number after the function, the `timeout` option of a test or a `describe`, and `vi.setConfig`.
+**Type:** interpretation
+**Why:** the item does not say in which form the limit is given. A trial with Vitest 4.1.12 showed that each form stops a slow test. To switch, remove rows from the table under AC-1.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. The constant that repeats the common limit is removed — listing-limit
+
+**Source:** `roadmap-item.md`, "Research"
+**Instruction:** "`LISTING_LIMIT_MS` in `start-server.test.ts` is 2 minutes, the same as the common limit, so it can be removed too."
+**Decided:** AC-2 includes its removal.
+**Type:** interpretation
+**Why:** the item says that it can be removed, but its acceptance criterion 2 names only the two short limits. The tests keep the same limit, so nothing changes for them. To switch, keep the constant: AC-4 allows it.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
