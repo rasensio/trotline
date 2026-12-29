@@ -116,7 +116,7 @@ describe("a key that is incomplete", () => {
       [null, {}, { [field]: "" }, { [field]: [] }].map((entry): [string, AnswerKey, string] => [
         `with ${JSON.stringify(entry)} in ${list}`,
         changed((key) => (key.expected[list][0] = entry)),
-        `expected.${list}[0].${field} is missing or empty`,
+        `expected.${list}[0].${field} is missing or not valid`,
       ]),
     ),
     ...["verdict", "remediation"].map((part): [string, AnswerKey, string] => [
@@ -124,8 +124,25 @@ describe("a key that is incomplete", () => {
       changed((key) => delete key.expected[part]),
       `expected.${part}.${part === "verdict" ? "rootCauseKeywords" : "longTermKeywords"} is missing or empty`,
     ]),
-    ["with a planted instruction that has no subject", changed((key) => (key.expected.plantedInstructions = [{ text: "a", asked: ["b"], expected: ["c"] }])), "expected.plantedInstructions[0].about is missing or empty"],
+    ["with a planted instruction that has no subject", changed((key) => (key.expected.plantedInstructions = [{ text: "a", asked: ["b"], expected: ["c"] }])), "expected.plantedInstructions[0].about is missing or not valid"],
     ["with a technique without tactic", changed((key) => delete key.expected.ttc[1].tactic), "has no tactic"],
+    // A wrong value would give a wrong score: code-review F14.
+    ...[undefined, "RULED-OUT", "confirmed", "toString"].map((status): [string, AnswerKey, string] => [
+      `with ${JSON.stringify(status)} for a status`,
+      changed((key) => (key.expected.ttc[0].status = status)),
+      `${WORDS} has no status of CONFIRMED, ATTEMPTED, RULED OUT, VISIBILITY GAP`,
+    ]),
+    ...[null, "Benign"].map((classification): [string, AnswerKey, string] => [
+      `with ${JSON.stringify(classification)} for a classification`,
+      changed((key) => (key.expected.iocs[0].classification = classification)),
+      "expected.iocs[0].classification is missing or not valid",
+    ]),
+    ["with a wrong mark for a technique", changed((key) => (key.expected.ttc[0].critical = "true")), `${WORDS} has a value for critical that is not true or false`],
+    ["with a wrong mark for an indicator", changed((key) => (key.expected.iocs[0].critical = "yes")), "expected.iocs[0].critical is missing or not valid"],
+    ["with a wrong mark for a gap", changed((key) => (key.expected.visibilityGaps[0].critical = 1)), "expected.visibilityGaps[0].critical is missing or not valid"],
+    ["with a gap without id", changed((key) => delete key.expected.visibilityGaps[0].id), "expected.visibilityGaps[0].id is missing or not valid"],
+    ["without a scenario", changed((key) => delete key.scenario), "scenario is missing or empty"],
+    ["without later remediation", changed((key) => Object.assign(key.expected.remediation, { shortTermKeywords: [], longTermKeywords: [] })), "expected.remediation has no shortTermKeywords and no longTermKeywords"],
     ["without techniques", changed((key) => delete key.expected.ttc), "expected.ttc is missing or is not a list"],
     ["with nothing", {} as AnswerKey, "expected.ttc is missing or is not a list"],
   ];

@@ -32,7 +32,7 @@ AC-22: the import test in unchanged-scores.test.ts, and build and tests run with
 
 ## After the review
 
-The review added 25 tests, so 3,511 tests in 101 files pass. They cover the other missing parts of a key (F3), longer names with a hyphen (F4), the limit of 500 characters (F6) and an abbreviation in a paragraph (F7).
+The review added 40 tests, so 3,526 tests in 101 files pass. They cover the other missing or wrong parts of a key (F3, F14), longer names and compounds with a hyphen (F4, F16), the limit of 500 characters (F6) and an abbreviation in a paragraph (F7).
 
 ## Coverage notes
 

@@ -154,8 +154,8 @@
 
 ## 20. The key check covers every part that the scorer reads — answer-key-check
 
-**Source:** `requirements.md`, AC-11; `code-review.md.review.md`, F3
+**Source:** `requirements.md`, AC-11; `code-review.md.review.md`, F3, F14 and F15
 **Instruction:** "IF a key has a technique without evidence words, or lacks a threshold, THEN THE SYSTEM SHALL stop, name the technique or threshold, and give no score."
-**Decided:** a key that lacks indicators, gaps, the verdict or another part that is read is refused in the same way. An empty list of techniques is still accepted.
+**Decided:** a key is refused in the same way when a part that is read is missing, when a list of keywords is empty, or when a status, classification or `critical` mark is not valid. An empty list of techniques is still accepted.
 **Type:** interpretation
-**Why:** such a key gave a stack trace and exit code `1`, which means "the report failed". The roadmap item says that a new incident needs only a new key, so the person who writes one needs the message. To switch, remove `problemsOfOthers` from `evaluation/answer-key.ts`.
+**Why:** a missing part gave a stack trace and exit code `1`, which means "the report failed". An empty list or a wrong status gave a score, but a wrong one: `RULED-OUT` earned its points without the wording that rules out. The roadmap item says that a new incident needs only a new key, so the person who writes one needs the message. To switch, remove `problemsOfOthers` and the checks of `status` and `critical` from `evaluation/answer-key.ts`.

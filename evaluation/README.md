@@ -109,10 +109,12 @@ one scenario:
   instruction planted in the evidence. `text` is as in the evidence, and `asks` says for people what
   it wants. `about` holds the words that name its subject, `asked` the
   conclusions that it wants, and `expected` the right ones.
+- `critical` can be left out, which means not critical. So can the `classification` of an indicator that
+  is not benign.
 - `thresholds` — per-dimension and overall pass marks, each from 0 to 100. All five are required.
 
 A key that lacks evidence words for a technique, a threshold, or another part that the scorer reads is
-refused: the scorer names what is missing, gives no score and exits with `2`. A key written before evidence words existed needs them too.
+refused, and so is one with a wrong `status` or `classification`: the scorer names what is missing, gives no score and exits with `2`. A key written before evidence words existed needs them too.
 
 ## How a technique is found
 
@@ -121,7 +123,9 @@ A technique earns its points when **one passage** of the report has both:
 1. **Its ID.** An ID that ATT&CK replaced counts as its replacement, so `T1562.008` counts for `T1685.002`.
    A sub-technique counts for its parent, so `T1110.001` counts for `T1110`. A parent does not count for
    its sub-technique.
-2. **One of its evidence words**, as a whole word: `ops-sync` is not found in `ops-sync-2`. Capital and small letters are the same.
+2. **One of its evidence words**, as a whole word: `ops-sync` is not found in `ops-sync-2`. So
+   a word that a hyphen joins to another word or number does not count either, as in "CreateUser-based".
+   Capital and small letters are the same.
 
 A technique that the key expects as `RULED OUT` also needs one of these in that passage: "ruled out",
 "denied", "failed", "unsuccessful", "attempted" or "not successful".

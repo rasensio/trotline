@@ -29,7 +29,7 @@ Whatever runs this instance does these, not the review session.
 ### Known after the release
 
 - **Scores from before and after cannot be compared.** `evaluation/README.md` has both for the sample reports and says so. The repository stores no score of a real agent run.
-- **An answer key from outside this repository stops working** until it has evidence words. The error names each technique that lacks them.
+- **An answer key from outside this repository stops working** until it has evidence words. It is also refused when another part that the scorer reads is missing, empty or not valid, such as an empty list of keywords. The error names each problem.
 - **Some shown secrets are not found:** a password after its name, a presigned URL with `X-Amz-Signature` or `X-Amz-Security-Token`, and a placeholder word used as the password in a URL. `evaluation/README.md` says so.
 - **It is still word matching.** A report with the right IDs beside the right words passes, whatever it concludes.
 - **No report of a real agent run was scored.** None is stored in the repository.

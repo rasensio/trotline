@@ -39,7 +39,8 @@ describe("a technique", () => {
     ["a link", "[the technique](https://attack.mitre.org/techniques/T1136/003/), seen as CreateUser"],
     ["other letter case", "t1136.003: CREATEUSER"],
     ["an operation with its service", "T1136.003 (iam:CreateUser)"],
-    ["evidence with a dash after it", "T1136.003: CreateUser - seen once, CreateUser-"],
+    ["evidence with a dash after a blank", "T1136.003: CreateUser - seen once"],
+    ["evidence with a hyphen at its end", "T1136.003: CreateUser-"],
     ["evidence words over two lines", "T1136.003 with Run\nCommand"],
   ])(`counts in %s (${ac(1)})`, (_name, report) => {
     expect(earns(report)).toBe(true);
@@ -68,6 +69,8 @@ describe("a technique", () => {
     ["with a longer word", "T1136.003: CreateUserPool"],
     // code-review F4
     ["with a longer name that goes on after a hyphen", "T1136.003: CreateUser-test"],
+    ["joined to another word (code-review F16)", "T1136.003: CreateUser-based activity"],
+    ["joined to a number, as in a range (code-review F16)", "T1136.003 from 203.0.113.1-9"],
     ["with a longer name that begins before a hyphen", "T1136.003: old-CreateUser"],
     ["with the evidence after an abbreviation, beside another ID (code-review F7)", "T1136.003 was seen (e.g. CreateUser), then T1098.001."],
     ["with a longer address", "T1136.003 from 203.0.113.17"],
