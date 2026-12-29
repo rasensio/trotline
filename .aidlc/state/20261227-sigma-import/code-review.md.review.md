@@ -113,7 +113,7 @@ reviewer: aidlc-reviewer
 - **Section:** .aidlc/decisions/decision-register.md, first paragraph; catalog/README.md:43; tools/src/__tests__/mapping-packs.test.ts, test with the comment "code-review F4"
 - **Issue:** The register says that it holds "changes to a stated constraint". This change replaces the sentence "The links of a source are all in one pack" in the README and in the test that held it by "A source has one pack, and can have a second one for its links from Sigma rules". The decision is only in `unattended-stops.md`, entry 6, as an interpretation, and in `requirements.md` under Decisions. The register has only ADR-0001. No other rule is broken: the style guide (2 spaces, camelCase), the pinned version and lock file of secure defaults, and the status Proposed of ADR-0001 are followed. The API and accessibility layers do not apply, because there is no REST API and no user interface. The lessons digest has no entries.
 - **Suggestion:** Add a Proposed entry for the second pack of a source, with the options of entry 6, and log its question for the owner. Or state in `code-review.md` why this constraint is below what the register holds. No test can show it: it is a record.
-- **Status:** rejected: `.aidlc/resources/rules/decision-register.md` counts a constraint as stated when it is in the constitution, `.aidlc/context/architecture.md` or an Accepted entry. The sentence was only in `catalog/README.md`. The choice is easy to undo, and `requirements.md` and entry 6 of `unattended-stops.md` record it. The rule says: "When unsure, it is not project-wide."
+- **Status:** rejected: `.aidlc/resources/rules/decision-register.md` counts a constraint as stated when it is in the constitution, `.aidlc/context/architecture.md` or an Accepted entry. The sentence was in `catalog/README.md`, and "one per source" in `README.md` and `docs/ARCHITECTURE.md`. None of these is one of the three. The choice is easy to undo, and `requirements.md` and entry 6 of `unattended-stops.md` record it. The rule says: "When unsure, it is not project-wide."
 
 ## F10: No findings — compliance [info] [open]
 - **Lens:** compliance
@@ -123,7 +123,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F11: One file of 256 KB can give an output of several hundred MB, and a few such files end the run [major] [open]
+## F11: One file of 256 KB can give an output of several hundred MB, and a few such files end the run [major] [resolved]
 - **Lens:** security
 - **Severity:** major
 - **Section:** catalog/suggest.ts:24-27 (`MAX_LINKS`, `MAX_TAGS`, `MAX_TEXT`), 155-157 (the checks for one rule), 122 and 172-174 (`kept`), 234-238 (`jsonOf`), 244-246 (the write)
@@ -138,7 +138,7 @@ reviewer: aidlc-reviewer
 
   The comment at `:24` says that the limits "keep a hostile rule from filling the disk". `test-results.md`, fault 2, counted 45 MB from one rule as a fault against AC-15. Secure defaults ask for a maximum size on every input.
 - **Suggestion:** Count what the run will write, for example the characters of the rule texts for each link, against one documented limit for the whole run, such as 20 MB. Above it, list the rule as skipped with a reason of its own, or stop with a clear message before anything is written. In `kept`, store each distinct rule text once and keep only its number with the link key and the notes. Add a test with a few rules at the limits of one rule that expects a small output file, citing `code-review F11`. Correct the comment at `:24`, and name the limit in `catalog/README.md` under "What is skipped".
-- **Status:** open
+- **Status:** resolved (9670dd5). The limit is on the whole file, counted before a rule is added. `kept` still holds each text, but no more than that limit.
 
 ## F12: Fixes of F1, F2 and F3 confirmed [info] [open]
 - **Lens:** security

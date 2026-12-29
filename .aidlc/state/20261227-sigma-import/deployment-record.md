@@ -26,7 +26,7 @@ Whatever runs this instance does these, not the review session.
 5. Merge, when step 1 is answered with yes.
 6. At the close-out, run `aidlc spec fold 20261227-sigma-import` and commit the result on `main`. It changes two requirements of `technique-catalog` and adds one.
 
-**Step 2 was tried** on 2026-12-29 in a temporary copy, with `main` at `efc2ed3`. After the conflict was resolved this way, the build and all 3,327 tests passed. That copy had the code of this branch at `4267178`.
+**Step 2 was tried** on 2026-12-29 in a temporary copy, with `main` at `a8c67e3`. After the conflict was resolved this way, the build and all 3,328 tests passed. That copy had the code of this branch at `9670dd5`.
 
 ### Known after the release
 
