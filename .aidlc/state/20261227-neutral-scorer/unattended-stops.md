@@ -159,3 +159,11 @@
 **Decided:** a key is refused in the same way when a part that is read is missing, when a list of keywords is empty, or when a status, classification or `critical` mark is not valid. An empty list of techniques is still accepted.
 **Type:** interpretation
 **Why:** a missing part gave a stack trace and exit code `1`, which means "the report failed". An empty list or a wrong status gave a score, but a wrong one: `RULED-OUT` earned its points without the wording that rules out. The roadmap item says that a new incident needs only a new key, so the person who writes one needs the message. To switch, remove `problemsOfOthers` and the checks of `status` and `critical` from `evaluation/answer-key.ts`.
+
+## 21. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release.

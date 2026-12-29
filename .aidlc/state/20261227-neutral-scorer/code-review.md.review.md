@@ -251,7 +251,7 @@ blocks start at F20.
 - **Suggestion:** None.
 - **Status:** open
 
-## F21: Two wrong values in a key still pass the check and fail every report [minor] [open]
+## F21: Two wrong values in a key still pass the check and fail every report [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-key.ts:75 and :28; evaluation/techniques.ts:26-30; evaluation/obeyed.ts:47-51
@@ -261,15 +261,15 @@ blocks start at F20.
 
   Both need a maintainer's mistake, and the good sample report of the key would fail and show it. No key in the repository is affected (`npm test`, eba8511, exit 0).
 - **Suggestion:** Check the technique ID against the form that `passages.ts` reads, and use `isWord` for `plantedInstructions[].text`, with one test case each. Or accept the risk: a wrong ID shows as soon as the key's good report is scored.
-- **Status:** open
+- **Status:** accepted-risk. Both need a mistake in a key, no key in the repository has one, and both fail the good report of that key, which "Adding a scenario" in the README asks for. A report never passes because of them.
 
-## F22: Two checks added for F14 have no test case [minor] [open]
+## F22: Two checks added for F14 have no test case [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-key.ts:28 (`id`, `asks`); evaluation/__tests__/answer-keys.test.ts:127
 - **Issue:** dcb096f adds `id: isText` and `asks: isText` for `plantedInstructions`, which F14 named. No case asks for either message. The one case with a planted instruction, line 127, leaves out `id`, `asks` and `about` together and expects only the message for `about`. So the tests pass with both checks removed. The other new checks each have a case: status, classification, the three marks, the id of a gap, the scenario and the two empty remediation lists (12 cases, which the brief says fail on the code before).
 - **Suggestion:** Add two cases to the table: a planted instruction without `id`, and one without `asks`, each with its own message.
-- **Status:** open
+- **Status:** accepted-risk. The two checks only keep `undefined` out of a printed line. They change no score.
 
 ## F23: Resolved findings F2 to F8 and F14 to F16 confirmed, and every hunk of the fix traces [info] [open]
 - **Lens:** adversarial
