@@ -8,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { STOP_PAUSE_MS, runDepth, runLimit, signalPause } from "./run-limit.mjs";
+import { runDepth, runLimit, stopPause } from "./run-limit.mjs";
 
 const VITEST = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
 const limit = runLimit(process.env);
@@ -34,15 +34,15 @@ function signalGroup(signal) {
   }
 }
 
-/** Asks the group to end, stops what is left after the pause, and fails the run. */
-async function stop(signal, pause) {
+/** Asks the group to end, and stops what is left after the pause. A group without processes takes no time. */
+async function stop(signal, exitCode) {
   if (stopping) return;
   stopping = true;
-  const end = performance.now() + pause;
+  const end = performance.now() + stopPause(depth);
   signalGroup(signal);
   while (signalGroup(0) && performance.now() < end) await sleep(50);
   signalGroup("SIGKILL");
-  process.exit(1);
+  process.exit(exitCode);
 }
 
 vitest.on("error", (error) => {
@@ -50,20 +50,18 @@ vitest.on("error", (error) => {
   process.exit(1);
 });
 
-vitest.on("exit", (code) => {
-  if (stopping) return;
-  signalGroup("SIGKILL"); // programs that a failed test left behind
-  process.exit(code ?? 1);
-});
+// Programs, and runs of its own, that a failed test left behind are stopped too.
+vitest.on("exit", (code) => stop("SIGTERM", code ?? 1));
 
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-  process.on(signal, () => stop(signal, signalPause(depth)));
+  process.on(signal, () => stop(signal, 1));
 }
 
 setTimeout(() => {
+  if (stopping) return;
   console.error(
     `\nThe time limit of the whole test run was reached (${limit / 1000} seconds), so it was stopped.` +
       "\nTo see which file did not finish, run: npm test -- --reporter=verbose",
   );
-  stop("SIGTERM", STOP_PAUSE_MS);
+  stop("SIGTERM", 1);
 }, limit);

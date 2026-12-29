@@ -48,8 +48,8 @@ What it does:
 1. Starts `node node_modules/vitest/vitest.mjs run` with its own arguments added, in a new process group (`detached: true`). Output goes straight to the terminal. Standard input is closed.
 2. After 7 minutes, prints to standard error that the time limit of the whole run was reached, and that `npm test -- --reporter=verbose` shows which file did not finish. Then it sends SIGTERM to the group, and SIGKILL 5 seconds later if Vitest has not ended. The exit code is 1.
 3. When Vitest ends by itself, passes its exit code on. An end by a signal counts as 1.
-4. In every case, sends SIGKILL to the group at the end, so a program that a failed test started does not stay.
-5. Passes SIGINT, SIGTERM and SIGHUP on to the group and sends SIGKILL after 1 second, so Ctrl-C works. Tests start `npm test` inside `npm test`, and the inner script must clean up before the outer one stops it. So this pause is shorter than the 5 seconds in step 2, and each inner run has half the pause of the run around it. The script counts the runs in `TEST_RUN_DEPTH`. (Changed in review, F4.)
+4. When Vitest ends by itself, stops what is left of the group in the same way, so a program or an inner run that a failed test started does not stay. (Changed in review, F14.)
+5. Passes SIGINT, SIGTERM and SIGHUP on to the group and sends SIGKILL after 5 seconds if a process is left, so Ctrl-C works. Tests start `npm test` inside `npm test`, and the inner script must clean up before the outer one stops it. So each inner run has half the pause of the run around it, in every case. The script counts the runs in `TEST_RUN_DEPTH`. (Changed in review, F4 and F13.)
 
 A signal to a group with no running process gives `ESRCH`, or `EPERM` on macOS. Both mean there is nothing left to stop.
 
@@ -84,7 +84,7 @@ export function expectSteadySearch<T>(search: (text: string) => T, textOf: (leng
 |---|---|
 | `run-tests.test.ts` (new) | A looping and a waiting test, each in a temporary folder with its own Vitest configuration, run through the real script at the same time. The run with the looping test has a limit of 15 seconds, and the waiting test one of 1 second. Both end with exit code 1 and name a time limit. The test process and a program it started are gone. (AC-2) |
 | `run-tests.test.ts` | The limit of the whole run with its pause is below 8 minutes, the limit of one test is below that of the run, and a wrong or longer `TEST_RUN_LIMIT_MS` is ignored. (AC-2) |
-| `run-tests.test.ts` | Stopping the script with Ctrl-C leaves no process, also when the test started a run of its own. (AC-2) |
+| `run-tests.test.ts` | Stopping the script with Ctrl-C leaves no process, also when the test started a run of its own. Nor does a failed test that started one. (AC-2) |
 | `search-growth.test.ts` (new) | The check fails for a search with quadratic growth, on a text of each of the two files, and passes for the real search. It also fails for a steady search that takes more than 2 seconds. (AC-3) |
 | `ci-workflow.test.ts` (extended) | `passWithNoTests` is not in the script either. The existing test for "No test files found" now goes through the script. (AC-5) |
 

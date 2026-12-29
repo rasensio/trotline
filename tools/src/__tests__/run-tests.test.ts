@@ -34,7 +34,7 @@ function makeTest(rest: string, testTimeout: number) {
   writeFileSync(
     join(folder, "hangs.test.mjs"),
     `import { spawn } from "node:child_process";
-import { renameSync, writeFileSync } from "node:fs";
+import { existsSync, renameSync, writeFileSync } from "node:fs";
 it("never ends", async () => {
   const program = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
   writeFileSync("pids.tmp", JSON.stringify([process.pid, program.pid]));
@@ -45,6 +45,10 @@ it("never ends", async () => {
   );
   return { folder, pidFile };
 }
+
+/** Code for a test that starts the script on another such test. */
+const startInside = (folder: string) =>
+  `spawn(process.execPath, [${JSON.stringify(SCRIPT)}], ${JSON.stringify({ cwd: folder, stdio: "ignore" })});`;
 
 /** Starts the script on such a test. */
 function startRun(rest: string, testTimeout: number, runLimitMs: number) {
@@ -77,7 +81,13 @@ async function expectNothingLeft(pidFile: string) {
   const pids: number[] = JSON.parse(readFileSync(pidFile, "utf8"));
   expect(pids).toHaveLength(2);
   // The system may need a moment to clear a process that was stopped.
-  await vi.waitFor(() => expect(pids.filter(isRunning)).toEqual([]), { timeout: 10_000 });
+  try {
+    await vi.waitFor(() => expect(pids.filter(isRunning)).toEqual([]), { timeout: 10_000 });
+  } catch (error) {
+    // A process that loops would keep the machine busy for ever.
+    for (const pid of pids.filter(isRunning)) process.kill(pid, "SIGKILL");
+    throw error;
+  }
 }
 
 const LOOPS = "for (;;);";
@@ -115,11 +125,21 @@ describe.concurrent("a test that never ends", () => {
   it(`is stopped with the script when its run is inside another one (${AC_2}, code-review F4)`, async ({ expect }) => {
     // The inner test ignores the signal, so only the inner script can stop it.
     const inner = makeTest(`process.on("SIGINT", () => {}); ${LOOPS}`, 1_000);
-    const options = JSON.stringify({ cwd: inner.folder, stdio: "ignore" });
-    const outer = startRun(`spawn(process.execPath, [${JSON.stringify(SCRIPT)}], ${options}); ${WAITS}`, LONG_RUN_LIMIT_MS, LONG_RUN_LIMIT_MS);
+    const outer = startRun(`${startInside(inner.folder)} ${WAITS}`, LONG_RUN_LIMIT_MS, LONG_RUN_LIMIT_MS);
     await vi.waitFor(() => expect(existsSync(inner.pidFile)).toBe(true), { timeout: LONG_RUN_LIMIT_MS });
     outer.script.kill("SIGINT");
     expect((await outer.ended).code).toBe(1);
+    await expectNothingLeft(outer.pidFile);
+    await expectNothingLeft(inner.pidFile);
+  });
+
+  it(`is stopped when the test that started its run fails (${AC_2}, code-review F14)`, async ({ expect }) => {
+    const inner = makeTest(LOOPS, 1_000);
+    const started = `while (!existsSync(${JSON.stringify(inner.pidFile)})) await new Promise((next) => setTimeout(next, 50));`;
+    const outer = startRun(`${startInside(inner.folder)} ${started} throw new Error("failed");`, LONG_RUN_LIMIT_MS, LONG_RUN_LIMIT_MS);
+    const { code, output } = await outer.ended;
+    expect(output).not.toContain(RUN_LIMIT_REACHED);
+    expect(code).toBe(1);
     await expectNothingLeft(outer.pidFile);
     await expectNothingLeft(inner.pidFile);
   });

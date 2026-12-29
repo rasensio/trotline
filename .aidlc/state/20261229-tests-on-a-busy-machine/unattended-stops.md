@@ -63,9 +63,9 @@
 
 **Source:** `design.md`, `tools/run-tests.mjs`, step 2
 **Instruction:** "Then it sends SIGTERM to the group, and SIGKILL 5 seconds later if Vitest has not ended."
-**Decided:** after SIGTERM, the script waits up to 5 seconds until no process of the group is left, and then sends SIGKILL. After Ctrl-C it does the same for up to 1 second, and for half as long in each run inside another one (entry 11).
+**Decided:** after SIGTERM, the script waits up to 5 seconds until no process of the group is left, and then sends SIGKILL. It does the same after Ctrl-C and when Vitest ends by itself. A run inside another one waits half as long (entry 11).
 **Type:** deviation
-**Why:** Vitest can end at once while an inner `npm test`, started by a test, still needs its 1 second to stop its own group. SIGKILL right after the end of Vitest could leave the inner run's processes behind, which AC-2 rules out. The longest run stays 7 minutes and 5 seconds. To switch, wait for the exit of Vitest in `stop()`.
+**Why:** Vitest can end at once while an inner `npm test`, started by a test, still needs time to stop its own group. SIGKILL right after the end of Vitest could leave the inner run's processes behind, which AC-2 rules out. The longest run stays 7 minutes and 5 seconds. To switch, wait for the exit of Vitest in `stop()`.
 
 ## 9. The session ends after implementation — phase-end-turn
 
@@ -85,8 +85,8 @@
 
 ## 11. A run inside another one has half the pause — inner-run-pause
 
-**Source:** `design.md`, `tools/run-tests.mjs`, step 5; `code-review.md.review.md`, F4
+**Source:** `design.md`, `tools/run-tests.mjs`, step 5; `code-review.md.review.md`, F4, F13 and F14
 **Instruction:** "Passes SIGINT, SIGTERM and SIGHUP on to the group and sends SIGKILL after 1 second"
-**Decided:** the script tells each run how many runs it is inside of, in `TEST_RUN_DEPTH`. The outermost run waits 1 second after Ctrl-C, and each inner one half as long as the run around it.
+**Decided:** the script tells each run how many runs it is inside of, in `TEST_RUN_DEPTH`. The outermost run waits up to 5 seconds after Ctrl-C, and each inner one half as long as the run around it. The same pause holds at the time limit and when Vitest ends by itself.
 **Type:** deviation
-**Why:** with the same pause, the outer script could stop the inner one before that had stopped its own processes. A trial with the old script left them behind in 2 of 3 runs, which AC-2 rules out. The scope does not change. To switch, use one pause in `signalPause` of `tools/run-limit.mjs`.
+**Why:** with the same pause, the outer script could stop the inner one before that had stopped its own processes. A trial with the old script left them behind in 2 of 3 runs, which AC-2 rules out. The scope does not change. A longer pause than 1 second leaves room on a busy machine, and is only used up when a process does not end. To switch, use one pause in `stopPause` of `tools/run-limit.mjs`.
