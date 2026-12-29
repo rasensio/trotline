@@ -1,4 +1,7 @@
-/** The script behind `npm run benchmark`, with a small bundle. */
+/**
+ * The script behind `npm run benchmark`, with a small bundle.
+ * The bundle with OCSF events is for the performance target of 20261227-bundle-manifest, which has no criterion of its own.
+ */
 
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -8,8 +11,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import { storedSchema, validateEvent } from "../../tools/src/__tests__/ocsf/validate.js";
 import { registerTools } from "../../tools/src/tools.js";
-import { FULL_PLAN, PASSWORD, failuresOf, generateBundle, problemWith, runSearch, type BundlePlan, type Measured } from "../large-bundle.js";
+import { FULL_PLAN, PASSWORD, failuresOf, generateBundle, generateOcsfBundle, problemWith, runSearch, type BundlePlan, type Expected, type Measured } from "../large-bundle.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const SMALL: BundlePlan = { cloudTrail: 1_400, dns: 180, flowLogs: 140, s3Access: 130, findings: 100 };
@@ -23,24 +27,48 @@ function generate(plan: BundlePlan = SMALL) {
 }
 const lines = (folder: string, file: string) => readFileSync(join(folder, file), "utf8").trimEnd().split("\n");
 
+/** Runs every search on the bundle, and expects no problem. */
+async function runAll(folder: string, expected: Expected): Promise<void> {
+  const server = new McpServer({ name: "large-bundle-test", version: "1.0.0" });
+  registerTools(server, new LocalBundleBackend(folder));
+  const client = new Client({ name: "large-bundle-test", version: "1.0.0" });
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverSide);
+  await client.connect(clientSide);
+  for (const search of expected) {
+    const { times, problems } = await runSearch(search, async (name, args) => {
+      const result = await client.callTool({ name, arguments: args });
+      return (result.content as { text: string }[])[0].text;
+    });
+    expect(problems).toEqual([]);
+    expect(times).toHaveLength(search.parts ?? 1);
+  }
+  await client.close();
+}
+
+describe("the generated bundle with OCSF events", () => {
+  it("gives every search the expected count, with valid events of every class (20261227-bundle-manifest)", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "large-bundle-test-"));
+    folders.push(folder);
+    const expected = generateOcsfBundle(folder, 2_000);
+    await runAll(folder, expected);
+    expect(new Set(expected.map(({ tool }) => tool)).size).toBe(7);
+
+    const events = lines(folder, "events.jsonl");
+    expect(events).toHaveLength(2_000);
+    expect(new Set(events.map((line) => JSON.parse(line).class_uid)).size).toBe(8);
+    expect(events.filter((line) => line.includes(PASSWORD))).toHaveLength(400);
+    // As large as an event of CloudTrail, so that the full file is longer than the longest text.
+    expect(events.reduce((sum, line) => sum + line.length + 1, 0) / events.length * 500_000).toBeGreaterThan(537_000_000);
+    const schema = storedSchema();
+    for (const line of events.slice(0, 20)) expect(validateEvent({ ...JSON.parse(line), exampleRequest: undefined }, schema), line).toEqual([]);
+  });
+});
+
 describe("the generated bundle", () => {
   it(`gives every search the expected count (${ac(12, 14)})`, async () => {
     const { folder, expected } = generate();
-    const server = new McpServer({ name: "large-bundle-test", version: "1.0.0" });
-    registerTools(server, new LocalBundleBackend(folder));
-    const client = new Client({ name: "large-bundle-test", version: "1.0.0" });
-    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-    await server.connect(serverSide);
-    await client.connect(clientSide);
-    for (const search of expected) {
-      const { times, problems } = await runSearch(search, async (name, args) => {
-        const result = await client.callTool({ name, arguments: args });
-        return (result.content as { text: string }[])[0].text;
-      });
-      expect(problems).toEqual([]);
-      expect(times).toHaveLength(search.parts ?? 1);
-    }
-    await client.close();
+    await runAll(folder, expected);
     const tools = new Set(expected.map((search) => search.tool));
     expect([...tools].sort()).toEqual(["data_access_search", "dns_search", "evidence_aggregate", "evidence_search", "list_findings", "list_sources", "network_search"]);
     for (const tool of tools) {

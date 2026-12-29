@@ -396,6 +396,20 @@ the processor then, and the code from before `list_sources` loaded just as slowl
 with both changes together followed on the same day: loading took 9.6 seconds, the slowest of the 71
 searches 0.81 seconds and the slowest later part 0.14 seconds, and memory reached 1.0 GB.
 
+Two more runs followed on 2026-12-29, after the bundle manifest was added, on the same machine and while
+other work was running on it. `npm run benchmark -- --ocsf` puts the same number of events into one file
+with OCSF events, which a manifest lists. It has the eight classes in turn, and every fifth event holds
+the invented secrets:
+
+| What | Fixed files, no manifest | One OCSF file with a manifest |
+|---|---|---|
+| Bundle | 500,000 events, 751 MB | 500,000 events, 773 MB |
+| Loading, until every source was read | 8.9 seconds | 11.4 seconds |
+| Searches, each part counted | 71 | 32 |
+| Slowest search | 0.50 seconds, `evidence_aggregate` by source address | 0.29 seconds, `evidence_search` with `limit` 1000 |
+| Slowest later part of a cut result | 0.23 seconds | 0.14 seconds |
+| Peak memory of the server | 1.2 GB | 1.3 GB |
+
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very
 many groups. The search tools stay far below it: 1,000 findings of the benchmark take about 1 MB.
