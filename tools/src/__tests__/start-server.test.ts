@@ -9,7 +9,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { userInfo } from "node:os";
+import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { ROOT, compileCopy } from "./compiled-server.js";
 
@@ -371,5 +371,55 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     expect(status).toBe(0);
     expect(stdout).toMatch(/^Usage.*\n.*start\.sh .*\n.*--bundle DIR.*\n\nSay which.*\n +--scope TYPE:ID .*\n +--accept-unknown-scope SOURCE .*\n\nArguments after `--`.*\n$/);
     expect(stdout).not.toMatch(/aws|--region|--profile/i);
+  });
+});
+
+describe("the guidance for sources (20261227-neutral-workflow/AC-22)", () => {
+  const GUIDANCE = "workflow/guidance/aws.md";
+
+  it("is found by the compiled server when start.sh runs from another folder", () => {
+    // A stand-in for Claude Code that starts the tool server as adapters/claude-code/mcp.json says, and asks it.
+    const folder = join(copy, "asking");
+    mkdirSync(folder);
+    writeFileSync(
+      join(copy, "ask.mjs"),
+      `import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+const client = new Client({ name: "stand-in", version: "1.0.0" });
+await client.connect(new StdioClientTransport({ command: process.env.SEC_TOOLS_LAUNCHER, env: process.env, cwd: ${JSON.stringify(tmpdir())}, stderr: "ignore" }));
+console.log((await client.callTool({ name: "list_sources" })).content[0].text);
+await client.close();
+`,
+    );
+    writeFileSync(join(folder, "claude"), `#!/bin/sh\nexec node "${join(copy, "ask.mjs")}"\n`);
+    chmodSync(join(folder, "claude"), 0o755);
+
+    const result = spawnSync("/bin/bash", [join(copy, "adapters/claude-code/start.sh")], {
+      cwd: tmpdir(),
+      env: { PATH: `${folder}:${nodeOnly}:/usr/bin:/bin`, HOME: userInfo().homedir },
+      input: "",
+      encoding: "utf8",
+      timeout: RUN_LIMIT_MS,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    const { guidance } = JSON.parse(result.stdout);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0].text).toBe(readFileSync(join(ROOT, GUIDANCE), "utf8"));
+  }, 30_000);
+
+  it("is in the Docker image, beside the compiled server and package.json", () => {
+    const stages = readFileSync(join(ROOT, "Dockerfile"), "utf8").split(/^(?=FROM )/m);
+    const server = stages.find((stage) => /^FROM \S+ AS demo$/m.test(stage))!;
+    for (const line of ["WORKDIR /app", "COPY --from=build /src/package.json ./", "COPY --from=build /src/dist ./dist", "COPY workflow ./workflow"]) {
+      expect(server.split("\n")).toContain(line);
+    }
+    // The image with Claude Code is made from it.
+    expect(stages.at(-1)).toMatch(/^FROM demo AS agent$/m);
+
+    // The last rule that matches a path decides. No rule after the one for the folder takes a part of it out.
+    const rules = readFileSync(join(ROOT, ".dockerignore"), "utf8").split("\n").filter((rule) => rule && !rule.startsWith("#"));
+    const later = rules.slice(rules.indexOf("!workflow") + 1).filter((rule) => !rule.startsWith("!"));
+    expect(rules).toContain("!workflow");
+    expect(later).toEqual(["adapters/*", "**/.env*", "**/.DS_Store"]);
   });
 });

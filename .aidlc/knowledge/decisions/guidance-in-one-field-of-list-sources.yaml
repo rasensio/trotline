@@ -1,0 +1,12 @@
+id: guidance-in-one-field-of-list-sources
+type: decision
+name: Guidance for a vendor comes in one field of list_sources
+description: list_sources returns the advice for a vendor in a top-level field guidance, chosen by a
+  table in code from the state of the sources, and read from a fixed path under workflow/guidance/.
+  No evidence, argument or setting chooses it, because it is the only tool text that the agent
+  follows. Everything outside the field is data. (20261227-neutral-workflow)
+confidence: 0.9
+source: .aidlc/state/20261227-neutral-workflow/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T15:33:29.221Z

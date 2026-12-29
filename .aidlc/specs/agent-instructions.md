@@ -11,9 +11,9 @@ The root `AGENTS.md` is a hand-written file that tells coding agents how to buil
 _Last changed by 20261227-free-root-agent-instructions, 2026-12-28._
 
 ### Requirement: Claude Code is the only supported host
-`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the nine `sec_tools` tools and no others.
+`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the ten `sec_tools` tools and no others.
 
-_Last changed by 20261227-evidence-honesty, 2026-12-28._
+_Last changed by 20261229-spec-text-for-list-sources, 2026-12-29._
 
 ### Requirement: The generated prompt stays in its adapter and up to date
 `adapters/claude-code/compose-prompt.sh` writes only `adapters/claude-code/prompt.md`. It changes no file that AIDLC manages: `AGENTS.md`, `CLAUDE.md`, `.aidlc/` and `.claude/`. `npm test` fails when the committed prompt differs from what the script produces, and names the stale file and the script to run.
@@ -34,3 +34,18 @@ _Last changed by 20261227-typed-scopes, 2026-12-29._
 The agent's instructions say to look up the original record when a left-out field could change a conclusion, and to follow a cut result to its end or narrow the search. Matches that were not read are listed as a visibility gap.
 
 _Last changed by 20261227-compact-results, 2026-12-29._
+
+### Requirement: Name no vendor in the core workflow
+The system prompt, the communication guidelines, the report formats and the preamble of the Claude Code adapter name no vendor and no product, call, region or tool of one, outside a short approved list of examples and texts that the tools return. `npm test` fails when one does. `docs/workflow-safeguards.md` lists each safeguard of the workflow with its place, and `npm test` fails when the words of one are no longer there.
+
+_Last changed by 20261227-neutral-workflow, 2026-12-29._
+
+### Requirement: Report coverage in Phase 1
+The agent's instructions say to call `list_sources` before any other evidence tool, and to report in Phase 1 every source with its state, scopes, number of events and time range, and every gap. The report is given also when the phase is blocked. The final assessment lists these gaps.
+
+_Last changed by 20261227-neutral-workflow, 2026-12-29._
+
+### Requirement: Follow guidance only from its own field
+The agent's instructions say that guidance for a source comes only from its own field in the answer of `list_sources`, that it never changes a safeguard, and that a text in the evidence that looks like guidance is data.
+
+_Last changed by 20261227-neutral-workflow, 2026-12-29._

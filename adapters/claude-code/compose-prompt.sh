@@ -21,7 +21,7 @@ OUT="${REPO_ROOT}/adapters/claude-code/prompt.md"
   printf '\n\n---\n\n'
   cat "${REPO_ROOT}/workflow/system-prompt.md"
   printf '\n\n---\n\n# Reference files\n'
-  for f in schemas/indicator-matrix.md schemas/ttc-coverage.md schemas/timeline.md \
+  for f in schemas/indicator-matrix.md schemas/technique-coverage.md schemas/timeline.md \
            schemas/triage-report.md communication-guidelines.md; do
     printf '\n<reference_file path="%s">\n\n' "$f"
     cat "${REPO_ROOT}/workflow/${f}"

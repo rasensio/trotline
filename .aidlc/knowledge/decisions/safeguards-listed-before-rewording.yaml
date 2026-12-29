@@ -1,0 +1,12 @@
+id: safeguards-listed-before-rewording
+type: decision
+name: The safeguards of the workflow are listed in a tested document
+description: docs/workflow-safeguards.md quotes each safeguard of the workflow with its place. It is
+  written before the workflow is reworded, so old words come from the old files. A test fails when
+  the words of an entry are gone, or when a phase, loop-back rule or stop has no entry.
+  (20261227-neutral-workflow)
+confidence: 0.9
+source: .aidlc/state/20261227-neutral-workflow/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T15:33:29.398Z

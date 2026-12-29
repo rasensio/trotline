@@ -41,9 +41,9 @@ A returned value that the source did not supply is shown as `not provided by sou
 _Last changed by 20261227-evidence-honesty, 2026-12-28._
 
 ### Requirement: Count records that could not be read
-When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. In `evidence_search` and `evidence_aggregate`, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts, except in four tools that never have `coverage`. `list_sources` gives the counts that apply in the entry of each source that it could read instead, also when they are zero. `get_original`, `inventory_search` and `catalog_lookup` do not give them. In `evidence_search` and `evidence_aggregate`, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
 
-_Last changed by 20261227-neutral-tools, 2026-12-29._
+_Last changed by 20261229-spec-text-for-list-sources, 2026-12-29._
 
 ### Requirement: Hide known secrets in every tool result
 Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
@@ -66,9 +66,9 @@ The server configuration can declare several scopes of different types. Each sco
 _Last changed by 20261227-typed-scopes, 2026-12-29._
 
 ### Requirement: Name no vendor in the tools
-The names, titles, descriptions, filters and accepted filter values of the tools contain no name of a vendor or its products, and `npm test` fails when one does. The old names `query_state` and `s3_access_search`, and the filters `principal`, `eventName` and `eventSource`, are refused. Answers can still name a vendor where they say what the evidence is or quote it.
+The names, titles, descriptions, filters and accepted filter values of the tools contain no name of a vendor or its products, and `npm test` fails when one does. The old names `query_state` and `s3_access_search`, and the filters `principal`, `eventName` and `eventSource`, are refused. Answers can still name a vendor where they say what the evidence is, quote it, or give guidance for a source that is there.
 
-_Last changed by 20261227-neutral-tools, 2026-12-29._
+_Last changed by 20261227-neutral-workflow, 2026-12-29._
 
 ### Requirement: Search all event classes at once
 `evidence_search` returns sign-ins, API activity, user and role changes, data access, DNS lookups and network connections in one list, in time order, and `evidence_aggregate` groups them. The filter `classes` limits both. Each event names its class and source. When a class does not have a filter that is used, its events are left out, and the answer names the class and the filter. The answer also names every source that it searched, with its scopes and its unreadable records. An action that two logs recorded is returned twice, and each group says how many of its events are from each source.
@@ -99,3 +99,8 @@ _Last changed by 20261227-compact-results, 2026-12-29._
 When a search returns fewer events than match, the answer gives the number of all matches and a cursor for the next part. Following the cursors returns every match exactly once, in the order of one uncut search. A cursor that is changed, or used with another tool or other filters, is refused. An answer without these signs is whole.
 
 _Last changed by 20261227-compact-results, 2026-12-29._
+
+### Requirement: Give guidance only for the sources that are there
+`list_sources` also returns the guidance for a vendor, from a file under `workflow/`, when at least one source of that vendor is available or failed to load. Without such a source it returns none. When the guidance cannot be read, the answer says so and still has an entry for each source.
+
+_Last changed by 20261227-neutral-workflow, 2026-12-29._

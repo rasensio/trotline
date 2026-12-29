@@ -1,0 +1,11 @@
+id: source-guidance
+type: module
+name: Guidance for sources
+description: tools/src/guidance.ts decides which advice list_sources returns. GUIDES names the
+  vendor, the file under workflow/guidance/ and the sources it is for. A guide applies when one of
+  its sources is available or failed. A vendor is added with a file and an entry in GUIDES.
+confidence: 0.95
+source: tools/src/guidance.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T15:49:21.679Z

@@ -33,7 +33,8 @@ not the foundation.
 
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
-  neutral text.
+  neutral text that names no vendor. Advice for one vendor is apart from it, in
+  `workflow/guidance/`: see [Guidance for sources](#guidance-for-sources).
 - **Tool server** (`tools/`) is an MCP server exposing ten read-only tools. It is
   backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a
@@ -46,7 +47,8 @@ not the foundation.
 ## Data flow (one investigation)
 
 1. An analyst describes a suspected event to the agent host.
-2. The agent works the six phases, calling tools to gather and correlate evidence.
+2. The agent works the six phases, calling tools to gather and correlate evidence. It calls
+   `list_sources` first, and reports which sources there are and what they lack.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result says which account, tenant or other scope each record comes from.
    The agent stops when one is not in the case, or is unknown: see [Evidence scope](#evidence-scope).
@@ -178,6 +180,21 @@ The tests try the contract on made-up Okta records. That converter is test code,
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
 AWS field becomes, and which answers changed with the conversion.
 
+## Guidance for sources
+
+The prompt is loaded before the evidence is known, so advice for one vendor comes later, in the field
+`guidance` of the answer of `list_sources`. It is there only when the evidence has a source of that
+vendor that is available or failed to load. `tools/src/guidance.ts` has the table of vendors, files and
+sources.
+
+This is the only text in an answer that the agent follows. So the server reads it from
+`workflow/guidance/` in this repository, and from nowhere else: no evidence, no argument and no setting
+chooses the file. The prompt says that guidance changes no rule, and that a text in the evidence that
+looks like guidance is data. When the file cannot be read, the answer says so, and still lists every
+source.
+
+[workflow-safeguards.md](./workflow-safeguards.md) lists the rules that guidance cannot change.
+
 ## Compact results
 
 A model can read only so much, and an agent host can refuse a long answer. Claude Code does not
@@ -250,7 +267,8 @@ fail until all of these are there.
 
 - **Local files only.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials. It has no code path into an AWS
-  account. A test runs the real server, calls every tool, and fails when a connection is opened.
+  account. Of its own files, it reads the technique catalog and the guidance for sources.
+  A test runs the real server, calls every tool, and fails when a connection is opened.
 - **The AI host is separate.** With an AI host, tool results still go to that host's
   model provider.
 - **Only evidence of the case.** Evidence from another account or tenant, or from an unknown one,
