@@ -229,7 +229,7 @@ const COVERAGE_OF_EACH =
 
 /** For the description of every tool that returns evidence. */
 const HIDDEN =
-  " Known kinds of secret are replaced by a marker such as `[hidden: AWS secret key]`, and `hiddenSecrets` " +
+  " Known kinds of secret are replaced by a marker such as `[hidden: private key]`, and `hiddenSecrets` " +
   "counts the places in this answer: a secret that is also in `raw` counts twice. Without `hiddenSecrets`, " +
   "a marker is text of the log. Other secrets are not found.";
 
@@ -356,7 +356,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     {
       title: "List security findings",
       description:
-        "List GuardDuty-style security findings, with optional filters to narrow a long " +
+        "List security findings (alerts of detection services), with optional filters to narrow a long " +
         "list (for example, to find the alert that opened a case). Returns an empty list " +
         "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
         "`severity` is a level that is the same for every vendor, and `vendorScore` is the score of the " +
@@ -370,7 +370,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         HIDDEN,
       inputSchema: {
         region: z.string().optional().describe("Filter findings to a region" + OR_GAP),
-        type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
+        type: z.string().optional().describe("Substring match on the finding type as the source writes it, e.g. C&CActivity"),
         minSeverity: z
           .enum(SEVERITY_FILTER)
           .optional()
@@ -378,7 +378,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         resourceType: z
           .string()
           .optional()
-          .describe("Substring match on the affected resource type, e.g. Instance, AccessKey, S3Bucket"),
+          .describe("Substring match on the affected resource type as the source writes it, e.g. Instance or AccessKey"),
         contains: z.string().optional().describe("Substring match over type, title, and description"),
         limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
       },
@@ -465,13 +465,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "catalog_lookup",
     {
-      title: "Look up threat techniques (TTC / MITRE)",
+      title: "Look up threat techniques (MITRE)",
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
-        "of: event (CloudTrail event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
-        "Returns technique id, name, tactics, CloudTrail events, detection/mitigation, and refs.",
+        "of: event (recorded API call -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
+        "Returns technique id, name, tactics, events, detection/mitigation, and refs.",
       inputSchema: {
-        event: z.string().optional().describe("CloudTrail event, e.g. iam:CreateAccessKey"),
+        event: z.string().optional().describe("Service and operation of a recorded API call, e.g. signin:ConsoleLogin"),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
         tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
       },
@@ -498,7 +498,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     since: z.string().optional().describe("Only records at/after this ISO 8601 time"),
     until: z.string().optional().describe("Only records at/before this ISO 8601 time"),
     contains: z.string().optional().describe("Substring filter (see each tool for what it matches)"),
-    sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)" + OR_GAP),
+    sourceIP: z.string().optional().describe("Exact source IP address. In dns_search also the ID of the server, and in network_search either end" + OR_GAP),
     limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
   };
 
@@ -531,10 +531,10 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "dns_search",
     {
-      title: "Search Route 53 Resolver DNS query logs",
+      title: "Search DNS lookups",
       description:
-        "Search VPC DNS resolver query logs. `contains` matches the query name " +
-        "(e.g. a C2 domain); `sourceIP` matches the querying instance id or address. " +
+        "Search DNS query logs: the names that servers looked up. `contains` matches the query name " +
+        "(e.g. a C2 domain); `sourceIP` matches the ID or address of the server that asked. " +
         "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
         SCOPES +
         SCOPE_OF_RECORD +
@@ -551,9 +551,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "network_search",
     {
-      title: "Search VPC Flow Logs",
+      title: "Search network connections",
       description:
-        "Search VPC Flow Logs for connections. `contains` matches src/dst IP or dst " +
+        "Search network flow logs for connections. `contains` matches src/dst IP or dst " +
         "port; `sourceIP` matches either endpoint; `action` filters ACCEPT or REJECT. " +
         "Read-only. Empty or unavailable results are a visibility gap, not 'clean'." +
         SCOPES +
@@ -574,9 +574,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "data_access_search",
     {
-      title: "Search S3 server access logs",
+      title: "Search requests to stored files and objects",
       description:
-        "Search S3 server access logs for object-level requests. `contains` matches " +
+        "Search data access logs for requests to stored files and objects. `contains` matches " +
         "bucket, key, or operation; `sourceIP` matches the remote IP; `errorsOnly` keeps " +
         "only HTTP errors. Read-only. Empty or unavailable results are a visibility gap." +
         SCOPES +
