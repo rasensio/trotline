@@ -67,7 +67,7 @@ The sample bundle in this directory contains:
 
 | File | What it shows | Notes |
 |------|---------------|-------|
-| `cloudtrail-mgmt.jsonl` | Identity, discovery, persistence, escalation, evasion, model invocation, SSM pivot | Management events for the incident window |
+| `cloudtrail-mgmt.jsonl` | Identity, discovery, persistence, escalation, turning off logs, model invocation, SSM pivot | Management events for the incident window |
 | `cloudtrail-data.jsonl` | S3 `GetObject`/`DeleteObject`; Bedrock knowledge base retrieval | Data events on a subset of buckets, plus the knowledge base |
 | `account-state.json` | IAM users and S3 buckets at export time | No access-key, role, or EC2 snapshot |
 | `findings.json` | GuardDuty findings | Includes two High-severity command-and-control DNS findings |

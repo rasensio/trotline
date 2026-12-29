@@ -92,7 +92,9 @@ const keyProblems = (name: string, key: AnswerKey) =>
     ];
   });
 
-const KEYS = filesIn("evaluation/answer-keys");
+/** The answer keys among the files of their folder, which can hold others, such as the .DS_Store of macOS. */
+const keysAmong = (files: string[]) => files.filter((file) => file.endsWith(".json"));
+const KEYS = keysAmong(filesIn("evaluation/answer-keys"));
 const keyIn = (file: string) => JSON.parse(read(file)) as AnswerKey;
 
 /** Each entry of ttc.json that had the old tactic, with the one that it has now. Written by hand. */
@@ -203,6 +205,10 @@ describe("the checks", () => {
     const key = keyIn("evaluation/answer-keys/sample-incident.json");
     const [item] = key.expected.ttc;
     expect(keyProblems("k", { ...key, expected: { ...key.expected, ttc: [{ ...item, technique, tactic }] } })).toEqual(problems);
+  });
+
+  it("take only the JSON files of the folder as answer keys (code-review F2)", () => {
+    expect(keysAmong(["keys/.DS_Store", "keys/README.md", "keys/a-incident.json"])).toEqual(["keys/a-incident.json"]);
   });
 
   it.each(["Defense Evasion", "defense-evasion", "DEFENCE EVASION", "Defense\n  Evasion", "defense_evasion"])(`find the old name as %j (${ac(2)})`, (name) => {

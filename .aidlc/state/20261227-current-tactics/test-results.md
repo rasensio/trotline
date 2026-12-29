@@ -12,6 +12,8 @@ All 17 criteria are covered and pass. No defect was found and no code changed in
 
 The tests were written with the implementation. This phase read them against the criteria and added none.
 
+The review phase added one test later, for its finding F2, so the final code has 3,164. The counts below are those of this phase.
+
 ## Results
 
 | Run | Result |
