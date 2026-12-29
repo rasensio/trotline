@@ -170,7 +170,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F12: The outcome sentence now says "the knowledge entries", where one entry was added [minor] [open]
+## F12: The outcome sentence now says "the knowledge entries", where one entry was added [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-knowledge-entries-in-guidance/deployment-record.md:55
@@ -180,7 +180,7 @@ reviewer: aidlc-reviewer
   - **What limits it.** The sentence can also be read as "extends the set of entries", which is true. Nothing acts on this sentence: the release steps, rollback and checks are right.
   - **F7's status.** F7 stays `resolved`: both sentences now count the entry. The plural is new in the fix.
 - **Suggestion:** Write "its test and one knowledge entry", or "and adds one knowledge entry". Or mark this `accepted-risk`, because line 9 gives the count and nothing depends on the sentence. No test can show it: this is a record.
-- **Status:** open
+- **Status:** resolved (addd90d). No test can show it: only a record changed.
 
 ## F13: Resolved findings F2 and F7 confirmed; criteria, tests and record claims checked again [info] [open]
 - **Lens:** adversarial
