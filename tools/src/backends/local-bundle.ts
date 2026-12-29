@@ -102,6 +102,8 @@ function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
 interface BundleFile {
   /** Relative to the bundle folder. It is in the ID of each record, and in answers. */
   name: string;
+  /** For the records that name none. "unknown" without a manifest. */
+  scope: EvidenceScope;
   fromManifest: boolean;
 }
 
@@ -189,8 +191,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     const ofEach = <T>(make: (name: ScopedSource) => T) => Object.fromEntries(SCOPED_SOURCES.map((name) => [name, make(name)])) as Record<ScopedSource, T>;
     this.files = ofEach((name) =>
       manifest
-        ? manifest.filter(({ source }) => source === name).map(({ path }) => ({ name: path, fromManifest: true }))
-        : fixed(name).map((file) => ({ name: file, fromManifest: false })),
+        ? manifest.filter(({ source }) => source === name).map(({ path, scope }) => ({ name: path, scope, fromManifest: true }))
+        : fixed(name).map((file) => ({ name: file, scope: "unknown", fromManifest: false })),
     );
     const isListed = listedIn(bundleRoot, manifest ?? []);
     this.notListed = ofEach((name) => (manifest ? fixed(name).filter((file) => isThere(join(bundleRoot, file)) && !isListed(file)) : []));
@@ -206,7 +208,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const presence = this.presenceOfEach(name);
     const parts = files.map((file) => {
       try {
-        return load(this.pathOf(file), format, file.name);
+        return load(this.pathOf(file), format, file);
       } catch (error) {
         throw failureOf(file, error);
       }
@@ -265,10 +267,15 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   /** What `list_sources` says about the files of a source. `presence` is in their order. */
-  private aboutFiles(name: ScopedSource, presence: Presence[]): Pick<SourceDescription, "absentFiles" | "notListedFiles"> {
+  private aboutFiles(name: ScopedSource, presence: Presence[]): Pick<SourceDescription, "absentFiles" | "notListedFiles" | "scopeFromManifest"> {
     const absentFiles = this.files[name].filter((_, i) => presence[i] === "absent").map((file) => file.name);
     const notListedFiles = this.notListed[name];
-    return { ...(absentFiles.length > 0 && { absentFiles }), ...(notListedFiles.length > 0 && { notListedFiles }) };
+    const scopeFromManifest = this.files[name].filter(({ scope }) => scope !== "unknown").map((file) => file.name);
+    return {
+      ...(absentFiles.length > 0 && { absentFiles }),
+      ...(notListedFiles.length > 0 && { notListedFiles }),
+      ...(scopeFromManifest.length > 0 && { scopeFromManifest }),
+    };
   }
 
   async describeSource(source: ScopedSource): Promise<SourceDescription> {
@@ -298,8 +305,9 @@ export class LocalBundleBackend implements EvidenceBackend {
   async scopes(source: ScopedSource): Promise<ScopeCount[]> {
     if (source !== "accountState") return this.load(source).scopes;
     // No record of the snapshot names its account. An ARN in it can be that of something else.
-    const records = RESOURCE_TYPES.reduce((total, type) => total + this.itemsOf(KIND_OF[type]).length, 0);
-    return records > 0 ? [{ scope: "unknown", records }] : [];
+    const counts = this.files.accountState.map(({ scope }) => ({ scope, records: 0 }));
+    for (const type of RESOURCE_TYPES) for (const { fileIndex } of this.itemsOf(KIND_OF[type])) counts[fileIndex].records++;
+    return mergeScopes(counts.filter(({ records }) => records > 0));
   }
 
   async fingerprint(source: EvidenceSource): Promise<string> {
@@ -472,13 +480,14 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   /** The records of one resource family. */
-  private itemsOf(kind: string): Record<string, unknown>[] {
+  private itemsOf(kind: string): { fileIndex: number; item: Record<string, unknown> }[] {
     // Each file is expected to be keyed by resource family, each an
     // array of { id, region?, attributes... } or a plain object map.
-    return this.loadStates().flatMap(({ content }) => {
+    return this.loadStates().flatMap(({ content }, fileIndex) => {
       const raw = content[kind];
       if (!raw) return [];
-      return Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
+      const items: Record<string, unknown>[] = Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
+      return items.map((item) => ({ fileIndex, item }));
     });
   }
 
@@ -489,11 +498,11 @@ export class LocalBundleBackend implements EvidenceBackend {
   ): Promise<ResourceRecord[]> {
     const kind = KIND_OF[type];
     const list: ResourceRecord[] = [];
-    for (const item of this.itemsOf(kind)) {
+    for (const { fileIndex, item } of this.itemsOf(kind)) {
       const id = String(item.id ?? item.name ?? "");
       if (selector && id !== selector) continue;
       list.push({
-        scope: "unknown",
+        scope: this.files.accountState[fileIndex].scope,
         type,
         kind,
         id,

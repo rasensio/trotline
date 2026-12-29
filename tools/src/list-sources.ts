@@ -24,7 +24,9 @@ export const LIST_SOURCES_DESCRIPTION =
   "not be loaded, and `reason` says why). An absent, empty or failed source and a missing field are gaps, " +
   "never proof that nothing happened. `absentFiles` names files that are not there, also when the source has " +
   "others. `notListedFiles` names files that are there and were not loaded, because the manifest of the " +
-  "evidence does not list them. `events` counts the records that the other tools can return. `notParsed` and `unknownKind` count " +
+  "evidence does not list them. `scopeFromManifest` names files for which the manifest states the scope: a " +
+  "record in them that names no scope has that one, so it is not proof of where the record comes from. " +
+  "`events` counts the records that the other tools can return. `notParsed` and `unknownKind` count " +
   "records that are in no answer, and `noUsableTime` those that no time filter finds. `timeRange` goes from " +
   "the earliest to the latest usable time. It does not prove that the source is complete between them. " +
   "`missingFields` names each field that events lack, with the number of events where the source did not " +
@@ -69,8 +71,12 @@ function snapshotEntry({ records, types, unknownKind }: SnapshotDescribed): { is
 }
 
 function entryOf(source: ScopedSource, described: SourceDescription, listScopes: (counts: ScopeCount[]) => Fields): Entry {
-  const { state, absentFiles, notListedFiles } = described;
-  const files = { ...(absentFiles?.length && { absentFiles }), ...(notListedFiles?.length && { notListedFiles }) };
+  const { state, absentFiles, notListedFiles, scopeFromManifest } = described;
+  const files = {
+    ...(absentFiles?.length && { absentFiles }),
+    ...(notListedFiles?.length && { notListedFiles }),
+    ...(scopeFromManifest?.length && { scopeFromManifest }),
+  };
   if (state === "absent") return { source, state, ...files };
   if (state === "failed") return { source, state, reason: described.reason, ...files };
   const { content, scopes } = described;

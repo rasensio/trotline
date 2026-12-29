@@ -39,7 +39,7 @@ export interface LoadedRecord {
   time: number | undefined;
   /** The time as the record wrote it, "" when it has none. */
   timeText: string;
-  /** What the record itself says about where it comes from. */
+  /** Where it comes from: what the record itself says, else what the manifest states for its file. */
   scope: EvidenceScope;
   /** The parsed original. */
   raw: Fields;
@@ -114,12 +114,11 @@ interface UnknownKind {
 function readRecord(
   raw: Fields,
   given: unknown,
-  source: SourceFormat,
-  asGiven: (raw: Fields) => unknown,
+  { source, scope: stated, asGiven }: Pick<Reader, "source" | "scope" | "asGiven">,
 ): ReadRecord | UnknownKind | undefined {
-  // Nothing here knows which account a record without one belongs to, so it is not guessed.
+  // Without a manifest, nothing knows where a record that does not say it comes from, so it is not guessed.
   const convert = (record: unknown): (NormalizedEvent & { scope: EvidenceScope }) | UnknownKind | undefined => {
-    const result = normalizeRecord(source.normalizer, record, { scope: "unknown" });
+    const result = normalizeRecord(source.normalizer, record, { scope: stated });
     const { scope } = result;
     if (result.outcome === "unclassified") return { unknownKind: true, scope };
     return result.outcome === "converted" ? { ...result.events[0], scope } : undefined;
@@ -160,9 +159,18 @@ interface Place {
   name: string;
 }
 
+/** What the caller knows about a file. */
+export interface FileOrigin {
+  /** As answers show it. It is in the ID of each record. */
+  name: string;
+  /** For the records that name none. */
+  scope: EvidenceScope;
+}
+
 /** How the records of a file are read. */
 interface Reader<V extends KindValues = KindValues> {
   file: string;
+  scope: EvidenceScope;
   source: SourceFormat<V>;
   /** Turns a parsed record, and its text, into what the normalizer takes. */
   asGiven(raw: Fields, original?: string): unknown;
@@ -209,7 +217,7 @@ export class StoredRecord<V extends KindValues = KindValues> {
   open(): LoadedRecord {
     const { id, file, original, reader } = this;
     const raw = JSON.parse(original) as Fields;
-    const read = readRecord(raw, reader.asGiven(raw, original), reader.source, reader.asGiven);
+    const read = readRecord(raw, reader.asGiven(raw, original), reader);
     // It gave an event at loading, so this is only for the compiler.
     if (!read || "unknownKind" in read) throw fault(file, `record ${id}`);
     return { id, original, file, ...read };
@@ -266,7 +274,7 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
       counts.notParsed++;
       continue;
     }
-    const read = readRecord(raw, asGiven(raw, original), source, asGiven);
+    const read = readRecord(raw, asGiven(raw, original), reader);
     if (!read) throw fault(file, place.name);
     const scope = counted(read.scope);
     if ("unknownKind" in read) {
@@ -348,14 +356,17 @@ function* linesOf(path: string, blockSize: number): Iterable<Place> {
   }
 }
 
-/** Reads a file with one record per line. A missing file gives no records. `file` is its name in answers. Only tests give a block size. */
-export function loadLines<V extends KindValues>(path: string, source: SourceFormat<V>, file = basename(path), blockSize = BLOCK_SIZE): LoadedFile<V> {
+/** A file that no manifest describes. */
+const originOf = (path: string): FileOrigin => ({ name: basename(path), scope: "unknown" });
+
+/** Reads a file with one record per line. A missing file gives no records. Only tests give a block size. */
+export function loadLines<V extends KindValues>(path: string, source: SourceFormat<V>, origin = originOf(path), blockSize = BLOCK_SIZE): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
   // A block stays in memory as a whole, so many small files must not take a full one each.
   const size = Math.min(blockSize, statSync(path).size + 1);
   // The normalizer takes the text. It is written again only for a copy with a stand-in time.
   const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
-  return loadRecords(linesOf(path, size), { file, source, asGiven });
+  return loadRecords(linesOf(path, size), { file: origin.name, scope: origin.scope, source, asGiven });
 }
 
 /**
@@ -388,7 +399,7 @@ export function itemTexts(list: string): string[] {
 }
 
 /** As `loadLines`, for a file with one JSON list of records. */
-export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>, file = basename(path)): LoadedFile<V> {
+export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>, { name: file, scope } = originOf(path)): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
   const list = readFileSync(path, "utf-8");
   const items = parse(list);
@@ -399,5 +410,5 @@ export function loadList<V extends KindValues>(path: string, source: SourceForma
     const bytes = Buffer.from(original);
     return { bytes, start: 0, end: bytes.length, name: `item ${i + 1}` };
   });
-  return loadRecords(places, { file, source, asGiven: (raw) => raw });
+  return loadRecords(places, { file, scope, source, asGiven: (raw) => raw });
 }

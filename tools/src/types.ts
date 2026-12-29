@@ -39,7 +39,7 @@ export interface MissingField {
  * exception: null is an answer there, such as a call without an error.
  */
 export interface ReturnedEvent {
-  /** Where the record itself says it comes from, or "unknown". */
+  /** Where the record itself says it comes from, else what the manifest states for its file, else "unknown". */
   scope: EvidenceScope;
   /** `getOriginal` returns the record for this ID, as the source wrote it. */
   original: { id: string };
@@ -240,7 +240,7 @@ export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
-  /** Where the record itself says it comes from, or "unknown". */
+  /** Where the record itself says it comes from, else what the manifest states for its file, else "unknown". */
   scope: EvidenceScope;
   type: ResourceType;
   /** The name that the source uses for this kind of resource, such as "iam-users". */
@@ -334,6 +334,8 @@ export type SourceDescription = {
   absentFiles?: string[];
   /** Files that would be loaded without a manifest. They are there, and the manifest of the bundle does not list them. */
   notListedFiles?: string[];
+  /** The files whose scope the manifest states. A record of them that names its own scope has that one. */
+  scopeFromManifest?: string[];
 } & (
   | { state: "absent" }
   | { state: "failed"; reason: string }
@@ -354,8 +356,9 @@ export interface EvidenceBackend {
 
   /**
    * Every scope in the whole source, whatever the filters, with its number of records. Equal
-   * scopes are one entry. A record that does not name its scope counts as "unknown": it is never
-   * taken from another record. Empty when the source is missing.
+   * scopes are one entry. A record that does not name its scope has the one that the manifest states
+   * for its file, or counts as "unknown": it is never taken from another record. Empty when the
+   * source is missing.
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
