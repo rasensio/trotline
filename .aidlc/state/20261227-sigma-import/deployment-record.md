@@ -6,7 +6,7 @@
 
 - **A new command, `npm run catalog:suggest`.** It reads Sigma rule files that the user already has, and writes suggested links from AWS CloudTrail events to ATT&CK techniques into a new file. Each link keeps its rule, author and licence. The command lists what it skipped, with the reason.
 - **Suggestions have no effect until a person reviewed them.** The catalog leaves out every link from a Sigma rule that is not marked `"reviewed": true`.
-- **More checks of the packs in `npm test`.** It fails when a reviewed link has no reason, when two packs have the same link, and when Sigma content has no licence or no notice in `NOTICE`.
+- **More checks of the packs in `npm test`.** It fails when a reviewed link has no reason or has lost its rules, when two packs have the same link, and when Sigma content has no licence or no notice in `NOTICE`.
 - **One new development package, `yaml` 2.9.1.** Only the new command uses it. The tool server does not load it.
 
 The repository gets no Sigma rules and no links from them. Every lookup answers as before. There is no new version number, published package or image, so nothing is deployed.
@@ -26,7 +26,7 @@ Whatever runs this instance does these, not the review session.
 5. Merge, when step 1 is answered with yes.
 6. At the close-out, run `aidlc spec fold 20261227-sigma-import` and commit the result on `main`. It changes two requirements of `technique-catalog` and adds one.
 
-**Step 2 was tried** on 2026-12-29 in a temporary copy, with `main` at `efc2ed3`. After the conflict was resolved this way, the build and all 3,317 tests passed. That copy had the code of this branch before the review.
+**Step 2 was tried** on 2026-12-29 in a temporary copy, with `main` at `efc2ed3`. After the conflict was resolved this way, the build and all 3,327 tests passed. That copy had the code of this branch at `4267178`.
 
 ### Known after the release
 
