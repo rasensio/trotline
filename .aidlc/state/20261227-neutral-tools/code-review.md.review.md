@@ -631,3 +631,108 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F39: No findings — security, seventh pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..3af120b)
+- **Issue:** The change was checked against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **What was read this pass.**
+    - In full: `tools/src/tools.ts`, `tools/src/backends/searched-sources.ts`, `neutral-prompts.test.ts`, `strict-arguments.test.ts`, both prompt sources, and every diff since 69896fb.
+    - As a diff from the merge base: the other server sources, the prompts and the documents.
+    - Not read again: the diffs of the other tests. One stored answer was sampled.
+  - **F1 stays fixed (f1be299).** `classes` still has `.max(EVENT_CLASSES.length)`. The case in `strict-arguments.test.ts` cites "code-review F1 of 20261227-neutral-tools", accepts seven names and refuses eight, for both tools.
+  - **Trust boundaries.** They are the ones F2 names. Since the sixth pass, 649a4f2 changes two prompt sources, the generated prompt and one test. abae54b, fd1041b and 3af120b change one paragraph of `docs/ARCHITECTURE.md` and records. None adds an argument, a code path, a file path or a subprocess.
+  - **The new test code.** `neutral-prompts.test.ts` builds each `RegExp` from fixed phrases in the file and escapes them. It reads repository files only.
+  - **Scope authorization.** Statuses are still given only in `tools.ts`, through `policy.statusOf(source, scope)`. The new prompt text narrows what the agent may conclude from `scopes.found`, and Phase 1 now asks for a search that leaves no source out.
+  - **Secrets.** Every answer still leaves through `json()` and every error through `withoutSecrets`. None was found in the prompts, the new test, the records added since the sixth pass, or `evaluation/reference-results/sample-incident/evidence_search/without-the-filter.json`. The account in `test-results.md` is a placeholder.
+  - **Dependencies.** `git diff --stat main...HEAD` is empty for `package.json`, the lock file, `.github` and `evidence/`. The brief reports `npm audit` with 0 vulnerabilities on 9c0dea7.
+- **Suggestion:** None.
+- **Status:** open
+
+## F40: No findings — adversarial, seventh pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 38 commits; 649a4f2 against AC-28 and T12; abae54b, fd1041b and 3af120b
+- **Issue:** What was checked:
+  - **The prompt against the code (AC-28).** Each new statement in `workflow/system-prompt.md` and the preamble was compared with `tools.ts` and `searched-sources.ts`, and each holds.
+    - The seven classes in the `evidence_search` entry are `EVENT_CLASSES`, and a test compares them with the schema.
+    - `notSearched` holds only classes that were asked for, with the filter or grouping field they lack (`selectClasses`). A source that `classes` itself leaves out is absent from `searched`.
+    - `coverage` is a list of the searched sources that are incomplete (`coverageOfEach`).
+    - `scopes.found` is built from the searched sources only (`searched`). An unfiltered `evidence_search` selects all four sources, so the Phase 1 sentence is right.
+    - `sources` is in a group when it holds events of several sources (`aggregateEvents`).
+    - The preamble sentence is right. Grouping leaves out a class without the field, and `notSearched` names it.
+  - **Nothing else in the prompt changed.** `git diff 69896fb HEAD` on the two sources shows only the places that section 7 of `design.md` lists. Every stop and rule is in place. The generated prompt has the same hunks, and the brief says `compose-prompt.sh` leaves it unchanged on fd1041b.
+  - **The new tests would fail without the fix.**
+    - Each of the 16 phrases must stand under its heading in the source and in the generated prompt, and the test shows that it fails when the phrase is taken out.
+    - "finds one that is put back" plants the old entry, the old preamble sentence and two more wrong sentences, and expects each to be found.
+    - The count fits: 2187 tests at the sixth pass, plus 29 new ones (16, 1, 3, 8 and 1), is 2216.
+  - **Earlier fixes stay.** F3 and F4 (f1be299), F12 (aafd13f), F19 (e37f79c) and F30 (264b672). `git log -S "code-review F"` over the tests finds f1be299 and e37f79c only. F6 is judged in F41.
+  - **Check results.**
+    - `npm run build`, macOS, Node 24.15.0, 3af120b: exit 0.
+    - `npm test`, macOS, 3af120b: 58 files, 2216 of 2216.
+    - Linux, Node 22.24.0, clean clone of 3af120b: build exit 0, 2215 passed, 1 skipped.
+    - `npm run benchmark` on 9c0dea7: 5.8 s and 0.36 s. `git diff --stat 4a099f7 HEAD` shows that the only server source changed since the first five runs is `tools.ts`, in e37f79c, and only its description text.
+    - Unconfirmed: the tree merged with `origin/main` (0630095) was not built. Step 3 of the release plan, "Build and test" on the pull request, settles it.
+  - **The benchmark paragraph (AC-27).** `docs/ARCHITECTURE.md` gives the two slow runs (1.63 and 1.79 seconds), says the cause was not proven, and gives the run at 0.36 seconds. This agrees with `test-results.md` and the brief. "On the same day" holds for the date in the table, which is in UTC. Every run is inside the targets, but two came within a quarter of a second of the limit for a search.
+  - **Hunk tracing.** 649a4f2 traces to T12. The benchmark paragraph traces to T11 and AC-27. The decision file and section 7 trace to the reopened design. The edit of T9's criterion follows amendment 1. `git log` still shows only 6b122ea for `evaluation/before-neutral-names/`. No untraced hunk.
+  - **Small points, not defects.**
+    - The CloudTrail check works sentence by sentence. Outside the list entry of an event tool, a wrong claim split over two sentences passes. `design.md` chose this, and the last test case shows it.
+    - `evidence_aggregate` accepts `limit` and returns every group. The diff shows the same before this change. The prompt now says it "has the same filters".
+    - In "Evidence scope" of the prompt, the new sentence leaves one short line. It only affects the wrapping.
+    - `test-results.md` has the sentence "A **class** is a kind of event" twice.
+- **Suggestion:** None.
+- **Status:** open
+
+## F41: F6 is marked `resolved`, and no test cites it [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-tools/code-review.md.review.md, the status of F6; tools/src/__tests__/neutral-prompts.test.ts, the two `describe` blocks added in 649a4f2
+- **Issue:** I disagree with the status of F6 in form, not in substance.
+  - **The fix is real.** 649a4f2 does everything F6 suggested, and amendment 1 with entry 18 records the decision.
+    - The `evidence_search` entry names every class and `classes`.
+    - The prompt explains `searched`, `notSearched`, the `coverage` list and one action in two logs.
+    - The preamble sentence is corrected, and the generated prompt is written again.
+  - **The tests prove it.** They fail on the old wording, as F40 says.
+  - **The citation is missing.** Step 4 of `.aidlc/skills/aidlc-code-review.md` says: "The fix commit adds a test that fails on the code before the fix and cites the finding: `code-review F3`." F6 is `major`, so the rule applies.
+    - `git log -S "code-review F6" main..HEAD` over `tools` and `evaluation` finds no commit.
+    - The new tests name `20261227-neutral-tools/AC-28` only.
+    - The status line gives no reason either. That would not fit anyway, because a test can show this fix, and does.
+  - **The effect is small.** A reader who goes from F6 to its test finds none by searching for the finding, as F1, F3, F4 and F19 allow. The exit criterion "every resolved `critical` or `major` finding has its test" is met in substance and not in the form the skill gives.
+- **Suggestion:** Add a comment `// code-review F6 of 20261227-neutral-tools` above the two `describe` blocks that 649a4f2 added, in the form F1 and F19 use, and name that commit in this block. The comment changes a file outside the state directory, so steps 6 to 9 of the skill run again before the record. No wording of the prompt needs to change.
+- **Status:** open
+
+## F42: No findings — project rules, beyond F41 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature, departures and unattended rules; 663bc05 against F26; entries 18 to 26 of unattended-stops.md; deployment-record.md
+- **Issue:** What was checked:
+  - **F26 is fixed (663bc05).** The spec delta has two new `MODIFIED` blocks, each with a `Base:` line.
+    - "Report the scope of every piece of evidence" counts the scopes "in each source that it searched", and says a filter can leave a source out.
+    - "Count records that could not be read" says `coverage` is a list in the two event tools.
+    - Against `.aidlc/specs/evidence-access.md`, each block keeps every other sentence of its requirement word for word.
+    - The status line says why no test can show it, and that holds: only a record changed.
+    - Unconfirmed: the two `Base:` values (c6d85ee9 and 3883a7d0). `aidlc spec show evidence-access`, or the fold itself, settles them.
+  - **F6.** Fixed in content, and judged in F41.
+  - **Amendment 1.** AC-20 is retired in place and AC-28 issued, with the amendment block at the end of `requirements.md`, as `.aidlc/resources/rules/departures.md` asks. The files say Rodrigo decided it on 2026-12-29 (entry 18 and the amendment's reason). I cannot check that beyond the files.
+  - **Entries 21 and 22.** Both are interpretations of AC-28 that the autopilot watcher kept, not a person.
+    - Entry 21 leaves the sentences about CloudTrail as a log. They name neither tool and stay true, and AC-28 allows no other wording change.
+    - Entry 22 puts the five points in the system prompt only. AC-28 names the preamble too, so this reading is narrower than the words. It is reasonable: the agent reads only the generated prompt, which holds every point, and the decision is recorded in `.aidlc/knowledge/decisions/event-tools-described-once.yaml`.
+  - **The release plan.** `deployment-record.md` no longer lists the prompt among the differences, and has no step that waits for a person. That agrees with entries 18 and 19. Its benchmark row matches `test-results.md` and `docs/ARCHITECTURE.md`. Step 1 names `main` at 0630095, as the brief does.
+  - **Every copy of the corrected claim.** `code-complete.md`, `design.md`, `tasks.md` and `test-results.md` name AC-28 where they named AC-20. The benchmark figures agree in the three places that give the new runs.
+  - **F7, F8, F14, F15, F25 and F32 stay fixed.** The README and `docs/ARCHITECTURE.md` passages are in the diff from the merge base as F27 and F33 describe them.
+  - **removing-a-feature.** Both prompt sources were read from start to end. No sentence is left that makes sense only if `evidence_search` reads CloudTrail alone. The decision file names no vendor in a tool.
+  - **secure-defaults.** See F39.
+  - **accessibility, api-conventions, lessons-digest.** Nothing since the sixth pass touches a page or an endpoint. The layer files were not read again: F9 has them.
+  - **Style guide.** The new test code keeps 2-space indentation and camelCase.
+  - **Constitution and decision register.** There is neither. The eight decisions added by this change are in `.aidlc/knowledge/decisions/`, and the new one conflicts with none of the other seven.
+- **Suggestion:** None.
+- **Status:** open
+
+## F43: No findings — compliance, seventh pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open

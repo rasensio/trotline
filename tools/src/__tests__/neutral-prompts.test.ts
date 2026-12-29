@@ -104,6 +104,7 @@ const POINTS: Point[] = [
   ["sizing a search", PREAMBLE, "# Operational context (Claude Code)", "Use `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries first, with the same filters; `notSearched` names the classes that its count leaves out."],
 ];
 
+// code-review F6 of 20261227-neutral-tools
 describe(`what the prompts say about the two event tools (${ac(28)})`, () => {
   // The preamble starts with its heading.
   const holds = (text: string, [, , heading, phrase]: Point) => section(`\n${text}`, heading).includes(phrase);
@@ -142,6 +143,7 @@ function cloudTrailSearchesIn(markdown: string): string[] {
   });
 }
 
+// code-review F6 of 20261227-neutral-tools
 describe(`no prompt calls an event tool a CloudTrail search (${ac(28)})`, () => {
   it.each(PROMPTS)("%s", (file) => {
     expect(cloudTrailSearchesIn(read(file))).toEqual([]);
