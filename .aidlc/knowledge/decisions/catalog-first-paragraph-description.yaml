@@ -1,0 +1,10 @@
+id: catalog-first-paragraph-description
+type: decision
+name: The catalog keeps the first paragraph of a description
+description: Without citations and markup, but with placeholders such as <PID>. The first sentence
+  is often too general, and a cut at a fixed length breaks sentences.
+confidence: 0.9
+source: .aidlc/state/20261227-attack-catalog/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T19:40:31.025Z
