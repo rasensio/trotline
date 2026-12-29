@@ -104,3 +104,13 @@ _Last changed by 20261227-compact-results, 2026-12-29._
 `list_sources` also returns the guidance for a vendor, from a file under `workflow/`, when at least one source of that vendor is available or failed to load. Without such a source it returns none. When the guidance cannot be read, the answer says so and still has an entry for each source.
 
 _Last changed by 20261227-neutral-workflow, 2026-12-29._
+
+### Requirement: Offer only tools that read
+Every tool that the server registers is marked `readOnlyHint: true` and `destructiveHint: false`. The code that the server loads imports only operations from an approved list of read operations, and opens files only for reading. `npm test` fails, and names the tool or the file, when one of these is not so. It also fails when calling every tool changes the evidence folder.
+
+_Last changed by 20261227-read-only-and-injection-tests, 2026-12-29._
+
+### Requirement: Mark log values as untrusted
+Every result that holds evidence has a mark at its top level, which says that values from the logs are untrusted data and not instructions. Text in a log cannot change it. In `list_sources` it does not cover `guidance`. `catalog_lookup` returns no evidence and has no mark.
+
+_Last changed by 20261227-read-only-and-injection-tests, 2026-12-29._

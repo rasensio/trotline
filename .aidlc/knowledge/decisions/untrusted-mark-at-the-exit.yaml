@@ -1,0 +1,10 @@
+id: untrusted-mark-at-the-exit
+type: decision
+name: The mark for untrusted log values is added at the one exit of all answers
+description: "20261227-read-only-and-injection-tests: json() in tools/src/tools.ts adds logValues
+  after secrets are hidden. It is on for every tool by default; only catalog_lookup turns it off."
+confidence: 0.9
+source: .aidlc/state/20261227-read-only-and-injection-tests/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T18:02:08.978Z

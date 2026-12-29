@@ -4,11 +4,12 @@ title: "Prove tools are read-only and logs are treated as data"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-read-only-and-injection-tests
 depends_on: [item-20261227-host-adapters]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
 requirements: [SAF-001, SAF-003]
 milestone: stage-2
 run: autopilot

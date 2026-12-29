@@ -180,7 +180,9 @@ describe(`the rest of the answer (${ac(23)})`, () => {
   };
 
   it.each(Object.entries(BEFORE))("is the same as before for %s", (name, digest) => {
-    const { guidance, ...rest } = JSON.parse(read(`evaluation/reference-results/${name}/list_sources/all.json`));
+    // The mark for log values came later. Its tests are in untrusted-mark.test.ts.
+    const { guidance, logValues, ...rest } = JSON.parse(read(`evaluation/reference-results/${name}/list_sources/all.json`));
+    expect(logValues).toContain("untrusted data");
     expect(guidance).toHaveLength(1);
     expect(createHash("sha256").update(`${JSON.stringify(rest, null, 2)}\n`).digest("hex")).toBe(digest);
   });

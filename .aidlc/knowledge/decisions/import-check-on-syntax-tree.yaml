@@ -1,0 +1,11 @@
+id: import-check-on-syntax-tree
+type: decision
+name: The import check reads the syntax tree
+description: "20261227-read-only-and-injection-tests: a test parses all code that the server loads
+  with typescript and compares each import with a list of read operations. It also checks the uses
+  of openSync, readFileSync (its flag option can write) and process."
+confidence: 0.9
+source: .aidlc/state/20261227-read-only-and-injection-tests/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T18:02:08.715Z
