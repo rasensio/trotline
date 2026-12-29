@@ -1,11 +1,12 @@
 /**
- * Public Threat Technique Catalog (TTC) types.
+ * Types of the catalog: of its two files and of the answers.
  *
- * The catalog maps AWS CloudTrail event names to threat techniques and tactics,
- * with detection and mitigation guidance. Two sources feed it:
- *   - "aws-ttc": Threat Technique Catalog for AWS enrichment (public, TLP:CLEAR only)
- *   - "mitre":   public MITRE ATT&CK skeleton for techniques the TTC does not
- *                publish AWS-specific content for
+ *   - ttc.json:    AWS CloudTrail event names, detection and mitigation guidance for techniques.
+ *                  `Technique` and `Catalog`. Two sources feed it:
+ *       "aws-ttc": Threat Technique Catalog for AWS (public, TLP:CLEAR only)
+ *       "mitre":   techniques the TTC does not publish AWS-specific content for. A person
+ *                  wrote their guidance
+ *   - attack.json: the official MITRE ATT&CK techniques. `AttackData`
  */
 
 export type CatalogSource = "aws-ttc" | "mitre";
@@ -118,4 +119,41 @@ export interface AttackData {
   techniques: AttackTechnique[];
   revoked: RevokedTechnique[];
   deprecated: DeprecatedTechnique[];
+}
+
+/** An active technique as `catalog_lookup` returns it. The fields from `cloudtrailEvents` on need an AWS entry. */
+export interface AttackTechniqueAnswer {
+  id: string;
+  name: string;
+  /** Says which ID was asked for or linked, when that one was revoked. */
+  idChanged?: string;
+  tactics: TechniqueTactic[];
+  parentId: string | null;
+  description: string;
+  mitreUrl: string;
+  source: "mitre";
+  attackVersion: string;
+  cloudtrailEvents?: string[];
+  awsServices?: string[];
+  detection?: string;
+  mitigation?: string;
+  ttcUrl?: string | null;
+  /** Who wrote `detection` and `mitigation`: the TTC, or a person of this project. */
+  guidanceSource?: "aws-ttc" | "hand-written";
+}
+
+/** An active technique, or an AWS-only one exactly as it is in ttc.json. */
+export type CatalogTechnique = AttackTechniqueAnswer | Technique;
+
+export interface TechniqueAnswer {
+  technique: CatalogTechnique | null;
+  deprecated?: { id: string; name: string; suggestions: { id: string; name: string }[] };
+  /** Why there is no technique. */
+  note?: string;
+}
+
+export interface TacticAnswer {
+  tactic?: { id: string; name: string };
+  techniques: { id: string; name: string; source?: CatalogSource }[];
+  note: string;
 }

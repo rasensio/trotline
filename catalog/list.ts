@@ -8,7 +8,7 @@
  *   npm run catalog:list -- --id T1496.A007               # lookup by technique id
  */
 
-import { loadCatalog, techniquesForEvent, techniqueById } from "./load.js";
+import { loadCatalog } from "./load.js";
 import type { Technique } from "./types.js";
 
 function printTechnique(t: Technique, indent = ""): void {
@@ -28,7 +28,7 @@ function main(): void {
   const eventIdx = args.indexOf("--event");
   if (eventIdx !== -1) {
     const ev = args[eventIdx + 1];
-    const matches = techniquesForEvent(ev);
+    const matches = loadCatalog().awsByEvent.get(ev.toLowerCase()) ?? [];
     console.log(`Techniques for event "${ev}": ${matches.length}`);
     for (const t of matches) printTechnique(t, "  ");
     return;
@@ -37,7 +37,7 @@ function main(): void {
   const idIdx = args.indexOf("--id");
   if (idIdx !== -1) {
     const id = args[idIdx + 1];
-    const t = techniqueById(id);
+    const t = loadCatalog().aws.techniques.find((x) => x.id === id);
     if (!t) {
       console.log(`No technique found with id ${id}`);
       return;
@@ -50,7 +50,7 @@ function main(): void {
   }
 
   const eventsOnly = args.includes("--events");
-  const { catalog } = loadCatalog();
+  const { aws: catalog } = loadCatalog();
   const m = catalog.metadata;
 
   console.log("Threat Technique Catalog for AWS (public)");

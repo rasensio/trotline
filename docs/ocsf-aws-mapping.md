@@ -645,6 +645,12 @@ vendor:
 | `technique.id`, `technique.name`, `technique.parentId`, `technique.tactics[].id`, `technique.tactics[].name`, `technique.tactics[].shortName` | None | The same entry, when one technique is asked for. |
 | `technique.description`, `technique.detection`, `technique.mitigation`, `technique.cloudtrailEvents`, `technique.awsServices` | None | The same entry, when one technique is asked for. |
 | `technique.mitreUrl`, `technique.ttcUrl`, `technique.source` | None | The same entry, when one technique is asked for. |
+| `techniques[].attackVersion`, `techniques[].guidanceSource`, `technique.attackVersion`, `technique.guidanceSource` | None | The version of ATT&CK that has the technique, and who wrote the guidance. |
+| `techniques[].idChanged`, `technique.idChanged` | None | Says that ATT&CK replaced the ID, and by which one. |
+| `deprecated.id`, `deprecated.name`, `deprecated.suggestions[].id`, `deprecated.suggestions[].name` | None | A technique that ATT&CK withdrew, and what MITRE suggests instead. |
+| `tactic.id`, `tactic.name` | None | The tactic whose techniques are listed. |
+| `technique` | None | `null` when no current technique has the ID. |
+| `note` | None | Says why there is no technique, or what a list leaves out. |
 
 ## What evidence there is: `list_sources`
 

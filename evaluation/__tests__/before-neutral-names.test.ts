@@ -102,6 +102,12 @@ function translate(tool: string, args: Record<string, unknown>): Call {
   return { tool: TOOLS[tool] ?? tool, arguments: { ...limit, ...Object.fromEntries(renamed), ...classes } };
 }
 
+/**
+ * Left out of the comparison: 20261227-attack-catalog changed this answer on purpose. A tactic gives
+ * all its techniques of ATT&CK 20.2 now, and catalog-lookup.test.ts checks them.
+ */
+const isComparable = ({ tool, name }: ReferenceQuery) => !(tool === "catalog_lookup" && name === "tactic-id");
+
 const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];
 
 describe("answers from before the neutral names", () => {
@@ -117,7 +123,7 @@ describe("answers from before the neutral names", () => {
 
   // 20261227-neutral-tools/AC-23
   it.each(["sample-incident", "demo-incident"] satisfies BundleName[])("are the same for each query on %s", async (bundle) => {
-    const queries = frozen.filter((q) => q.bundle === bundle);
+    const queries = frozen.filter((q) => q.bundle === bundle && isComparable(q));
     // The old tool is in the name, because two old queries can become the same new one.
     const answers = await runQueries(
       queries.map((q) => ({ bundle, name: `${q.tool}-${q.name}`, ...translate(q.tool, q.arguments) })),

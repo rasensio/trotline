@@ -2,7 +2,7 @@
  * MCP tool definitions for the investigation server.
  *
  * All tools are read-only. They operate through an EvidenceBackend (a local bundle of
- * exported files) and the public TTC catalog. Tool results are returned as
+ * exported files) and the public technique catalog. Tool results are returned as
  * JSON text content. Every evidence result says where its evidence comes from: `scopes` for
  * the whole source, and `scope` for each record. This file gives each scope its status, and
  * no tool has a parameter that could change one.
@@ -30,11 +30,7 @@ import type {
   ScopeCount,
   ScopedSource,
 } from "./types.js";
-import {
-  techniquesForEvent,
-  techniqueById,
-  techniquesForTactic,
-} from "../../catalog/load.js";
+import { lookUpEvent, lookUpTactic, lookUpTechnique } from "../../catalog/lookup.js";
 import { hideInJson, hideInText } from "./secrets/hide.js";
 
 /**
@@ -575,7 +571,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
         "of: event (recorded API call -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
-        "Returns technique id, name, tactics, events, detection/mitigation, and refs.",
+        "Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
+        "A replaced id gives the current technique, and idChanged says so. " +
+        "A tacticId gives a short list with only the id and name of each technique.",
       inputSchema: {
         event: z.string().optional().describe("Service and operation of a recorded API call, e.g. signin:ConsoleLogin"),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
@@ -590,12 +588,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         techniqueId?: string;
         tacticId?: string;
       };
-      if (event) return { query: { event }, techniques: techniquesForEvent(event) };
-      if (techniqueId) {
-        const t = techniqueById(techniqueId);
-        return { query: { techniqueId }, technique: t ?? null };
-      }
-      if (tacticId) return { query: { tacticId }, techniques: techniquesForTactic(tacticId) };
+      if (event) return { query: { event }, ...lookUpEvent(event) };
+      if (techniqueId) return { query: { techniqueId }, ...lookUpTechnique(techniqueId) };
+      if (tacticId) return { query: { tacticId }, ...lookUpTactic(tacticId) };
       return { error: "Provide exactly one of: event, techniqueId, tacticId" };
     },
   );

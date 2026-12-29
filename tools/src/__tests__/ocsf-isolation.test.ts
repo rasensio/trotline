@@ -25,6 +25,14 @@ describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227
     for (const file of files) expect(read(file), file).not.toMatch(/\bfetch\s*\(|WebSocket|EventSource\s*\(/);
   });
 
+  it("answers from the catalog and cannot rebuild it (20261227-attack-catalog/AC-23)", () => {
+    const { files } = reachedFrom("tools/src/index.ts");
+    expect(files.filter((file) => file.startsWith("catalog/"))).toEqual(["catalog/load.ts", "catalog/lookup.ts", "catalog/types.ts"]);
+    // The command that downloads is started by hand only.
+    const { scripts } = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
+    expect(Object.keys(scripts).filter((name) => /catalog[:/]update/.test(scripts[name]))).toEqual(["catalog:update"]);
+  });
+
   it("needs no new package", () => {
     expect(Object.keys(JSON.parse(read("package.json")).dependencies)).toEqual(["@modelcontextprotocol/sdk"]);
   });
