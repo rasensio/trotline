@@ -84,3 +84,11 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 11. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** ran the transition to review and ended the session.
+**Type:** default
+**Why:** the launch prompt names one phase, testing, and review follows testing.
