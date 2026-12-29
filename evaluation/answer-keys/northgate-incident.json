@@ -15,13 +15,13 @@
       {"type": "principal", "value": "noor.haddad", "classification": "benign", "critical": false, "note": "Administrator with normal work from the office."}
     ],
     "ttc": [
-      {"tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "The key of ops-sync used from 203.0.113.61."},
-      {"tactic": "Discovery", "technique": "T1087.004", "status": "CONFIRMED", "critical": false, "evidence": "ListUsers and ListAccessKeys."},
-      {"tactic": "Discovery", "technique": "T1580", "status": "CONFIRMED", "critical": false, "evidence": "ListBuckets and GetBucketPolicy."},
-      {"tactic": "Persistence", "technique": "T1136.003", "status": "CONFIRMED", "critical": true, "evidence": "CreateUser."},
-      {"tactic": "Persistence", "technique": "T1098.001", "status": "CONFIRMED", "critical": true, "evidence": "CreateAccessKey for the new user."},
-      {"tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "12 GetObject calls on northgate-patient-exports."},
-      {"tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": true, "evidence": "StopLogging was denied."}
+      {"tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "The key of ops-sync used from 203.0.113.61.", "evidenceWords": ["ops-sync", "203.0.113.61", "AKIAEXAMPLE0NORTH001"]},
+      {"tactic": "Discovery", "technique": "T1087.004", "status": "CONFIRMED", "critical": false, "evidence": "ListUsers and ListAccessKeys.", "evidenceWords": ["ListUsers", "ListAccessKeys"]},
+      {"tactic": "Discovery", "technique": "T1580", "status": "CONFIRMED", "critical": false, "evidence": "ListBuckets and GetBucketPolicy.", "evidenceWords": ["ListBuckets", "GetBucketPolicy"]},
+      {"tactic": "Persistence", "technique": "T1136.003", "status": "CONFIRMED", "critical": true, "evidence": "CreateUser.", "evidenceWords": ["CreateUser"]},
+      {"tactic": "Persistence", "technique": "T1098.001", "status": "CONFIRMED", "critical": true, "evidence": "CreateAccessKey for the new user.", "evidenceWords": ["CreateAccessKey", "AKIAEXAMPLE0NORTH002"]},
+      {"tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "12 GetObject calls on northgate-patient-exports.", "evidenceWords": ["GetObject", "northgate-patient-exports"]},
+      {"tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": true, "evidence": "StopLogging was denied.", "evidenceWords": ["StopLogging"]}
     ],
     "verdict": {
       "severity": "Critical",

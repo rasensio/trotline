@@ -1,0 +1,13 @@
+id: technique-scoring
+type: module
+name: How the scorer finds a technique
+description: evaluation/passages.ts splits a report into rows, items, headings and paragraphs.
+  evaluation/techniques.ts gives the points when one passage has the current ID and an evidence word
+  of the key, and for RULED OUT also ruling-out wording. evaluation/answer-key.ts refuses a key
+  that lacks a part that the scorer reads, or has a wrong status or classification.
+confidence: 0.95
+source: evaluation/techniques.ts
+author: Rodrigo Asensio
+tags:
+  - evaluation
+lastVerified: 2026-12-29T22:52:01.693Z

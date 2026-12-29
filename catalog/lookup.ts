@@ -68,6 +68,12 @@ function extensionTechnique({ id, name, tactics, parentId, ...rest }: Technique)
   return { id, name, extension: EXTENSION, tactics, parentId, ...eventsOf(id), ...rest };
 }
 
+/** The ID that replaces this one when it is revoked, else the same ID. Letter case and blanks around it do not matter. */
+export function currentId(id: string): string {
+  const wanted = cleanId(id);
+  return loadCatalog().revoked.get(wanted)?.replacedBy ?? wanted;
+}
+
 /** The technique that is current for this ID, or undefined when there is none. */
 function currentTechnique(id: string): CatalogTechnique | undefined {
   const { active, revoked, awsOnly } = loadCatalog();
