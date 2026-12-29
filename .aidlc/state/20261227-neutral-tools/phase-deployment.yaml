@@ -8,5 +8,6 @@ metrics:
   elapsed_seconds: 0
 owner: null
 phase: deployment
+reopened_at: 2026-12-29T13:15:45.999Z
 skip_reason: null
 status: in-progress

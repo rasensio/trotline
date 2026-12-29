@@ -1,12 +1,13 @@
 artifacts:
   - name: code-complete.md
-    status: complete
-completed_at: 2026-12-29T00:38:44.576Z
-completed_by: 21735516-1174-4ebf-9a12-ab1a70ea5979
+    status: in-progress
+completed_at: null
+completed_by: null
 entered_at: 2026-12-29T00:18:41.655Z
 metrics:
   elapsed_seconds: 1203
 owner: null
 phase: implementation
+reopened_at: 2026-12-29T13:15:45.999Z
 skip_reason: null
-status: complete
+status: in-progress

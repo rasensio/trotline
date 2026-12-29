@@ -98,7 +98,15 @@ Two facts here shape the criteria:
 
 ### What uses the tools
 
-- AC-20: `workflow/system-prompt.md`, `adapters/claude-code/prompt-preamble.md` and the generated prompt use the new names of tools, filters, grouping modes, returned fields, resource types and severity levels. They say that one search by actor covers several logs. No other wording changes, and every stop and rule stays. A test fails when one of these files names a tool, a filter or a resource kind that no longer exists.
+- AC-20 (retired 2026-12-29, superseded by AC-28): the prompt files use the new names and say that one search by actor covers several logs, with no other wording changed.
+- AC-28: `workflow/system-prompt.md`, `adapters/claude-code/prompt-preamble.md` and the generated prompt use the new names of tools, filters, grouping modes, returned fields, resource types and severity levels, and describe `evidence_search` and `evidence_aggregate` as they work now:
+  - both cover every event class, not only CloudTrail, and `classes` limits them;
+  - `searched` and `notSearched` say which sources and classes the answer covers;
+  - `coverage` is a list with an entry for each source that has records to report;
+  - `scopes` covers only the sources that were searched, so reading the scopes of all evidence needs a search that leaves no source out;
+  - one search by actor covers several logs, and a group can count one action from two logs.
+
+  Every stop and rule stays, and no other wording changes. The generated prompt is written by `adapters/claude-code/compose-prompt.sh`. A test fails when one of these files names a tool, a filter or a resource kind that no longer exists, or describes either tool as a CloudTrail search.
 - AC-21: `demo/tour.mjs` runs to its end on `evidence/demo-incident` and reports the same facts as before.
 - AC-22: `README.md`, `docs/ARCHITECTURE.md`, `workflow/README.md` and `docs/product/manual.html` use the new names. `docs/ocsf-aws-mapping.md` has a row for each new filter and returned field, none for a removed one, and lists the changed answers under "Where results would differ from today".
 
@@ -119,7 +127,7 @@ Two facts here shape the criteria:
 | AC-5 | AC-16 to AC-19 |
 | AC-6 | AC-21, AC-23 |
 
-AC-4 makes the filters and the answers agree. AC-20 and AC-22 keep the prompt and the documents true. AC-24 to AC-27 protect what works today.
+AC-4 makes the filters and the answers agree. AC-28 and AC-22 keep the prompt and the documents true. AC-24 to AC-27 protect what works today.
 
 ## Decisions
 
@@ -153,7 +161,7 @@ AC-4 makes the filters and the answers agree. AC-20 and AC-22 keep the prompt an
 - **An unfiltered search is flooded by DNS and network records.** `classes` narrows it, the description says so, and AC-26 keeps the answer readable.
 - **The agent counts one action twice.** AC-13 labels the source of each record and splits the groups.
 - **An event class drops out of a search unnoticed.** AC-10 names it in the answer.
-- **An old name stays somewhere in the prompt, and the agent calls a tool that is gone.** AC-20 tests it.
+- **An old name stays somewhere in the prompt, and the agent calls a tool that is gone.** AC-28 tests it.
 
 ## Open decisions
 
@@ -188,3 +196,21 @@ The tools filter, group and order AWS evidence by its OCSF events. `evidence_sea
 Base: 917f90a4
 
 With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2): every CloudTrail event and data access with an error code, and every event from `signin.amazonaws.com` whose response says `Failure`, even without an error code. Successful sign-ins, and sign-in events that show no result, are left out unless they have an error code. A failed sign-in without an error code is returned with `errorCode: null`. DNS lookups and network connections are left out, and the answer says so.
+
+### MODIFIED evidence-access: Report the scope of every piece of evidence
+
+Base: c6d85ee9
+
+Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope is unknown: the scope is never taken from the caller, another record or another source.
+
+### MODIFIED evidence-access: Count records that could not be read
+
+Base: 3883a7d0
+
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. In `evidence_search` and `evidence_aggregate`, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
+
+## Amendment 1 — 2026-12-29, after the code review
+- **Retires:** AC-20
+- **Issues:** AC-28
+- **Reopens:** design
+- **Reason:** Rodrigo decided on 2026-12-29 to correct the agent's instructions before the merge (`unattended-stops.md`, entry 18). They still describe the two event tools as CloudTrail searches. The two spec blocks above are corrected in the same change (entry 19). In `roadmap-item.md`, "Out of scope", the limit on prompt wording no longer covers these points.
