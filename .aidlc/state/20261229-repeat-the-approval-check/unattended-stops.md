@@ -32,3 +32,43 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 5. All tasks run in one session — open-question
+
+**Source:** aidlc-implementation, Instructions, step 4; `.aidlc/resources/rules/task-agents.md`
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session (unattended default).
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the item names a mode.
+
+## 6. The primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 7. The commands stand in four blocks with sentences between them — commands-in-blocks
+
+**Source:** `design.md`, "The commands"
+**Instruction:** one block of commands with comments in it
+**Decided:** four blocks, with the text of the comments as sentences before them. No command changed.
+**Type:** deviation
+**Why:** zsh by default does not accept a pasted comment line. No criterion asks for one block. To switch, join the blocks.
+
+## 8. The real Claude Code was started twice by mistake — unintended-start
+
+**Source:** this session's own trial of the commands, not a listed stop
+**Instruction:** none. The trial was meant to use a stand-in.
+**Decided:** kept the result as a note in `code-complete.md`, and did not count it for AC-7.
+**Type:** interpretation
+**Why:** zsh put the real program before the stand-in on the `PATH`. Two starts used the sign-in of this machine and sent only made-up sample data. No setting was changed, and no credential was read by this session. The same two starts are planned for the testing phase.
+
+## 9. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
