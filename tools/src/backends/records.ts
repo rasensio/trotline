@@ -47,7 +47,7 @@ export interface LoadedRecord {
 
 /** Records that an answer cannot show, or that a time filter cannot find. */
 export interface UnusableCounts {
-  /** Not JSON, or not an object. */
+  /** Not JSON, not an object, or without the version that its format needs. */
   notParsed: number;
   unknownKind: number;
   /** These are loaded too. */
@@ -57,7 +57,7 @@ export interface UnusableCounts {
 export interface LoadedFile<V extends KindValues = KindValues> {
   records: StoredRecord<V>[];
   counts: UnusableCounts;
-  /** The scopes of all records that are JSON objects, also of those of an unknown kind. Each spelling is one entry. */
+  /** The scopes of all records that were parsed, also of those of an unknown kind. Each spelling is one entry. */
   scopes: ScopeCount[];
   /** Only the fields that at least one record lacks, in the order of `gapFields`. */
   missingFields: MissingField[];
@@ -82,6 +82,11 @@ interface KindFormat<K extends Kind> {
 /** How the records of a source are read, filtered and returned. */
 export interface SourceFormat<V extends KindValues = KindValues> {
   normalizer: Normalizer;
+  /**
+   * Runs before the normalizer, for a format that states its version. `refused` says why no record
+   * of the file may be used, in words that quote nothing from it but the version.
+   */
+  check?(raw: Fields): "usable" | "notParsed" | { refused: string };
   /** What filters, groups and order read. Its kind is one of `kinds`. */
   valuesOf(record: LoadedRecord, once: Once): V;
   /** A copy of the record with a stand-in time. */
@@ -271,6 +276,12 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
     if (!original) continue;
     const raw = parse(original);
     if (!isFields(raw)) {
+      counts.notParsed++;
+      continue;
+    }
+    const checked = source.check?.(raw) ?? "usable";
+    if (typeof checked === "object") throw new EvidenceError(`${file}: ${checked.refused}`);
+    if (checked === "notParsed") {
       counts.notParsed++;
       continue;
     }
