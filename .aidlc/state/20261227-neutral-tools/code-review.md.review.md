@@ -684,7 +684,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F41: F6 is marked `resolved`, and no test cites it [minor] [open]
+## F41: F6 is marked `resolved`, and no test cites it [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/code-review.md.review.md, the status of F6; tools/src/__tests__/neutral-prompts.test.ts, the two `describe` blocks added in 649a4f2
@@ -700,7 +700,7 @@ reviewer: aidlc-reviewer
     - The status line gives no reason either. That would not fit anyway, because a test can show this fix, and does.
   - **The effect is small.** A reader who goes from F6 to its test finds none by searching for the finding, as F1, F3, F4 and F19 allow. The exit criterion "every resolved `critical` or `major` finding has its test" is met in substance and not in the form the skill gives.
 - **Suggestion:** Add a comment `// code-review F6 of 20261227-neutral-tools` above the two `describe` blocks that 649a4f2 added, in the form F1 and F19 use, and name that commit in this block. The comment changes a file outside the state directory, so steps 6 to 9 of the skill run again before the record. No wording of the prompt needs to change.
-- **Status:** open
+- **Status:** resolved (5465bba) — a comment only, so no test can show it
 
 ## F42: No findings — project rules, beyond F41 [info] [open]
 - **Lens:** project rules
