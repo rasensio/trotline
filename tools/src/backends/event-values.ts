@@ -53,10 +53,6 @@ export const accessKeyOf = ({ event }: LoadedRecord): string | null => callerIn(
 
 export const recordedAccountOf = ({ event }: LoadedRecord): string | null => event.cloud?.account?.uid ?? null;
 
-/** The account an event was recorded in, else the account of the caller. */
-export const accountOf = (record: LoadedRecord): string | null =>
-  recordedAccountOf(record) ?? callerIn(record.event).user?.account?.uid ?? null;
-
 /** The numbers of an activity mean something else in each class, so the class counts too. */
 export function readOnlyOf({ event }: LoadedRecord): boolean | null {
   if (event.activity_id === 0) return null;

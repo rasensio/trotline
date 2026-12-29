@@ -2,14 +2,14 @@ id: aws-records
 type: module
 name: AWS evidence loader
 description: tools/src/backends/aws-records.ts reads log files in blocks and loads each record
-  through its normalizer. It keeps only the bytes of the record and the values that filters read
-  (filter-values.ts); StoredRecord.open() makes the full record and its OCSF event again. It gives
-  the record an ID from its content, and counts records that cannot be parsed, are of an unknown
-  kind or have no usable time. A record that no normalizer can convert, even with a stand-in time,
-  stops the search.
+  through its normalizer. It keeps only the bytes of the record, its scope and the values that
+  filters read (filter-values.ts), and counts the scopes of each file; StoredRecord.open() makes the
+  full record and its OCSF event again. It gives the record an ID from its content, and counts
+  records that cannot be parsed, are of an unknown kind or have no usable time. A record that no
+  normalizer can convert, even with a stand-in time, stops the search.
 confidence: 0.9
 source: tools/src/backends/aws-records.ts
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T21:35:57.596Z
+lastVerified: 2026-12-28T23:14:14.338Z
 metadata: {}

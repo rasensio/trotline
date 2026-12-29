@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "accountState",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 15
+      }
+    ]
+  },
   "kind": "ec2-instances",
   "count": 4,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "ec2-instances",
       "id": "i-0demo0000000web1",
       "region": "us-east-1",
@@ -18,6 +30,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "ec2-instances",
       "id": "i-0demo00000000001",
       "region": "us-west-2",
@@ -32,6 +46,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "ec2-instances",
       "id": "i-0demo00000000002",
       "region": "us-west-2",
@@ -46,6 +62,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "ec2-instances",
       "id": "i-0demo00000000003",
       "region": "us-west-2",

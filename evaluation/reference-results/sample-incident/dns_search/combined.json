@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "dns",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 129
+      }
+    ]
+  },
   "available": true,
   "count": 4,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a44550d42c8d8526debcc3091468ad72"
       },
@@ -40,6 +52,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "39aef60303f621343f56450bbb23dabf"
       },
@@ -69,6 +83,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "94d674609ddb91092f49370e3ccb1ea8"
       },
@@ -104,6 +120,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "53e3446a63edbe5352fade8a24c14632"
       },

@@ -1,9 +1,27 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      }
+    ]
+  },
   "count": 2,
   "events": [
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9ee537e9b27fd89c6add0d1af271c04a"
       },
@@ -47,6 +65,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "0921ce3f6be66019eb60658d2ba0f30a"
       },

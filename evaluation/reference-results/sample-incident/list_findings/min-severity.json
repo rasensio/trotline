@@ -1,10 +1,28 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "findings",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 16
+      }
+    ]
+  },
   "total": 16,
   "count": 7,
   "findings": [
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "581c7e7069bea02a55a37fe5879d78b0"
       },
@@ -187,6 +205,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "8dccf6f0b227024a6f0706d567c24be5"
       },
@@ -297,6 +320,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5ae4374865b16daa25238f442d6593c0"
       },
@@ -375,6 +403,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5d277ff6795758b7b8c2c571c1c0def7"
       },
@@ -454,6 +487,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "9b2e03f13074b2b0f3e6cdead284dbc6"
       },
@@ -587,6 +625,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "730fb14cb1eb65a1e8dbf4ab1053605a"
       },
@@ -718,6 +761,11 @@
       }
     },
     {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
       "original": {
         "id": "5824665d97c2180cd323cb7bd82d0ff2"
       },

@@ -7,16 +7,17 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MINI = join(HERE, "fixtures", "mini-bundle");
 const SAMPLE = join(HERE, "..", "..", "..", "evidence", "sample-incident");
 
-describe("LocalBundleBackend.account", () => {
+describe("the account of a bundle, as a scope", () => {
   it("reads the account from recipientAccountId in the sample bundle", async () => {
-    expect(await new LocalBundleBackend(SAMPLE).account()).toBe("111122223333");
+    expect(await new LocalBundleBackend(SAMPLE).scopes("cloudTrail")).toEqual([{ scope: { type: "account", id: "111122223333" }, records: 114 }]);
   });
 
-  it("falls back to the caller ARN when events have no account fields", async () => {
-    expect(await new LocalBundleBackend(MINI).account()).toBe("111122223333");
+  // Changed on purpose: a caller can come from another account.
+  it("is not taken from the caller ARN when events have no account fields (20261227-typed-scopes/AC-4)", async () => {
+    expect(await new LocalBundleBackend(MINI).scopes("cloudTrail")).toEqual([{ scope: "unknown", records: 8 }]);
   });
 
-  it("returns unknown for a bundle with no events", async () => {
-    expect(await new LocalBundleBackend(join(HERE, "does-not-exist")).account()).toBe("unknown");
+  it("is not counted for a bundle with no events", async () => {
+    expect(await new LocalBundleBackend(join(HERE, "does-not-exist")).scopes("cloudTrail")).toEqual([]);
   });
 });

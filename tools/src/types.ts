@@ -8,9 +8,17 @@
  */
 
 import type { GapWords } from "./gap-words.js";
+import type { EvidenceScope, ScopeCount } from "./scope.js";
+import type { ScopeStatus } from "./scope-policy.js";
+
+export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
 /** The logs and findings that evidence can hold. */
 export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
+
+/** What scopes are counted for, and what an analyst can accept: the logs, the findings and the resource snapshot. */
+export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"] as const;
+export type ScopedSource = (typeof SCOPED_SOURCES)[number];
 
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
@@ -22,6 +30,8 @@ export type Gap = "notProvided" | "notReadable";
  * exception: null is an answer there, such as a call without an error.
  */
 export interface ReturnedEvent {
+  /** Where the record itself says it comes from, or "unknown". */
+  scope: EvidenceScope;
   /** `getOriginal` returns the record for this ID, as the source wrote it. */
   original: { id: string };
   /** Names of the fields that the source did not supply. Left out when there are none. */
@@ -161,8 +171,13 @@ export interface LogQuery {
   limit?: number;
 }
 
+/** The resource families that state queries read. */
+export const RESOURCE_KINDS = ["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"] as const;
+
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
+  /** Where the record itself says it comes from, or "unknown". */
+  scope: EvidenceScope;
   kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
   id: string;
   region: string | null;
@@ -180,6 +195,10 @@ export interface AggregationBucket {
    * A log can hold the words in `key`, so only this says that it is a gap.
    */
   gap?: Gap;
+  /** How many of the events are out of scope. Left out when there are none. */
+  outOfScope?: number;
+  /** How many of the events are of unknown scope, in a source that is not accepted. Left out when there are none. */
+  blocked?: number;
 }
 
 /** How complete the evidence behind a query is. */
@@ -213,21 +232,26 @@ export interface EvidenceBackend {
   coverage?(source: EvidenceSource, query: EventQuery | FindingQuery | LogQuery): Promise<EvidenceCoverage>;
 
   /**
-   * The AWS account ID the evidence comes from, or "unknown" if it cannot be
-   * determined. Never throws.
+   * Every scope in the whole source, whatever the filters, with its number of records. Equal
+   * scopes are one entry. A record that does not name its scope counts as "unknown": it is never
+   * taken from another record. Empty when the source is missing.
    */
-  account(): Promise<string>;
+  scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
-  getOriginal(id: string): Promise<{ file: string; original: string } | undefined>;
+  getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
 
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;
 
-  /** Aggregate CloudTrail evidence by a field. */
+  /**
+   * Aggregate CloudTrail evidence by a field. `statusOf` says which events are out of scope or
+   * blocked, so that each group can count them.
+   */
   aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
+    statusOf: (scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]>;
 
   /**

@@ -16,6 +16,7 @@ export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
   const { values, gaps } = withGaps(record, CLOUDTRAIL_FIELDS);
   const { principal, recipientAccountId, ...call } = values;
   return {
+    scope: record.scope,
     original: { id: record.id },
     ...call,
     errorCode: errorCodeOf(record),
@@ -29,18 +30,18 @@ export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
 
 export function toFinding(record: LoadedRecord): SecurityFinding {
   const { values, gaps } = withGaps(record, FINDING_FIELDS);
-  return { original: { id: record.id }, ...values, ...gaps, raw: record.raw };
+  return { scope: record.scope, original: { id: record.id }, ...values, ...gaps, raw: record.raw };
 }
 
 export function toDnsQuery(record: LoadedRecord): DnsQuery {
   const { values, gaps } = withGaps(record, DNS_FIELDS);
   const { region, ...query } = values;
-  return { original: { id: record.id }, ...query, srcInstance: instanceOf(record), region, ...gaps, raw: record.raw };
+  return { scope: record.scope, original: { id: record.id }, ...query, srcInstance: instanceOf(record), region, ...gaps, raw: record.raw };
 }
 
 export function toFlowLog(record: LoadedRecord): FlowLog {
   const { values, gaps } = withGaps(record, FLOW_FIELDS);
-  return { original: { id: record.id }, ...values, ...gaps, raw: record.raw };
+  return { scope: record.scope, original: { id: record.id }, ...values, ...gaps, raw: record.raw };
 }
 
 export function toS3AccessLog(record: LoadedRecord): S3AccessLog {
@@ -49,6 +50,7 @@ export function toS3AccessLog(record: LoadedRecord): S3AccessLog {
   const { event } = record;
   const response = event.class_uid === 6005 ? event.http_response : undefined;
   return {
+    scope: record.scope,
     original: { id: record.id },
     ...request,
     key: keyOf(record),

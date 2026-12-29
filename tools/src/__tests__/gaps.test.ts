@@ -163,7 +163,9 @@ describe("a returned field", () => {
       expect(answer.notProvided, JSON.stringify(gap)).toEqual([name]);
       expect(answer).not.toHaveProperty("notReadable");
       // Nothing else in the answer changes.
-      const rest = (a: Json) => without(a, name, "notProvided", "original", "raw");
+      // Only the scope does, when the missing field is what it comes from (20261227-typed-scopes/AC-4).
+      const scope = name === "recipientAccountId" ? ["scope", "scopeStatus"] : [];
+      const rest = (a: Json) => without(a, name, "notProvided", "original", "raw", ...scope);
       expect(rest(answer)).toEqual(rest(before));
     }
   });

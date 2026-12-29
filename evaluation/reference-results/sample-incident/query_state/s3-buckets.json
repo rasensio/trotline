@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "accountState",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 10
+      }
+    ]
+  },
   "kind": "s3-buckets",
   "count": 6,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-bedrock-kb-docs",
       "region": "us-east-1",
@@ -15,6 +27,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-cloudtrail-logs",
       "region": "us-east-1",
@@ -25,6 +39,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-config-backup",
       "region": "us-east-1",
@@ -35,6 +51,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-deploy-artifacts",
       "region": "us-east-1",
@@ -45,6 +63,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-prod-data-lake",
       "region": "us-east-1",
@@ -55,6 +75,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "s3-buckets",
       "id": "example-s3-access-logs",
       "region": "us-east-1",

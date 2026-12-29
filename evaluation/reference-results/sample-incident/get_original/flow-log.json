@@ -1,7 +1,25 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 193
+      }
+    ]
+  },
   "found": true,
+  "scope": {
+    "type": "account",
+    "id": "111122223333"
+  },
+  "scopeStatus": "notCompared",
   "file": "flow-logs.jsonl",
   "original": "{\"version\": \"2\", \"account-id\": \"111122223333\", \"interface-id\": \"eni-0b1a2b3c4d5e6f708\", \"srcaddr\": \"10.0.3.14\", \"dstaddr\": \"98.87.173.113\", \"srcport\": \"42696\", \"dstport\": \"443\", \"protocol\": \"6\", \"packets\": \"5\", \"bytes\": \"297\", \"start\": \"1787931923\", \"end\": \"1787931948\", \"action\": \"ACCEPT\", \"log-status\": \"OK\"}"
 }

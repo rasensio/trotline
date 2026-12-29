@@ -33,7 +33,7 @@ const listedNames = (text: string) => words(text).match(LISTED) ?? [];
  */
 const ALLOWED = new Set(
   `A Array Callers Check Checks Complete Context Conversion Convert Counting Do Empty Event Evidence Exclude FAILED Implement In It JSON Leave List Never
-  Normalized Normalizer OCSF Ocsf One Record Report Run Scope Source Stated Text The To Treat Unknown What When Where`.split(/\s+/),
+  Normalized Normalizer OCSF Ocsf One Record Report Run SCOPE Scope Source Stated TYPES Text The To Treat Unknown What When Where`.split(/\s+/),
 );
 const unknownNames = (text: string) =>
   (text.match(/\p{Lu}+(?!\p{Ll})|\p{Lu}\p{Ll}+/gu) ?? []).filter((word) => !ALLOWED.has(word));
@@ -42,7 +42,7 @@ describe("the normalizer interface names no vendor (20261227-normalizer-interfac
   const { files, packages } = reachedFrom(INTERFACE);
 
   it("is checked together with everything it imports", () => {
-    expect(files).toEqual([INTERFACE, "tools/src/ocsf/types.ts", "tools/src/ocsf/version.ts"]);
+    expect(files).toEqual([INTERFACE, "tools/src/ocsf/types.ts", "tools/src/ocsf/version.ts", "tools/src/scope.ts"]);
     expect(packages).toEqual([]);
   });
 

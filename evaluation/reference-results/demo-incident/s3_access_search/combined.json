@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      }
+    ]
+  },
   "available": true,
   "count": 9,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "16eebb7c530f15dc5fa4406a52dbdae8"
       },
@@ -33,6 +45,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "919d16cdb885a1d5cba488cd45561270"
       },
@@ -61,6 +75,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9aa5db9b58e7715de142068149d62218"
       },
@@ -89,6 +105,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "017b1dcaac71771e423678ab15275115"
       },
@@ -117,6 +135,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "38bede6abc512ac60bf83e16daf00d80"
       },
@@ -145,6 +165,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e1d253e3f6b04fbbf74ab1a86a9ebe9b"
       },
@@ -173,6 +195,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "80d411daa88d9fc018a7354f5c76bd8a"
       },
@@ -201,6 +225,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4125c8767d2491d291fab0a5067bda61"
       },
@@ -229,6 +255,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "87e619a120cc3cd64fa28dbec25b891f"
       },

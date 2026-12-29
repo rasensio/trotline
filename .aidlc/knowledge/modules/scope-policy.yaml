@@ -1,0 +1,12 @@
+id: scope-policy
+type: module
+name: Scope policy
+description: tools/src/scope-policy.ts reads SEC_SCOPES and SEC_ACCEPT_UNKNOWN_SCOPE at start,
+  refuses wrong entries, and gives each scope one of five statuses. tools.ts applies it to every
+  evidence answer; start.sh checks both settings before Claude Code starts.
+confidence: 0.9
+source: tools/src/scope-policy.ts
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T23:14:14.033Z

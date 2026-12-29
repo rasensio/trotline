@@ -1,0 +1,12 @@
+id: scope-status-given-in-tools
+type: decision
+name: The backend reports scopes, tools.ts gives the status
+description: "Backends return the scope of each record and count the scopes of a source. The policy
+  from the server settings is applied only in tools.ts, so a later backend cannot weaken it.
+  Rejected: the policy inside each backend."
+confidence: 0.9
+source: .aidlc/state/20261227-typed-scopes/design.md
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T22:58:21.511Z

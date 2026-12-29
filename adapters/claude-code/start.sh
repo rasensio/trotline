@@ -10,20 +10,28 @@
 #   ./adapters/claude-code/start.sh                       # bundled sample incident
 #   ./adapters/claude-code/start.sh --bundle DIR          # your own exported logs
 #
+# Say which evidence belongs to the case. Both options can be repeated:
+#   --scope TYPE:ID                  # evidence from here belongs, e.g. account:111122223333
+#   --accept-unknown-scope SOURCE    # accept a source that names no scope, e.g. s3Access
+#
 # Arguments after `--` are passed to `claude`, for example: -- --model opus
 
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ADAPTER_DIR="${REPO_ROOT}/adapters/claude-code"
 
-usage() { sed -n '9,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '9,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 need_value() { [[ $# -ge 2 && -n "$2" ]] || { echo "$1 needs a value." >&2; exit 2; }; }
 
 BUNDLE=""
+SCOPES=""
+ACCEPTED=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --bundle) need_value "$@"; BUNDLE="$2"; shift 2 ;;
+    --scope) need_value "$@"; SCOPES="${SCOPES:+${SCOPES},}$2"; shift 2 ;;
+    --accept-unknown-scope) need_value "$@"; ACCEPTED="${ACCEPTED:+${ACCEPTED},}$2"; shift 2 ;;
     --aws|--region|--profile)
       echo "$1: live AWS access was removed. To investigate exported AWS logs, use --bundle DIR." >&2
       exit 2 ;;
@@ -53,6 +61,19 @@ fi
 SEC_BUNDLE="$(cd "$BUNDLE" && pwd)"
 export SEC_BUNDLE
 echo "Backend: offline bundle (${SEC_BUNDLE})" >&2
+
+# An option replaces the setting from the environment.
+if [[ -n "$SCOPES" ]]; then export SEC_SCOPES="$SCOPES"; fi
+if [[ -n "$ACCEPTED" ]]; then export SEC_ACCEPT_UNKNOWN_SCOPE="$ACCEPTED"; fi
+
+# Let the server read these settings once, without a client, so that a typing error shows here
+# and not only as a tool server that failed to connect.
+if [[ -n "${SEC_SCOPES:-}${SEC_ACCEPT_UNKNOWN_SCOPE:-}" ]]; then
+  if ! PROBLEM="$("$SEC_TOOLS_LAUNCHER" </dev/null 2>&1)"; then
+    echo "$PROBLEM" >&2
+    exit 1
+  fi
+fi
 
 # Keep this repository's own development setup out of the investigation. AGENTS.md and
 # CLAUDE.md are both for people developing this project, and .claude/settings.json adds

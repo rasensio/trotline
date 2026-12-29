@@ -1,7 +1,25 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      }
+    ]
+  },
   "found": true,
+  "scope": {
+    "type": "account",
+    "id": "444455556666"
+  },
+  "scopeStatus": "notCompared",
   "file": "cloudtrail-mgmt.jsonl",
   "original": "{\"eventVersion\":\"1.11\",\"userIdentity\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::444455556666:user/vendor.support\",\"accountId\":\"444455556666\",\"userName\":\"vendor.support\"},\"eventTime\":\"2026-11-17T21:21:45Z\",\"eventSource\":\"cloudtrail.amazonaws.com\",\"eventName\":\"StopLogging\",\"awsRegion\":\"us-east-1\",\"sourceIPAddress\":\"198.51.100.77\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36\",\"requestParameters\":{\"name\":\"riverbend-trail\"},\"errorCode\":\"AccessDenied\",\"errorMessage\":\"User: arn:aws:iam::444455556666:user/vendor.support is not authorized to perform: cloudtrail:StopLogging\",\"eventID\":\"2c56e8d3-5b98-2152-0f82-2ebd67ba8114\",\"readOnly\":false,\"eventType\":\"AwsApiCall\",\"managementEvent\":true,\"recipientAccountId\":\"444455556666\",\"eventCategory\":\"Management\"}"
 }

@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { cloudTrail } from "../aws/cloudtrail.js";
 import { ACTS_ON_CALLER, ROLE_CALLS, USER_CALLS } from "../aws/iam-calls.js";
+import type { SourceContext } from "../normalizer.js";
 import { OCSF_VERSION } from "../ocsf/version.js";
 import { NOT_PROVIDED, convertLine, fixtureLines, reasonOf, without, type Converted, type Json } from "./aws-convert.js";
 import { read } from "./imports.js";
@@ -385,7 +386,7 @@ describe("a CloudTrail event with gaps (20261227-aws-normalizers/AC-4)", () => {
   });
 
   it("uses the scope of the caller when the record names no account", () => {
-    const context = { scope: { type: "account", id: "777788889999" } };
+    const context: SourceContext = { scope: { type: "account", id: "777788889999" } };
     const { scope, event } = convertLine(cloudTrail, without(apiCall, "recipientAccountId"), context);
     expect(scope).toEqual(context.scope);
     // The account of the caller does not go here: a caller can come from another account.

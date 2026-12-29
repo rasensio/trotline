@@ -32,7 +32,9 @@ Claude Code asks you to sign in the first time. To use a key instead, set
 `ANTHROPIC_API_KEY` in your shell first; Compose passes it through. Never put a key in a
 file in this repository.
 
-The investigation starts on its own and stops after each phase. Reply `continue` to go
+The investigation starts on its own. Its opening message puts account `444455556666` in scope, and
+accepts the S3 access logs (`s3Access`) and the account state snapshot (`accountState`), which name
+no account. It stops after each phase. Reply `continue` to go
 on. The tool results are sent to Anthropic, which is fine for this synthetic data; think
 about it before you use real logs.
 
@@ -45,11 +47,15 @@ docker compose --profile ai down --volumes
 ## 3. Your own logs
 
 Mount a folder in the [bundle format](../README.md#investigate-your-own-exported-logs-offline-no-aws-access-needed),
-then describe your case and name its account:
+then describe your case. Name its account, and accept the sources that name none:
 
 ```bash
 docker compose run --rm --build -v /path/to/bundle:/data:ro -e SEC_BUNDLE=/data investigate
 ```
+
+Or let the server check the account. Add these before `investigate`, with your own values:
+`-e SEC_SCOPES=account:111122223333 -e SEC_ACCEPT_UNKNOWN_SCOPE=s3Access,accountState`. See
+[Evidence scope](../README.md#evidence-scope).
 
 ## 4. Tool server for another MCP host
 

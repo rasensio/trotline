@@ -37,6 +37,11 @@ Start a new session for each investigation, using one of these:
 
 # Your own exported logs (see "Investigate your own exported logs offline" in the README)
 ./adapters/claude-code/start.sh --bundle /path/to/my-bundle
+
+# The same, with the scopes of the case. The server then compares every record itself.
+./adapters/claude-code/start.sh --bundle /path/to/my-bundle \
+  --scope tenant:example-org --scope account:111122223333 \
+  --accept-unknown-scope s3Access --accept-unknown-scope accountState
 ```
 
 To pass options to Claude Code itself, put them after `--`, for example
@@ -44,11 +49,17 @@ To pass options to Claude Code itself, put them after `--`, for example
 
 Type `/mcp` to check the connection. You should see `sec_tools` with nine tools.
 
-Then describe the suspected event: what was reported, the time window, and the account
-in scope. Name the account the evidence comes from (`111122223333` for the bundled
-sample, or the account your logs were exported from); otherwise the agent stops at Phase 1
-and asks about scope. The agent stops at the end of each phase for you to review before
-it continues.
+Then describe the suspected event: what was reported, the time window, and the scopes of
+the case, unless you gave them with `--scope`. For the bundled sample, add:
+
+> Account 111122223333 is in scope. I accept the DNS logs, the S3 access logs and the account
+> state snapshot, which name no account.
+
+The agent stops when evidence is from another account or tenant, and when a source does not say
+where it is from. S3 access logs and `account-state.json` never do. You can accept a source in
+one reply, or in advance with `--accept-unknown-scope`: see
+[Evidence scope](../../README.md#evidence-scope). The agent also stops at the end of each phase
+for you to review before it continues.
 
 For a starting report on the bundled sample, see the scenario description in
 [evidence/sample-incident/README.md](../../evidence/sample-incident/README.md).

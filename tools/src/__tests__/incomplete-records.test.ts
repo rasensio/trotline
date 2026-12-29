@@ -470,6 +470,6 @@ describe("today's answers: other CloudTrail fallbacks", () => {
 
   it(`${ac(9)}: evidence_aggregate contains, across a missing user agent`, async () => {
     const answer = await callOther("evidence_aggregate", { mode: "eventName", ...acrossUserAgent });
-    expect(answer.buckets).toEqual([{ key: "ListUsers", count: 1 }]);
+    expect(answer.buckets).toEqual([{ key: "ListUsers", count: 1, blocked: 1 }]);
   });
 });

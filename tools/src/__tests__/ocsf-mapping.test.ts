@@ -13,6 +13,7 @@ import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import type { Normalizer } from "../normalizer.js";
+import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import { convertOne } from "./aws-convert.js";
@@ -168,8 +169,8 @@ const notAllLoaded = { complete: false, requestedStart: "a", requestedEnd: "b", 
 /** A backend without the optional log sources, whose evidence was not all loaded. */
 const standIn: EvidenceBackend = {
   name: "stand-in",
-  account: async () => "111122223333",
   coverage: async () => notAllLoaded,
+  scopes: async () => [],
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
@@ -177,9 +178,9 @@ const standIn: EvidenceBackend = {
   queryState: async () => [],
 };
 
-async function connectTo(backend: EvidenceBackend): Promise<Client> {
+async function connectTo(backend: EvidenceBackend, policy?: ScopePolicy): Promise<Client> {
   const server = new McpServer({ name: "mapping", version: "1.0.0" });
-  registerTools(server, backend);
+  registerTools(server, backend, policy);
   const client = new Client({ name: "mapping", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
@@ -253,6 +254,22 @@ beforeAll(async () => {
     addFields(name, await answerOf(other, name, args));
   }
   await other.close();
+
+  // A group with events that are out of scope, and with events of unknown scope.
+  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1 }] });
+  addFields("evidence_aggregate", await answerOf(group, "evidence_aggregate", { mode: "region" }));
+  await group.close();
+
+  // More scopes than an answer lists, one with an ID that is too long to list. First nothing is declared, then one is.
+  const scopes = Array.from({ length: 21 }, (_, i) => ({ scope: { type: "account" as const, id: i ? String(i) : "9".repeat(300) }, records: 1 }));
+  const undeclared = await connectTo({ ...standIn, scopes: async () => scopes });
+  addFields("evidence_aggregate", await answerOf(undeclared, "evidence_aggregate", { mode: "region" }));
+  await undeclared.close();
+  const many = await connectTo({ ...standIn, scopes: async () => scopes }, readScopePolicy("account:1"));
+  for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["query_state", { kind: "iam-users" }]] as typeof calls) {
+    addFields(name, await answerOf(many, name, args));
+  }
+  await many.close();
 });
 
 describe("the mapping document", () => {
@@ -473,10 +490,13 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
     expect(row?.[2]).toContain("Without the hyphen at the end");
   });
 
-  it("say that `account` is one value for the whole answer (code-review F16)", () => {
-    const found = tablesOf("Returned field").flatMap((table) => table.rows).filter(([name]) => name === "`account`");
-    expect(found).toHaveLength(5);
-    for (const row of found) expect(row.at(-1)).toContain("One value for the whole answer");
+  it("have no row for `account`, and say what replaced it (20261227-typed-scopes/AC-19)", () => {
+    const names = tablesOf("Returned field").flatMap((table) => table.rows.flatMap(([name]) => codes(name)));
+    expect(names).not.toContain("account");
+    expect(names.filter((name) => name === "scopes.found[].scopeStatus")).toHaveLength(7);
+    const changed = tablesOf("Answer").filter(({ heading }) => heading === "Answers that changed to report scopes");
+    expect(changed.flatMap(({ rows }) => rows)).toHaveLength(3);
+    for (const row of changed[0].rows) expect(row.filter((cell) => !cell), row[0]).toEqual([]);
   });
 
   it("count the S3 records without an address or requester as the sample bundle holds them (code-review F7)", () => {

@@ -69,8 +69,8 @@ const records = (secret: string): Record<string, Json[]> => ({
     },
   ],
   "cloudtrail-data.jsonl": [{ eventTime: `${TIME.slice(0, -1)}.5Z`, eventName: "GetObject", userIdentity: { userName: secret }, ...extra(secret) }],
-  "dns-queries.jsonl": [{ query_timestamp: TIME, query_name: secret, query_type: secret, rcode: secret, srcaddr: secret, region: secret, srcids: { instance: secret }, ...extra(secret) }],
-  "flow-logs.jsonl": [{ start: 1787918400, end: secret, "interface-id": secret, srcaddr: secret, dstaddr: secret, protocol: secret, action: secret, "log-status": secret, ...extra(secret) }],
+  "dns-queries.jsonl": [{ account_id: secret, query_timestamp: TIME, query_name: secret, query_type: secret, rcode: secret, srcaddr: secret, region: secret, srcids: { instance: secret }, ...extra(secret) }],
+  "flow-logs.jsonl": [{ "account-id": secret, start: 1787918400, end: secret, "interface-id": secret, srcaddr: secret, dstaddr: secret, protocol: secret, action: secret, "log-status": secret, ...extra(secret) }],
   "s3-access.jsonl": [
     {
       time: "[28/Aug/2026:12:00:00 +0000]", bucket: secret, remote_ip: secret, requester: secret, operation: secret, key: secret,
@@ -78,7 +78,7 @@ const records = (secret: string): Record<string, Json[]> => ({
     },
   ],
   "findings.json": [
-    { Id: secret, Type: secret, Severity: 5, Title: secret, Description: secret, Region: secret, Resource: { ResourceType: secret }, CreatedAt: TIME, ...extra(secret) },
+    { AccountId: secret, Id: secret, Type: secret, Severity: 5, Title: secret, Description: secret, Region: secret, Resource: { ResourceType: secret }, CreatedAt: TIME, ...extra(secret) },
   ],
 });
 const bundleWith = (secret: string): string =>
@@ -140,6 +140,15 @@ describe("a secret in the evidence", () => {
       const plain = JSON.stringify(rest).replaceAll(TOKEN, "just-text").replaceAll(folder, clean);
       const ids = /"original":\{"id":"[0-9a-f]{32}"\}/g;
       expect(plain.replace(ids, "")).toBe(JSON.stringify(same).replace(ids, ""));
+    }
+  });
+
+  it("is hidden in a scope too (20261227-typed-scopes/AC-23)", async () => {
+    for (const [tool, list] of Object.entries(LISTS)) {
+      const { scopes, ...rest } = await answer(folder, tool);
+      const scope = tool === "s3_access_search" ? "unknown" : { type: "account", id: TOKEN };
+      expect(rest[list].map((r: Json) => r.scope), tool).toContainEqual(scope);
+      expect(scopes.found.map((entry: Json) => entry.scope), tool).toContainEqual(scope);
     }
   });
 
@@ -240,7 +249,9 @@ describe("what is asked about evidence with secrets", () => {
 
   it(`keeps two groups apart that look the same (${ac(19)})`, async () => {
     const { buckets } = await answer(folder, "evidence_aggregate", { mode: "principal" });
-    expect(buckets).toEqual([{ key: TOKEN, count: 2 }, { key: TOKEN, count: 1 }, { key: ACCESS_KEY_ID, count: 1 }, { key: "bob", count: 1 }]);
+    expect(buckets).toEqual([
+      { key: TOKEN, count: 2, blocked: 2 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 }, { key: "bob", count: 1, blocked: 1 },
+    ]);
   });
 
   it(`gives the IDs that the evidence has always had (${ac(19)})`, async () => {

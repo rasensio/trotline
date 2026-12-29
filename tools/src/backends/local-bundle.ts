@@ -21,6 +21,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { NOT_PROVIDED } from "../gap-words.js";
+import { RESOURCE_KINDS, scopeKey } from "../types.js";
 import type {
   AggregationBucket,
   AggregationMode,
@@ -29,14 +30,18 @@ import type {
   EventQuery,
   EvidenceBackend,
   EvidenceCoverage,
+  EvidenceScope,
   EvidenceSource,
   FindingQuery,
   FlowLog,
   LogQuery,
   ResourceRecord,
   S3AccessLog,
+  ScopeCount,
+  ScopedSource,
   SecurityFinding,
 } from "../types.js";
+import type { ScopeStatus } from "../scope-policy.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import {
   CLOUDTRAIL,
@@ -112,12 +117,22 @@ export const SOURCES: Sources = {
   findings: { files: ["findings.json"], load: loadList, source: GUARDDUTY },
 };
 
+/** Equal scopes become one entry, shown as first written. */
+function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
+  const merged = new Map<string, ScopeCount>();
+  for (const { scope, records } of counts) {
+    const known = merged.get(scopeKey(scope));
+    if (known) known.records += records;
+    else merged.set(scopeKey(scope), { scope, records });
+  }
+  return [...merged.values()];
+}
+
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
   private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
-  /** The records of the loaded sources, by ID. */
-  private readonly byId = new Map<string, StoredRecord<unknown>>();
-  private accountId: string | undefined;
+  /** The records of the loaded sources, by ID, with the source that each one is from. */
+  private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
   private state: Record<string, unknown> | null = null;
 
   /** Only tests give other sources. */
@@ -139,11 +154,12 @@ export class LocalBundleBackend implements EvidenceBackend {
     if (name === "cloudTrail") records.sort((a, b) => a.timeText.localeCompare(b.timeText));
     for (const record of records) {
       if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
-      this.byId.set(record.id, record);
+      this.byId.set(record.id, { source: name, record });
     }
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
-    const all: LoadedFile<Values[S]> = { records, counts };
+    const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
+    const all: LoadedFile<Values[S]> = { records, counts, scopes };
     Object.assign(this.loaded, { [name]: all });
     return all;
   }
@@ -158,28 +174,27 @@ export class LocalBundleBackend implements EvidenceBackend {
     return complete ? { complete } : { complete, ...counts, note: COVERAGE_NOTE };
   }
 
-  /** The ID is only compared with known IDs. */
-  async getOriginal(id: string): Promise<{ file: string; original: string } | undefined> {
-    for (const name of Object.keys(this.sources) as EvidenceSource[]) {
-      this.load(name);
-      const record = this.byId.get(id);
-      if (record) return { file: record.file, original: record.original };
-    }
-    return undefined;
+  async scopes(source: ScopedSource): Promise<ScopeCount[]> {
+    if (source !== "accountState") return this.load(source).scopes;
+    // No record of the snapshot names its account. An ARN in it can be that of something else.
+    const records = RESOURCE_KINDS.reduce((total, kind) => total + this.itemsOf(kind).length, 0);
+    return records > 0 ? [{ scope: "unknown", records }] : [];
   }
 
-  /** The most common account across the bundle's events, or "unknown". Every tool asks for it. */
-  async account(): Promise<string> {
-    if (this.accountId !== undefined) return this.accountId;
-    const counts = new Map<string, number>();
-    for (const { values } of this.loadEvents()) {
-      const a = values.account;
-      if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
+  /** The ID is only compared with known IDs. */
+  async getOriginal(
+    id: string,
+  ): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined> {
+    for (const name of Object.keys(this.sources) as EvidenceSource[]) {
+      this.load(name);
+      // It can be from another source, which was loaded before.
+      const found = this.byId.get(id);
+      if (found) {
+        const { scope, file, original } = found.record;
+        return { source: found.source, scope, file, original };
+      }
     }
-    let best = "unknown";
-    let max = 0;
-    for (const [a, n] of counts) if (n > max) [best, max] = [a, n];
-    return (this.accountId = best);
+    return undefined;
   }
 
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
@@ -192,16 +207,22 @@ export class LocalBundleBackend implements EvidenceBackend {
   async aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
+    statusOf: (scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]> {
     const w = resolveWindow(query);
     const filtered = this.loadEvents().filter((e) => matches(e, query, w));
     const buckets = new Map<string, AggregationBucket>();
+    // Equal scopes share one object in each file, so each status is worked out once.
+    const statuses = new Map<EvidenceScope, ScopeStatus>();
     for (const e of filtered) {
       const { value: key, gap } = e.values.groups[mode];
       // A gap and a log that holds the same words are two groups.
       const group = `${gap ?? "value"} ${key}`;
       const bucket = buckets.get(group) ?? { key, count: 0, ...(gap && { gap }) };
       bucket.count++;
+      const status = statuses.get(e.scope) ?? statusOf(e.scope);
+      statuses.set(e.scope, status);
+      if (status === "outOfScope" || status === "blocked") bucket[status] = (bucket[status] ?? 0) + 1;
       buckets.set(group, bucket);
     }
     return [...buckets.values()].sort((a, b) => b.count - a.count);
@@ -238,22 +259,26 @@ export class LocalBundleBackend implements EvidenceBackend {
     return this.state;
   }
 
+  /** The records of one resource family. */
+  private itemsOf(kind: string): Record<string, unknown>[] {
+    // account-state.json is expected to be keyed by resource family, each an
+    // array of { id, region?, attributes... } or a plain object map.
+    const raw = this.loadState()[kind];
+    if (!raw) return [];
+    return Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
+  }
+
   async queryState(
     kind: string,
     selector?: string,
     _region?: string,
   ): Promise<ResourceRecord[]> {
-    const state = this.loadState();
-    // account-state.json is expected to be keyed by resource family, each an
-    // array of { id, region?, attributes... } or a plain object map.
-    const raw = state[kind];
-    if (!raw) return [];
     const list: ResourceRecord[] = [];
-    const items = Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
-    for (const item of items as Record<string, unknown>[]) {
+    for (const item of this.itemsOf(kind)) {
       const id = String(item.id ?? item.name ?? "");
       if (selector && id !== selector) continue;
       list.push({
+        scope: "unknown",
         kind,
         id,
         region: (item.region as string) ?? null,

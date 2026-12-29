@@ -45,7 +45,7 @@ describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
     (await backend.searchEvents({ ...query, [mode]: value })).map((e) => e.raw.eventID);
 
   it(`are one group, apart from the same words in a log (${ac(8)})`, async () => {
-    expect(await backend.aggregateEvents(mode, {})).toEqual([
+    expect(await backend.aggregateEvents(mode, {}, () => "inScope")).toEqual([
       { key: NOT_PROVIDED, count: 3, gap: "notProvided" },
       { key: "example", count: 1 },
       { key: NOT_PROVIDED, count: 1 },
@@ -58,7 +58,7 @@ describe.each(MODES)("events without the value for %s", (mode, name, wrap) => {
 
   it(`are found by the key of the group, in both tools (${ac(9)})`, async () => {
     expect(await ids(NOT_PROVIDED)).toEqual(["absent", "words", "null", "empty"]);
-    expect(await backend.aggregateEvents(mode, { [mode]: NOT_PROVIDED })).toEqual([
+    expect(await backend.aggregateEvents(mode, { [mode]: NOT_PROVIDED }, () => "inScope")).toEqual([
       { key: NOT_PROVIDED, count: 3, gap: "notProvided" },
       { key: NOT_PROVIDED, count: 1 },
     ]);

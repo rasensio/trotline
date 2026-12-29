@@ -10,14 +10,14 @@
  */
 
 import type { OcsfEvent } from "./ocsf/types.js";
+import { SCOPE_TYPES, type EvidenceScope } from "./scope.js";
 
 /**
- * Where evidence comes from: what kind of boundary it is, such as "tenant", and the
- * identifier of that one. It is "unknown" when neither the record nor the caller can say.
- * Never guess it, and never leave a part of it blank: a scope with a part that is blank or
- * not text counts as "unknown".
+ * Where evidence comes from. It is "unknown" when neither the record nor the caller can say.
+ * Never guess it, and never leave a part of it blank: a scope with another type, or with a
+ * part that is blank or not text, counts as "unknown".
  */
-export type EvidenceScope = { type: string; id: string } | "unknown";
+export type { EvidenceScope };
 
 /** What the caller knows about the source, and the record may not say. */
 export interface SourceContext {
@@ -154,7 +154,7 @@ function isComplete(conversion: Conversion): boolean {
 
 /** Checks more than the types promise, because a scope can come from parsed JSON. */
 function isStated(scope: EvidenceScope | null | undefined): scope is Exclude<EvidenceScope, "unknown"> {
-  return typeof scope === "object" && scope !== null && isText(scope.type) && isText(scope.id);
+  return typeof scope === "object" && scope !== null && SCOPE_TYPES.includes(scope.type) && isText(scope.id);
 }
 
 function isText(value: unknown): boolean {

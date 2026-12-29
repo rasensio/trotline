@@ -276,7 +276,7 @@ function filesIn(folder: string): Record<string, string> {
 
 describe("comparison", () => {
   // 20261227-aws-reference-results/AC-6, 20261227-aws-reference-results/AC-7
-  it("finds no difference between today's answers and the stored results (20261227-normalizer-interface/AC-15)", async () => {
+  it("finds no difference between today's answers and the stored results (20261227-normalizer-interface/AC-15, 20261227-typed-scopes/AC-21)", async () => {
     const differences = compare(await runQueries());
     if (differences.length) expect.fail(describeDifferences(differences));
   });
@@ -309,7 +309,8 @@ describe("comparison", () => {
       ]);
       const message = describeDifferences(differences);
       expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000}');
-      expect(message).toContain(`${RESULTS_DIR}/${changed}:4\n  stored:    "count": 6,\n  current:   "count": 5,`);
+      const line = text.split("\n").findIndex((l) => l.includes('"count": 5,')) + 1;
+      expect(message).toContain(`${RESULTS_DIR}/${changed}:${line}\n  stored:    "count": 6,\n  current:   "count": 5,`);
       expect(message).toContain(
         'missing: demo-incident dns_search {"contains":"coinmine","sourceIP":"10.40.9.23","since":"2026-11-17T23:00:00Z"}',
       );

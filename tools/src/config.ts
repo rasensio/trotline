@@ -8,15 +8,23 @@
  *
  * If SEC_BACKEND is unset, SEC_BUNDLE alone selects the local bundle. With neither,
  * we error with guidance. SEC_BACKEND=aws is refused: live AWS access was removed.
+ *
+ * Two optional settings say which evidence belongs to the case (see scope-policy.ts). A wrong
+ * entry stops the start:
+ *
+ *   SEC_SCOPES=tenant:example-org,account:111122223333
+ *   SEC_ACCEPT_UNKNOWN_SCOPE=s3Access,accountState
  */
 
 import { existsSync } from "node:fs";
 import type { EvidenceBackend } from "./types.js";
 import { LocalBundleBackend } from "./backends/local-bundle.js";
+import { ACCEPT_SETTING, SCOPES_SETTING, readScopePolicy, type ScopePolicy } from "./scope-policy.js";
 
 export interface ServerConfig {
   backend: EvidenceBackend;
   backendKind: "local";
+  policy: ScopePolicy;
 }
 
 export function buildBackendFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -42,5 +50,6 @@ export function buildBackendFromEnv(env: NodeJS.ProcessEnv = process.env): Serve
   if (!existsSync(bundle)) {
     throw new Error(`Evidence bundle not found at SEC_BUNDLE=${bundle}`);
   }
-  return { backend: new LocalBundleBackend(bundle), backendKind: "local" };
+  const policy = readScopePolicy(env[SCOPES_SETTING], env[ACCEPT_SETTING]);
+  return { backend: new LocalBundleBackend(bundle), backendKind: "local", policy };
 }

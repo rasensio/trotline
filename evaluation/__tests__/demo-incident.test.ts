@@ -71,7 +71,7 @@ describe("demo incident", () => {
 
     const counts: Record<string, number> = {};
     for (const { eventName } of events) counts[eventName] = (counts[eventName] ?? 0) + 1;
-    const buckets = await backend.aggregateEvents("eventName", { errorsOnly: true, ...all });
+    const buckets = await backend.aggregateEvents("eventName", { errorsOnly: true, ...all }, () => "inScope");
     expect(Object.fromEntries(buckets.map((b) => [b.key, b.count]))).toEqual(counts);
   });
 

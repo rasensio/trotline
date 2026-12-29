@@ -7,8 +7,8 @@
 # HOME entirely. This script restores HOME, finds a supported `node` (version 22 or
 # later), and then execs the built tool server.
 #
-# Backend env (SEC_BACKEND / SEC_BUNDLE) is passed through from the host's MCP server
-# env block.
+# The settings (SEC_BACKEND, SEC_BUNDLE, and the optional SEC_SCOPES and
+# SEC_ACCEPT_UNKNOWN_SCOPE) are passed through from the host's MCP server env block.
 
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

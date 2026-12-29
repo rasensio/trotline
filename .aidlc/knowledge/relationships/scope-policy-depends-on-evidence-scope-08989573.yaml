@@ -1,0 +1,4 @@
+from: scope-policy
+to: evidence-scope
+type: depends-on
+lastVerified: 2026-12-28T23:14:14.483Z

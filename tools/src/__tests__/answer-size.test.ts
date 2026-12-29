@@ -9,10 +9,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import { read } from "./imports.js";
 
-const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
+const evidence = (bundle: string) => fileURLToPath(new URL(`../../../evidence/${bundle}`, import.meta.url));
+const SAMPLE = evidence("sample-incident");
 const SHOWN = 50_000;
 
 function limitInPrompt(tool: string): number {
@@ -21,9 +23,19 @@ function limitInPrompt(tool: string): number {
   return Number(row[1]);
 }
 
-async function ask(bundle: string, name: string, args: Record<string, unknown>): Promise<string> {
+/**
+ * The longest list of scopes that an answer can have: four IDs that fill what it lists, and others that it gives
+ * the length of (code-review F12). Anyone who can write to a log can plant them.
+ */
+class PlantedScopes extends LocalBundleBackend {
+  override async scopes() {
+    return Array.from({ length: 30 }, (_, i) => ({ scope: { type: "subscription" as const, id: `${"9".repeat(i < 4 ? 248 : 100_000)}${10 + i}` }, records: 100_000 }));
+  }
+}
+
+async function ask(bundle: string, name: string, args: Record<string, unknown>, policy?: ScopePolicy, Backend = LocalBundleBackend): Promise<string> {
   const server = new McpServer({ name: "answer-size", version: "1.0.0" });
-  registerTools(server, new LocalBundleBackend(bundle));
+  registerTools(server, new Backend(bundle), policy);
   const client = new Client({ name: "answer-size", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
@@ -59,6 +71,31 @@ describe("the limit of dns_search in the prompt", () => {
       expect(text.length).toBeLessThan(SHOWN);
     } finally {
       rmSync(bundle, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("the longest answer with the limit in the prompt (20261227-typed-scopes/AC-24)", () => {
+  const TOOLS = { evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", s3_access_search: "records" };
+  const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => Object.entries(TOOLS).map(([tool, list]) => ({ bundle, tool, list })));
+  /** Nothing declared, and two scopes declared of which neither is in the evidence. The first adds a note, and the second the longest status. */
+  const POLICIES = [undefined, readScopePolicy("tenant:example-org,account:999988887777")];
+
+  it.each(cases)("of $tool on $bundle is short enough, whatever the filters", async ({ bundle, tool, list }) => {
+    const limit = limitInPrompt(tool);
+    // The planted scopes are code-review F3.
+    for (const [policy, Backend] of POLICIES.flatMap((policy) => [[policy, LocalBundleBackend], [policy, PlantedScopes]] as const)) {
+      const text = await ask(evidence(bundle), tool, { limit: 1000 }, policy, Backend);
+      const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
+      expect(records.length).toBeLessThan(1000);
+      // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.
+      const sizes = records.map((record) => JSON.stringify([record], null, 2).split("\n").slice(1, -1).reduce((sum, line) => sum + line.length + 3, 1));
+      const around = JSON.stringify({ ...rest, [list]: [] }, null, 2).length + 20;
+      // The parts add up to the real answer, so they can be used for one that no filter gives.
+      const whole = sizes.reduce((sum, size) => sum + size, around);
+      expect(Math.abs(whole - text.length)).toBeLessThan(50);
+      const longest = sizes.sort((a, b) => b - a).slice(0, limit).reduce((sum, size) => sum + size, around);
+      expect(longest).toBeLessThan(SHOWN);
     }
   });
 });

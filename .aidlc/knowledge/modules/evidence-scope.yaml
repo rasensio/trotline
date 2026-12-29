@@ -1,0 +1,12 @@
+id: evidence-scope
+type: module
+name: Evidence scope definition
+description: "tools/src/scope.ts: a scope is a type and an ID, or unknown. Holds the five types and
+  scopeKey, the only rule for equal scopes (letter case and blanks at the ends do not count).
+  types.ts exports it again."
+confidence: 0.9
+source: tools/src/scope.ts
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T23:14:13.839Z

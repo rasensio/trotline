@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/sample-incident",
-  "account": "111122223333",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 167
+      }
+    ]
+  },
   "available": true,
   "count": 32,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "06965c02626be239677cd5316ed54e89"
       },
@@ -43,6 +55,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "81700712707537bb81e3aac8d59c4f23"
       },
@@ -81,6 +95,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "c67e96701f1c2053463eedf17e10ba40"
       },
@@ -119,6 +135,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d419be236fe7e82ec85e50ea10156646"
       },
@@ -157,6 +175,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "b371638f2aac38be388322f634e61f05"
       },
@@ -195,6 +215,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "e802e3b63617b478b536b38a2d90bd66"
       },
@@ -233,6 +255,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a6d035c7a85845ea7a385fe10ecfaa2d"
       },
@@ -271,6 +295,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "53034cbdbb39a852b33bd0080715a2f0"
       },
@@ -309,6 +335,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "4d54a39fb8f7bb5875382c384d95670a"
       },
@@ -347,6 +375,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "61529d5aefdfd13f8ebc7be014660c04"
       },
@@ -385,6 +415,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "701ab75ab43081a4f4d4892437646bc5"
       },
@@ -423,6 +455,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "87dd4137d140f74460c5cb22cfb869e9"
       },
@@ -461,6 +495,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d41a24e98b3e3948f42692628194bce4"
       },
@@ -499,6 +535,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d32d84ca9e11c5827386559f52508106"
       },
@@ -537,6 +575,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "3e6eeb3318fe9eeda973abf4ee3a14d7"
       },
@@ -575,6 +615,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "62fba774482a56dbec9354892a6ccb56"
       },
@@ -613,6 +655,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0c6aecbd46ddf48a262433ade22b7b0e"
       },
@@ -651,6 +695,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a31ee942b765a6f28d9b28e826112752"
       },
@@ -689,6 +735,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "974a44e7d35f96da6439c576aaf39f97"
       },
@@ -727,6 +775,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "3a35c9b0168d031ada134d9205c0c8da"
       },
@@ -765,6 +815,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "54ca79d3370f24f92edbfc360b8dc34c"
       },
@@ -803,6 +855,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "a151eb8eb83c81ad7ca25d538e822952"
       },
@@ -841,6 +895,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "25cc7b1106d86db13affe11c37cc4a9e"
       },
@@ -879,6 +935,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "ffb5a3f0c6191f501b82c7608bf58365"
       },
@@ -917,6 +975,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "0b131adf1d0bbc37b6b4429c5348aab2"
       },
@@ -955,6 +1015,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "9d53154d2d5f5348fcc057e8a5b1554c"
       },
@@ -993,6 +1055,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "fffb145d5621116c880464087ca9049e"
       },
@@ -1031,6 +1095,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "fbb1ace2a58bfbd5e4c486b946f223ef"
       },
@@ -1069,6 +1135,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "f261d28f3741ba68d9a1db18204995ec"
       },
@@ -1107,6 +1175,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "358f62205b85ffe7d473bb7cadc11cdd"
       },
@@ -1145,6 +1215,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "29285622bb778e5aacfc50616f19529c"
       },
@@ -1183,6 +1255,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "original": {
         "id": "d4d51a582e264be56bce32b5e2a99814"
       },

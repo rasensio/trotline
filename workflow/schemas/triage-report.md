@@ -20,6 +20,13 @@ Confidence: <HIGH | MEDIUM | LOW>
 ## Affected accounts and resources
 - <account id(s), identities, resources involved>
 
+## Evidence scope
+- Scopes of the case: <type and ID of each, and whether the server configuration or the
+  analyst declared them>
+- Accepted without a known scope: <each source, and whether the analyst or the server
+  configuration accepted it, or "none">
+- Left out: <each source or scope, or "none">
+
 ## Indicators of compromise
 <the indicator matrix, or its confirmed-unauthorized rows>
 
@@ -54,6 +61,8 @@ as a result>
 - Every claim in the summary must be supported by an entry in the IOC, TTC, or
   timeline sections. If an event in the timeline is not explained by the verdict,
   the investigation is not finished — loop back to Phase 4.
+- Evidence of unknown scope that was accepted is never called in scope. A source that was
+  left out is also listed under "Visibility gaps".
 - Visibility gaps are a required section, not an optional one. State plainly what the
   evidence could not answer.
 - Remediation must be specific and actionable, and ordered by urgency. The agent

@@ -110,7 +110,7 @@ describe("get_original", () => {
     for (const { original, raw } of found) {
       const expected = "same" in raw ? text : timeless;
       expect(await ask(folder, "get_original", { id: original.id })).toEqual({
-        backend: `local-bundle:${folder}`, account: "unknown", found: true, file, original: expected,
+        backend: `local-bundle:${folder}`, scopes: expect.any(Object), found: true, scope: "unknown", scopeStatus: "blocked", file, original: expected,
       });
     }
   });
@@ -128,7 +128,7 @@ describe("get_original", () => {
     "", "0".repeat(32), "good-1", "cloudtrail-mgmt.jsonl", "../broken-bundle/findings.json", ".*", "%", "__proto__", "constructor", "x".repeat(100_000),
   ])(`says that no record has the ID %.40j (${ac(4)})`, async (id) => {
     expect(await ask(BROKEN, "get_original", { id })).toEqual({
-      backend: `local-bundle:${BROKEN}`, account: "111122223333", found: false, note: "No record in this evidence has this ID.",
+      backend: `local-bundle:${BROKEN}`, scopes: expect.any(Object), found: false, note: "No record in this evidence has this ID.",
     });
   });
 

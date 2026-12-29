@@ -94,9 +94,11 @@ describe("normalizeRecord", () => {
     ["the context, when the record has none", undefined, TENANT, TENANT],
     ["the context, when the record says unknown", "unknown", TENANT, TENANT],
     ["the context, when the record has a blank ID", { type: "tenant", id: " " }, TENANT, TENANT],
-    ["the context, when the record has a blank type", { type: "", id: "example-tenant-2" }, TENANT, TENANT],
+    ["the context, when the record has a blank type", { type: "" as "tenant", id: "example-tenant-2" }, TENANT, TENANT],
+    ["the context, when the record has another type (20261227-typed-scopes/AC-1)", { type: "region" as "tenant", id: "example" }, TENANT, TENANT],
     ["nobody", undefined, "unknown", "unknown"],
     ["nobody, when the context has a blank ID", undefined, { type: "tenant", id: "" }, "unknown"],
+    ["nobody, when the types are in capitals (20261227-typed-scopes/AC-1)", { type: "Tenant" as "tenant", id: "a" }, { type: "ACCOUNT" as "account", id: "b" }, "unknown"],
   ])("takes the scope from %s (20261227-normalizer-interface/AC-7)", (_from, fromRecord, given, expected) => {
     for (const conversion of [
       { scope: fromRecord, outcome: "converted", events: [signIn] },

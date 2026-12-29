@@ -73,6 +73,17 @@ describe("the server", () => {
     expect(stderr).toMatch(/SEC_BACKEND=local.*SEC_BUNDLE/);
     expect(stderr).not.toMatch(/aws/i);
   });
+
+  it.each([
+    [{ SEC_SCOPES: "account:111122223333,acount:444455556666" }, 'SEC_SCOPES, entry 2 ("acount:444455556666")'],
+    [{ SEC_ACCEPT_UNKNOWN_SCOPE: "s3" }, 'SEC_ACCEPT_UNKNOWN_SCOPE, entry 1 ("s3")'],
+  ])("refuses to start with %j (20261227-typed-scopes/AC-6, 20261227-typed-scopes/AC-12)", (settings, message) => {
+    const { status, stdout, stderr } = start({ SEC_BUNDLE: join(copy, "evidence/sample-incident"), ...settings });
+    expect(status).toBe(1);
+    expect(stdout).toBe("");
+    expect(stderr).toContain(message);
+    expect(stderr).not.toContain("ready");
+  });
 });
 
 describe("bin/sec-tools-server.sh", () => {
@@ -292,6 +303,56 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     }
   });
 
+  describe("passes the scopes to the server (20261227-typed-scopes/AC-11)", () => {
+    // The stand-in for Claude Code writes the two settings that a tool server would inherit.
+    beforeAll(() => {
+      const claude = join(standIn, "claude");
+      writeFileSync(claude, `${readFileSync(claude, "utf8")}printf '%s\\n' "\${SEC_SCOPES-not set}" "\${SEC_ACCEPT_UNKNOWN_SCOPE-not set}" > "${record}.scopes"\n`);
+    });
+    const startWithNode = (args: string[], env: Record<string, string> = {}) =>
+      start(args, { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin`, ...env });
+    const settings = () => readFileSync(`${record}.scopes`, "utf8").split("\n").slice(0, -1);
+    const FROM_ENV = { SEC_SCOPES: "project:example", SEC_ACCEPT_UNKNOWN_SCOPE: "dns" };
+
+    it.each<[string, string[], Record<string, string>, string[]]>([
+      ["no option", [], {}, ["not set", "not set"]],
+      ["one of each", ["--scope", "account:111122223333", "--accept-unknown-scope", "s3Access"], {}, ["account:111122223333", "s3Access"]],
+      [
+        "several, before and after --bundle",
+        ["--scope", "tenant:example-org", "--accept-unknown-scope", "s3Access", "--bundle", "evidence/demo-incident",
+          "--scope", "account:111122223333", "--accept-unknown-scope", "accountState"],
+        {},
+        ["tenant:example-org,account:111122223333", "s3Access,accountState"],
+      ],
+      ["the environment only", [], FROM_ENV, ["project:example", "dns"]],
+      ["an option instead of the environment", ["--scope", "domain:example.com"], FROM_ENV, ["domain:example.com", "dns"]],
+      ["text that a shell could run", ["--scope", "tenant:$(touch created) `touch created`;x"], {}, ["tenant:$(touch created) `touch created`;x", "not set"]],
+    ])("from %s", (_name, args, env, expected) => {
+      const { status, stderr } = startWithNode(args, env);
+      expect(status, stderr).toBe(0);
+      expect(settings()).toEqual(expected);
+      expect(existsSync(record)).toBe(true);
+      expect(existsSync(join(copy, "created"))).toBe(false);
+    });
+
+    it.each<[string[], Record<string, string>, string]>([
+      [["--scope", "acount:111122223333"], {}, 'SEC_SCOPES, entry 1 ("acount:111122223333"): the type must be one of account'],
+      [["--accept-unknown-scope", "s3"], {}, 'SEC_ACCEPT_UNKNOWN_SCOPE, entry 1 ("s3"): the source must be one of cloudTrail'],
+      [[], { SEC_SCOPES: "111122223333" }, 'SEC_SCOPES, entry 1 ("111122223333")'],
+    ])("and stops for %j %j before it starts Claude Code", (args, env, message) => {
+      const { status, stderr } = startWithNode(args, env);
+      expect(status).toBe(1);
+      expect(stderr).toContain(message);
+      expect(existsSync(record)).toBe(false);
+    });
+
+    it.each(["--scope", "--accept-unknown-scope"])("and refuses %s without a value", (option) => {
+      const { status, stderr } = startWithNode([option]);
+      expect(status).toBe(2);
+      expect(stderr).toContain(`${option} needs a value.`);
+    });
+  });
+
   it.each([
     [["--aws"]],
     [["--region", "us-east-1"]],
@@ -307,7 +368,7 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
   it("does not list the removed options in its help (20261227-remove-live-aws/AC-5)", () => {
     const { status, stdout } = start(["--help"]);
     expect(status).toBe(0);
-    expect(stdout).toMatch(/^Usage.*\n.*start\.sh .*\n.*--bundle DIR.*\n\nArguments after `--`.*\n$/);
+    expect(stdout).toMatch(/^Usage.*\n.*start\.sh .*\n.*--bundle DIR.*\n\nSay which.*\n +--scope TYPE:ID .*\n +--accept-unknown-scope SOURCE .*\n\nArguments after `--`.*\n$/);
     expect(stdout).not.toMatch(/aws|--region|--profile/i);
   });
 });

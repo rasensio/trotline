@@ -69,11 +69,11 @@ say("Riverbend Supply is a fictional company. This tour is scripted and uses no 
 say("it shows the tools and the six-phase method the AI agent follows.");
 
 await phase(1, "CASE INTAKE");
-const { findings, account } = await ask("list_findings");
+const { findings } = await ask("list_findings");
 table([["severity", "region", "finding"], ...findings.map((f) => [f.severity, f.region, f.title])]);
 const alert = must(findings[0], "findings");
 const instance = must(alert.raw.Resource?.InstanceDetails?.InstanceId, "instance in the top alert");
-say(`\n  The case: ${bold(instance)} in account ${account} looked up a cryptocurrency domain.`);
+say(`\n  The case: ${bold(instance)} in ${alert.scope.type} ${alert.scope.id} looked up a cryptocurrency domain.`);
 say("  Question: did someone in the company start this, or is it an intruder?");
 
 await phase(2, "ENVIRONMENT BASELINE");

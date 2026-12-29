@@ -1,0 +1,12 @@
+id: scope-defined-in-own-file
+type: decision
+name: The scope definition is in scope.ts
+description: "types.ts exports it again and the normalizer interface imports it directly, because
+  everything the interface imports must be free of vendor names. Rejected: defining it in types.ts,
+  or twice."
+confidence: 0.9
+source: .aidlc/state/20261227-typed-scopes/design.md
+author: Rodrigo Asensio
+tags:
+  - scope
+lastVerified: 2026-12-28T22:58:21.676Z

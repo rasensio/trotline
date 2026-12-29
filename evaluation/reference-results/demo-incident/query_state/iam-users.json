@@ -1,10 +1,22 @@
 {
   "backend": "local-bundle:evidence/demo-incident",
-  "account": "444455556666",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "accountState",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 15
+      }
+    ]
+  },
   "kind": "iam-users",
   "count": 4,
   "records": [
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "iam-users",
       "id": "dana.reyes",
       "region": null,
@@ -17,6 +29,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "iam-users",
       "id": "lee.morgan",
       "region": null,
@@ -29,6 +43,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "iam-users",
       "id": "sam.okafor",
       "region": null,
@@ -41,6 +57,8 @@
       }
     },
     {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
       "kind": "iam-users",
       "id": "vendor.support",
       "region": null,
