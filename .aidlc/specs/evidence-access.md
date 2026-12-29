@@ -21,14 +21,14 @@ _Last changed by 20261227-remove-live-aws, 2026-12-28._
 _Last changed by 20261228-launcher-eval, 2026-12-28._
 
 ### Requirement: Answer from OCSF events in the AWS shape
-The tools filter, group and order AWS evidence by its OCSF events, and return it with the AWS field names. Values are the same as before the conversion, except that gaps are named. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is not returned, but is counted. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
+The tools filter, group and order AWS evidence by its OCSF events. `evidence_search` returns `actor`, `operation`, `service`, `sourceIP` and `region` under the names of its filters, and other fields under the names of the source. Values are the same as before the conversion, except that gaps are named and findings have a severity level. A record whose time cannot be read is still returned when no time filter is set. A line that is not a JSON object is not returned, but is counted. Every answer that differs from before the conversion is listed in `docs/ocsf-aws-mapping.md`.
 
-_Last changed by 20261227-evidence-honesty, 2026-12-28._
+_Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: Find every failed CloudTrail event
-With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2): every event with an error code, and every event from `signin.amazonaws.com` whose response says `Failure`, even without an error code. Successful sign-ins, and sign-in events that show no result, are left out unless they have an error code. A failed sign-in without an error code is returned with `errorCode: null`.
+With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2): every CloudTrail event and data access with an error code, and every event from `signin.amazonaws.com` whose response says `Failure`, even without an error code. Successful sign-ins, and sign-in events that show no result, are left out unless they have an error code. A failed sign-in without an error code is returned with `errorCode: null`. DNS lookups and network connections are left out, and the answer says so.
 
-_Last changed by 20261228-failed-sign-ins-in-errors-only, 2026-12-28._
+_Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: Look up the original of any event
 Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the source record for an ID: the exact text of a log line, or the item of `findings.json`. Only known secrets in it are replaced by a marker. For an unknown ID it says that no record was found.
@@ -41,9 +41,9 @@ A returned value that the source did not supply is shown as `not provided by sou
 _Last changed by 20261227-evidence-honesty, 2026-12-28._
 
 ### Requirement: Count records that could not be read
-When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts. In `evidence_search` and `evidence_aggregate`, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
 
-_Last changed by 20261227-evidence-honesty, 2026-12-28._
+_Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: Hide known secrets in every tool result
 Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
@@ -56,11 +56,31 @@ A bundle of 500,000 events, most of them in one CloudTrail file, loads in under 
 _Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
 
 ### Requirement: Report the scope of every piece of evidence
-Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in the whole source, whatever the filters. A record that does not name its own scope is unknown: the scope is never taken from the caller, another record or another source.
+Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope is unknown: the scope is never taken from the caller, another record or another source.
 
-_Last changed by 20261227-typed-scopes, 2026-12-29._
+_Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: Compare evidence with the declared scopes
 The server configuration can declare several scopes of different types. Each scope in a result is then in scope or out of scope. Evidence of unknown scope is blocked, or accepted when the configuration accepts its source, and is never in scope. Without declared scopes, the result says that nothing was compared. Out-of-scope and blocked evidence is flagged and still returned, and `evidence_aggregate` counts it separately in each group. No tool parameter can declare a scope or accept evidence. The server does not start when a declared scope or an accepted source is not valid.
 
 _Last changed by 20261227-typed-scopes, 2026-12-29._
+
+### Requirement: Name no vendor in the tools
+The names, titles, descriptions, filters and accepted filter values of the tools contain no name of a vendor or its products, and `npm test` fails when one does. The old names `query_state` and `s3_access_search`, and the filters `principal`, `eventName` and `eventSource`, are refused. Answers can still name a vendor where they say what the evidence is or quote it.
+
+_Last changed by 20261227-neutral-tools, 2026-12-29._
+
+### Requirement: Search all event classes at once
+`evidence_search` returns sign-ins, API activity, user and role changes, data access, DNS lookups and network connections in one list, in time order, and `evidence_aggregate` groups them. The filter `classes` limits both. Each event names its class and source. When a class does not have a filter that is used, its events are left out, and the answer names the class and the filter. The answer also names every source that it searched, with its scopes and its unreadable records. An action that two logs recorded is returned twice, and each group says how many of its events are from each source.
+
+_Last changed by 20261227-neutral-tools, 2026-12-29._
+
+### Requirement: Query the inventory by neutral types
+`inventory_search` returns the resource snapshot by the types `user`, `credential`, `role`, `host` and `data-store`. Each record also has the name that the source uses for its kind. The files of a bundle keep the names of their source.
+
+_Last changed by 20261227-neutral-tools, 2026-12-29._
+
+### Requirement: Give findings an OCSF severity level
+`list_findings` returns the name of the OCSF severity level of each finding, and the unchanged score of the vendor beside it. `minSeverity` takes a level, and the answer says how many findings of unknown severity it left out. Findings are ordered by level and then by score. `docs/ocsf-aws-mapping.md` gives the level for each range of GuardDuty scores.
+
+_Last changed by 20261227-neutral-tools, 2026-12-29._

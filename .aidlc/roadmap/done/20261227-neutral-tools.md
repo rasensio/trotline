@@ -4,11 +4,13 @@ title: "Give the tools neutral names, filters and cross-class search"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-neutral-tools
 depends_on: [item-20261227-typed-scopes]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: [TOL-001, TOL-002, TOL-006, TOL-007]
 milestone: stage-2
 run: autopilot
