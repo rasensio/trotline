@@ -72,3 +72,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 10. The check ran with the sign-in of this machine — signed-in-check
+
+**Source:** aidlc-testing, Security Confirmation
+**Instruction:** "Use of real credentials or sensitive data"
+**Decided:** followed the steps of the guide with the Claude Code that is signed in on this machine, two starts.
+**Type:** interpretation
+**Why:** AC-7 and criterion 3 of the roadmap item ask for this run, and the item names the sign-in and the cost. Claude Code used its own sign-in, as it does for the session that ran the check; no credential was read, changed or recorded. Only the made-up sample data was sent. To switch, a person follows the steps again and replaces the record.
+
+## 11. No test for the unchanged list and version — unchanged-without-test
+
+**Source:** aidlc-testing, Instructions, step 2, "Unchanged behaviour"
+**Instruction:** "each criterion under that heading in `requirements.md` gets a test that passes before the change and after it"
+**Decided:** AC-8 is shown by a comparison with the merge base, in an `ac-coverage` block, with no test.
+**Type:** deviation
+**Why:** a test that fixes the version would fail at the next version change. To switch, add a test that expects the ten names and `2.1.358`.
+
+## 12. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ran the transition to review, committed, and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
