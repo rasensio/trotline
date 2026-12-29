@@ -1,0 +1,11 @@
+id: guidance-prompt-example-in-words
+type: decision
+name: The outdated prompt example in the removal guidance has no path
+description: "removing-a-feature.md tells the example of a prompt left outdated by a too narrow
+  criterion in words. Naming the prompt file was rejected: it has since been corrected, so opening
+  it would not show the mistake."
+confidence: 0.9
+source: .aidlc/state/20261229-changed-feature-guidance/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T15:09:02.154Z
