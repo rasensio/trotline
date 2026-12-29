@@ -1,0 +1,44 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. A looping test counts as a test that never ends — looping-test
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "A test that never ends still fails, and does so within the 10 minutes that CI allows."
+**Decided:** the criterion covers a test that loops without waiting, which `npm test` does not end today, and asks that no process is left behind.
+**Type:** interpretation
+**Why:** the item says "never ends" without an exception, and its main risk is a hang that goes unnoticed. A trial showed that the limit of Vitest does not stop such a test. To switch, limit AC-2 to tests that wait, and rely on the limit of the CI job for the others.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. The same check in a second file is included — hide-text
+
+**Source:** `roadmap-item.md`, "What success looks like" and acceptance criterion 3
+**Instruction:** "`npm test` passes on correct code while other work uses the processor" and "The check in `hide-json.test.ts` still fails when the search for secrets becomes very slow for the text that it plants."
+**Decided:** AC-3 covers `hide-text.test.ts` too, and "very slow" means that the time grows with the square of the length.
+**Type:** interpretation
+**Why:** `hide-text.test.ts:115` has the same limit of 2 seconds, so it can fail in the same way. Growth can be told apart from load, and a fixed number of seconds cannot. To switch, name another measure of "very slow" in AC-3.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 4. A run ends within 8 minutes — eight-minutes
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "within the 10 minutes that CI allows"
+**Decided:** `npm test` ends by itself within 8 minutes.
+**Type:** interpretation
+**Why:** the 10 minutes are for the whole job, and the steps before the tests need some of them. Otherwise GitHub would stop the job before `npm test` could say why. To switch, change the number in AC-2 and in the spec delta.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 5. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
