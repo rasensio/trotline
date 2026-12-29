@@ -1,7 +1,9 @@
 /**
  * The command that rebuilds catalog/attack.json, with a small made-up source and no network.
  *
- * Verifies: 20261227-attack-catalog/AC-1 to AC-4, AC-7, AC-22
+ * Verifies:
+ *   20261227-attack-catalog/AC-1, 20261227-attack-catalog/AC-2, 20261227-attack-catalog/AC-3,
+ *   20261227-attack-catalog/AC-4, 20261227-attack-catalog/AC-7, 20261227-attack-catalog/AC-22
  */
 
 import { spawnSync } from "node:child_process";

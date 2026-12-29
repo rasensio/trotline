@@ -1,7 +1,10 @@
 /**
  * What catalog/attack.json holds, its licence, and that the AWS entries are as they were.
  *
- * Verifies: 20261227-attack-catalog/AC-1, AC-5, AC-6, AC-7, AC-19 to AC-21, AC-24
+ * Verifies:
+ *   20261227-attack-catalog/AC-1, 20261227-attack-catalog/AC-5, 20261227-attack-catalog/AC-6,
+ *   20261227-attack-catalog/AC-7, 20261227-attack-catalog/AC-19, 20261227-attack-catalog/AC-20,
+ *   20261227-attack-catalog/AC-21, 20261227-attack-catalog/AC-24
  */
 
 import { spawnSync } from "node:child_process";

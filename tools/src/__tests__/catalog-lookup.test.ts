@@ -4,7 +4,11 @@
  * The expected answers come from ttc.json and attack.json and from a table written by hand, not from
  * the code that makes the answers.
  *
- * Verifies: 20261227-attack-catalog/AC-8 to AC-17, AC-24
+ * Verifies:
+ *   20261227-attack-catalog/AC-8, 20261227-attack-catalog/AC-9, 20261227-attack-catalog/AC-10,
+ *   20261227-attack-catalog/AC-11, 20261227-attack-catalog/AC-12, 20261227-attack-catalog/AC-13,
+ *   20261227-attack-catalog/AC-14, 20261227-attack-catalog/AC-15, 20261227-attack-catalog/AC-16,
+ *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24
  */
 
 import { fileURLToPath } from "node:url";
