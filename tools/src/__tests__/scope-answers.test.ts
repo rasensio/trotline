@@ -124,12 +124,12 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 });
 
 describe("the other answers", () => {
-  it("of query_state count all five kinds, and are never taken from CloudTrail (20261227-typed-scopes/AC-3, 20261227-typed-scopes/AC-4)", async () => {
+  it("of inventory_search count all five types, and are never taken from CloudTrail (20261227-typed-scopes/AC-3, 20261227-typed-scopes/AC-4)", async () => {
     const backend = backendFor(folderWith({ ...mixed, "cloudtrail-mgmt.jsonl": lines(event(A)) }));
-    const answer = await ask(backend, readScopePolicy(SCOPES), "query_state", { kind: "iam-users" });
-    expect(answer.records).toEqual([{ scope: "unknown", scopeStatus: "blocked", kind: "iam-users", id: "a", region: null, attributes: { id: "a" } }]);
+    const answer = await ask(backend, readScopePolicy(SCOPES), "inventory_search", { type: "user" });
+    expect(answer.records).toEqual([{ scope: "unknown", scopeStatus: "blocked", type: "user", kind: "iam-users", id: "a", region: null, attributes: { id: "a" } }]);
     expect(answer.scopes.found).toEqual([{ source: "accountState", scope: "unknown", scopeStatus: "blocked", records: 3 }]);
-    const accepted = await ask(backend, readScopePolicy(SCOPES, "accountState"), "query_state", { kind: "iam-users" });
+    const accepted = await ask(backend, readScopePolicy(SCOPES, "accountState"), "inventory_search", { type: "user" });
     expect(accepted.records[0].scopeStatus).toBe("accepted");
   });
 
@@ -283,7 +283,7 @@ describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
       evidence_aggregate: [...events, "mode"].sort(),
       list_findings: ["contains", "limit", "minSeverity", "region", "resourceType", "type"],
       get_original: ["id"],
-      query_state: ["kind", "region", "selector"],
+      inventory_search: ["region", "selector", "type"],
       catalog_lookup: ["event", "tacticId", "techniqueId"],
       dns_search: logs,
       network_search: ["action", ...logs],

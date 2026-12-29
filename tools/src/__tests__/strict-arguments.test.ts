@@ -9,7 +9,7 @@ afterAll(() => client.close());
 const NEEDED: Record<string, Record<string, unknown>> = {
   evidence_aggregate: { mode: "region" },
   get_original: { id: "x" },
-  query_state: { kind: "iam-users" },
+  inventory_search: { type: "user" },
 };
 
 describe("an argument that a tool does not know", () => {
@@ -26,5 +26,16 @@ describe("an argument that a tool does not know", () => {
   it("is excluded by the schema that a client sees", () => {
     expect(tools).toHaveLength(9);
     for (const { name, inputSchema } of tools) expect(inputSchema.additionalProperties, name).toBe(false);
+  });
+});
+
+describe("the tools", () => {
+  // 20261227-neutral-tools/AC-1
+  it("answer the old names with an error, because there are no aliases", async () => {
+    for (const name of ["query_state"]) {
+      const { isError, content } = await client.callTool({ name, arguments: {} });
+      expect(isError, name).toBe(true);
+      expect(JSON.stringify(content)).toContain("not found");
+    }
   });
 });

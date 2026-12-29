@@ -11,12 +11,13 @@
       }
     ]
   },
-  "kind": "iam-users",
+  "type": "user",
   "count": 4,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "backup-monitor-svc",
       "region": null,
@@ -28,6 +29,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "ci-deploy-svc",
       "region": null,
@@ -39,6 +41,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "data-engineer",
       "region": null,
@@ -50,6 +53,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "svc-a8k2m1x9",
       "region": null,

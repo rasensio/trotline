@@ -11,12 +11,13 @@
       }
     ]
   },
-  "kind": "iam-roles",
+  "type": "role",
   "count": 3,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "role",
       "kind": "iam-roles",
       "id": "web-app",
       "region": null,
@@ -28,6 +29,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "role",
       "kind": "iam-roles",
       "id": "nightly-backup",
       "region": null,
@@ -39,6 +41,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "role",
       "kind": "iam-roles",
       "id": "release-pipeline",
       "region": null,

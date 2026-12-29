@@ -525,28 +525,42 @@ records. It changes when the record or the name of its file changes.
 - **The text of a finding** is its part of `findings.json`, with every name and value as written.
 - Files are read as UTF-8. Bytes that are not valid UTF-8 are shown as a replacement character.
 
-## Tools that do not return events: `query_state` and `catalog_lookup`
+## Tools that do not return events: `inventory_search` and `catalog_lookup`
 
-`query_state` returns a snapshot of users, keys, roles, instances and buckets.
+`inventory_search` returns a snapshot of users, credentials, roles, hosts and data stores.
 `catalog_lookup` returns threat techniques from a catalog. OCSF classes describe things that
 happened, so neither has a path in the classes used here.
 
-### Filters of `query_state`
+### Types of resource in `inventory_search`
+
+The keys in `account-state.json` keep the names that AWS uses. Each one is a type that names no
+vendor:
+
+| Key in `account-state.json` | Type |
+|---|---|
+| `iam-users` | `user` |
+| `iam-access-keys` | `credential` |
+| `iam-roles` | `role` |
+| `ec2-instances` | `host` |
+| `s3-buckets` | `data-store` |
+
+### Filters of `inventory_search`
 
 | Filter | OCSF path | Notes |
 |---|---|---|
-| `kind`, `selector`, `region` | None | Choose entries of a snapshot, not events. `region` has no effect today. |
+| `type`, `selector`, `region` | None | Choose entries of a snapshot, not events. `region` has no effect today. |
 
-### Fields returned by `query_state`
+### Fields returned by `inventory_search`
 
 | Returned field | OCSF path | Notes |
 |---|---|---|
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `backend` | None | Names the evidence folder. |
-| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". It covers all five kinds of resource. |
+| `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". It covers all five types of resource. |
 | `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because `account-state.json` names no account. An ARN in a record is not read as its scope. |
-| `kind`, `count` | None | Describe the answer. |
-| `records[].kind`, `records[].id`, `records[].region`, `records[].attributes` | None | Describe a resource as it was when the snapshot was taken, not something that happened. |
+| `type`, `count` | None | Describe the answer. |
+| `records[].type`, `records[].kind` | None | The type, and the name that the source uses for it, as in the table above. |
+| `records[].id`, `records[].region`, `records[].attributes` | None | Describe a resource as it was when the snapshot was taken, not something that happened. |
 
 ### Filters of `catalog_lookup`
 
@@ -879,6 +893,7 @@ The tables above use the names of their time. This one gives the names of today.
 |---|---|---|---|
 | `list_findings`: `severity` | The GuardDuty score, such as `8`. | The name of the OCSF level, such as `High`. The score is in `vendorScore`, unchanged, and a missing one is named there in `notProvided`. | Each vendor has its own scale. |
 | `list_findings`: `minSeverity` | A score, such as `5.5`. | The name of a level. It can no longer separate two scores of one level. `unknownSeverityLeftOut` counts the findings of unknown severity that it left out. | A filter on the scale of one vendor is wrong for every other. |
+| `query_state` | Took a `kind` that AWS uses, such as `iam-users`. | The tool is `inventory_search`, and takes a `type`, such as `user`. The old name is refused. Each record has `type`, and `kind` still holds the name that the source uses. | A type can be the same for every vendor. |
 
 ### Values that come from the original record
 

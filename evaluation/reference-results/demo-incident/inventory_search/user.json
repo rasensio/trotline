@@ -11,12 +11,13 @@
       }
     ]
   },
-  "kind": "iam-users",
+  "type": "user",
   "count": 4,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "dana.reyes",
       "region": null,
@@ -31,6 +32,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "lee.morgan",
       "region": null,
@@ -45,6 +47,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "sam.okafor",
       "region": null,
@@ -59,6 +62,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "user",
       "kind": "iam-users",
       "id": "vendor.support",
       "region": null,

@@ -26,7 +26,7 @@ interface BundleValues {
   findings: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
   /** Query name -> the ID of one record of each source. */
   originals: Record<string, string>;
-  /** State kind -> selector. */
+  /** Resource type -> selector. */
   state: Record<string, string>;
   dns: LogValues;
   flows: LogValues & { actionUntil: string };
@@ -91,11 +91,11 @@ const values: Record<BundleName, BundleValues> = {
       "s3-access": "06965c02626be239677cd5316ed54e89",
     },
     state: {
-      "iam-users": "data-engineer",
-      "iam-access-keys": "data-engineer",
-      "iam-roles": "web-app",
-      "ec2-instances": "i-0ac0ffee1deadbeef",
-      "s3-buckets": "example-prod-data-lake",
+      user: "data-engineer",
+      credential: "data-engineer",
+      role: "web-app",
+      host: "i-0ac0ffee1deadbeef",
+      "data-store": "example-prod-data-lake",
     },
     dns: {
       filters: {
@@ -185,11 +185,11 @@ const values: Record<BundleName, BundleValues> = {
       "s3-access": "de178d0cb8c857240d3eefec0d6f990c",
     },
     state: {
-      "iam-users": "vendor.support",
-      "iam-access-keys": "vendor.support",
-      "iam-roles": "web-app",
-      "ec2-instances": "i-0demo00000000003",
-      "s3-buckets": "riverbend-reports",
+      user: "vendor.support",
+      credential: "vendor.support",
+      role: "web-app",
+      host: "i-0demo00000000003",
+      "data-store": "riverbend-reports",
     },
     dns: {
       filters: {
@@ -300,14 +300,14 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
       ...Object.fromEntries(Object.entries(v.originals).map(([name, id]) => [name, { id }])),
       "unknown-id": { id: "0".repeat(32) },
     },
-    query_state: {
+    inventory_search: {
       ...Object.fromEntries(
-        Object.entries(v.state).flatMap(([kind, selector]) => [
-          [kind, { kind }],
-          [`${kind}-selector`, { kind, selector }],
+        Object.entries(v.state).flatMap(([type, selector]) => [
+          [type, { type }],
+          [`${type}-selector`, { type, selector }],
         ]),
       ),
-      "s3-buckets-region": { kind: "s3-buckets", region: "us-west-2" },
+      "data-store-region": { type: "data-store", region: "us-west-2" },
     },
     catalog_lookup: {
       event: { event: "iam:CreateAccessKey" },

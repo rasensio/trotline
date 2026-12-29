@@ -11,12 +11,13 @@
       }
     ]
   },
-  "kind": "ec2-instances",
+  "type": "host",
   "count": 4,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "host",
       "kind": "ec2-instances",
       "id": "i-0demo0000000web1",
       "region": "us-east-1",
@@ -32,6 +33,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "host",
       "kind": "ec2-instances",
       "id": "i-0demo00000000001",
       "region": "us-west-2",
@@ -48,6 +50,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "host",
       "kind": "ec2-instances",
       "id": "i-0demo00000000002",
       "region": "us-west-2",
@@ -64,6 +67,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "host",
       "kind": "ec2-instances",
       "id": "i-0demo00000000003",
       "region": "us-west-2",

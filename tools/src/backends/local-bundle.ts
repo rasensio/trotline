@@ -21,7 +21,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { NOT_PROVIDED } from "../gap-words.js";
-import { RESOURCE_KINDS, scopeKey } from "../types.js";
+import { RESOURCE_TYPES, scopeKey } from "../types.js";
 import type {
   AggregationBucket,
   AggregationMode,
@@ -36,6 +36,7 @@ import type {
   FlowLog,
   LogQuery,
   ResourceRecord,
+  ResourceType,
   S3AccessLog,
   ScopeCount,
   ScopedSource,
@@ -118,6 +119,15 @@ export const SOURCES: Sources = {
   findings: { files: ["findings.json"], load: loadList, source: GUARDDUTY },
 };
 
+/** The key of each type in account-state.json, which is the name that AWS evidence uses for it. */
+export const KIND_OF: Record<ResourceType, string> = {
+  user: "iam-users",
+  credential: "iam-access-keys",
+  role: "iam-roles",
+  host: "ec2-instances",
+  "data-store": "s3-buckets",
+};
+
 /** Equal scopes become one entry, shown as first written. */
 function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
   const merged = new Map<string, ScopeCount>();
@@ -178,7 +188,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   async scopes(source: ScopedSource): Promise<ScopeCount[]> {
     if (source !== "accountState") return this.load(source).scopes;
     // No record of the snapshot names its account. An ARN in it can be that of something else.
-    const records = RESOURCE_KINDS.reduce((total, kind) => total + this.itemsOf(kind).length, 0);
+    const records = RESOURCE_TYPES.reduce((total, type) => total + this.itemsOf(KIND_OF[type]).length, 0);
     return records > 0 ? [{ scope: "unknown", records }] : [];
   }
 
@@ -272,16 +282,18 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async queryState(
-    kind: string,
+    type: ResourceType,
     selector?: string,
     _region?: string,
   ): Promise<ResourceRecord[]> {
+    const kind = KIND_OF[type];
     const list: ResourceRecord[] = [];
     for (const item of this.itemsOf(kind)) {
       const id = String(item.id ?? item.name ?? "");
       if (selector && id !== selector) continue;
       list.push({
         scope: "unknown",
+        type,
         kind,
         id,
         region: (item.region as string) ?? null,

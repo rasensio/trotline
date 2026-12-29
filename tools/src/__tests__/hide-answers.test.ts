@@ -105,7 +105,7 @@ const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
     const lists = await Promise.all(Object.entries(LISTS).map(async ([tool, list]) => (await answer(folder, tool))[list]));
     return lists.flat().map((event: Json) => ({ id: event.original.id }));
   },
-  query_state: async () => [{ kind: "iam-users" }, { kind: "ec2-instances" }],
+  inventory_search: async () => [{ type: "user" }, { type: "host" }],
   // It shows no evidence, but repeats what it was asked.
   catalog_lookup: async () => [{ event: `iam:${GITHUB_TOKEN}` }],
 };
@@ -208,7 +208,7 @@ describe("an error", () => {
   it(`does not quote a broken account-state.json (${ac(6)})`, async () => {
     for (const broken of [`{"password":"${PASSWORD}" oops`, `${PASSWORD}`, `{"a": ${PASSWORD}}`]) {
       const folder = folderWith({ "account-state.json": broken });
-      expect(await ask(folder, "query_state", { kind: "iam-users" })).toEqual({ isError: true, text: "account-state.json is not valid JSON." });
+      expect(await ask(folder, "inventory_search", { type: "user" })).toEqual({ isError: true, text: "account-state.json is not valid JSON." });
     }
   });
 
@@ -217,7 +217,7 @@ describe("an error", () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };
     const backend = new Proxy({ name: "failing" } as EvidenceBackend, { get: (target, key) => (key === "name" ? target.name : fail) });
-    const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, query_state: { kind: "iam-users" } }[tool] ?? {};
+    const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, inventory_search: { type: "user" } }[tool] ?? {};
     expect(await ask(backend, tool, args)).toEqual({
       isError: true,
       text: 'could not read password=[hidden: password or secret] here (hiddenSecrets: {"password or secret":1})',

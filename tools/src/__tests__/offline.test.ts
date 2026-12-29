@@ -50,7 +50,7 @@ const CALLS: Record<string, { args: Json; list: string }> = {
   evidence_search: { args: { limit: 5 }, list: "events" },
   evidence_aggregate: { args: { mode: "principal" }, list: "buckets" },
   list_findings: { args: {}, list: "findings" },
-  query_state: { args: { kind: "iam-users" }, list: "records" },
+  inventory_search: { args: { type: "user" }, list: "records" },
   catalog_lookup: { args: { event: "iam:CreateAccessKey" }, list: "techniques" },
   dns_search: { args: { limit: 5 }, list: "records" },
   network_search: { args: { limit: 5 }, list: "records" },

@@ -87,19 +87,28 @@ describe("LocalBundleBackend.aggregateEvents", () => {
 });
 
 describe("LocalBundleBackend.queryState", () => {
-  it("lists iam-users", async () => {
-    const users = await backend().queryState("iam-users");
+  it("lists users", async () => {
+    const users = await backend().queryState("user");
     expect(users.map((u) => u.id).sort()).toEqual(["backup-monitor-svc", "ci-deploy-svc"]);
   });
 
-  it("filters iam-users by selector", async () => {
-    const users = await backend().queryState("iam-users", "backup-monitor-svc");
+  it("filters users by selector", async () => {
+    const users = await backend().queryState("user", "backup-monitor-svc");
     expect(users).toHaveLength(1);
     expect(users[0].attributes.purpose).toBe("attacker-created");
   });
 
-  it("returns [] for unknown kind", async () => {
-    expect(await backend().queryState("nope")).toEqual([]);
+  it("returns [] for a type that the snapshot does not hold", async () => {
+    expect(await backend().queryState("host")).toEqual([]);
+  });
+
+  // 20261227-neutral-tools/AC-15
+  it("gives each record its neutral type and the name that the source uses", async () => {
+    for (const [type, kind] of [["user", "iam-users"], ["data-store", "s3-buckets"]] as const) {
+      const records = await backend().queryState(type);
+      expect(records).toHaveLength(2);
+      for (const record of records) expect(record).toMatchObject({ type, kind });
+    }
   });
 });
 

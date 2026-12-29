@@ -252,7 +252,7 @@ export async function measure(folder: string, expected: Expected): Promise<Measu
   let loadingMs: number;
   try {
     // The lookup of an unknown ID reads all five sources.
-    await ask("query_state", { kind: "iam-users" });
+    await ask("inventory_search", { type: "user" });
     await ask("get_original", { id: "unknown" });
     loadingMs = performance.now() - start;
     for (const search of expected) {

@@ -11,12 +11,12 @@ import { RESULTS, resolverDns } from "../aws/dns.js";
 import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
-import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { KIND_OF, LocalBundleBackend } from "../backends/local-bundle.js";
 import type { Normalizer } from "../normalizer.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { SEVERITY_FILTER, SEVERITY_NAMES } from "../severity.js";
 import { registerTools } from "../tools.js";
-import type { EvidenceBackend } from "../types.js";
+import { RESOURCE_TYPES, type EvidenceBackend } from "../types.js";
 import { convertOne } from "./aws-convert.js";
 import type { Shape } from "./ocsf/build-schema.js";
 import {
@@ -229,7 +229,7 @@ beforeAll(async () => {
     const { events } = JSON.parse(await answerOf(secrets, "evidence_search"));
     addFields("get_original", await answerOf(secrets, "get_original", { id: events[0].original.id }));
     addFields("evidence_aggregate", await answerOf(secrets, "evidence_aggregate", { mode: "eventName" }));
-    addFields("query_state", await answerOf(secrets, "query_state", { kind: "iam-users" }));
+    addFields("inventory_search", await answerOf(secrets, "inventory_search", { type: "user" }));
     addFields("catalog_lookup", await answerOf(secrets, "catalog_lookup", { event: GITHUB_TOKEN }));
     await secrets.close();
   } finally {
@@ -267,7 +267,7 @@ beforeAll(async () => {
   addFields("evidence_aggregate", await answerOf(undeclared, "evidence_aggregate", { mode: "region" }));
   await undeclared.close();
   const many = await connectTo({ ...standIn, scopes: async () => scopes }, readScopePolicy("account:1"));
-  for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["query_state", { kind: "iam-users" }]] as typeof calls) {
+  for (const [name, args] of [...calls, ["get_original", { id: "x" }], ["inventory_search", { type: "user" }]] as typeof calls) {
     addFields(name, await answerOf(many, name, args));
   }
   await many.close();
@@ -611,6 +611,14 @@ describe("the document since the conversion (20261227-aws-normalizers/AC-16)", (
       const inRange = scores.filter(({ from, below }) => score >= from && score < below);
       expect(inRange.map(({ id }) => id), String(score)).toEqual([levelOf(score)]);
     }
+  });
+
+  // 20261227-neutral-tools/AC-14
+  it("gives the type that the code uses for each key of the snapshot", () => {
+    const [table] = tablesOf("Key in `account-state.json`");
+    const rows = table.rows.map((row) => row.map((cell) => codes(cell)[0]));
+    expect(rows).toEqual(RESOURCE_TYPES.map((type) => [KIND_OF[type], type]));
+    expect(rows).toHaveLength(5);
   });
 
   // 20261227-neutral-tools/AC-16

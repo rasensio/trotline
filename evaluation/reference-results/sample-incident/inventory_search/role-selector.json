@@ -11,7 +11,7 @@
       }
     ]
   },
-  "kind": "iam-access-keys",
+  "type": "role",
   "count": 0,
   "records": []
 }

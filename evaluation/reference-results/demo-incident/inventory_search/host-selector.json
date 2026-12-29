@@ -11,20 +11,24 @@
       }
     ]
   },
-  "kind": "s3-buckets",
+  "type": "host",
   "count": 1,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
-      "kind": "s3-buckets",
-      "id": "riverbend-reports",
-      "region": "us-east-1",
+      "type": "host",
+      "kind": "ec2-instances",
+      "id": "i-0demo00000000003",
+      "region": "us-west-2",
       "attributes": {
-        "id": "riverbend-reports",
-        "region": "us-east-1",
-        "classification": "internal",
-        "objectLogging": true
+        "id": "i-0demo00000000003",
+        "region": "us-west-2",
+        "type": "g5.12xlarge",
+        "state": "running",
+        "privateIp": "10.40.9.23",
+        "launched": "2026-11-17T21:33:48Z",
+        "subnetFlowLogs": false
       }
     }
   ]

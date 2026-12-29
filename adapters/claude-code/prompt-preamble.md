@@ -9,7 +9,7 @@ Environment notes for this runtime:
 - Your investigation tools are provided by the `sec_tools` MCP server and are
   read-only. Claude Code exposes them as `mcp__sec_tools__<tool>`:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
-  `mcp__sec_tools__list_findings`, `mcp__sec_tools__query_state`,
+  `mcp__sec_tools__list_findings`, `mcp__sec_tools__inventory_search`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
   `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__get_original`, and
   `mcp__sec_tools__catalog_lookup`. Use them for all evidence. Do not rely on memory for CloudTrail event-to-technique

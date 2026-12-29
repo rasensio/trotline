@@ -11,12 +11,13 @@
       }
     ]
   },
-  "kind": "s3-buckets",
+  "type": "data-store",
   "count": 3,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "data-store",
       "kind": "s3-buckets",
       "id": "riverbend-customer-exports",
       "region": "us-east-1",
@@ -30,6 +31,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "data-store",
       "kind": "s3-buckets",
       "id": "riverbend-finance-archive",
       "region": "us-east-1",
@@ -43,6 +45,7 @@
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
+      "type": "data-store",
       "kind": "s3-buckets",
       "id": "riverbend-reports",
       "region": "us-east-1",

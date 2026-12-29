@@ -12,7 +12,8 @@ import {
   runQueries,
 } from "../reference-results.js";
 import { updateReferenceResults } from "../update-reference-results.js";
-import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import { KIND_OF, LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import type { ResourceType } from "../../tools/src/types.js";
 
 const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 
@@ -20,14 +21,14 @@ const bundles: BundleName[] = ["sample-incident", "demo-incident"];
 const CHOICES: Record<string, string[]> = {
   evidence_aggregate: ["mode"],
   get_original: ["id"],
-  query_state: ["kind"],
+  inventory_search: ["type"],
   catalog_lookup: ["event", "techniqueId", "tacticId"],
 };
 
 /** Parameters the tools accept but ignore today. */
 const NO_EFFECT: Record<string, string[]> = {
   evidence_aggregate: ["limit"],
-  query_state: ["region"],
+  inventory_search: ["region"],
 };
 
 /** The fields each tool's `contains` looks in. */
@@ -58,12 +59,12 @@ const EMPTY = [
   "demo-incident/network_search/action-reject.json",
   "demo-incident/s3_access_search/errors-only.json",
   "sample-incident/get_original/unknown-id.json",
-  "sample-incident/query_state/ec2-instances-selector.json",
-  "sample-incident/query_state/ec2-instances.json",
-  "sample-incident/query_state/iam-access-keys-selector.json",
-  "sample-incident/query_state/iam-access-keys.json",
-  "sample-incident/query_state/iam-roles-selector.json",
-  "sample-incident/query_state/iam-roles.json",
+  "sample-incident/inventory_search/credential-selector.json",
+  "sample-incident/inventory_search/credential.json",
+  "sample-incident/inventory_search/host-selector.json",
+  "sample-incident/inventory_search/host.json",
+  "sample-incident/inventory_search/role-selector.json",
+  "sample-incident/inventory_search/role.json",
 ];
 
 interface Answer {
@@ -239,7 +240,7 @@ describe("stored results", () => {
     const seen = new Map<string, Set<string>>();
     for (const q of referenceQueries.filter((q) => q.bundle === bundle)) {
       const a = stored(q);
-      const key = q.tool === "query_state" ? `state ${q.arguments.kind}` : q.tool;
+      const key = q.tool === "inventory_search" ? `state ${KIND_OF[q.arguments.type as ResourceType]}` : q.tool;
       const records = seen.get(key) ?? new Set<string>();
       for (const r of [...(a.events ?? []), ...(a.findings ?? []), ...(a.records ?? [])]) {
         records.add(JSON.stringify("raw" in r ? r.raw : (r as { attributes: unknown }).attributes));

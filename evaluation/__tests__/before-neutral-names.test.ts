@@ -70,10 +70,20 @@ type Call = Pick<ReferenceQuery, "tool" | "arguments">;
 /** The level for each score that the old queries ask for. */
 const LEVELS = new Map<unknown, string>([[8, "High"], [5, "Medium"]]);
 
+/** Old name -> new name. */
+const TOOLS: Record<string, string> = { query_state: "inventory_search" };
+const TYPES: Record<string, string> = {
+  "iam-users": "user", "iam-access-keys": "credential", "iam-roles": "role", "ec2-instances": "host", "s3-buckets": "data-store",
+};
+
 /** An old call in the names of today. */
 function translate(tool: string, args: Record<string, unknown>): Call {
-  const renamed = Object.entries(args).map(([name, value]) => (name === "minSeverity" ? [name, LEVELS.get(value)] : [name, value]));
-  return { tool, arguments: Object.fromEntries(renamed) as Record<string, unknown> };
+  const renamed = Object.entries(args).map(([name, value]) =>
+    name === "minSeverity" ? [name, LEVELS.get(value)]
+    : name === "kind" ? ["type", TYPES[String(value)]]
+    : [name, value],
+  );
+  return { tool: TOOLS[tool] ?? tool, arguments: Object.fromEntries(renamed) as Record<string, unknown> };
 }
 
 const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];

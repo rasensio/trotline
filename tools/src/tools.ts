@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readScopePolicy, type ScopePolicy, type ScopeStatus } from "./scope-policy.js";
 import { SEVERITY_FILTER } from "./severity.js";
-import { RESOURCE_KINDS } from "./types.js";
+import { RESOURCE_TYPES } from "./types.js";
 import type {
   AggregationMode,
   EventQuery,
@@ -21,6 +21,7 @@ import type {
   EvidenceSource,
   FindingQuery,
   LogQuery,
+  ResourceType,
   ScopedSource,
 } from "./types.js";
 import {
@@ -357,34 +358,37 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     },
   );
 
-  // --- query_state ---------------------------------------------------------
+  // --- inventory_search ----------------------------------------------------
   registerTool(
-    "query_state",
+    "inventory_search",
     {
-      title: "Query resource / identity state",
+      title: "Search the inventory of identities and resources",
       description:
-        "Query current resource and identity state. kinds: iam-users, iam-access-keys " +
-        "(requires selector=username), iam-roles, ec2-instances, s3-buckets. Read-only." +
+        "Look up identities and resources as they were when the snapshot was taken, by type: user, " +
+        "credential (access keys, by the user who owns them), role, host (servers) and data-store " +
+        "(where files and objects are stored). Each record has its `type`, and in `kind` the name that " +
+        "the source uses. An empty result can mean that the snapshot lacks this type: treat it as a " +
+        "visibility gap. Read-only." +
         SCOPES +
         SCOPE_OF_RECORD +
         HIDDEN,
       inputSchema: {
-        kind: z
-          .enum(RESOURCE_KINDS)
-          .describe("Resource family to query"),
-        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
+        type: z
+          .enum(RESOURCE_TYPES)
+          .describe("Type of identity or resource"),
+        selector: z.string().optional().describe("Only the record with exactly this id or name (for a credential: the name of its user)"),
         region: z.string().optional().describe("Not used yet"),
       },
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const { kind, selector, region } = args as {
-        kind: string;
+      const { type, selector, region } = args as {
+        type: ResourceType;
         selector?: string;
         region?: string;
       };
-      const records = await backend.queryState(kind, selector, region);
-      return { ...(await source("accountState")), kind, count: records.length, records: withStatus("accountState", records) };
+      const records = await backend.queryState(type, selector, region);
+      return { ...(await source("accountState")), type, count: records.length, records: withStatus("accountState", records) };
     },
   );
 

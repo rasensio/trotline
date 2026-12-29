@@ -1,5 +1,5 @@
 {
-  "backend": "local-bundle:evidence/demo-incident",
+  "backend": "local-bundle:evidence/sample-incident",
   "scopes": {
     "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
     "found": [
@@ -7,22 +7,23 @@
         "source": "accountState",
         "scope": "unknown",
         "scopeStatus": "blocked",
-        "records": 15
+        "records": 10
       }
     ]
   },
-  "kind": "iam-roles",
+  "type": "user",
   "count": 1,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
-      "kind": "iam-roles",
-      "id": "web-app",
+      "type": "user",
+      "kind": "iam-users",
+      "id": "data-engineer",
       "region": null,
       "attributes": {
-        "id": "web-app",
-        "created": "2024-01-15T12:00:00Z"
+        "id": "data-engineer",
+        "created": "2026-08-19T12:15:25+00:00"
       }
     }
   ]

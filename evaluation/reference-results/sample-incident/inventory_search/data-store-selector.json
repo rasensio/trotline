@@ -1,5 +1,5 @@
 {
-  "backend": "local-bundle:evidence/demo-incident",
+  "backend": "local-bundle:evidence/sample-incident",
   "scopes": {
     "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
     "found": [
@@ -7,25 +7,24 @@
         "source": "accountState",
         "scope": "unknown",
         "scopeStatus": "blocked",
-        "records": 15
+        "records": 10
       }
     ]
   },
-  "kind": "iam-users",
+  "type": "data-store",
   "count": 1,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
-      "kind": "iam-users",
-      "id": "vendor.support",
-      "region": null,
+      "type": "data-store",
+      "kind": "s3-buckets",
+      "id": "example-prod-data-lake",
+      "region": "us-east-1",
       "attributes": {
-        "id": "vendor.support",
-        "type": "contractor, engagement ended 2026-03-31",
-        "created": "2025-10-01T15:00:00Z",
-        "mfa_enabled": false,
-        "password_last_used_before_export_window": "2026-03-27T18:40:00Z"
+        "id": "example-prod-data-lake",
+        "region": "us-east-1",
+        "created": "2026-08-19T13:46:18+00:00"
       }
     }
   ]

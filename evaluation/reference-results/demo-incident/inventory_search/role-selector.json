@@ -11,23 +11,19 @@
       }
     ]
   },
-  "kind": "ec2-instances",
+  "type": "role",
   "count": 1,
   "records": [
     {
       "scope": "unknown",
       "scopeStatus": "blocked",
-      "kind": "ec2-instances",
-      "id": "i-0demo00000000003",
-      "region": "us-west-2",
+      "type": "role",
+      "kind": "iam-roles",
+      "id": "web-app",
+      "region": null,
       "attributes": {
-        "id": "i-0demo00000000003",
-        "region": "us-west-2",
-        "type": "g5.12xlarge",
-        "state": "running",
-        "privateIp": "10.40.9.23",
-        "launched": "2026-11-17T21:33:48Z",
-        "subnetFlowLogs": false
+        "id": "web-app",
+        "created": "2024-01-15T12:00:00Z"
       }
     }
   ]

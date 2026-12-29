@@ -11,7 +11,7 @@
       }
     ]
   },
-  "kind": "ec2-instances",
+  "type": "host",
   "count": 0,
   "records": []
 }

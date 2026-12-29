@@ -175,14 +175,17 @@ export interface LogQuery {
   limit?: number;
 }
 
-/** The resource families that state queries read. */
-export const RESOURCE_KINDS = ["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"] as const;
+/** The types of resource that the inventory is queried by, whatever the source calls them. */
+export const RESOURCE_TYPES = ["user", "credential", "role", "host", "data-store"] as const;
+export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
   /** Where the record itself says it comes from, or "unknown". */
   scope: EvidenceScope;
-  kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
+  type: ResourceType;
+  /** The name that the source uses for this kind of resource, such as "iam-users". */
+  kind: string;
   id: string;
   region: string | null;
   attributes: Record<string, unknown>;
@@ -276,9 +279,7 @@ export interface EvidenceBackend {
   searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
 
   /**
-   * Query resource/identity state. `kind` selects the resource family:
-   * "iam-users" | "iam-access-keys" | "iam-roles" |
-   * "s3-buckets" | "ec2-instances". `selector` is an optional id/name.
+   * Query resource/identity state. `selector` is an optional id/name.
    */
-  queryState(kind: string, selector?: string, region?: string): Promise<ResourceRecord[]>;
+  queryState(type: ResourceType, selector?: string, region?: string): Promise<ResourceRecord[]>;
 }

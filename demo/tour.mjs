@@ -77,9 +77,9 @@ say(`\n  The case: ${bold(instance)} in ${alert.scope.type} ${alert.scope.id} lo
 say("  Question: did someone in the company start this, or is it an intruder?");
 
 await phase(2, "ENVIRONMENT BASELINE");
-const users = (await ask("query_state", { kind: "iam-users" })).records;
+const users = (await ask("inventory_search", { type: "user" })).records;
 table([["user", "who", "MFA"], ...users.map((u) => [u.id, u.attributes.type, u.attributes.mfa_enabled ? "yes" : "NO"])]);
-const servers = (await ask("query_state", { kind: "ec2-instances" })).records;
+const servers = (await ask("inventory_search", { type: "host" })).records;
 table([["instance", "region", "type", "started"], ...servers.map((s) => [s.id, s.region, s.attributes.type, s.attributes.launched])]);
 say(`\n  Normal is one small server in us-east-1. ${yellow(`${servers.filter((s) => s.region !== "us-east-1").length} large GPU servers in another region are not.`)}`);
 
@@ -136,7 +136,7 @@ for (const id of miners) {
 }
 say(`  ${miners.length} servers looked up ${pool}. Network logs cover ${seenInFlows.length} of them.\n`);
 
-const buckets = (await ask("query_state", { kind: "s3-buckets" })).records;
+const buckets = (await ask("inventory_search", { type: "data-store" })).records;
 const touched = new Set(after.filter((e) => e.eventName === "GetBucketPolicy").map((e) => e.raw.requestParameters.bucketName));
 const gaps = [
   ...buckets.filter((b) => touched.has(b.id) && b.attributes.objectLogging === false)
