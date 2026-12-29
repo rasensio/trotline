@@ -1,0 +1,62 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. AWS calls, regions and tools count as vendor wording — vendor-wording
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "finds no vendor name in `workflow/system-prompt.md`, `workflow/communication-guidelines.md` or `workflow/schemas/` outside a short approved list of examples."
+**Decided:** the check also finds names of AWS calls, regions, command line tools and SDKs. The approved list has at most 10 entries, each an example or a text that the tools return.
+**Type:** interpretation
+**Why:** the item's problem is that "the agent looks for things other sources do not have", and an example such as `CreateAccessKey` causes that without naming AWS. To switch, check only names of vendors and products.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. The adapter's preamble is made neutral too — preamble
+
+**Source:** `roadmap-item.md`, "Executive Summary" and acceptance criterion 5; `.aidlc/roadmap/backlog/20261227-host-adapters.md`, "Problem"
+**Instruction:** "Rewrite the prompt, templates and communication rules without vendor terms" and "The adapter repeats AWS wording"
+**Decided:** the AWS wording in `adapters/claude-code/prompt-preamble.md` is removed here. Its rules do not change.
+**Type:** interpretation
+**Why:** the preamble is the first text of the generated prompt, and it calls the agent an AWS assistant. The later item names this problem but has no criterion for it, so it could be missed. To switch, retire AC-3 and add a criterion to that item.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 4. The safeguards document covers every safeguard — all-safeguards
+
+**Source:** `roadmap-item.md`, acceptance criterion 2, "In plain words" and "What success looks like"
+**Instruction:** "lists every phase, stop point, loop-back rule and draft-only rule from before", "keeps every safety rule" and "every safeguard is still there"
+**Decided:** the document also lists the other safeguards, such as evidence scope, secrets and visibility gaps, and those of the preamble.
+**Type:** interpretation
+**Why:** the item promises that every safety rule is kept, and a list of only four kinds would not show it. To switch, leave the other kinds out of the document.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 5. When AWS evidence is present — aws-present
+
+**Source:** `roadmap-item.md`, acceptance criterion 4
+**Instruction:** "is loaded only when AWS evidence is present."
+**Decided:** at least one AWS source is available or failed to load. Absent and empty sources do not count.
+**Type:** interpretation
+**Why:** `cloudTrail` counts as failed when one of its two files cannot be loaded, and the other tools can still return records of the other file. The agent then needs the advice. An empty source has nothing to advise on. To switch, count only available sources.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 6. The catalog's short name leaves the core workflow — catalog-name
+
+**Source:** `roadmap-item.md`, "What success looks like"
+**Instruction:** "The core workflow names no vendor"
+**Decided:** "TTC", short for Threat Technique Catalog for AWS, is replaced by neutral words, and `workflow/schemas/ttc-coverage.md` is renamed. The AWS guidance names the catalog. The catalog itself does not change.
+**Type:** interpretation
+**Why:** `tools/src/__tests__/neutral-tools.test.ts` already counts TTC as a vendor name. The later item `20261227-current-tactics` names the old file as a starting point, and will find the new one in the same folder. To switch, put the name on the approved list.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 7. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
