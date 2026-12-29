@@ -180,8 +180,8 @@
       "name": "Indicator Removal",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         }
       ],
@@ -201,8 +201,8 @@
       "name": "Delete IAM Entities",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         }
       ],
@@ -222,8 +222,8 @@
       "name": "Valid Accounts",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         },
         {
@@ -263,8 +263,8 @@
           "id": "TA0001"
         },
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         },
         {
@@ -292,8 +292,8 @@
       "name": "IAM Users",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         },
         {
@@ -328,8 +328,8 @@
       "name": "Account Root User",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         },
         {
@@ -766,9 +766,9 @@
           "id": "TA0004"
         },
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "lateral-movement",
@@ -792,9 +792,9 @@
       "name": "Trust Modification",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "privilege-escalation",
@@ -1356,8 +1356,8 @@
       "name": "Unused/Unsupported Cloud Regions",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
+          "shortName": "stealth",
+          "name": "Stealth",
           "id": "TA0005"
         }
       ],
@@ -1471,9 +1471,9 @@
       "name": "Impair Defenses",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": null,
@@ -1492,9 +1492,9 @@
       "name": "Disable or Modify Cloud Firewall",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": "T1562",
@@ -1513,9 +1513,9 @@
       "name": "Disable Cloud Logs",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": "T1562",
@@ -1535,9 +1535,9 @@
       "name": "Disable or Modify GuardDuty",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": "T1562",
@@ -1575,9 +1575,9 @@
       "name": "Modify Cloud Compute Infrastructure",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "impact",
@@ -1601,9 +1601,9 @@
       "name": "Create Snapshot",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "impact",
@@ -1627,9 +1627,9 @@
       "name": "Create Cloud Instance",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "impact",
@@ -1655,9 +1655,9 @@
       "name": "Delete Cloud Instance",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "impact",
@@ -1681,9 +1681,9 @@
       "name": "Modify Cloud Compute Configurations",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "impact",
@@ -1903,9 +1903,9 @@
       "name": "Modify Cloud Resource Hierarchy",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": null,
@@ -1929,9 +1929,9 @@
           "id": "TA0003"
         },
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         },
         {
           "shortName": "lateral-movement",
@@ -1955,9 +1955,9 @@
       "name": "Leave AWS Organization",
       "tactics": [
         {
-          "shortName": "defense-evasion",
-          "name": "Defense Evasion",
-          "id": "TA0005"
+          "shortName": "defense-impairment",
+          "name": "Defense Impairment",
+          "id": "TA0112"
         }
       ],
       "parentId": "T1666",

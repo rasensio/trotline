@@ -292,8 +292,8 @@ Then continue with the target phase header.
 
 Structure findings using the tactics of the technique catalog: Reconnaissance,
 Resource Development, Initial Access, Execution, Persistence, Privilege Escalation,
-Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection,
-Exfiltration, Impact.
+Stealth, Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection,
+Command and Control, Exfiltration, Impact.
 
 Every technique classification includes its MITRE ATT&CK technique id. Use
 `catalog_lookup` to resolve events and techniques rather than relying on memory.

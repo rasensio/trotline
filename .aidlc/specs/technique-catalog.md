@@ -44,3 +44,8 @@ _Last changed by 20261227-mapping-packs, 2026-12-29._
 `npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link. It names the pack, the entry and the problem.
 
 _Last changed by 20261227-mapping-packs, 2026-12-29._
+
+### Requirement: Use one list of current tactics
+The system prompt, the report formats, the AWS entries of the catalog and the answer keys name only the 15 tactics of ATT&CK Enterprise 20.2, with Stealth and Defense Impairment in place of Defense Evasion. The system prompt and the technique coverage format list all 15. An AWS-only technique has the one of these two that ATT&CK gives its current parent. `npm test` fails when one of these files names another tactic.
+
+_Last changed by 20261227-current-tactics, 2026-12-29._

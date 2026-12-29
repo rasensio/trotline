@@ -65,8 +65,8 @@ not the foundation.
 5. `catalog_lookup` resolves observed events to techniques/tactics. A revoked technique ID is replaced
    by the current one. An event that no pack links gives `noMapping`, which says that this does not mean
    harmless. The AWS-only techniques have the label `extension`, because they are not official. Apart
-   from that and their events, they are returned as they are in `ttc.json`, so the parent or tactic name
-   of one can be out of date.
+   from that and their events, they are returned as they are in `ttc.json`, so the parent ID of
+   one can be out of date.
 6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
 

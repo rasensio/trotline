@@ -43,7 +43,7 @@ TTC / MITRE coverage:
 - Persistence — T1053 — CONFIRMED (EventBridge PutRule maintenance-task-0x2f).
 - Privilege Escalation — T1098.003 — CONFIRMED (AttachUserPolicy
   AdministratorAccess, PutUserPolicy inline admin).
-- Defense Evasion — T1562.008 — CONFIRMED (StopLogging; S3 bucket logging deletion).
+- Defense Impairment — T1685.002 — CONFIRMED (StopLogging; S3 bucket logging deletion).
 - Credential Access — T1528 — CONFIRMED (ListSecrets, GetSecretValue).
 - Collection — T1530 — CONFIRMED (S3 GetObject on prod-data-lake; Bedrock
   knowledge base Retrieve and RetrieveAndGenerate of sensitive docs).

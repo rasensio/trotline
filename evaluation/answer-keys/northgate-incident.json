@@ -21,7 +21,7 @@
       {"tactic": "Persistence", "technique": "T1136.003", "status": "CONFIRMED", "critical": true, "evidence": "CreateUser."},
       {"tactic": "Persistence", "technique": "T1098.001", "status": "CONFIRMED", "critical": true, "evidence": "CreateAccessKey for the new user."},
       {"tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "12 GetObject calls on northgate-patient-exports."},
-      {"tactic": "Defense Evasion", "technique": "T1562.008", "status": "RULED OUT", "critical": true, "evidence": "StopLogging was denied."}
+      {"tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": true, "evidence": "StopLogging was denied."}
     ],
     "verdict": {
       "severity": "Critical",

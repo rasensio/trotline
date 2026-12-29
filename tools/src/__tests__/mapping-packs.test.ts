@@ -10,7 +10,8 @@
  *   20261227-mapping-packs/AC-12, 20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14,
  *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24,
  *   20261227-sigma-import/AC-1, 20261227-sigma-import/AC-20, 20261227-sigma-import/AC-21,
- *   20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23, 20261227-sigma-import/AC-24
+ *   20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23, 20261227-sigma-import/AC-24,
+ *   20261227-current-tactics/AC-13
  */
 
 import { createHash } from "node:crypto";
@@ -160,11 +161,14 @@ describe("the documents", () => {
 });
 
 describe("ttc.json", () => {
-  it(`holds no event links, and is otherwise byte for byte as it was (${ac(5)}, 20261227-attack-catalog/AC-24)`, () => {
+  it(`holds no event links, and is otherwise byte for byte as it was, apart from the replaced tactics (${ac(5)}, 20261227-attack-catalog/AC-24, 20261227-current-tactics/AC-13)`, () => {
     const now = JSON.parse(read("catalog/ttc.json")) as Catalog;
     expect(now.techniques.filter((entry) => "cloudtrailEvents" in entry)).toEqual([]);
     // The stored events put back in their place, which is before `awsServices`. This proves the stored copy too.
-    const techniques = now.techniques.map((entry) =>
+    // The old tactic is put back too. No entry had TA0112 before it was replaced.
+    const old = { shortName: "defense-evasion", name: "Defense Evasion", id: "TA0005" };
+    const withOldTactic = now.techniques.map((entry) => ({ ...entry, tactics: entry.tactics.map((tactic) => (["TA0005", "TA0112"].includes(tactic.id) ? old : tactic)) }));
+    const techniques = withOldTactic.map((entry) =>
       Object.fromEntries(Object.entries(entry).flatMap(([key, value]) => (key === "awsServices" ? [["cloudtrailEvents", before[entry.id]], [key, value]] : [[key, value]]))),
     );
     const text = `${JSON.stringify({ ...now, techniques }, null, 2)}\n`;
