@@ -5,7 +5,7 @@ description: The files in .aidlc/specs/ change only at the close-out, after the 
   test that compares them with the server fails on the branch until then. An item that only corrects
   the spec folds its delta on a copy and compares that with the running tools once.
 confidence: 0.9
-source: agent-inferred
+source: .aidlc/state/20261229-spec-text-for-list-sources/design.md
 author: Rodrigo Asensio
 tags: []
 lastVerified: 2026-12-29T15:13:08.626Z

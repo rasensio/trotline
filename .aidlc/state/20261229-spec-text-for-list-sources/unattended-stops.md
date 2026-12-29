@@ -71,4 +71,4 @@
 **Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
 **Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
 **Type:** default
-**Why:** the rule says that this is information, not a stop. After the fetch, `main` and `origin/main` were both at `7f76b36`, so nothing was out of date.
+**Why:** the rule says that this is information, not a stop. After the fetch, `main` and `origin/main` were at the same commit, so nothing was out of date.

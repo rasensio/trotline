@@ -26,6 +26,21 @@ The calls:
 
 A failed source was not called here. `tools/src/__tests__/list-sources.test.ts`, "is failed when its file cannot be loaded", checks that its entry has no number.
 
+## After `main` moved
+
+The checks above ran on the tools of `e17e93f`. `20261227-compact-results` was then merged into `main`, and it changes five of the six search tools. So review repeated the checks on a trial merge of `370eb34` with `main` at `0f959d2`, in a clone outside the repository. All pass.
+
+| Check | Result | Criteria |
+|---|---|---|
+| Merge | no conflict | |
+| `npm run build`, then `npm test` | 2,485 tests in 67 files pass | |
+| Tools that an MCP client lists | 10 | AC-1 |
+| Folders in `evaluation/reference-results/` | 10 for each of the two bundles | AC-1 |
+| All ten tools called on the same three bundles | As in "The calls" above. The second page of `evidence_search`, which the new cursor gives, has `coverage` too. | AC-2, AC-3 |
+| `aidlc spec fold`, then `git diff --word-diff` | The three `Base` revisions match, and the differences are the same as above | AC-1, AC-4 |
+
+A count on this branch alone, as `design.md` plans, cannot see a tool that another item adds on `main`. The count on the merged code can.
+
 ## Security
 
 No trust boundary is touched, so no negative security test was added.

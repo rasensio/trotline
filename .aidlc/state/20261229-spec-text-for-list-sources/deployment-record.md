@@ -19,7 +19,7 @@ The GitHub repository `rasensio/trotline`. The pull request holds only the recor
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main`. In review, `main` was at `7f76b36` and included `20261227-compact-results`, which this branch does not have. A trial merge had no conflict.
+1. Bring the branch up to date with `main`. At the last check in review, `main` was at `0f959d2` and included `20261227-compact-results`, which this branch does not have. A trial merge had no conflict.
 2. Open the pull request from `feat/20261229-spec-text-for-list-sources` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass.
 4. Merge. No question to a person is open.
@@ -43,8 +43,8 @@ There is nothing to monitor.
 | Check | State |
 |---|---|
 | Build and tests on this branch, macOS, Node 24.15.0 | pass, 2,368 tests, on de114ec |
-| Build and tests on a trial merge with `main` at `7f76b36` | pass, 2,485 tests |
-| The delta is true of the merged code | yes. The server lists 10 tools, both bundles have stored results of 10, and calls to all ten tools on three bundles agree with the text about `coverage` |
+| Build and tests on a trial merge with `main` at `0f959d2` | pass, 2,485 tests; see `test-results.md`, "After `main` moved" |
+| The delta is true of the merged code | yes, see the same section. The server lists 10 tools, both bundles have stored results of 10, and calls to all ten tools on three bundles agree with the text about `coverage` |
 | The fold on the trial merge | succeeds. The three `Base` revisions match, and only the agreed text and the "Last changed by" lines change |
 | Dependencies | unchanged; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
