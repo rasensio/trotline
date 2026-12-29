@@ -20,7 +20,7 @@ import { read } from "./imports.js";
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
 
 describe("the tools (20261227-neutral-workflow/AC-23)", () => {
-  it("are the same ten, with the same arguments, all read-only (20261227-attack-catalog/AC-26, 20261227-mapping-packs/AC-19)", async () => {
+  it("are the same ten, with the same arguments, all read-only (20261227-attack-catalog/AC-26, 20261227-mapping-packs/AC-19, 20261227-sigma-import/AC-26)", async () => {
     const server = new McpServer({ name: "test", version: "1.0.0" });
     registerTools(server, new LocalBundleBackend(SAMPLE));
     const client = new Client({ name: "test", version: "1.0.0" });
