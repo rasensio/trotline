@@ -55,3 +55,28 @@
 **Decided:** the manifest is `bundle-manifest.json`, in JSON. Its source names are those of `SEC_ACCEPT_UNKNOWN_SCOPE`, plus `ocsf`. An OCSF file has one event per line.
 **Type:** interpretation
 **Why:** JSON needs no new package. A plain `manifest.json` could already be in someone's folder and would then stop a bundle that works today. One event per line is how every log in a bundle is stored. To switch, change the name in AC-1 or allow a JSON list in AC-12.
+
+
+## 8. A refused OCSF file does not make the tools fail — refused-file-in-coverage
+
+**Source:** `requirements.md`, AC-14 and the spec delta "Load files of OCSF events"
+**Instruction:** "`list_sources` shows the source as `failed` with this message, and still describes the other sources."
+**Decided:** the other sources still answer in every tool. Each answer that searched the refused source has `notLoaded` with the reason in `coverage`.
+**Type:** interpretation
+**Why:** the criterion speaks only of `list_sources`. `ocsf` is part of every search, so an error would block the whole case, and silence would hide a gap. To switch, let `load()` throw for this source as it does for the AWS sources.
+
+## 9. Which scope an OCSF event names — ocsf-event-scope
+
+**Source:** `requirements.md`, AC-9
+**Instruction:** "WHEN a record names its own scope, THE SYSTEM SHALL keep it"
+**Decided:** the cloud account comes first, then the project, then the tenant. An account is a project or a subscription when its type says so.
+**Type:** interpretation
+**Why:** OCSF has several places for this and the criterion names none. The narrowest one is the safest to compare. A wrong type gives `outOfScope`, which stops the agent, and never a false match. To switch, change the order in `tools/src/ocsf/events.ts`.
+
+## 10. An OCSF event shows the name of who acted before the ID — ocsf-actor-name-first
+
+**Source:** `requirements.md`, AC-13 and the first user story
+**Instruction:** "Their filters work on it."
+**Decided:** `actor` shows the name, then the email address, then the ID. The filter compares all of them.
+**Type:** interpretation
+**Why:** the story is to follow a person from one product to another, and IDs differ between products. To switch, change the order in the table of `tools/src/backends/ocsf-shape.ts`.
