@@ -7,6 +7,7 @@
  */
 
 import { FIRST, isFields } from "../fields.js";
+import { repeatedIn } from "../json-text.js";
 import { hideInJson } from "../secrets/hide.js";
 import type { ReturnedEvent } from "../types.js";
 import type { LoadedRecord } from "./records.js";
@@ -90,38 +91,6 @@ function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotSh
   }
   const more = names.length - listed.length;
   return { ...(listed.length > 0 && { notShown: listed }), ...(more > 0 && { notShownMore: more }) };
-}
-
-/**
- * The top-level fields in which an object has the same name twice. Parsing keeps only the last
- * value of such a name, so the others can be seen only in the text. The text must be valid JSON.
- */
-export function repeatedIn(json: string): Set<string> {
-  const repeated = new Set<string>();
-  /** The names so far of each object that is open. A list has none. */
-  const open: (Set<string> | undefined)[] = [];
-  let field = "";
-  let nameIsNext = false;
-  for (let i = 0; i < json.length; i++) {
-    const c = json[i];
-    if (c === "{" || c === "[") {
-      nameIsNext = c === "{";
-      open.push(nameIsNext ? new Set() : undefined);
-    } else if (c === "}" || c === "]") open.pop();
-    else if (c === ",") nameIsNext = open.at(-1) !== undefined;
-    else if (c === '"') {
-      const start = i;
-      for (i++; json[i] !== '"'; i++) if (json[i] === "\\") i++;
-      if (!nameIsNext) continue;
-      nameIsNext = false;
-      const name = JSON.parse(json.slice(start, i + 1)) as string;
-      if (open.length === 1) field = name;
-      const names = open.at(-1)!;
-      if (names.has(name)) repeated.add(field);
-      names.add(name);
-    }
-  }
-  return repeated;
 }
 
 /** The kinds of secret in these fields. When a name is repeated, parsing lost a value, so the whole text is searched. */

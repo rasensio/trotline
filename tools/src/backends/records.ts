@@ -12,6 +12,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } fro
 import { basename } from "node:path";
 import type { Kind } from "../event-classes.js";
 import { isFields, type Fields } from "../fields.js";
+import { itemTexts } from "../json-text.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
 import type { ActivityEvent, DnsQuery, EvidenceScope, FlowLog, Gap, MissingField, S3AccessLog, ScopeCount, SecurityFinding } from "../types.js";
@@ -380,35 +381,6 @@ export function loadLines<V extends KindValues>(path: string, source: SourceForm
   // The normalizer takes the text. It is written again only for a copy with a stand-in time.
   const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
   return loadRecords(linesOf(path, size), { file: origin.name, scope: origin.scope, source, asGiven });
-}
-
-/**
- * The text of each item of a JSON list. Writing a parsed item again would change large numbers
- * and drop repeated names. The text must be a valid JSON list, so only strings and brackets
- * matter here.
- */
-export function itemTexts(list: string): string[] {
-  const items: string[] = [];
-  let depth = 0;
-  let start = 0;
-  let inString = false;
-  for (let i = 0; i < list.length; i++) {
-    const c = list[i];
-    if (inString) {
-      if (c === "\\") i++;
-      else if (c === '"') inString = false;
-    } else if (c === '"') inString = true;
-    else if (c === "[" || c === "{") {
-      if (++depth === 1) start = i + 1;
-    } else if (c === "]" || c === "}") {
-      if (--depth === 0) items.push(list.slice(start, i).trim());
-    } else if (c === "," && depth === 1) {
-      items.push(list.slice(start, i).trim());
-      start = i + 1;
-    }
-  }
-  // Only an empty list has an item without text.
-  return items.filter((item) => item !== "");
 }
 
 /** As `loadLines`, for a file with one JSON list of records. */

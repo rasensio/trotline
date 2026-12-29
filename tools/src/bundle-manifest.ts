@@ -10,8 +10,7 @@
 import { lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { EvidenceError, FileError, codeOf, reasonOf } from "./backends/load-errors.js";
-import { repeatedIn } from "./backends/not-shown.js";
-import { itemTexts } from "./backends/records.js";
+import { itemTexts, repeatedIn } from "./json-text.js";
 import { isFields, type Fields } from "./fields.js";
 import { SCOPED_SOURCES, SCOPE_TYPES, type EvidenceScope, type ScopedSource } from "./types.js";
 

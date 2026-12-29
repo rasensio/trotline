@@ -12,7 +12,8 @@ import {
   RESOLVER_DNS,
   S3_ACCESS,
 } from "../backends/aws-records.js";
-import { itemTexts, loadLines, loadList, type SourceFormat } from "../backends/records.js";
+import { loadLines, loadList, type SourceFormat } from "../backends/records.js";
+import { itemTexts } from "../json-text.js";
 
 const BROKEN = fileURLToPath(new URL("fixtures/broken-bundle", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-evidence-honesty/AC-${n}`).join(", ");

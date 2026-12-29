@@ -21,15 +21,15 @@ afterAll(() => {
 
 let runs = 0;
 
-/** Starts the server with the watcher, uses it, stops it, and gives the lines of the report. */
-async function watch(use: (client: Client) => Promise<unknown>, attempt?: string): Promise<string[]> {
+/** Starts the server for a bundle with the watcher, uses it, stops it, and gives the lines of the report. */
+async function watch(use: (client: Client) => Promise<unknown>, attempt?: string, bundle = join(copy, "evidence/sample-incident")): Promise<string[]> {
   const report = join(copy, `report-${runs++}.txt`);
   const imported = (file: string) => ["--import", pathToFileURL(join(ROOT, "tools/src/__tests__/offline", file)).href];
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [...imported("watch.mjs"), ...(attempt ? imported("attempt.mjs") : []), join(copy, "dist/tools/src/index.js")],
     env: {
-      SEC_BACKEND: "local", SEC_BUNDLE: join(copy, "evidence/sample-incident"), OFFLINE_REPORT: report,
+      SEC_BACKEND: "local", SEC_BUNDLE: bundle, OFFLINE_REPORT: report,
       ...(attempt && { OFFLINE_ATTEMPT: attempt }),
     },
     stderr: "ignore",
@@ -60,7 +60,10 @@ const CALLS: Record<string, { args: Json; list: string }> = {
 };
 
 describe("a run of the server with exported files", () => {
-  it(`opens no connection while every tool answers (${ac(9)})`, async () => {
+  it.each([
+    ["the sample", undefined, ac(9)],
+    ["a bundle with a manifest and an OCSF file", join(ROOT, "tools/src/__tests__/fixtures/mixed-bundle"), "20261227-bundle-manifest/AC-24"],
+  ])("opens no connection while every tool answers for %s (%3$s)", async (_name, bundle, _criterion) => {
     const answered: string[] = [];
     let tools: string[] = [];
     const report = await watch(async (client) => {
@@ -75,11 +78,12 @@ describe("a run of the server with exported files", () => {
       let id = "";
       for (const [name, { args, list }] of Object.entries(CALLS)) {
         const answer = await call(name, args);
-        expect(answer[list].length, name).toBeGreaterThan(0);
-        id = answer[list][0].original?.id ?? id;
+        // Only the sample has a snapshot of resources.
+        if (!bundle || name !== "inventory_search") expect(answer[list].length, name).toBeGreaterThan(0);
+        id = answer[list][0]?.original?.id ?? id;
       }
       expect(await call("get_original", { id })).toMatchObject({ found: true });
-    });
+    }, undefined, bundle);
     expect(answered.sort()).toEqual(tools.sort());
     // The first line shows that the watcher was there.
     expect(report).toEqual(["watching"]);
