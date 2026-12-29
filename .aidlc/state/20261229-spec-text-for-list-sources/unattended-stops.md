@@ -72,3 +72,11 @@
 **Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
 **Type:** default
 **Why:** the rule says that this is information, not a stop. After the fetch, `main` and `origin/main` were at the same commit, so nothing was out of date.
+
+## 10. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase.

@@ -121,7 +121,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F10: The release plan still says the pull request holds one decision entry [minor] [open]
+## F10: The release plan still says the pull request holds one decision entry [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** `.aidlc/state/20261229-spec-text-for-list-sources/deployment-record.md`, "Where it takes effect"
@@ -131,7 +131,7 @@ reviewer: aidlc-reviewer
   - Step 4 of the review skill asks a fix that corrects a claim to correct every copy in the instance's records. This claim became untrue through the fix itself.
   - Nothing that runs depends on it. Autopilot or a person reading the plan would expect one file fewer in the pull request.
 - **Suggestion:** Write "two entries". No test can show this: it corrects a record. The file is inside `.aidlc/state/20261229-spec-text-for-list-sources/`, so the correction does not make a review record stale. It may also be left as accepted risk, with that reason.
-- **Status:** open
+- **Status:** resolved (eb732b8). No test can show it: it corrects a record. The plan says "two entries".
 
 ## F11: No findings — project rules, second pass [info] [open]
 - **Lens:** project rules
