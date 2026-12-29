@@ -89,3 +89,45 @@ reviewer: aidlc-reviewer
 - **Issue:** The brief says no pack is installed and carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write. I ran no compliance command and rely on the brief for this.
 - **Suggestion:** None.
 - **Status:** open
+
+## F6: Re-review: F2 is confirmed and nothing new was found [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (120addb..2e2bbd1, 12 commits, 20 files); fix commit 3674aac
+- **Issue:** Read again from the merge base, through all four lenses in order. No new finding. Where F1, F3 and F4 give counts or commits from the first pass, the ones here are current.
+  - **Check results this rests on** (from the brief, collected after the fix).
+    - `npm run build` on 3674aac, macOS, Node 24.15.0: exit 0. It is also the typecheck.
+    - `npm test` on 3674aac, macOS: exit 0, 58 files, 2220 passed.
+    - The same in an arm64 Linux container, Node 22: exit 0, 58 files, 2219 passed, 1 skipped.
+    - `npm audit`: exit 0, 0 vulnerabilities.
+    - Trial merge of 3674aac with `main` at 0f959d2: no conflict. Build and tests exit 0 on macOS (67 files, 2489 passed) and arm64 Linux, Node 22 (67 files, 2482 passed, 7 skipped).
+    - `git diff 3674aac HEAD` lists three files, all under `.aidlc/state/20261229-changed-feature-guidance/`. So the runs on 3674aac stand for HEAD.
+    - `git log main` shows `main` at 0f959d2 in this worktree, the commit of the trial merge.
+    - Unconfirmed: x64 Linux was not run. "Build and test" on the pull request settles it, as step 2 of the release plan says.
+  - **Security.** Still no finding.
+    - 3674aac adds one fixed pattern over one fixed repository file. It takes no input and builds no path, command or query.
+    - `git diff main...HEAD --stat` is still empty for `package.json`, `package-lock.json`, `tools/package.json`, `.github`, `.aidlc/guidance/index.yaml` and `.aidlc/config.yaml`.
+    - No secret is in the fix commit or in the records added since the first pass.
+  - **F2, confirmed against 3674aac.**
+    - **Fix:** `tools/src/__tests__/guidance.test.ts:33-39` takes the text between the heading "## 2." and the next "## " heading, and expects the AC-4 sentence there. The comment at line 34 cites `code-review F2`. The AC-4 row left the `it.each`, which now holds AC-2 and AC-3 only.
+    - **The pattern, read by hand:** with the sentence moved under step 3, the captured text is the two paragraphs of step 2 without it, so the test fails. With no "## 2." heading, or no heading after it, the match is empty and the test fails too. A "### " heading inside step 2 would not end the capture.
+    - **Test:** the brief reports a scratch copy with the sentence moved to the end of step 3. The old test file passes 13 of 13, and the new one fails exactly the AC-4 test. On the real page the new one passes 13 of 13. I cannot run it and rely on the brief for the run.
+    - **Copies of the claim:** `design.md`, the AC-4 row and the paragraph below the table, was corrected in the same commit. The other records still hold: the file has 13 tests, five of them for AC-1 to AC-4, and "One phrase check each" in `test-results.md` is still true for AC-4.
+    - **The page:** not in 3674aac. The sentence is still at lines 36-37, under step 2.
+  - **Criteria, read again against the page.** AC-1 to AC-7 are met, at the lines F3 gives. The page has 49 lines.
+  - **Hunks since the first pass.** None is untraced.
+    - 3674aac: the test hunk and the two `design.md` lines trace to F2, and through it to AC-4 and T1.
+    - 2e2bbd1: this file, the section "Repeated in review" in `test-results.md`, and the `**Review:**` line on entry 8 of `unattended-stops.md`. All are lifecycle records.
+  - **Records, checked against the brief and the code.**
+    - `test-results.md`, "Repeated in review": every row agrees with the check results above. It says that it replaces the earlier note that the merged result was not tested, which settles the first small point in F3.
+    - Entry 8 of `unattended-stops.md` now carries the watcher's mark, which F4 noted as missing.
+    - `deployment-record.md` did not change. Its checklist row for macOS and arm64 Linux is true at 3674aac.
+  - **`main` at 0f959d2.** `git diff HEAD...main --stat` names neither the page, its test nor the index. It changes three files the page names as examples: `adapters/claude-code/prompt.md`, `workflow/system-prompt.md` and `tools/src/__tests__/guides.test.ts`. All three still exist, and the last is still a word search, as the page says. `main` adds no knowledge entry with the id of either new decision.
+  - **Project rules.** Still no finding.
+    - The new test lines keep 2-space indentation and camelCase. `git diff main...HEAD --check` prints nothing.
+    - `.aidlc/guidance/lessons-digest.md` still has no entry. `.aidlc/context/constitution.md` does not exist.
+    - `.aidlc/knowledge/modules/feature-removal-guidance.yaml` still describes the three steps and the test truly. Its name still says "removal" only, which is narrower than the page now, not false.
+  - **Compliance.** `aidlc compliance list`, run in this pass, shows aspice, gdpr, gxp, iso27001, soc2 and sox all "not installed". There is no control to apply and no `code-review.md.compliance.md` to write. This replaces the reliance on the brief in F5.
+  - **Not checked.** I could not repeat the ten breakages in `code-complete.md`, the runs against the old page, or the reason given for the seven skipped tests on Linux.
+- **Suggestion:** None.
+- **Status:** open

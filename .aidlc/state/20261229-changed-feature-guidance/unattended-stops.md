@@ -65,3 +65,11 @@
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. Earlier items decided the same. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 9. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** ran the transition out of review and ended the session, with no push, pull request, merge or release.
+**Type:** default
+**Why:** review is the release phase here. Whatever runs the agent owns the release.
