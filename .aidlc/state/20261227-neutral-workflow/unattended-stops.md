@@ -60,3 +60,20 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 8. The sources are listed before a scope is declared — list-before-scope
+
+**Source:** `requirements.md`, AC-9 and AC-10; `workflow/system-prompt.md`, "Evidence scope"
+**Instruction:** "requires a call of `list_sources` before any other evidence tool, and a coverage report in the output of the phase, also when the phase is blocked" and "If the analyst has named none, ask for them, and do not begin the analysis."
+**Decided:** Phase 1 calls `list_sources` and gives the coverage report also when the analyst has named no scope yet. The rule against analysis stays word for word.
+**Type:** interpretation
+**Why:** the call returns counts, times and gaps, and no event, so it is not analysis. Without it a blocked Phase 1 could not give the report. To switch, let the prompt ask for the scopes first.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 9. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
