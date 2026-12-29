@@ -75,10 +75,11 @@ Testing found no fault. The review found faults in how runs inside other runs we
 
 ## After the review
 
-Commits `6883aac` and `0c83a55` changed `tools/run-tests.mjs`, `tools/run-limit.mjs` and two test files, and added three tests. So the checks were repeated on `0c83a55`, on the same laptop and day.
+Commits `6883aac` and `0c83a55` changed `tools/run-tests.mjs`, `tools/run-limit.mjs` and two test files, and added three tests. So the checks were repeated on `0c83a55`, on the same laptop and day. Commit `746e53f` then added one more test and changed a comment in `tools/run-limit.mjs`.
 
-- **Build, `tsc --noEmit` and `npm audit`:** pass.
-- **AC-1:** five full runs of `npm test` in a row passed. Beside them ran 36 processes that only used the processor, other work on the laptop, and for part of the time the tests of a trial merge with `main`. The five runs on `6883aac` passed too.
+- **Build, `tsc --noEmit` and `npm audit`:** pass, on `746e53f` too.
+- **`npm test` on `746e53f`:** one full run, 2,499 passed, 0 failed, in 69 files.
+- **AC-1:** five full runs of `npm test` in a row passed on `0c83a55`. Beside them ran 36 processes that only used the processor, other work on the laptop, and for part of the time the tests of a trial merge with `main`. The five runs on `6883aac` passed too.
 
 | Run | Load at start | Load at end | Passed | Failed | Time |
 |---|---|---|---|---|---|
@@ -90,7 +91,7 @@ Commits `6883aac` and `0c83a55` changed `tools/run-tests.mjs`, `tools/run-limit.
 
 - **AC-2:** a run that a test started inside another run is now stopped completely, after Ctrl-C and when its test fails. Before the fixes, the test for Ctrl-C failed in 2 of 3 runs and the test for a failed test in its only run. Both left processes behind.
 - **AC-3:** with the limit of 2 seconds taken out of `search-growth.ts`, the new test for it fails.
-- **AC-4:** no test was removed or skipped. Thirteen are new since `0f959d2`.
+- **AC-4:** no test was removed or skipped. Fourteen are new since `0f959d2`.
 
 Two checks were not repeated:
 
