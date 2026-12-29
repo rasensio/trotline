@@ -1,5 +1,5 @@
 /** The guide has the steps that show what Claude Code approves. This reads the texts and starts nothing. */
-// Covers 20261229-repeat-the-approval-check/AC-1 to AC-5.
+// Covers 20261229-repeat-the-approval-check/AC-1 to AC-6.
 
 import { describe, expect, it } from "vitest";
 import { read } from "./imports.js";
@@ -127,5 +127,41 @@ describe("the copy that lacks one tool", () => {
     const changed = startScript.replace(`${LINE}\n`, `${line}\n`);
     expect(changed).not.toBe(startScript);
     expect(removedLines(guide, changed)).toEqual([]);
+  });
+});
+
+/** What is wrong with the comment directly above the version of Claude Code. */
+function commentProblems(dockerfile: string, markdown: string): string[] {
+  const comment = /((?:^#.*\n)+)ARG CLAUDE_CODE_VERSION=/m.exec(dockerfile)?.[1];
+  if (!comment) return ["no comment directly above the version"];
+  const text = plain(comment.replace(/^# ?/gm, ""));
+  const heading = /"([^"]+)"/.exec(text)?.[1];
+  return [
+    ...(text.includes("When you change this version, check") ? [] : ["does not say when to do the check"]),
+    ...(text.includes(GUIDE) ? [] : ["does not name the guide"]),
+    ...(heading && markdown.split("\n").includes(`## ${heading}`) ? [] : ["names no section of the guide"]),
+  ];
+}
+
+describe("the comment at CLAUDE_CODE_VERSION in the Dockerfile", () => {
+  const dockerfile = read("Dockerfile");
+
+  it(`names the guide and a section that exists in it (${ac(6)})`, () => {
+    expect(commentProblems(dockerfile, guide)).toEqual([]);
+  });
+
+  it.each([
+    ["is gone", /(?:^#.*\n)+(?=ARG CLAUDE_CODE_VERSION=)/m, "", "no comment directly above the version"],
+    ["stands further up", /^(?=ARG CLAUDE_CODE_VERSION=)/m, "\n", "no comment directly above the version"],
+    ["does not say when", "When you change this version, check", "Check", "does not say when to do the check"],
+    ["names another file", GUIDE, "README.md", "does not name the guide"],
+  ])(`is reported when it %s (${ac(6)})`, (_, from, to, problem) => {
+    const changed = dockerfile.replace(from, to);
+    expect(changed).not.toBe(dockerfile);
+    expect(commentProblems(changed, guide)).toEqual([problem]);
+  });
+
+  it(`is reported when the section has another name (${ac(6)})`, () => {
+    expect(commentProblems(dockerfile, guide.replace(HEADING, "## Another section"))).toEqual(["names no section of the guide"]);
   });
 });

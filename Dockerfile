@@ -31,6 +31,8 @@ ENTRYPOINT ["/app/demo/entrypoint.sh"]
 CMD ["tour"]
 
 FROM demo AS agent
+# When you change this version, check that Claude Code still refuses a tool that is not on our list:
+# adapters/claude-code/README.md, "For maintainers: checking what Claude Code approves".
 ARG CLAUDE_CODE_VERSION=2.1.358
 USER root
 RUN npm install -g --no-audit --no-fund @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
