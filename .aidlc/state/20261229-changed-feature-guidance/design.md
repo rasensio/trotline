@@ -89,12 +89,12 @@ Everything else is word for word as it was, including the five instructions in A
 | AC-1 | The existing front matter check expects the new ending of the description: "Read when a feature is removed, renamed, replaced, or changes what it covers." A new check expects "Read this when a feature is removed, renamed, replaced, or changes what it covers" in the first paragraph after the title. |
 | AC-2 | The page contains "must cover what they say, not only the names in them". |
 | AC-3 | The page contains "When only some features change, check the text they share with others". |
-| AC-4 | The page contains "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists." |
+| AC-4 | Step 2 of the page contains "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists." |
 | AC-5 | The existing checks of the file, the `name` and the index entry stay as they are. |
 | AC-6 | The existing size check stays as it is. |
 | AC-7 | The existing check of the five phrases stays as it is. |
 
-The new phrases for AC-2 to AC-4 go in an `it.each` of their own, so that each test name carries its criterion. New and changed tests are tagged `20261229-changed-feature-guidance/AC-<n>`. An existing test that also covers a criterion here keeps its old tag and gets the new one beside it, as `aws-guardduty.test.ts` does. The `describe` title becomes "the guidance for removing or changing a feature". The list of example paths does not change, because the new text names no new path.
+The new phrases for AC-2 and AC-3 go in an `it.each` of their own, so that each test name carries its criterion. AC-4 names a place, so it has a test that reads step 2 only (changed in review, `code-review.md.review.md` F2). New and changed tests are tagged `20261229-changed-feature-guidance/AC-<n>`. An existing test that also covers a criterion here keeps its old tag and gets the new one beside it, as `aws-guardduty.test.ts` does. The `describe` title becomes "the guidance for removing or changing a feature". The list of example paths does not change, because the new text names no new path.
 
 The test cannot show that the other index entries did not change (AC-5). The testing phase checks that once: `git diff main -- .aidlc/guidance/index.yaml` prints nothing.
 

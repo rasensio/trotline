@@ -26,12 +26,16 @@ describe("the guidance for removing or changing a feature", () => {
   it.each([
     ["20261229-changed-feature-guidance/AC-2", "must cover what they say, not only the names in them"],
     ["20261229-changed-feature-guidance/AC-3", "When only some features change, check the text they share with others"],
-    [
-      "20261229-changed-feature-guidance/AC-4",
-      "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists.",
-    ],
   ])("covers a feature that changes (%s): %s", (_criterion, instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
+  });
+
+  it("says in step 2 to look for how the feature worked before (20261229-changed-feature-guidance/AC-4)", () => {
+    // Only step 2, so that the instruction is noticed when it moves (20261229-changed-feature-guidance, code-review F2).
+    const stepTwo = read(FILE).match(/^## 2\. .+\n([\s\S]*?)\n## /m)?.[1] ?? "";
+    expect(oneLine(stepTwo)).toContain(
+      "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists.",
+    );
   });
 
   it("says in its opening when to read it (20261229-changed-feature-guidance/AC-1)", () => {
