@@ -151,3 +151,11 @@
 **Why:** no code, answer, guide or prompt is affected. The guides and the prompt already say the right thing, and only the spec would be out of date. Only a person can confirm an amendment now.
 **To switch:** confirm an amendment of `requirements.md` that retires no criterion, has `Reopens: none`, and adds three `MODIFIED` blocks to the spec delta. Two change "nine" to "ten" (`Base: a7e7ad5a` and `Base: 6655bbe0`). The third adds to its requirement: "`list_sources` has no `coverage` and gives the counts in the entry of each source, also when they are zero." If the answer is no, the three sentences stay and need a roadmap item. The recommendation is the amendment.
 **Review:** kept 2026-12-29 (by Rodrigo Asensio in the autopilot watcher)
+
+## 18. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the review phase completed.
+**Type:** default
+**Why:** review follows testing, so it is the release phase. Rodrigo answered entry 17, and no other question to a person is open.

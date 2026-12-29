@@ -275,3 +275,102 @@ reviewer: aidlc-reviewer
 - **Issue:** `aidlc compliance list` at HEAD shows six packs available and none installed: aspice, gdpr, gxp, iso27001, soc2 and sox. The brief carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F15: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (HEAD be0a6a5, 15 commits, 65 files); the fix commit 30d5e00
+- **Issue:** Checked again from the merge base against `.aidlc/guidance/secure-defaults.md`. No vulnerability and no secret was found. F1 and F9 still hold.
+  - **The fix commits.** 30d5e00 changes three guides, one test file and three records. be0a6a5 changes only the findings file. No file under `tools/src/` outside `__tests__/` changed after 787bce2, so no boundary moved.
+  - **Tool arguments.** `list_sources` is registered through `registerTool` with an empty shape, which `z.strictObject` makes strict. `list-sources.test.ts` shows that `{ source: "dns" }` is refused.
+  - **File paths.** `presenceOf`, `load` and `loadState` in `tools/src/backends/local-bundle.ts` join the bundle folder only with the fixed names of `SOURCES` and `account-state.json`. Nothing from an argument or a record reaches a path.
+  - **Error text.** `reasonOf` in `tools/src/backends/load-errors.ts` passes on only the message of an `EvidenceError`.
+    - Every `EvidenceError` in the diff is built from a file name without its folder, a line or item number, a record ID that is a hash, or a key from `KIND_OF`.
+    - Any other error becomes the file name, with a code only when it matches `^[A-Z][A-Z0-9_]*$`.
+    - A throw in `describeSource` or in the scope callback becomes fixed text in `listSource`.
+  - **Untrusted text.** Scope IDs are the only text from the evidence in an entry. `foundScopes` limits them to ten per source, and `withListedIds` to 256 characters each and 1000 per list. Keys of the snapshot that the code does not know are counted and never named.
+  - **Secrets.** The whole answer leaves through `json()`. `hide-answers.test.ts` checks scope IDs, `reason` and `absentFiles`. The tokens in the tests are the fixtures that were there before.
+  - **Authorization of scopes.** `policy.statusOf` is still called only in `tools/src/tools.ts`. `tools/src/list-sources.ts` imports only `./types.js`.
+  - **The adapter.** `adapters/claude-code/start.sh` allows `mcp__sec_tools__*`, so the new tool needs no new permission. The script is unchanged.
+  - **Network, subprocess, dependencies.** None added. The brief reports `npm audit` with 0 vulnerabilities at 714597d and unchanged packages.
+  - **Residual, as in F1.** `backend` holds the bundle folder as configured. The other nine tools do the same on `main`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings — adversarial, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; `requirements.md` AC-1 to AC-22; `tasks.md` T1 to T6; findings F2, F4, F5, F6 against 315f502, and F11, F12 against 30d5e00
+- **Issue:** What was checked:
+  - **Resolved findings. All six stay resolved.**
+    - **F2 holds.** The case in `tools/src/__tests__/list-sources-docs.test.ts` asserts the cell `<td data-l="Tool today"><code>list_sources</code></td>` and refuses `Not available` in that column. The word diff of `docs/product/manual.html` shows the old cell removed and the new one added. The case cites `code-review F2`.
+    - **F4 holds.** The six texts say that `list_sources` has no `coverage` and where its counts are. Six cases cite `code-review F4`, three of them with the text of 30d5e00.
+    - **F5 holds.** `requirements.md` at HEAD has one `ADDED` block and no `MODIFIED` block. Entry 17 is an `open-question` with a review mark that names a person.
+    - **F6 holds.** `docs/ARCHITECTURE.md`, `code-complete.md`, `test-results.md` and `deployment-record.md` agree: three of five runs met every target, one missed the target for searches, and the figures of one were not kept.
+    - **F11 holds.** README.md, `workflow/README.md` and `docs/ocsf-aws-mapping.md` now say that four tools never have `coverage`, and name them.
+      - `tools/src/tools.ts` agrees. Only `evidence_search`, `evidence_aggregate`, `list_findings` and `logResult` of the three log searches add `coverage`.
+      - Three cases cite `code-review F11` and refuse "Only `list_sources` never has".
+      - The brief reports that they fail on the texts of 315f502 and pass now.
+    - **F12 holds.** Steps 1, 4 and 5 and the checklist of `deployment-record.md` say that entry 17 was answered on 2026-12-29 without an amendment, and name 120addb and the backlog item.
+      - The review mark of entry 17 is committed.
+      - `git diff HEAD...origin/main` shows the item `20261229-spec-text-for-list-sources`. It names the same three sentences, and says that Rodrigo chose to merge first and correct the spec later.
+      - No test can show this, as the status line says.
+  - **Check results this rests on** (from the brief).
+    - `npm run build` at be0a6a5 on macOS, Node 24.15.0: exit 0.
+    - `npm test` at be0a6a5 on macOS: exit 0 with `--testTimeout=60000` and with the normal limit, 2368 of 2368 in 63 files.
+    - Linux, Node 22.24.0, clean `npm ci` of be0a6a5: build exit 0, 2367 passed and 1 skipped.
+    - `npm run benchmark` at 714597d: exit 0, loading 6.7 seconds, slowest search 0.77 seconds.
+    - The trial merge with `origin/main` at 120addb had no conflict. This settles the point that F10 left unconfirmed.
+  - **Read in this pass.** The source diff in full, and at HEAD the changed parts of `local-bundle.ts`, `aws-records.ts` and `tools.ts`, with `gaps.ts` in full. Every new test file and the diff of every changed test. The diff of the guides, prompts and evaluation files, the word diff of both HTML pages, and the stored answer of `demo-incident`.
+  - **Not read again.** Lines 1 to 99 of the stored answer of `sample-incident`, the test helpers such as `scope-evidence.ts`, and the normalizers under `tools/src/aws/`. `npm test` compares the stored answers.
+  - **Criteria.** AC-1 to AC-22 were traced again through the code and the tests. All are met. Paths followed by hand:
+    - **Presence and state.** A missing file, a link to nothing, a folder in place of a file, a file or folder without permission, and one of the two files of `cloudTrail` absent or unopened. Each gives the state of the tables in `design.md`.
+    - **The snapshot.** A file that is not an object, a known key that is neither a list nor an object, an item that is not an object, and unknown keys. `describeState` gives `failed` or the right counts, and `inventory_search` answers as on `main`.
+    - **Empty against not known.** `eventsEntry` and `snapshotEntry` report `empty` only when every number is known and zero. `listOr` keeps `not known` as it is.
+    - **The other nine tools.** `scopesField` gives the same keys in the same order as before. `FileError` keeps the message of the first error. No stored answer of another tool is in the diff.
+    - **Counting at loading.** `loadRecords` reads each field with `readField` on the same record that `open()` builds later, so the counts follow the lists of the search tools.
+  - **Tests that would pass with the code removed.** None found.
+  - **Hunk tracing.** Every hunk of 30d5e00 traces to a finding. be0a6a5 holds only the findings file. The rest is as F3 and F10 traced it.
+    - The three guides and the test: F11.
+    - `deployment-record.md`, the mark of entry 17 and the last line of `code-complete.md`: F12.
+  - **Small point, not a defect.** No test asserts a count other than zero for the sum of missing fields over the two files of `cloudTrail` in `load()`.
+    - `missing-fields.test.ts` calls `loadLines` and `sumMissing` itself.
+    - The tests through the backend have counts above zero only for sources with one file.
+    - The line is right as written. I found this by reading the tests; no check result shows it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/`, the instance records, docs, prompts, tool description, spec delta and release plan
+- **Issue:** What was checked:
+  - **Guidance layers.** I read `index.yaml`, `secure-defaults.md`, `accessibility.md`, `api-conventions.md` and `lessons-digest.md` in this pass.
+    - **secure-defaults.** See F15.
+    - **accessibility.** Both HTML pages change in text only. In the drawing of `docs/product/architecture.html`, the heading, the `aria-label` and the visible label all say ten. The row of the manual keeps its `data-l` labels.
+    - **api-conventions.** Written for REST endpoints. Its one rule that fits is met: `timeRange` is ISO 8601 in UTC.
+    - **lessons-digest.** A stub without entries.
+  - **Style guide.** 2-space indentation, camelCase and ungrouped imports in the new code and tests.
+  - **Constitution and decisions.** There is no constitution and no register file. The four decisions and three module entries that this change adds describe the code as it is. `scope-status-given-in-tools` is kept.
+  - **Tool description.** Each sentence of `LIST_SOURCES_DESCRIPTION` agrees with `entryOf`, `eventsEntry` and `snapshotEntry`. It names no vendor.
+  - **Docs and prompts against the code.**
+    - The state table and the rows of "Fields returned by `list_sources`" in `docs/ocsf-aws-mapping.md` agree with the code and with both stored answers.
+    - The three guides and `docs/ARCHITECTURE.md` are right about `coverage` after 30d5e00.
+    - `workflow/system-prompt.md` gains one entry and one name in the guardrail. The generated prompt has the same hunks. No step or rule changes, so AC-20 holds.
+    - `evaluation/README.md` and `demo/README.md` count no tools and need no change.
+  - **Spec delta.** One `ADDED` block, which agrees with the code. The brief reports that `aidlc spec fold --dry-run` folds 1 ADDED. The three outdated sentences are tracked by the backlog item on `main`.
+  - **Release plan.** What is released, the four differences, the steps, the rollback and the checklist agree with the code, the brief and entry 17.
+  - **Interpretations.** Entries 2, 3, 4, 5, 6, 8, 9 and 12 of `unattended-stops.md` are as F7 found them. Entry 15 is replaced by entry 17, which a person answered.
+  - **Small points, not defects.**
+    - **Mapping document.** The row for `missingFields` gives `none` and not `no events`, which an entry without events has. The row for `types` does not give `none`. The words explain themselves.
+    - **Knowledge.** `tools/src/backends/aws-records.ts` now imports `gaps.js`. The entries have `source-list` use `evidence-gaps`, and no relationship from `aws-records` to it. The decision `list-sources-gaps-counted-at-loading` states the fact.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** `aidlc compliance list` at HEAD shows six packs available and none installed: aspice, gdpr, gxp, iso27001, soc2 and sox. The brief carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open
