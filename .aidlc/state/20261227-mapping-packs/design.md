@@ -95,12 +95,12 @@ The order of `PACKS`, then the order of the entries, is the order of the answers
 
 **References.** `reference` is the `ttcUrl` of the entry that listed the event.
 
-**Reasons.** Each of the 138 has its own sentence, written by these rules:
+**Reasons.** Each of the 138 has its own text, written by these rules:
 
 - It says what the call does, and which part of the technique that fits. It does not say that the call is malicious.
 - It uses only what the call's name and purpose say and what `description` and `detection` of the entry in `ttc.json` say.
 - Where the fit is indirect, it says so plainly. For `account:GetRegionOptStatus` it is that the call shows whether a region is enabled, not that it enables one.
-- It is one sentence, without "the TTC lists it", which the reference already says.
+- It is short, one or two sentences, without "the TTC lists it", which the reference already says.
 
 **`ttc.json`.** The field `cloudtrailEvents` is removed from all 85 entries, also where the list is empty. Nothing else changes. `metadata.counts.withCloudtrailEvents` stays, because AC-5 keeps the rest of the file: it describes the snapshot. No code reads it any more, and `README.md` says so.
 
@@ -157,7 +157,7 @@ It is in all three kinds of answer: by ID, by event, and in the short list of a 
 
 ### A replaced ID (AC-17)
 
-`lookUpEvent()` makes `idChanged` from `formerTechnique` of the link, with the text of today. A link of another pack to `T1685.002` has no `formerTechnique`, so its answer has no `idChanged`. A lookup by ID does not use this field.
+`lookUpEvent()` makes `idChanged` from `formerTechnique` of the link, with the text of today. A link of another pack to `T1685.002` has no `formerTechnique`, so its answer has no `idChanged`, unless the AWS pack links the same event with `formerTechnique`. A lookup by ID does not use this field.
 
 ### Signatures
 

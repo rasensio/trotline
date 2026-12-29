@@ -447,7 +447,7 @@
       "source": "cloudTrail",
       "event": "rds:CopySnapshot",
       "technique": "T1486.A003",
-      "reason": "Copies a database snapshot, and the copy can be encrypted with another key.",
+      "reason": "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1486.A003.html"
     },
     {
