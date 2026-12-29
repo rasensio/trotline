@@ -1,0 +1,30 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { connect } from "../../../evaluation/reference-results.js";
+
+const client = await connect("sample-incident");
+const { tools } = await client.listTools();
+afterAll(() => client.close());
+
+/** Arguments that each tool needs. */
+const NEEDED: Record<string, Record<string, unknown>> = {
+  evidence_aggregate: { mode: "region" },
+  get_original: { id: "x" },
+  query_state: { kind: "iam-users" },
+};
+
+describe("an argument that a tool does not know", () => {
+  // 20261227-neutral-tools/AC-3
+  it.each(tools.map(({ name }) => name))("is refused by %s, and named", async (name) => {
+    const known = await client.callTool({ name, arguments: NEEDED[name] ?? {} });
+    expect(known.isError).toBeFalsy();
+    const { isError, content } = await client.callTool({ name, arguments: { ...NEEDED[name], noSuchFilter: "x" } });
+    expect(isError).toBe(true);
+    expect(JSON.stringify(content)).toContain("noSuchFilter");
+  });
+
+  // 20261227-neutral-tools/AC-3
+  it("is excluded by the schema that a client sees", () => {
+    expect(tools).toHaveLength(9);
+    for (const { name, inputSchema } of tools) expect(inputSchema.additionalProperties, name).toBe(false);
+  });
+});

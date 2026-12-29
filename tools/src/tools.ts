@@ -192,7 +192,11 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   const withStatus = <T extends { scope: EvidenceScope }>(from: ScopedSource, records: T[]) =>
     records.map(({ scope, ...rest }) => ({ scope, scopeStatus: policy.statusOf(from, scope), ...rest }));
 
-  /** The only way to add a tool. A tool gives its data, so that nothing leaves without `json`. */
+  /**
+   * The only way to add a tool. A tool gives its data, so that nothing leaves without `json`.
+   * An argument that the tool does not know is refused: without a word about it, an answer to a
+   * misspelled filter would look complete.
+   */
   function registerTool<Shape extends z.ZodRawShape>(
     name: string,
     config: { title: string; description: string; inputSchema: Shape; annotations: typeof READ_ONLY_TOOL },
@@ -205,7 +209,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         throw withoutSecrets(error);
       }
     };
-    server.registerTool(name, config, safely as never);
+    server.registerTool(name, { ...config, inputSchema: z.strictObject(config.inputSchema) }, safely as never);
   }
 
   // --- evidence_search -----------------------------------------------------
