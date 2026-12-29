@@ -3,19 +3,32 @@
  *
  * `catalog_lookup` and `npm run catalog:list` both use this, so they always agree. A revoked ID is
  * never returned as current: its replacement is, with `idChanged`. An AWS-only entry is returned as it
- * is in ttc.json, so its `parentId` can be a revoked ID.
+ * is in ttc.json, with its events from the mapping packs, so its `parentId` can be a revoked ID.
  */
 
-import { loadCatalog } from "./load.js";
-import type { AttackTechniqueAnswer, CatalogTechnique, TacticAnswer, Technique, TechniqueAnswer } from "./types.js";
+import { eventKey, loadCatalog } from "./load.js";
+import type { AttackTechniqueAnswer, CatalogTechnique, EventAnswer, ExtensionAnswer, OtherEvents, TacticAnswer, Technique, TechniqueAnswer } from "./types.js";
 
 const cleanId = (id: string) => id.trim().toUpperCase();
+
+/** The source whose events have the field `cloudtrailEvents`. Those of every other source are in `otherEvents`. */
+const CLOUDTRAIL = "cloudTrail";
+
+/** The events that the packs link to a technique. */
+function eventsOf(id: string): { cloudtrailEvents: string[]; otherEvents?: OtherEvents[] } {
+  const bySource = loadCatalog().eventsByTechnique.get(id) ?? new Map<string, string[]>();
+  const others = [...bySource].filter(([source]) => source !== CLOUDTRAIL).map(([source, events]) => ({ source, events }));
+  return { cloudtrailEvents: bySource.get(CLOUDTRAIL) ?? [], ...(others.length > 0 && { otherEvents: others }) };
+}
+
+const changedId = (from: string, to: string) => `${from} was revoked in ATT&CK and replaced by ${to}. Use ${to}.`;
 
 /** An active technique, with the AWS guidance and events when there are any. */
 function activeTechnique(id: string, idChanged?: string): AttackTechniqueAnswer {
   const { attack, active, awsByCurrentId } = loadCatalog();
   const { name, tactics, parentId, description, url } = active.get(id)!;
   const aws = awsByCurrentId.get(id);
+  const { cloudtrailEvents, otherEvents } = eventsOf(id);
   return {
     id,
     name,
@@ -29,9 +42,10 @@ function activeTechnique(id: string, idChanged?: string): AttackTechniqueAnswer 
     mitreUrl: url,
     source: "mitre",
     attackVersion: attack.source.version,
+    ...((aws || cloudtrailEvents.length > 0) && { cloudtrailEvents }),
+    ...(otherEvents && { otherEvents }),
     // Left out without an AWS entry: an empty `detection` could be read as "cannot be detected".
     ...(aws && {
-      cloudtrailEvents: aws.cloudtrailEvents,
       awsServices: aws.awsServices,
       detection: aws.detection,
       mitigation: aws.mitigation,
@@ -42,13 +56,19 @@ function activeTechnique(id: string, idChanged?: string): AttackTechniqueAnswer 
   };
 }
 
+/** An AWS-only technique, with its events where they were before they moved to the packs. */
+function extensionTechnique({ id, name, tactics, parentId, ...rest }: Technique): ExtensionAnswer {
+  return { id, name, tactics, parentId, ...eventsOf(id), ...rest };
+}
+
 /** The technique that is current for this ID, or undefined when there is none. */
 function currentTechnique(id: string): CatalogTechnique | undefined {
   const { active, revoked, awsOnly } = loadCatalog();
   if (active.has(id)) return activeTechnique(id);
   const replacedBy = revoked.get(id)?.replacedBy;
-  if (replacedBy) return activeTechnique(replacedBy, `${id} was revoked in ATT&CK and replaced by ${replacedBy}. Use ${replacedBy}.`);
-  return awsOnly.get(id);
+  if (replacedBy) return activeTechnique(replacedBy, changedId(id, replacedBy));
+  const extension = awsOnly.get(id);
+  return extension && extensionTechnique(extension);
 }
 
 /** Look up a technique by ID, e.g. "T1562.008". Letter case and blanks around it do not matter. */
@@ -73,9 +93,14 @@ export function lookUpTechnique(id: string): TechniqueAnswer {
 }
 
 /** Look up the techniques that are linked to a recorded event ("service:ApiCall"). */
-export function lookUpEvent(event: string): { techniques: CatalogTechnique[] } {
-  const linked: Technique[] = loadCatalog().awsByEvent.get(event.trim().toLowerCase()) ?? [];
-  return { techniques: linked.flatMap(({ id }) => currentTechnique(id) ?? []) };
+export function lookUpEvent(event: string): EventAnswer {
+  const { active, linksByEvent } = loadCatalog();
+  const links = linksByEvent.get(eventKey(event)) ?? [];
+  const techniques = links.flatMap(({ technique, formerTechnique }) => {
+    if (formerTechnique && active.has(technique)) return activeTechnique(technique, changedId(formerTechnique, technique));
+    return currentTechnique(technique) ?? [];
+  });
+  return { techniques };
 }
 
 /** List the techniques of a tactic, e.g. "TA0003", by ID and name. */

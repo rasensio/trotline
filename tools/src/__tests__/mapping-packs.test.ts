@@ -5,10 +5,12 @@
  * the AWS pack. It was made from that commit and not from the pack.
  *
  * Verifies:
- *   20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-6, 20261227-mapping-packs/AC-12,
- *   20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14, 20261227-mapping-packs/AC-16
+ *   20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-5, 20261227-mapping-packs/AC-6,
+ *   20261227-mapping-packs/AC-12, 20261227-mapping-packs/AC-13, 20261227-mapping-packs/AC-14,
+ *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24
  */
 
+import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -66,6 +68,19 @@ describe("the AWS pack", () => {
   it(`is attributed in NOTICE (${ac(16)})`, () => {
     const section = read("NOTICE").split(/^Threat Technique Catalog for AWS$/m)[1].split(/^MITRE ATT&CK\(R\)$/m)[0];
     expect(section).toContain("catalog/packs/aws.json");
+  });
+});
+
+describe("ttc.json", () => {
+  it(`holds no event links, and is otherwise byte for byte as it was (${ac(5)}, 20261227-attack-catalog/AC-24)`, () => {
+    const now = JSON.parse(read("catalog/ttc.json")) as Catalog;
+    expect(now.techniques.filter((entry) => "cloudtrailEvents" in entry)).toEqual([]);
+    // The stored events put back in their place, which is before `awsServices`. This proves the stored copy too.
+    const techniques = now.techniques.map((entry) =>
+      Object.fromEntries(Object.entries(entry).flatMap(([key, value]) => (key === "awsServices" ? [["cloudtrailEvents", before[entry.id]], [key, value]] : [[key, value]]))),
+    );
+    const text = `${JSON.stringify({ ...now, techniques }, null, 2)}\n`;
+    expect(createHash("sha256").update(text).digest("hex")).toBe("1a96446a35fb5853c0f80435f1a1a3b613f9e4a2d1c3f74e4f952e31b80df99e");
   });
 });
 

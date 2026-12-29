@@ -1,8 +1,9 @@
 /**
  * What `catalog_lookup` answers. An MCP client asks.
  *
- * The expected answers come from ttc.json and attack.json and from a table written by hand, not from
- * the code that makes the answers.
+ * The expected answers come from ttc.json and attack.json, from the stored copy of the events that
+ * ttc.json had before they moved to the AWS pack, and from a table written by hand. None comes from
+ * the code that makes the answers, or from the pack.
  *
  * The last group gives it input that is hostile or malformed.
  *
@@ -10,7 +11,8 @@
  *   20261227-attack-catalog/AC-8, 20261227-attack-catalog/AC-9, 20261227-attack-catalog/AC-10,
  *   20261227-attack-catalog/AC-11, 20261227-attack-catalog/AC-12, 20261227-attack-catalog/AC-13,
  *   20261227-attack-catalog/AC-14, 20261227-attack-catalog/AC-15, 20261227-attack-catalog/AC-16,
- *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24
+ *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24,
+ *   20261227-mapping-packs/AC-11, 20261227-mapping-packs/AC-17, 20261227-mapping-packs/AC-18
  */
 
 import { fileURLToPath } from "node:url";
@@ -23,7 +25,11 @@ import { read } from "./imports.js";
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-attack-catalog/AC-${n}`).join(", ");
 
-const aws = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques;
+const packs = (...numbers: number[]) => numbers.map((n) => `20261227-mapping-packs/AC-${n}`).join(", ");
+
+type Entry = Technique & { cloudtrailEvents: string[] };
+const eventsBefore = JSON.parse(read("tools/src/__tests__/fixtures/ttc-events.json")) as Record<string, string[]>;
+const aws: Entry[] = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques.map((t) => ({ ...t, cloudtrailEvents: eventsBefore[t.id] }));
 const attack = JSON.parse(read("catalog/attack.json")) as AttackData;
 
 /** The AWS entries whose ID ATT&CK replaced. Written by hand, from the replacements in the official data. */
@@ -41,7 +47,7 @@ const lookUp = <T>(args: Record<string, string>[]): Promise<(T & { query: unknow
 const byId = async (techniqueId: string) => (await lookUp<TechniqueAnswer>([{ techniqueId }]))[0];
 
 /** What the answer must have for an AWS entry. */
-function expectEntry(answer: unknown, entry: Technique): void {
+function expectEntry(answer: unknown, entry: Entry): void {
   if (isAwsOnly(entry)) return expect(answer, entry.id).toEqual(entry);
   const id = REPLACED[entry.id] ?? entry.id;
   const { cloudtrailEvents, awsServices, detection, mitigation, ttcUrl } = entry;
@@ -81,7 +87,7 @@ describe("a lookup by technique ID", () => {
     });
   });
 
-  it(`gives every AWS entry its guidance and events (${ac(8, 9, 14, 24)})`, async () => {
+  it(`gives every AWS entry its guidance and events (${ac(8, 9, 14, 24)}, ${packs(11, 18)})`, async () => {
     expect(aws).toHaveLength(85);
     expect(awsOnly).toHaveLength(32);
     const answers = await lookUp<TechniqueAnswer>(aws.map(({ id }) => ({ techniqueId: id })));
@@ -161,9 +167,9 @@ describe("a lookup by technique ID", () => {
 });
 
 describe("a lookup by event", () => {
-  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)})`, async () => {
+  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)}, ${packs(17)})`, async () => {
     const events = [...new Set(aws.flatMap(({ cloudtrailEvents }) => cloudtrailEvents))];
-    expect(events.length).toBeGreaterThan(100);
+    expect(events).toHaveLength(130);
     const answers = await lookUp<{ techniques: unknown[] }>(events.map((event) => ({ event })));
     answers.forEach(({ techniques }, i) => {
       const linked = aws.filter(({ cloudtrailEvents }) => cloudtrailEvents.some((event) => event.toLowerCase() === events[i].toLowerCase()));

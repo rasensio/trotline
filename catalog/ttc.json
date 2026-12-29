@@ -23,7 +23,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -45,12 +44,6 @@
         }
       ],
       "parentId": "AT1023",
-      "cloudtrailEvents": [
-        "rds:DescribeDBClusters",
-        "rds:DescribeDBClusterSnapshots",
-        "rds:DescribeDBInstances",
-        "rds:DescribeDBSnapshots"
-      ],
       "awsServices": [
         "Amazon Relational Database Service (RDS)"
       ],
@@ -77,7 +70,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -104,12 +96,6 @@
         }
       ],
       "parentId": "AT1667",
-      "cloudtrailEvents": [
-        "apigateway:CreateDeployment",
-        "apigateway:CreateResource",
-        "apigateway:CreateRestApi",
-        "apigateway:PutIntegration"
-      ],
       "awsServices": [
         "Amazon API Gateway"
       ],
@@ -141,7 +127,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for creation of scheduling mechanisms (for example EventBridge rules or scheduled Lambda triggers) that can re-establish access, particularly with names suggesting maintenance or backup.",
       "mitigation": "Review and restrict permissions to create scheduling rules and function triggers; alert on new rules created by unexpected identities.",
@@ -161,7 +146,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "",
       "mitigation": "",
@@ -181,10 +165,6 @@
         }
       ],
       "parentId": "T1059",
-      "cloudtrailEvents": [
-        "cloudshell:CreateEnvironment",
-        "cloudshell:CreateSession"
-      ],
       "awsServices": [
         "AWS CloudShell"
       ],
@@ -206,7 +186,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -228,10 +207,6 @@
         }
       ],
       "parentId": "T1070",
-      "cloudtrailEvents": [
-        "iam:DeleteRole",
-        "iam:DeleteUser"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)"
       ],
@@ -268,7 +243,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -305,7 +279,6 @@
         }
       ],
       "parentId": "T1078",
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for use of cloud credentials from unfamiliar source IPs, user agents, geographies, or at unusual times. Compare against each identity's established baseline of legitimate usage.",
       "mitigation": "Enforce MFA, rotate and scope credentials to least privilege, and prefer short-lived role credentials over long-lived access keys.",
@@ -340,7 +313,6 @@
         }
       ],
       "parentId": "T1078",
-      "cloudtrailEvents": [],
       "awsServices": [
         "AWS Identity and Access Management (IAM)"
       ],
@@ -377,7 +349,6 @@
         }
       ],
       "parentId": "T1078",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -399,7 +370,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -421,13 +391,6 @@
         }
       ],
       "parentId": "T1087",
-      "cloudtrailEvents": [
-        "iam:ListUsers",
-        "iam:ListRoles",
-        "iam:GetUser",
-        "iam:GetRole",
-        "identitystore:ListUsers"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)",
         "AWS IAM Identity Center"
@@ -455,7 +418,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -482,17 +444,6 @@
         }
       ],
       "parentId": "T1098",
-      "cloudtrailEvents": [
-        "ec2:CreateKeyPair",
-        "ec2:ImportKeyPair",
-        "ec2-instance-connect:SendSSHPublicKey",
-        "iam:CreateAccessKey",
-        "iam:UpdateAccessKey",
-        "iam:CreateLoginProfile",
-        "iam:UpdateLoginProfile",
-        "sts:GetFederationToken",
-        "sts:GetSessionToken"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)",
         "AWS Identity and Access Management (IAM)",
@@ -521,17 +472,6 @@
         }
       ],
       "parentId": "T1098",
-      "cloudtrailEvents": [
-        "iam:AttachRolePolicy",
-        "iam:CreateRole",
-        "iam:PutRolePolicy",
-        "iam:UpdateAssumeRolePolicy",
-        "sso:CreateAccountAssignment",
-        "sso:AttachManagedPolicyToPermissionSet",
-        "sso-directory:CreateGroup",
-        "sso-directory:AddMemberToGroup",
-        "sso-directory:CreatePermissionSet"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)",
         "AWS IAM Identity Center"
@@ -559,9 +499,6 @@
         }
       ],
       "parentId": "T1098",
-      "cloudtrailEvents": [
-        "support:ResolveCase"
-      ],
       "awsServices": [],
       "detection": "When this technique is used, support case modifications will be logged in CloudTrail. You can use the Event history page in the AWS CloudTrail console to view the past 90 days of events related to AWS Support actions such as support:ResolveCase . A separate CloudTrail trail will provide an ongoing record of support case activities. Key events to monitor include case closure events, particularly those occurring shortly after case creation or outside normal business hours. You can create CloudWatch metric filters to detect patterns such as support cases being closed without customer communication or cases being closed by newly created IAM users. Amazon GuardDuty may generate findings related to the initial account compromise or suspicious IAM activity preceding the support case closure. See a full list of IAM GuardDuty findings here .",
       "mitigation": "Restrict access to AWS Support Center by implementing strict IAM policies that limit support case management to authorized personnel and established IAM roles. Configure notifications for all support case updates to be sent to multiple trusted email addresses outside of the AWS account. For more information about managing AWS Support cases, see the Support AWS documentation .",
@@ -581,9 +518,6 @@
         }
       ],
       "parentId": "T1098",
-      "cloudtrailEvents": [
-        "cognito-idp:GetTokensFromRefreshToken"
-      ],
       "awsServices": [
         "Cognito"
       ],
@@ -605,7 +539,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -627,7 +560,6 @@
         }
       ],
       "parentId": "T1136",
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for newly created IAM users, especially with names designed to appear legitimate. Correlate creation with the creating identity, source IP, and subsequent policy attachments.",
       "mitigation": "Restrict IAM user creation to a small set of trusted principals and alert on new-user creation outside approved workflows.",
@@ -647,10 +579,6 @@
         }
       ],
       "parentId": "T1136",
-      "cloudtrailEvents": [
-        "iam:CreateUser",
-        "sso-directory:CreateUser"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)",
         "AWS IAM Identity Center"
@@ -673,7 +601,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -695,7 +622,6 @@
         }
       ],
       "parentId": "T1190",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -717,7 +643,6 @@
         }
       ],
       "parentId": "T1190",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -749,7 +674,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -781,13 +705,6 @@
         }
       ],
       "parentId": "T1199",
-      "cloudtrailEvents": [
-        "sts:AssumeRole",
-        "sts:AssumeRoleWithSAML",
-        "sts:AssumeRoleWithWebIdentity",
-        "sso:Federate",
-        "sts:SwitchRole"
-      ],
       "awsServices": [
         "AWS Security Token Service (STS)",
         "AWS IAM Identity Center"
@@ -810,7 +727,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "",
       "mitigation": "",
@@ -830,7 +746,6 @@
         }
       ],
       "parentId": "T1213",
-      "cloudtrailEvents": [],
       "awsServices": [
         "Amazon Relational Database Service (RDS)"
       ],
@@ -862,7 +777,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -889,13 +803,6 @@
         }
       ],
       "parentId": "T1484",
-      "cloudtrailEvents": [
-        "iam:CreateSAMLProvider",
-        "iam:DeleteSAMLProvider",
-        "iam:CreateOpenIDConnectProvider",
-        "sso:CreateInstance",
-        "sso:StartSSO"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)",
         "AWS IAM Identity Center"
@@ -918,7 +825,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -940,9 +846,6 @@
         }
       ],
       "parentId": "T1485",
-      "cloudtrailEvents": [
-        "s3:PutBucketLifecycleConfiguration"
-      ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
       ],
@@ -964,15 +867,6 @@
         }
       ],
       "parentId": "T1485",
-      "cloudtrailEvents": [
-        "rds:DeleteDBCluster",
-        "rds:DeleteDBInstance",
-        "rds:DeleteDBParameterGroup",
-        "rds:DeleteDBSnapshot",
-        "rds:ModifyDBInstance",
-        "rds:DeleteDBClusterSnapshot",
-        "rds:ModifyDBCluster"
-      ],
       "awsServices": [
         "Amazon Relational Database Service (RDS)"
       ],
@@ -994,9 +888,6 @@
         }
       ],
       "parentId": "T1485",
-      "cloudtrailEvents": [
-        "ec2:DeregisterImage"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)"
       ],
@@ -1018,12 +909,6 @@
         }
       ],
       "parentId": "T1485",
-      "cloudtrailEvents": [
-        "s3:DeleteObject",
-        "s3:DeleteBucket",
-        "s3:DeleteObjects",
-        "s3:PutBucketVersioning"
-      ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
       ],
@@ -1045,7 +930,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1067,9 +951,6 @@
         }
       ],
       "parentId": "T1486",
-      "cloudtrailEvents": [
-        "s3:CopyObject"
-      ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
       ],
@@ -1091,7 +972,6 @@
         }
       ],
       "parentId": "T1486",
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "When this technique is used by the threat actor, actions taken to modify encryption settings will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in your AWS Region for encryption-related events such as ebs:CreateVolume with encryption parameters. A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can monitor for unexpected patterns of encryption-related API calls, especially those occurring outside of normal maintenance windows or from unexpected IAM principals. You can review these events using both the console and the AWS CLI. It is also possible to create CloudWatch metric filters to monitor for specific encryption-related API calls and configure alerts when unusual patterns are detected.",
       "mitigation": "Use AWS Config rules to monitor and remediate unencrypted volumes. You can use the managed rule encrypted-volumes to detect non-compliant volumes. You can make sure that principals are scoped with the least-privileged permissions necessary to perform duties, limiting the ability to perform unauthorized actions in an AWS account when not required. One possible method of applying the principle of least-privileged permissions is to use Service Control Policies to restrict the maximum available permissions for the IAM users and IAM roles within your AWS Organizations accounts (note - you should test SCPs in a development environment before deploying them in production).",
@@ -1111,10 +991,6 @@
         }
       ],
       "parentId": "T1486",
-      "cloudtrailEvents": [
-        "rds:CopySnapshot",
-        "rds:DeleteDBSnapshot"
-      ],
       "awsServices": [
         "RDS"
       ],
@@ -1136,7 +1012,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for removal of recovery capabilities: suspending bucket versioning, deleting backups or snapshots, removing replication, and applying aggressive object-expiry lifecycle rules.",
       "mitigation": "Protect backups and versioning with restrictive policies and MFA-delete; alert on changes that reduce recoverability.",
@@ -1156,7 +1031,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1178,7 +1052,6 @@
         }
       ],
       "parentId": "T1491",
-      "cloudtrailEvents": [],
       "awsServices": [
         "Amazon Route 53"
       ],
@@ -1200,7 +1073,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1222,7 +1094,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1244,11 +1115,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [
-        "cognito:SignUp",
-        "cognito:ForgotPassword",
-        "sns:Publish"
-      ],
       "awsServices": [
         "Amazon Cognito",
         "Amazon Simple Notification Service (SNS)"
@@ -1271,7 +1137,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1293,10 +1158,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [
-        "ses:SendEmail",
-        "ses:SendRawEmail"
-      ],
       "awsServices": [
         "Amazon Simple Email Service (SES)"
       ],
@@ -1318,13 +1179,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [
-        "ecs:CreateCluster",
-        "ecs:CreateService",
-        "ecs:RegisterTaskDefinition",
-        "ecs:StartTask",
-        "ecs:UpdateService"
-      ],
       "awsServices": [
         "Amazon Elastic Container Service (ECS)"
       ],
@@ -1346,12 +1200,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [
-        "bedrock:InvokeModel",
-        "bedrock:InvokeModelWithResponseStream",
-        "bedrock:Converse",
-        "bedrock:ConverseStream"
-      ],
       "awsServices": [
         "Amazon Bedrock"
       ],
@@ -1373,9 +1221,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [
-        "ec2:RunInstances"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)"
       ],
@@ -1397,7 +1242,6 @@
         }
       ],
       "parentId": "T1496",
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "You can use the Event history page in the AWS CloudTrail console to view the past 90 days of management events in an AWS Region for WorkSpaces-related actions such as workspaces:CreateWorkspaces . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. It is also possible to create a CloudWatch metric filter to watch for when specific AWS API calls are used and perform notification actions if logged , and additionally configure CloudWatch to automatically perform an action in response to an alarm. You can create CloudWatch metric filters to monitor for specific API calls and configure alerts when unusual activity is detected. For examples of WorkSpaces API operations, see the WorkSpaces CloudTrail reference here .",
       "mitigation": "Apply least privilege principles using IAM policies that restrict WorkSpaces-related permissions to only authorized users and roles. Example policy to restrict WorkSpaces creation to specific source IP address: { \"Version\": \"2012-10-17\", \"Statement\": [ { \"Effect\": \"Allow\", \"Action\": \"workspaces:CreateWorkspaces\", \"Resource\": \" arn:aws:workspaces: : :workspacebundle/ \", \"Condition\": { \"aws:SourceIp\": \"192.168.192.168\", } } } ] } You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
@@ -1417,7 +1261,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for enumeration of available cloud services and their configurations, including AI/ML services, from identities that do not normally perform such discovery.",
       "mitigation": "Restrict discovery permissions to least privilege and alert on service enumeration outside normal operational patterns.",
@@ -1437,7 +1280,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for access to secret stores (for example Secrets Manager retrieval and enumeration) by identities that do not normally read secrets, especially following anomalous authentication.",
       "mitigation": "Scope secret access to specific identities and resources, rotate secrets on suspected exposure, and alert on bulk secret enumeration.",
@@ -1457,7 +1299,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1479,10 +1320,6 @@
         }
       ],
       "parentId": "T1530",
-      "cloudtrailEvents": [
-        "s3:GetObject",
-        "s3:CopyObject"
-      ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
       ],
@@ -1504,10 +1341,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [
-        "iam:DeleteUser",
-        "iam:DeleteRole"
-      ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)"
       ],
@@ -1529,10 +1362,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [
-        "account:EnableRegion",
-        "account:GetRegionOptStatus"
-      ],
       "awsServices": [
         ""
       ],
@@ -1564,10 +1393,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [
-        "signin:ConsoleLogin",
-        "signin:SwitchRole"
-      ],
       "awsServices": [
         "AWS Sign-In"
       ],
@@ -1589,7 +1414,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1611,7 +1435,6 @@
         }
       ],
       "parentId": "T1552",
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1633,7 +1456,6 @@
         }
       ],
       "parentId": "T1552",
-      "cloudtrailEvents": [],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)"
       ],
@@ -1655,7 +1477,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1677,16 +1498,6 @@
         }
       ],
       "parentId": "T1562",
-      "cloudtrailEvents": [
-        "ec2:AuthorizeSecurityGroupEgress",
-        "ec2:AuthorizeSecurityGroupIngress",
-        "ec2:CreateNetworkAcl",
-        "ec2:CreateNetworkAclEntry",
-        "ec2:CreateSecurityGroup",
-        "ec2:DeleteNetworkAcl",
-        "ec2:DeleteSecurityGroup",
-        "ec2:ModifySecurityGroupRules"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)"
       ],
@@ -1708,15 +1519,6 @@
         }
       ],
       "parentId": "T1562",
-      "cloudtrailEvents": [
-        "cloudtrail:DeleteTrail",
-        "cloudtrail:StopLogging",
-        "cloudtrail:UpdateTrail",
-        "cloudtrail:PutEventSelectors",
-        "cloudwatch:DeleteLogGroup",
-        "cloudwatch:DeleteLogStream",
-        "cloudwatch:PutRetentionPolicy"
-      ],
       "awsServices": [
         "AWS CloudTrail",
         "Amazon CloudWatch"
@@ -1739,12 +1541,6 @@
         }
       ],
       "parentId": "T1562",
-      "cloudtrailEvents": [
-        "guardduty:DeleteDetector",
-        "guardduty:DeleteMembers",
-        "guardduty:DisableOrganizationAdminAccount",
-        "guardduty:UpdateDetector"
-      ],
       "awsServices": [
         "Amazon GuardDuty"
       ],
@@ -1766,7 +1562,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Correlate large outbound transfers to external destinations with the identity and resources involved. VPC Flow Logs can reveal volume and destination even when object-level content is not logged.",
       "mitigation": "Use egress controls, monitor data transfer volumes, and restrict which destinations workloads may reach.",
@@ -1791,7 +1586,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -1818,10 +1612,6 @@
         }
       ],
       "parentId": "T1578",
-      "cloudtrailEvents": [
-        "ec2:AttachVolume",
-        "ec2:CreateSnapshot"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)"
       ],
@@ -1848,15 +1638,6 @@
         }
       ],
       "parentId": "T1578",
-      "cloudtrailEvents": [
-        "eks:CreateCluster",
-        "eks:UpdateClusterConfig",
-        "ecs:CreateCluster",
-        "ecs:CreateService",
-        "ecs:UpdateService",
-        "ec2:RunInstances",
-        "ec2:RequestSpotFleet"
-      ],
       "awsServices": [
         "Amazon Elastic Compute Cloud (EC2)",
         "Amazon Elastic Container Service (ECS)",
@@ -1885,17 +1666,6 @@
         }
       ],
       "parentId": "T1578",
-      "cloudtrailEvents": [
-        "ecs:DeleteService",
-        "eks:DeleteCluster",
-        "eks:DeleteNodegroup",
-        "ec2:DeleteRouteTable",
-        "ec2:DeleteSnapshot",
-        "ec2:DeleteSubnet",
-        "ec2:ModifyInstanceAttribute",
-        "ec2:StopInstances",
-        "ec2:TerminateInstances"
-      ],
       "awsServices": [
         ""
       ],
@@ -1922,9 +1692,6 @@
         }
       ],
       "parentId": "T1578",
-      "cloudtrailEvents": [
-        "servicequotas:RequestServiceQuotaIncrease"
-      ],
       "awsServices": [
         ""
       ],
@@ -1946,7 +1713,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "Monitor for enumeration of compute, storage, and networking resources (for example broad Describe/List calls across multiple regions) from a single identity in a short window.",
       "mitigation": "Apply least privilege so identities cannot enumerate resources beyond their function; alert on cross-region enumeration bursts.",
@@ -1966,7 +1732,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "",
       "mitigation": "",
@@ -1986,12 +1751,6 @@
         }
       ],
       "parentId": "T1583",
-      "cloudtrailEvents": [
-        "route53domains:RegisterDomain",
-        "route53:ChangeResourceRecordSets",
-        "route53:CreateHostedZone",
-        "route53domains:TransferDomainToAnotherAwsAccount"
-      ],
       "awsServices": [
         "Amazon Route 53"
       ],
@@ -2013,7 +1772,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -2035,10 +1793,6 @@
         }
       ],
       "parentId": "T1619",
-      "cloudtrailEvents": [
-        "s3:ListBuckets",
-        "s3:ListObjects"
-      ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
       ],
@@ -2065,7 +1819,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "",
       "mitigation": "",
@@ -2090,9 +1843,6 @@
         }
       ],
       "parentId": "T1648",
-      "cloudtrailEvents": [
-        "lambda:Invoke"
-      ],
       "awsServices": [
         "AWS Lambda"
       ],
@@ -2119,7 +1869,6 @@
         }
       ],
       "parentId": "T1648",
-      "cloudtrailEvents": [],
       "awsServices": [],
       "detection": "When this technique is used by the threat actor, actions taken by the threat actor using the credentials obtained will be logged in CloudTrail . You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region. Additionally, GuardDuty Lambda Protection can be used to identify potential security threats when an AWS Lambda function gets invoked in your AWS environment. For more information, see the GuardDuty Lambda Protection finding types . A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. You can also review events using the console as well as the AWS CLI .",
       "mitigation": "Audit dependencies by removing or upgrading any potentially compromised packages from AWS Lambda function deployment packages. Rotate all Lambda execution role credentials, AWS credentials stored in environment variables, and any secrets stored in AWS Secrets Manager or Systems Manager Parameter Store that were accessible to affected functions. For in-depth mitigation recommendations, see the AWS Security Blog on Defending against Supply Chain Attacks . You can also use IAM Access Analyzer to regularly review and verify access and manage permissions across your AWS environment, which will highlight AWS identities with excessive permissions and the actions performed by those identities.",
@@ -2139,10 +1888,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [
-        "ssm:SendCommand",
-        "ssm:StartSession"
-      ],
       "awsServices": [
         ""
       ],
@@ -2164,7 +1909,6 @@
         }
       ],
       "parentId": null,
-      "cloudtrailEvents": [],
       "awsServices": [
         ""
       ],
@@ -2196,10 +1940,6 @@
         }
       ],
       "parentId": "T1666",
-      "cloudtrailEvents": [
-        "organizations:CreateAccount",
-        "organizations:InviteAccountToOrganization"
-      ],
       "awsServices": [
         "AWS Organizations"
       ],
@@ -2221,9 +1961,6 @@
         }
       ],
       "parentId": "T1666",
-      "cloudtrailEvents": [
-        "organizations:LeaveOrganization"
-      ],
       "awsServices": [
         "AWS Organizations"
       ],

@@ -1,12 +1,13 @@
 /**
- * Types of the catalog: of its two files and of the answers.
+ * Types of the catalog: of its two files, of the mapping packs and of the answers.
  *
- *   - ttc.json:    AWS CloudTrail event names, detection and mitigation guidance for techniques.
+ *   - ttc.json:    AWS detection and mitigation guidance for techniques.
  *                  `Technique` and `Catalog`. Two sources feed it:
  *       "aws-ttc": Threat Technique Catalog for AWS (public, TLP:CLEAR only)
  *       "mitre":   techniques the TTC does not publish AWS-specific content for. A person
  *                  wrote their guidance
  *   - attack.json: the official MITRE ATT&CK techniques. `AttackData`
+ *   - packs/:      the links from events to techniques, one file per source. `MappingPack`
  */
 
 export type CatalogSource = "aws-ttc" | "mitre";
@@ -29,8 +30,6 @@ export interface Technique {
   tactics: TechniqueTactic[];
   /** Parent technique id when this is a sub-technique, else null */
   parentId: string | null;
-  /** CloudTrail event names in "service:ApiCall" form (may be empty) */
-  cloudtrailEvents: string[];
   /** AWS services referenced (may be empty) */
   awsServices: string[];
   /** Plain-text detection guidance (HTML stripped), may be empty */
@@ -58,6 +57,7 @@ export interface Catalog {
       total: number;
       awsTtc: number;
       mitre: number;
+      /** Of the snapshot. The events themselves are in packs/aws.json now. */
       withCloudtrailEvents: number;
     };
   };
@@ -143,7 +143,13 @@ export interface AttackData {
   deprecated: DeprecatedTechnique[];
 }
 
-/** An active technique as `catalog_lookup` returns it. The fields from `cloudtrailEvents` on need an AWS entry. */
+/** The linked events of a source other than CloudTrail. */
+export interface OtherEvents {
+  source: string;
+  events: string[];
+}
+
+/** An active technique as `catalog_lookup` returns it. The fields from `awsServices` on need an AWS entry. */
 export interface AttackTechniqueAnswer {
   id: string;
   name: string;
@@ -155,7 +161,9 @@ export interface AttackTechniqueAnswer {
   mitreUrl: string;
   source: "mitre";
   attackVersion: string;
+  /** Also there, and empty, for a technique with an AWS entry and no event. */
   cloudtrailEvents?: string[];
+  otherEvents?: OtherEvents[];
   awsServices?: string[];
   detection?: string;
   mitigation?: string;
@@ -164,8 +172,17 @@ export interface AttackTechniqueAnswer {
   guidanceSource?: "aws-ttc" | "hand-written";
 }
 
-/** An active technique, or an AWS-only one exactly as it is in ttc.json. */
-export type CatalogTechnique = AttackTechniqueAnswer | Technique;
+/** An AWS-only technique as it is in ttc.json, with its events. */
+export interface ExtensionAnswer extends Technique {
+  cloudtrailEvents: string[];
+  otherEvents?: OtherEvents[];
+}
+
+export type CatalogTechnique = AttackTechniqueAnswer | ExtensionAnswer;
+
+export interface EventAnswer {
+  techniques: CatalogTechnique[];
+}
 
 export interface TechniqueAnswer {
   technique: CatalogTechnique | null;

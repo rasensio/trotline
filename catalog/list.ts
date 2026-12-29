@@ -10,7 +10,7 @@
 
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { loadCatalog } from "./load.js";
+import { eventKey, loadCatalog } from "./load.js";
 import { lookUpEvent, lookUpTactic, lookUpTechnique } from "./lookup.js";
 import type { CatalogTechnique } from "./types.js";
 
@@ -46,16 +46,20 @@ function listId(id: string, print: Print): void {
 }
 
 function listAll(eventsOnly: boolean, print: Print): void {
-  const { attack, aws, awsOnly } = loadCatalog();
+  const { attack, aws, awsOnly, packs } = loadCatalog();
   const { counts, generatedAt, license } = aws.metadata;
   print("Technique catalog");
   print(`  ${attack.source.name} ${attack.source.version}`);
   print(`    license:     ${attack.licenseFile}. ${attack.copyright}`);
   print(`    techniques:  ${attack.techniques.length} active, ${attack.revoked.length} revoked, ${attack.deprecated.length} deprecated`);
-  print("  AWS events and guidance (catalog/ttc.json)");
+  print("  AWS guidance (catalog/ttc.json)");
   print(`    generated:   ${generatedAt}`);
   print(`    license:     ${license}, except MITRE's material. See catalog/README.md`);
-  print(`    entries:     ${counts.total} (${awsOnly.size} not in ATT&CK, ${counts.withCloudtrailEvents} with events)`);
+  print(`    entries:     ${counts.total} (${awsOnly.size} not in ATT&CK)`);
+  print("  Links from events to techniques (catalog/packs/)");
+  for (const [name, { entries }] of packs) {
+    print(`    ${name}: ${entries.length} links for ${new Set(entries.map(({ event }) => eventKey(event))).size} events`);
+  }
   print("");
 
   // A technique with several tactics is under each of them, as in a lookup by tactic.
