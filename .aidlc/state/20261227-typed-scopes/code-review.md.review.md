@@ -15,6 +15,8 @@ Fourth pass: the same range, HEAD `652e5e0`, read again from the merge base `380
 
 Fifth pass: the same range, HEAD `71c1a40`, read again from the merge base `380f771`. The fix is in `ad842d3`. F25 to F28 are new.
 
+Sixth pass: the same range, HEAD `db2c34e`, read again from the merge base `380f771`. The fix is in `da8e0a5`. F29 to F32 are new.
+
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -462,9 +464,94 @@ Fifth pass: the same range, HEAD `71c1a40`, read again from the merge base `380f
 - **Suggestion:** One of these:
   - **Fix it.** Correct the three places in the manual: say that the agent also stops for a source that names no account, add the accepting sentence to the first message, and add a row for the new stop. Add the manual to the opening-message check in `scope-docs.test.ts`, citing `code-review F27`. Name the manual under "Docs" in the deployment record. Add a dated note at `design.md:179`. This is a commit outside the instance directory, so steps 6 to 9 of the review skill run again.
   - **Accept it.** Set this to `accepted-risk`, with the reason that the stop fails closed and the agent says what to reply. `code-review.md` then names the manual as not updated.
-- **Status:** resolved (da8e0a5). The manual says that the agent also stops for a source that names no account, its first message accepts those sources, and a new row says what to reply. `scope-docs.test.ts` checks that message. `design.md` has a dated note, and the deployment record names the manual. Item 3 stays, because no file under `evidence/` changes.
+- **Status:** resolved (da8e0a5). The manual says that the agent also stops for a source that names no account, its first message accepts those sources, and a new row says what to reply. `scope-docs.test.ts` checks that message. `design.md` has a dated note, and the deployment record names the manual. Item 3 stays, because no file under `evidence/` changes. Sixth pass: confirmed. The line numbers in the manual are by my count; the file has very long lines. `docs/product/manual.html:31` says in Phase 1: "Stops if evidence is from another account, or does not say which account it is from." The first message at `:31-33` reads "I accept the S3 access logs and the account state snapshot, which name no account", and the text after it says to accept a source "when you know where the files came from". `:33` has the row "The agent stops and says that a source does not say where it is from". A word-by-word diff of `da8e0a5` shows no other change in the manual. `scope-docs.test.ts:27-28` adds the manual to the opening messages of the demo bundle and cites `code-review F27`. The manual at `71c1a40` has no "I accept", so that case fails there. `npm test` on `db2c34e`, exit 0, 2,030 of 2,030: one case more than in the fifth pass. The Phase 1 sentence and the new row are docs only, so no test can show them. `design.md:179` has the dated note, and it matches `start.sh:69-76`. `deployment-record.md:64` names the manual. Item 3 stays as it is: `tasks.md` forbids a change under `evidence/`. No stop is weaker: the fix changes no prompt, tool or launcher. One row of the manual that the fix did not touch is in F31.
 
 ## F28: No findings — compliance, fifth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed. `aidlc compliance list`, run in this pass, shows six packs, all "not installed". The brief carries no compliance check result, so no control was judged, and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F29: No findings — security, sixth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** da8e0a5, docs/product/manual.html:31-33, tools/src/scope-policy.ts, tools/src/scope.ts, tools/src/tools.ts:42-110, tools/src/normalizer.ts:156-162, adapters/claude-code/start.sh:26-76
+- **Issue:** No vulnerability found, and no stop became weaker through `da8e0a5`. The whole change was read again from `380f771`. Checked by reading:
+  - **The fix.** `da8e0a5` changes a static HTML page, one line of a test and two records. It changes no prompt, tool, launcher or setting. From `def4fc3` to `db2c34e`, outside `.aidlc/`, only the two prompts, the manual and two test files changed.
+  - **The manual as a page.** The fix adds text, one table row and one link to `README.md`. It adds no script, form or outside address. The quote marks in the new row are plain text in a cell.
+  - **The manual and the stop.** Its first message now accepts two sources in advance, for the reader's own evidence. That is the analyst's own message, which the prompt allows, and AC-12 and "Risks" in `requirements.md` foresee accepting in advance. The page gives the condition: "when you know where the files came from". The assessment still lists what was accepted. On `main` there was no stop for a source that names no account, so nothing is weaker than before.
+  - **The old stops.** Each stop sentence of `main` about `account` has a successor: the Phase 1 check, the guardrail, "Blocked phase" and "Never resolve a blocker by silently investigating". All 38 phrases of `RULES` are in both prompts; `npm test` on `db2c34e`, exit 0, shows it.
+  - **Trust boundaries, read again.**
+    - **Settings.** They are read once, before the first tool call. Types and sources are matched against fixed lists, and a wrong entry stops the start.
+    - **`start.sh`.** It quotes the values, joins them with commas and exports them. It never evaluates them. The pre-check runs the launcher with input from `/dev/null`.
+    - **Evidence.** A scope comes only from the record's own field. `isStated` turns another type, or a blank type or ID, into unknown, which is `blocked`.
+    - **Fail closed.** Unknown is `blocked`, no configuration is `notCompared`, and a missing policy is the strict one.
+    - **The list.** `statusOf` runs on the real ID before `withListedIds` replaces anything. A log cannot write `idLength` or `leftOut`.
+    - **Parameters and secrets in answers.** No tool has a parameter that reaches the policy; the test of AC-13 lists every parameter. All new fields leave through `json()`.
+  - **Settings left in the shell.** A note, not a finding. `start.sh:63-67` prints the bundle and not the two settings. A `SEC_ACCEPT_UNKNOWN_SCOPE` left in the shell from an earlier case accepts those sources with no line at the start. Every answer then says `accepted`, and the assessment names the server configuration. `design.md`, section 4, chooses this for the demo image. So the acceptance shows in each result and at the end, not at the start.
+  - **Secrets and dependencies.** No secret is in the diff; all IDs are invented. `package.json`, `package-lock.json`, `.github/`, `adapters/claude-code/mcp.json`, `Dockerfile` and `compose.yaml` are unchanged against `main`. `npm audit` on `db2c34e`: 0 vulnerabilities.
+  - **Check results.** `npm run build` exit 0 and `npm test` exit 0 (2,030 of 2,030) on `db2c34e`, macOS, Node 24.15.0. Linux, Node 22.24.0: 2,029 passed, 1 skipped.
+
+  Not confirmed by reading: that a model follows the prompt. That Claude Code passes its whole environment to the tool server; the test in `start-server.test.ts` shows only what the `claude` process receives.
+- **Suggestion:** None.
+- **Status:** open
+
+## F30: No findings — adversarial, sixth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** da8e0a5, whole diff
+- **Issue:** What was checked, and what could not be:
+  - **Trace of `da8e0a5`.**
+    - Three places in `docs/product/manual.html`: the Phase 1 row, the first message with the sentence after it, and the new row under "If something goes wrong". All three: F27, item 1.
+    - The line and its comment at `scope-docs.test.ts:27-28`: the suggestion of F27.
+    - `deployment-record.md:64`: the suggestion of F27.
+    - The dated note at `design.md:179`: F27, item 4.
+    - No hunk is untraced. The word "the" was dropped from the Phase 1 sentence, as part of its rewrite. `db2c34e` changes only the findings file. It adds the line for the fifth pass, the fifth-pass text on the statuses of F21 and F23, and the blocks F25 to F28. It changes no earlier block otherwise.
+  - **The test of the fix.** The manual at `71c1a40` has no "I accept", so the new case fails on the code before the fix. The case takes the first sentence with "I accept" in the page. It must name exactly the sources of the demo bundle that name no account, and the page must declare account `444455556666`. If the sections change order and the new row comes first, the case fails and does not pass by mistake. It does not hold the Phase 1 sentence or the new row.
+  - **Tests.** I found no test that passes with the code removed. The count rose from 2,029 to 2,030: the one new case.
+  - **Criteria.** AC-1 to AC-25 were read against the code and the tests again. I found none unmet.
+  - **Stored results.** `git diff --shortstat` shows 205 files with 205 deleted lines, and `--numstat` shows one for each file. In the four I read, that line is `account` and the added lines are scope fields. `npm test` on `db2c34e`, exit 0, includes the comparison.
+  - **Docs against code.** `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, the adapter and demo guides, both prompts and the deployment record match the code at `db2c34e`. The manual matches in the three places of F27. One row that the fix left is in F31. Read and not touched by the branch: `workflow/README.md`, `evaluation/README.md`, `evidence/demo-incident/README.md` and `compose.yaml`. None describes the old check.
+  - **Records against code.** Entries 12, 14, 17 and 18 of `unattended-stops.md` name code that exists: `withListedIds`, `MAX_LISTED_IDS`, and the limits 10, 24, 20 and 4 in `prompt-preamble.md`. The test counts in `code-complete.md` and `test-results.md` are those of their own time.
+  - **The rest of the change.** Read again from `380f771`: `scope.ts`, `scope-policy.ts`, `tools.ts`, `normalizer.ts`, the backends, `config.ts`, the launcher, the prompts and the tests. Nothing new. The traces of F7, F14, F18, F22 and F26 stand.
+  - **Not confirmed:**
+    - `npm run benchmark` on a commit. It was not run again. Since `def4fc3` no file under `tools/src/` changed except two test files, so the figures in `docs/ARCHITECTURE.md` still describe the server code.
+    - A build or test on the tree merged with `origin/main`. `git merge-tree` shows no conflict.
+    - How the manual looks in a browser, and whether its new link opens the "Evidence scope" section. The link goes to a Markdown file, as the older link to the README does.
+    - The Docker images of the demo, a real session with the new prompt, and the check on GitHub.
+- **Suggestion:** None.
+- **Status:** open
+
+## F31: The manual's row for an account that does not match still assumes one account for all the evidence [minor] [accepted-risk]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/product/manual.html:33
+- **Issue:** `.aidlc/guidance/removing-a-feature.md`, step 2, asks to read each guide in full and to "look for steps, choices and warnings that make sense only if the feature still exists". The line number is by my count; the file has very long lines.
+  1. **The row.** Under "If something goes wrong": "The agent stops and says the account does not match", with the advice "Name the account the evidence comes from, or use the folder with the right logs". On `main` one account stood for the whole bundle, so this was the whole answer. Now each record has its own scope. `da8e0a5` added the row after this one and left this one as it was.
+  2. **Failing state.** No `SEC_SCOPES`. The reader's CloudTrail export holds accounts `444455556666` and `999988887777`, and only the first belongs to the case. The reader sends the manual's first message. The agent stops and names both accounts. The manual offers two ways: name the other account, or change the folder. The first puts the evidence of the other account into the case. The reply that keeps the case narrow, "leave out account 999988887777", is not in the manual. The prompt allows it, and "Risks" in `requirements.md` names it. With `--scope`, naming an account changes nothing, and the manual does not say that a new session is needed.
+  3. **Why minor.** The row is right for a bundle with one account. The agent itself says which replies are possible, and the analyst still decides. `README.md`, "Evidence scope", covers both cases. AC-18 does not name the manual. No stop in the prompt or the server is weaker.
+  4. **`code-review.md`.** It does not exist at `db2c34e`. The accepted risk of F15 and the status of F23 rest on it. The brief says what it will hold. The status of F23 also asks it to name the one reading from the status of F19: an ID of 257 to 1,000 characters is not listed, also when it is the only long one. The brief does not name that point. Not confirmed, because the file is written after this pass.
+
+  Other rules, checked again with no rule broken:
+  - `departures.md`: `requirements.md` has one commit, `5d5426b`. No criterion is narrowed or rewritten.
+  - `unattended.md`: entries 14 and 17 quote the exact text. `da8e0a5` makes no decision that needs an entry.
+  - `secure-defaults.md`: see F29.
+  - `accessibility.md`: the manual is a web page, so the fix was read against it. The new row uses the cells of the other rows, with `data-l`, under headers with `scope="col"`. The new link has text. There is no new control, image or colour. `requirements.md:123` and `design.md:224` say "no user interface changes"; both were written before the review touched the manual. Not confirmed: how the page reads in a browser or a screen reader.
+  - `api-conventions.md`: REST only; `da8e0a5` adds no field.
+  - `lessons-digest.md`: no entries.
+  - `style-guide.md`: 2-space indentation and camelCase are kept.
+  - `docs/product/prd.md`: D-4, principles 3 and 6, SCP-001 to SCP-003, SAF-001, SAF-004 and SAF-005 hold. For WRK-002, no safeguard was removed or weakened.
+  - `.aidlc/context/constitution.md` and `.aidlc/guidance/decisions.md` do not exist.
+- **Suggestion:** One of these:
+  - **Fix it.** Add to the row: "or tell it to leave that account out. If you started with `--scope`, start a new session with the right scopes." It is docs only, so no test can show it. This is a commit outside the instance directory, so steps 6 to 9 of the review skill run again.
+  - **Accept it.** Set this to `accepted-risk`, with the reason that the agent says which replies are possible and that the README covers both cases. `code-review.md` then names the row as not updated.
+
+  In both cases, have `code-review.md` also name the one reading from the status of F19.
+- **Status:** accepted-risk. The row is right for evidence from one account. For several, the agent itself says which replies are possible, and `README.md`, "Evidence scope", covers both cases. `code-review.md` names the row as not updated.
+
+## F32: No pack installed — compliance, sixth pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** n/a

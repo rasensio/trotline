@@ -154,3 +154,11 @@ The autopilot watcher kept this entry on 2026-12-28. Its mark was taken out when
 **Type:** interpretation
 **Why:** the server does not know which scope the analyst left out. A count for each scope in each group could make an answer very long, and a filter by scope is a new parameter that the item does not ask for.
 **Review:** kept 2026-12-28 (kept by the autopilot watcher, not a person)
+
+## 19. Review ends at the release boundary — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "Unattended (`AIDLC_UNATTENDED=1`), when review follows testing: this is the release boundary."
+**Decided:** the review phase is complete, and the session ends. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** whatever runs the agent owns the pull request, the merge and the release.
