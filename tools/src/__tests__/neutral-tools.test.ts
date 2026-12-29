@@ -8,35 +8,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { registerTools } from "../tools.js";
 import type { Json } from "./aws-convert.js";
+import { LONG, SHORT, vendorsIn } from "./vendor-names.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-tools/AC-${n}`).join(", ");
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
-
-/** Found anywhere in a text, also with a blank, hyphen or underscore between the parts. */
-const LONG = [
-  "Amazon", "Cloud Trail", "Guard Duty", "Route 53", "Cloud Watch", "Security Hub", "Dynamo DB", "Lambda", "Bedrock",
-  "Okta", "Microsoft", "Azure", "Office 365", "Google", "Elastic", "Splunk", "Crowd Strike", "Snowflake",
-];
-/** Found as whole words only, because they are also parts of common words, as in "central". */
-const SHORT = ["AWS", "VPC", "S3", "EC2", "IAM", "STS", "KMS", "RDS", "Entra", "GCP", "M365", "TTC"];
-
-const longNames = LONG.map((name) => ({ name, pattern: new RegExp(name.split(" ").join("[\\s_-]*"), "i") }));
-
-/** The words of a text, and of the names in it: "awsRegion" and "s3_access" have two each. */
-const wordsOf = (text: string): Set<string> =>
-  new Set(
-    text
-      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
-      .toLowerCase()
-      .split(/[^a-z0-9]+/),
-  );
-
-function vendorsIn(text: string): string[] {
-  // As written too, because a change of case can also be inside a name, as in "GuardDuty".
-  const words = new Set([...wordsOf(text), ...text.toLowerCase().split(/[^a-z0-9]+/)]);
-  return [...longNames.filter(({ pattern }) => pattern.test(text)).map(({ name }) => name), ...SHORT.filter((name) => words.has(name.toLowerCase()))];
-}
 
 /** Every text of a schema that a client reads: names and descriptions of filters, and the values they accept. */
 function textsOf(schema: Json, where: string): [where: string, text: string][] {

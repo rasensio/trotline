@@ -32,6 +32,15 @@ Do not edit `adapters/claude-code/prompt.md` by hand. Its sources are the files 
 `./adapters/claude-code/compose-prompt.sh` and commit both. `npm test` fails when the
 prompt is out of date.
 
+The files in `workflow/guidance/` are not a part of the prompt. After changing one, run
+`npm run reference:update`, because `list_sources` returns it.
+
+## Safeguards of the workflow
+
+`docs/workflow-safeguards.md` lists each rule that limits the agent or makes it stop. When you
+change the words of one in `workflow/` or in the preamble, change its entry too, and check that
+the new words are not weaker. `npm test` fails when they differ.
+
 ## Safety
 
 - Keep the investigation tools read-only. The tool server reads local files only: never

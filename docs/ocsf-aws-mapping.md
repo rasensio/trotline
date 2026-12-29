@@ -669,6 +669,7 @@ takes no filter. `sources` has an entry for each of the five logs and one for
 | `sources[].records`, `sources[].types`, `sources[].types[].type`, `sources[].types[].records` | None | Only for the snapshot: its records, and how many there are of each type that it has. |
 | `sources[].missingTypes` | None | Only for the snapshot: the types whose key is not in `account-state.json`. A key with an empty list is there. |
 | `sources[].scopes`, `sources[].scopes.found[].scope`, `sources[].scopes.found[].scope.type`, `sources[].scopes.found[].scope.id`, `sources[].scopes.found[].scopeStatus`, `sources[].scopes.found[].records`, `sources[].scopes.found[].idLength`, `sources[].scopes.leftOut` | None | The scopes of this source, at most ten. See "Where evidence comes from". |
+| `guidance[].vendor`, `guidance[].sources`, `guidance[].text` | None | Advice of this project for the sources of one vendor, whole, from a file under `workflow/guidance/`. `sources` names those that are `available` or `failed`. Left out when the vendor has none. When the file cannot be read, `notRead` says so in place of `text`. |
 
 A value that a source does not know is `not known`, which is never zero.
 

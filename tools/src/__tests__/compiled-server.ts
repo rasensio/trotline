@@ -13,6 +13,7 @@ const COPIED = [
   "catalog",
   "bin",
   "adapters",
+  "workflow",
   "evidence/sample-incident",
   "evidence/demo-incident",
   "package.json",

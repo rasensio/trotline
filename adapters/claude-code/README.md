@@ -107,3 +107,6 @@ changing any of them, regenerate it and commit the result:
 ```
 
 Do not edit `prompt.md` by hand; the compose step overwrites it.
+
+The advice for AWS sources in `workflow/guidance/` is not a part of `prompt.md`. The agent gets it
+from `list_sources` when the evidence has AWS sources, so a change of it needs no new `prompt.md`.

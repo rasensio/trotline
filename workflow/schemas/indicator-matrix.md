@@ -33,5 +33,5 @@ re-evaluated as new evidence emerges.
 | Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |
 |-----------|------|-------------------------|----------------|----------------|----------|
 | Source IP | source-ip | CI/CD runners in 10.0.1.0/24 | 198.51.100.42 (external hosting) | confirmed-unauthorized | Phase 2 baseline; no legitimate use of external IPs by this identity |
-| User agent | user-agent | aws-cli/2.x on Linux (CI runner) | Boto3 on Linux, non-CI | suspicious | Phase 2 baseline; different tooling than the identity's norm |
-| API pattern | api-pattern | S3 put, deploy actions | IAM CreateUser, AttachUserPolicy | confirmed-unauthorized | CI/CD identity performing IAM administration |
+| User agent | user-agent | The vendor's command line tool on Linux (CI runner) | A script library on Linux, non-CI | suspicious | Phase 2 baseline; different tooling than the identity's norm |
+| API pattern | api-pattern | Upload files, deploy actions | Create user, attach a policy to a user | confirmed-unauthorized | CI/CD identity performing administration of users and permissions |
