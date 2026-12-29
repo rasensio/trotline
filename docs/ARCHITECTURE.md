@@ -57,7 +57,9 @@ not the foundation.
    Events are compact, and a long result comes in parts: see [Compact results](#compact-results).
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
-5. `catalog_lookup` resolves observed events to techniques/tactics, always with current IDs.
+5. `catalog_lookup` resolves observed events to techniques/tactics. A revoked technique ID is replaced
+   by the current one. The AWS-only techniques are returned as they are in `ttc.json`, so the parent
+   or tactic name of one can be out of date.
 6. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.
 

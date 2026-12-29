@@ -107,5 +107,5 @@
 **Instruction:** "make the docs update step 4 of the deployment skill describes"
 **Decided:** corrected "85 techniques" in `docs/product/architecture.html`, with a test. AC-21 does not name this page.
 **Type:** interpretation
-**Why:** this change made the text untrue, and earlier items kept this picture up to date. To switch, revert the commit that names this entry.
+**Why:** this change made the text untrue, and earlier items kept this picture up to date. To switch, change that line of the page back and remove the test "draw the catalog with its present size" from `catalog-data.test.ts`. Do not revert the whole commit: it also holds the release plan.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)

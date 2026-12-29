@@ -201,7 +201,8 @@ are left for the last part.
 
 `before-neutral-names/` holds what the same queries, and the tour in `demo/`, answered before
 the tools and filters got neutral names: the record IDs, counts and groups. A test translates
-each old query to the names of today and compares. No command writes these files again, and
+each old query to the names of today and compares. It leaves out the `catalog_lookup` query for a
+tactic, whose answer changed on purpose with ATT&CK 20.2: `catalog-lookup.test.ts` checks that. No command writes these files again, and
 nobody should edit them: they prove that the rename lost no record.
 
 ### Answers from before the compact results
@@ -209,7 +210,8 @@ nobody should edit them: they prove that the rename lost no record.
 `before-compact-results/answers.json` holds what the same queries answered before the search tools
 left the original record out: a digest of each event, and the length of each answer, also at the
 first stored results (commit `2f52fad`). A test compares, so it proves that the events are the same
-and that no answer got longer. No command writes this file again either, and nobody should edit it.
+and that no answer got longer. It leaves out the `catalog_lookup` queries for an event and a tactic,
+for the same reason. No command writes this file again either, and nobody should edit it.
 
 ## Adding a scenario
 

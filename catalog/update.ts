@@ -16,6 +16,8 @@ import type { AttackSource } from "./types.js";
 /** Relative to the root of this repository. */
 const DATA_FILE = "catalog/attack.json";
 const TIME_LIMIT_MS = 5 * 60 * 1000;
+/** Version 20.2 has 55 MB. The checksum is compared only when the whole download is in memory. */
+const SIZE_LIMIT_MB = 200;
 const UNCHANGED = "The catalog was not changed.";
 
 /** The text of an error, with its cause: `fetch` says only "fetch failed" and has the reason there. */
@@ -24,11 +26,22 @@ function reasonOf(error: unknown): string {
   return cause instanceof Error && cause.message ? `${message} (${cause.message})` : message;
 }
 
+async function readBody(response: Response): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of response.body ?? []) {
+    size += chunk.length;
+    if (size > SIZE_LIMIT_MB * 1024 * 1024) throw new Error(`it is larger than ${SIZE_LIMIT_MB} MB`);
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 async function download(url: string, get: typeof fetch): Promise<Buffer> {
   let status: number;
   try {
     const response = await get(url, { signal: AbortSignal.timeout(TIME_LIMIT_MS) });
-    if (response.ok) return Buffer.from(await response.arrayBuffer());
+    if (response.ok) return await readBody(response);
     status = response.status;
   } catch (error) {
     throw new Error(`The download failed: ${reasonOf(error)}. ${UNCHANGED}`);
@@ -44,7 +57,10 @@ export interface UpdateOptions {
 
 /** Writes catalog/attack.json under `root`, or throws and changes nothing. */
 export async function updateCatalog({ root = ".", source = ATTACK_SOURCE, get = fetch }: UpdateOptions = {}): Promise<void> {
-  if (!existsSync(join(root, "catalog"))) throw new Error("The folder catalog was not found. Run this from the repository root.");
+  // dist/ has a folder catalog too, and a file written there would hide the real one from load.ts.
+  if (!["catalog", "package.json"].every((name) => existsSync(join(root, name)))) {
+    throw new Error("This is not the root of the repository. Run this from the repository root.");
+  }
 
   const bytes = await download(source.url, get);
   const checksum = createHash("sha256").update(bytes).digest("hex");

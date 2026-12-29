@@ -95,6 +95,7 @@ describe("the command", () => {
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "trotline-catalog-"));
     mkdirSync(join(root, "catalog"));
+    writeFileSync(join(root, "package.json"), "{}");
     file = join(root, "catalog/attack.json");
     writeFileSync(file, OLD);
   });
@@ -163,6 +164,22 @@ describe("the command", () => {
     mkdirSync(join(file, "in-the-way"), { recursive: true });
     await expect(updateCatalog({ root, source: sourceFor(text), get: answering(text) })).rejects.toThrow("catalog/attack.json could not be written");
     expect(readdirSync(join(root, "catalog"))).toEqual(["attack.json"]);
+  });
+
+  it("stops a download that is too large (code-review F2, 20261227-attack-catalog)", async () => {
+    const megabyte = new Uint8Array(1024 * 1024);
+    let left = 201;
+    const body = new ReadableStream({ pull: (stream) => (left-- > 0 ? stream.enqueue(megabyte) : stream.close()) });
+    await expectUnchanged(
+      updateCatalog({ root, get: (async () => new Response(body)) as typeof fetch }),
+      "The download failed: it is larger than 200 MB. The catalog was not changed.",
+    );
+  });
+
+  it("stops in dist, which has a folder catalog too (code-review F3, 20261227-attack-catalog)", async () => {
+    const text = JSON.stringify(bundleOf());
+    rmSync(join(root, "package.json"));
+    await expectUnchanged(updateCatalog({ root, source: sourceFor(text), get: answering(text) }), "Run this from the repository root.");
   });
 
   it("stops outside the repository", async () => {

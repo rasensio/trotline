@@ -2,7 +2,8 @@
  * Answers questions about techniques: by ID, by recorded event and by tactic.
  *
  * `catalog_lookup` and `npm run catalog:list` both use this, so they always agree. A revoked ID is
- * never returned as current: its replacement is, with `idChanged`.
+ * never returned as current: its replacement is, with `idChanged`. An AWS-only entry is returned as it
+ * is in ttc.json, so its `parentId` can be a revoked ID.
  */
 
 import { loadCatalog } from "./load.js";

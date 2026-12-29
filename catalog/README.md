@@ -46,7 +46,7 @@ project do not, and the tool server cannot start it.
 
 | Question | Answer |
 |---|---|
-| ID of an active technique | The official name, tactics, description and page, with the AWS events and guidance when `ttc.json` has any |
+| ID of an active technique | The official name, tactics, description and page, with the AWS events and guidance when `ttc.json` has any. The longer AWS description in `ttc.json` is not returned |
 | Revoked ID | The technique that is active today. `idChanged` names both IDs: `T1562.008` gives `T1685.002` |
 | Deprecated ID | No technique. `note` says that there is no official replacement, and `deprecated.suggestions` lists what MITRE's text suggests, if anything |
 | AWS-only ID | The entry of `ttc.json` as it is |
