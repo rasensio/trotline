@@ -42,3 +42,20 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 6. The test of the record is written in the testing phase — record-test-later
+
+**Source:** `requirements.md`, AC-5
+**Instruction:** "`test-results.md` records the version of Claude Code, the command and what it showed. A test checks that this record exists and has those three parts."
+**Decided:** `start-record.test.ts` is written in the testing phase together with the record (task T5). Implementation defers T5 with that reason.
+**Type:** interpretation
+**Why:** the record is made in the testing phase, so an earlier test would make `npm test` fail for all of implementation. What is tested does not change. To switch, write the test in implementation and let it skip while there is no record.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 7. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
