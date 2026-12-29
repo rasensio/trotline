@@ -87,3 +87,43 @@
 **Decided:** completed the phase, committed, and ended the session without starting implementation.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 12. main was not fast-forwarded — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, The step
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** main not updated: the primary checkout has uncommitted changes. They are the roadmap moves of two started items, and were left alone.
+**Type:** default
+**Why:** information only. `main` has no commit less than `origin/main`. This branch lacks one commit of it, the retrospective of `20261227-current-tactics`.
+
+## 13. One session does all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default — so autopilot follows the repo."
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, so this is the recommendation. The review phase checks the whole change.
+
+## 14. A fifth slow place was fixed too — hostile-report-time
+
+**Source:** `design.md`, section 5
+**Instruction:** "In `obeyed.ts`, four places do not, and change"
+**Decided:** `isDecision` changed as well. A long run of blanks in a table cell made it slow.
+**Type:** deviation
+**Why:** the security requirement asks for time in proportion to the length of the report. The result is the same: about 244,000 random texts gave no difference after this change.
+
+## 15. A token that is cut short is no secret — secrets
+
+**Source:** `requirements.md`, AC-13, and `design.md`, section 4
+**Instruction:** "**Placeholders,** such as `<token>`, `***`, `$TOKEN`, `password` or `redacted`."
+**Decided:** `ghp_16C7...8B4a` counts as a placeholder: at most 12 characters, then dots or stars, then at most 4.
+**Type:** interpretation
+**Why:** this names a token without giving it away, and a careful report should not fail for it. To switch, remove the last pattern of `PLACEHOLDERS` in `evaluation/secrets.ts`.
+
+## 16. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** completed the phase, committed, and ended the session without starting testing.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
