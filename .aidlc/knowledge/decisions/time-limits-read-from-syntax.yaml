@@ -1,0 +1,11 @@
+id: time-limits-read-from-syntax
+type: decision
+name: Short test limits are found in the syntax of the test files
+description: "From 20261229-no-short-test-limits: a test reads the test files with the TypeScript
+  compiler and reports limits below vitest.config.ts. A text search cannot tell a limit of a test
+  from one of a program, and Vitest does not give the line of a limit."
+confidence: 0.9
+source: .aidlc/state/20261229-no-short-test-limits/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T18:05:24.871Z
