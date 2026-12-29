@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { connect } from "../../../evaluation/reference-results.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { EVENT_CLASSES } from "../event-classes.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
@@ -342,6 +343,32 @@ describe("what was searched", () => {
 
     const { buckets } = await group(DEMO, { mode: "actor", actor: "vendor.support" }, readScopePolicy(declared));
     expect(buckets.reduce((sum: number, { blocked = 0 }: Json) => sum + blocked, 0)).toBe(40);
+  });
+});
+
+describe("the list of scopes", () => {
+  it("has none of a source that a filter leaves out, and the descriptions say so (code-review F19 of 20261227-neutral-tools)", async () => {
+    const folder = folderWith({
+      "cloudtrail-mgmt": [call("2026-08-28T12:00:00Z")],
+      "dns-queries": [lookup("2026-08-28T12:00:01Z", { account_id: "999999999999" })],
+    });
+    const ids = ({ scopes }: Json) => scopes.found.map(({ scope }: Json) => scope.id).sort();
+    const actor = "arn:aws:iam::111122223333:user/ana";
+    expect(ids(await search(folder))).toEqual(["111122223333", "999999999999"]);
+    expect(ids(await search(folder, { actor }))).toEqual(["111122223333"]);
+    expect(ids(await group(folder, { mode: "actor" }))).toEqual(["111122223333"]);
+    // A filter that every class has hides no scope.
+    expect(ids(await search(folder, { contains: "nothing holds this" }))).toEqual(["111122223333", "999999999999"]);
+
+    const client = await connect("sample-incident");
+    const { tools } = await client.listTools();
+    await client.close();
+    const described = Object.fromEntries(tools.map(({ name, description }) => [name, description]));
+    for (const name of ["evidence_search", "evidence_aggregate"]) {
+      expect(described[name]).toContain("every scope in each searched source as a whole, but none of a source that is not in `searched`");
+      expect(described[name]).not.toContain("in the whole source, whatever the filters");
+    }
+    expect(described.dns_search).toContain("every scope in the whole source, whatever the filters");
   });
 });
 

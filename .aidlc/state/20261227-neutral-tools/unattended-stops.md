@@ -146,15 +146,16 @@
 
 ## 18. The prompt still calls `evidence_search` a CloudTrail search — prompt-wording
 
-**Source:** code-review F6, F14 and F15; `requirements.md`, AC-20; `roadmap-item.md`, "Out of scope"
+**Source:** code-review F6, F14, F15 and F19; `requirements.md`, AC-20; `roadmap-item.md`, "Out of scope"
 **Instruction:** "No other wording changes, and every stop and rule stays." and "Prompt wording, beyond the tool names it must use to keep working."
 **Decided:** the prompt keeps its wording, as agreed. The reviewer's finding is correct, and a person decides whether to widen AC-20. What is outdated or missing:
 
 - `workflow/system-prompt.md` says "search CloudTrail events" for `evidence_search`, which now covers seven classes.
 - `adapters/claude-code/prompt-preamble.md` says "to size CloudTrail queries first" for `evidence_aggregate`, which covers them too.
 - `workflow/system-prompt.md` describes `coverage` for one source. The two event tools give a list with an entry for each source.
+- `workflow/system-prompt.md`, "Evidence scope", says that `scopes.found` has each scope "in the whole source, whatever your filters". In the two event tools, a filter can leave a source out, and its scopes with it (code-review F19). Phase 1 still tells the agent to read the scopes of each evidence tool.
 - The prompt does not mention `classes`, `searched` or `notSearched`, or that a group can count one action from two logs.
 
 **Type:** open-question
-**Why:** to correct the prompt changes what was agreed, which only a person may do. The risk is that the agent takes a count over all logs for a count of API calls. The descriptions of the tools, which the agent also gets, state all four points. One session was run, in `test-results.md`, and it reported them correctly, but all its searches had `actor`. A search or count without it was not tried.
+**Why:** to correct the prompt changes what was agreed, which only a person may do. The risk is that the agent takes a count over all logs for a count of API calls. The descriptions of the tools, which the agent also gets, state all five points. One session was run, in `test-results.md`, and it counted the actions of one person correctly, but all its searches had `actor`. A search or count without it was not tried.
 **To switch:** amend AC-20, correct the points above, run `adapters/claude-code/compose-prompt.sh`, and add a test to `neutral-prompts.test.ts`. This is the recommendation, because it is a small change and the prompt is wrong until then. The alternative is to wait for `20261227-neutral-workflow`. That item is in the backlog behind two others, and its criteria do not cover the preamble or ask the prompt to describe the search over all classes, so they would need both.

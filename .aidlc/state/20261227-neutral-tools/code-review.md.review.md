@@ -216,3 +216,106 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F18: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..c2e1a5c)
+- **Issue:** The whole change was read again from the merge base, against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **F1 stays fixed.** `classes` in `tools/src/tools.ts` still carries `.max(EVENT_CLASSES.length)`, and the case in `strict-arguments.test.ts` that cites "code-review F1 of 20261227-neutral-tools" accepts seven names and refuses eight for both tools.
+  - **Trust boundaries.** They are the ones F2 names. aafd13f changes `docs/ARCHITECTURE.md` and records only, and c2e1a5c changes only `code-review.md.review.md`, so neither adds a boundary.
+  - **Scope authorization.** Statuses are still given only in `tools.ts`, through `policy.statusOf(source, scope)`. No tool has an argument that changes one. Each event of a search over several sources gets the status of its own source.
+  - **Secrets.** Every answer still leaves through `json()` and every error through `withoutSecrets`. No secret was found in the diff or in the stored JSON sampled again.
+  - **Dependencies.** `git diff --stat main...HEAD` is empty for `evidence/`, `package.json`, the lock file and `.github`. `npm audit` on b1a0888 reports 0 vulnerabilities, and the dependencies have not changed since.
+  - **Not new, not from this change.** The string filters (`actor`, `operation`, `contains` and the others) have no maximum length. They had none on `main` under their old names.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: The descriptions of the two event tools say `scopes.found` covers the whole source whatever the filters, and a filter can leave a source out [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/tools.ts, the constant `SCOPES` (lines 191-195) as used in the descriptions of `evidence_search` and `evidence_aggregate`; the helper `searched` (lines 242-256); README.md, "Evidence scope"
+- **Issue:** `SCOPES` says "`scopes.found` lists every scope in the whole source, whatever the filters". It was written when each tool read one source, and all seven evidence tools still share it. For `evidence_search` and `evidence_aggregate` the sentence no longer holds.
+  - `searched` passes to `scopesField` only the sources that `backend.selectClasses(query, mode)` keeps.
+  - A filter that a class lacks leaves its source out. So does `classes`, and so does a `mode` the class has no field for. A search by `actor`, for example, leaves out DNS lookups and network connections, and `scopes.found` then has no entry for the scopes of those two logs.
+  - So for these two tools the list depends on the filters. An agent that reads the description takes one filtered answer as the full list of accounts in the evidence, and can miss an account that is `outOfScope` or `blocked` in a log the filter left out.
+  - The harm is limited. No event comes back from a source that was left out, each returned event has its own `scopeStatus`, and `notSearched` names what was left out. No answer is wrong; the description claims more than the answer gives.
+  - `COVERAGE` got a variant for these tools, `COVERAGE_OF_EACH`, which says "of a searched source". `SCOPES` did not. The README repeats the sentence for all tools.
+  - Unconfirmed by a test: no test asserts what the description says about `scopes.found`. `npm test` on aafd13f exits 0 (2186 of 2186) with the sentence as it is.
+  - The same sentence is in `workflow/system-prompt.md`. That is prompt wording, which AC-20 keeps out of an unattended run, so it belongs with F6 and entry 18.
+- **Suggestion:** Give the two event tools their own text, as was done for `coverage`: `scopes.found` lists every scope of each searched source, whatever the other filters, and a source in `notSearched` is not in it. Correct the README sentence in the same commit. Add a test citing `code-review F19`: with a bundle whose DNS log has a scope the other logs lack, a search by `actor` does not list that scope, and the description of both tools says "searched". Tell the person who answers entry 18 that the prompt has the same sentence.
+- **Status:** open
+
+## F20: No findings — adversarial, beyond F19 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 23 commits, 266 files; aafd13f against F12
+- **Issue:** What was checked:
+  - **F3 and F4 stay fixed.** The assertion in `answer-size.test.ts` and the throwing `levelFor` with its case in `before-neutral-names.test.ts` are as F13 describes.
+  - **F12 is fixed.** aafd13f changes "Large bundles" in `docs/ARCHITECTURE.md`.
+    - The table now gives 5.6 seconds to load and 0.54 seconds for the slowest search, `evidence_aggregate` with `mode` `sourceIP` over all classes, at 1.1 GB.
+    - The text says five runs were measured and gives the range of the other four: 5.3 to 5.8 seconds, 0.28 to 0.31 seconds.
+    - The sentence that searches over all classes were faster is gone.
+    - The copies in `code-complete.md` and `test-results.md` were corrected in the same commit.
+    - The figures match the five runs in the brief. The status line gives the reason no test was added, and it holds.
+    - A small point: the suggestion asked for the commit the run was on, and the document does not name it. The brief does: 4a099f7.
+  - **Check results.**
+    - macOS, Node 24.15.0: `npm run build` exit 0 and `npm test` exit 0, 2186 of 2186, on the content of aafd13f, run just before the commit.
+    - Linux, Node 22.24.0, fresh clone of 4a099f7: `npm ci`, build and tests exit 0, 2185 passed and 1 skipped.
+    - Unconfirmed on c2e1a5c for Linux: the run was not repeated. `git diff 4a099f7 c2e1a5c --stat` shows only `docs/ARCHITECTURE.md` outside `.aidlc/state/20261227-neutral-tools/`, so no source or test differs. `npm test` in the `node:22` container on c2e1a5c settles it.
+  - **Criteria.** AC-1 to AC-27 were read against the code a third time. The paths traced by hand:
+    - `selectClasses` against the table of AC-10.
+    - `isMatch` for each filter.
+    - The order of events: a time is a number or absent, never `NaN`, and the sort is stable.
+    - `aggregateEvents`: the status of each source and scope, and the split of a group in `sources`.
+    - `knownScopes`: one account in two logs counts once.
+    - `listFindings`: the order by level and then score, and `unknownSeverityLeftOut`.
+    - `KIND_OF` for the five resource types.
+  - **Stored answers.** Sampled again in both bundles for `evidence_search`, `evidence_aggregate`, `inventory_search` and `list_findings`. They agree with the code. `git log` still shows only 6b122ea for `evaluation/before-neutral-names/`.
+  - **`main`.** It is one commit ahead of the merge base, at 0630095, which changes only `.aidlc/guidance/lessons.md` and a retrospective. Step 1 of `deployment-record.md` says so correctly.
+  - **Hunk tracing.** Each hunk of aafd13f traces to F12, F14 or F15. c2e1a5c holds the second-pass findings and four status lines. No untraced hunk.
+  - **Small points, not defects.**
+    - `design.md` still shows `classes` without `.max(...)`. The code and the test have it.
+    - `docs/ARCHITECTURE.md` still says in one place that records "still answer in the AWS shape" and that a later stage removes it. That describes the raw records, not the tool answers, and could say so.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature, departures and unattended rules; aafd13f against F14 and F15; entry 18 of unattended-stops.md
+- **Issue:** What was checked:
+  - **F7 and F8 stay fixed.** As F16 says. README.md, in the passage on `coverage.notParsed`, says the two event tools give a list with an entry for each source. `deployment-record.md` lists the changes to the shape of an answer and points to the two sections of `docs/ocsf-aws-mapping.md`.
+  - **F14 is fixed.**
+    - `deployment-record.md` now names the outdated prompt among the differences people will notice.
+    - It has a step "Wait for a person to answer entry 18" before the merge.
+    - Its checklist says "Deferred tasks | none in `tasks.md`. Open: the prompt wording, entry 18".
+    - F6 is `open`, with a status line that says it is correct and waits for a person.
+    - A small point: the status of F14 names aafd13f, and the change of F6's status landed in c2e1a5c (`git diff aafd13f c2e1a5c`). The records were corrected in aafd13f.
+  - **F15 is fixed.** Entry 18 now names everything F6 lists, says what the one session did and did not try, and says what `20261227-neutral-workflow` covers.
+  - **The facts of entry 18, checked against the files.**
+    - `workflow/system-prompt.md` line 16 describes `evidence_search` as searching CloudTrail events. Correct.
+    - `adapters/claude-code/prompt-preamble.md` line 36 says "to size CloudTrail queries first". Correct.
+    - `workflow/system-prompt.md` lines 45 to 51 describe `coverage` as the counts of one source. Correct.
+    - Neither prompt names `classes`, `searched` or `notSearched`, or says that two logs can record one action. Correct: both were read in full.
+    - The tool descriptions say all four. Correct: `CLASSES` and `COVERAGE_OF_EACH` in `tools/src/tools.ts`.
+    - All three calls of the session in `test-results.md` had `actor`. Correct.
+    - `20261227-neutral-workflow` is in the backlog and depends on `compact-results` and `list-sources`. Its AC-1 does not cover the preamble, and none of its criteria asks for the search over all classes. Correct.
+    - The type `open-question` with "To switch" is what `.aidlc/resources/rules/unattended.md` asks. Leaving the criterion alone is what `.aidlc/resources/rules/departures.md` asks.
+    - One sentence is slightly generous: that the session reported the results correctly. The session had no occasion to read a `coverage` list for several sources. The next sentence of the entry says what the session did not try, so a reader is not misled.
+  - **F6.** Still correct, still `major`, and rightly left to a person. The merge must wait for the answer to entry 18, as the release plan now says. F19 adds one sentence of the prompt to what that person should see.
+  - **removing-a-feature.** As F16 says. The leftover behaviour is F6, and one description that outlived its meaning is F19.
+  - **secure-defaults.** See F18.
+  - **accessibility, api-conventions, lessons-digest.** As F9 says. Nothing since the second pass touches a page or an endpoint, and the digest is still a stub.
+  - **Style guide.** 2-space indentation and camelCase throughout.
+  - **Constitution and decision register.** There is neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F22: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open

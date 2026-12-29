@@ -768,7 +768,8 @@ and `account-state.json` name none.
   at most 20 entries, always with the largest of each status, and `scopes.leftOut` counts the rest.
   An ID of more than 256 characters is not listed, and neither are the longest ones when all IDs
   together have more than 1,000. Such an entry keeps its status, `idLength` gives the length, and `scopes.leftOut`
-  counts it too.
+  counts it too. `evidence_search` and `evidence_aggregate` list the scopes of the sources in
+  `searched`, and none of a source that `classes` or another filter leaves out.
   Without `idLength`, the ID is text of the log.
 - Two scopes are equal when the type and the whole ID are the same. Letter case does not count, and
   neither do spaces and tabs at the ends. A letter that only looks like another one, and a character

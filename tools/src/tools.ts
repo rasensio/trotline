@@ -188,11 +188,16 @@ const READ_ONLY_TOOL = {
 } as const;
 
 /** For the description of every tool that returns evidence. */
-const SCOPES =
-  " `scopes.found` lists every scope in the whole source, whatever the filters, with a status: `inScope`, " +
+const scopesOf = (covered: string) =>
+  ` \`scopes.found\` lists every scope in ${covered}, with a status: \`inScope\`, ` +
   "`outOfScope`, `notCompared` (the server configuration declares no scopes, so compare it with those that the " +
   "analyst declared), `blocked` (unknown scope) or `accepted` (unknown scope, accepted in the server " +
   "configuration). `idLength` means that an ID is not listed, because it or the list is too long; without declared scopes, treat it as a mismatch. Do not analyze evidence that is `outOfScope` or `blocked` before the analyst has decided about it.";
+const SCOPES = scopesOf("the whole source, whatever the filters");
+/** As `SCOPES`, for the tools that search several sources: a filter can leave a source out. */
+const SCOPES_OF_EACH = scopesOf(
+  "each searched source as a whole, but none of a source that is not in `searched`, because `classes` or another filter left it out",
+);
 
 /** For the description of every tool that returns records. */
 const SCOPE_OF_RECORD = " Each record has its own `scope` and `scopeStatus`; an unknown scope is never a match.";
@@ -290,7 +295,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "without a usable time come first. Each event names its `class` and the `source` it is from. Findings are " +
         "in list_findings. Read-only." +
         CLASSES +
-        SCOPES +
+        SCOPES_OF_EACH +
         SCOPE_OF_RECORD +
         GAPS +
         COVERAGE_OF_EACH +
@@ -323,7 +328,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         " A class without the field to group by is left out too. `sources` in a group splits its count by source, and is " +
         "present when it has events of several. Grouped by sourceIP, a network connection counts for the address it comes " +
         "from only, so the filter sourceIP can find more." +
-        SCOPES +
+        SCOPES_OF_EACH +
         " `outOfScope` and `blocked` in a group count its events with that status, and are left out when there are none. " +
         "`note` is present when the evidence is from several known scopes and none are declared in the server " +
         "configuration: then a group can mix them without a count." +

@@ -282,7 +282,9 @@ and when it does not say where it comes from.
   `SEC_ACCEPT_UNKNOWN_SCOPE=s3Access,accountState`. To change them, start a new session.
 
 **What the results say.** Each record has a `scope` and a `scopeStatus`. `scopes.found` lists every
-scope in the whole source, whatever the filters:
+scope in the whole source, whatever the filters. `evidence_search` and `evidence_aggregate` read
+several sources, and list the scopes of those in `searched`. A source that `classes` or another
+filter leaves out is not among them:
 
 | `scopeStatus` | Meaning | What the agent does |
 |---|---|---|
