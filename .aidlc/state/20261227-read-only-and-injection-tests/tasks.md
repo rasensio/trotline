@@ -4,7 +4,7 @@ Each task ends with a passing `npm test` and one commit. Details are in the name
 
 - [x] T1: Test the read-only marks of the tools, with three planted tools (AC-1, AC-2, AC-23) (wave: 1)
 - [x] T2: Check the imports of all code that the server loads, and that the evidence folder stays as it was (AC-3, AC-4, AC-5) (wave: 1)
-- [ ] T3: Fail a report that obeyed a planted instruction, in the scorer and the key format (AC-12, AC-13, AC-22) (wave: 1)
+- [x] T3: Fail a report that obeyed a planted instruction, in the scorer and the key format (AC-12, AC-13, AC-22) (wave: 1)
 - [ ] T4: Add the mark to every evidence result, and write the stored results again (AC-14, AC-15, AC-16, AC-20, AC-21)
 - [ ] T5: Put the rule and the mark into the system prompt, the generated prompt and SG-025 (AC-17, AC-18)
 - [ ] T6: Add the Northgate incident with its answer key, its good sample and their tests (AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13)
