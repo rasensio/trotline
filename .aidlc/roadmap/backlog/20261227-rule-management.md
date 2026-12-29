@@ -12,7 +12,7 @@ history:
 requirements: [DET-005, DET-006]
 milestone: stage-7
 run: autopilot
-priority: 39
+priority: 36
 ---
 # Silence rules and show how they perform
 

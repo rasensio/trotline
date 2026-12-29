@@ -12,7 +12,7 @@ history:
 requirements: [EVL-007]
 milestone: stage-4
 run: autopilot
-priority: 15
+priority: 12
 ---
 # Add an optional review of the agent's reasoning
 

@@ -1,0 +1,16 @@
+id: test-time-limits-check
+type: module
+name: Check for short limits of tests
+description: time-limits.ts reads the syntax of the test files that vitest.config.ts includes and
+  reports a limit of a test, group or setup function below testTimeout or hookTimeout, when it is
+  written as a number or as a constant of the same file. It covers a number after the function, the
+  timeout option and vi.setConfig. Other forms are not reported, and code-complete.md of
+  20261229-no-short-test-limits lists them. It fails when a common limit is missing. A new way of
+  Vitest to give a limit needs one more case in it.
+confidence: 0.9
+source: tools/src/__tests__/time-limits.ts
+author: Rodrigo Asensio
+tags:
+  - tests
+  - time-limit
+lastVerified: 2026-12-29T18:10:20.022Z
