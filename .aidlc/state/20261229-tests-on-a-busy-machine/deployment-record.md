@@ -40,9 +40,9 @@ There is nothing else to monitor. If a run says that its time limit was reached,
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests on this branch, macOS, Node 24.15.0 | pass, 2,497 tests on `6883aac`, `test-results.md` |
-| Build and tests on a trial merge with `main` at `161bcd8` | pass, 2,501 tests in 69 files, with `6883aac` |
-| Five full runs under load | pass, again on `6883aac`, `test-results.md` |
+| Build and tests on this branch, macOS, Node 24.15.0 | pass, 2,498 tests on `0c83a55`, `test-results.md` |
+| Build and tests on a trial merge with `main` at `161bcd8` | pass, 2,502 tests in 69 files, with `0c83a55` |
+| Five full runs under load | pass, again on `0c83a55`, `test-results.md` |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | Build and tests on Linux with Node 22 | not run; needs the pull request |

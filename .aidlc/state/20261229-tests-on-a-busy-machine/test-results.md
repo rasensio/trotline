@@ -74,24 +74,27 @@ No fault was found. Two limits of the solution are worth knowing:
 
 ## After the review
 
-Commit `6883aac` changed `tools/run-tests.mjs`, `tools/run-limit.mjs` and two test files, and added two tests. So the checks were repeated on it, on the same laptop and day.
+Commits `6883aac` and `0c83a55` changed `tools/run-tests.mjs`, `tools/run-limit.mjs` and two test files, and added three tests. So the checks were repeated on `0c83a55`, on the same laptop and day.
 
 - **Build, `tsc --noEmit` and `npm audit`:** pass.
-- **AC-1:** five full runs of `npm test` in a row passed. Beside them ran 24 processes that only used the processor, other work on the laptop, and for part of the time the tests of a trial merge with `main`.
+- **AC-1:** five full runs of `npm test` in a row passed. Beside them ran 36 processes that only used the processor, other work on the laptop, and for part of the time the tests of a trial merge with `main`. The five runs on `6883aac` passed too.
 
 | Run | Load at start | Load at end | Passed | Failed | Time |
 |---|---|---|---|---|---|
-| 1 | 39 | 129 | 2,497 | 0 | 73 s |
-| 2 | 129 | 127 | 2,497 | 0 | 53 s |
-| 3 | 127 | 125 | 2,497 | 0 | 39 s |
-| 4 | 125 | 134 | 2,497 | 0 | 38 s |
-| 5 | 134 | 143 | 2,497 | 0 | 34 s |
+| 1 | 39 | 147 | 2,498 | 0 | 55 s |
+| 2 | 147 | 195 | 2,498 | 0 | 46 s |
+| 3 | 195 | 214 | 2,498 | 0 | 46 s |
+| 4 | 214 | 258 | 2,498 | 0 | 45 s |
+| 5 | 258 | 295 | 2,498 | 0 | 47 s |
 
-- **AC-2:** a run that a test started inside another run is now stopped completely after Ctrl-C. With the old script, the new test failed in 2 of 3 runs and left processes behind.
+- **AC-2:** a run that a test started inside another run is now stopped completely, after Ctrl-C and when its test fails. Before the fixes, the test for Ctrl-C failed in 2 of 3 runs and the test for a failed test in its only run. Both left processes behind.
 - **AC-3:** with the limit of 2 seconds taken out of `search-growth.ts`, the new test for it fails.
-- **AC-4:** no test was removed or skipped. Twelve are new since `0f959d2`.
+- **AC-4:** no test was removed or skipped. Thirteen are new since `0f959d2`.
 
-The run with the real limits and the trial with a slow search were not repeated. The limits and the check itself did not change.
+Two checks were not repeated:
+
+- **The run with the real limits.** The limits did not change, but the way a run is stopped did. The tests show that with shorter limits.
+- **The trial with a slow search.** The check itself did not change.
 
 ## Coverage
 

@@ -6,6 +6,10 @@ reviewer: aidlc-reviewer
 Whole-change review, first pass. Range: `git diff main...HEAD`, HEAD `c88782a`, 41 files.
 Check results from the brief: `npx tsc --noEmit`, `npm run build`, `npm test` (69 files, 2,495 tests) and `npm audit`, each on `92c8868` with exit 0. `c88782a` changes only `deployment-record.md`. Linux with Node 22 was not run.
 
+Re-review, second pass. Range: `git diff main...HEAD`, HEAD `b0fb2eb`, 42 files, read again from the merge base. The fix commit is `6883aac`; `b0fb2eb` changes only the instance state directory.
+Check results from the brief, each on `6883aac`: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm audit` exit 0 with 0 vulnerabilities, and `npm test` five times in a row, each exit 0 with 69 files and 2,497 tests, at a load average of 39 to 143. Linux with Node 22 was not run. `verify.command` is not set, so there is no receipt. No compliance pack is installed.
+The findings of this pass start at F11. No new finding is `critical` or `major`.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -119,6 +123,96 @@ Check results from the brief: `npx tsc --noEmit`, `npm run build`, `npm test` (6
 - **Status:** open
 
 ## F10: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No compliance pack is installed, so no compliance check was run and there is no control to apply to this change.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: No findings in the second pass — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/run-limit.mjs (`runDepth`, `signalPause`); tools/run-tests.mjs (`env` of the started Vitest); tools/src/__tests__/run-tests.test.ts (the nested test)
+- **Issue:** Nothing to report. The whole change was read again against `secure-defaults.md`, and F1 still holds. What `6883aac` adds:
+  - **Environment input:** `TEST_RUN_DEPTH` is accepted only when it matches `^\d$`, and any other value counts as 0. It only chooses a pause between 1 second and about 2 ms before SIGKILL. No value removes the SIGKILL or the run limit.
+  - **Subprocess construction:** Vitest still starts from `process.execPath` with an argument list and no shell. Its environment is the script's own plus the counter, so nothing new reaches it.
+  - **Generated test code:** the nested test writes the script path and the spawn options into a generated file through `JSON.stringify`. Both come from `ROOT` and `mkdtempSync`, not from outside input.
+  - **Signals:** unchanged. They go only to the group the script created.
+  - **Secrets and dependencies:** the commit adds no secret and no package. `npm audit` on `6883aac`: exit 0, 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: The resolved findings are confirmed against `6883aac`, and no hunk is untraced [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff 6883aac~1 6883aac`; whole diff
+- **Issue:** Each `resolved` finding was checked against the commit and its test. All six stay `resolved`.
+  - **F2:** `startRun` takes the limit as a parameter. Only the looping test keeps 15 seconds. The waiting and Ctrl-C tests use 100 seconds, which with the 5-second pause is below the 120 seconds of a test. No new test is needed: the change is to the tests themselves, and `npm test` on `6883aac` exit 0 covers them.
+  - **F3:** the new test cites `code-review F3`. By the arithmetic of `expectSteadySearch` it passes both growth checks (about 8, 131 and 2,100 ms) and fails only at `MOST_MS`. Its pattern excludes the growth message. The brief confirms that it fails with the `MOST_MS` line deleted.
+  - **F4:** the script counts runs in `TEST_RUN_DEPTH`, and each inner run has half the pause of the run around it. The new test cites `code-review F4`, and its inner test cannot be ended by the signal alone, so only the inner script can stop it. The brief gives 2 failures in 3 runs against the old script. F13 covers what remains.
+  - **F5:** the "Risks" row in `design.md` now states the loss of the limit after SIGKILL, names the earlier behaviour and accepts it. Records only.
+  - **F6:** `code-complete.md` now says what differed between the two trials. The number 72 is in no other record of the instance. The claim about the four texts comes from a trial outside the repository and cannot be checked from the code.
+  - **F8:** the sentence in `design.md` now names both register entries. Both name `design.md` as `source` and no longer begin "Planned in".
+
+  Every hunk still traces. `runDepth`, `signalPause`, the `env` line and the two new tests trace to T1 and AC-2 or T3 and AC-3 through F3 and F4, and are recorded in `design.md` step 5 and `unattended-stops.md` entry 11.
+
+  Claims checked again and found correct:
+  - **Test counts:** 8 tests in `run-tests.test.ts` and 4 in `search-growth.test.ts` are 12 new ones, and 2,485 plus 12 is the 2,497 of the brief and of `test-results.md`, "After the review".
+  - **Release plan:** the checklist in `deployment-record.md` names `6883aac` and 2,497.
+  - **Old limits:** the removed limits were 30, 60 and 120 seconds, as the release plan says.
+
+  Looked at and not raised: `expectNothingLeft` waits at most 10 seconds for stopped processes to disappear. That is a fixed limit on time that passed, but it follows a SIGKILL that was already sent, and it held in ten recorded runs at a load of up to 234.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The order of nested runs after Ctrl-C still rests on a margin of time [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/run-limit.mjs (`signalPause`); tools/run-tests.mjs (`stop`); tools/src/__tests__/run-tests.test.ts (the test citing `code-review F4`); unattended-stops.md, entry 8
+- **Issue:** Unconfirmed: no check result shows a failure. `npm test` on `6883aac` passed five times, exit 0, at a load of 39 to 143. More runs of `npm test` under load settle how often the margin is missed, and "Build and test" on the pull request settles it for Linux with fewer cores.
+
+  The fix for F4 makes the inner run finish first only when it is scheduled in time. The outer script sends SIGKILL to its group at the end of its pause, whether or not the inner script is done. Inside `npm test` the new test runs its outer script at depth 1 with 500 ms and its inner one at depth 2 with 250 ms, so the inner script has 250 ms to spare. On a machine under heavy load, which is the case this instance is for, a Node.js process can wait longer than that for the processor.
+
+  When the margin is missed, two things follow:
+  - **A failure caused by load:** the new test fails in `expectNothingLeft(inner.pidFile)`, which AC-1 is meant to rule out.
+  - **A process that stays:** the inner test loops and ignores the signal, so its process keeps one core busy until someone stops it by hand.
+
+  Two smaller points in the same code:
+  - **Depth above 9:** `runDepth` accepts one digit, so a tenth nested run counts as outermost and gets 1 second inside a run with about 2 ms. Nothing nests that deep today.
+  - **Stale record:** `unattended-stops.md` entry 8, "Why", still says the inner run "needs its 1 second". It now has half a second or less.
+- **Suggestion:** Remove the margin: let the outer script wait as long as a nested script is still in its group, up to a bound well above the inner pause such as `STOP_PAUSE_MS`, and only then send SIGKILL. Or accept the risk and record the 250 ms beside the 15 seconds in `test-results.md`, "Findings". Correct entry 8 in the same commit.
+- **Status:** resolved (0c83a55)
+
+## F14: When Vitest ends by itself, a nested run is stopped by force without its own clean-up [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/run-tests.mjs, `vitest.on("exit")`
+- **Issue:** Unconfirmed: no check result shows this case, and I could not run it. A trial settles it: run `npm test -- --bail 1` with one test that fails at once, then look for processes left over from `run-tests.test.ts`.
+
+  The signal path and the run-limit path now give a nested run time to stop its own group. The third path does not. When Vitest exits by itself, the handler sends SIGKILL to the group at once. A nested script that is still running in the group ends without stopping its own detached group, and a looping test in that group runs on with no limit, as in F5.
+
+  A normal run does not reach this state: every test in `run-tests.test.ts` waits for its script, and `ci-workflow.test.ts` uses `spawnSync`. It needs Vitest to end while a nested run is alive: a run that is cut short after a failure, a crash of Vitest, or a test that fails in `vi.waitFor` at 100 seconds while its script is still inside its own stop.
+
+  This path was in the first pass too, and that pass did not raise it.
+- **Suggestion:** In the exit handler, send SIGTERM to the group and wait with the loop of `stop()` for `signalPause(depth)` before SIGKILL, then exit with the code of Vitest. With an empty group the loop ends at once, so a normal run gets no slower. A test can show it: a test that starts a nested run on a looping test and then fails at once.
+- **Status:** resolved (0c83a55)
+
+## F15: No findings in the second pass — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole diff
+- **Issue:** Nothing to report. Checked again over the whole change:
+  - **Style guide:** the new code uses 2-space indentation and camelCase names.
+  - **`AGENTS.md`:** both changes in behaviour in `6883aac` come with a test in `tools/src/__tests__/`. The rule against comparing time that passed with a fixed number is kept in the search tests; F13 names where the script's own tests still depend on time.
+  - **Guidance layers:** `accessibility` and `api-conventions` do not apply. `lessons-digest` has no entries.
+  - **Decision register:** `whole-run-test-limit` and `secret-search-growth-check` now agree with `design.md` and with the code: 7 minutes, 2 minutes, and 2 seconds as processor time. `ci-workflow-guard-test` is kept.
+  - **Constitution:** there is none.
+  - **Review skill, step 4:** each resolved finding names its commit, and each fix has its test or the line saying why none applies.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: No findings in the second pass — compliance [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** none
