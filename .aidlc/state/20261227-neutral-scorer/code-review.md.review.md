@@ -152,7 +152,7 @@ exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 o
 - **Suggestion:** None.
 - **Status:** open
 
-## F14: The key check does not cover every part that the scorer reads, as four places now say [minor] [open]
+## F14: The key check does not cover every part that the scorer reads, as four places now say [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-key.ts:16-29 and :63-73; evaluation/score.ts:93; evaluation/README.md:114-115; design.md:114; unattended-stops.md, stop 20; the status line of F3
@@ -165,9 +165,9 @@ exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 o
 
   None of these stops the scorer, and all were so before the change. `secure-defaults` asks for an allowlist of accepted values where possible.
 - **Suggestion:** Check `status` against its four values and `classification` against its three, with one test case each. Or reword the four places to "every part whose absence stops the scorer".
-- **Status:** open
+- **Status:** resolved (dcb096f). The status, the classification, the marks, the ids and the scenario are checked, and both later remediation lists cannot be empty. `critical` and `classification` can be left out, because the sample key does that and AC-20 keeps it. The README says what that means. 12 new cases in `answer-keys.test.ts` fail on the code before.
 
-## F15: The wider key check refuses keys that the old scorer scored, and the records name evidence words only [minor] [open]
+## F15: The wider key check refuses keys that the old scorer scored, and the records name evidence words only [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-key.ts:12 (`isTexts`), :16-29; unattended-stops.md, stop 20; deployment-record.md:32; .aidlc/knowledge/modules/technique-scoring.yaml
@@ -178,9 +178,9 @@ exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 o
 
   The 19 new cases fail on the old code in both situations, so they do not tell a stack trace from a score. No key in the repository is affected (`npm test`, 1079c7d, exit 0).
 - **Suggestion:** Add the empty lists to stop 20 and to "Known after the release" in `deployment-record.md`, and update the description in `technique-scoring.yaml`. No test can show a change to a record.
-- **Status:** open
+- **Status:** resolved (dcb096f). Records only, so no test can show it: stop 20, the release plan and `technique-scoring.yaml` name empty lists and wrong values.
 
-## F16: The hyphen rule also drops an evidence word in an ordinary compound or a range [minor] [open]
+## F16: The hyphen rule also drops an evidence word in an ordinary compound or a range [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/techniques.ts:18-21; evaluation/README.md:124; evaluation/__tests__/techniques.test.ts:42, :70-71
@@ -190,7 +190,7 @@ exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 o
 
   The README names only `ops-sync-2`. No test pins a compound. In the one positive case, line 42, the first `CreateUser - ` already matches, so the trailing `CreateUser-` proves nothing by itself. The three sample reports still score as before (`npm test`, 1079c7d, exit 0), and most techniques have a second word.
 - **Suggestion:** Add one sentence to "How a technique is found": a word joined by a hyphen to another word or number does not count. Add one case such as `T1136.003: CreateUser-based` to the "does not count" table, and split line 42 into two cases.
-- **Status:** open
+- **Status:** resolved (dcb096f). The README says that a joined word does not count. Two new cases in `techniques.test.ts` pin a compound and a range, and the case with two forms is split. The code did not change.
 
 ## F17: Resolved findings F2 to F8 confirmed, and every hunk of the fix traces [info] [open]
 - **Lens:** adversarial
