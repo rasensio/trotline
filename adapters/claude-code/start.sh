@@ -75,6 +75,22 @@ if [[ -n "${SEC_SCOPES:-}${SEC_ACCEPT_UNKNOWN_SCOPE:-}" ]]; then
   fi
 fi
 
+# Every tool that the agent may use without asking. The names are those that the server
+# registers, and `npm test` fails when they differ. No pattern: it would also approve a tool
+# that is added later.
+ALLOWED_TOOLS=(
+  mcp__sec_tools__list_sources
+  mcp__sec_tools__evidence_search
+  mcp__sec_tools__evidence_aggregate
+  mcp__sec_tools__inventory_search
+  mcp__sec_tools__list_findings
+  mcp__sec_tools__dns_search
+  mcp__sec_tools__network_search
+  mcp__sec_tools__data_access_search
+  mcp__sec_tools__get_original
+  mcp__sec_tools__catalog_lookup
+)
+
 # Keep this repository's own development setup out of the investigation. AGENTS.md and
 # CLAUDE.md are both for people developing this project, and .claude/settings.json adds
 # development hooks.
@@ -83,7 +99,7 @@ exec claude \
   --system-prompt-file "${ADAPTER_DIR}/prompt.md" \
   --tools "" \
   --strict-mcp-config --mcp-config "${ADAPTER_DIR}/mcp.json" \
-  --allowedTools "mcp__sec_tools__*" \
+  --allowedTools "$(IFS=,; echo "${ALLOWED_TOOLS[*]}")" \
   --setting-sources user \
   --settings "{\"claudeMdExcludes\":[\"**/AGENTS.md\",\"${REPO_ROOT}/CLAUDE.md\"]}" \
   "$@"
