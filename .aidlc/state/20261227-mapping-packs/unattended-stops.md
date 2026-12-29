@@ -79,3 +79,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 11. All tasks run in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session.
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the roadmap item names a mode.
+
+## 12. CloudTrail events are shown for every linked technique — cloudtrail-events-without-aws-entry
+
+**Source:** `design.md`, section 4, "Events of a technique"
+**Instruction:** "It is there when the technique has an AWS entry, also when it is empty, as today."
+**Decided:** `cloudtrailEvents` is also there when a pack links a CloudTrail event to a technique without an AWS entry.
+**Type:** deviation
+**Why:** such a link would otherwise be found by event but be missing by ID, without a word. No answer of today changes, because every link of the AWS pack has an AWS entry. To switch, drop the second condition in `activeTechnique()` in `catalog/lookup.ts`.
+
+## 13. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
