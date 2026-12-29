@@ -192,3 +192,10 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A limit on the length of one value from a log did not limit the list that holds it: 20 values just under the limit could still make every answer too long to read." — from 20261227-typed-scopes, 2026-12-28
 - A test checked that each value of an original record is either shown or reported as left out, and it passed for every sample record. Test and code both read the record after JSON parsing, which keeps only the last value when a name is written twice, so neither could see the lost one. Asking what parsing itself drops found it. Numbers that parsing rounds are still not reported, which was accepted. [test: tools/src/__tests__/not-shown.test.ts] — from 20261227-compact-results, 2026-12-29
   repeats: "A test took its expected numbers from the document that the code follows, so the same mistake in both would pass." — from 20261228-aws-event-names, 2026-12-28
+
+## 20261229-changed-feature-guidance — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A criterion asked for an instruction in one step of a page, but its test accepted the sentence anywhere on the page. The deliberate breakages had removed or changed text and never moved it, so none showed the gap. Reading only that step in the test, and trying a copy with the sentence moved to another step, closed it. [test: tools/src/__tests__/guidance.test.ts] — from 20261229-changed-feature-guidance, 2026-12-29
+  repeats: "A test that the manual lists a new tool looked only for the tool's name. The manual already had the name, as a planned tool marked "Not available", so the test passed without the change." — from 20261227-list-sources, 2026-12-29
