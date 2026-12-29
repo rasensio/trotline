@@ -1,0 +1,11 @@
+id: spec-text-checked-on-a-folded-copy
+type: decision
+name: Spec text is checked on a folded copy, not by npm test
+description: The files in .aidlc/specs/ change only at the close-out, after the pull request, so a
+  test that compares them with the server fails on the branch until then. An item that only corrects
+  the spec folds its delta on a copy and compares that with the running tools once.
+confidence: 0.9
+source: .aidlc/state/20261229-spec-text-for-list-sources/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T15:13:08.626Z
