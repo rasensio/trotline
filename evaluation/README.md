@@ -23,11 +23,13 @@ evaluation/
   reference-queries.ts      # the queries behind those answers
   reference-results.ts      # runs the queries and compares the answers
   update-reference-results.ts   # rewrites the answers (npm run reference:update)
+  before-bundle-manifest/   # answers from before a bundle could have a manifest, never rewritten
   before-neutral-names/     # answers from before the tools got neutral names, never rewritten
   large-bundle.ts           # generates and measures 500,000 events (npm run benchmark)
   __tests__/score.test.ts   # locks in scorer behavior
   __tests__/northgate-incident.test.ts   # checks the incident with hidden instructions
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
+  __tests__/before-bundle-manifest.test.ts # compares today's answers with those from before
   __tests__/before-neutral-names.test.ts   # compares today's answers with those from before
   __tests__/large-bundle.test.ts        # checks the generator with a small bundle
   README.md
@@ -212,6 +214,13 @@ left the original record out: a digest of each event, and the length of each ans
 first stored results (commit `2f52fad`). A test compares, so it proves that the events are the same
 and that no answer got longer. It leaves out the `catalog_lookup` queries for an event and a tactic,
 for the same reason. No command writes this file again either, and nobody should edit it.
+
+### Answers from before the bundle manifest
+
+`before-bundle-manifest/answers.json` holds a digest of what all ten tools answered for the three
+bundles before a bundle could have a manifest. A test compares, so it proves that a bundle without
+one gives the same answers. It leaves out only the entry of `ocsf` in `list_sources`, which is new.
+No command writes this file again, and nobody should edit it.
 
 ## Adding a scenario
 
