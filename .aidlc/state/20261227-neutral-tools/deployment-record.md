@@ -1,0 +1,69 @@
+# Deployment record: neutral tool names, filters and cross-class search
+
+## Release plan
+
+### What is released
+
+- **One search covers every kind of event.** `evidence_search` returns sign-ins, API calls, user and role changes, data access, DNS lookups and network connections in one list, in time order. `evidence_aggregate` groups them. The filter `classes` limits both. The answer names what it could not cover.
+- **Neutral names.** `query_state` is now `inventory_search`, and `s3_access_search` is `data_access_search`. The filters `principal`, `eventName` and `eventSource` are `actor`, `operation` and `service`, and the returned fields match them.
+- **Neutral resource types.** `inventory_search` takes `user`, `credential`, `role`, `host` or `data-store`.
+- **One severity scale.** Findings have the name of an OCSF level in `severity`, and the vendor's own score in `vendorScore`.
+- **Unknown arguments are refused** by all nine tools, so that an old filter name is not silently ignored.
+- **The prompts, tests, docs, demo tour and stored answers** for all of this.
+
+There is no new dependency, version number, package or published image, so nothing is deployed.
+
+### Where it takes effect
+
+The GitHub repository `rasensio/trotline`. People get the change when they pull `main`, run `npm run build` and restart the server. Evidence files and settings stay as they are.
+
+Three things are different for people who update:
+
+- **Old names fail.** There are no aliases. A script or prompt of their own that uses an old tool or filter name gets an error. `docs/ocsf-aws-mapping.md`, "Where results would differ from today", lists every old name with its new one.
+- **A search without `classes` returns more.** It no longer covers CloudTrail alone, and an action that two logs recorded is returned twice, each with its source.
+- **`minSeverity` takes a level, such as `High`**, and no longer a score, such as `8`.
+
+### Steps, in order
+
+Whatever runs this instance does these, not the review session.
+
+1. Bring the branch up to date with `main`. When this plan was written, `main` was one commit ahead, at `0630095`. It changes only `.aidlc/guidance/lessons.md` and the retrospective of another instance, and a trial merge had no conflict.
+2. Open the pull request from `feat/20261227-neutral-tools` to `main`.
+3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on GitHub.
+4. Merge.
+
+If a later merge fails the test that the generated prompt is up to date, run `adapters/claude-code/compose-prompt.sh` and commit the result.
+
+## Rollback
+
+Revert the merge commit through a pull request, then run `npm run clean` and `npm run build` in each copy and restart the server. That restores the tools, the prompt and the docs together. Scripts that already use the new names must go back to the old ones. The change writes no data and alters no evidence file, so nothing else needs undoing. The revert has not been rehearsed.
+
+## Post-deployment verification
+
+- The merge commit on `main` shows "Build and test", and it passes. That run includes the tests of the names, the search over all classes, the severity levels, and the comparison with the answers from before the change.
+
+There is nothing else to monitor: the server runs only on the analyst's own machine.
+
+## Checklist
+
+| Check | State |
+|---|---|
+| Build and tests on macOS (Node 24) and Linux (Node 22) | passed in testing, `test-results.md`; see `code-review.md` for the final code |
+| 500,000 events within the targets | done in testing, `test-results.md` |
+| Dependencies pinned | done, by `package-lock.json`; unchanged here |
+| Dependency audit | see `code-review.md` |
+| Code review, security included | see `code-review.md` |
+| Check passes on GitHub | not seen yet; needs the pull request |
+| A real session with the new names | one question, in testing. Whether the model chooses tools as well as before is left to the evaluation runs of Stage 4 |
+| Deferred tasks | none |
+
+## Docs
+
+- Updated during implementation: `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `docs/product/manual.html`, `workflow/README.md`, `workflow/system-prompt.md`, `evaluation/README.md`, and the Claude Code adapter with its generated prompt.
+- Checked again at the start of the review: no guide names a tool, filter or resource kind that is gone, except where it explains the change or an earlier one. `docs/product/prd.md` also names them, as the state before Stage 2.
+- Release blog post: none. This project does not write them.
+- System diagram: none applied. This instance drew no `architecture-diagram.md`.
+
+## Outcome
+
+Nothing deployed — the change ships no package, image or service; people get it by pulling `main`.
