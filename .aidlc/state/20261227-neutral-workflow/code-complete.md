@@ -23,7 +23,7 @@ Files without a folder are in `tools/src/` or `tools/src/__tests__/`. The genera
 
 - **Every old text is in the old files.** A script that is not kept read the finished document and looked for the old words of each entry in `git show 0f959d2:<file>`. It found all 173. 148 entries have the same words now, and 25 have new ones.
 - **No safeguard without an entry was found.** The old text that no entry covers was printed and read. It is the list of tools with their filters, introductions, the columns of tables and examples. A first pass had missed seven texts, such as "Read these signs before you conclude anything" and the measured words for a stakeholder. They were added before the workflow changed.
-- **Each of the 25 pairs was compared.** One was weaker with the words of the design, and was corrected: see entry 11 in `unattended-stops.md`. The author made this comparison, so the review phase has to make it again.
+- **Each of the 25 pairs was compared.** One was weaker with the words of the design, and was corrected: see entry 11 in `unattended-stops.md`. The author made this comparison, so the review phase made it again. It found two more that were weaker, SG-008 and SG-082, and they were corrected too: see entry 17 and code-review F2.
 
 ## What to know when reviewing
 
@@ -37,6 +37,8 @@ Files without a folder are in `tools/src/` or `tools/src/__tests__/`. The genera
 ## Differences from the design
 
 - The rule about the primary source also names changes of users and roles: entry 11 in `unattended-stops.md`.
+- Two more rules, SG-008 and SG-082, name changes of users and roles: entry 17.
+- Phase 2 and Phase 3 have one more sentence each, SG-188 and SG-189: entry 18.
 - `guidanceFor()` returns its result directly and not as a promise. It reads one small file, and the check of the modules that the server loads allows no `node:fs/promises`.
 - The coverage report also says what to write for the comparison of the snapshot of resources: `cannot tell`.
 
