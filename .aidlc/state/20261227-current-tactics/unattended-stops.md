@@ -87,3 +87,11 @@
 **Decided:** ran the transition to review, committed, and ended the session without starting the review.
 **Type:** default
 **Why:** the launch prompt names one phase, testing.
+
+## 12. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the deployment record of `20261227-mapping-packs` says that this project does not write them. To switch, say where posts belong and add one.

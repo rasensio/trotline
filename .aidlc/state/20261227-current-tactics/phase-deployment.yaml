@@ -1,6 +1,6 @@
 artifacts:
   - name: deployment-record.md
-    status: not-started
+    status: complete
 completed_at: null
 completed_by: null
 entered_at: null
