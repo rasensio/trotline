@@ -22,71 +22,7 @@
   ],
   "count": 2,
   "events": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "class": "api-activity",
-      "source": "cloudTrail",
-      "original": {
-        "id": "3e4b5e54023c364377954e831af657ec"
-      },
-      "eventTime": "2026-11-17T21:33:52Z",
-      "service": "ec2.amazonaws.com",
-      "operation": "RunInstances",
-      "region": "eu-west-1",
-      "sourceIP": "203.0.113.88",
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "eventCategory": "Management",
-      "readOnly": false,
-      "errorCode": "Client.VcpuLimitExceeded",
-      "actor": "arn:aws:iam::444455556666:user/vendor.support",
-      "accessKeyId": "AKIAEXAMPLE0VENDOR01",
-      "recipientAccountId": "444455556666",
-      "notShown": [
-        "eventVersion",
-        "userIdentity",
-        "requestParameters",
-        "errorMessage",
-        "eventID",
-        "eventType",
-        "managementEvent"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "class": "api-activity",
-      "source": "cloudTrail",
-      "original": {
-        "id": "8266b4ca066234ea9265ee8617287cc5"
-      },
-      "eventTime": "2026-11-17T21:33:59Z",
-      "service": "ec2.amazonaws.com",
-      "operation": "RunInstances",
-      "region": "eu-west-1",
-      "sourceIP": "203.0.113.88",
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "eventCategory": "Management",
-      "readOnly": false,
-      "errorCode": "Client.VcpuLimitExceeded",
-      "actor": "arn:aws:iam::444455556666:user/vendor.support",
-      "accessKeyId": "AKIAEXAMPLE0VENDOR01",
-      "recipientAccountId": "444455556666",
-      "notShown": [
-        "eventVersion",
-        "userIdentity",
-        "requestParameters",
-        "errorMessage",
-        "eventID",
-        "eventType",
-        "managementEvent"
-      ]
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"3e4b5e54023c364377954e831af657ec"},"eventTime":"2026-11-17T21:33:52Z","service":"ec2.amazonaws.com","operation":"RunInstances","region":"eu-west-1","sourceIP":"203.0.113.88","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Management","readOnly":false,"errorCode":"Client.VcpuLimitExceeded","actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":"AKIAEXAMPLE0VENDOR01","recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","errorMessage","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"8266b4ca066234ea9265ee8617287cc5"},"eventTime":"2026-11-17T21:33:59Z","service":"ec2.amazonaws.com","operation":"RunInstances","region":"eu-west-1","sourceIP":"203.0.113.88","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Management","readOnly":false,"errorCode":"Client.VcpuLimitExceeded","actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":"AKIAEXAMPLE0VENDOR01","recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","errorMessage","eventID","eventType","managementEvent"]}
   ]
 }

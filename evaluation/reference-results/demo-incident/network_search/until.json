@@ -17,80 +17,8 @@
   "available": true,
   "count": 3,
   "records": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "3d6f4785252f4eac6c96fc4adc9a0fab"
-      },
-      "start": "2026-11-16T00:00:03.000Z",
-      "end": "2026-11-16T00:01:03.000Z",
-      "interfaceId": "eni-0demo0000000web1",
-      "srcAddr": "10.20.1.15",
-      "dstAddr": "192.0.2.51",
-      "srcPort": 38142,
-      "dstPort": 443,
-      "protocol": "6",
-      "packets": 17,
-      "bytes": 13507,
-      "action": "ACCEPT",
-      "logStatus": "OK",
-      "notShown": [
-        "version"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "7937c9ec77c450d178cd40678602eb06"
-      },
-      "start": "2026-11-16T00:15:09.000Z",
-      "end": "2026-11-16T00:16:09.000Z",
-      "interfaceId": "eni-0demo0000000web1",
-      "srcAddr": "10.20.1.15",
-      "dstAddr": "192.0.2.50",
-      "srcPort": 56126,
-      "dstPort": 443,
-      "protocol": "6",
-      "packets": 42,
-      "bytes": 33230,
-      "action": "ACCEPT",
-      "logStatus": "OK",
-      "notShown": [
-        "version"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "f045560e4cf0abadded8aa181276f638"
-      },
-      "start": "2026-11-16T00:27:52.000Z",
-      "end": "2026-11-16T00:28:52.000Z",
-      "interfaceId": "eni-0demo0000000web1",
-      "srcAddr": "10.20.1.15",
-      "dstAddr": "192.0.2.51",
-      "srcPort": 56255,
-      "dstPort": 443,
-      "protocol": "6",
-      "packets": 14,
-      "bytes": 11532,
-      "action": "ACCEPT",
-      "logStatus": "OK",
-      "notShown": [
-        "version"
-      ]
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"3d6f4785252f4eac6c96fc4adc9a0fab"},"start":"2026-11-16T00:00:03.000Z","end":"2026-11-16T00:01:03.000Z","interfaceId":"eni-0demo0000000web1","srcAddr":"10.20.1.15","dstAddr":"192.0.2.51","srcPort":38142,"dstPort":443,"protocol":"6","packets":17,"bytes":13507,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"7937c9ec77c450d178cd40678602eb06"},"start":"2026-11-16T00:15:09.000Z","end":"2026-11-16T00:16:09.000Z","interfaceId":"eni-0demo0000000web1","srcAddr":"10.20.1.15","dstAddr":"192.0.2.50","srcPort":56126,"dstPort":443,"protocol":"6","packets":42,"bytes":33230,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"f045560e4cf0abadded8aa181276f638"},"start":"2026-11-16T00:27:52.000Z","end":"2026-11-16T00:28:52.000Z","interfaceId":"eni-0demo0000000web1","srcAddr":"10.20.1.15","dstAddr":"192.0.2.51","srcPort":56255,"dstPort":443,"protocol":"6","packets":14,"bytes":11532,"action":"ACCEPT","logStatus":"OK","notShown":["version"]}
   ]
 }

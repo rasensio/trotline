@@ -22,38 +22,6 @@
   ],
   "count": 1,
   "events": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "111122223333"
-      },
-      "scopeStatus": "notCompared",
-      "class": "api-activity",
-      "source": "cloudTrail",
-      "original": {
-        "id": "978c8a89d7bb0937da55eac3baf3b225"
-      },
-      "eventTime": "2026-08-28T16:14:38Z",
-      "service": "iam.amazonaws.com",
-      "operation": "ListUsers",
-      "region": "us-east-1",
-      "sourceIP": "198.51.100.42",
-      "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users",
-      "eventCategory": "Management",
-      "readOnly": true,
-      "errorCode": null,
-      "actor": "arn:aws:iam::111122223333:user/ci-deploy-svc",
-      "accessKeyId": "AKIAEXAMPLE0XEHO7VH5",
-      "recipientAccountId": "111122223333",
-      "notShown": [
-        "eventVersion",
-        "userIdentity",
-        "requestID",
-        "eventID",
-        "eventType",
-        "managementEvent",
-        "tlsDetails"
-      ]
-    }
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"978c8a89d7bb0937da55eac3baf3b225"},"eventTime":"2026-08-28T16:14:38Z","service":"iam.amazonaws.com","operation":"ListUsers","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,C,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#iam.list-users","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"AKIAEXAMPLE0XEHO7VH5","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestID","eventID","eventType","managementEvent","tlsDetails"]}
   ]
 }

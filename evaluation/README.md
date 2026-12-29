@@ -129,6 +129,13 @@ the tools and filters got neutral names: the record IDs, counts and groups. A te
 each old query to the names of today and compares. No command writes these files again, and
 nobody should edit them: they prove that the rename lost no record.
 
+### Answers from before the compact results
+
+`before-compact-results/answers.json` holds what the same queries answered before the search tools
+left the original record out: a digest of each event, and the length of each answer, also at the
+first stored results (commit `2f52fad`). A test compares, so it proves that the events are the same
+and that no answer got longer. No command writes this file again either, and nobody should edit it.
+
 ## Adding a scenario
 
 1. Produce a scrubbed evidence export under `evidence/<name>/`.

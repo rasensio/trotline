@@ -14,85 +14,9 @@
   "available": true,
   "count": 4,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "de178d0cb8c857240d3eefec0d6f990c"
-      },
-      "time": "2026-11-16T00:00:03Z",
-      "bucket": "riverbend-reports",
-      "remoteIp": "10.20.1.15",
-      "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "operation": "REST.GET.OBJECT",
-      "key": "templates/page-2.json",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": 88384,
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "notShown": [
-        "request_id"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "5887b7e00c28fd8fad70683ea5d4e130"
-      },
-      "time": "2026-11-16T00:15:09Z",
-      "bucket": "riverbend-reports",
-      "remoteIp": "10.20.1.15",
-      "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "operation": "REST.GET.OBJECT",
-      "key": "templates/page-11.json",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": 23054,
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "notShown": [
-        "request_id"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "b78648d6f9a46da3b0283aa4e7e069f4"
-      },
-      "time": "2026-11-16T00:15:11Z",
-      "bucket": "riverbend-customer-exports",
-      "remoteIp": "10.20.1.15",
-      "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "operation": "REST.PUT.OBJECT",
-      "key": "outbox/order-9947.csv",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": null,
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "notShown": [
-        "request_id"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "cf6c316a31ca6dd08af19bc9e514a5d9"
-      },
-      "time": "2026-11-16T00:27:52Z",
-      "bucket": "riverbend-reports",
-      "remoteIp": "10.20.1.15",
-      "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "operation": "REST.GET.OBJECT",
-      "key": "templates/page-13.json",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": 44984,
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "notShown": [
-        "request_id"
-      ]
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"de178d0cb8c857240d3eefec0d6f990c"},"time":"2026-11-16T00:00:03Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-2.json","httpStatus":"200","errorCode":null,"bytesSent":88384,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"5887b7e00c28fd8fad70683ea5d4e130"},"time":"2026-11-16T00:15:09Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-11.json","httpStatus":"200","errorCode":null,"bytesSent":23054,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"b78648d6f9a46da3b0283aa4e7e069f4"},"time":"2026-11-16T00:15:11Z","bucket":"riverbend-customer-exports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.PUT.OBJECT","key":"outbox/order-9947.csv","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"cf6c316a31ca6dd08af19bc9e514a5d9"},"time":"2026-11-16T00:27:52Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-13.json","httpStatus":"200","errorCode":null,"bytesSent":44984,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]}
   ]
 }

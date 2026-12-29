@@ -17,77 +17,8 @@
   "available": true,
   "count": 3,
   "records": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "759b3677d7dd1ac05647b5884451dd7e"
-      },
-      "queryTimestamp": "2026-11-16T00:00:03Z",
-      "queryName": "s3.us-east-1.amazonaws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.20.1.15",
-      "srcInstance": "i-0demo0000000web1",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "bb89a10040701b97eeccf46e2d39c7e9"
-      },
-      "queryTimestamp": "2026-11-16T00:15:09Z",
-      "queryName": "time.aws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.20.1.15",
-      "srcInstance": "i-0demo0000000web1",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "c28e3982d592c64df641381c11b9b880"
-      },
-      "queryTimestamp": "2026-11-16T00:27:52Z",
-      "queryName": "time.aws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.20.1.15",
-      "srcInstance": "i-0demo0000000web1",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "srcport",
-        "transport"
-      ]
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"759b3677d7dd1ac05647b5884451dd7e"},"queryTimestamp":"2026-11-16T00:00:03Z","queryName":"s3.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.20.1.15","srcInstance":"i-0demo0000000web1","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"bb89a10040701b97eeccf46e2d39c7e9"},"queryTimestamp":"2026-11-16T00:15:09Z","queryName":"time.aws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.20.1.15","srcInstance":"i-0demo0000000web1","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"c28e3982d592c64df641381c11b9b880"},"queryTimestamp":"2026-11-16T00:27:52Z","queryName":"time.aws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.20.1.15","srcInstance":"i-0demo0000000web1","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]}
   ]
 }

@@ -17,30 +17,6 @@
   "available": true,
   "count": 1,
   "records": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "111122223333"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "e144f6922309fdc1a4c197effbd8b709"
-      },
-      "start": "2026-08-28T15:45:49.000Z",
-      "end": "2026-08-28T15:46:21.000Z",
-      "interfaceId": "eni-0b1a2b3c4d5e6f708",
-      "srcAddr": "185.242.226.73",
-      "dstAddr": "10.0.3.14",
-      "srcPort": 45804,
-      "dstPort": 60001,
-      "protocol": "6",
-      "packets": 1,
-      "bytes": 44,
-      "action": "REJECT",
-      "logStatus": "OK",
-      "notShown": [
-        "version"
-      ]
-    }
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"e144f6922309fdc1a4c197effbd8b709"},"start":"2026-08-28T15:45:49.000Z","end":"2026-08-28T15:46:21.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"185.242.226.73","dstAddr":"10.0.3.14","srcPort":45804,"dstPort":60001,"protocol":"6","packets":1,"bytes":44,"action":"REJECT","logStatus":"OK","notShown":["version"]}
   ]
 }

@@ -14,91 +14,9 @@
   "available": true,
   "count": 4,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "a44550d42c8d8526debcc3091468ad72"
-      },
-      "queryTimestamp": "2026-08-28T16:03:14Z",
-      "queryName": "ssm.us-east-1.amazonaws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "answers",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "39aef60303f621343f56450bbb23dabf"
-      },
-      "queryTimestamp": "2026-08-28T16:03:14Z",
-      "queryName": "ssm.us-east-1.amazonaws.com",
-      "queryType": "AAAA",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "94d674609ddb91092f49370e3ccb1ea8"
-      },
-      "queryTimestamp": "2026-08-28T16:04:59Z",
-      "queryName": "ssm.us-east-1.amazonaws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "answers",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "53e3446a63edbe5352fade8a24c14632"
-      },
-      "queryTimestamp": "2026-08-28T16:04:59Z",
-      "queryName": "ssm.us-east-1.amazonaws.com",
-      "queryType": "AAAA",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "srcport",
-        "transport"
-      ]
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"a44550d42c8d8526debcc3091468ad72"},"queryTimestamp":"2026-08-28T16:03:14Z","queryName":"ssm.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","answers","srcport","transport"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"39aef60303f621343f56450bbb23dabf"},"queryTimestamp":"2026-08-28T16:03:14Z","queryName":"ssm.us-east-1.amazonaws.com","queryType":"AAAA","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"94d674609ddb91092f49370e3ccb1ea8"},"queryTimestamp":"2026-08-28T16:04:59Z","queryName":"ssm.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","answers","srcport","transport"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"53e3446a63edbe5352fade8a24c14632"},"queryTimestamp":"2026-08-28T16:04:59Z","queryName":"ssm.us-east-1.amazonaws.com","queryType":"AAAA","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]}
   ]
 }

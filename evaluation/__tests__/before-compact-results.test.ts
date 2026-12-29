@@ -45,13 +45,14 @@ const others = frozen.filter((q): q is FrozenOther => "digest" in q);
 const bundles = ["sample-incident", "demo-incident"] satisfies BundleName[];
 
 /** The answers to the old searches, asked with the default that they had. */
-async function searchAgain(bundle: BundleName): Promise<{ query: FrozenSearch; answer: Json; events: Json[] }[]> {
+async function searchAgain(bundle: BundleName): Promise<{ query: FrozenSearch; text: string; answer: Json; events: Json[] }[]> {
   const queries = searches.filter((q) => q.bundle === bundle);
   const answers = await runQueries(queries.map((q) => ({ ...q, arguments: { limit: OLD_LIMIT, ...q.arguments } })));
   expect(answers.size).toBe(queries.length);
   return queries.map((query) => {
-    const answer = JSON.parse(answers.get(resultFile(query))!) as Json;
-    return { query, answer, events: LISTS.flatMap((list) => (answer[list] as Json[] | undefined) ?? []) };
+    const text = answers.get(resultFile(query))!;
+    const answer = JSON.parse(text) as Json;
+    return { query, text, answer, events: LISTS.flatMap((list) => (answer[list] as Json[] | undefined) ?? []) };
   });
 }
 
@@ -77,5 +78,25 @@ describe("answers from before the compact results", () => {
     const queries = others.filter((q) => q.bundle === bundle);
     const answers = await runQueries(queries);
     for (const query of queries) expect(digest(answers.get(resultFile(query))!), resultFile(query)).toBe(query.digest);
+  });
+
+  // 20261227-compact-results/AC-13
+  it.each(bundles)("are no shorter than the whole answers of today on %s", async (bundle) => {
+    const longer = (await searchAgain(bundle)).filter(({ query, text }) => text.length > query.length);
+    expect(longer.map(({ query, text }) => `${resultFile(query)}: ${text.length}, not ${query.length}`)).toEqual([]);
+  });
+
+  // 20261227-compact-results/AC-12
+  it.each(bundles)("are no shorter than those of today at Stage 0, for the same events on %s", async (bundle) => {
+    // What later changes added around the events. An answer is written as the server writes it, so the text is cut and not written again.
+    const LATER = ["scopes", "searched", "notSearched", "coverage"];
+    const compared = (await searchAgain(bundle)).filter(({ query }) => query.stage0Length !== undefined);
+    const sizes = compared.map(({ query, text, answer }) => {
+      const later = LATER.filter((name) => name in answer).map((name) => JSON.stringify({ [name]: answer[name] }, null, 2).length - "{\n\n}".length + ",\n".length);
+      return { query, size: text.length - later.reduce((sum, length) => sum + length, 0) };
+    });
+    expect(sizes.length).toBeGreaterThan(60);
+    const larger = sizes.filter(({ query, size }) => size > query.stage0Length!);
+    expect(larger.map(({ query, size }) => `${resultFile(query)}: ${size}, not ${query.stage0Length}`)).toEqual([]);
   });
 });

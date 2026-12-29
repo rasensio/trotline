@@ -22,71 +22,7 @@
   ],
   "count": 2,
   "events": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "class": "user-change",
-      "source": "cloudTrail",
-      "original": {
-        "id": "9ee537e9b27fd89c6add0d1af271c04a"
-      },
-      "eventTime": "2026-11-17T21:21:34Z",
-      "service": "iam.amazonaws.com",
-      "operation": "CreateUser",
-      "region": "us-east-1",
-      "sourceIP": "198.51.100.77",
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-      "eventCategory": "Management",
-      "readOnly": false,
-      "errorCode": "AccessDenied",
-      "actor": "arn:aws:iam::444455556666:user/vendor.support",
-      "accessKeyId": null,
-      "recipientAccountId": "444455556666",
-      "notShown": [
-        "eventVersion",
-        "userIdentity",
-        "requestParameters",
-        "errorMessage",
-        "eventID",
-        "eventType",
-        "managementEvent"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "class": "user-change",
-      "source": "cloudTrail",
-      "original": {
-        "id": "0921ce3f6be66019eb60658d2ba0f30a"
-      },
-      "eventTime": "2026-11-17T21:22:00Z",
-      "service": "iam.amazonaws.com",
-      "operation": "CreateAccessKey",
-      "region": "us-east-1",
-      "sourceIP": "198.51.100.77",
-      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36",
-      "eventCategory": "Management",
-      "readOnly": false,
-      "errorCode": null,
-      "actor": "arn:aws:iam::444455556666:user/vendor.support",
-      "accessKeyId": null,
-      "recipientAccountId": "444455556666",
-      "notShown": [
-        "eventVersion",
-        "userIdentity",
-        "requestParameters",
-        "responseElements",
-        "eventID",
-        "eventType",
-        "managementEvent"
-      ]
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"user-change","source":"cloudTrail","original":{"id":"9ee537e9b27fd89c6add0d1af271c04a"},"eventTime":"2026-11-17T21:21:34Z","service":"iam.amazonaws.com","operation":"CreateUser","region":"us-east-1","sourceIP":"198.51.100.77","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36","eventCategory":"Management","readOnly":false,"errorCode":"AccessDenied","actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","errorMessage","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"user-change","source":"cloudTrail","original":{"id":"0921ce3f6be66019eb60658d2ba0f30a"},"eventTime":"2026-11-17T21:22:00Z","service":"iam.amazonaws.com","operation":"CreateAccessKey","region":"us-east-1","sourceIP":"198.51.100.77","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36","eventCategory":"Management","readOnly":false,"errorCode":null,"actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","responseElements","eventID","eventType","managementEvent"]}
   ]
 }

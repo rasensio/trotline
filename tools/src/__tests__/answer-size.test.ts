@@ -89,8 +89,8 @@ describe("the longest answer with the limit in the prompt (20261227-typed-scopes
       const parts = async (args: Record<string, unknown>) => {
         const text = await ask(evidence(bundle), tool, { limit: 1000, ...args }, policy, Backend);
         const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
-        // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.
-        const sizes = records.map((record) => JSON.stringify([record], null, 2).split("\n").slice(1, -1).reduce((sum, line) => sum + line.length + 3, 1));
+        // As in the answer: each record is one line after four blanks, and ends with a comma and a line break.
+        const sizes = records.map((record) => JSON.stringify(record).length + 6);
         const around = JSON.stringify({ ...rest, [list]: [] }, null, 2).length + 20;
         // The parts add up to the real answer, so they can be used for one that no filter gives.
         const whole = sizes.reduce((sum, size) => sum + size, around);

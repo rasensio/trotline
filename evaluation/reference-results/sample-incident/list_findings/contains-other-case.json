@@ -17,32 +17,6 @@
   "total": 16,
   "count": 1,
   "findings": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "111122223333"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "730fb14cb1eb65a1e8dbf4ab1053605a"
-      },
-      "id": "02d00d9f9ecd644950144881f7c45f4c",
-      "type": "Exfiltration:S3/AnomalousBehavior",
-      "severity": "High",
-      "vendorScore": 8,
-      "title": "An IAM entity invoked an S3 API in an unusual way.",
-      "description": "An IAM entity in your AWS environment is making API calls that involve an S3 bucket and that differ from that entity's established baseline. The API call used in this activity is associated with the exfiltration stage of an attack, wherein and attacker is attempting to collect data. This activity is suspicious because the way the IAM entity invoked the API was unusual. For example, this IAM entity had no prior history of invoking this type of API, or the API was invoked from an unusual location.",
-      "region": "us-east-1",
-      "resource": "S3Bucket",
-      "createdAt": "2026-08-28T17:41:16.000Z",
-      "notShown": [
-        "Arn",
-        "Partition",
-        "Resource",
-        "SchemaVersion",
-        "Service",
-        "UpdatedAt"
-      ]
-    }
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"730fb14cb1eb65a1e8dbf4ab1053605a"},"id":"02d00d9f9ecd644950144881f7c45f4c","type":"Exfiltration:S3/AnomalousBehavior","severity":"High","vendorScore":8,"title":"An IAM entity invoked an S3 API in an unusual way.","description":"An IAM entity in your AWS environment is making API calls that involve an S3 bucket and that differ from that entity's established baseline. The API call used in this activity is associated with the exfiltration stage of an attack, wherein and attacker is attempting to collect data. This activity is suspicious because the way the IAM entity invoked the API was unusual. For example, this IAM entity had no prior history of invoking this type of API, or the API was invoked from an unusual location.","region":"us-east-1","resource":"S3Bucket","createdAt":"2026-08-28T17:41:16.000Z","notShown":["Arn","Partition","Resource","SchemaVersion","Service","UpdatedAt"]}
   ]
 }

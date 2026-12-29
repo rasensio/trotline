@@ -17,59 +17,7 @@
   "total": 16,
   "count": 2,
   "findings": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "111122223333"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "581c7e7069bea02a55a37fe5879d78b0"
-      },
-      "id": "4ad0f404384abdfc608c3161ebbaaef4",
-      "type": "Backdoor:Runtime/C&CActivity.B!DNS",
-      "severity": "High",
-      "vendorScore": 8,
-      "title": "A Command & Control server domain name was queried by EC2 instance i-0ac0ffee1deadbeef.",
-      "description": "A process is querying a domain name associated with a known Command & Control server.",
-      "region": "us-east-1",
-      "resource": "Instance",
-      "createdAt": "2026-08-28T16:32:36.000Z",
-      "notShown": [
-        "Arn",
-        "Partition",
-        "Resource",
-        "SchemaVersion",
-        "Service",
-        "UpdatedAt"
-      ]
-    },
-    {
-      "scope": {
-        "type": "account",
-        "id": "111122223333"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "8dccf6f0b227024a6f0706d567c24be5"
-      },
-      "id": "32d0f4047eefa0fee987c8c295b2f72d",
-      "type": "Backdoor:EC2/C&CActivity.B!DNS",
-      "severity": "High",
-      "vendorScore": 8,
-      "title": "The EC2 instance i-0ac0ffee1deadbeef queried a known Command & Control server domain name.",
-      "description": "The EC2 instance i-0ac0ffee1deadbeef is querying a domain name associated with a known Command & Control server.",
-      "region": "us-east-1",
-      "resource": "Instance",
-      "createdAt": "2026-08-28T16:25:44.000Z",
-      "notShown": [
-        "Arn",
-        "Partition",
-        "Resource",
-        "SchemaVersion",
-        "Service",
-        "UpdatedAt"
-      ]
-    }
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"581c7e7069bea02a55a37fe5879d78b0"},"id":"4ad0f404384abdfc608c3161ebbaaef4","type":"Backdoor:Runtime/C&CActivity.B!DNS","severity":"High","vendorScore":8,"title":"A Command & Control server domain name was queried by EC2 instance i-0ac0ffee1deadbeef.","description":"A process is querying a domain name associated with a known Command & Control server.","region":"us-east-1","resource":"Instance","createdAt":"2026-08-28T16:32:36.000Z","notShown":["Arn","Partition","Resource","SchemaVersion","Service","UpdatedAt"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"8dccf6f0b227024a6f0706d567c24be5"},"id":"32d0f4047eefa0fee987c8c295b2f72d","type":"Backdoor:EC2/C&CActivity.B!DNS","severity":"High","vendorScore":8,"title":"The EC2 instance i-0ac0ffee1deadbeef queried a known Command & Control server domain name.","description":"The EC2 instance i-0ac0ffee1deadbeef is querying a domain name associated with a known Command & Control server.","region":"us-east-1","resource":"Instance","createdAt":"2026-08-28T16:25:44.000Z","notShown":["Arn","Partition","Resource","SchemaVersion","Service","UpdatedAt"]}
   ]
 }

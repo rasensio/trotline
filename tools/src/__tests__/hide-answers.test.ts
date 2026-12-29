@@ -211,7 +211,9 @@ describe("the field hiddenSecrets", () => {
     // The password is in no part of the answer, so it is not counted.
     expect(text.slice(0, 120)).toMatch(/^\{\n  "hiddenSecrets": \{\n    "GitHub or Slack token": 1\n  \},\n  "backend": /);
     const { hiddenSecrets, ...rest } = JSON.parse(text);
-    expect(text.slice(text.indexOf('  "backend"'))).toBe(JSON.stringify(rest, null, 2).slice(2));
+    const { events, ...around } = rest;
+    // The answer is indented, and each event is one line.
+    expect(text.slice(text.indexOf('  "backend"'))).toBe(`${JSON.stringify(around, null, 2).slice(2, -2)},\n  "events": [\n    ${JSON.stringify(events[0])}\n  ]\n}`);
   });
 
   it(`is left out when nothing was hidden, and for the words of a marker (${ac(4)})`, async () => {

@@ -120,9 +120,21 @@ async function scopesField(backend: EvidenceBackend, policy: ScopePolicy, from: 
   };
 }
 
+/** The names that the lists of events have. */
+type EventList = "events" | "findings" | "records";
+
+/** Indented, except that each event of the list is one line: indenting them makes an answer half as long again. */
+function written(data: Record<string, unknown>, list?: EventList): string {
+  if (!list) return JSON.stringify(data, null, 2);
+  const { [list]: events, ...rest } = data;
+  const lines = (events as unknown[]).map((event) => `\n    ${JSON.stringify(event)}`);
+  // The fields around the list are never empty. The last two characters close the object.
+  return `${JSON.stringify(rest, null, 2).slice(0, -2)},\n  "${list}": [${lines.join(",")}${lines.length > 0 ? "\n  " : ""}]\n}`;
+}
+
 /** Every answer leaves through here, so that known secrets are hidden in all of it. */
-function json(data: Record<string, unknown>) {
-  const { text, hidden } = hideInJson(JSON.stringify(data, null, 2));
+function json(data: Record<string, unknown>, list?: EventList) {
+  const { text, hidden } = hideInJson(written(data, list));
   const isHidden = Object.keys(hidden).length > 0;
   const counts = JSON.stringify(hidden, null, 2).replaceAll("\n", "\n  ");
   return { content: [{ type: "text" as const, text: isHidden ? `{\n  "hiddenSecrets": ${counts},${text.slice(1)}` : text }] };
@@ -273,16 +285,16 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   /**
    * The only way to add a tool. A tool gives its data, so that nothing leaves without `json`.
    * An argument that the tool does not know is refused: without a word about it, an answer to a
-   * misspelled filter would look complete.
+   * misspelled filter would look complete. `list` names the events in the data, if there are any.
    */
   function registerTool<Shape extends z.ZodRawShape>(
     name: string,
-    config: { title: string; description: string; inputSchema: Shape; annotations: typeof READ_ONLY_TOOL },
+    { list, ...config }: { title: string; description: string; inputSchema: Shape; annotations: typeof READ_ONLY_TOOL; list?: EventList },
     answer: (args: z.infer<z.ZodObject<Shape>>) => Promise<Record<string, unknown>>,
   ): void {
     const safely = async (args: z.infer<z.ZodObject<Shape>>) => {
       try {
-        return json(await answer(args));
+        return json(await answer(args), list);
       } catch (error) {
         throw withoutSecrets(error);
       }
@@ -310,6 +322,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         HIDDEN,
       inputSchema: eventQueryShape,
       annotations: READ_ONLY_TOOL,
+      list: "events",
     },
     async (args) => {
       const query = args as EventQuery;
@@ -397,6 +410,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
       },
       annotations: READ_ONLY_TOOL,
+      list: "findings",
     },
     async (args) => {
       const { total, unknownSeverityLeftOut, findings } = await backend.listFindings(args as FindingQuery);
@@ -558,6 +572,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         HIDDEN,
       inputSchema: logQueryShape,
       annotations: READ_ONLY_TOOL,
+      list: "records",
     },
     async (args) => logResult(backend.searchDnsQueries?.bind(backend), "dns", "DNS query logs", args as LogQuery),
   );
@@ -582,6 +597,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         action: z.enum(["ACCEPT", "REJECT"]).optional().describe("Only ACCEPT or only REJECT flows"),
       },
       annotations: READ_ONLY_TOOL,
+      list: "records",
     },
     async (args) => logResult(backend.searchFlowLogs?.bind(backend), "flowLogs", "VPC Flow Logs", args as LogQuery),
   );
@@ -606,6 +622,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         errorsOnly: z.boolean().optional().describe("Only requests that returned an HTTP error"),
       },
       annotations: READ_ONLY_TOOL,
+      list: "records",
     },
     async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "s3Access", "S3 server access logs", args as LogQuery),
   );

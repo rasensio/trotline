@@ -14,49 +14,7 @@
   "available": true,
   "count": 2,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "5d2b10b54930a0558fe28906464240ba"
-      },
-      "queryTimestamp": "2026-08-28T16:14:14Z",
-      "queryName": "time.aws.com",
-      "queryType": "AAAA",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "answers",
-        "srcport",
-        "transport"
-      ]
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "436de9370e4a18d72d6faaeb40864e8a"
-      },
-      "queryTimestamp": "2026-08-28T16:14:14Z",
-      "queryName": "time.aws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "answers",
-        "srcport",
-        "transport"
-      ]
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"5d2b10b54930a0558fe28906464240ba"},"queryTimestamp":"2026-08-28T16:14:14Z","queryName":"time.aws.com","queryType":"AAAA","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","answers","srcport","transport"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"436de9370e4a18d72d6faaeb40864e8a"},"queryTimestamp":"2026-08-28T16:14:14Z","queryName":"time.aws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","answers","srcport","transport"]}
   ]
 }

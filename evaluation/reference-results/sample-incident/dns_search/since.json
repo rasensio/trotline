@@ -14,27 +14,6 @@
   "available": true,
   "count": 1,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "ea93f9aeaf2c162f769a1d6e001ef2ac"
-      },
-      "queryTimestamp": "2026-08-28T16:29:35Z",
-      "queryName": "guardduty-data-v2.us-east-1.amazonaws.com",
-      "queryType": "A",
-      "rcode": "NOERROR",
-      "srcAddr": "10.0.3.14",
-      "srcInstance": "i-0ac0ffee1deadbeef",
-      "region": "us-east-1",
-      "notShown": [
-        "version",
-        "vpc_id",
-        "query_class",
-        "answers",
-        "srcport",
-        "transport"
-      ]
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"ea93f9aeaf2c162f769a1d6e001ef2ac"},"queryTimestamp":"2026-08-28T16:29:35Z","queryName":"guardduty-data-v2.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","answers","srcport","transport"]}
   ]
 }

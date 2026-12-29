@@ -17,27 +17,6 @@
   "total": 2,
   "count": 1,
   "findings": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "3f77a94b2f280f73bb996bc054235244"
-      },
-      "id": "6ec9dac8e32e4930e06b509b66d96f50",
-      "type": "UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B",
-      "severity": "Medium",
-      "vendorScore": 5,
-      "title": "Unusual console sign-in.",
-      "description": "A console sign-in for vendor.support came from an unusual location, 198.51.100.77.",
-      "region": "us-east-1",
-      "resource": "AccessKey",
-      "createdAt": "2026-11-17T21:32:00Z",
-      "notShown": [
-        "Resource"
-      ]
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"3f77a94b2f280f73bb996bc054235244"},"id":"6ec9dac8e32e4930e06b509b66d96f50","type":"UnauthorizedAccess:IAMUser/ConsoleLoginSuccess.B","severity":"Medium","vendorScore":5,"title":"Unusual console sign-in.","description":"A console sign-in for vendor.support came from an unusual location, 198.51.100.77.","region":"us-east-1","resource":"AccessKey","createdAt":"2026-11-17T21:32:00Z","notShown":["Resource"]}
   ]
 }
