@@ -1,0 +1,13 @@
+id: source-list
+type: module
+name: List of sources
+description: "list_sources returns an entry for each source: available, empty, absent or failed,
+  with its scopes, time range, counts and missing fields. tools/src/list-sources.ts makes the
+  entries from describeSource() of the backend."
+confidence: 0.95
+source: tools/src/list-sources.ts
+author: Rodrigo Asensio
+tags:
+  - evidence
+  - gaps
+lastVerified: 2026-12-29T14:19:04.459Z

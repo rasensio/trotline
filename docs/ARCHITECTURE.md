@@ -19,7 +19,7 @@ not the foundation.
           Investigation tool server          (tools/)  — MCP, read-only
    evidence_search | evidence_aggregate | inventory_search | list_findings
    dns_search | network_search | data_access_search | get_original
-   catalog_lookup
+   list_sources | catalog_lookup
                     |
         +-----------+-----------+
         v                       v
@@ -34,7 +34,7 @@ not the foundation.
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
   neutral text.
-- **Tool server** (`tools/`) is an MCP server exposing nine read-only tools. It is
+- **Tool server** (`tools/`) is an MCP server exposing ten read-only tools. It is
   backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a
   folder of exported evidence, set in the environment.
@@ -134,7 +134,7 @@ filter is set.
 ## Reporting what the evidence lacks
 
 An analyst has to be able to tell "nothing happened" from "we could not see". So the answers
-say three things:
+say four things:
 
 - **Where a claim comes from.** Every returned event has `original.id`, and `get_original` returns
   the record for it, as the source wrote it except for hidden secrets. The ID comes from the file name and the content of the record, so
@@ -145,6 +145,12 @@ say three things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
+  `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
+- **What evidence there is.** `list_sources` has an entry for each source: every log, the findings
+  and the snapshot of resources. It tells four states apart: `available`, `empty`, `absent` and
+  `failed`. The backend says what it found, and only the tool decides that a source is empty. So a
+  source that does not know its size, as a live one may not, is reported as `not known` and never
+  as zero. The tool does not judge whether the evidence is enough.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#gaps-in-the-answers) gives the exact rules.
 
@@ -252,7 +258,7 @@ fail until all of these are there.
   agent follows its prompt is not proven by a test.
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;
   it does not act on them. In the Claude Code adapter, the agent can use only the
-  nine read-only tools; shell, file and web tools are turned off.
+  ten read-only tools; shell, file and web tools are turned off.
 - **No secrets in output.** The tools hide known kinds of secret, the workflow forbids echoing
   secret values, and the evaluation scorer penalizes any secret that appears in output.
 
@@ -308,6 +314,17 @@ secrets in a field that the events leave out, so the times include finding them.
 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows with their
 number: when each of the 450,000 events had an address of its own, grouping by address took 2.0
 seconds, most of it to move the answer of about 30 MB to the client.
+
+`list_sources` is not in these runs. It was added separately, and makes 71 searches. It answers in
+about 0.02 seconds once the evidence is loaded, and every time under 0.12 seconds. To make this
+possible, the missing fields of each source are counted at loading, which takes about 0.7 seconds more
+of processor time. Three runs of `npm run benchmark` were made on 2026-12-29 with `list_sources` and
+without compact and cut results, on the same machine. In two of them, loading took 6.2 and 7.4 seconds
+and the slowest search 1.28 and 0.39 seconds, and memory reached 1.2 GB. The other one missed the
+target for searches: loading took 56.7 seconds and the slowest search 5.7 seconds. Other work was using
+the processor then, and the code from before `list_sources` loaded just as slowly at that time. One run
+with both changes together followed on the same day: loading took 9.6 seconds, the slowest of the 71
+searches 0.81 seconds and the slowest later part 0.14 seconds, and memory reached 1.0 GB.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very

@@ -12,7 +12,7 @@ history:
 requirements: [CON-006]
 milestone: stage-5
 run: autopilot
-priority: 23
+priority: 18
 ---
 # Use several live sources in one case
 

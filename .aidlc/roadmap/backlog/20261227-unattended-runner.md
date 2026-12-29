@@ -12,7 +12,7 @@ history:
 requirements: [RUN-001, RUN-002, RUN-003]
 milestone: stage-6
 run: autopilot
-priority: 30
+priority: 25
 ---
 # Run investigations with no one present
 
@@ -48,6 +48,9 @@ A test alert becomes a finding with no keyboard input.
 - AC-3: A test shows that the interactive prompts and stop points are unchanged, and that unattended mode starts only when asked for explicitly.
 - AC-4: A test confirms that the agent has the investigation tools and no shell, file, web or messaging tool.
 - AC-5: One real run with a model is logged as a check by hand.
+- AC-6: In unattended mode, the tool server itself withholds every record that is out of scope, or of unknown scope from a source that the server configuration does not accept. This holds for every tool, including `get_original` and the groups and counts of `evidence_aggregate`. Each answer says how many records were withheld, by source and status, and quotes nothing from them. The finding repeats these counts as a visibility gap.
+- AC-7: Unattended mode does not start without scopes declared in the configuration. The agent cannot turn the withholding off or widen the scopes: no tool parameter, prompt or alert text does it. Tests use a stub agent that asks for such records in every tool.
+- AC-8: Without unattended mode, the server returns out-of-scope and unknown evidence with its status, as today. A test proves it.
 
 ## Out of scope
 
@@ -56,7 +59,7 @@ Other agent hosts. Phase 6 documents. Limits and queueing, which come next.
 ## Research
 
 - Requirements RUN-001, RUN-002, RUN-003: `docs/product/prd.md`, section 7, Stage 6 and "Applies to every stage". The cross-cutting safety requirements there bind this item too.
-- Start from: `adapters/claude-code/start.sh`, `adapters/claude-code/mcp.json`, `workflow/system-prompt.md`. Paths under folders that do not exist yet are created by the items this one depends on.
+- Start from: `tools/src/scope.ts` for AC-6 to AC-8, and `adapters/claude-code/start.sh`, `adapters/claude-code/mcp.json`, `workflow/system-prompt.md`. Paths under folders that do not exist yet are created by the items this one depends on.
 
 ## Challenge
 
@@ -67,3 +70,4 @@ No answer given: Rodrigo asked for the questions to be answered from the PRD.
 ## Decisions
 
 - Agent host (D-9) — Claude Code, because its adapter already runs with only the investigation tools and it is in the Docker image
+- Evidence outside the approved scopes — withheld by the server in unattended runs, not only flagged. Rodrigo decided this on 2026-12-29. In a session for `20261227-neutral-tools`, an agent that was told not to stop reported on records of unknown scope, although its instructions forbid it (`test-results.md`, session 1), and no person is there to notice. S3 access logs never name an account, so an administrator who wants them used has to accept that source in the configuration.

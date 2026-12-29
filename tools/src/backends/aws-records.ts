@@ -18,7 +18,7 @@ import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { normalizeRecord, type NormalizedEvent, type Normalizer } from "../normalizer.js";
 import type { OcsfEvent } from "../ocsf/types.js";
-import type { EvidenceScope, ScopeCount } from "../types.js";
+import type { EvidenceScope, Gap, MissingField, ScopeCount } from "../types.js";
 import {
   cloudTrailValues,
   dnsValues,
@@ -33,6 +33,16 @@ import {
   type Once,
   type S3Values,
 } from "./filter-values.js";
+import {
+  CLOUDTRAIL_FIELDS,
+  CONNECTION_FIELDS,
+  DATA_ACCESS_FIELDS,
+  DNS_LOOKUP_FIELDS,
+  FINDING_FIELDS,
+  readField,
+  type ReturnedField,
+} from "./gaps.js";
+import { EvidenceError } from "./load-errors.js";
 
 /** One record of the evidence, with its event. */
 export interface LoadedRecord {
@@ -74,6 +84,8 @@ export interface LoadedFile<V> {
   counts: UnusableCounts;
   /** The scopes of all records that are JSON objects, also of those of an unknown kind. Each spelling is one entry. */
   scopes: ScopeCount[];
+  /** Only the fields that at least one record lacks, in the order of `gapFields`. */
+  missingFields: MissingField[];
 }
 
 export interface AwsSource<V = unknown> {
@@ -83,14 +95,22 @@ export interface AwsSource<V = unknown> {
   /** A copy of the record with a stand-in time. */
   withStandInTime(raw: Fields): Fields;
   timeTextOf(raw: Fields): string;
+  /** The fields whose gaps are counted, under the names of evidence_search, or of list_findings. */
+  gapFields: Record<string, ReturnedField>;
 }
 
 const STAND_IN = "1970-01-01T00:00:00Z";
 
 /** A source whose records have one time, in one field. */
-const timedBy = <V>(normalizer: Normalizer, field: string, valuesOf: AwsSource<V>["valuesOf"]): AwsSource<V> => ({
+const timedBy = <V>(
+  normalizer: Normalizer,
+  field: string,
+  valuesOf: AwsSource<V>["valuesOf"],
+  gapFields: AwsSource["gapFields"],
+): AwsSource<V> => ({
   normalizer,
   valuesOf,
+  gapFields,
   withStandInTime: (raw) => ({ ...raw, [field]: STAND_IN }),
   timeTextOf: (raw) => text(raw[field]) ?? "",
 });
@@ -99,13 +119,14 @@ const timedBy = <V>(normalizer: Normalizer, field: string, valuesOf: AwsSource<V
 export const GUARDDUTY: AwsSource<FindingValues> = {
   normalizer: guardDuty,
   valuesOf: findingValues,
+  gapFields: FINDING_FIELDS,
   withStandInTime: (raw) => ({ ...raw, createdAt: STAND_IN }),
   timeTextOf: (raw) => text(raw.createdAt) ?? text(raw.CreatedAt) ?? "",
 };
-export const CLOUDTRAIL = timedBy<CloudTrailValues>(cloudTrail, "eventTime", cloudTrailValues);
-export const RESOLVER_DNS = timedBy<DnsValues>(resolverDns, "query_timestamp", dnsValues);
-export const FLOW_LOGS = timedBy<FlowValues>(vpcFlowLogs, "start", flowValues);
-export const S3_ACCESS = timedBy<S3Values>(s3Access, "time", s3Values);
+export const CLOUDTRAIL = timedBy<CloudTrailValues>(cloudTrail, "eventTime", cloudTrailValues, CLOUDTRAIL_FIELDS);
+export const RESOLVER_DNS = timedBy<DnsValues>(resolverDns, "query_timestamp", dnsValues, DNS_LOOKUP_FIELDS);
+export const FLOW_LOGS = timedBy<FlowValues>(vpcFlowLogs, "start", flowValues, CONNECTION_FIELDS);
+export const S3_ACCESS = timedBy<S3Values>(s3Access, "time", s3Values, DATA_ACCESS_FIELDS);
 
 /** What an event and its record say, before the record has its place in a file. */
 type ReadRecord = Omit<LoadedRecord, "id" | "original" | "file">;
@@ -148,7 +169,7 @@ function readRecord(
 
 /** Skipping the record would hide evidence, so a fault of a normalizer stops the search. */
 function fault(file: string, place: string): Error {
-  return new Error(`${file}, ${place}: the record could not be converted. This is a fault in the tool server.`);
+  return new EvidenceError(`${file}, ${place}: the record could not be converted. This is a fault in the tool server.`);
 }
 
 /**
@@ -225,6 +246,17 @@ export class StoredRecord<V> {
   }
 }
 
+/** Adds up counts of the same fields, and leaves out the fields that no record lacks. */
+export function sumMissing(gapFields: AwsSource["gapFields"], counts: MissingField[]): MissingField[] {
+  return Object.keys(gapFields)
+    .map((field) => {
+      const same = counts.filter((count) => count.field === field);
+      const sum = (gap: Gap) => same.reduce((total, count) => total + count[gap], 0);
+      return { field, notProvided: sum("notProvided"), notReadable: sum("notReadable") };
+    })
+    .filter(({ notProvided, notReadable }) => notProvided + notReadable > 0);
+}
+
 function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<V> {
   const { file, source, asGiven } = reader;
   const records: StoredRecord<V>[] = [];
@@ -241,6 +273,8 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
     return count.scope;
   };
   const kept = once();
+  // The event of a record is not kept, so its gaps are counted while it is here.
+  const gapFields = Object.entries(source.gapFields).map(([name, field]) => ({ field, count: { field: name, notProvided: 0, notReadable: 0 } }));
   for (const place of places) {
     let original: string;
     try {
@@ -268,12 +302,23 @@ function loadRecords<V>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<
     const sameBefore = seen.get(first) ?? 0;
     seen.set(first, sameBefore + 1);
     const id = sameBefore === 0 ? first : idOf(file, sameBefore, original);
-    records.push(new StoredRecord(id, { ...read, scope }, source.valuesOf({ id, original, file, ...read }, kept), place, reader));
+    const record: LoadedRecord = { id, original, file, ...read };
+    for (const { field, count } of gapFields) {
+      const { gap } = readField(record, field);
+      if (gap) count[gap]++;
+    }
+    records.push(new StoredRecord(id, { ...read, scope }, source.valuesOf(record, kept), place, reader));
   }
-  return { records, counts, scopes: [...scopes.values()] };
+  const missingFields = sumMissing(source.gapFields, gapFields.map(({ count }) => count));
+  return { records, counts, scopes: [...scopes.values()], missingFields };
 }
 
-const nothing = (): LoadedFile<never> => ({ records: [], counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 }, scopes: [] });
+const nothing = (): LoadedFile<never> => ({
+  records: [],
+  counts: { notParsed: 0, unknownKind: 0, noUsableTime: 0 },
+  scopes: [],
+  missingFields: [],
+});
 
 function parse(json: string): unknown {
   try {
@@ -369,9 +414,9 @@ export function loadList<V>(path: string, source: AwsSource<V>): LoadedFile<V> {
   const file = basename(path);
   const list = readFileSync(path, "utf-8");
   const items = parse(list);
-  if (!Array.isArray(items)) throw new Error(`${file} is not a valid JSON list.`);
+  if (!Array.isArray(items)) throw new EvidenceError(`${file} is not a valid JSON list.`);
   const originals = itemTexts(list);
-  if (originals.length !== items.length) throw new Error(`${file} could not be split into items. This is a fault in the tool server.`);
+  if (originals.length !== items.length) throw new EvidenceError(`${file} could not be split into items. This is a fault in the tool server.`);
   const places = originals.map((original, i) => {
     const bytes = Buffer.from(original);
     return { bytes, start: 0, end: bytes.length, name: `item ${i + 1}` };

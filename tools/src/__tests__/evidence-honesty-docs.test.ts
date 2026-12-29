@@ -15,14 +15,14 @@ describe("the guides", () => {
   });
 
   it.each([...GUIDES, "adapters/claude-code/README.md", "adapters/claude-code/prompt-preamble.md", "docs/ocsf-aws-mapping.md"])(
-    `%s counts nine tools, if it counts them (${ac(23)})`,
+    `%s counts ten tools, if it counts them (${ac(23)})`,
     (file) => {
-      expect(oneLine(file)).not.toMatch(/\beight (read-only |`sec_tools` )?(investigation )?tools\b|\ball eight are\b/i);
+      expect(oneLine(file)).not.toMatch(/\b(eight|nine) (read-only |`sec_tools` )?(investigation )?tools\b|\ball (eight|nine) are\b/i);
     },
   );
 
-  it.each(["docs/product/architecture.html", "docs/product/manual.html"])(`%s counts nine tools, if it counts them (code-review F6, 20261227-evidence-honesty)`, (file) => {
-    expect(oneLine(file)).not.toMatch(/\b(eight|8) (read-only )?tools\b/i);
+  it.each(["docs/product/architecture.html", "docs/product/manual.html"])(`%s counts ten tools, if it counts them (code-review F6, 20261227-evidence-honesty)`, (file) => {
+    expect(oneLine(file)).not.toMatch(/\b(eight|8|nine|9) (read-only )?tools\b/i);
   });
 
   it(`README.md says that malformed lines are counted (${ac(23)})`, () => {

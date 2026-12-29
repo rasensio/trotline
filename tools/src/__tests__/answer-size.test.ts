@@ -128,3 +128,20 @@ describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-comp
     for (const policy of POLICIES) expect((await ask(evidence(bundle), tool, args, policy, PlantedScopes)).length).toBeLessThan(SHOWN);
   });
 });
+
+describe("the answer of list_sources (20261227-list-sources/AC-17)", () => {
+  const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => [undefined, readScopePolicy("tenant:example-org,account:999988887777")].map((policy) => ({ bundle, policy, declared: policy?.declared ?? "none" })));
+
+  it.each(cases)("is short enough for $bundle, also with 30 planted scopes in every source, with these declared: $declared", async ({ bundle, policy }) => {
+    expect((await ask(evidence(bundle), "list_sources", {}, policy)).length).toBeLessThan(SHOWN);
+    const planted = await ask(evidence(bundle), "list_sources", {}, policy, PlantedScopes);
+    expect(planted.length).toBeLessThan(SHOWN);
+    const { sources } = JSON.parse(planted) as { sources: { scopes: { found: unknown[]; leftOut: number } }[] };
+    expect(sources).toHaveLength(6);
+    // Otherwise the planted scopes would not be measured.
+    for (const { scopes } of sources) {
+      expect(scopes.found).toHaveLength(10);
+      expect(scopes.leftOut).toBeGreaterThanOrEqual(20);
+    }
+  });
+});

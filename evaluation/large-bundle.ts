@@ -32,7 +32,7 @@ export const FULL_PLAN: BundlePlan = { cloudTrail: 450_000, dns: 20_000, flowLog
 export interface ExpectedSearch {
   tool: string;
   arguments: Record<string, unknown>;
-  /** Events in the answer, or the total of all groups. */
+  /** Events in the answer, or the total of all groups or sources. */
   count: number;
   /** The answer holds events whose record has an invented secret. */
   hides?: boolean;
@@ -230,6 +230,7 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     followed("list_findings", { minSeverity: "High" }, high),
   ];
   return [
+    { tool: "list_sources", arguments: {}, count: Object.values(plan).reduce((sum, count) => sum + count, 0) },
     ...everyClass,
     ...cut,
     ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
@@ -259,8 +260,11 @@ export interface Measured {
   problems: string[];
 }
 
-/** The events in an answer, or the total of its groups. */
+/** The events in an answer, or the total of its groups or of its sources. */
 function countIn(answer: Fields): number {
+  // The snapshot holds no events.
+  const sources = answer.sources as { events?: number }[] | undefined;
+  if (sources) return sources.reduce((sum, { events }) => sum + (events ?? 0), 0);
   const buckets = answer.buckets as { count: number }[] | undefined;
   if (buckets) return buckets.reduce((sum, { count }) => sum + count, 0);
   return ((answer.events ?? answer.findings ?? answer.records) as unknown[]).length;

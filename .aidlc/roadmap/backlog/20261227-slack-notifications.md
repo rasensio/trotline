@@ -12,7 +12,7 @@ history:
 requirements: [NTF-002]
 milestone: stage-6
 run: autopilot
-priority: 34
+priority: 29
 ---
 # Send findings to Slack
 

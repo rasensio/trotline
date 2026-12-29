@@ -169,7 +169,7 @@ describe("get_original", () => {
   it(`is marked as read-only, like every tool (${ac(21)})`, async () => {
     const { tools } = await withClient(BROKEN, (client) => client.listTools());
     expect(tools.map((tool) => tool.name)).toContain("get_original");
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
     for (const { name, annotations } of tools) {
       expect(annotations, name).toMatchObject({ readOnlyHint: true, destructiveHint: false });
     }

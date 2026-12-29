@@ -83,6 +83,7 @@ interface Answer {
   events?: Returned[];
   findings?: Returned[];
   records?: (Returned | { attributes: unknown })[];
+  sources?: { events?: number; records?: number }[];
 }
 
 function stored(q: ReferenceQuery): Answer {
@@ -95,6 +96,7 @@ function size(a: Answer): number {
   if (a.techniques) return a.techniques.length;
   if (a.technique !== undefined) return a.technique === null ? 0 : 1;
   if (a.found !== undefined) return a.found ? 1 : 0;
+  if (a.sources) return a.sources.reduce((sum, s) => sum + (s.events ?? s.records ?? 0), 0);
   return a.count!;
 }
 

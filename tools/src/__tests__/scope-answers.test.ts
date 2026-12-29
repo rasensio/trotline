@@ -283,6 +283,7 @@ describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
     // `cursor` only moves the start of a cut result. It holds a digest of the evidence, so a log cannot contain a valid one.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({
+      list_sources: [],
       evidence_search: events,
       evidence_aggregate: [...events.filter((name) => name !== "cursor"), "mode"].sort(),
       list_findings: ["contains", "cursor", "limit", "minSeverity", "region", "resourceType", "type"],

@@ -317,6 +317,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
   const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
   const lastPart = (tool: keyof typeof v.cursors): NamedArguments => ({ "last-part": { limit: 10, cursor: v.cursors[tool] } });
   return {
+    list_sources: { all: {} },
     evidence_search: {
       ...withEach({ ...logQueries(v.cloudTrail), ...withEach(eventsInOtherCase, ALL) }, CALLS),
       "mutating-only-true": { ...iam, mutatingOnly: true },
