@@ -1,0 +1,156 @@
+---
+artifact: code-review.md
+reviewer: aidlc-reviewer
+---
+
+## F1: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (HEAD cbc2d0e, 11 commits, 64 files)
+- **Issue:** Checked against `.aidlc/guidance/secure-defaults.md`. No vulnerability and no secret was found. Trust boundaries the diff touches:
+  - **Tool arguments.** `list_sources` is registered through `registerTool` with an empty shape, so `z.strictObject` refuses every argument. `list-sources.test.ts` shows that `{ source: "dns" }` is refused and that a call without arguments answers.
+  - **File paths.** `presenceOf` in `tools/src/backends/local-bundle.ts` calls `lstatSync` and `accessSync` only on the fixed file names of `SOURCES` and `account-state.json` under the bundle folder. No path is built from input or from a record.
+  - **Error text.** `reasonOf` in `tools/src/backends/load-errors.ts` passes on only the message of an `EvidenceError`, which this code writes. Any other error becomes the file name with an error code that must match `^[A-Z][A-Z0-9_]*$`, or fixed text.
+    - `describe-source.test.ts` plants a message and a `code` that hold the folder and a password, and neither reaches the reason.
+    - A throwing `describeSource` becomes "The source could not be described."
+    - The other tools keep their old error text, as before this change.
+  - **Untrusted text in the answer.** Scope IDs are the only text from the evidence in an entry. They go through `foundScopes` (at most ten per source) and `withListedIds` (256 characters per ID, 1000 per list). Snapshot errors name keys from `KIND_OF`, never a key of the file.
+  - **Secrets.** The answer leaves through `json()`, so scope IDs, reasons and `absentFiles` are covered. `hide-answers.test.ts` checks all three. The tokens in the tests are the fixtures that were there before.
+  - **Scope authorization.** `policy.statusOf` is still called only in `tools/src/tools.ts`. `list-sources.ts` gets a callback and never sees the policy, which keeps decision `scope-status-given-in-tools`.
+  - **Deserialization.** `snapshotOf` reads `account-state.json` with `get`, which reads own names only, and refuses a known key that holds neither a list nor an object.
+  - **Subprocess, network, dependencies.** None added. `git diff --stat main...HEAD` is empty for `evidence`, `package.json`, `package-lock.json`, `tools/package.json` and `.github`. The brief reports `npm audit` with 0 vulnerabilities. `offline.test.ts` now calls `list_sources` too.
+  - **Residual, not from this change.** `backend` in the answer holds the bundle folder as it was configured, so an absolute `SEC_BUNDLE` is in every answer. The other nine tools do the same on `main`, and AC-11 limits only `reason`. The test for a failed source checks `sources` only, for this reason.
+- **Suggestion:** None.
+- **Status:** open
+
+## F2: The test of AC-20 for the manual passes without the change [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/list-sources-docs.test.ts, "names the tool where it lists the tools", the case for `docs/product/manual.html`
+- **Issue:** Unconfirmed: the case would pass with the change to the manual removed. No check result shows it; `npm test` at 787bce2 (2358 of 2358) passes either way.
+  - The case asserts only `expect(read(file)).toContain("list_sources")`.
+  - On `main` the manual already holds that text. `git log -Slist_sources main -- docs/product/manual.html` names 2ed79f7.
+  - The removed side of the diff shows the old row: "Not available" under "Tool today", and `list_sources` under "Planned name".
+  - So the test does not show that the manual lists the tool as available. If the row went back to "Not available", it would still pass.
+  - The other eight files of the case did not hold the name on `main`, so their cases are real.
+  - To settle it: put the manual of `main` in place with `git checkout main -- docs/product/manual.html`, then run `npx vitest run tools/src/__tests__/list-sources-docs.test.ts`.
+- **Suggestion:** For the manual, assert the cell itself, for example that the text holds `Tool today"><code>list_sources</code>` and no longer holds "Not available". Cite `code-review F2` in the test.
+- **Status:** resolved (315f502). The new test, which cites this finding, fails with the manual of `main`.
+
+## F3: No findings — adversarial, beyond F2 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; `requirements.md` AC-1 to AC-22; `tasks.md` T1 to T6
+- **Issue:** What was checked:
+  - **Read in full.** The source diff, `local-bundle.ts`, `aws-records.ts`, `gaps.ts`, `list-sources.ts`, `load-errors.ts`, the changed part of `tools.ts`, every new test and the diff of every changed test. Also both prompts, README.md, `docs/ARCHITECTURE.md`, the mapping document from "DNS" to its new section, and the stored answer of `sample-incident`. The stored answer of `demo-incident` was not read; `npm test` compares it.
+  - **Check results this rests on** (from the brief):
+    - `npm run build` at 787bce2 passed, and `npx tsc --noEmit` at cbc2d0e exited 0.
+    - `npm test` on macOS at 787bce2: 63 files, 2358 of 2358.
+    - Linux, Node 22.24.0, clean `npm ci` of cbc2d0e: 2357 passed, 1 skipped.
+    - The count fits `code-complete.md`: 2344 after T6, plus the 14 cases of `list-sources-docs.test.ts`.
+  - **Criteria.** AC-1 to AC-22 traced against code and tests. All are met. The paths traced by hand:
+    - `presenceOf`, `load` and `describeSource` against the two tables in `design.md`: absent, cannot be opened, link to nothing, folder in place of a file, one of two files absent.
+    - `timeRangeOf`: a time is a number or undefined. `readSeconds` and `readDate` never give a time outside the range of a date, so `toISOString` in `eventsEntry` cannot throw.
+    - `eventsEntry` and `snapshotEntry`: a source is `empty` only when the number and every count are known and zero, so `not known` never becomes `empty` (AC-13).
+    - `loadRecords` counts gaps with `readField` and the same tables as the search tools. `missing-fields.test.ts` compares them for four bundles and checks that the comparison is not of empty lists.
+    - `foundScopes` is the old body of `scopesField` with the limit as an argument, so the nine other tools answer as before (AC-21).
+    - `FileError` keeps the message of the first error, and `describe-source.test.ts` pins the unchanged error of two other tools.
+  - **Tests that would pass with the code removed.** Only F2. The stub tests for AC-13 and AC-14 assert the entry, and the test for AC-17 asserts that the planted scopes are in the answer it measures.
+  - **Hunk tracing.** Every hunk traces to T1 to T6 or to the testing phase:
+    - `EvidenceError` in `fault()`, `loadList` and the duplicate-ID check: T2.
+    - The `_sources` ending in the name pattern of `neutral-prompts.test.ts`: T4.
+    - `size()` in `reference-results.test.ts`: T4.
+    - The knowledge entries: T6.
+    - `docs/product/architecture.html`: T4, as section 5 of `design.md` says.
+    - `list-sources-docs.test.ts` and the test edits of 787bce2: testing, AC-20.
+    - No untraced hunk, and no option or abstraction that nothing asks for.
+  - **Unconfirmed: `npm run benchmark` was not run on cbc2d0e.** The last run is on the code of 787bce2. `git log --stat 787bce2..HEAD` shows only files under `.aidlc/state/20261227-list-sources/`. `npm run benchmark` settles it.
+  - **Unconfirmed: the tree merged with `origin/main` (75f52db) was not built.** The brief reports no conflict, and that `main` adds only files under `.aidlc/`. Step 3 of the release plan settles it.
+  - **Small points, not defects.**
+    - A `findings.json` or `account-state.json` of zero bytes is `failed`, and a log file of zero bytes is `empty`. The tests pin both, and AC-11 covers a file that "is not what it has to be".
+    - A known key of the snapshot with the value null counts as a missing type. The mapping document says "the types whose key is not in `account-state.json`".
+    - In the manual, every row of the column "Planned name" now says "Same".
+    - `unattended-stops.md` has one uncommitted line, the review mark of entry 15.
+- **Suggestion:** None.
+- **Status:** open
+
+## F4: Three texts say that an answer without `coverage` has no unreadable records, and `list_sources` never has `coverage` [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** README.md lines 180-185; workflow/system-prompt.md lines 62-72 and adapters/claude-code/prompt.md (generated from it); .aidlc/specs/evidence-access.md, "Requirement: Count records that could not be read", against the spec delta in `requirements.md`
+- **Issue:** Step 2 of the code-review skill has the reviewer check the docs against the code. This change makes three sentences untrue for the new tool:
+  - README.md: "every answer from that source counts it in `coverage.notParsed`" and "An answer without `coverage` means that every record in the files was read."
+  - `workflow/system-prompt.md`: "No `coverage` means that every record in the evidence files of that source was read and has a usable time."
+  - The spec: "every answer from that source includes `coverage` with the three counts."
+  - `list_sources` gives `notParsed`, `unknownKind` and `noUsableTime` in each entry and never returns `coverage`. For `tools/src/__tests__/fixtures/broken-bundle` it answers `notParsed: 3` and `noUsableTime: 2` for `cloudTrail`, in an answer without `coverage`.
+  - The new entry for the tool in the prompt names scopes, time range, number of events and missing fields, and not these counts. The spec delta adds a requirement for the tool and leaves the old sentence as it is.
+  - The harm is small. The counts are in the answer itself, and the tool description explains them. An agent or reader who applies the general rule to this answer gets a contradiction, not a wrong number.
+- **Suggestion:** Fix all three in one commit:
+  - **README.** Say that `list_sources` gives the three counts in each entry and has no `coverage`.
+  - **Prompt.** Add the same to the `list_sources` entry of `workflow/system-prompt.md`, then generate `adapters/claude-code/prompt.md` again. This changes no step or rule, so AC-20 holds.
+  - **Spec delta.** Add a `MODIFIED evidence-access: Count records that could not be read` block with its `Base:` line, by the route F5 settles.
+  - **Test.** Add a case to `list-sources-docs.test.ts` that cites `code-review F4` and checks the README and the prompt entry.
+- **Status:** resolved (315f502). `workflow/README.md`, `docs/ocsf-aws-mapping.md` and `docs/ARCHITECTURE.md` made the same claim and are corrected too. Six test cases cite this finding and fail on the texts before the fix. The sentence of the spec needs an amendment and is part of the open question in entry 17.
+
+## F5: The spec delta of the completed `requirements.md` was edited in place, and no person has to see it [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-list-sources/requirements.md, "Spec delta" (cbc2d0e adds two `MODIFIED` blocks); unattended-stops.md, entry 15; deployment-record.md, step 4
+- **Issue:** `.aidlc/skills/aidlc-requirements.md`, "Amending a Completed Phase", says: "A completed phase's artifact is changed **only through an amendment**." From testing onwards the amendment needs `--confirm`, "which only a person can give".
+  - cbc2d0e, in the review phase, adds two `MODIFIED` blocks to `requirements.md`. The file has no amendment section.
+  - Entry 15 records the edit with **Type:** `interpretation`, and the autopilot watcher kept it. `.aidlc/resources/rules/unattended.md` keeps `open-question` for what needs a person.
+  - `deployment-record.md`, step 4, says "Merge. No question to a person is open."
+  - The content is right. Both spec sentences say "nine", the blocks change only that word, no criterion changes, and the brief reports that `aidlc spec fold --dry-run` folds 1 ADDED and 2 MODIFIED. So this is not a departure under `.aidlc/resources/rules/departures.md`.
+  - What is wrong is the route. A completed artifact changed after its phase closed, with nothing in the file saying so, and the release plan lets it merge without a person.
+  - `20261227-neutral-tools` met the same case. Its findings F26 and F32 were settled by an `open-question` and then by an amendment a person confirmed.
+- **Suggestion:** Do one of two things, and say which in the status line:
+  - **Open question.** Set entry 15 to **Type:** `open-question` with a "To switch". Name it in step 4 and in the checklist of `deployment-record.md`, so the merge waits for a person.
+  - **Amendment.** Have a person record it as an amendment with `Reopens: none`.
+  - The same route carries the block that F4 asks for. No test can show this: only records change.
+- **Status:** resolved (315f502). The open question was chosen: the edit of `requirements.md` is taken back, entry 17 asks a person, and the release plan waits for the answer before the merge. No test can show this, because only records change.
+
+## F6: The records do not agree on which benchmark runs missed the target [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/ARCHITECTURE.md, "Large bundles", last paragraph on `list_sources`; .aidlc/state/20261227-list-sources/code-complete.md, "What was checked"; test-results.md, "Results"; deployment-record.md, "Checklist"
+- **Issue:** AC-19 says that `docs/ARCHITECTURE.md` records the result. Four records describe the runs, and a reader cannot tell from them how many runs there were or how many missed:
+  - `code-complete.md`: three runs, and "The first missed the target for searches".
+  - `docs/ARCHITECTURE.md`: the same three runs, and "The third missed the target for searches".
+  - `test-results.md`: "every target met in the second run: loading 6.7 seconds, slowest search 0.36 seconds". It does not say what the first run of that phase measured.
+  - `deployment-record.md`: "At least one earlier run, on a busy laptop, missed the target for searches; `docs/ARCHITECTURE.md` describes it". The document describes the miss of the implementation runs. It holds neither run of the testing phase, and not the figures 6.7 and 0.36 that the release plan gives as the result.
+  - AC-19 itself is met in every recorded run: `list_sources` answered in under 0.12 seconds, and loading took at most 56.7 seconds. The slowest search of the missed run (5.7 seconds) is not named, and nothing says it was the new tool.
+- **Suggestion:** Correct the records under `.aidlc/state/20261227-list-sources/` in one commit, as step 4 of the code-review skill asks for a corrected claim:
+  - In `test-results.md`, give the figures of the first run and say whether it missed a target.
+  - In `code-complete.md`, use the wording of `docs/ARCHITECTURE.md` for which run missed.
+  - In `deployment-record.md`, give the number of runs and of misses, and say where each is recorded.
+  - To put the testing runs into `docs/ARCHITECTURE.md` as well, run `npm test` again, because tests read that file. No test can show the rest: only records change.
+- **Status:** resolved (315f502). The figures of the first run in testing were not kept, and the records now say so. No test can show this, because only records and one word of a guide change.
+
+## F7: No findings — project rules, beyond F4 to F6 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`, the instance records, docs, prompts, tool description, spec delta and release plan
+- **Issue:** What was checked:
+  - **secure-defaults.** See F1.
+  - **accessibility.** `docs/product/manual.html` and `docs/product/architecture.html` change in text only. In the drawing, the visible label and the `aria-label` both say ten. Headings, table structure and `data-l` labels are kept.
+  - **api-conventions.** Written for REST endpoints, so it does not apply to an MCP tool.
+  - **lessons-digest.** A stub without entries.
+  - **Style guide.** 2-space indentation, camelCase and ungrouped imports in the new code.
+  - **Constitution and decision register.** `.aidlc/context/constitution.md` does not exist, and there is no register file. Decisions are in `.aidlc/knowledge/decisions/`. The four that this change adds describe the code as it is, and `scope-status-given-in-tools` and `hide-secrets-in-finished-answer` are kept.
+  - **The tool description against the code.** Each sentence of `LIST_SOURCES_DESCRIPTION` holds: the four states, `absentFiles`, what `events` and the three counts mean, `timeRange`, `missingFields`, `missingTypes` and `not known`. It names no vendor. `SCOPES_OF_ENTRY` says "the whole source of its entry", which is what `scopesOfSource` lists.
+  - **Docs and prompts against the code.** README.md, `docs/ARCHITECTURE.md`, `workflow/README.md`, the adapter guide and the new section of `docs/ocsf-aws-mapping.md` say what the code does, except as F4 says. The state table and every row of "Fields returned by `list_sources`" agree with `entryOf`.
+  - **AC-20.** `git diff main...HEAD -- workflow/system-prompt.md` shows one new entry in the list of tools and one name in the guardrail, and no step or rule changed. The preamble has the name, and the generated prompt has the same hunks.
+  - **Counts of tools.** `git log -i -Snine main` over the guides, adapters, demo and prompts finds no place that this change left at nine. `evidence-honesty-docs.test.ts` now refuses "nine" as well as "eight".
+  - **Spec delta.** The `ADDED` text agrees with the code. The two `MODIFIED` blocks keep every other word of their requirements in `.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md`. `.aidlc/specs/` itself is unchanged on the branch, as it should be before the fold. Unconfirmed: the two `Base:` values (a7e7ad5a and 6655bbe0); the dry-run fold in the brief accepts them, and `aidlc spec show` settles it.
+  - **Release plan.** `deployment-record.md` agrees with the code and the brief on what is released, the four differences people will notice, `main` at 75f52db, the rollback and the checklist, except as F5 and F6 say.
+  - **Interpretations in `unattended-stops.md`.** Entries 2, 3, 4, 5, 6, 8, 9 and 12 were kept by the autopilot watcher, not a person. Each chooses within the roadmap item and the criteria. Entry 9 (the name in the guardrail) is needed, because the sentence would otherwise forbid a tool that the list offers. Entry 15 is F5.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write. I ran no compliance command and rely on the brief for this.
+- **Suggestion:** None.
+- **Status:** open
