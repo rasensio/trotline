@@ -1,0 +1,57 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The resource snapshot is a source too — snapshot-in-list
+
+**Source:** `roadmap-item.md`, "What success looks like" and acceptance criterion 1
+**Instruction:** "One call shows all evidence and its limits." and "returns scope, time range, event count, unparsed count and missing fields for each source"
+**Decided:** `accountState` has an entry. It says that a time range does not apply, and names the resource types that the snapshot lacks in place of missing fields.
+**Type:** interpretation
+**Why:** the snapshot is evidence, and `SCOPED_SOURCES` already counts it as a source. A list without it would not show all evidence. To switch, leave it out of the list and retire AC-7.
+
+## 3. A source with only unusable records is not empty — unusable-is-not-empty
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "A source that is absent, a source that is empty and a source that failed to load are three different results."
+**Decided:** empty means that the files hold no record at all. A source whose records are all unusable is available, with zero events and the counts of what could not be used.
+**Type:** interpretation
+**Why:** PRD principle 1, "Unknown is not clean". Something was recorded there and could not be read. To switch, report it as failed.
+
+## 4. An absent file of a source with two files is named — absent-file
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "A source that is absent, a source that is empty and a source that failed to load are three different results."
+**Decided:** `cloudTrail` has two files. When one is there, the source is available, and the entry names the other as absent. When one cannot be loaded, the source failed.
+**Type:** interpretation
+**Why:** without the file of data events, reads of stored files can be missing from the log, and the entry would look complete. To switch, leave out the names of absent files.
+
+## 5. What counts as a missing field — missing-fields
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "returns [...] missing fields for each source"
+**Decided:** each field that at least one event lacks, with the number of these events, and values that cannot be read apart. The rule is that of the lists `notProvided` and `notReadable`, and the names are those of `evidence_search` and `list_findings`.
+**Type:** interpretation
+**Why:** in `evidence/sample-incident`, 135 of 167 data access events name no source address. A list of only the fields that every event lacks would hide this. To switch, list the names without counts.
+
+## 6. The prompt names the tool but does not require it — prompt-lists-tool
+
+**Source:** `roadmap-item.md`, "Recommendation"; `.aidlc/roadmap/backlog/20261227-neutral-workflow.md`, acceptance criterion 3
+**Instruction:** "Phase 1 of the workflow will require it." and "Phase 1 in `workflow/system-prompt.md` requires `list_sources` and a report of available sources and gaps."
+**Decided:** the list of tools in the Claude Code prompt gets the new name. No step or rule changes.
+**Type:** interpretation
+**Why:** the prompt says "These are your only tools", which would be untrue without the name. The step in Phase 1 is an agreed criterion of the later item.
+
+## 7. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
