@@ -2,9 +2,9 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261227-neutral-scorer
-pass: 1
+pass: 2
 base: main (merge base efc2ed3)
-head: 326b531
+head: 1079c7d
 ---
 
 # Code review findings: 20261227-neutral-scorer
@@ -13,6 +13,11 @@ Whole change read with `git diff main...HEAD`, tests included. Check results fro
 commit 653e9e3: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` 101 of 101 files and
 3,486 of 3,486 tests, `npm audit` 0 vulnerabilities. 326b531 changes only files under
 `.aidlc/state/20261227-neutral-scorer/`. Not run: Linux with Node 22.
+
+Second pass: whole change read again from the merge base, and `git diff 9a37272~1 9a37272` for the
+fixes. Check results from the brief, all on commit 1079c7d: `npm run build` exit 0, `npx tsc --noEmit`
+exit 0, `npm test` in three shards exit 0 each with 101 of 101 files and 3,511 of 3,511 tests,
+`npm audit` 0 vulnerabilities. Not run: Linux with Node 22. New blocks start at F13.
 
 ## F1: Trust boundaries checked, no vulnerability found [info] [open]
 - **Lens:** security
@@ -131,5 +136,98 @@ commit 653e9e3: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` 10
 - **Severity:** info
 - **Section:** compliance packs
 - **Issue:** No pack installed. `aidlc compliance list` shows aspice, gdpr, gxp, iso27001, soc2 and sox as "not installed", so no control applies and there is no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** evaluation/answer-key.ts; evaluation/techniques.ts:18-21; evaluation/score.ts:253; evaluation/__tests__/unchanged-scores.test.ts:94-103
+- **Issue:** Nothing to fix. The fixes of 9a37272 were read for each boundary again, and F1 still holds for the rest of the change.
+  - **The report (untrusted text).** The new word pattern adds `-?` to one lookbehind and one lookahead. Each reads at most two characters, so the time still grows in step with the text. Evidence words are still escaped, and after `plain()` no word can become an empty alternative, because `isWord` asks for a letter or digit. The growth cases "table rows" and "list items" use `ops-sync` and passed (`npm test`, 1079c7d, exit 0 in each of three shards).
+  - **The answer key.** The new messages name a path and an index, such as `expected.iocs[0].value`. Only a technique ID and a tactic are quoted, as `design.md` says. `problemsOfOthers` reads fixed field names only, and survives `null`, a number or a text as an entry.
+  - **Secrets.** `secrets.ts` did not change in 9a37272. The README now names the two forms of F2. No secret was found in the diff.
+  - **Network and packages.** No new import or package (`npm audit`, 1079c7d: 0 vulnerabilities). The import test now parses the syntax (F10).
+  - Unconfirmed: the change passes on Linux with Node 22. "Build and test" on the pull request (`npm run build`, `npm test`) settles it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: The key check does not cover every part that the scorer reads, as four places now say [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-key.ts:16-29 and :63-73; evaluation/score.ts:93; evaluation/README.md:114-115; design.md:114; unattended-stops.md, stop 20; the status line of F3
+- **Issue:** The stack trace of F3 is gone, but the claim "every part that the scorer reads" is wider than the code. These are read and not checked:
+  - **`ttc[].status`.** A missing or mistyped value, such as `RULED-OUT`, is accepted. The technique then earns its points without the wording that rules it out (`score.ts:93`, `techniques.ts:30`). The header of `answer-key.ts` promises "an error and not a wrong score".
+  - **`iocs[].classification`.** A mistyped `Benign` turns a harmless indicator into one that the report must name.
+  - **`critical`** of an indicator, technique or gap. Missing counts as not critical, at half weight.
+  - **`visibilityGaps[].id`, `plantedInstructions[].id` and `.asks`, `scenario`.** Missing is printed as `undefined`, which is what F3 named for the tactic.
+  - **Both `shortTermKeywords` and `longTermKeywords` empty.** The comment says one of them can be empty; the code accepts both. "prioritized remediation" can then never be earned.
+
+  None of these stops the scorer, and all were so before the change. `secure-defaults` asks for an allowlist of accepted values where possible.
+- **Suggestion:** Check `status` against its four values and `classification` against its three, with one test case each. Or reword the four places to "every part whose absence stops the scorer".
+- **Status:** open
+
+## F15: The wider key check refuses keys that the old scorer scored, and the records name evidence words only [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-key.ts:12 (`isTexts`), :16-29; unattended-stops.md, stop 20; deployment-record.md:32; .aidlc/knowledge/modules/technique-scoring.yaml
+- **Issue:** `isTexts` asks for a list that is not empty. So a key with evidence words is now refused when `visibilityGaps[n].keywords`, `verdict.acceptableSeverities`, `verdict.rootCauseKeywords` or `remediation.immediateKeywords` is `[]`, or when a benign indicator has no `value`. The scorer at `efc2ed3` scored such a key: the item was never earned, and a benign indicator's value is never read. The hunk traces to F3 and to stop 20, so it is not untraced. The records are narrower than the code:
+  - Stop 20 gives the reason "such a key gave a stack trace and exit code `1`". That holds for a missing part, not for an empty list.
+  - `deployment-record.md:32` says a key from outside "stops working until it has evidence words". It can now stop for these reasons too.
+  - `technique-scoring.yaml` still says the check refuses "a key without evidence words or thresholds".
+
+  The 19 new cases fail on the old code in both situations, so they do not tell a stack trace from a score. No key in the repository is affected (`npm test`, 1079c7d, exit 0).
+- **Suggestion:** Add the empty lists to stop 20 and to "Known after the release" in `deployment-record.md`, and update the description in `technique-scoring.yaml`. No test can show a change to a record.
+- **Status:** open
+
+## F16: The hyphen rule also drops an evidence word in an ordinary compound or a range [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/techniques.ts:18-21; evaluation/README.md:124; evaluation/__tests__/techniques.test.ts:42, :70-71
+- **Issue:** The fix of F4 does what F4 asked. Its side effect is not named anywhere. A word directly joined by a hyphen to a letter or digit no longer counts, on either side. Examples that a report can write, read against the pattern:
+  - "SendCommand-based execution" and "post-CreateUser activity" earn nothing for `SendCommand` and `CreateUser`.
+  - "198.51.100.42-44", a range of two addresses that the sample key lists, earns nothing for `198.51.100.42`.
+
+  The README names only `ops-sync-2`. No test pins a compound. In the one positive case, line 42, the first `CreateUser - ` already matches, so the trailing `CreateUser-` proves nothing by itself. The three sample reports still score as before (`npm test`, 1079c7d, exit 0), and most techniques have a second word.
+- **Suggestion:** Add one sentence to "How a technique is found": a word joined by a hyphen to another word or number does not count. Add one case such as `T1136.003: CreateUser-based` to the "does not count" table, and split line 42 into two cases.
+- **Status:** open
+
+## F17: Resolved findings F2 to F8 confirmed, and every hunk of the fix traces [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff 9a37272~1 9a37272`; whole diff from efc2ed3
+- **Issue:** Nothing to set back to `open`. Each resolved finding was checked against 9a37272 and its test.
+  - **F2.** README lines 164-166 name both forms. `scorer-docs.test.ts` asks for both phrases. `code-complete.md:39` and `deployment-record.md:33` carry the same claim.
+  - **F3.** A key without each list, with a wrong entry in each, without `verdict` or `remediation`, with a planted instruction without subject, and with a technique without tactic is refused through `parseAnswerKey` and through `scoreOutput`. The brief says all 19 cases fail on the old code. Reading found no path left that ends in a `TypeError`. `CAN_BE_EMPTY` is exercised by the key of `any-vendor.test.ts`, whose `longTermKeywords` is empty. See F14 and F15 for the limits.
+  - **F4.** Both lookarounds were traced by hand for `x-`, `--`, ` -` and a trailing `-`. The two new cases fail on the old code, by the brief. A longer alternative such as `PutBucketLifecycleConfiguration` is still found after the shorter one fails. See F16.
+  - **F5.** README lines 150-151 allow another name only beside a word from the evidence. The brief confirms what the first pass could not: "Run Command" is in `evidence/sample-incident/` only in its README, which the AC-14 test does not read.
+  - **F6.** The two cases give 413 and 613 characters after the subject, so they fail without the limit and with a limit below 413. The README sentence "After the first field" is close enough: the code reads a field whole only when it begins the line, sentence or cell.
+  - **F7.** README line 161 and the case at `techniques.test.ts:72`.
+  - **F8.** `code-complete.md:29` and `test-results.md:22`.
+  - **Tracing.** `answer-key.ts`: F3. `techniques.ts` and its three cases: F4, F7. `unchanged-scores.test.ts`: F6, F10. README file list and the link `#answer-key-format`: the small gaps of F9; the heading exists. Records: F2, F8, F11 and stop 20.
+  - **Numbers.** 19 + 2 + 1 + 1 + 2 new cases are 25, and 3,486 + 25 is 3,511, as `test-results.md:35` and the brief say.
+  - Unconfirmed: the four measured claims of F8 remain unrepeatable from the repository; the records now say so.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — project rules, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** evaluation/__tests__/unchanged-scores.test.ts:94-103; tools/src/__tests__/read-only-code.ts; design.md:237; .aidlc/knowledge/decisions/
+- **Issue:** Nothing to fix. F10 and F11 hold.
+  - **F10, `import-check-on-syntax-tree`.** The test follows the imports of `evaluation/score.ts` with `filesFrom` and checks each file with `problemsIn`. That refuses `require`, a dynamic `import()`, `fetch`, `WebSocket`, `globalThis` and every module outside `APPROVED`. The helper is unchanged from `main`. One difference from the old test: `APPROVED` is the server's list, so the scorer could now import `zod`, `createHash`, `isIP` or the MCP server over stdio without a failure. None of them opens a network connection, so AC-22 is still guarded.
+  - **F11.** `design.md:237` names the two register entries, and both exist with `design.md` as their source.
+  - **`secure-defaults`.** The key is validated at the boundary and no stack trace is left for an incomplete key. The allowlist rule is the subject of F14. The lock file is unchanged.
+  - **`secret-search-growth-check`.** The changed word pattern is covered by the growth tests that use `ops-sync`.
+  - **Style guide.** 2-space indentation, camelCase and ungrouped imports in the fix.
+  - **Not applicable:** `api-conventions` and `accessibility`. `lessons-digest` has no entries. There is no constitution. The project writes no release blog posts.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack installed. `aidlc compliance list`, run again in this pass, shows aspice, gdpr, gxp, iso27001, soc2 and sox as "not installed", so no control applies and there is no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
