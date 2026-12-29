@@ -3,10 +3,13 @@ type: module
 name: Checks for neutral names
 description: neutral-tools.test.ts reads the tools as a client gets them, and fails for the name of
   a vendor or product in a name, title, description, filter or accepted value.
-  neutral-prompts.test.ts fails when a prompt or document names a tool, filter, field or kind that
-  is gone, or leaves a tool out. A new vendor goes into the lists of the first one.
+  neutral-workflow.test.ts reads the core workflow and the preamble, and also fails for calls,
+  regions, command line tools and record fields of one vendor. neutral-prompts.test.ts fails when a
+  prompt or document names a tool, filter, field or kind that is gone, or leaves a tool out. A new
+  vendor goes into the lists of vendor-names.ts.
 confidence: 0.9
 source: tools/src/__tests__/neutral-tools.test.ts
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-29T00:38:31.645Z
+lastVerified: 2026-12-29T15:49:22.033Z
+metadata: {}

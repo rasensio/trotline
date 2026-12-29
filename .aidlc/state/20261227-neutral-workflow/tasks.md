@@ -11,4 +11,4 @@ Every task leaves the build and all tests passing. A task that changes a file un
 - [x] T7: Remove the vendor wording from the system prompt and the preamble, extend the test to every file of the core workflow, and test that the generated prompt holds each file it names and no line of the guidance (AC-1, AC-3, AC-4, AC-6, AC-8, AC-15, AC-20, AC-24)
 - [x] T8: Add the first call of `list_sources` and the section "Coverage report" to the system prompt, ask for its gaps in Phase 5 and in `triage-report.md`, and test each rule in `coverage-prompt.test.ts` (AC-9, AC-10, AC-11, AC-12)
 - [x] T9: Read the five documents in full and bring them and `AGENTS.md` up to date (AC-21)
-- [ ] T10: Compare every old text in `docs/workflow-safeguards.md` with `git show 0f959d2:<file>`, read the old files once more for a safeguard without an entry, and record the result in `code-complete.md` (AC-5, AC-6)
+- [x] T10: Compare every old text in `docs/workflow-safeguards.md` with `git show 0f959d2:<file>`, read the old files once more for a safeguard without an entry, and record the result in `code-complete.md` (AC-5, AC-6)

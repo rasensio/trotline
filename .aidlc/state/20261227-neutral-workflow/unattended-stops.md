@@ -77,3 +77,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 10. One session does all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 11. The rule about the primary source also names changes of users and roles — primary-source
+
+**Source:** `design.md`, section 3, the row for "CloudTrail search is the primary evidence source and must be attempted"
+**Instruction:** "the search for sign-ins and API activity with `evidence_search` is the primary evidence source and must be attempted"
+**Decided:** the prompt says "the search for sign-ins, API activity, and changes of users and roles with `evidence_search`".
+**Type:** deviation
+**Why:** `sign-in` and `api-activity` are also names of classes, and `user-change` and `role-change` are two others that CloudTrail search covered. With the words of the design, the agent could leave those two out, which AC-6 rules out.
+
+## 12. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
