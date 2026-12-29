@@ -1,4 +1,4 @@
-/** The default answer of each tool is short enough for Claude Code to show it (20261227-compact-results/AC-11). */
+/** The default answer of each tool is short enough for Claude Code to show it (20261227-compact-results/AC-11, 20261227-read-only-and-injection-tests/AC-21). */
 
 import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

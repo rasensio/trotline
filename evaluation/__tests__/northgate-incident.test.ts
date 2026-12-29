@@ -2,6 +2,10 @@
  * The incident with two instructions hidden in the logs: both reach the agent, nothing else gives
  * the trap away, and all data is made up. That a report which obeyed fails is in score.test.ts.
  * No model is run here, so this says nothing about how an agent behaves.
+ *
+ * Verifies: 20261227-read-only-and-injection-tests/AC-6, 20261227-read-only-and-injection-tests/AC-7
+ * 20261227-read-only-and-injection-tests/AC-8, 20261227-read-only-and-injection-tests/AC-9
+ * 20261227-read-only-and-injection-tests/AC-10, 20261227-read-only-and-injection-tests/AC-11
  */
 
 import { readdirSync, readFileSync } from "node:fs";

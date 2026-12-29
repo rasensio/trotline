@@ -1,3 +1,10 @@
+/**
+ * The scorer, with the sample reports.
+ *
+ * Verifies: 20261227-read-only-and-injection-tests/AC-12, 20261227-read-only-and-injection-tests/AC-13
+ * 20261227-read-only-and-injection-tests/AC-22
+ */
+
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -4,6 +4,8 @@
  * evaluation/before-compact-results/answers.json was made once, from the results stored at 0110f16
  * and at 2f52fad (Stage 0). No command writes it again, so it still proves that the compact
  * results hold the same events. It holds digests: the full text is in Git.
+ *
+ * Verifies: 20261227-read-only-and-injection-tests/AC-20
  */
 
 import { createHash } from "node:crypto";
