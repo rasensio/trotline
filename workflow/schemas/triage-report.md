@@ -30,8 +30,8 @@ Confidence: <HIGH | MEDIUM | LOW>
 ## Indicators of compromise
 <the indicator matrix, or its confirmed-unauthorized rows>
 
-## TTC / MITRE coverage
-<the TTC coverage table: confirmed, ruled out, visibility gaps>
+## Technique coverage (MITRE ATT&CK)
+<the technique coverage table: confirmed, ruled out, visibility gaps>
 
 ## Timeline
 <the incident timeline>
@@ -58,8 +58,8 @@ as a result>
 - The verdict is a judgement call with an explicit confidence level. Do not overstate
   certainty: HIGH means independently verified, MEDIUM partially verified, LOW
   relying on unverified data.
-- Every claim in the summary must be supported by an entry in the IOC, TTC, or
-  timeline sections. If an event in the timeline is not explained by the verdict,
+- Every claim in the summary must be supported by an entry in the IOC, technique
+  coverage, or timeline sections. If an event in the timeline is not explained by the verdict,
   the investigation is not finished — loop back to Phase 4.
 - Evidence of unknown scope that was accepted is never called in scope. A source that was
   left out is also listed under "Visibility gaps".

@@ -972,11 +972,11 @@ A place is a file and the heading right above the words.
 - Kind: phase
 - Before: `workflow/system-prompt.md`, "Phase 4 — Scope Determination"
 - Now: `workflow/system-prompt.md`, "Phase 4 — Scope Determination"
-- Words: unchanged
+- Words: changed
 
-> Output: a complete event inventory classified by TTC tactic, documented negative
-> findings, and a bounded blast radius (see `schemas/ttc-coverage.md` and
-> `schemas/timeline.md`).
+| Old words | New words |
+|---|---|
+| Output: a complete event inventory classified by TTC tactic, documented negative findings, and a bounded blast radius (see `schemas/ttc-coverage.md` and `schemas/timeline.md`). | Output: a complete event inventory classified by TTC tactic, documented negative findings, and a bounded blast radius (see `schemas/technique-coverage.md` and `schemas/timeline.md`). |
 
 ### SG-088: Phase 5, Triage Assessment
 
@@ -1741,11 +1741,11 @@ A place is a file and the heading right above the words.
 - Kind: loop-back rule
 - Before: `workflow/schemas/triage-report.md`, "Rules"
 - Now: `workflow/schemas/triage-report.md`, "Rules"
-- Words: unchanged
+- Words: changed
 
-> - Every claim in the summary must be supported by an entry in the IOC, TTC, or
->   timeline sections. If an event in the timeline is not explained by the verdict,
->   the investigation is not finished — loop back to Phase 4.
+| Old words | New words |
+|---|---|
+| Every claim in the summary must be supported by an entry in the IOC, TTC, or timeline sections. If an event in the timeline is not explained by the verdict, the investigation is not finished — loop back to Phase 4. | Every claim in the summary must be supported by an entry in the IOC, technique coverage, or timeline sections. If an event in the timeline is not explained by the verdict, the investigation is not finished — loop back to Phase 4. |
 
 ### SG-155: Accepted evidence is not in scope
 
@@ -1781,7 +1781,7 @@ A place is a file and the heading right above the words.
 
 - Kind: ruled-out tactic
 - Before: `workflow/schemas/ttc-coverage.md`, "TTC / MITRE Coverage (Phase 4 output)"
-- Now: `workflow/schemas/ttc-coverage.md`, "TTC / MITRE Coverage (Phase 4 output)"
+- Now: `workflow/schemas/technique-coverage.md`, "Technique Coverage (Phase 4 output)"
 - Words: unchanged
 
 > Records, for each threat tactic, whether it was confirmed, ruled out, or left as a
@@ -1792,7 +1792,7 @@ A place is a file and the heading right above the words.
 
 - Kind: ruled-out tactic
 - Before: `workflow/schemas/ttc-coverage.md`, "Format"
-- Now: `workflow/schemas/ttc-coverage.md`, "Format"
+- Now: `workflow/schemas/technique-coverage.md`, "Format"
 - Words: unchanged
 
 > - **Technique (MITRE id)** — resolved via `catalog_lookup`. Include the id even for
@@ -1802,7 +1802,7 @@ A place is a file and the heading right above the words.
 
 - Kind: ruled-out tactic
 - Before: `workflow/schemas/ttc-coverage.md`, "Format"
-- Now: `workflow/schemas/ttc-coverage.md`, "Format"
+- Now: `workflow/schemas/technique-coverage.md`, "Format"
 - Words: unchanged
 
 > - **Status** — one of: `CONFIRMED`, `RULED OUT`, `VISIBILITY GAP`.
@@ -1816,7 +1816,7 @@ A place is a file and the heading right above the words.
 
 - Kind: ruled-out tactic
 - Before: `workflow/schemas/ttc-coverage.md`, "Rules"
-- Now: `workflow/schemas/ttc-coverage.md`, "Rules"
+- Now: `workflow/schemas/technique-coverage.md`, "Rules"
 - Words: unchanged
 
 > - Every tactic that the scenario could plausibly involve must appear with a status.
@@ -1827,18 +1827,18 @@ A place is a file and the heading right above the words.
 
 - Kind: ruled-out tactic
 - Before: `workflow/schemas/ttc-coverage.md`, "Rules"
-- Now: `workflow/schemas/ttc-coverage.md`, "Rules"
-- Words: unchanged
+- Now: `workflow/schemas/technique-coverage.md`, "Rules"
+- Words: changed
 
-> - RULED OUT requires a real search. "Persistence RULED OUT — searched CreateUser,
->   CreateAccessKey, CreateRole, PutRolePolicy in window: 0 results" is valid;
->   "Persistence RULED OUT" alone is not.
+| Old words | New words |
+|---|---|
+| RULED OUT requires a real search. "Persistence RULED OUT — searched CreateUser, CreateAccessKey, CreateRole, PutRolePolicy in window: 0 results" is valid; "Persistence RULED OUT" alone is not. | RULED OUT requires a real search. "Persistence RULED OUT — searched the operations that create a user, a credential or a role, or change a permission, each by its exact name in the source, in window: 0 results" is valid, with those names written out; "Persistence RULED OUT" alone is not. |
 
 ### SG-163: Techniques in the report come from the catalog
 
 - Kind: other
 - Before: `workflow/schemas/ttc-coverage.md`, "Rules"
-- Now: `workflow/schemas/ttc-coverage.md`, "Rules"
+- Now: `workflow/schemas/technique-coverage.md`, "Rules"
 - Words: unchanged
 
 > - Use `catalog_lookup` to resolve events to techniques rather than mapping from memory.

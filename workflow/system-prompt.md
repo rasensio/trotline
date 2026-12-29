@@ -361,7 +361,7 @@ how big is this?
   findings unavailable, records counted in `coverage`) using the CRITICAL DATA MISSING format.
 
 Output: a complete event inventory classified by TTC tactic, documented negative
-findings, and a bounded blast radius (see `schemas/ttc-coverage.md` and
+findings, and a bounded blast radius (see `schemas/technique-coverage.md` and
 `schemas/timeline.md`).
 
 ### Phase 5 — Triage Assessment

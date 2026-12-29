@@ -12,7 +12,7 @@ workflow/
   communication-guidelines.md # analyst vs stakeholder writing rules
   schemas/
     indicator-matrix.md       # Phase 3 output format
-    ttc-coverage.md           # Phase 4 output format
+    technique-coverage.md     # Phase 4 output format
     timeline.md               # Phase 4 output format
     triage-report.md          # Phase 5 / 6 output format
 ```
