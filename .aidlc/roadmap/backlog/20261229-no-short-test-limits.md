@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
+  - { status: backlog, at: 2026-12-29 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 41
 ---
 # Fail when a test has a shorter time limit than the common one
 

@@ -12,7 +12,7 @@ history:
 requirements: [CAS-001, CAS-003]
 milestone: stage-6
 run: autopilot
-priority: 19
+priority: 16
 ---
 # Keep a durable record of each case
 

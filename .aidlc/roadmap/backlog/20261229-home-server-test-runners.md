@@ -11,7 +11,7 @@ history:
 requirements: []
 milestone: none
 run: attended
-priority: 44
+priority: 40
 ---
 # Run the tests on runners on the home server
 
