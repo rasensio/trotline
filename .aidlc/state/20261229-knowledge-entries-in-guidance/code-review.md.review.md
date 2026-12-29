@@ -77,3 +77,82 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. `aidlc compliance list` shows six packs available and none installed, so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F6: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (9 commits up to 39aab19, 20 files)
+- **Issue:** Read again from the merge base against `.aidlc/guidance/secure-defaults.md`. Nothing was found.
+  - **Since the first pass.** Commits 826d0da and 39aab19 change four instance records and nothing else.
+  - **Trust boundaries.** The diff touches none. It adds no user input, file path built from input, subprocess, query, network call, authentication, authorization or deserialization.
+  - **The test code.** `tools/src/__tests__/guidance.test.ts` reads two fixed repository files. `step` builds its pattern from a number typed `1 | 2` that is written in the file.
+  - **Secrets.** None in the page, the test, the knowledge entry or the records.
+  - **Dependencies.** The diff changes no `package.json`, lock file or workflow. `npm audit` on 39aab19 reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F7: Two sentences of the deployment record still count the change without the knowledge entry [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261229-knowledge-entries-in-guidance/deployment-record.md:28 and :55
+- **Issue:** Commit 826d0da corrected the claim that the change is the page and its test in `design.md`, `code-complete.md` and `test-results.md`. It did not touch `deployment-record.md`, which repeats that claim twice.
+  - **Rollback, line 28.** "The page and its test go back together." The revert also removes `.aidlc/knowledge/decisions/guidance-corrected-statement-in-step-one.yaml`. The sentence exists to say what must go back together, and this entry must: left behind, it would describe a sentence the page no longer has.
+  - **Outcome, line 55.** "the change extends guidance for maintainers and its test". This is the sentence that 826d0da corrected in `test-results.md`.
+  - **What limits it.** Line 9 of the same file names the entry under "What is released", so the file is incomplete in these two places, not wrong as a whole. A revert of the merge commit removes the entry whatever the sentence says.
+  - **Rules it rests on.** Step 4 of `.aidlc/skills/aidlc-code-review.md` asks a fix that corrects a claim to correct every copy in the instance's records in the same commit. Line 31 of the page under change asks the same.
+  - **F2's status.** F2 stays `resolved`: the three records it named are corrected. It said of this file only that it names the entry, so these two sentences are new here.
+- **Suggestion:** Name the entry in both sentences, for example "The page, its test and the knowledge entry go back together." Or mark this `accepted-risk`, because line 9 names the entry and the revert removes it either way. No test can show it: this is a record.
+- **Status:** open
+
+## F8: Resolved findings confirmed; criteria, tests and record claims checked again [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** .aidlc/guidance/removing-a-feature.md, tools/src/__tests__/guidance.test.ts, the records of the instance
+- **Issue:** Apart from F7, nothing new was found.
+  - **F2, resolved (826d0da): confirmed.** It is the only finding marked `resolved`.
+    - The commit changes three files, all instance records.
+    - `design.md`, Summary, now names the entry as an added file.
+    - `code-complete.md` lists it under "What was built" and says it was read against the page as built.
+    - `test-results.md` names it in the test plan and says no test checks it.
+    - "No test can show it" holds: only records changed.
+    - I read the entry against the page: lines 30-31 of step 1 hold the sentence it describes, and Decision 1 of `design.md` gives the rejection it records.
+    - Its `lastVerified` is still the design-phase time (19:30:34); the later reading is recorded only in `code-complete.md`.
+  - **Criteria.** AC-1 to AC-7 are met, as F3 describes.
+    - AC-1: line 21 of the page. AC-2: lines 30-31. AC-4: lines 3 and 8-9.
+    - AC-3: both new tests read only `step(1)`, which returns an empty text when its pattern does not match.
+    - AC-5: `wc` on 39aab19 gives 50 lines and 448 words, and the test keeps 50 and 450.
+    - AC-6: the file name, the `name` and the entry in `.aidlc/guidance/index.yaml` are unchanged.
+    - AC-7: every earlier phrase is on the page.
+  - **Tests with the change removed.** Five of the fifteen fail on the old page: the two new tests, the opening, the front matter and the list of paths. This was read, not run; `test-results.md` records the run.
+  - **Hunks.** Every hunk in the page and the test traces to T1. The knowledge entry traces to Decision 1 of the design, and the records now say so.
+  - **Other texts about the page.** In the tracked files, the page's name appears only in the page, its test, the index, the six knowledge entries, `lessons.md`, roadmap items and instance records. The five earlier entries are still true of the page.
+  - **`origin/main`.** Its commits since the merge base do not touch the page, its test or the index, and none adds text that names the page.
+  - **`deployment-record.md`.** Its other claims match the code.
+    - The three released files are the only ones changed outside the instance records.
+    - No dependency file changes.
+    - "Build and test" is the job name in `.github/workflows/ci.yml`, on Node 22.
+    - The line quoted for the check after the merge is line 21 of the page.
+  - **Check results.** `npm run build` exit 0, `npx tsc --noEmit` exit 0 and `npm test` exit 0 (2749 of 2749), all on 39aab19. Linux with Node 22 has not run.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — project rules, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD`
+- **Issue:** Nothing new was found. What was checked:
+  - **Always-read layers.** `secure-defaults.md` is covered in F6. `accessibility.md` and `api-conventions.md` do not apply: the change has no interface and no API. `lessons-digest.md` has no entries yet.
+  - **`.aidlc/context/style-guide.md`.** The test keeps 2-space indentation and camelCase names. `git diff main...HEAD --check` reports no whitespace error.
+  - **`AGENTS.md`.** The test is in `tools/src/__tests__/` and changes with the page. It sets no time limit of its own and compares no elapsed time. No generated file, workflow safeguard or tool is touched.
+  - **The page's own rule.** F7 covers the one place where the fix for F2 did not follow it.
+  - There is no constitution and no decision register.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: No pack installed [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. `aidlc compliance list` still shows six packs available and none installed, so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
