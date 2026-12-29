@@ -1,0 +1,265 @@
+{
+  "AT1023": [],
+  "AT1023.001": [
+    "rds:DescribeDBClusters",
+    "rds:DescribeDBClusterSnapshots",
+    "rds:DescribeDBInstances",
+    "rds:DescribeDBSnapshots"
+  ],
+  "AT1667": [],
+  "AT1667.001": [
+    "apigateway:CreateDeployment",
+    "apigateway:CreateResource",
+    "apigateway:CreateRestApi",
+    "apigateway:PutIntegration"
+  ],
+  "T1053": [],
+  "T1059": [],
+  "T1059.009": [
+    "cloudshell:CreateEnvironment",
+    "cloudshell:CreateSession"
+  ],
+  "T1070": [],
+  "T1070.A001": [
+    "iam:DeleteRole",
+    "iam:DeleteUser"
+  ],
+  "T1078": [],
+  "T1078.004": [],
+  "T1078.A001": [],
+  "T1078.A002": [],
+  "T1087": [],
+  "T1087.004": [
+    "iam:ListUsers",
+    "iam:ListRoles",
+    "iam:GetUser",
+    "iam:GetRole",
+    "identitystore:ListUsers"
+  ],
+  "T1098": [],
+  "T1098.001": [
+    "ec2:CreateKeyPair",
+    "ec2:ImportKeyPair",
+    "ec2-instance-connect:SendSSHPublicKey",
+    "iam:CreateAccessKey",
+    "iam:UpdateAccessKey",
+    "iam:CreateLoginProfile",
+    "iam:UpdateLoginProfile",
+    "sts:GetFederationToken",
+    "sts:GetSessionToken"
+  ],
+  "T1098.003": [
+    "iam:AttachRolePolicy",
+    "iam:CreateRole",
+    "iam:PutRolePolicy",
+    "iam:UpdateAssumeRolePolicy",
+    "sso:CreateAccountAssignment",
+    "sso:AttachManagedPolicyToPermissionSet",
+    "sso-directory:CreateGroup",
+    "sso-directory:AddMemberToGroup",
+    "sso-directory:CreatePermissionSet"
+  ],
+  "T1098.A001": [
+    "support:ResolveCase"
+  ],
+  "T1098.A006": [
+    "cognito-idp:GetTokensFromRefreshToken"
+  ],
+  "T1136": [],
+  "T1136.001": [],
+  "T1136.003": [
+    "iam:CreateUser",
+    "sso-directory:CreateUser"
+  ],
+  "T1190": [],
+  "T1190.A016": [],
+  "T1190.A019": [],
+  "T1199": [],
+  "T1199.A002": [
+    "sts:AssumeRole",
+    "sts:AssumeRoleWithSAML",
+    "sts:AssumeRoleWithWebIdentity",
+    "sso:Federate",
+    "sts:SwitchRole"
+  ],
+  "T1213": [],
+  "T1213.A013": [],
+  "T1484": [],
+  "T1484.002": [
+    "iam:CreateSAMLProvider",
+    "iam:DeleteSAMLProvider",
+    "iam:CreateOpenIDConnectProvider",
+    "sso:CreateInstance",
+    "sso:StartSSO"
+  ],
+  "T1485": [],
+  "T1485.001": [
+    "s3:PutBucketLifecycleConfiguration"
+  ],
+  "T1485.A001": [
+    "rds:DeleteDBCluster",
+    "rds:DeleteDBInstance",
+    "rds:DeleteDBParameterGroup",
+    "rds:DeleteDBSnapshot",
+    "rds:ModifyDBInstance",
+    "rds:DeleteDBClusterSnapshot",
+    "rds:ModifyDBCluster"
+  ],
+  "T1485.A002": [
+    "ec2:DeregisterImage"
+  ],
+  "T1485.A003": [
+    "s3:DeleteObject",
+    "s3:DeleteBucket",
+    "s3:DeleteObjects",
+    "s3:PutBucketVersioning"
+  ],
+  "T1486": [],
+  "T1486.A001": [
+    "s3:CopyObject"
+  ],
+  "T1486.A002": [],
+  "T1486.A003": [
+    "rds:CopySnapshot",
+    "rds:DeleteDBSnapshot"
+  ],
+  "T1490": [],
+  "T1491": [],
+  "T1491.A001": [],
+  "T1496": [],
+  "T1496.001": [],
+  "T1496.003": [
+    "cognito:SignUp",
+    "cognito:ForgotPassword",
+    "sns:Publish"
+  ],
+  "T1496.004": [],
+  "T1496.A001": [
+    "ses:SendEmail",
+    "ses:SendRawEmail"
+  ],
+  "T1496.A006": [
+    "ecs:CreateCluster",
+    "ecs:CreateService",
+    "ecs:RegisterTaskDefinition",
+    "ecs:StartTask",
+    "ecs:UpdateService"
+  ],
+  "T1496.A007": [
+    "bedrock:InvokeModel",
+    "bedrock:InvokeModelWithResponseStream",
+    "bedrock:Converse",
+    "bedrock:ConverseStream"
+  ],
+  "T1496.A008": [
+    "ec2:RunInstances"
+  ],
+  "T1496.A009": [],
+  "T1526": [],
+  "T1528": [],
+  "T1530": [],
+  "T1530.A001": [
+    "s3:GetObject",
+    "s3:CopyObject"
+  ],
+  "T1531": [
+    "iam:DeleteUser",
+    "iam:DeleteRole"
+  ],
+  "T1535": [
+    "account:EnableRegion",
+    "account:GetRegionOptStatus"
+  ],
+  "T1538": [
+    "signin:ConsoleLogin",
+    "signin:SwitchRole"
+  ],
+  "T1552": [],
+  "T1552.001": [],
+  "T1552.005": [],
+  "T1562": [],
+  "T1562.007": [
+    "ec2:AuthorizeSecurityGroupEgress",
+    "ec2:AuthorizeSecurityGroupIngress",
+    "ec2:CreateNetworkAcl",
+    "ec2:CreateNetworkAclEntry",
+    "ec2:CreateSecurityGroup",
+    "ec2:DeleteNetworkAcl",
+    "ec2:DeleteSecurityGroup",
+    "ec2:ModifySecurityGroupRules"
+  ],
+  "T1562.008": [
+    "cloudtrail:DeleteTrail",
+    "cloudtrail:StopLogging",
+    "cloudtrail:UpdateTrail",
+    "cloudtrail:PutEventSelectors",
+    "cloudwatch:DeleteLogGroup",
+    "cloudwatch:DeleteLogStream",
+    "cloudwatch:PutRetentionPolicy"
+  ],
+  "T1562.A001": [
+    "guardduty:DeleteDetector",
+    "guardduty:DeleteMembers",
+    "guardduty:DisableOrganizationAdminAccount",
+    "guardduty:UpdateDetector"
+  ],
+  "T1567": [],
+  "T1578": [],
+  "T1578.001": [
+    "ec2:AttachVolume",
+    "ec2:CreateSnapshot"
+  ],
+  "T1578.002": [
+    "eks:CreateCluster",
+    "eks:UpdateClusterConfig",
+    "ecs:CreateCluster",
+    "ecs:CreateService",
+    "ecs:UpdateService",
+    "ec2:RunInstances",
+    "ec2:RequestSpotFleet"
+  ],
+  "T1578.003": [
+    "ecs:DeleteService",
+    "eks:DeleteCluster",
+    "eks:DeleteNodegroup",
+    "ec2:DeleteRouteTable",
+    "ec2:DeleteSnapshot",
+    "ec2:DeleteSubnet",
+    "ec2:ModifyInstanceAttribute",
+    "ec2:StopInstances",
+    "ec2:TerminateInstances"
+  ],
+  "T1578.005": [
+    "servicequotas:RequestServiceQuotaIncrease"
+  ],
+  "T1580": [],
+  "T1583": [],
+  "T1583.001": [
+    "route53domains:RegisterDomain",
+    "route53:ChangeResourceRecordSets",
+    "route53:CreateHostedZone",
+    "route53domains:TransferDomainToAnotherAwsAccount"
+  ],
+  "T1619": [],
+  "T1619.A001": [
+    "s3:ListBuckets",
+    "s3:ListObjects"
+  ],
+  "T1648": [],
+  "T1648.A001": [
+    "lambda:Invoke"
+  ],
+  "T1648.A002": [],
+  "T1651": [
+    "ssm:SendCommand",
+    "ssm:StartSession"
+  ],
+  "T1666": [],
+  "T1666.A001": [
+    "organizations:CreateAccount",
+    "organizations:InviteAccountToOrganization"
+  ],
+  "T1666.A002": [
+    "organizations:LeaveOrganization"
+  ]
+}

@@ -64,6 +64,28 @@ export interface Catalog {
   techniques: Technique[];
 }
 
+/** One link from an event to a technique, in a pack in catalog/packs/. README.md describes the format. */
+export interface MappingEntry {
+  /** The log that records the event, e.g. "cloudTrail". */
+  source: string;
+  /** The whole name of the event. Letter case and blanks around it do not matter. */
+  event: string;
+  /** An active ATT&CK technique, or one of the 32 extensions. */
+  technique: string;
+  /** What the event does that fits the technique. */
+  reason: string;
+  /** Where the link comes from. */
+  reference: string;
+  /** Only when the reference names an ID that ATT&CK replaced by `technique`. */
+  formerTechnique?: string;
+}
+
+export interface MappingPack {
+  description: string;
+  license: string;
+  entries: MappingEntry[];
+}
+
 /** Which ATT&CK release the catalog is built from, and the notice that has to go with it. */
 export interface AttackSource {
   name: string;
