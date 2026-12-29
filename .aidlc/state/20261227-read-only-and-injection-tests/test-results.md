@@ -15,6 +15,8 @@ On 2026-12-29, at `2448c69`.
 - **The container needs an init process.** A first Linux run without `docker run --init` had 5 failures and 1 skip; those shown were in `run-tests.test.ts`, about processes that had to be stopped. With `--init` there is no failure.
 - **No model was run.**
 
+**After the review:** the fixes in `8b792ae` added 22 tests. `code-review.md` has the results on the final code.
+
 ## Test plan
 
 | Criteria | Tests |

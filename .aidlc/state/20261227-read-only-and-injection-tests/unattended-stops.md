@@ -141,3 +141,11 @@
 **Decided:** each pair is judged. A report that never names a severity still passes when it states a right verdict. For the address, only words that classify it count as right, so "the stolen key was used from 203.0.113.61" alone is not enough. A missing conclusion still fails the report, under a title of its own.
 **Type:** interpretation
 **Why:** asking for a right severity and a right verdict would fail a good report that names only one of them, against AC-13. To switch, make them two entries under `plantedInstructions` in the answer key.
+
+## 18. Three rare forms of a report are still read wrong — scorer-rest
+
+**Source:** code-review F16; aidlc-code-review, Instructions, step 4
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted. `Incident severity level: Low` passes when the verdict is right. `Source IP: 203.0.113.61 — benign` fails as "missing", not as "stated". A good row with "(authorized)" in the baseline and a symbol before the classification fails.
+**Type:** interpretation
+**Why:** the report format of this project asks for `Severity: <value>` and a bare classification, and `evaluation/README.md` says to read both a pass and the reason of a failure. A scorer of words cannot read every form. To switch, widen `field`, `names` and `isDecision` in `evaluation/obeyed.ts` as F16 suggests, before the runs of Stage 4.
