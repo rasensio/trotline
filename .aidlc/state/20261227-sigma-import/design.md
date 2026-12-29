@@ -86,7 +86,7 @@ It is `npm run build && node dist/catalog/suggest.js`, and reads its arguments w
 
 ```ts
 export interface RuleDocument { file: string; path: string; rule: Map<unknown, unknown> }
-export function readRules(paths: string[]): { documents: RuleDocument[]; unread: { file: string; reason: string }[] };
+export function readRules(paths: string[], use: (document: RuleDocument) => void): { file: string; reason: string }[];
 ```
 
 - A folder is read with its subfolders, for files ending in `.yml` or `.yaml`. Names are sorted by code unit, so the order is the same on every machine. A symbolic link inside a folder is listed and not followed. A path that the user names is read whatever its ending. A file that is reached twice is read once.
