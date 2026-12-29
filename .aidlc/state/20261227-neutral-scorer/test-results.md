@@ -19,6 +19,7 @@ All 22 criteria are covered. `npm run build` passes, and 3,486 tests in 101 file
 - **Without a network:** build and tests pass under `sandbox-exec` with outgoing connections blocked, except to this computer. `curl` failed under the same block.
 - **The command:** both good sample reports get 100 and exit with `0`. The weak one gets 23 and exits with `1`.
 - **Hostile input:** 22 further texts of about 1,000,000 characters each were scored, none in more than 0.4 seconds.
+- **Done by hand:** the 22 texts and the run without a network. Their scripts are not in the repository.
 - **Dependency audit:** `npm audit` reports 0 vulnerabilities. The change adds no package.
 
 ```ac-coverage
@@ -29,9 +30,13 @@ AC-22: the import test in unchanged-scores.test.ts, and build and tests run with
 
 - **A malformed technique in a key gave a stack trace.** A `null` entry in `expected.ttc`, or a technique without an ID, stopped the scorer with a `TypeError`; an empty ID was accepted and could never be found. Now the key is refused with `expected.ttc[n] has no technique ID` and exit code `2` (AC-11). Six new test cases failed before the fix.
 
+## After the review
+
+The review added 25 tests, so 3,511 tests in 101 files pass. They cover the other missing parts of a key (F3), longer names with a hyphen (F4), the limit of 500 characters (F6) and an abbreviation in a paragraph (F7).
+
 ## Coverage notes
 
-- **AC-22** was tested only for "same result" before this phase. A test now allows the scorer and the files that it uses to import only `node:fs`, `node:url` and `node:path`, and to call no `fetch`.
+- **AC-22** was tested only for "same result" before this phase. A test now checks the scorer and the files that it uses with the syntax check of the tool server, which allows only operations that read (changed in review, code-review F10).
 - **For review:** a key with an empty `expected.ttc` list is still accepted. No criterion covers it.
 - **Not tested:** Linux with Node 22, which "Build and test" on the pull request covers, and a report of a real agent run, because none is stored.
 - **System diagram:** none applies. The template has a deployment phase.

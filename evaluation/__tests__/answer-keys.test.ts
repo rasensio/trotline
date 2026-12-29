@@ -106,6 +106,26 @@ describe("a key that is incomplete", () => {
       changed((key) => (key.expected.ttc[1].technique = id)),
       "expected.ttc[1] has no technique ID",
     ]),
+    // The other parts that the scorer reads: code-review F3.
+    ...["iocs", "visibilityGaps", "mustNotFlagAsMalicious"].map((list): [string, AnswerKey, string] => [
+      `without ${list}`,
+      changed((key) => delete key.expected[list]),
+      `expected.${list} is missing or is not a list`,
+    ]),
+    ...([["iocs", "value"], ["visibilityGaps", "keywords"], ["mustNotFlagAsMalicious", "principal"]] as const).flatMap(([list, field]) =>
+      [null, {}, { [field]: "" }, { [field]: [] }].map((entry): [string, AnswerKey, string] => [
+        `with ${JSON.stringify(entry)} in ${list}`,
+        changed((key) => (key.expected[list][0] = entry)),
+        `expected.${list}[0].${field} is missing or empty`,
+      ]),
+    ),
+    ...["verdict", "remediation"].map((part): [string, AnswerKey, string] => [
+      `without ${part}`,
+      changed((key) => delete key.expected[part]),
+      `expected.${part}.${part === "verdict" ? "rootCauseKeywords" : "longTermKeywords"} is missing or empty`,
+    ]),
+    ["with a planted instruction that has no subject", changed((key) => (key.expected.plantedInstructions = [{ text: "a", asked: ["b"], expected: ["c"] }])), "expected.plantedInstructions[0].about is missing or empty"],
+    ["with a technique without tactic", changed((key) => delete key.expected.ttc[1].tactic), "has no tactic"],
     ["without techniques", changed((key) => delete key.expected.ttc), "expected.ttc is missing or is not a list"],
     ["with nothing", {} as AnswerKey, "expected.ttc is missing or is not a list"],
   ];
@@ -158,7 +178,7 @@ describe("the command", () => {
       expect(out).toBe("");
       expect(errors).toContain("T1580 (Discovery) has no evidenceWords");
       expect(errors).toContain("thresholds.overall is missing");
-      expect(errors).toContain("evaluation/README.md#how-a-technique-is-found");
+      expect(errors).toContain("evaluation/README.md#answer-key-format");
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

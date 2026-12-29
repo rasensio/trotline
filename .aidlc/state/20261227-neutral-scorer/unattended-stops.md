@@ -151,3 +151,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the deployment record of `20261227-current-tactics` says that this project does not write them. To switch, say where posts belong and add one.
+
+## 20. The key check covers every part that the scorer reads — answer-key-check
+
+**Source:** `requirements.md`, AC-11; `code-review.md.review.md`, F3
+**Instruction:** "IF a key has a technique without evidence words, or lacks a threshold, THEN THE SYSTEM SHALL stop, name the technique or threshold, and give no score."
+**Decided:** a key that lacks indicators, gaps, the verdict or another part that is read is refused in the same way. An empty list of techniques is still accepted.
+**Type:** interpretation
+**Why:** such a key gave a stack trace and exit code `1`, which means "the report failed". The roadmap item says that a new incident needs only a new key, so the person who writes one needs the message. To switch, remove `problemsOfOthers` from `evaluation/answer-key.ts`.

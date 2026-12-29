@@ -250,7 +250,7 @@ export function run(args: string[]): number {
     key = parseAnswerKey(readFileSync(keyPath, "utf-8"));
   } catch (error) {
     if (!(error instanceof AnswerKeyError)) throw error;
-    console.error(`The answer key cannot be used:\n  ${error.message.replaceAll("\n", "\n  ")}\nSee evaluation/README.md#how-a-technique-is-found`);
+    console.error(`The answer key cannot be used:\n  ${error.message.replaceAll("\n", "\n  ")}\nSee evaluation/README.md#answer-key-format`);
     return 2;
   }
   const output = readFileSync(outPath, "utf-8");

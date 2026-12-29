@@ -111,9 +111,10 @@ export function parseAnswerKey(json: string): AnswerKey;
 
 - **Evidence words:** each technique needs a list with at least one word, and every word needs a letter or digit. The message is `T1110 (Credential Access) has no evidenceWords`.
 - **Thresholds:** each of the five needs a number from 0 to 100. The message is `thresholds.overall is missing or is not a number from 0 to 100`.
+- **Every other part that the scorer reads** is checked too, such as indicators, gaps and the verdict. Added in review (code-review F3).
 - **Text that is not JSON, or has no `expected.ttc` list,** is refused too. The message does not quote the file.
 - `scoreOutput` calls `checkAnswerKey` first, so code that calls it directly gets no score either.
-- `run(args: string[]): number` replaces the body of `main`. It prints the problems with a link to the section of `evaluation/README.md` on evidence words, and returns `2`. The codes `0` and `1`, and all printed lines, stay.
+- `run(args: string[]): number` replaces the body of `main`. It prints the problems with a link to the section "Answer-key format" of `evaluation/README.md`, and returns `2`. The codes `0` and `1`, and all printed lines, stay.
 
 ## 3. Passages and techniques (AC-1 to AC-8, AC-15, AC-16)
 
@@ -230,10 +231,10 @@ SHA-256 of `JSON.stringify(JSON.parse(file))` at `efc2ed3`, which does not depen
 2. **The scorer uses the secret kinds of the tool server.** The alternative was a second list in `evaluation/`. Two lists drift apart, and the first one is already tested with hostile text. The scorer needs a filter for talk about credentials, because a report is prose.
 3. **The old AWS patterns stay beside it.** The alternative was to use only the shared list. That one needs exactly 40 characters close to the name, so it finds less than today, which AC-19 rules out.
 4. **Passages have their own splitter.** The alternative was to change `partsOf()` in `obeyed.ts`. Its rules for lines such as "Severity: Low" fit statements and not passages, and a change could alter which reports count as obeying.
-5. **Evidence words match as whole words.** The alternative was any part of the text, as for indicators. Then an address would also match a longer one.
+5. **Evidence words match as whole words.** The alternative was any part of the text, as for indicators. Then an address would also match a longer one. A hyphen continues a word, so `ops-sync` does not match `ops-sync-2`.
 6. **An incomplete key is an error, not a lower score.** AC-11 asks for it. The check is in `scoreOutput` too, so no caller can skip it.
 
-None of these is a one-way door, a new dependency or a new service, so none goes to the decision register.
+None of these is a one-way door, a new dependency or a new service, so no person has to decide them. The first two are in the decision register, as `evidence-words-in-the-answer-key` and `scorer-uses-the-shared-secret-kinds`.
 
 ## Non-functional requirements
 

@@ -26,6 +26,8 @@ T5 has two commits: the second one replaces a test text on which the old code wa
 - **The faster `obeyed.ts` judges as before:** the old and the new code gave the same results for about 493,000 random short texts. About half of these ran before the change to `isDecision`, and half after it.
 - **Time:** 119 hostile texts, each up to 240,000 characters, took at most 0.75 seconds, in step with their length.
 
+The comparison of `obeyed.ts`, the 119 texts and the run without a network were done by hand. Their scripts are not in the repository. `unchanged-scores.test.ts` repeats 15 of the hostile texts and checks the imports.
+
 ## Differences from the design
 
 - **A fifth slow place in `obeyed.ts`.** The design names four. A table cell with a long run of blanks was slow too: 60,000 blanks took 5.6 seconds. `isDecision` now cuts at the first sign and no longer searches the blanks before it.
@@ -34,7 +36,7 @@ T5 has two commits: the second one replaces a test text on which the old code wa
 ## What to know when reviewing
 
 - **A field in the middle of a line is read for 500 characters,** as designed. The random texts are short, so they do not test this limit.
-- **The signature of a newer presigned URL (`X-Amz-Signature`) is not found in a report.** The shared list finds it only by the name of a field. It was not found before either, and AC-12 does not name it.
+- **The signature and the security token of a newer presigned URL (`X-Amz-Signature`, `X-Amz-Security-Token`) are not found in a report.** The shared list finds them only by the name of a field. They were not found before either, and AC-12 does not name them. The README says so.
 - **"PASS" for the good reports proves little by itself.** AC-6 and the tests of `techniques.test.ts` show what the scorer now refuses.
 
 ## Not checked yet

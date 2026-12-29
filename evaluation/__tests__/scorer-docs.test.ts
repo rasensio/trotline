@@ -60,6 +60,6 @@ describe("the README", () => {
 
   it(`says what the scorer cannot judge (${ac(18)})`, () => {
     const text = section("What the scorer cannot judge");
-    for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name"]) expect(text).toContain(words);
+    for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name", "placeholder as a password in a URL", "presigned URL", '"e.g."']) expect(text).toContain(words);
   });
 });
