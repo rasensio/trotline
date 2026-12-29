@@ -16,7 +16,7 @@ const check = (text: string, common = COMMON, imports = IMPORT) => shortLimits(n
 const short = (line: number, ms: number, kind: keyof CommonLimits = "testTimeout") =>
   `planted.test.ts:${line}: ${ms} ms is below the ${kind} of ${COMMON[kind]} ms`;
 
-// Verifies 20261229-no-short-test-limits/AC-1, 20261229-no-short-test-limits/AC-2, 20261229-no-short-test-limits/AC-3, 20261229-no-short-test-limits/AC-4, 20261229-no-short-test-limits/AC-5.
+// Verifies 20261229-no-short-test-limits/AC-1, 20261229-no-short-test-limits/AC-2, 20261229-no-short-test-limits/AC-3, 20261229-no-short-test-limits/AC-4.
 
 it(`no test file of the repository has a limit below the common one (${ac(2)})`, async () => {
   // Loaded by path: the Docker build compiles this file without the Vitest configuration.
@@ -117,11 +117,10 @@ describe("nothing is reported for", () => {
   });
 });
 
-it(`the common limit and the limit of the whole run keep their values (${ac(5)})`, async () => {
-  const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
-  const { default: config } = await load("vitest.config.ts");
-  const { RUN_LIMIT_MS } = await load("tools/run-limit.mjs");
-  expect([config.test.testTimeout, config.test.hookTimeout, RUN_LIMIT_MS]).toEqual([120_000, 120_000, 420_000]);
+// Found by code-review F3 of 20261229-no-short-test-limits.
+it.each(["testTimeout", "hookTimeout"])(`fails when the configuration has no %s (${ac(4)})`, (kind) => {
+  expect(() => check("", { ...COMMON, [kind]: undefined })).toThrow(`${kind} is not a number above 0`);
+  expect(() => check("", { ...COMMON, [kind]: 0 })).toThrow(`${kind} is not a number above 0`);
 });
 
 it(`compares with the common limits that it is given (${ac(4)})`, () => {

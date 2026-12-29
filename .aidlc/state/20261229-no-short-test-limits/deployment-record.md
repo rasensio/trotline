@@ -39,8 +39,8 @@ There is nothing else to monitor. If the check reports a limit that a test needs
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS, Node 24.15 | pass, 2,746 tests, `test-results.md` |
-| Build and tests, Linux, Node 22.24 | pass, `test-results.md` |
+| Build and tests, macOS, Node 24.15 | pass, 2,747 tests, `code-review.md` |
+| Build and tests, Linux, Node 22.24 | pass in the testing phase, before the fixes of the review, `test-results.md` |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports no advisories |
 | Code review, security included | see `code-review.md` |
 | "Build and test" on GitHub | not run; needs the pull request |

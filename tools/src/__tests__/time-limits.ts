@@ -26,6 +26,10 @@ export function testFiles(include: string[]): string[] {
 
 /** Each limit below the common one, as "file:line: 30000 ms is below the testTimeout of 120000 ms". */
 export function shortLimits(files: Map<string, string>, common: CommonLimits): string[] {
+  // Without this, a limit missing from the configuration would make every file pass.
+  for (const kind of ["testTimeout", "hookTimeout"] as const) {
+    if (!(common[kind] > 0)) throw new Error(`${kind} is not a number above 0: ${common[kind]}`);
+  }
   const program = parse(files);
   const checker = program.getTypeChecker();
   const found = new Set<string>();

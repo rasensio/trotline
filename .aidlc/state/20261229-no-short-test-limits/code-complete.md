@@ -27,7 +27,12 @@ On macOS with Node 24, on 2026-12-29:
 
 ## What the check does not see
 
-As the requirements allow, it reports nothing for a value that it cannot read: an imported constant, a `let`, the result of a function, or an option that comes from `...` of another object.
+As the requirements allow, it reports nothing for a value that it cannot read: an imported constant, a `let`, the result of a function, or an option that comes from `...` of another object. The same holds for these, although the value can stand in the same file:
+
+- a conditional (`a ? 30_000 : 60_000`), a member of an `enum`, or a constant taken out of an object by destructuring;
+- a name in brackets, such as `LIMITS["short"]`, `it["only"]` or `{ ["timeout"]: 30_000 }`.
+
+It also reports nothing for a test function that is imported from another file of the project, or for a limit in a helper that is not a test file. No test file does any of this today. `AGENTS.md` names the two forms that are found.
 
 ## Not checked yet
 

@@ -36,14 +36,18 @@ All tests named here are in `tools/src/__tests__/time-limits.test.ts`.
 | AC-2 | the test of the repository; the test of a pattern that finds no file |
 | AC-3 | the table "nothing is reported for"; a function that is not from Vitest |
 | AC-4 | equal, longer and 0 limits; other common limits |
-| AC-5 | the common limit and the limit of the whole run keep their values; the comparison below |
+| AC-5 | the comparison below |
 
-**AC-5.** `vitest list` of `9cccfc9` and of this branch has every earlier test. Two names contain the folder of the checkout, so they differ only there. The diff of the two older test files removes limits and one constant, and nothing else. `RUN_LIMIT_MS` in `start-server.test.ts` is still 60,000.
+**AC-5.** `vitest list` of `9cccfc9` and of this branch has every earlier test. Two names contain the folder of the checkout, so they differ only there. The diff of the two older test files removes limits and one constant, and nothing else. `RUN_LIMIT_MS` in `start-server.test.ts` is still 60,000. The change does not touch `vitest.config.ts` or `tools/run-limit.mjs`, so the common limits and the limit of the whole run keep their values.
 
 ## Added in this phase
 
-- A test that the common limit and the limit of the whole run keep their values (AC-5).
+- A test that the common limit and the limit of the whole run keep their values (AC-5). The review took it out again, see below.
 - Two rows in the table of ways: `describe.each` and `beforeEach` of an extended test.
+
+## Changed in review
+
+The runs above are from the testing phase. The review then replaced one test (code-review F3). It had fixed the values of the common limits, so a wanted change of them would have failed it. In its place, the check itself now fails when `vitest.config.ts` gives no `testTimeout` or `hookTimeout` above 0, and two tests show it. Both fail on the code before that fix. The number of tests is now 2,747. `code-review.md` names the runs after this change.
 
 ## Not covered
 
