@@ -199,3 +199,9 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A criterion asked for an instruction in one step of a page, but its test accepted the sentence anywhere on the page. The deliberate breakages had removed or changed text and never moved it, so none showed the gap. Reading only that step in the test, and trying a copy with the sentence moved to another step, closed it. [test: tools/src/__tests__/guidance.test.ts] — from 20261229-changed-feature-guidance, 2026-12-29
   repeats: "A test that the manual lists a new tool looked only for the tool's name. The manual already had the name, as a planned tool marked "Not available", so the test passed without the change." — from 20261227-list-sources, 2026-12-29
+
+## 20261229-spec-text-for-list-sources — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Statements about the tools were checked by hand on a branch while another item that changed the same tools was merged into `main`. The branch passed every check, and its records described code that was no longer current. Repeating the checks on a trial merge with `main`, and naming both commits, showed that the statements still held. A check on the branch alone cannot show what another item has added. [observation] — from 20261229-spec-text-for-list-sources, 2026-12-29
