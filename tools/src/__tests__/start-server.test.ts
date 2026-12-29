@@ -399,8 +399,6 @@ function differences(tools: string[], allowed: string[]): string[] {
 }
 
 describe("the tools that start.sh allows", () => {
-  /** Longer than the limit of the program, so that a failure names the program. */
-  const LISTING_LIMIT_MS = 120_000;
   let folder: string;
 
   // A stand-in for Claude Code. It starts the server from the file after --mcp-config, as Claude Code does,
@@ -455,7 +453,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     expect(servers).toEqual(["sec_tools"]);
     expect(tools).not.toEqual([]);
     expect(differences(tools, allowed)).toEqual([]);
-  }, LISTING_LIMIT_MS);
+  });
 
   const LINE = "  mcp__sec_tools__dns_search\n";
   it.each<[string, string, string, string[]]>([
@@ -469,7 +467,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     writeFileSync(join(copy, "adapters/claude-code/planted.sh"), planted);
     const { allowed, tools } = list("planted.sh");
     expect(differences(tools, allowed)).toEqual(expected);
-  }, LISTING_LIMIT_MS);
+  });
 
   it("are reported when a pattern stands in place of the names (20261227-host-adapters/AC-1)", () => {
     const script = readFileSync(join(copy, "adapters/claude-code/start.sh"), "utf8");
@@ -479,7 +477,7 @@ console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("-
     const { allowed, tools } = list("planted.sh");
     expect(allowed).toEqual(["mcp__sec_tools__*"]);
     expect(differences(tools, allowed)).toContain("start.sh allows mcp__sec_tools__*, but the server has no such tool");
-  }, LISTING_LIMIT_MS);
+  });
 });
 
 describe("the guidance for sources (20261227-neutral-workflow/AC-22)", () => {
@@ -513,7 +511,7 @@ await client.close();
     const { guidance } = JSON.parse(result.stdout);
     expect(guidance).toHaveLength(1);
     expect(guidance[0].text).toBe(readFileSync(join(ROOT, GUIDANCE), "utf8"));
-  }, 30_000);
+  });
 
   it("is in the Docker image, beside the compiled server and package.json", () => {
     const stages = readFileSync(join(ROOT, "Dockerfile"), "utf8").split(/^(?=FROM )/m);
