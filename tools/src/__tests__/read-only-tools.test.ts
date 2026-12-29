@@ -2,6 +2,7 @@
  * Every tool that the server registers is marked as read-only, as a client sees it.
  *
  * Verifies: 20261227-read-only-and-injection-tests/AC-1, 20261227-read-only-and-injection-tests/AC-2
+ * 20261227-read-only-and-injection-tests/AC-23
  */
 
 import { fileURLToPath } from "node:url";
@@ -53,5 +54,26 @@ describe("the marks of the tools", () => {
     });
     expect(tools).toHaveLength(13);
     expect(notReadOnly(tools)).toEqual(["no_marks", "not_read_only", "destructive"]);
+  });
+});
+
+/** The tools of the server before this change, each with its arguments. */
+const TOOLS: Record<string, string[]> = {
+  list_sources: [],
+  evidence_search: ["actor", "classes", "contains", "cursor", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"],
+  evidence_aggregate: ["actor", "classes", "contains", "errorsOnly", "limit", "mode", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"],
+  list_findings: ["contains", "cursor", "limit", "minSeverity", "region", "resourceType", "type"],
+  get_original: ["id"],
+  inventory_search: ["region", "selector", "type"],
+  catalog_lookup: ["event", "tacticId", "techniqueId"],
+  dns_search: ["contains", "cursor", "limit", "since", "sourceIP", "until"],
+  network_search: ["action", "contains", "cursor", "limit", "since", "sourceIP", "until"],
+  data_access_search: ["contains", "cursor", "errorsOnly", "limit", "since", "sourceIP", "until"],
+};
+
+describe("the tools of the server", () => {
+  it("are the same ten, with the same arguments (20261227-read-only-and-injection-tests/AC-23)", async () => {
+    const offered = (await listed()).map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]);
+    expect(Object.fromEntries(offered)).toEqual(TOOLS);
   });
 });
