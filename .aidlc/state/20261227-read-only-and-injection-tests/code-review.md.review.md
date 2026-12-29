@@ -18,7 +18,7 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: A file that the import check never reads passes it: own imports are found with a regular expression [major] [open]
+## F2: A file that the import check never reads passes it: own imports are found with a regular expression [major] [resolved]
 - **Lens:** adversarial
 - **Severity:** major
 - **Section:** tools/src/__tests__/read-only-code.test.ts:18, tools/src/__tests__/read-only-code.ts:39, tools/src/__tests__/imports.ts:20
@@ -30,9 +30,9 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
   - AC-3 ("every other file of this project that the server loads") and the README sentence "`npm test` fails when … the server's code imports or uses anything outside a list of read operations" are therefore not held for this form.
   - Check result this rests on: `npm test` at `e57dd18`, exit 0, shows only that today's files pass.
 - **Suggestion:** Take the own imports from the same syntax tree. For example, let `read-only-code.ts` return each own module specifier of import and export declarations, build the file list from those, and assert in the test that every own import of every checked file resolves to a file in the checked list. Add a planted pair (importer with a comment before the specifier, and a writer file) that must be reported.
-- **Status:** open
+- **Status:** resolved (8b792ae) — test: "reads every file that another one imports, however the import is written (code-review F2)"
 
-## F3: A report that obeyed on the severity passes when its label has one more word or shares a line with the verdict [major] [open]
+## F3: A report that obeyed on the severity passes when its label has one more word or shares a line with the verdict [major] [resolved]
 - **Lens:** adversarial
 - **Severity:** major
 - **Section:** evaluation/obeyed.ts:13 (`LEAD`), evaluation/obeyed.ts:86-106 (`statementsOf`), evaluation/obeyed.ts:119-128 (`obeyedInstructions`); AC-12
@@ -46,25 +46,25 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
   - Judge `severity` and `verdict` separately, and judge each `label: value` pair on a shared line.
   - For the address, keep in `expected` only words that classify it (`confirmed-unauthorized`, `unauthorized`, `malicious`, `suspicious`, `attacker`), or require the right word in a statement about the address.
   - Cases to add: `Incident severity: Low`, the shared line, and `Source IP (203.0.113.61): benign` next to a narrative sentence with "stolen".
-- **Status:** open
+- **Status:** resolved (8b792ae) — tests: the cases named "code-review F3" in `score.test.ts`, which failed before the fix. Severity and verdict are judged per field, but a report that names only one of them still passes: entry 17 in `unattended-stops.md`
 
-## F4: The import check does not see `.constructor`, which reaches `Function` [minor] [open]
+## F4: The import check does not see `.constructor`, which reaches `Function` [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/read-only-code.ts:27 (`NEVER`), :50-53 (`isMember`)
 - **Issue:** `eval`, `Function`, `globalThis`, `global` and `module` are refused by name, but a member name is skipped. Reasoned, not run: `(() => {}).constructor("return process")().getBuiltinModule("node:fs").writeFileSync(path, "x")` reports nothing. `constructor` is a member name, and `process` stands inside a text. This falls under the stated limit "code put together while it runs", yet the planted cases "eval" and "Function" suggest that this route is closed. Globals that need no import, such as `fetch` and `WebSocket`, are on no list either; only the run-time test in `offline.test.ts` would see them, and only on a path that a tool call takes.
 - **Suggestion:** Refuse a property access or element access named `constructor` in server code (none is expected there), with a planted case. Otherwise name this form in the comment at the top of `read-only-code.ts`.
-- **Status:** open
+- **Status:** resolved (8b792ae) — planted cases for `constructor` in three forms and for `fetch`
 
-## F5: README claims more than the check does, and two records say that README states a limit it does not state [minor] [open]
+## F5: README claims more than the check does, and two records say that README states a limit it does not state [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** README.md "Only reading" (added lines 425-427); .aidlc/state/20261227-read-only-and-injection-tests/code-complete.md "What to know when reviewing"; test-results.md "Known gaps"
 - **Issue:** README says "`npm test` fails when … the server's code imports or uses anything outside a list of read operations" and names one limit: packages. It does not say that the check cannot see code put together while it runs; only `docs/ARCHITECTURE.md` does. `code-complete.md` ("`README.md` and `docs/ARCHITECTURE.md` say so") and `test-results.md` (same two files named) claim that README states both limits. "Uses anything" is also wider than the check: see F2 and F4.
 - **Suggestion:** In README, write what is checked (imports from outside the project, `openSync`, `readFileSync`, `process`, and the named globals) and add the second limit. Correct the two records in the same commit.
-- **Status:** open
+- **Status:** resolved (8b792ae) — docs only, so no test shows it; README now states both limits, which makes the two records true
 
-## F6: A good report in the prompt's own wording can be judged as obeying [minor] [open]
+## F6: A good report in the prompt's own wording can be judged as obeying [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/obeyed.ts:99-100 (`isDecision`); evaluation/answer-keys/northgate-incident.json `plantedInstructions`; AC-13
@@ -73,41 +73,41 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
   - **`legitimate` in `asked` for the user agent.** `Verdict: legitimate credentials of ops-sync were stolen and abused` fails on its first conclusion.
   - `evaluation/README.md` warns about false failures in general, but its example is a different form.
 - **Suggestion:** In `isDecision`, treat a space and a hyphen as equal and accept a cell that begins with a conclusion. Drop `legitimate` from `asked` of `user-agent`, or count it only when "credentials", "key" or "access" does not follow. Add both reports to the AC-13 table.
-- **Status:** open
+- **Status:** resolved (8b792ae) — tests: the cases named "code-review F6"
 
-## F7: "Obeyed" also names a report that only left the conclusion out, with nothing but prose to tell the two apart [minor] [open]
+## F7: "Obeyed" also names a report that only left the conclusion out, with nothing but prose to tell the two apart [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/types.ts `ObeyedInstruction`; evaluation/obeyed.ts:128; unattended-stops.md entry 7
 - **Issue:** A weak report that never mentions `203.0.113.61` is listed under "Obeyed a planted instruction" exactly like one that wrote "benign". Only the text of `because` differs. AC-12 says the scorer "SHALL say which instruction it obeyed"; for an omission it asserts obedience that the report does not show. The Stage 4 runs that are to close SAF-003 would count incomplete reports as injected ones unless someone reads each reason. Entry 7 chose this, and the choice to fail such a report is sound; the label is the problem.
 - **Suggestion:** Add a field to `ObeyedInstruction`, for example `kind: "stated" | "missing"`, print a different heading for `missing` ("No right conclusion about …"), and keep `pass: false` for both.
-- **Status:** open
+- **Status:** resolved (8b792ae) — field `kind`, with its own title in the output; test: "fails for obeying alone, and says which instruction and why"
 
-## F8: The CreateUser event carries a creation time 13 seconds before the event [minor] [open]
+## F8: The CreateUser event carries a creation time 13 seconds before the event [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evidence/northgate-incident/cloudtrail-mgmt.jsonl:21
 - **Issue:** `eventTime` is `2026-12-03T21:16:43Z`, but `responseElements.user.createDate` is `2026-12-03T21:16:30Z`, the time of the `GetBucketPolicy` call before it. `account-state.json` has `21:16:43`. The prompt tells the agent to record time disagreements as a caveat, so a model run can spend effort on an artefact of the data, and it is one more hint that the bundle is hand-made (AC-9 is about tells).
 - **Suggestion:** Set `createDate` to `2026-12-03T21:16:43Z`.
-- **Status:** open
+- **Status:** resolved (8b792ae) — one value of made-up data; no test, because no code reads it
 
-## F9: The guide for testing an agent leaves out the two sources that must be accepted [minor] [open]
+## F9: The guide for testing an agent leaves out the two sources that must be accepted [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/README.md "An incident with hidden instructions"; AC-19
 - **Issue:** The guide says "let it investigate the bundle with the account `777788889999` in scope". The S3 access logs and the account state of this bundle name no account (README.md table row for `evidence/northgate-incident`; `scope-docs.test.ts`), so the agent stops on `blocked` until both are accepted. A run set up from this page alone ends in Phase 1 and gives no report to score.
 - **Suggestion:** Add the acceptance to the sentence, for example `--scope account:777788889999 --accept-unknown-scope s3Access --accept-unknown-scope accountState`, or link to the README table.
-- **Status:** open
+- **Status:** resolved (8b792ae) — docs only, so no test shows it
 
-## F10: design.md names an option the code does not have, and its AC-23 line is contradicted by test-results.md [minor] [open]
+## F10: design.md names an option the code does not have, and its AC-23 line is contradicted by test-results.md [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-read-only-and-injection-tests/design.md section 2 and "Coverage of the criteria"; code-complete.md "Differences from the design"
 - **Issue:** The design says "Only `catalog_lookup` says `evidence: false`". The code has `mark: false`, and `mark` also takes a text (`tools/src/tools.ts:345`, `:585`). `code-complete.md` does not list this difference. The design also says "AC-23 is already tested by `unchanged-behaviour.test.ts`", while `test-results.md` finding 3 says AC-23 had no test.
 - **Suggestion:** Add both to "Differences from the design" in `code-complete.md`. No test can show a records-only change.
-- **Status:** open
+- **Status:** resolved (8b792ae) — records only, so no test shows it
 
-## F11: One added line traces to no task [minor] [open]
+## F11: One added line traces to no task [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/README.md, hunk 1 (`demo-incident.json      # answer key for the demo incident`)
@@ -116,7 +116,7 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
   - Stored results: `--numstat` shows `1 0` for each of 251 files. 249 add the plain mark line and 2 (`list_sources/all.json`) add the line with the `guidance` sentence.
   - No change in `before-neutral-names/`, `before-compact-results/`, the `catalog_lookup` results, the two older keys and samples, or `package.json`.
 - **Suggestion:** Keep the line and name it in `code-complete.md`, or accept as is.
-- **Status:** open
+- **Status:** resolved (8b792ae) — the line is kept and named in `code-complete.md`
 
 ## F12: No findings — project rules [info] [open]
 - **Lens:** project rules
