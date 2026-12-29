@@ -9,6 +9,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { ROOT } from "./compiled-server.js";
 
 const AC_2 = "20261229-tests-on-a-busy-machine/AC-2";
+const AC_5 = "20261229-tests-on-a-busy-machine/AC-5";
 // Loaded by path: the Docker build compiles this file without the Vitest configuration.
 const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
 const { RUN_LIMIT_MS, STOP_PAUSE_MS, runLimit } = await load("tools/run-limit.mjs");
@@ -100,6 +101,21 @@ describe.concurrent("a test that never ends", () => {
     expect(output).not.toContain(RUN_LIMIT_REACHED);
     expect(code).toBe(1);
     await expectNothingLeft(pidFile);
+  });
+});
+
+describe("the result of a run", () => {
+  it.each([
+    ["passes when its test passes", "expect(1).toBe(1)", 0],
+    ["fails when its test fails", "expect(1).toBe(2)", 1],
+  ])(`%s (${AC_5})`, async (_what, body, expected) => {
+    const folder = realpathSync(mkdtempSync(join(tmpdir(), "run-tests-")));
+    folders.push(folder);
+    writeFileSync(join(folder, "vitest.config.mjs"), "export default { test: { globals: true } };\n");
+    writeFileSync(join(folder, "one.test.mjs"), `it("one", () => { ${body}; });\n`);
+    const script = spawn(process.execPath, [join(ROOT, "tools/run-tests.mjs")], { cwd: folder, stdio: "ignore" });
+    const code = await new Promise((resolve) => script.on("close", resolve));
+    expect(code).toBe(expected);
   });
 });
 
