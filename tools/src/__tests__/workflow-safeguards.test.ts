@@ -170,6 +170,12 @@ describe(`the form of the workflow (${ac(24)})`, () => {
     ]);
   });
 
+  // At 0f959d2: 5, 5, 5, 7, 8 and 3. Phase 1 got the call of list_sources and the report, Phase 5 the list of gaps.
+  it("has every step of each phase, and the new ones (20261227-neutral-workflow/AC-4)", () => {
+    const steps = prompt.split(/^(?=##+ )/m).filter((part) => part.startsWith("### Phase ")).map((part) => part.match(/^- \[ \] /gm)!.length);
+    expect(steps).toEqual([7, 5, 5, 7, 9, 3]);
+  });
+
   it.each([
     ["the header of a phase", "```\n=== PHASE X: <PHASE NAME> ===\n```"],
     ["the header of a loop-back", "```\n=== LOOP BACK: Phase X -> Phase Y ===\nReason: <why you are returning to an earlier phase>\n```"],
