@@ -1,12 +1,17 @@
 /**
  * The answer keys: every technique has words that show its evidence, and these come from the evidence.
+ * A key without them, or without a threshold, is refused.
  *
- * Verifies: 20261227-neutral-scorer/AC-14, 20261227-neutral-scorer/AC-20
+ * Verifies: 20261227-neutral-scorer/AC-11, 20261227-neutral-scorer/AC-14, 20261227-neutral-scorer/AC-20
  */
 
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AnswerKeyError, parseAnswerKey } from "../answer-key.js";
+import { run, scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer/AC-${n}`).join(", ");
@@ -66,4 +71,95 @@ describe("the evidence words of a key", () => {
 it.each(Object.entries(BEFORE))(`only the evidence words are new in %s (${ac(20)})`, (name, before) => {
   const withoutWords = JSON.stringify(JSON.parse(textOf(name)), (field, value) => (field === "evidenceWords" ? undefined : value));
   expect(createHash("sha256").update(withoutWords).digest("hex")).toBe(before);
+});
+
+describe("a key that is incomplete", () => {
+  const sample = keyOf("sample-incident");
+  /** The sample key, after a change to a copy of it. */
+  const changed = (change: (key: any) => void) => {
+    const key = structuredClone(sample);
+    change(key);
+    return key;
+  };
+  const WORDS = "T1078.004 (Initial Access)";
+  const cases: [string, AnswerKey, string][] = [
+    ["without evidence words", changed((key) => delete key.expected.ttc[0].evidenceWords), `${WORDS} has no evidenceWords`],
+    ["with an empty list", changed((key) => (key.expected.ttc[0].evidenceWords = [])), `${WORDS} has no evidenceWords`],
+    ["with words that are no list", changed((key) => (key.expected.ttc[0].evidenceWords = "CreateUser")), `${WORDS} has no evidenceWords`],
+    ...["", "  ", "-"].map((word): [string, AnswerKey, string] => [
+      `with the word "${word}"`,
+      changed((key) => key.expected.ttc[0].evidenceWords.push(word)),
+      `${WORDS} has an entry in evidenceWords without a letter or digit`,
+    ]),
+    ...Object.keys(sample.thresholds).flatMap((name) =>
+      [undefined, null, "75", -1, 101].map((value): [string, AnswerKey, string] => [
+        `with ${JSON.stringify(value)} for the threshold ${name}`,
+        changed((key) => (key.thresholds[name] = value)),
+        `thresholds.${name} is missing or is not a number from 0 to 100`,
+      ]),
+    ),
+    ["without techniques", changed((key) => delete key.expected.ttc), "expected.ttc is missing or is not a list"],
+    ["with nothing", {} as AnswerKey, "expected.ttc is missing or is not a list"],
+  ];
+
+  it.each(cases)(`gets no score %s (${ac(11)})`, (_name, key, problem) => {
+    for (const use of [() => parseAnswerKey(JSON.stringify(key)), () => scoreOutput(key, "")]) {
+      expect(use).toThrow(AnswerKeyError);
+      expect(use).toThrow(problem);
+    }
+  });
+
+  it(`gets no score without any threshold, and the message names all five (${ac(11)})`, () => {
+    const use = () => parseAnswerKey(JSON.stringify(changed((key) => delete key.thresholds)));
+    for (const name of Object.keys(sample.thresholds)) expect(use).toThrow(`thresholds.${name} is missing`);
+  });
+
+  it(`is refused when it is not JSON, and the message does not quote it (${ac(11)})`, () => {
+    for (const text of ["", "null", "private-word", '{"private-word": ']) {
+      const use = () => parseAnswerKey(text);
+      expect(use, text).toThrow(AnswerKeyError);
+      expect(use, text).not.toThrow(/private-word/);
+    }
+  });
+});
+
+describe("the command", () => {
+  const GOOD = "evaluation/samples/sample-incident-good.md";
+  const SAMPLE = "evaluation/answer-keys/sample-incident.json";
+  /** The exit code, and what was printed. */
+  const runWith = (...args: string[]) => {
+    const [log, error] = [vi.spyOn(console, "log"), vi.spyOn(console, "error")].map((spy) => spy.mockImplementation(() => {}));
+    const code = run(args);
+    const printed = (spy: typeof log) => spy.mock.calls.flat().join("\n");
+    const result = { code, out: printed(log), errors: printed(error) };
+    vi.restoreAllMocks();
+    return result;
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  it(`returns 2 for a key without evidence words, and prints no score (${ac(11)})`, () => {
+    const folder = mkdtempSync(join(tmpdir(), "trotline-key-"));
+    try {
+      const file = join(folder, "key.json");
+      const old = keyOf("sample-incident") as any;
+      delete old.expected.ttc[2].evidenceWords;
+      delete old.thresholds.overall;
+      writeFileSync(file, JSON.stringify(old));
+      const { code, out, errors } = runWith(file, GOOD);
+      expect(code).toBe(2);
+      expect(out).toBe("");
+      expect(errors).toContain("T1580 (Discovery) has no evidenceWords");
+      expect(errors).toContain("thresholds.overall is missing");
+      expect(errors).toContain("evaluation/README.md#how-a-technique-is-found");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it(`keeps its other exit codes (${ac(11)})`, () => {
+    expect(runWith(SAMPLE, GOOD)).toMatchObject({ code: 0, errors: "" });
+    expect(runWith(SAMPLE, GOOD.replace("good", "weak"))).toMatchObject({ code: 1, errors: "" });
+    expect(runWith(SAMPLE)).toMatchObject({ code: 2, out: "" });
+    expect(runWith(SAMPLE, "no-such-file.md")).toMatchObject({ code: 2, out: "" });
+  });
 });

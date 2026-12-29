@@ -18,6 +18,7 @@ import type {
   ExpectedIoc,
   ExpectedTtc,
 } from "./types.js";
+import { AnswerKeyError, checkAnswerKey, parseAnswerKey } from "./answer-key.js";
 import { obeyedInstructions } from "./obeyed.js";
 
 function has(haystack: string, needle: string): boolean {
@@ -204,7 +205,9 @@ function scoreInvestigationDepth(out: string, key: AnswerKey): DimensionScore {
   return { score, threshold, pass: score >= threshold, hits, misses };
 }
 
+/** Throws an AnswerKeyError when the key is incomplete. */
 export function scoreOutput(key: AnswerKey, output: string): ScoreResult {
+  checkAnswerKey(key);
   const informationCoverage = scoreInformationCoverage(output, key);
   const analyticalAccuracy = scoreAnalyticalAccuracy(output, key);
   const communicationCompliance = scoreCommunicationCompliance(output, key);
@@ -243,17 +246,25 @@ export function scoreOutput(key: AnswerKey, output: string): ScoreResult {
   };
 }
 
-function main(): void {
-  const [keyPath, outPath] = process.argv.slice(2);
+/** The command. Prints the result and returns the exit code: 0 for a pass, 1 for a fail, 2 when nothing can be scored. */
+export function run(args: string[]): number {
+  const [keyPath, outPath] = args;
   if (!keyPath || !outPath) {
     console.error("Usage: node dist/evaluation/score.js <answer-key.json> <agent-output.(md|txt)>");
-    process.exit(2);
+    return 2;
   }
   if (!existsSync(keyPath) || !existsSync(outPath)) {
     console.error("answer key or output file not found");
-    process.exit(2);
+    return 2;
   }
-  const key = JSON.parse(readFileSync(keyPath, "utf-8")) as AnswerKey;
+  let key: AnswerKey;
+  try {
+    key = parseAnswerKey(readFileSync(keyPath, "utf-8"));
+  } catch (error) {
+    if (!(error instanceof AnswerKeyError)) throw error;
+    console.error(`The answer key cannot be used:\n  ${error.message.replaceAll("\n", "\n  ")}\nSee evaluation/README.md#how-a-technique-is-found`);
+    return 2;
+  }
   const output = readFileSync(outPath, "utf-8");
   const result = scoreOutput(key, output);
 
@@ -285,7 +296,7 @@ function main(): void {
   }
   console.log("");
 
-  process.exit(result.pass ? 0 : 1);
+  return result.pass ? 0 : 1;
 }
 
 // Run only when invoked directly (not when imported by tests). Compares real file
@@ -299,4 +310,4 @@ function isMainModule(metaUrl: string): boolean {
     return false;
   }
 }
-if (isMainModule(import.meta.url)) main();
+if (isMainModule(import.meta.url)) process.exit(run(process.argv.slice(2)));
