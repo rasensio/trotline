@@ -291,3 +291,11 @@ Drafted by the agent from the record; not reviewed by a person.
 - A test showed that a second data file can be added without a code change, but it added the file only after the first one. Placed before it, the second file could hide a notice in the answer, because the first link found was kept. A review that asked what happens in the other order found it. [test: tools/src/__tests__/mapping-packs-order.test.ts] — from 20261227-mapping-packs, 2026-12-29
 - A fix after a review changed how a case behaves, and one section of the design was corrected with it. Another section and a knowledge entry kept the old statement until the next review pass. The guidance that asks for a search for other copies existed. [guidance: .aidlc/guidance/removing-a-feature.md] — from 20261227-mapping-packs, 2026-12-29
   repeats: "The three were corrected, but the fourth repeated the wrong claim in two other lines, one of them in the rollback steps." — from 20261229-knowledge-entries-in-guidance, 2026-12-29
+
+## 20261227-current-tactics — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A test run that was meant to have no network did have one, in two items in a row. On macOS, the `sandbox-exec` rule `(allow network* (local ip "localhost:*"))` lets a program connect to any address. `curl` to a name can still fail there, because only the name lookup is blocked, so that check does not reveal it. Trying a connection to an address did. A block that works is queued for the guide as `20261229-network-block-for-checks`. [guidance: AGENTS.md] — from 20261227-current-tactics, 2026-12-29
+- A new test read every file in a folder as data, so the `.DS_Store` that macOS can leave there made it fail with an unrelated error. Git ignores that file, so neither `git status` nor CI shows the cause. The review found it in the new test only. Putting such a file into the other folders showed the same fault in three older tests, which are queued as `20261229-stray-files-in-tests`. [test: tools/src/__tests__/current-tactics.test.ts] — from 20261227-current-tactics, 2026-12-29
+  repeats: "Copying the code into a Linux container with macOS `tar` added `._*` files, which Vitest picked up as tests and failed on." — from 20261227-automated-checks, 2026-12-27
