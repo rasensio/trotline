@@ -160,6 +160,21 @@ describe("a compact event", () => {
     expect(call).toMatchObject({ operation: "not readable", notShown: ["eventName"] });
   });
 
+  it(`names a field in which a name is written twice, and the secret in the value that is lost (code-review F4, ${ac(2, 5)})`, async () => {
+    const secret = `{"password":"${PASSWORD}"}`;
+    const texts = [
+      `{"eventTime":"${TIME}","requestParameters":${secret},"requestParameters":null}`,
+      `{"eventTime":"${TIME}","requestParameters":{"a":[{"b":${secret},"\\u0062":""}]}}`,
+    ];
+    for (const text of texts) {
+      const [event] = await eventsOf("cloudTrail", text);
+      expect(event).toMatchObject({ notShown: ["requestParameters"], secretsNotShown: ["password or secret"] });
+    }
+    // The same name in two objects, in a value, or in a list is not written twice.
+    const [other] = await eventsOf("cloudTrail", `{"eventTime":"${TIME}","userIdentity":{"arn":"{\\"a\\":1,\\"a\\":2}"},"x":[{"a":""},{"a":""},"",""],"a":{"a":null}}`);
+    expect(other).not.toHaveProperty("notShown");
+  });
+
   it(`survives a record that is nested deeply, and still finds the secret (${ac(2, 5)})`, async () => {
     const depth = 100_000;
     const [event] = await eventsOf("cloudTrail", `{"eventTime":"${TIME}","deep":${"[".repeat(depth)}"${GITHUB_TOKEN}"${"]".repeat(depth)}}`);
@@ -201,6 +216,14 @@ describe("the names of the fields that are left out", () => {
     const [only] = await eventsOf("cloudTrail", { eventTime: TIME, [long]: 1 });
     expect(only).not.toHaveProperty("notShown");
     expect(only.notShownMore).toBe(1);
+  });
+
+  it(`are counted as the answer writes them, with the markers for secrets (code-review F1, ${ac(3, 19)})`, async () => {
+    const planted = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`passwd=${i}`, 1]));
+    const [event] = await eventsOf("cloudTrail", { eventTime: TIME, ...planted });
+    expect(event.notShown[0]).toBe("passwd=[hidden: password or secret]");
+    expect(sizeOf(event.notShown)).toBeLessThanOrEqual(600);
+    expect(event.notShown.length + event.notShownMore).toBe(60);
   });
 
   it(`can be any text (${ac(2, 3)})`, async () => {

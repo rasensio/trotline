@@ -116,7 +116,8 @@ describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-comp
       expect(JSON.parse(text).count).toBe(Math.min(DEFAULT_LIMIT, all.sizes.length));
       expect(text.length).toBeLessThanOrEqual(longest);
     }
-  });
+    // On a busy machine the default of 5 seconds is too short (code-review F5).
+  }, 30_000);
 
   const others = ["sample-incident", "demo-incident"].flatMap((bundle) => [
     ...["operation", "actor", "sourceIP", "region", "service"].map((mode) => ({ bundle, tool: "evidence_aggregate", args: { mode } })),

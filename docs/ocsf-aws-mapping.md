@@ -838,8 +838,11 @@ record for the `original.id` of an event.
 - **Empty values are not named:** `null`, empty text, empty lists and objects, and `-` in S3 access
   and flow logs.
 - **The list is limited**, because anyone who can write to a log can choose the names. It takes at
-  most 600 characters. The names that the source documents come first, and then the others, shortest
-  first. A name with more than 64 characters is not listed. `notShownMore` counts what is missing.
+  most 600 characters, with the markers for secrets counted. The names that the source documents come
+  first, and then the others, shortest first. A name with more than 64 characters is not listed.
+  `notShownMore` counts what is missing.
+- **A name can be written twice** in one object. Only its last value is read, so the field at the top
+  level always counts as left out, and `secretsNotShown` covers the whole record.
 - **`secretsNotShown`** names the known kinds of secret in all these fields. `hiddenSecrets` counts
   only the places in the answer, so it does not count them.
 

@@ -71,6 +71,12 @@ function placesOf(fields: Record<string, ShownField>): Place {
   return root;
 }
 
+/**
+ * How long this name is in the answer. One character can take six there, and the marker that
+ * hides a secret can be longer than the secret.
+ */
+const lengthInAnswer = (name: string): number => hideInJson(JSON.stringify(name)).text.length;
+
 /** Lists names until they are too long. */
 function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotShown, "notShown" | "notShownMore"> {
   const known = names.filter((name) => documented.has(name));
@@ -78,8 +84,7 @@ function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotSh
   const listed: string[] = [];
   let total = 0;
   for (const name of [...known, ...others]) {
-    // One character can take six in the answer.
-    total += JSON.stringify(name).length;
+    total += lengthInAnswer(name);
     if (total > MAX_NAMES) break;
     listed.push(name);
   }
@@ -87,8 +92,41 @@ function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotSh
   return { ...(listed.length > 0 && { notShown: listed }), ...(more > 0 && { notShownMore: more }) };
 }
 
-/** The kinds of secret in these fields. */
-function secretsIn(record: LoadedRecord, names: string[]): string[] {
+/**
+ * The top-level fields in which an object has the same name twice. Parsing keeps only the last
+ * value of such a name, so the others can be seen only in the text. The text must be valid JSON.
+ */
+function repeatedIn(json: string): Set<string> {
+  const repeated = new Set<string>();
+  /** The names so far of each object that is open. A list has none. */
+  const open: (Set<string> | undefined)[] = [];
+  let field = "";
+  let nameIsNext = false;
+  for (let i = 0; i < json.length; i++) {
+    const c = json[i];
+    if (c === "{" || c === "[") {
+      nameIsNext = c === "{";
+      open.push(nameIsNext ? new Set() : undefined);
+    } else if (c === "}" || c === "]") open.pop();
+    else if (c === ",") nameIsNext = open.at(-1) !== undefined;
+    else if (c === '"') {
+      const start = i;
+      for (i++; json[i] !== '"'; i++) if (json[i] === "\\") i++;
+      if (!nameIsNext) continue;
+      nameIsNext = false;
+      const name = JSON.parse(json.slice(start, i + 1)) as string;
+      if (open.length === 1) field = name;
+      const names = open.at(-1)!;
+      if (names.has(name)) repeated.add(field);
+      names.add(name);
+    }
+  }
+  return repeated;
+}
+
+/** The kinds of secret in these fields. When a name is repeated, parsing lost a value, so the whole text is searched. */
+function secretsIn(record: LoadedRecord, names: string[], isRepeated: boolean): string[] {
+  if (isRepeated) return Object.keys(hideInJson(record.original).hidden);
   let json: string;
   try {
     json = JSON.stringify(Object.fromEntries(names.map((name) => [name, record.raw[name]])));
@@ -131,9 +169,10 @@ export function notShownBy(fields: Record<string, ShownField>, documentedNames: 
       return false;
     };
 
-    const names = Object.keys(record.raw).filter((name) => holdsMore(record.raw[name], root.inner.get(name)));
+    const repeated = repeatedIn(record.original);
+    const names = Object.keys(record.raw).filter((name) => repeated.has(name) || holdsMore(record.raw[name], root.inner.get(name)));
     if (names.length === 0) return {};
-    const secretsNotShown = secretsIn(record, names);
+    const secretsNotShown = secretsIn(record, names, repeated.size > 0);
     return { ...listNames(names, documented), ...(secretsNotShown.length > 0 && { secretsNotShown }) };
   };
 }

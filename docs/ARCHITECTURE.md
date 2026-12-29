@@ -304,10 +304,10 @@ seconds. Memory reached 1.3 GB. For each search tool, the benchmark reads the se
 search without a filter, and one cut result to its last part. It checks that the parts hold as many
 different events as the answer says. The searches include some over
 all classes, one of them for a single actor. Every tenth CloudTrail event holds two invented
-secrets, so the times include hiding them. The bundle has 20,000 source addresses.
-`evidence_aggregate` returns every group, so its answer grows with their number: when each of the
-450,000 events had an address of its own, grouping by address took 2.0 seconds, most of it to move
-the answer of about 30 MB to the client.
+secrets in a field that the events leave out, so the times include finding them. The bundle has
+20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows with their
+number: when each of the 450,000 events had an address of its own, grouping by address took 2.0
+seconds, most of it to move the answer of about 30 MB to the client.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very
