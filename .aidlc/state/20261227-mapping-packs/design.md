@@ -117,7 +117,7 @@ linksByEvent: Map<string, MappingEntry[]>;
 eventsByTechnique: Map<string, Map<string, string[]>>;
 ```
 
-When two packs link the same event to the same technique, the first link stays in `linksByEvent`. `eventsByTechnique` keeps both, because their sources differ.
+When two packs link the same event to the same technique, the first link stays in `linksByEvent`, unless only the later one has `formerTechnique`: then that one takes its place, so the order of the packs does not decide about `idChanged`. `eventsByTechnique` keeps both, because their sources differ.
 
 Loading does not check a pack. The test in section 6 does, before a pack is merged. A link to an unknown technique is left out of the answer, as today.
 
@@ -208,8 +208,8 @@ The test runs it on every `.json` file in `catalog/` and its folders except `att
 | `catalog-lookup.test.ts` | Expected events now come from the stored copy. New cases for `noMapping` and `extension` by ID, event and tactic (AC-7, AC-8, AC-10, AC-11, AC-17, AC-18) |
 | `catalog-list.test.ts` | The same in the command (AC-15) |
 | `catalog-data.test.ts` | The checksum of `ttc.json` moves to `mapping-packs.test.ts`. The tests of the documents and `NOTICE` cover the pack (AC-16) |
-| `neutral-tools.test.ts`, `unchanged-behaviour.test.ts` | Not changed. They check the wording and arguments of the ten tools (AC-9, AC-19) |
-| `score.test.ts` | Not changed (AC-20) |
+| `neutral-tools.test.ts`, `unchanged-behaviour.test.ts` | No check changes. They check the wording and arguments of the ten tools (AC-9, AC-19) |
+| `score.test.ts` | No check changes (AC-20) |
 
 ### Other tests that change
 

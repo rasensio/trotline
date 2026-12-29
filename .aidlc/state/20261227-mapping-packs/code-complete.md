@@ -23,7 +23,7 @@ On 2026-12-29, on macOS with Node 24.15.0.
 - **Without a network:** the build and all tests also passed in a sandbox that refuses every connection except to this computer. `curl` and Node were refused there before the run. A first run does not count: its sandbox let connections through.
 - **After T2, with the links moved:** `npm run reference:update` changed no stored result.
 - **After T3:** only `technique-id.json` and `tactic-id.json` of `catalog_lookup` changed, in both bundles. All 22 changed lines are added `extension` lines.
-- **Not changed:** the answer keys, the samples, the prompt, `workflow/guidance/`, `attack.json`, `score.test.ts`, `neutral-tools.test.ts` and `unchanged-behaviour.test.ts`.
+- **Not changed:** the answer keys, the samples, the prompt, `workflow/guidance/`, `attack.json`, `score.test.ts`, `neutral-tools.test.ts` and `unchanged-behaviour.test.ts`. The testing phase later added criteria to the names of tests in `score.test.ts` and `unchanged-behaviour.test.ts`, and changed no check in them.
 
 ## Differences from the design
 

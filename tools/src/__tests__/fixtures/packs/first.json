@@ -1,0 +1,20 @@
+{
+  "description": "A made-up pack that is registered before the AWS pack, for tests only.",
+  "license": "MIT-0",
+  "entries": [
+    {
+      "source": "exampleLog",
+      "event": "cloudtrail:StopLogging",
+      "technique": "T1685.002",
+      "reason": "Made up: the same link as one of the AWS pack, without the replaced ID.",
+      "reference": "https://example.com/events#stop-logging"
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:AskForSecondFactor",
+      "technique": "T1621",
+      "reason": "Made up: a CloudTrail event for a technique without an AWS entry.",
+      "reference": "https://example.com/events#second-factor"
+    }
+  ]
+}

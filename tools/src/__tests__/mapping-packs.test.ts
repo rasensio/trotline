@@ -89,6 +89,10 @@ describe("the documents", () => {
     for (const part of ["the whole name of the event. Letter case and blanks around it do not matter.", "### Adding a pack", "[`packs.ts`](./packs.ts)"]) {
       expect(readme).toContain(part);
     }
+    // code-review F4
+    for (const part of ["Write it the same in every entry: here, letter case matters.", "The links of a source are all in one pack"]) {
+      expect(readme).toContain(part);
+    }
   });
 
   it.each(["catalog/README.md", "README.md", "docs/ARCHITECTURE.md", "docs/ocsf-aws-mapping.md"])(`say in %s where the links are, and what the new parts of an answer mean (${ac(16)})`, (file) => {

@@ -80,7 +80,10 @@ export function loadCatalog(): LoadedCatalog {
   const eventsByTechnique = new Map<string, Map<string, string[]>>();
   for (const link of [...packs.values()].flatMap(({ entries }) => entries)) {
     const links = valueFor(linksByEvent, eventKey(link.event), []);
-    if (!links.some(({ technique }) => technique === link.technique)) links.push(link);
+    const same = links.findIndex(({ technique }) => technique === link.technique);
+    if (same === -1) links.push(link);
+    // Otherwise the order of the packs would decide whether an answer says that the ID was replaced.
+    else if (link.formerTechnique && !links[same].formerTechnique) links[same] = link;
     valueFor(valueFor(eventsByTechnique, link.technique, new Map<string, string[]>()), link.source, []).push(link.event);
   }
 

@@ -8,6 +8,7 @@ All 21 criteria are covered and all tests pass, on macOS and on Linux with Node 
 |---|---|---|
 | `tools/src/__tests__/mapping-packs.test.ts` | Every pack in `catalog/`, each fault of a made-up pack, the AWS pack against the stored copy, the checksum of `ttc.json`, the documents and `NOTICE` | AC-1, AC-4 to AC-6, AC-12 to AC-14, AC-16 |
 | `tools/src/__tests__/mapping-packs-source.test.ts` | A made-up second source, registered by the one line in `packs.ts` | AC-2, AC-3, AC-15 |
+| `tools/src/__tests__/mapping-packs-order.test.ts` | Added in review, after the results below: a made-up pack registered before the AWS pack | AC-3, AC-17, AC-18 |
 | `tools/src/__tests__/catalog-lookup.test.ts` | Through an MCP client: every ID, event and tactic, "no mapping", the extension label, and hostile or malformed input | AC-7 to AC-11, AC-17, AC-18 |
 | `tools/src/__tests__/catalog-list.test.ts` | `catalog:list` prints what the tool answers | AC-15 |
 | `unchanged-behaviour.test.ts`, `reference-results.test.ts` | The same ten tools and arguments, and the stored results | AC-19 |

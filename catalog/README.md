@@ -40,7 +40,7 @@ Each entry is one link:
 
 | Field | Required | What it holds |
 |---|---|---|
-| `source` | Yes | The log that records the event. `cloudTrail` for AWS |
+| `source` | Yes | The log that records the event. `cloudTrail` for AWS. Write it the same in every entry: here, letter case matters. The links of a source are all in one pack |
 | `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards |
 | `technique` | Yes | An active ATT&CK technique, or one of the 32 extensions. Not a revoked or deprecated ID |
 | `reason` | Yes | What the event does that fits the technique. It does not say that the event is malicious, and it claims nothing that the reference or the event itself does not support |

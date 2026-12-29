@@ -307,7 +307,7 @@
       "source": "cloudTrail",
       "event": "sts:SwitchRole",
       "technique": "T1199.A002",
-      "reason": "Changes from the current identity to a role and its permissions.",
+      "reason": "By its name, a change to a role and its permissions. STS documents no call with this name.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
     },
     {
@@ -833,7 +833,7 @@
       "source": "cloudTrail",
       "event": "ecs:DeleteService",
       "technique": "T1578.003",
-      "reason": "Deletes an ECS service, whose running containers are then stopped.",
+      "reason": "Deletes an ECS service. With the force option, this also works while it has running tasks.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1578.003.html"
     },
     {
