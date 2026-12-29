@@ -231,7 +231,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F19: The descriptions of the two event tools say `scopes.found` covers the whole source whatever the filters, and a filter can leave a source out [minor] [open]
+## F19: The descriptions of the two event tools say `scopes.found` covers the whole source whatever the filters, and a filter can leave a source out [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/tools.ts, the constant `SCOPES` (lines 191-195) as used in the descriptions of `evidence_search` and `evidence_aggregate`; the helper `searched` (lines 242-256); README.md, "Evidence scope"
@@ -244,7 +244,7 @@ reviewer: aidlc-reviewer
   - Unconfirmed by a test: no test asserts what the description says about `scopes.found`. `npm test` on aafd13f exits 0 (2186 of 2186) with the sentence as it is.
   - The same sentence is in `workflow/system-prompt.md`. That is prompt wording, which AC-20 keeps out of an unattended run, so it belongs with F6 and entry 18.
 - **Suggestion:** Give the two event tools their own text, as was done for `coverage`: `scopes.found` lists every scope of each searched source, whatever the other filters, and a source in `notSearched` is not in it. Correct the README sentence in the same commit. Add a test citing `code-review F19`: with a bundle whose DNS log has a scope the other logs lack, a search by `actor` does not list that scope, and the description of both tools says "searched". Tell the person who answers entry 18 that the prompt has the same sentence.
-- **Status:** open
+- **Status:** resolved (e37f79c) — the same sentence in the prompt waits for a person, with F6: entry 18.
 
 ## F20: No findings — adversarial, beyond F19 [info] [open]
 - **Lens:** adversarial
