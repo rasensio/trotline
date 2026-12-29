@@ -56,3 +56,11 @@
 **Decided:** ran the transition to review and ended the session; the review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 8. No release blog post — release-blog-post
+
+**Source:** launch prompt, and aidlc-code-review, Instructions, step 1
+**Instruction:** "write the deployment record's release plan and the release's blog post files and commit them"
+**Decided:** wrote the release plan and no blog post.
+**Type:** interpretation
+**Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. Earlier items decided the same. To switch, say where posts belong and add one.
