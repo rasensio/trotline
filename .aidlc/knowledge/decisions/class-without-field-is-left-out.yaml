@@ -1,0 +1,10 @@
+id: class-without-field-is-left-out
+type: decision
+name: A class without a filter or group field is left out and named
+description: notSearched names the class and the field it lacks. A group 'not provided by source'
+  would report a gap in a log that never has the field.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T00:18:19.266Z

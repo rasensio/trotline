@@ -1,0 +1,12 @@
+id: frozen-answers-before-neutral-names
+type: decision
+name: Freeze the answers from before the neutral names
+description: "evaluation/before-neutral-names/ holds the record IDs, counts and groups of every
+  reference query, and the output of the tour, from before the rename. No command rewrites it. A
+  test translates each old query and compares. Rejected: comparing with an older commit, which needs
+  the git history."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T00:18:18.622Z

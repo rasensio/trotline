@@ -68,3 +68,29 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 9. Grouping by a field that a class does not have — class-without-group-field
+
+**Source:** `requirements.md`, AC-10 and AC-12
+**Instruction:** "IF a filter is used that a class does not have, THEN THE SYSTEM SHALL leave out the events of that class and name the class and the filter in the answer."
+**Decided:** the same holds for the field that `evidence_aggregate` groups by. Grouped by `actor`, DNS lookups and network connections are left out, and the answer names them.
+**Type:** interpretation
+**Why:** the criterion speaks only of filters. A group `not provided by source` would report a gap in a log that never has the field. To switch, put these events in such a group.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 10. All tools refuse unknown arguments — strict-arguments
+
+**Source:** `requirements.md`, AC-3
+**Instruction:** "IF a client uses an old name, THEN THE SYSTEM SHALL refuse the call and not ignore the filter, because an ignored filter looks like a complete answer."
+**Decided:** all nine tools refuse every argument that they do not know, not only the two tools and three names of the criterion.
+**Type:** interpretation
+**Why:** the reason that the criterion gives holds for every tool. No documented argument is refused. To switch, make only the schemas of `evidence_search` and `evidence_aggregate` strict.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 11. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.
