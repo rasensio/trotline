@@ -50,3 +50,27 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, design.
+
+## 7. All tasks were done in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and nothing names another mode.
+
+## 8. The script waits for every process, not only for Vitest — wait-for-group
+
+**Source:** `design.md`, `tools/run-tests.mjs`, step 2
+**Instruction:** "Then it sends SIGTERM to the group, and SIGKILL 5 seconds later if Vitest has not ended."
+**Decided:** after SIGTERM, the script waits up to 5 seconds until no process of the group is left, and then sends SIGKILL. After Ctrl-C it does the same for up to 1 second.
+**Type:** deviation
+**Why:** Vitest can end at once while an inner `npm test`, started by a test, still needs its 1 second to stop its own group. SIGKILL right after the end of Vitest could leave the inner run's processes behind, which AC-2 rules out. The longest run stays 7 minutes and 5 seconds. To switch, wait for the exit of Vitest in `stop()`.
+
+## 9. The session ends after implementation — phase-end-turn
+
+**Source:** aidlc-implementation, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, implementation.
