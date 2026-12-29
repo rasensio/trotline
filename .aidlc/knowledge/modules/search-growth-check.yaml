@@ -1,0 +1,13 @@
+id: search-growth-check
+type: module
+name: Check for a steady search
+description: expectSteadySearch(search, textOf) searches texts of three lengths and fails when the
+  processor time grows more than 64 times for 16 times the length. hide-text.test.ts and
+  hide-json.test.ts use it in place of a limit on the time that passed.
+confidence: 0.9
+source: tools/src/__tests__/search-growth.ts
+author: Rodrigo Asensio
+tags:
+  - tests
+  - secrets
+lastVerified: 2026-12-29T15:55:59.014Z

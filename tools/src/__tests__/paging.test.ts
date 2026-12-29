@@ -100,7 +100,7 @@ describe("the parts of a cut result", () => {
         });
       }
     });
-  }, 60_000);
+  });
 
   it(`can have different sizes (${ac(8, 9)})`, async () => {
     await withServer(new LocalBundleBackend(BUNDLES.demo), async (ask) => {

@@ -199,8 +199,6 @@ describe("stored results", () => {
       }
       expect(narrows).toBe(true);
     },
-    // On a busy machine the default of 5 seconds is too short (code-review F5, 20261227-compact-results).
-    30_000,
   );
 
   // 20261227-aws-reference-results/AC-4

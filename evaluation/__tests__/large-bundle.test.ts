@@ -67,8 +67,7 @@ describe("the generated bundle", () => {
     const everyClass = expected.filter(({ tool, arguments: args }) => tool.startsWith("evidence_") && !("classes" in args));
     expect(everyClass.filter(({ arguments: args }) => "actor" in args).map(({ tool }) => tool)).toEqual(["evidence_search", "evidence_search", "evidence_aggregate"]);
     expect(everyClass.find(({ arguments: args }) => args.mode === "sourceIP")?.count).toBe(SMALL.cloudTrail + SMALL.dns + SMALL.flowLogs + SMALL.s3Access);
-    // On a busy machine the default of 5 seconds is too short (code-review F5, 20261227-compact-results).
-  }, 30_000);
+  });
 
   it(`has the planned number of records, and the size of those in the sample (${ac(11)})`, () => {
     const { folder } = generate();

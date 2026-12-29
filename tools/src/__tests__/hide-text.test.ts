@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { hideInText } from "../secrets/hide.js";
 import { SECRET_KINDS } from "../secrets/kinds.js";
+import { expectSteadySearch } from "./search-growth.js";
 import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
@@ -88,7 +89,6 @@ describe("text that stays", () => {
 });
 
 describe("one million characters that almost match", () => {
-  const LENGTH = 1_000_000;
   /** For each kind, pieces that are repeated. The last piece ends the text. */
   const NEAR: Record<string, string[]> = {
     "private key": ["-----BEGIN ", "-----BEGIN RSA PRIVATE KEY----", "-----BEGIN PRIVATE KEY----- -----END ", "A "],
@@ -109,11 +109,9 @@ describe("one million characters that almost match", () => {
   it.each([...Object.entries(NEAR).flatMap(([kind, pieces]) => pieces.map((piece) => [kind, piece])), ...SHARED.map((piece) => ["any kind", piece])])(
     `are searched within two seconds for %s: %j (${ac(8)})`,
     (_kind, piece) => {
-      for (const text of [piece.repeat(LENGTH / piece.length), piece + "a".repeat(LENGTH), `${"a".repeat(LENGTH)}${piece}`]) {
-        const start = performance.now();
-        hideInText(text);
-        expect(performance.now() - start).toBeLessThan(2000);
-      }
+      expectSteadySearch(hideInText, (length) => piece.repeat(length / piece.length));
+      expectSteadySearch(hideInText, (length) => piece + "a".repeat(length));
+      expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
     },
   );
 });

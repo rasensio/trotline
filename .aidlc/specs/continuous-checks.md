@@ -14,3 +14,8 @@ _Last changed by 20261227-automated-checks, 2026-12-28._
 The check can only read repository contents and uses no secrets. Pull requests run through the `pull_request` event, and every action from another repository is pinned to a full commit SHA.
 
 _Last changed by 20261227-automated-checks, 2026-12-28._
+
+### Requirement: Fail for the code, not for the load
+`npm test` gives the same result on a busy computer as on an idle one: its time limits leave room for other work that uses the processor. A test that never ends still fails the run within 8 minutes, whether it waits or loops, and no process is left behind. The tests of the search for secrets fail when its time grows with the square of the length of the text.
+
+_Last changed by 20261229-tests-on-a-busy-machine, 2026-12-29._
