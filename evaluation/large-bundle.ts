@@ -180,7 +180,21 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     { tool: "evidence_aggregate", arguments: { mode, classes: CALLS }, count: plan.cloudTrail },
     { tool: "evidence_aggregate", arguments: { mode, classes: CALLS, contains: "invokemodel" }, count: invoked },
   ]);
+  // Over all classes. A field that a class does not have leaves the class out.
+  const { cloudTrail: calls, s3Access: requests, dns: lookups, flowLogs: connections } = plan;
+  const ACTOR = "app-backend";
+  const ofActor =
+    countOf(calls, cloudTrail, (r) => String((r.userIdentity as Fields | undefined)?.arn).includes(ACTOR)) +
+    countOf(requests, s3Access, (r) => String(r.requester).includes(ACTOR));
+  const all = calls + requests + lookups + connections;
+  const inGroups = { operation: calls + requests, actor: calls + requests, sourceIP: all, region: calls + lookups, service: calls };
+  const everyClass: Expected = [
+    ...listed("evidence_search", { actor: ACTOR }, all, ofActor),
+    ...Object.entries(inGroups).map(([mode, count]) => ({ tool: "evidence_aggregate", arguments: { mode }, count })),
+    { tool: "evidence_aggregate", arguments: { mode: "sourceIP", actor: ACTOR }, count: ofActor },
+  ];
   return [
+    ...everyClass,
     ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
       ...search,
       arguments: { ...search.arguments, classes: CALLS },

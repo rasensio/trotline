@@ -265,11 +265,12 @@ free disk space, and is not part of `npm test`. The last run:
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
-| Loading, until every source was read | 5.6 seconds |
-| Slowest of 31 searches | 0.23 seconds, `evidence_aggregate` with `{"mode":"sourceIP"}` |
-| Peak memory of the server | 1.2 GB, and 1.3 GB in an earlier run |
+| Loading, until every source was read | 5.7 seconds |
+| Slowest of 41 searches | 0.31 seconds, `evidence_aggregate` with `mode` `sourceIP` and the four CloudTrail classes |
+| Peak memory of the server | 1.3 GB |
 
-Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
+The searches include some over all classes, one of them for a single actor, so each of those was faster
+than the slowest one above. Every tenth CloudTrail event holds two invented secrets, so the times include hiding them. The
 bundle has 20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows
 with their number: when each of the 450,000 events had an address of its own, grouping by address
 took 2.0 seconds, most of it to move the answer of about 30 MB to the client.
