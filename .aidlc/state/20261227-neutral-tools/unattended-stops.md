@@ -119,3 +119,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 15. The hand checks were run by Claude — live-session-check
+
+**Source:** `code-complete.md`, "Not checked yet"
+**Instruction:** "A real Claude Code session with the new names." and "The Docker images of the demo."
+**Decided:** ran both on this laptop: the tour and the build of the agent image, and one headless session on the synthetic sample bundle with the existing Claude login. No credential was read or changed.
+**Type:** default
+**Why:** Rodrigo authorized such checks on 2026-12-28 ("run all checks yourself and keep it going"). The evidence is made up. Results are in `test-results.md`.
+
+## 16. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** moved the instance to review and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
