@@ -92,3 +92,20 @@
 **Decided:** ran the transition to review and ended the session.
 **Type:** default
 **Why:** the launch prompt names one phase, testing, and review follows testing.
+
+## 12. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
+
+## 13. The picture of today shows the new numbers — architecture-page
+
+**Source:** aidlc-code-review, Instructions, step 1; `code-complete.md`, "What to know when reviewing"
+**Instruction:** "make the docs update step 4 of the deployment skill describes"
+**Decided:** corrected "85 techniques" in `docs/product/architecture.html`, with a test. AC-21 does not name this page.
+**Type:** interpretation
+**Why:** this change made the text untrue, and earlier items kept this picture up to date. To switch, revert the commit that names this entry.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)

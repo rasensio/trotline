@@ -39,7 +39,7 @@ None changes a criterion.
 - **Two older comparisons leave out catalog answers, by name:** `event` and `tactic-id` in `before-compact-results.test.ts`, and `tactic-id` in `before-neutral-names.test.ts`. The design planned this. `catalog-lookup.test.ts` compares every event and every AWS entry with `ttc.json` instead.
 - **Descriptions of techniques with an AWS entry are now the official ones.** The longer AWS descriptions stay in `ttc.json` but are not returned, as decided in the design.
 - **The answer keys still expect `T1562.008`** until `20261227-current-tactics`.
-- **`docs/product/architecture.html` still says "85 techniques"** in its picture of today. AC-21 does not name that page, so it was not changed.
+- **`docs/product/architecture.html` said "85 techniques"** in its picture of today. AC-21 does not name that page, so implementation left it. The review phase corrected it.
 
 ## Not checked yet
 

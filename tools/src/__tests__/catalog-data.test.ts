@@ -111,6 +111,12 @@ describe("the documents", () => {
     expect(flat(file)).toMatch(/ATT&CK (?:Enterprise )?20\.2/);
     expect(flat(file)).toMatch(/ttc\.json/);
   });
+
+  it("draw the catalog with its present size in docs/product/architecture.html", () => {
+    const page = read("docs/product/architecture.html");
+    expect(page).toContain("706 ATT&amp;CK + 32 AWS");
+    expect(page).not.toContain("85 techniques");
+  });
 });
 
 describe("the AWS entries", () => {
