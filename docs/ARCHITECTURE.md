@@ -17,8 +17,8 @@ not the foundation.
                     |
                     v
           Investigation tool server          (tools/)  — MCP, read-only
-   evidence_search | evidence_aggregate | query_state | list_findings
-   dns_search | network_search | s3_access_search | get_original
+   evidence_search | evidence_aggregate | inventory_search | list_findings
+   dns_search | network_search | data_access_search | get_original
    catalog_lookup
                     |
         +-----------+-----------+
@@ -116,6 +116,15 @@ events, but still answer in the AWS shape:
 5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
    temporary: Stage 2 removes it, when the tools return OCSF events.
 
+`evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
+`tools/src/backends/searched-sources.ts` has one entry for each source: its classes of event, the
+filters that these have, and how each filter compares. When a filter does not exist for a class, the
+class is left out and the answer names it. `tools/src/event-classes.ts` lists the classes. Events of
+all sources are in the order of the moment they happened.
+
+No tool, filter or accepted value names a vendor, and `neutral-tools.test.ts` fails when one does.
+An answer can still name one where it says what the evidence is.
+
 A record without a usable time cannot become an event. The tools still return it when no time
 filter is set.
 
@@ -131,7 +140,8 @@ say three things:
   `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
   the same words, so only the lists prove a gap.
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
-  are of an unknown kind or have no usable time. It is left out when there are none.
+  are of an unknown kind or have no usable time. It is left out when there are none. A search over
+  several sources has an entry for each one with a gap, and `searched` names every source it read.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#gaps-in-the-answers) gives the exact rules.
 

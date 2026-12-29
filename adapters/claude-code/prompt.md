@@ -38,6 +38,8 @@ Environment notes for this runtime:
   `mcp__sec_tools__evidence_aggregate` to size CloudTrail queries first. If a result is
   still saved to a file, split that query again. Never treat records you could not read
   as reviewed; list them as a visibility gap.
+- One `mcp__sec_tools__evidence_search` by `actor` covers sign-ins, API calls and data
+  access at once.
 - The output schemas and communication guidelines that the methodology refers to are
   included at the end of this prompt, under "Reference files". Follow them for
   structured output.
@@ -68,7 +70,8 @@ You investigate through a read-only tool server. You never mutate account state.
 
 - `evidence_search` — search CloudTrail events (management and data events) by time
   window, operation, service, actor, source IP, region, mutating-only,
-  errors-only, or free text.
+  errors-only, or free text. One search by `actor` covers sign-ins, API calls and
+  data access at once.
 - `evidence_aggregate` — count events grouped by operation, actor, sourceIP,
   region, or service. Use it to spot bursts, enumeration, and anomalous principals.
 - `inventory_search` — inspect current resource/identity state by type: `user`,

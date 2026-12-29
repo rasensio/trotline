@@ -71,13 +71,15 @@ and prioritized remediation.
 ## What's in the box
 
 - **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
-  - `evidence_search`: search CloudTrail events
-  - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
-  - `query_state`: list IAM users, access keys, and roles, EC2 instances, and S3 buckets
-  - `list_findings`: list Amazon GuardDuty findings
-  - `dns_search`: search Amazon Route 53 Resolver DNS query logs
-  - `network_search`: search Amazon VPC Flow Logs
-  - `s3_access_search`: search Amazon S3 server access logs
+  - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
+    changes, data access, DNS lookups and network connections. One search by actor shows what a
+    person did in all of them, in the order it happened
+  - `evidence_aggregate`: count these events by actor, source IP, operation, region, or service
+  - `inventory_search`: list users, credentials, roles, hosts and data stores
+  - `list_findings`: list security findings, such as those of Amazon GuardDuty, by severity level
+  - `dns_search`: search DNS lookups, such as those in Amazon Route 53 Resolver query logs
+  - `network_search`: search network connections, such as those in Amazon VPC Flow Logs
+  - `data_access_search`: search requests to stored files, such as those in Amazon S3 server access logs
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
