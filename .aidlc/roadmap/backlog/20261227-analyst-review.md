@@ -12,7 +12,7 @@ history:
 requirements: [RES-004]
 milestone: stage-6
 run: autopilot
-priority: 32
+priority: 27
 ---
 # Let an analyst confirm, reject or correct a finding
 
