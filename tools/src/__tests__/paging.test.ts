@@ -1,4 +1,7 @@
-/** Cut results: what they say, and that the parts together are the uncut result. */
+/**
+ * Cut results: what they say, and that the parts together are the uncut result
+ * (20261227-compact-results/AC-6, 20261227-compact-results/AC-7, 20261227-compact-results/AC-8, 20261227-compact-results/AC-9, 20261227-compact-results/AC-10).
+ */
 
 import { afterAll, describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

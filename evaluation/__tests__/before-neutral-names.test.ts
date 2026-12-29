@@ -136,7 +136,7 @@ describe("the tour", () => {
   }, 120_000);
   afterAll(() => rmSync(copy, { recursive: true, force: true }));
 
-  // 20261227-neutral-tools/AC-21
+  // 20261227-neutral-tools/AC-21, 20261227-compact-results/AC-17
   it("runs to its end and reports the same facts", () => {
     const tour = spawnSync(process.execPath, ["demo/tour.mjs", "--no-pause"], { cwd: copy, encoding: "utf8" });
     expect(tour.stderr).toBe("");

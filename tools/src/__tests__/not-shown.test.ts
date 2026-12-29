@@ -15,6 +15,7 @@ import { recordsOf } from "./originals.js";
 import { ACCESS_KEY_ID, GITHUB_TOKEN, PASSWORD, SECRET_KEY } from "./secret-examples.js";
 import { withServer } from "./ask.js";
 
+// 20261227-compact-results/AC-1, 20261227-compact-results/AC-2, 20261227-compact-results/AC-3, 20261227-compact-results/AC-5, 20261227-compact-results/AC-19
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-compact-results/AC-${n}`).join(", ");
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const BUNDLES = ["evidence/sample-incident", "evidence/demo-incident", "tools/src/__tests__/fixtures/incomplete-bundle"];

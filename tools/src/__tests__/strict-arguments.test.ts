@@ -13,6 +13,7 @@ const NEEDED: Record<string, Record<string, unknown>> = {
   inventory_search: { type: "user" },
 };
 
+// 20261227-compact-results/AC-19
 describe("an argument that a tool does not know", () => {
   // 20261227-neutral-tools/AC-3
   it.each(tools.map(({ name }) => name))("is refused by %s, and named", async (name) => {

@@ -84,3 +84,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 11. The checks that implementation left open were run here — hand-checks
+
+**Source:** `code-complete.md`, "Not checked yet"
+**Instruction:** "A real Claude Code session with the new prompt."
+**Decided:** ran it, with the Docker images and Linux with Node 22, on this laptop. The session used the local Claude login and the synthetic demo evidence.
+**Type:** default
+**Why:** Rodrigo's standing permission of 2026-12-28 for checks by hand in autopilot runs covers the local login and local Docker. The results are in `test-results.md`.
+
+## 12. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** moved the instance to review and ended the session without starting it.
+**Type:** default
+**Why:** review follows testing, and the launch prompt names one phase, testing.
