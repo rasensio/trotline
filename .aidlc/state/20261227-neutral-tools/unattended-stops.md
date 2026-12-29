@@ -228,3 +228,11 @@
 **Decided:** moved the instance to review and ended the session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 27. The session ends after the reopened review — release-boundary
+
+**Source:** aidlc-code-review, Completion; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the review phase completed. No blog post was written, for the reason in entry 17.
+**Type:** default
+**Why:** review follows testing, so it is the release phase. No question to a person is open.

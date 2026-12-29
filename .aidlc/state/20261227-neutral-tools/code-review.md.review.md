@@ -736,3 +736,90 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F44: No findings — security, eighth pass [info] [open]
+
+- **Lens**: security
+- **Severity**: info
+- **Section**: whole change, `git diff main...HEAD` (93a1441..54d3665, 269 files)
+- **Issue**: Nothing new in this lens. What I checked, and what I did not:
+  - **Since the seventh pass**: `git diff 3af120b HEAD --stat` shows two files. 5465bba adds two comment lines to `/Users/rodrigo/projects/trotline-20261227-neutral-tools/tools/src/__tests__/neutral-prompts.test.ts`, and 54d3665 changes only the findings file. Neither touches code that runs in the server.
+  - **Tool arguments**: every tool is registered through `z.strictObject` in `tools/src/tools.ts`, so an unknown argument is refused. Class, severity and inventory type are enums.
+  - **F1** (resolved, f1be299): confirmed. `classes` is `.min(1).max(EVENT_CLASSES.length)`. `git log -S"max(EVENT_CLASSES.length)"` names f1be299, and `strict-arguments.test.ts` cites `code-review F1`.
+  - **Scope status**: it is given only in `tools.ts`, per source, as decision `scope-status-given-in-tools` requires. `scopesField` keeps the largest entry of each source and status first, so the 20-entry limit cannot drop a source's `blocked` or `outOfScope` status (at most 3 statuses for each of 4 sources).
+  - **Secrets in answers**: every answer leaves through `json()` and every error through `withoutSecrets`, including the new `searched`, `notSearched`, `coverage` and `sources` fields. This agrees with decision `hide-secrets-in-finished-answer`.
+  - **Secrets in the diff**: none in the source, tests, prompts, documents or the stored answers I sampled, which hold only placeholder account numbers.
+  - **New surface**: no new file path built from input, no new network use and no new dependency. The only subprocess is the fixed `process.execPath` in the tour test.
+  - **Dependencies and evidence**: `git log main..HEAD -- evidence package.json package-lock.json tools/package.json .github` names only 6b122ea, which does not change the package files or the workflow. `npm audit` at 54d3665 reports 0 vulnerabilities.
+  - **Not read**: most of the stored JSON under `evaluation/` (three files sampled), the full generated `adapters/claude-code/prompt.md` and the full `docs/product/manual.html` (diffs only).
+- **Suggestion**: None.
+- **Status**: open
+
+## F45: No findings — adversarial, eighth pass [info] [open]
+
+- **Lens**: adversarial
+- **Severity**: info
+- **Section**: whole change, `git diff main...HEAD`; `requirements.md` AC-1 to AC-28; `tasks.md` T1 to T12
+- **Issue**: Nothing new in this lens, and I do not disagree with the status of any earlier finding.
+  - **Check results this rests on** (from the brief):
+    - `npm run build` at 54d3665, macOS, Node 24.15.0: exit 0.
+    - `npm test` at 54d3665, macOS: exit 0, 58 files, 2216 of 2216 passed.
+    - node:22 container, clone at 54d3665: build exit 0, 2215 passed, 1 skipped (the macOS-only test).
+  - **Criteria**: I traced AC-1 to AC-28 against code and tests. AC-20 is retired and AC-28 replaces it through Amendment 1.
+    - The AC-10 table agrees with the `has` sets in `tools/src/backends/searched-sources.ts`.
+    - `CALLS.matches` with `matchesAction` keeps the earlier CloudTrail filter behaviour.
+    - `byMoment` puts untimed events first and the sort is stable.
+    - `listFindings` counts `unknownSeverityLeftOut` before the limit is applied.
+  - **Resolved findings confirmed against their commits**:
+    - F3 (f1be299): the assertion is in `answer-size.test.ts`.
+    - F4 (f1be299): `levelFor` throws in `before-neutral-names.test.ts`.
+    - F12 (aafd13f): the benchmark table says "slowest of five runs".
+    - F19 (e37f79c): `SCOPES_OF_EACH` is in `tools.ts`, and `across-classes.test.ts` cites the finding.
+    - F30 (264b672): the row is in `docs/ocsf-aws-mapping.md`.
+    - F6 (649a4f2): the prompt text is corrected in both sources and the generated prompt. Its tests cite `code-review F6` since 5465bba. Run against the three prompt files from before 649a4f2, 28 of 63 tests in `neutral-prompts.test.ts` fail, so they do not pass with the fix removed.
+  - **Frozen answers**: `git log main..HEAD -- evaluation/before-neutral-names` names only 6b122ea, so they were never rewritten to fit the new code.
+  - **Hunk tracing**: the hunks I read trace to T1 to T12 or to a finding's fix commit. 5465bba traces to F41. I found no option or abstraction that nothing asks for.
+  - **Unconfirmed: the tree merged with origin/main (0630095) was not built.** `git merge-tree` of 9c0dea7 with it shows no conflict, and that commit on main touches only a guidance file and a retrospective. The "Build and test" job on the pull request settles it (step 3 of the release plan).
+  - **Unconfirmed: `npm run benchmark` was not run on 54d3665.** The last run is on 9c0dea7 (loading 5.8 s, slowest of 41 searches 0.36 s). `git diff 9c0dea7 HEAD --stat -- tools/src` settles whether any server source changed since. The brief says none did, and from 3af120b on I confirmed it.
+  - **Small points already covered by earlier blocks, none a defect**:
+    - `searched[].records` is the count of the whole source also when `classes` narrows the search (F36).
+    - `evidence_aggregate` accepts `limit` and ignores it, as it did before this change (F40).
+    - `docs/ARCHITECTURE.md` still calls `aws-shape.ts` temporary until Stage 2 (F20, F31), which agrees with decision `aws-filters-read-events`.
+    - In `docs/ocsf-aws-mapping.md`, "A filter with **None** for a class leaves the events of that class out" also covers the `limit` row if read literally. The test that compares the table with the code skips `limit`, `mode` and `classes`.
+  - **Not read**: `design.md`, `roadmap-item.md`, `review-record.json`, and most of the stored JSON.
+- **Suggestion**: None before release. Let the pull request's "Build and test" job finish on the merged tree before merging, as the release plan already says.
+- **Status**: open
+
+## F46: No findings — project rules, eighth pass [info] [open]
+
+- **Lens**: project rules
+- **Severity**: info
+- **Section**: `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/decisions/`, `.aidlc/skills/aidlc-code-review.md` step 4, the instance records
+- **Issue**: Nothing new in this lens.
+  - **F41** (resolved, 5465bba): confirmed. The commit adds `// code-review F6 of 20261227-neutral-tools` above the two `describe` blocks whose tests show the fix of F6 ("what the prompts say about the two event tools" and "no prompt calls an event tool a CloudTrail search"). That is the form the tests for F1 and F19 use. `git log -S"code-review F6" main..HEAD -- tools evaluation` names only 5465bba. The commit changes no behaviour, so the one-line reason in its status holds.
+  - **Other resolved findings confirmed**:
+    - F7 (f1be299): the coverage list is in `README.md`.
+    - F8 (f1be299), F14 and F15 (aafd13f), F32 (264b672): the records agree with the code, and with entry 18 of `unattended-stops.md`, answered on 2026-12-29, and Amendment 1.
+    - F25 (45da208): item 2 of `docs/ARCHITECTURE.md`.
+    - F26 (663bc05): the two further MODIFIED blocks are in the spec delta.
+  - **F42's open question is settled**: `aidlc spec show evidence-access` lists all four `Base:` values of the spec delta (486ad559, 917f90a4, c6d85ee9, 3883a7d0) for the matching requirements, so the two that F42 called unconfirmed are confirmed.
+  - **removing-a-feature**: I read both prompt sources, `README.md`, `docs/ARCHITECTURE.md` and `evaluation/README.md` in full. A tree search at HEAD finds `query_state` and `s3_access_search` only in the mapping document, `docs/product/prd.md` and tests that refuse or translate them. `eventName` outside tests and evidence stands only where it is the field name of a raw record. Neither `start.sh` nor the adapter README holds a list of tool names to update.
+  - **secure-defaults**: see F44.
+  - **accessibility**: the change to `docs/product/manual.html` is text only.
+  - **api-conventions**: covers REST, so it does not apply.
+  - **lessons-digest**: holds no lesson.
+  - **Style guide**: two-space indent, camelCase and ungrouped imports hold in the files I read.
+  - **Unchanged by the branch**: `git diff --stat main...HEAD -- .aidlc/specs .aidlc/guidance .aidlc/context .aidlc/config.yaml .aidlc/roadmap .claude CLAUDE.md AGENTS.md` is empty.
+  - **Decisions**: the project has no constitution and no decision register file. I read all 52 decisions on `main` and the eight this change adds, and found no contradiction. The ones that bear on the change (`scope-status-given-in-tools`, `hide-secrets-in-finished-answer`, `record-id-in-original`, `errors-only-reads-status`, `aws-filters-read-events`, `reference-results-verbatim`, `failed-sign-in-rule-in-one-item`) are kept.
+  - **Release plan**: `deployment-record.md` agrees with entries 18 and 19 of `unattended-stops.md` and with the check results in the brief. `verify.command` is not set, so there is no receipt. The project has no lint or docs check.
+- **Suggestion**: None.
+- **Status**: open
+
+## F47: No findings — compliance, eighth pass [info] [open]
+
+- **Lens**: compliance
+- **Severity**: info
+- **Section**: compliance packs
+- **Issue**: No compliance pack is installed, so there is no check to run, no result to cite and no `code-review.md.compliance.md`. I ran no compliance command this pass and rely on the brief for this.
+- **Suggestion**: None.
+- **Status**: open

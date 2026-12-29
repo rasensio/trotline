@@ -1,48 +1,42 @@
 # Code review: neutral tool names, filters and cross-class search
 
-**Result:** no critical finding. One major finding is correct but **not fixed**: the agent's prompt describes two tools too narrowly, and the agreed scope does not let an unattended run change that. A person decides before the merge. Of thirteen minor findings, twelve are fixed and one is accepted.
+**Result:** the change is ready for a pull request. No finding is open. The one major finding, F6, is fixed: Rodrigo decided to correct the agent's prompt before the merge, and amendment 1 did it. All fourteen minor findings are fixed too.
 
-- **Reviewed:** `git diff main...69896fb`, the whole change, tests, docs and records included. Only this instance's records changed after it.
-- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`, six passes. The last one found nothing new. It reads and does not run code. The checks below were run for it.
-
-## For a person to decide
-
-**F6: may the wording of the prompt change now?** `evidence_search` and `evidence_aggregate` now cover seven classes of event, from sign-ins to network connections. The prompt still calls the first one a search of CloudTrail events, and does not mention the filter `classes`. The agent could take a count over all logs for a count of API calls. The descriptions of the tools, which the agent also gets, are right.
-
-- **Why it is not fixed:** AC-20 says "No other wording changes", and the roadmap item puts prompt wording out of scope.
-- **Recommended:** amend AC-20 and correct the prompt before the merge. It is a small change.
-- **Otherwise:** merge as agreed. The prompt then stays outdated, because no planned item covers all of it.
-
-Two sentences of the spec are also too wide (F26). They can be corrected in the same amendment. Entries 18 and 19 in `unattended-stops.md` have the details.
+- **Reviewed:** `git diff main...54d3665`, the whole change, tests, docs and records included. Only this instance's records changed after it.
+- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`, eight passes. The last one found nothing new. It reads and does not run code. The checks below were run for it.
 
 ## What the review changed
 
+- **The prompt** now says that `evidence_search` and `evidence_aggregate` cover seven classes of event, how `classes` limits them, and what the answer covers. Before, it called the first one a search of CloudTrail events, so the agent could take a count over all logs for a count of API calls (F6).
+- **Two requirements in the spec delta** now say that a filter can leave out a source and its scopes, and that `coverage` is a list in these two tools (F26).
 - **The list `classes`** takes at most seven names (F1).
-- **The descriptions of the two event tools** now say that a filter can leave out a log, and its scopes with it. Before, they promised every scope whatever the filters (F19).
-- **Two tests** now fail where they could have passed without checking anything (F3, F4).
+- **The descriptions of the two event tools** say that a filter can leave out a log, and its scopes with it. Before, they promised every scope whatever the filters (F19).
+- **Two tests** now fail where they could have passed without checking anything (F3, F4), and the tests for F6 name it (F41).
 - **The docs and the release plan** were corrected in seven places (F7, F8, F12, F14, F25, F30, F32), and so was the question to a person (F15).
 
 ## Checks on the final code
 
 | Check | Result |
 |---|---|
-| Build and tests, macOS, Node 24.15.0, on the content of `264b672` | build passes; 2187 of 2187 tests pass |
-| Build and tests, Linux, `node:22` container (Node 22.24.0), clean clone of `69896fb` after `npm ci` | build passes; 2186 pass, 1 skipped. The skipped test runs on macOS only |
-| Trial merge with `main` at `0630095`, before the first pass | no conflict. `main` adds only two files of records, so the merged tree was not built or tested |
-| `npm run benchmark`, 500,000 events, on `4a099f7` | three runs: loading 5.3 to 5.6 s (target 60 s), slowest search 0.28 to 0.54 s (target 2 s). Only descriptions and docs changed after it |
+| Build and tests, macOS, Node 24.15.0, on `54d3665` | build passes; 2216 of 2216 tests pass |
+| Build and tests, Linux, `node:22` container (Node 22.24.0), on `54d3665` | build passes; 2215 pass, 1 skipped. The skipped test runs on macOS only |
+| Trial merge of `9c0dea7` with `main` at `0630095` | no conflict. `main` adds only two files of records, so the merged tree was not built or tested |
+| `npm run benchmark`, 500,000 events, on `9c0dea7` | loading 5.8 s (target 60 s), slowest search 0.36 s (target 2 s). No server code changed after it |
 | `npm audit` | 0 vulnerabilities |
 | `evidence/`, `package.json`, `package-lock.json` | unchanged |
 
-The new tests for F1 and F19 were run on the code before each fix, and failed there. The ones for F3 and F4 were not, because they only guard the tests themselves. The project has no lint or docs check, and `verify.command` is not set, so there is no test receipt.
+- **One result was close to its target.** Two earlier benchmark runs, in testing, took 1.63 and 1.79 s for the slowest search. The laptop was busy, which is the likely cause but was not proven.
+- **The new tests for F1, F6 and F19 fail on the code before each fix.** For F6, 28 tests fail with the earlier prompt. The tests for F3 and F4 were not tried this way, because they only guard the tests themselves.
+- **No test receipt exists,** because `verify.command` is not set. The project has no lint or docs check.
 
 ## Counts
 
 | Lens | Critical | Major | Minor | Info |
 |---|---|---|---|---|
-| Security | 0 | 0 | 1 resolved | 6 (what was checked) |
-| Adversarial | 0 | 0 | 5 resolved | 6 (what was checked) |
-| Project rules | 0 | 1 open | 6 resolved, 1 accepted-risk | 6 (what was checked) |
-| Compliance | 0 | 0 | 0 | 6 (No pack installed) |
+| Security | 0 | 0 | 1 resolved | 8 (what was checked) |
+| Adversarial | 0 | 0 | 5 resolved | 8 (what was checked) |
+| Project rules | 0 | 1 resolved | 8 resolved | 8 (what was checked) |
+| Compliance | 0 | 0 | 0 | 8 (No pack installed) |
 
 ## Findings
 
@@ -53,7 +47,7 @@ The new tests for F1 and F19 were run on the code before each fix, and failed th
 | F3 | The answer-size test for `evidence_search` rests on an assumption it does not assert | adversarial | minor | resolved (f1be299) |
 | F4 | `translate()` drops a `minSeverity` it has no level for | adversarial | minor | resolved (f1be299) |
 | F5 | No findings — adversarial, beyond F3 and F4 | adversarial | info | info |
-| F6 | The system prompt still says `evidence_search` searches CloudTrail events | project rules | major | **open, waits for a person** |
+| F6 | The system prompt still says `evidence_search` searches CloudTrail events | project rules | major | resolved (649a4f2) |
 | F7 | The README still describes `coverage` as one object in every answer | project rules | minor | resolved (f1be299) |
 | F8 | The deployment record understates what changes for people who update | project rules | minor | resolved (f1be299) |
 | F9 | No findings — project rules, beyond F6 to F8 | project rules | info | info |
@@ -73,7 +67,7 @@ The new tests for F1 and F19 were run on the code before each fix, and failed th
 | F23 | No findings — security, fourth pass | security | info | info |
 | F24 | No findings — adversarial, fourth pass | adversarial | info | info |
 | F25 | docs/ARCHITECTURE.md still says that a filter cannot hide a scope | project rules | minor | resolved (45da208) |
-| F26 | The spec delta leaves a requirement in place that this change makes untrue | project rules | minor | accepted-risk |
+| F26 | The spec delta leaves a requirement in place that this change makes untrue | project rules | minor | resolved (663bc05) |
 | F27 | No findings — project rules, beyond F25 and F26 | project rules | info | info |
 | F28 | No findings — compliance, fourth pass | compliance | info | info |
 | F29 | No findings — security, fifth pass | security | info | info |
@@ -86,8 +80,16 @@ The new tests for F1 and F19 were run on the code before each fix, and failed th
 | F36 | No findings — adversarial, sixth pass | adversarial | info | info |
 | F37 | No findings — project rules, sixth pass | project rules | info | info |
 | F38 | No findings — compliance, sixth pass | compliance | info | info |
+| F39 | No findings — security, seventh pass | security | info | info |
+| F40 | No findings — adversarial, seventh pass | adversarial | info | info |
+| F41 | F6 is marked `resolved`, and no test cites it | project rules | minor | resolved (5465bba) |
+| F42 | No findings — project rules, beyond F41 | project rules | info | info |
+| F43 | No findings — compliance, seventh pass | compliance | info | info |
+| F44 | No findings — security, eighth pass | security | info | info |
+| F45 | No findings — adversarial, eighth pass | adversarial | info | info |
+| F46 | No findings — project rules, eighth pass | project rules | info | info |
+| F47 | No findings — compliance, eighth pass | compliance | info | info |
 
 ## Not seen yet
 
 - **"Build and test" on GitHub.** The pull request runs it.
-- **A session that searches or counts without `actor`.** One session was run, in testing, and all its searches had `actor`.
