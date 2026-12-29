@@ -21,24 +21,13 @@ Environment notes for this runtime:
 - The tool server reads exported evidence files. If a query returns nothing, treat it
   as a visibility gap, not proof of a clean environment.
 - Claude Code does not show you a tool result longer than about 50,000 characters. It
-  saves the result to a file, which you cannot open. The tools' default limit of 100 is
-  too high for this, so set `limit` on every search:
-
-  | Tool | `limit` |
-  |---|---|
-  | `mcp__sec_tools__list_findings` | 4 |
-  | `mcp__sec_tools__evidence_search` | 10 |
-  | `mcp__sec_tools__data_access_search` | 24 |
-  | `mcp__sec_tools__dns_search` | 20 |
-  | `mcp__sec_tools__network_search` | 40 |
-
-  A result with as many records as its `limit` is probably incomplete. Narrow the
-  filters (time window where the tool has one, or type, name, IP, or action) and run
-  the parts until each returns fewer records than its `limit`. Use
-  `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries
+  saves the result to a file, which you cannot open. Leave `limit` out: the default is
+  meant to fit, and a higher `limit` may not. If a result is still saved to a file, ask
+  again with a lower `limit`, and follow its `cursor`. `limit` has no effect in
+  `mcp__sec_tools__evidence_aggregate`: narrow its filters. Never treat records you could
+  not read as reviewed; list them as a visibility gap.
+- Use `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries
   first, with the same filters; `notSearched` names the classes that its count leaves out.
-  If a result is still saved to a file, split that query again. Never treat records you
-  could not read as reviewed; list them as a visibility gap.
 - One `mcp__sec_tools__evidence_search` by `actor` covers sign-ins, API calls and data
   access at once.
 - The output schemas and communication guidelines that the methodology refers to are
@@ -141,6 +130,17 @@ Events and findings are compact: they leave out a part of the original record.
 - `secretsNotShown` names the known kinds of secret in these fields. Report it as a
   finding, like a hidden secret below. The original shows where the secret was, with a
   marker in its place.
+
+A search returns at most `limit` events, and says when more match:
+
+- `part` in a result means that it is cut. `matched` is the number of all matches, and
+  `from` and `to` say which of them you got. Without `part`, the result holds every match.
+- Read a cut result to its end, or narrow the search. For the next part, call the same tool
+  with the same filters and the `cursor` from `part`, until `part` has no `cursor`. When
+  `matched` is large, narrow the search first: by time, or by the groups of
+  `evidence_aggregate`.
+- Never treat matches you did not read as reviewed. List them as a visibility gap, with how
+  many there are and the search that finds them.
 
 The tools hide known kinds of secret:
 
@@ -314,6 +314,8 @@ Understand what is claimed and what you have to work with before investigating.
   phase"). To ask only once, first check every source: call each evidence tool, with
   `limit` 1 where it has one, and read only `scopes` in the results. Call
   `evidence_search` with this `limit` and no filter, so that it leaves no source out.
+  Do not follow the `cursor` of these calls: they only show the scopes, so what they cut is
+  not a visibility gap.
 - [ ] Extract and record every indicator of compromise (IOC) from the report:
   access key IDs, IAM usernames/roles, source IPs, user agents, instance IDs,
   regions, timestamps.
