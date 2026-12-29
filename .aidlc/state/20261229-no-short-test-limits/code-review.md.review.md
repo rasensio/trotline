@@ -6,7 +6,7 @@
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: AGENTS.md promises a failure that the check gives only for the forms it can read [minor] [open]
+## F2: AGENTS.md promises a failure that the check gives only for the forms it can read [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** AGENTS.md:24-25; tools/src/__tests__/time-limits.ts (`report`, `numberOf`, `calledName`); .aidlc/state/20261229-no-short-test-limits/code-complete.md, "What the check does not see"
@@ -19,15 +19,15 @@
 
   A setup function with a limit in a helper file that `include` does not match is not read either (`design.md`, Risks). None of these exists in the repository today: the three helpers that import `vitest` (`compiled-server.ts`, `search-growth.ts`, `aws-convert.ts`) import only `expect`. The requirements put unreadable limits out of scope, so no criterion fails. The claim in `AGENTS.md` and the list in `code-complete.md` are wider than the code.
 - **Suggestion:** Either qualify the sentence in `AGENTS.md` ("for a limit written as a number or a constant of the same file") and complete the list in `code-complete.md`, or make the check fail closed: report an argument in a limit position that is neither a function nor an object and whose value cannot be read.
-- **Status:** open
+- **Status:** resolved (1e1868a) — words only, in `AGENTS.md` and `code-complete.md`, so no test can show it
 
-## F3: The AC-5 test pins values that this change never touches, against the intent of AC-4 [minor] [open]
+## F3: The AC-5 test pins values that this change never touches, against the intent of AC-4 [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/time-limits.test.ts, "the common limit and the limit of the whole run keep their values" (the test before "compares with the common limits that it is given")
 - **Issue:** The test expects `[testTimeout, hookTimeout, RUN_LIMIT_MS]` to equal `[120_000, 120_000, 420_000]`. It passes with every line of this change removed, because neither `vitest.config.ts` nor `tools/run-limit.mjs` is in the diff; the diff itself already shows AC-5. From now on a deliberate change of the common limit fails a test in the file of the check, while AC-4 says "a change there needs no change in the check". It also does not cover the third value AC-5 names, `RUN_LIMIT_MS` in `start-server.test.ts`, which `test-results.md` confirms by hand. Its one real effect is indirect: `shortLimits` reports nothing when `common[kind]` is `undefined`, because `ms < undefined` is false, so without this pin a removed `testTimeout` would make the repository check pass silently.
 - **Suggestion:** Replace the pinned values with what the check needs: that `config.test.testTimeout` and `config.test.hookTimeout` are positive numbers, or make `shortLimits` throw when one is not. Otherwise mark this `accepted-risk` and say that the pin is intended.
-- **Status:** open
+- **Status:** resolved (1e1868a)
 
 ## F4: No findings — project rules [info] [open]
 - **Lens:** project rules
