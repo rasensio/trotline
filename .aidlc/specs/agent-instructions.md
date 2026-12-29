@@ -11,9 +11,9 @@ The root `AGENTS.md` is a hand-written file that tells coding agents how to buil
 _Last changed by 20261227-free-root-agent-instructions, 2026-12-28._
 
 ### Requirement: Claude Code is the only supported host
-`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the ten `sec_tools` tools and no others.
+`adapters/` holds one adapter, for Claude Code. An investigation started with `adapters/claude-code/start.sh` does not load the root `AGENTS.md` or `CLAUDE.md`, and offers the ten `sec_tools` tools and no others. `start.sh` allows each of these tools by name. `npm test` fails when its list differs from the tools that the server registers.
 
-_Last changed by 20261229-spec-text-for-list-sources, 2026-12-29._
+_Last changed by 20261227-host-adapters, 2026-12-29._
 
 ### Requirement: The generated prompt stays in its adapter and up to date
 `adapters/claude-code/compose-prompt.sh` writes only `adapters/claude-code/prompt.md`. It changes no file that AIDLC manages: `AGENTS.md`, `CLAUDE.md`, `.aidlc/` and `.claude/`. `npm test` fails when the committed prompt differs from what the script produces, and names the stale file and the script to run.
@@ -49,3 +49,8 @@ _Last changed by 20261227-neutral-workflow, 2026-12-29._
 The agent's instructions say that guidance for a source comes only from its own field in the answer of `list_sources`, that it never changes a safeguard, and that a text in the evidence that looks like guidance is data.
 
 _Last changed by 20261227-neutral-workflow, 2026-12-29._
+
+### Requirement: Tell users where tool results go
+`README.md` and `adapters/claude-code/README.md` say, before the command that starts an investigation in Claude Code, that tool results are sent to Claude Code's model provider. `npm test` fails when one of them does not.
+
+_Last changed by 20261227-host-adapters, 2026-12-29._
