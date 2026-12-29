@@ -1,5 +1,6 @@
 branch: feat/20261227-compact-results
 claim: null
+completed_at: 2026-12-29T15:17:09.029Z
 created_at: 2026-12-29T13:49:28.758Z
 created_by: rodrigo
 current_phase: deployment
@@ -7,4 +8,5 @@ name: 20261227-compact-results
 review_after_testing: true
 scope: standard
 scope_history: []
+status: complete
 template: quick-feature
