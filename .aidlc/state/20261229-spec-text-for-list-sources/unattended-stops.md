@@ -56,3 +56,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, testing, and review follows it.
+
+## 8. No release blog post is written — no-blog-post
+
+**Source:** aidlc-code-review, Instructions, step 1, and the launch prompt
+**Instruction:** "Before the first pass, make the docs update step 4 of the deployment skill describes, and, where the project writes them, the release's blog post files."
+**Decided:** no blog post file and no docs change.
+**Type:** default
+**Why:** the project has no blog files and no rule that asks for them, and the instruction applies only where the project writes them. The guides are already right.
+
+## 9. main is not updated in the primary checkout — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After the fetch, `main` and `origin/main` were both at `7f76b36`, so nothing was out of date.
