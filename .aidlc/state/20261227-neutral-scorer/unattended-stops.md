@@ -127,3 +127,11 @@
 **Decided:** completed the phase, committed, and ended the session without starting testing.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 17. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "when review follows testing (`review_after_testing: true`): the end of testing is not the release boundary. Run the transition to review, commit, and end the session."
+**Decided:** completed the phase, moved to review, committed, and ended the session without starting the review.
+**Type:** default
+**Why:** the launch prompt names one phase, testing.
