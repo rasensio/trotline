@@ -1,0 +1,49 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. A default answer may hold fewer than 100 events — default-limit
+
+**Source:** `roadmap-item.md`, acceptance criterion 4
+**Instruction:** "A default result at the default limit stays under 50,000 characters for both bundles under `evidence/`."
+**Decided:** the default of `limit` may become lower than 100, and the design chooses it. The criterion holds whatever the filters.
+**Type:** interpretation
+**Why:** 100 events without the original still take up to 95,980 characters. The cursor makes every other event reachable. To switch, keep 100 and shorten the events further.
+
+## 3. Sizes are compared without what later changes added — size-comparison
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "compares sizes with the Stage 0 reference results: with the same events, no default result is larger."
+**Decided:** the comparison with Stage 0 covers the five search tools and leaves out `scopes`, `searched`, `notSearched`, `coverage` and the old `account`. A second criterion compares whole answers with those stored just before this change.
+**Type:** interpretation
+**Why:** later items added about 450 characters of safety information to every answer. An answer with no event or one event is larger than at Stage 0 for that reason alone, and removing the information would weaken a safeguard. The events themselves are compared in full.
+
+## 4. The compact event keeps the sign-in result and the sign of a secret — kept-from-raw
+
+**Source:** `roadmap-item.md`, "Cost and risk" and "Challenge"
+**Instruction:** "The main risk is leaving out a field the agent needed." and "The compact form must therefore name fields it left out that carry a value."
+**Decided:** a sign-in event says whether it failed, and an event says when a left-out field holds a known kind of secret.
+**Type:** interpretation
+**Why:** the agent's instructions read both from `raw` today. All 16 failed sign-ins of the demo bundle have no error code, so without this they would look like successes. To switch, name only the fields, and let the agent look up each sign-in.
+
+## 5. Tools that return no events keep their answers — other-tools
+
+**Source:** `roadmap-item.md`, acceptance criteria 1 and 3
+**Instruction:** "Default results from `tools/src/tools.ts` omit the original record" and "Every limited result states the total match count"
+**Decided:** both apply to the five search tools. `inventory_search` keeps `attributes`, `evidence_aggregate` keeps returning every group, and `catalog_lookup` is not shortened.
+**Type:** interpretation
+**Why:** the item is about events. These tools do not cut their answers, and `get_original` cannot look up an inventory record, so leaving out `attributes` would lose it. The longest catalog answer, 72,923 characters, is recorded under "Out of scope" in `requirements.md`.
+
+## 6. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
