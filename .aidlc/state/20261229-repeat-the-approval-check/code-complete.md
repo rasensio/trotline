@@ -20,6 +20,8 @@
 - **The commands stand in four blocks, not one.** The comments of the design became sentences between them, because zsh, the usual shell of macOS, by default does not accept a pasted line that starts with `#`. The commands themselves are the same.
 - **A permission mode other than `default` is named among the results that show nothing.** The design has the mode in the table, but does not say what another one means.
 
+- **Two `Call` lines mean that the check showed nothing.** The design says that both must agree with the table. The guide asks for a repeat, which is simpler to follow (added in review, code-review F2).
+
 ## What was checked
 
 On macOS: the build passes, and so do all 2,730 tests in 78 files.
