@@ -216,7 +216,9 @@ describe("an error", () => {
     const fail = async () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };
-    const backend = new Proxy({ name: "failing" } as EvidenceBackend, { get: (target, key) => (key === "name" ? target.name : fail) });
+    // Only this one reads no evidence.
+    const working = { name: "failing", selectClasses: () => ({ sources: ["cloudTrail"], notSearched: [] }) };
+    const backend = new Proxy(working as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
     const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, inventory_search: { type: "user" } }[tool] ?? {};
     expect(await ask(backend, tool, args)).toEqual({
       isError: true,
@@ -240,17 +242,17 @@ describe("what is asked about evidence with secrets", () => {
   const agents = (result: Json) => result.events.map((e: Json) => e.userAgent);
 
   it(`is answered from the original values, in the same order (${ac(19)})`, async () => {
-    expect(agents(await answer(folder, "evidence_search"))).toEqual(["cli/1", "cli/2", "cli/3", "cli/4", "cli/5"]);
+    expect(agents(await answer(folder, "evidence_search"))).toEqual(["cli/5", "cli/1", "cli/2", "cli/3", "cli/4"]);
     expect(agents(await answer(folder, "evidence_search", { actor: GITHUB_TOKEN }))).toEqual(["cli/1", "cli/3"]);
     expect(agents(await answer(folder, "evidence_search", { contains: other, limit: 1 }))).toEqual(["cli/2"]);
     expect(agents(await answer(folder, "evidence_search", { contains: "hidden" }))).toEqual([]);
-    expect((await answer(folder, "evidence_search", { limit: 1 })).coverage).toMatchObject({ notParsed: 1, noUsableTime: 1 });
+    expect((await answer(folder, "evidence_search", { limit: 1 })).coverage).toMatchObject([{ source: "cloudTrail", notParsed: 1, noUsableTime: 1 }]);
   });
 
   it(`keeps two groups apart that look the same (${ac(19)})`, async () => {
     const { buckets } = await answer(folder, "evidence_aggregate", { mode: "actor" });
     expect(buckets).toEqual([
-      { key: TOKEN, count: 2, blocked: 2 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 }, { key: "bob", count: 1, blocked: 1 },
+      { key: TOKEN, count: 2, blocked: 2 }, { key: "bob", count: 1, blocked: 1 }, { key: TOKEN, count: 1, blocked: 1 }, { key: ACCESS_KEY_ID, count: 1, blocked: 1 },
     ]);
   });
 

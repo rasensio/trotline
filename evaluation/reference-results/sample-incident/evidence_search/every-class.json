@@ -1,0 +1,899 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 167
+      },
+      {
+        "source": "dns",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 129
+      },
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 193
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    },
+    {
+      "source": "s3Access",
+      "records": 167
+    },
+    {
+      "source": "dns",
+      "records": 129
+    },
+    {
+      "source": "flowLogs",
+      "records": 193
+    }
+  ],
+  "count": 20,
+  "events": [
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "0c6aecbd46ddf48a262433ade22b7b0e"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.ACCELERATE",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 113,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYG16HGPZ9KF336",
+        "operation": "REST.GET.ACCELERATE",
+        "key": "-",
+        "request_uri": "GET /?accelerate HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "113",
+        "object_size": "-",
+        "total_time": "7",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "a31ee942b765a6f28d9b28e826112752"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.CORS",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "NoSuchCORSConfiguration",
+      "bytesSent": 353,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYGNS32BMRHFY81",
+        "operation": "REST.GET.CORS",
+        "key": "-",
+        "request_uri": "GET /?cors HTTP/1.1",
+        "http_status": "404",
+        "error_code": "NoSuchCORSConfiguration",
+        "bytes_sent": "353",
+        "object_size": "-",
+        "total_time": "4",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "974a44e7d35f96da6439c576aaf39f97"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.NOTIFICATION",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 115,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYH3V9FTYSSMRJY",
+        "operation": "REST.GET.NOTIFICATION",
+        "key": "-",
+        "request_uri": "GET /?notification HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "115",
+        "object_size": "-",
+        "total_time": "6",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "3a35c9b0168d031ada134d9205c0c8da"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.BUCKETPOLICY",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "NoSuchBucketPolicy",
+      "bytesSent": 343,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYJSACSDSFR5ZYS",
+        "operation": "REST.GET.BUCKETPOLICY",
+        "key": "-",
+        "request_uri": "GET /?policy HTTP/1.1",
+        "http_status": "404",
+        "error_code": "NoSuchBucketPolicy",
+        "bytes_sent": "343",
+        "object_size": "-",
+        "total_time": "9",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "54ca79d3370f24f92edbfc360b8dc34c"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.PUBLIC_ACCESS_BLOCK",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 326,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYK8C45RYFQ6YRK",
+        "operation": "REST.GET.PUBLIC_ACCESS_BLOCK",
+        "key": "-",
+        "request_uri": "GET /?publicAccessBlock HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "326",
+        "object_size": "-",
+        "total_time": "9",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "a151eb8eb83c81ad7ca25d538e822952"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.REPLICATION",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "ReplicationConfigurationNotFoundError",
+      "bytesSent": 373,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYM9HMRT9PCYVRM",
+        "operation": "REST.GET.REPLICATION",
+        "key": "-",
+        "request_uri": "GET /?replication HTTP/1.1",
+        "http_status": "404",
+        "error_code": "ReplicationConfigurationNotFoundError",
+        "bytes_sent": "373",
+        "object_size": "-",
+        "total_time": "5",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "25cc7b1106d86db13affe11c37cc4a9e"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.TAGGING",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 253,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYMEJCB8R5SD591",
+        "operation": "REST.GET.TAGGING",
+        "key": "-",
+        "request_uri": "GET /?tagging HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "253",
+        "object_size": "-",
+        "total_time": "14",
+        "turnaround": "11",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "ffb5a3f0c6191f501b82c7608bf58365"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.OBJECT_LOCK_CONFIGURATION",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "ObjectLockConfigurationNotFoundError",
+      "bytesSent": 385,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYN128HQFN6VQ6A",
+        "operation": "REST.GET.OBJECT_LOCK_CONFIGURATION",
+        "key": "-",
+        "request_uri": "GET /?object-lock HTTP/1.1",
+        "http_status": "404",
+        "error_code": "ObjectLockConfigurationNotFoundError",
+        "bytes_sent": "385",
+        "object_size": "-",
+        "total_time": "13",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "0b131adf1d0bbc37b6b4429c5348aab2"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.LOGGING_STATUS",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 282,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYPPSS6J1P7S63E",
+        "operation": "REST.GET.LOGGING_STATUS",
+        "key": "-",
+        "request_uri": "GET /?logging HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "282",
+        "object_size": "-",
+        "total_time": "6",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "9d53154d2d5f5348fcc057e8a5b1554c"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.VERSIONING",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 164,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYQ6F6MPXSR0PAF",
+        "operation": "REST.GET.VERSIONING",
+        "key": "-",
+        "request_uri": "GET /?versioning HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "164",
+        "object_size": "-",
+        "total_time": "11",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "fffb145d5621116c880464087ca9049e"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.LIFECYCLE",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 270,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYQHKQCKBXYBGFV",
+        "operation": "REST.GET.LIFECYCLE",
+        "key": "-",
+        "request_uri": "GET /?lifecycle HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "270",
+        "object_size": "-",
+        "total_time": "30",
+        "turnaround": "29",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "fbb1ace2a58bfbd5e4c486b946f223ef"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.ACL",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 480,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYRZS31WCKBCT9Y",
+        "operation": "REST.GET.ACL",
+        "key": "-",
+        "request_uri": "GET /?acl HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "480",
+        "object_size": "-",
+        "total_time": "18",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "f261d28f3741ba68d9a1db18204995ec"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.ENCRYPTION",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 408,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYX1681YX1YHN7H",
+        "operation": "REST.GET.ENCRYPTION",
+        "key": "-",
+        "request_uri": "GET /?encryption HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "408",
+        "object_size": "-",
+        "total_time": "6",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "358f62205b85ffe7d473bb7cadc11cdd"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.WEBSITE",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "NoSuchWebsiteConfiguration",
+      "bytesSent": 377,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYX82NEGKMWJJZH",
+        "operation": "REST.GET.WEBSITE",
+        "key": "-",
+        "request_uri": "GET /?website HTTP/1.1",
+        "http_status": "404",
+        "error_code": "NoSuchWebsiteConfiguration",
+        "bytes_sent": "377",
+        "object_size": "-",
+        "total_time": "13",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "29285622bb778e5aacfc50616f19529c"
+      },
+      "eventTime": "2026-08-28T15:08:39Z",
+      "operation": "REST.GET.REQUEST_PAYMENT",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 172,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:08:39 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "CKYZ3BM8YNKD19HY",
+        "operation": "REST.GET.REQUEST_PAYMENT",
+        "key": "-",
+        "request_uri": "GET /?requestPayment HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "172",
+        "object_size": "-",
+        "total_time": "6",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "06965c02626be239677cd5316ed54e89"
+      },
+      "eventTime": "2026-08-28T15:09:49Z",
+      "operation": "REST.HEAD.BUCKET",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": null,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:09:49 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "A0S0RQJJMCV74XEG",
+        "operation": "REST.HEAD.BUCKET",
+        "key": "-",
+        "request_uri": "HEAD /example-prod-data-lake-/ HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "-",
+        "object_size": "-",
+        "total_time": "14",
+        "turnaround": "12",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "81700712707537bb81e3aac8d59c4f23"
+      },
+      "eventTime": "2026-08-28T15:09:49Z",
+      "operation": "REST.GET.LIFECYCLE",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 270,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:09:49 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "A0S0RWNG0XZKBS5D",
+        "operation": "REST.GET.LIFECYCLE",
+        "key": "-",
+        "request_uri": "GET /?lifecycle HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "270",
+        "object_size": "-",
+        "total_time": "24",
+        "turnaround": "23",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "c67e96701f1c2053463eedf17e10ba40"
+      },
+      "eventTime": "2026-08-28T15:09:49Z",
+      "operation": "REST.GET.REQUEST_PAYMENT",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 172,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:09:49 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "A0S2A1PX0AKAXW9S",
+        "operation": "REST.GET.REQUEST_PAYMENT",
+        "key": "-",
+        "request_uri": "GET /?requestPayment HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "172",
+        "object_size": "-",
+        "total_time": "6",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "d419be236fe7e82ec85e50ea10156646"
+      },
+      "eventTime": "2026-08-28T15:09:49Z",
+      "operation": "REST.GET.CORS",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "404",
+      "errorCode": "NoSuchCORSConfiguration",
+      "bytesSent": 333,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:09:49 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "A0S2SJ8PPA6WR0XY",
+        "operation": "REST.GET.CORS",
+        "key": "-",
+        "request_uri": "GET /?cors HTTP/1.1",
+        "http_status": "404",
+        "error_code": "NoSuchCORSConfiguration",
+        "bytes_sent": "333",
+        "object_size": "-",
+        "total_time": "5",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "b371638f2aac38be388322f634e61f05"
+      },
+      "eventTime": "2026-08-28T15:09:49Z",
+      "operation": "REST.GET.VERSIONING",
+      "sourceIP": "not provided by source",
+      "actor": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+      "bucket": "example-prod-data-lake",
+      "key": "-",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 164,
+      "userAgent": "not provided by source",
+      "notProvided": [
+        "sourceIP",
+        "userAgent"
+      ],
+      "raw": {
+        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
+        "bucket": "example-prod-data-lake-",
+        "time": "[28/Aug/2026:15:09:49 +0000]",
+        "remote_ip": "-",
+        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
+        "request_id": "A0S5H22EBHNP6AMT",
+        "operation": "REST.GET.VERSIONING",
+        "key": "-",
+        "request_uri": "GET /?versioning HTTP/1.1",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "164",
+        "object_size": "-",
+        "total_time": "5",
+        "turnaround": "-",
+        "referer": "-",
+        "user_agent": "-"
+      }
+    }
+  ]
+}

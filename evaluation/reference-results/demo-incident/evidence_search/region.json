@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 7,
   "events": [
     {
@@ -22,6 +28,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "35b601b926f2bb5ced9cf0b9928787b8"
       },
@@ -65,6 +73,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "36fe77d60d4c5e2b0246542bdbe34b0e"
       },
@@ -109,6 +119,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "b37b4f50619f8c258dd2dbb43e4087a0"
       },
@@ -156,6 +168,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "9e74548166f8672f937e278eef7deb70"
       },
@@ -212,6 +226,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "f4c7d9eda1a10bc3e443238391d4859b"
       },
@@ -271,6 +287,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "6c374f66bd2edc645a25dd163212c415"
       },
@@ -330,6 +348,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "0a3cb01952e3ac283675ba4b233345e9"
       },

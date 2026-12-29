@@ -1,0 +1,925 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 373
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      },
+      {
+        "source": "dns",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 312
+      },
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 288
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    },
+    {
+      "source": "s3Access",
+      "records": 373
+    },
+    {
+      "source": "dns",
+      "records": 312
+    },
+    {
+      "source": "flowLogs",
+      "records": 288
+    }
+  ],
+  "count": 20,
+  "events": [
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "ab1c930272d2d72b23d00dd6b90a2198"
+      },
+      "eventTime": "2026-11-16T00:00:03Z",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/web-app",
+              "userName": "web-app"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:00:03Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.15",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "templates/page-2.json"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 88384
+        },
+        "eventID": "b86738b4-2c83-5484-f3e3-2248c1e89af9",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "de178d0cb8c857240d3eefec0d6f990c"
+      },
+      "eventTime": "2026-11-16T00:00:03Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-2.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 88384,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:00:03 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "ED025601C567FBB5",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-2.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "88384",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "dns-lookup",
+      "source": "dns",
+      "original": {
+        "id": "759b3677d7dd1ac05647b5884451dd7e"
+      },
+      "eventTime": "2026-11-16T00:00:03Z",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "queryName": "s3.us-east-1.amazonaws.com",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcInstance": "i-0demo0000000web1",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0demo0000000001",
+        "query_timestamp": "2026-11-16T00:00:03Z",
+        "query_name": "s3.us-east-1.amazonaws.com.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.20.1.15",
+        "srcport": "36531",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo0000000web1"
+        }
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "3d6f4785252f4eac6c96fc4adc9a0fab"
+      },
+      "eventTime": "2026-11-16T00:00:03.000Z",
+      "sourceIP": "10.20.1.15",
+      "end": "2026-11-16T00:01:03.000Z",
+      "interfaceId": "eni-0demo0000000web1",
+      "dstAddr": "192.0.2.51",
+      "srcPort": 38142,
+      "dstPort": 443,
+      "protocol": "6",
+      "packets": 17,
+      "bytes": 13507,
+      "action": "ACCEPT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "444455556666",
+        "interface-id": "eni-0demo0000000web1",
+        "srcaddr": "10.20.1.15",
+        "dstaddr": "192.0.2.51",
+        "srcport": "38142",
+        "dstport": "443",
+        "protocol": "6",
+        "packets": "17",
+        "bytes": "13507",
+        "start": "1794787203",
+        "end": "1794787263",
+        "action": "ACCEPT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "9b6b0fdc7d0a2372efc6e00c8e27aada"
+      },
+      "eventTime": "2026-11-16T00:10:00Z",
+      "service": "ec2.amazonaws.com",
+      "operation": "DescribeVolumes",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.40",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Management",
+      "readOnly": true,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/nightly-backup",
+              "userName": "nightly-backup"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:10:00Z",
+        "eventSource": "ec2.amazonaws.com",
+        "eventName": "DescribeVolumes",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.40",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "eventID": "d34fece0-b93f-630a-db63-62b458521143",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Management"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "fd33b129d8848ffe7ed59b3e662df707"
+      },
+      "eventTime": "2026-11-16T00:10:04Z",
+      "service": "ec2.amazonaws.com",
+      "operation": "CreateSnapshot",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.40",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Management",
+      "readOnly": false,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/nightly-backup/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/nightly-backup",
+              "userName": "nightly-backup"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:10:04Z",
+        "eventSource": "ec2.amazonaws.com",
+        "eventName": "CreateSnapshot",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.40",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "volumeId": "vol-0demo0000000001"
+        },
+        "eventID": "f8a236da-b789-ed8d-d502-d406d0da2e78",
+        "readOnly": false,
+        "eventType": "AwsApiCall",
+        "managementEvent": true,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Management"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "0447babe4fa12cf50e89db51c57a0c45"
+      },
+      "eventTime": "2026-11-16T00:15:09Z",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/web-app",
+              "userName": "web-app"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:15:09Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.15",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "templates/page-11.json"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 23054
+        },
+        "eventID": "ae8dae18-aefd-9ff8-d085-b8cf8d6ab843",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "5887b7e00c28fd8fad70683ea5d4e130"
+      },
+      "eventTime": "2026-11-16T00:15:09Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-11.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 23054,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:15:09 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "00FDA099BF4FAC9D",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-11.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "23054",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "dns-lookup",
+      "source": "dns",
+      "original": {
+        "id": "bb89a10040701b97eeccf46e2d39c7e9"
+      },
+      "eventTime": "2026-11-16T00:15:09Z",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "queryName": "time.aws.com",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcInstance": "i-0demo0000000web1",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0demo0000000001",
+        "query_timestamp": "2026-11-16T00:15:09Z",
+        "query_name": "time.aws.com.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.20.1.15",
+        "srcport": "35026",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo0000000web1"
+        }
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "7937c9ec77c450d178cd40678602eb06"
+      },
+      "eventTime": "2026-11-16T00:15:09.000Z",
+      "sourceIP": "10.20.1.15",
+      "end": "2026-11-16T00:16:09.000Z",
+      "interfaceId": "eni-0demo0000000web1",
+      "dstAddr": "192.0.2.50",
+      "srcPort": 56126,
+      "dstPort": 443,
+      "protocol": "6",
+      "packets": 42,
+      "bytes": 33230,
+      "action": "ACCEPT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "444455556666",
+        "interface-id": "eni-0demo0000000web1",
+        "srcaddr": "10.20.1.15",
+        "dstaddr": "192.0.2.50",
+        "srcport": "56126",
+        "dstport": "443",
+        "protocol": "6",
+        "packets": "42",
+        "bytes": "33230",
+        "start": "1794788109",
+        "end": "1794788169",
+        "action": "ACCEPT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "67a15bff38e56625ac95d4cefce1f9cd"
+      },
+      "eventTime": "2026-11-16T00:15:11Z",
+      "service": "s3.amazonaws.com",
+      "operation": "PutObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Data",
+      "readOnly": false,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/web-app",
+              "userName": "web-app"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:15:11Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "PutObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.15",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "bucketName": "riverbend-customer-exports",
+          "key": "outbox/order-9947.csv"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 0
+        },
+        "eventID": "9263ddba-f9bf-739c-d387-8247720201ef",
+        "readOnly": false,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "b78648d6f9a46da3b0283aa4e7e069f4"
+      },
+      "eventTime": "2026-11-16T00:15:11Z",
+      "operation": "REST.PUT.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-customer-exports",
+      "key": "outbox/order-9947.csv",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": null,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-customer-exports",
+        "time": "[16/Nov/2026:00:15:11 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "0267B55CBC8C6948",
+        "operation": "REST.PUT.OBJECT",
+        "key": "outbox/order-9947.csv",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "-",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "eddb3cb0669ca97c3201aa3a11494eaf"
+      },
+      "eventTime": "2026-11-16T00:27:52Z",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/web-app",
+              "userName": "web-app"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:27:52Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.15",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "templates/page-13.json"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 44984
+        },
+        "eventID": "e457d6f8-6584-e9fd-76be-8a2b69d641ab",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "cf6c316a31ca6dd08af19bc9e514a5d9"
+      },
+      "eventTime": "2026-11-16T00:27:52Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-13.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 44984,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:27:52 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "F541BECDF3F486BC",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-13.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "44984",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "dns-lookup",
+      "source": "dns",
+      "original": {
+        "id": "c28e3982d592c64df641381c11b9b880"
+      },
+      "eventTime": "2026-11-16T00:27:52Z",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "queryName": "time.aws.com",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcInstance": "i-0demo0000000web1",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0demo0000000001",
+        "query_timestamp": "2026-11-16T00:27:52Z",
+        "query_name": "time.aws.com.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.20.1.15",
+        "srcport": "50314",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo0000000web1"
+        }
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "f045560e4cf0abadded8aa181276f638"
+      },
+      "eventTime": "2026-11-16T00:27:52.000Z",
+      "sourceIP": "10.20.1.15",
+      "end": "2026-11-16T00:28:52.000Z",
+      "interfaceId": "eni-0demo0000000web1",
+      "dstAddr": "192.0.2.51",
+      "srcPort": 56255,
+      "dstPort": 443,
+      "protocol": "6",
+      "packets": 14,
+      "bytes": 11532,
+      "action": "ACCEPT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "444455556666",
+        "interface-id": "eni-0demo0000000web1",
+        "srcaddr": "10.20.1.15",
+        "dstaddr": "192.0.2.51",
+        "srcport": "56255",
+        "dstport": "443",
+        "protocol": "6",
+        "packets": "14",
+        "bytes": "11532",
+        "start": "1794788872",
+        "end": "1794788932",
+        "action": "ACCEPT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
+      "original": {
+        "id": "91f657d400c640882cb8b8a1faaed8b9"
+      },
+      "eventTime": "2026-11-16T00:38:24Z",
+      "service": "s3.amazonaws.com",
+      "operation": "GetObject",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "eventCategory": "Data",
+      "readOnly": true,
+      "errorCode": null,
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "accessKeyId": null,
+      "recipientAccountId": "444455556666",
+      "raw": {
+        "eventVersion": "1.11",
+        "userIdentity": {
+          "type": "AssumedRole",
+          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+          "accountId": "444455556666",
+          "sessionContext": {
+            "sessionIssuer": {
+              "type": "Role",
+              "arn": "arn:aws:iam::444455556666:role/web-app",
+              "userName": "web-app"
+            }
+          }
+        },
+        "eventTime": "2026-11-16T00:38:24Z",
+        "eventSource": "s3.amazonaws.com",
+        "eventName": "GetObject",
+        "awsRegion": "us-east-1",
+        "sourceIPAddress": "10.20.1.15",
+        "userAgent": "Boto3/1.40.0 os/linux lang/python",
+        "requestParameters": {
+          "bucketName": "riverbend-reports",
+          "key": "templates/page-5.json"
+        },
+        "additionalEventData": {
+          "bytesTransferredOut": 70578
+        },
+        "eventID": "788ef214-86ed-8e47-eac5-efd02c11e494",
+        "readOnly": true,
+        "eventType": "AwsApiCall",
+        "managementEvent": false,
+        "recipientAccountId": "444455556666",
+        "eventCategory": "Data"
+      }
+    },
+    {
+      "scope": "unknown",
+      "scopeStatus": "blocked",
+      "class": "data-access",
+      "source": "s3Access",
+      "original": {
+        "id": "0843b018abd94743b78cb8a71680a09e"
+      },
+      "eventTime": "2026-11-16T00:38:24Z",
+      "operation": "REST.GET.OBJECT",
+      "sourceIP": "10.20.1.15",
+      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+      "bucket": "riverbend-reports",
+      "key": "templates/page-5.json",
+      "httpStatus": "200",
+      "errorCode": null,
+      "bytesSent": 70578,
+      "userAgent": "Boto3/1.40.0 os/linux lang/python",
+      "raw": {
+        "bucket": "riverbend-reports",
+        "time": "[16/Nov/2026:00:38:24 +0000]",
+        "remote_ip": "10.20.1.15",
+        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
+        "request_id": "CB07F116CB471768",
+        "operation": "REST.GET.OBJECT",
+        "key": "templates/page-5.json",
+        "http_status": "200",
+        "error_code": "-",
+        "bytes_sent": "70578",
+        "user_agent": "Boto3/1.40.0 os/linux lang/python"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "dns-lookup",
+      "source": "dns",
+      "original": {
+        "id": "60db412c67e05fdc556ffe6ec68d0a6f"
+      },
+      "eventTime": "2026-11-16T00:38:24Z",
+      "region": "us-east-1",
+      "sourceIP": "10.20.1.15",
+      "queryName": "time.aws.com",
+      "queryType": "A",
+      "rcode": "NOERROR",
+      "srcInstance": "i-0demo0000000web1",
+      "raw": {
+        "version": "1.100000",
+        "account_id": "444455556666",
+        "region": "us-east-1",
+        "vpc_id": "vpc-0demo0000000001",
+        "query_timestamp": "2026-11-16T00:38:24Z",
+        "query_name": "time.aws.com.",
+        "query_type": "A",
+        "query_class": "IN",
+        "rcode": "NOERROR",
+        "answers": [],
+        "srcaddr": "10.20.1.15",
+        "srcport": "56020",
+        "transport": "UDP",
+        "srcids": {
+          "instance": "i-0demo0000000web1"
+        }
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "444455556666"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "cb2f12f73bf0f06de6e7ea7c8d9ff1dc"
+      },
+      "eventTime": "2026-11-16T00:38:24.000Z",
+      "sourceIP": "10.20.1.15",
+      "end": "2026-11-16T00:39:24.000Z",
+      "interfaceId": "eni-0demo0000000web1",
+      "dstAddr": "192.0.2.51",
+      "srcPort": 52747,
+      "dstPort": 443,
+      "protocol": "6",
+      "packets": 39,
+      "bytes": 31147,
+      "action": "ACCEPT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "444455556666",
+        "interface-id": "eni-0demo0000000web1",
+        "srcaddr": "10.20.1.15",
+        "dstaddr": "192.0.2.51",
+        "srcport": "52747",
+        "dstport": "443",
+        "protocol": "6",
+        "packets": "39",
+        "bytes": "31147",
+        "start": "1794789504",
+        "end": "1794789564",
+        "action": "ACCEPT",
+        "log-status": "OK"
+      }
+    }
+  ]
+}

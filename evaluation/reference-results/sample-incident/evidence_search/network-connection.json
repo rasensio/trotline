@@ -1,0 +1,226 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 193
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "flowLogs",
+      "records": 193
+    }
+  ],
+  "count": 5,
+  "events": [
+    {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "a89f2285e462de8810f21b72fb1a265a"
+      },
+      "eventTime": "2026-08-28T15:45:23.000Z",
+      "sourceIP": "10.0.3.14",
+      "end": "2026-08-28T15:45:48.000Z",
+      "interfaceId": "eni-0b1a2b3c4d5e6f708",
+      "dstAddr": "98.87.173.113",
+      "srcPort": 42696,
+      "dstPort": 443,
+      "protocol": "6",
+      "packets": 5,
+      "bytes": 297,
+      "action": "ACCEPT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "111122223333",
+        "interface-id": "eni-0b1a2b3c4d5e6f708",
+        "srcaddr": "10.0.3.14",
+        "dstaddr": "98.87.173.113",
+        "srcport": "42696",
+        "dstport": "443",
+        "protocol": "6",
+        "packets": "5",
+        "bytes": "297",
+        "start": "1787931923",
+        "end": "1787931948",
+        "action": "ACCEPT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "fd37091dd1971a674cfbec6c126be5fa"
+      },
+      "eventTime": "2026-08-28T15:45:23.000Z",
+      "sourceIP": "35.203.210.239",
+      "end": "2026-08-28T15:45:48.000Z",
+      "interfaceId": "eni-0b1a2b3c4d5e6f708",
+      "dstAddr": "10.0.3.14",
+      "srcPort": 49759,
+      "dstPort": 53302,
+      "protocol": "6",
+      "packets": 1,
+      "bytes": 44,
+      "action": "REJECT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "111122223333",
+        "interface-id": "eni-0b1a2b3c4d5e6f708",
+        "srcaddr": "35.203.210.239",
+        "dstaddr": "10.0.3.14",
+        "srcport": "49759",
+        "dstport": "53302",
+        "protocol": "6",
+        "packets": "1",
+        "bytes": "44",
+        "start": "1787931923",
+        "end": "1787931948",
+        "action": "REJECT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "4cd5e5cd82f8da34ce8659ff7570dc63"
+      },
+      "eventTime": "2026-08-28T15:45:23.000Z",
+      "sourceIP": "162.216.149.207",
+      "end": "2026-08-28T15:45:48.000Z",
+      "interfaceId": "eni-0b1a2b3c4d5e6f708",
+      "dstAddr": "10.0.3.14",
+      "srcPort": 56143,
+      "dstPort": 62062,
+      "protocol": "6",
+      "packets": 1,
+      "bytes": 44,
+      "action": "REJECT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "111122223333",
+        "interface-id": "eni-0b1a2b3c4d5e6f708",
+        "srcaddr": "162.216.149.207",
+        "dstaddr": "10.0.3.14",
+        "srcport": "56143",
+        "dstport": "62062",
+        "protocol": "6",
+        "packets": "1",
+        "bytes": "44",
+        "start": "1787931923",
+        "end": "1787931948",
+        "action": "REJECT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "34366cc3268834893e9dcfa9120b9a40"
+      },
+      "eventTime": "2026-08-28T15:45:23.000Z",
+      "sourceIP": "204.76.203.43",
+      "end": "2026-08-28T15:45:48.000Z",
+      "interfaceId": "eni-0b1a2b3c4d5e6f708",
+      "dstAddr": "10.0.3.14",
+      "srcPort": 61000,
+      "dstPort": 12697,
+      "protocol": "6",
+      "packets": 1,
+      "bytes": 40,
+      "action": "REJECT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "111122223333",
+        "interface-id": "eni-0b1a2b3c4d5e6f708",
+        "srcaddr": "204.76.203.43",
+        "dstaddr": "10.0.3.14",
+        "srcport": "61000",
+        "dstport": "12697",
+        "protocol": "6",
+        "packets": "1",
+        "bytes": "40",
+        "start": "1787931923",
+        "end": "1787931948",
+        "action": "REJECT",
+        "log-status": "OK"
+      }
+    },
+    {
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      },
+      "scopeStatus": "notCompared",
+      "class": "network-connection",
+      "source": "flowLogs",
+      "original": {
+        "id": "fcaf1115087f0f3d4aae581424317b79"
+      },
+      "eventTime": "2026-08-28T15:45:23.000Z",
+      "sourceIP": "118.193.44.169",
+      "end": "2026-08-28T15:45:48.000Z",
+      "interfaceId": "eni-0b1a2b3c4d5e6f708",
+      "dstAddr": "10.0.3.14",
+      "srcPort": 42804,
+      "dstPort": 3769,
+      "protocol": "6",
+      "packets": 1,
+      "bytes": 60,
+      "action": "REJECT",
+      "logStatus": "OK",
+      "raw": {
+        "version": "2",
+        "account-id": "111122223333",
+        "interface-id": "eni-0b1a2b3c4d5e6f708",
+        "srcaddr": "118.193.44.169",
+        "dstaddr": "10.0.3.14",
+        "srcport": "42804",
+        "dstport": "3769",
+        "protocol": "6",
+        "packets": "1",
+        "bytes": "60",
+        "start": "1787931923",
+        "end": "1787931948",
+        "action": "REJECT",
+        "log-status": "OK"
+      }
+    }
+  ]
+}

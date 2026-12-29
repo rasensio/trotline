@@ -258,27 +258,43 @@ fields are left out, because 0 would say that there was no error.
 | Network Activity (4001) | `cloud`, `host`, `security_control` | Account and region, the network interface in `device`, and accepted or rejected in `action_id` |
 | Datastore Activity (6005) | `cloud` | Account, region and `api` |
 
-## CloudTrail: `evidence_search` and `evidence_aggregate`
+## All classes of events: `evidence_search` and `evidence_aggregate`
 
-A CloudTrail event can become any of four classes, and one filter has to search them all.
-Three classes keep the caller in `actor.user`. Authentication keeps the person who signs in
-in `user`. All other paths are the same.
+These two tools search every class except Detection Finding, which `list_findings` returns. The
+filter `classes` takes these names:
+
+| Name in the tools | OCSF class | Source |
+|---|---|---|
+| `sign-in` | Authentication (3002) | `cloudTrail` |
+| `api-activity` | API Activity (6003) | `cloudTrail` |
+| `user-change` | User Management (3007) | `cloudTrail` |
+| `role-change` | Role Management (3008) | `cloudTrail` |
+| `data-access` | Datastore Activity (6005) | `s3Access` |
+| `dns-lookup` | DNS Activity (4003) | `dns` |
+| `network-connection` | Network Activity (4001) | `flowLogs` |
+
+A CloudTrail event can become any of the first four. Three of them keep the caller in `actor.user`.
+Authentication keeps the person who signs in in `user`. All their other paths are the same.
+
+A filter with **None** for a class leaves the events of that class out, and `notSearched` in the
+answer names the class and the filter. This is also so for the value `not provided by source`.
 
 ### Filters of `evidence_search` and `evidence_aggregate`
 
-| Filter | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
-|---|---|---|---|
-| `since` | `time` | `time` | |
-| `until` | `time` | `time` | |
-| `operation` | `api.operation` | `api.operation` | |
-| `service` | `api.service.name` | `api.service.name` | |
-| `actor` | `actor.user.uid`, `actor.user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `actor.user.uid_alt`, `actor.user.type` | `user.uid`, `user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `user.uid_alt`, `user.type` | The first path holds the ARN. The others are for records without one. See "How `actor` is filled". |
-| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. |
-| `region` | `cloud.region` | `cloud.region` | |
-| `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | Needs both, because 2 and 5 mean reading in API Activity only. See "What `activity_id` says". Unknown (0) must match both `true` and `false`. |
-| `errorsOnly` | `status_id` | `status_id` | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". |
-| `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | Searches all of them. For records without an ARN it also searches the other `actor` paths. |
-| `limit` | None | None | Limits how many results come back. It is not part of an event. |
+| Filter | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Datastore Activity (6005) | DNS Activity (4003) | Network Activity (4001) | Notes |
+|---|---|---|---|---|---|---|
+| `since` | `time` | `time` | `time` | `time` | `time` | A connection is compared by its start. |
+| `until` | `time` | `time` | `time` | `time` | `time` | A connection is compared by its start. |
+| `classes` | `class_uid` | `class_uid` | `class_uid` | `class_uid` | `class_uid` | Takes the names in the table above. |
+| `operation` | `api.operation` | `api.operation` | `api.operation` | None | None | DNS lookups and network connections name no operation. |
+| `service` | `api.service.name` | `api.service.name` | None | None | None | The other logs name no service. |
+| `actor` | `actor.user.uid`, `actor.user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `actor.user.uid_alt`, `actor.user.type` | `user.uid`, `user.name`, `actor.iam_role.uid`, `actor.iam_role.name`, `user.uid_alt`, `user.type` | `actor.user.uid` | None | None | In CloudTrail events the first path holds the ARN. The others are for records without one. See "How `actor` is filled". DNS lookups and network connections name no actor. |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.svc_name` | `src_endpoint.ip`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name` | CloudTrail can give the name of an AWS service instead of an address. That goes to `svc_name`, because `ip` accepts addresses only. `name` holds other text that is not an address. For a connection it matches either side. |
+| `region` | `cloud.region` | `cloud.region` | None | `cloud.region` | None | S3 access and flow logs name no region. |
+| `mutatingOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | None | None | Needs both, because 2 and 5 mean reading in API Activity only. In Datastore Activity, Read (1) and List (8) are reading, and Write (5) and Delete (7) are changing. See "What `activity_id` says". Any other activity must match both `true` and `false`. DNS lookups and network connections do not say it. |
+| `errorsOnly` | `status_id` | `status_id` | `status_id` | None | None | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". DNS lookups and network connections do not have it. |
+| `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `actor.user.uid`, `api.operation`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.name`, `databucket.name`, `databucket.file.path` | `query.hostname`, `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name`, `dst_endpoint.port` | Searches all of them. For CloudTrail records without an ARN it also searches the other `actor` paths. |
+| `limit` | None | None | None | None | None | Limits how many results come back. It is not part of an event. |
 
 #### How `actor` is filled
 
@@ -300,17 +316,17 @@ a user name. A role, a principal ID or a type stays in its own field.
 
 ### Grouping in `evidence_aggregate`
 
-| Filter | API Activity (6003), User Management (3007), Role Management (3008), Authentication (3002) | Notes |
+| Filter | API Activity (6003), User Management (3007), Role Management (3008), Authentication (3002), Datastore Activity (6005), DNS Activity (4003), Network Activity (4001) | Notes |
 |---|---|---|
-| `mode` | None | Chooses the field to group by. The next table gives the path for each value. |
+| `mode` | None | Chooses the field to group by. The next table gives the path for each value. A class with None there is left out, and `notSearched` says so. |
 
-| Grouping mode | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Notes |
-|---|---|---|---|
-| `operation` | `api.operation` | `api.operation` | |
-| `actor` | `actor.user.uid` | `user.uid` | For records without an ARN, the first other `actor` path that has a value. |
-| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | An event has one of them: an address, the name of a service, or `not provided by source` in `name`. |
-| `region` | `cloud.region` | `cloud.region` | |
-| `service` | `api.service.name` | `api.service.name` | |
+| Grouping mode | API Activity (6003), User Management (3007), Role Management (3008) | Authentication (3002) | Datastore Activity (6005) | DNS Activity (4003) | Network Activity (4001) | Notes |
+|---|---|---|---|---|---|---|
+| `operation` | `api.operation` | `api.operation` | `api.operation` | None | None | The last two classes name no operation. |
+| `actor` | `actor.user.uid` | `user.uid` | `actor.user.uid` | None | None | For CloudTrail records without an ARN, the first other `actor` path that has a value. The last two classes name no actor. |
+| `sourceIP` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.svc_name`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name` | An event has one of them: an address, the name of a service, or `not provided by source` in `name`. A connection is in the group of the address it comes from only. |
+| `region` | `cloud.region` | `cloud.region` | None | `cloud.region` | None | S3 access and flow logs name no region. |
+| `service` | `api.service.name` | `api.service.name` | None | None | None | Only CloudTrail names a service. |
 
 ### Fields returned by `evidence_search` and `evidence_aggregate`
 
@@ -322,12 +338,17 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `note` | None | None | Describes the answer. Returned by `evidence_aggregate` when the evidence is from several known scopes and none are declared, because a group then mixes them without a count. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
-| `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
+| `coverage[].source`, `coverage[].complete`, `coverage[].requestedStart`, `coverage[].requestedEnd`, `coverage[].loadedFrom`, `coverage[].notParsed`, `coverage[].unknownKind`, `coverage[].noUsableTime`, `coverage[].note` | None | None | One entry for each searched source with a gap. Say how much of its evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
+| `searched[].source`, `searched[].records` | None | None | Every source that was searched, with its number of records, also when that is 0. |
+| `notSearched[].class`, `notSearched[].lacks` | None | None | The classes that were left out, each with the filters, or the grouping mode, that it does not have. Left out when every class was searched. |
+| `buckets[].sources.cloudTrail`, `buckets[].sources.s3Access`, `buckets[].sources.dns`, `buckets[].sources.flowLogs` | None | None | How many events of the group are from each source. Left out when all are from one. |
+| `events[].class` | `class_uid` | `class_uid` | The name in the first table of this section. |
+| `events[].source` | None | None | The log that holds the record. Two logs can record the same action. |
 | `buckets[].outOfScope`, `buckets[].blocked` | None | None | How many events of the group have that `scopeStatus`. Left out when there are none. |
 | `events[].scope`, `events[].scope.type`, `events[].scopeStatus` | None | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
 | `events[].scope.id` | `cloud.account.uid` | `cloud.account.uid` | The account that recorded the event, never that of the caller. |
 | `events[].original.id` | None | None | Names the record, for `get_original`. See "How a record gets its ID". |
-| `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written, and events are in the order of that text. |
+| `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time` is in milliseconds since 1970. The answers show the text in `metadata.original_time` as written. Events of all classes are in the order of `time`, and those without a usable time come first. |
 | `events[].service` | `api.service.name` | `api.service.name` | |
 | `events[].operation` | `api.operation` | `api.operation` | |
 | `events[].region` | `cloud.region` | `cloud.region` | |
@@ -341,6 +362,26 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `events[].raw` | `raw_data` | `raw_data` | The original record, as text. A later change decides how originals are kept. |
+
+The other classes have the fields above where the next table names them, and the details that the
+tool for their own class returns. A field that a class does not have is left out, and `notProvided`
+does not name it.
+
+### Fields of the other classes in `evidence_search`
+
+| Returned field | Datastore Activity (6005) | DNS Activity (4003) | Network Activity (4001) | Notes |
+|---|---|---|---|---|
+| `events[].scope.id` | None | `cloud.account.uid` | `cloud.account.uid` | The S3 access log names no account, so the scope of its records is `unknown`. |
+| `events[].class` | `class_uid` | `class_uid` | `class_uid` | |
+| `events[].eventTime` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | `time`, `metadata.original_time` | Written as in the tool for the class. For a connection, its start. |
+| `events[].operation` | `api.operation` | None | None | Only data access names an operation. |
+| `events[].region` | None | `cloud.region` | None | Only DNS lookups name a region. |
+| `events[].sourceIP` | `src_endpoint.ip`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
+| `events[].actor` | `actor.user.uid` | None | None | Only data access names an actor. |
+| `events[].bucket`, `events[].key`, `events[].httpStatus`, `events[].errorCode`, `events[].bytesSent`, `events[].userAgent` | `databucket.name`, `databucket.file.path`, `http_response.code`, `status_code`, `http_response.body_length`, `http_request.user_agent` | None | None | One path for each field, in this order. As in `data_access_search`. |
+| `events[].queryName`, `events[].queryType`, `events[].rcode`, `events[].srcInstance` | None | `query.hostname`, `query.type`, `rcode_id`, `src_endpoint.instance_uid` | None | One path for each field, in this order. As in `dns_search`. |
+| `events[].end`, `events[].interfaceId`, `events[].dstAddr`, `events[].srcPort`, `events[].dstPort`, `events[].protocol`, `events[].packets`, `events[].bytes`, `events[].action`, `events[].logStatus` | None | None | `end_time`, `device.interface_uid`, `dst_endpoint.ip`, `src_endpoint.port`, `dst_endpoint.port`, `connection_info.protocol_num`, `traffic.packets`, `traffic.bytes`, `action_id`, `status_code` | One path for each field, in this order. As in `network_search`. |
+| `events[].raw` | `raw_data` | `raw_data` | `raw_data` | The original record, as text. |
 
 ## GuardDuty: `list_findings`
 
@@ -898,6 +939,10 @@ ignored, so the answer looked complete.
 | `s3_access_search` | The name of the tool. | The tool is `data_access_search`. Its filters and fields are the same. | The old name was that of one product. |
 | `evidence_search`, `evidence_aggregate`: `principal`, `eventName`, `eventSource` | The names of the filters and of the grouping modes. | `actor`, `operation` and `service`. | A filter has the same name for every source. |
 | `evidence_search`: `principal`, `eventName`, `eventSource`, `sourceIPAddress`, `awsRegion` | The names of the returned fields, also in `notProvided` and `notReadable`. | `actor`, `operation`, `service`, `sourceIP` and `region`. | The answer uses the names of the filters. |
+| `evidence_search`, `evidence_aggregate`: which events they search | CloudTrail only. | All classes, or those in `classes`. Each event has `class` and `source`, and `searched` and `notSearched` say what was covered. | One search shows what a person did in every log. |
+| `evidence_search`: the order of the events | The order of the time as text. | The order of the moment. Events without a usable time come first. | Sources write times differently. |
+| `evidence_search`, `evidence_aggregate`: `scopes` and `coverage` | Described CloudTrail. `coverage` was one object. | They describe each searched source. `coverage` is a list with an entry for each source with a gap. | A sum would hide which log has the gap. |
+| `evidence_aggregate`: a group with events of several sources | Could not occur. | `sources` says how many are from each. | Two logs can record the same action, so 40 reads must not look like 80. |
 | `query_state` | Took a `kind` that AWS uses, such as `iam-users`. | The tool is `inventory_search`, and takes a `type`, such as `user`. The old name is refused. Each record has `type`, and `kind` still holds the name that the source uses. | A type can be the same for every vendor. |
 
 ### Values that come from the original record

@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 3,
   "events": [
     {
@@ -22,6 +28,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "a00be650b7442fa6199bed5e28ffd8d6"
       },
@@ -72,6 +80,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "92f7194a359663c8649584e94ee7f139"
       },
@@ -122,6 +132,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "sign-in",
+      "source": "cloudTrail",
       "original": {
         "id": "513203d72f2e1d8bb76e5fb90dfcb27f"
       },

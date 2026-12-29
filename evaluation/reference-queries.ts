@@ -23,6 +23,8 @@ type NamedArguments = Record<string, Arguments>;
 
 interface BundleValues {
   cloudTrail: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
+  /** Values that several logs hold. */
+  everyClass: { actor: string; sourceIP: string; region: string };
   findings: { filters: NamedArguments; combined: Arguments; extra: NamedArguments };
   /** Query name -> the ID of one record of each source. */
   originals: Record<string, string>;
@@ -38,6 +40,9 @@ interface LogValues {
   combined: Arguments;
   extra: NamedArguments;
 }
+
+/** The classes that CloudTrail holds. */
+const CALLS = { classes: ["sign-in", "api-activity", "user-change", "role-change"] };
 
 /** The highest `limit` the tools allow. It is more than either bundle holds. */
 const ALL = { limit: 1000 };
@@ -71,6 +76,7 @@ const values: Record<BundleName, BundleValues> = {
         "contains-user-agent": { contains: "iam.list-users" },
       },
     },
+    everyClass: { actor: "app-backend", sourceIP: "10.0.3.14", region: "us-east-1" },
     findings: {
       filters: {
         region: { region: "us-east-1" },
@@ -162,6 +168,7 @@ const values: Record<BundleName, BundleValues> = {
         "contains-user-agent": { contains: "Macintosh", service: "ec2.amazonaws.com" },
       },
     },
+    everyClass: { actor: "vendor.support", sourceIP: "203.0.113.88", region: "us-west-2" },
     findings: {
       filters: {
         region: { region: "us-west-2" },
@@ -268,26 +275,50 @@ function logQueries(v: LogValues): NamedArguments {
   };
 }
 
+/** Searches over all classes, or over those of another log than CloudTrail. */
+function everyClass({ everyClass: { actor, sourceIP, region } }: BundleValues): NamedArguments {
+  return {
+    "every-class": { limit: 20 },
+    "every-class-actor": { actor, ...ALL },
+    "every-class-source-ip": { sourceIP, limit: 20 },
+    "every-class-region": { region, limit: 20 },
+    "every-class-gap": { actor: "not provided by source", limit: 20 },
+    "every-class-reading": { actor, mutatingOnly: false, limit: 20 },
+    "data-access": { classes: ["data-access"], limit: 5 },
+    "dns-lookup": { classes: ["dns-lookup"], limit: 5 },
+    "network-connection": { classes: ["network-connection"], limit: 5 },
+    "without-the-filter": { classes: ["dns-lookup", "network-connection"], actor },
+  };
+}
+
 function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
-  const iam = { service: "iam.amazonaws.com" };
+  const iam = { ...CALLS, service: "iam.amazonaws.com" };
   const eventsInOtherCase = inOtherCase(v.cloudTrail.filters, ["actor", "contains"]);
   return {
     evidence_search: {
-      ...logQueries(v.cloudTrail),
-      ...withEach(eventsInOtherCase, ALL),
+      ...withEach({ ...logQueries(v.cloudTrail), ...withEach(eventsInOtherCase, ALL) }, CALLS),
       "mutating-only-true": { ...iam, mutatingOnly: true },
       "mutating-only-false": { ...iam, mutatingOnly: false },
       "errors-only": { ...iam, errorsOnly: true },
+      ...everyClass(v),
     },
     evidence_aggregate: {
-      ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
-      ...withEach(v.cloudTrail.filters, { mode: "operation" }),
-      ...withEach(eventsInOtherCase, { mode: "operation" }),
-      "errors-only": { mode: "operation", errorsOnly: true },
-      "mutating-only-true": { mode: "operation", mutatingOnly: true },
-      "mutating-only-false": { mode: "operation", mutatingOnly: false },
-      "limit-3": { mode: "operation", limit: 3 },
-      combined: { mode: "actor", ...v.cloudTrail.combined },
+      ...withEach(
+        {
+          ...Object.fromEntries(MODES.map((mode) => [`by-${kebab(mode)}`, { mode }])),
+          ...withEach(v.cloudTrail.filters, { mode: "operation" }),
+          ...withEach(eventsInOtherCase, { mode: "operation" }),
+          "errors-only": { mode: "operation", errorsOnly: true },
+          "mutating-only-true": { mode: "operation", mutatingOnly: true },
+          "mutating-only-false": { mode: "operation", mutatingOnly: false },
+          "limit-3": { mode: "operation", limit: 3 },
+          combined: { mode: "actor", ...v.cloudTrail.combined },
+        },
+        CALLS,
+      ),
+      // Over all classes.
+      ...Object.fromEntries(MODES.map((mode) => [`every-class-by-${kebab(mode)}`, { mode }])),
+      "every-class-actor": { mode: "sourceIP", actor: v.everyClass.actor },
     },
     list_findings: {
       all: {},

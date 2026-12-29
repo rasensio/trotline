@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
   "count": 1,
   "events": [
     {
@@ -22,6 +28,8 @@
         "id": "444455556666"
       },
       "scopeStatus": "notCompared",
+      "class": "user-change",
+      "source": "cloudTrail",
       "original": {
         "id": "9ee537e9b27fd89c6add0d1af271c04a"
       },

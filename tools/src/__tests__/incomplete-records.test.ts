@@ -19,6 +19,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { CALLS } from "./classes.js";
 import { registerTools } from "../tools.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -215,7 +216,7 @@ async function ids(tool: string, args: Args): Promise<string[]> {
 
 /** evidence_aggregate as { key: count }. */
 async function groups(mode: string, args: Args = {}): Promise<Record<string, number>> {
-  const { buckets } = await call("evidence_aggregate", { mode, ...args });
+  const { buckets } = await call("evidence_aggregate", { mode, classes: CALLS, ...args });
   return Object.fromEntries(buckets.map((b: { key: string; count: number }) => [b.key, b.count]));
 }
 
@@ -225,6 +226,8 @@ const UNTIL = { until: "2026-08-31" };
 
 const ALL_EVENTS = cloudTrail.map((r) => r.eventID as string);
 const READABLE_EVENTS = ALL_EVENTS.filter((id) => id !== "unreadable-time");
+/** Events without a usable time come first (20261227-neutral-tools/AC-9). */
+const IN_ORDER = ["unreadable-time", ...READABLE_EVENTS];
 
 // 20261228-incomplete-record-answers/AC-3, 20261228-incomplete-record-answers/AC-4, 20261228-incomplete-record-answers/AC-5, 20261228-incomplete-record-answers/AC-6, 20261228-incomplete-record-answers/AC-7, 20261228-incomplete-record-answers/AC-9, 20261228-incomplete-record-answers/AC-13
 describe("today's answers: CloudTrail events", () => {
@@ -235,11 +238,11 @@ describe("today's answers: CloudTrail events", () => {
       ac(5, 7),
       { mutatingOnly: true },
       [
+        "unreadable-time",
         "complete-failed-change",
         "no-name-region-service-address",
         "no-readonly",
         "failed-signin-no-error-code",
-        "unreadable-time",
       ],
     ],
     [
@@ -257,13 +260,13 @@ describe("today's answers: CloudTrail events", () => {
     [ac(9), { contains: NOT_PROVIDED }, []],
     // 20261227-evidence-honesty/AC-9: these words find events without the value.
     [ac(9), { actor: NOT_PROVIDED }, ["no-caller"]],
-    [ac(13), {}, ALL_EVENTS],
+    [ac(13), {}, IN_ORDER],
     [ac(13), SINCE, READABLE_EVENTS],
     [ac(13), UNTIL, READABLE_EVENTS],
   ];
 
   it.each(cases)("%s: evidence_search %j", async (_criteria, args, expected) => {
-    expect(await ids("evidence_search", args)).toEqual(expected);
+    expect(await ids("evidence_search", { classes: CALLS, ...args })).toEqual(expected);
   });
 
   it.each(cases)("%s: evidence_aggregate %j", async (_criteria, args, expected) => {

@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
   "count": 1,
   "events": [
     {
@@ -22,6 +28,8 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "978c8a89d7bb0937da55eac3baf3b225"
       },

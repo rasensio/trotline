@@ -90,6 +90,8 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     expect(await search([event])).toEqual([
       {
         ...ACCOUNT_SCOPE,
+        class: "api-activity",
+        source: "cloudTrail",
         original,
         eventTime: "2026-08-28T12:00:00Z",
         service: "ec2.amazonaws.com",
@@ -270,15 +272,15 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     ]);
   });
 
-  it("keep the order of the time as text, and the text itself", async () => {
+  it("are in the order of the moment, and keep the time as text (20261227-neutral-tools/AC-9)", async () => {
     const at = (eventID: string, eventTime: string) => ({ ...event, eventID, eventTime });
-    // As instants the order is 3, 2, 1.
+    // As text the order is 1, 2, 3.
     const records = [at("2", "2026-08-28T12:00:00.500Z"), at("1", "2026-08-28T11:59:00-04:00"), at("3", "2026-08-28T14:00:00+04:00")];
     const events = await search(records);
     expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([
-      ["1", "2026-08-28T11:59:00-04:00"],
-      ["2", "2026-08-28T12:00:00.500Z"],
       ["3", "2026-08-28T14:00:00+04:00"],
+      ["2", "2026-08-28T12:00:00.500Z"],
+      ["1", "2026-08-28T11:59:00-04:00"],
     ]);
     // A time filter compares instants.
     expect(await ids(records, { until: "2026-08-28T12:00:00Z" })).toEqual(["3"]);
@@ -300,7 +302,7 @@ describe("CloudTrail answers (20261227-aws-normalizers/AC-7, 20261227-aws-normal
     it("return an event whose time is not text, without a usable time", async () => {
       const records = [event, { ...event, eventID: "2", eventTime: 2026 }, { ...event, eventID: "3", eventTime: ["2026"] }];
       const events = await search(records);
-      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["3", NOT_READABLE], ["2", "2026"], ["1", event.eventTime]]);
+      expect(events.map((e) => [e.raw.eventID, e.eventTime])).toEqual([["2", "2026"], ["3", NOT_READABLE], ["1", event.eventTime]]);
       expect(await ids(records, SINCE)).toEqual(["1"]);
     });
 

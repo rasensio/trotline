@@ -9,6 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { EVENT_CLASSES } from "../event-classes.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import { read } from "./imports.js";
@@ -85,15 +86,27 @@ describe("the longest answer with the limit in the prompt (20261227-typed-scopes
     const limit = limitInPrompt(tool);
     // The planted scopes are code-review F3.
     for (const [policy, Backend] of POLICIES.flatMap((policy) => [[policy, LocalBundleBackend], [policy, PlantedScopes]] as const)) {
-      const text = await ask(evidence(bundle), tool, { limit: 1000 }, policy, Backend);
-      const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
-      expect(records.length).toBeLessThan(1000);
-      // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.
-      const sizes = records.map((record) => JSON.stringify([record], null, 2).split("\n").slice(1, -1).reduce((sum, line) => sum + line.length + 3, 1));
-      const around = JSON.stringify({ ...rest, [list]: [] }, null, 2).length + 20;
-      // The parts add up to the real answer, so they can be used for one that no filter gives.
-      const whole = sizes.reduce((sum, size) => sum + size, around);
-      expect(Math.abs(whole - text.length)).toBeLessThan(50);
+      const parts = async (args: Record<string, unknown>) => {
+        const text = await ask(evidence(bundle), tool, { limit: 1000, ...args }, policy, Backend);
+        const { [list]: records, ...rest } = JSON.parse(text) as Record<string, unknown[]>;
+        // As in the answer: each record is indented by four blanks, and ends with a comma and a line break.
+        const sizes = records.map((record) => JSON.stringify([record], null, 2).split("\n").slice(1, -1).reduce((sum, line) => sum + line.length + 3, 1));
+        const around = JSON.stringify({ ...rest, [list]: [] }, null, 2).length + 20;
+        // The parts add up to the real answer, so they can be used for one that no filter gives.
+        const whole = sizes.reduce((sum, size) => sum + size, around);
+        expect(Math.abs(whole - text.length)).toBeLessThan(50);
+        return { sizes, around, rest };
+      };
+      const all = await parts({});
+      let { sizes, around } = all;
+      if (tool === "evidence_search") {
+        // A bundle can hold more events than the highest limit, but no single class does (20261227-neutral-tools/AC-26).
+        sizes = (await Promise.all(EVENT_CLASSES.map((name) => parts({ classes: [name] })))).flatMap((part) => part.sizes);
+        // The filters that leave out the most classes, and every source searched all the same: no answer has both.
+        const { notSearched } = (await parts({ actor: "x", operation: "x", service: "x", region: "x", mutatingOnly: true, errorsOnly: true })).rest;
+        expect(notSearched).toHaveLength(3);
+        around += JSON.stringify(notSearched, null, 4).length + 50;
+      } else expect(sizes.length).toBeLessThan(1000);
       const longest = sizes.sort((a, b) => b - a).slice(0, limit).reduce((sum, size) => sum + size, around);
       expect(longest).toBeLessThan(SHOWN);
     }

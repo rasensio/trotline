@@ -56,8 +56,11 @@ const ANY_CASE: [tool: string, name: string][] = [
 /** Answers that are empty today, and correctly so. */
 const EMPTY = [
   "demo-incident/data_access_search/errors-only.json",
+  "demo-incident/evidence_search/every-class-gap.json",
+  "demo-incident/evidence_search/without-the-filter.json",
   "demo-incident/get_original/unknown-id.json",
   "demo-incident/network_search/action-reject.json",
+  "sample-incident/evidence_search/without-the-filter.json",
   "sample-incident/get_original/unknown-id.json",
   "sample-incident/inventory_search/credential-selector.json",
   "sample-incident/inventory_search/credential.json",
@@ -312,7 +315,7 @@ describe("comparison", () => {
         ["unexpected", unexpected],
       ]);
       const message = describeDifferences(differences);
-      expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000}');
+      expect(message).toContain('changed: sample-incident evidence_search {"region":"us-west-2","limit":1000,"classes":["sign-in","api-activity","user-change","role-change"]}');
       const line = text.split("\n").findIndex((l) => l.includes('"count": 5,')) + 1;
       expect(message).toContain(`${RESULTS_DIR}/${changed}:${line}\n  stored:    "count": 6,\n  current:   "count": 5,`);
       expect(message).toContain(

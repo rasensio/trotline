@@ -1,0 +1,71 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "dns",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 129
+      },
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    },
+    {
+      "source": "dns",
+      "records": 129
+    }
+  ],
+  "notSearched": [
+    {
+      "class": "data-access",
+      "lacks": [
+        "region"
+      ]
+    },
+    {
+      "class": "network-connection",
+      "lacks": [
+        "region"
+      ]
+    }
+  ],
+  "mode": "region",
+  "buckets": [
+    {
+      "key": "us-east-1",
+      "count": 228,
+      "blocked": 129,
+      "sources": {
+        "cloudTrail": 99,
+        "dns": 129
+      }
+    },
+    {
+      "key": "us-west-2",
+      "count": 5
+    },
+    {
+      "key": "eu-west-1",
+      "count": 5
+    },
+    {
+      "key": "ap-southeast-1",
+      "count": 5
+    }
+  ]
+}

@@ -8,12 +8,16 @@
  */
 
 import { get } from "../aws/fields.js";
+import type { EventClass } from "../event-classes.js";
 import type { NetworkEndpoint, OcsfEvent, User } from "../ocsf/types.js";
 import { SEVERITY_NAMES, type SeverityLevel } from "../severity.js";
 import type { LoadedRecord } from "./aws-records.js";
 
 const LIST = 5;
 const READ = 2;
+
+/** What each activity on stored data does. Unknown (0) and Other (99) do not say it. */
+const READS_DATA = new Map<number, boolean>([[1, true], [8, true], [5, false], [7, false]]);
 
 export const operationOf = ({ event, missing }: LoadedRecord): string =>
   missing.has("api.operation") ? "" : (event.api?.operation ?? "");
@@ -57,11 +61,17 @@ export const recordedAccountOf = ({ event }: LoadedRecord): string | null => eve
 /** The numbers of an activity mean something else in each class, so the class counts too. */
 export function readOnlyOf({ event }: LoadedRecord): boolean | null {
   if (event.activity_id === 0) return null;
+  if (event.class_uid === 6005) return READS_DATA.get(event.activity_id) ?? null;
   return event.class_uid === 6003 && (event.activity_id === READ || event.activity_id === LIST);
 }
 
 /** The error code. A failed sign-in can lack one: see `status_id` for whether an event failed. */
 export const errorCodeOf = ({ event }: LoadedRecord): string | null => event.status_code ?? null;
+
+const CALL_CLASSES = new Map<number, EventClass>([[3002, "sign-in"], [3007, "user-change"], [3008, "role-change"]]);
+
+/** The class of a recorded call. */
+export const callClassOf = ({ event }: LoadedRecord): EventClass => CALL_CLASSES.get(event.class_uid) ?? "api-activity";
 
 // --- DNS, flow and S3 access logs ---
 
@@ -96,6 +106,9 @@ export function flowActionOf(record: LoadedRecord): string {
 }
 
 export const s3SourceOf = (record: LoadedRecord): string => sourceAddressOf(record) || writtenGap(record, "remote_ip");
+
+export const requesterOf = ({ event }: LoadedRecord): string | undefined =>
+  event.class_uid === 6005 ? event.actor.user?.uid : undefined;
 
 /** Never "-", because the hyphen at the end of a bucket name is removed. */
 export const bucketOf = ({ event, missing }: LoadedRecord): string =>

@@ -9,6 +9,7 @@ import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import type { Json } from "./aws-convert.js";
+import { CALLS } from "./classes.js";
 import { backendFor, event, finding, flow, lines, query, request, writeEvidence } from "./scope-evidence.js";
 
 const folders: string[] = [];
@@ -67,9 +68,11 @@ const SEARCHES = [
 
 describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
   const backend = () => backendFor(folderWith(mixed), source);
+  /** This tool reads several sources, so it is asked for the classes of one. */
+  const only = tool === "evidence_search" ? { classes: CALLS } : {};
 
   it("compares a tenant, an account, a third scope and none (20261227-typed-scopes/AC-2, 20261227-typed-scopes/AC-7, 20261227-typed-scopes/AC-22)", async () => {
-    const answer = await ask(backend(), readScopePolicy(SCOPES), tool);
+    const answer = await ask(backend(), readScopePolicy(SCOPES), tool, only);
     expect(answer[list].map((r: Json) => [r.scope, r.scopeStatus])).toEqual([
       [TENANT, "inScope"], [account(A), "inScope"], [account(B), "outOfScope"], ["unknown", "blocked"],
     ]);
@@ -89,7 +92,7 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
   it("says that nothing was compared when no scopes are declared (20261227-typed-scopes/AC-9)", async () => {
     // Without a policy, the answer is the strict one.
     for (const policy of [undefined, readScopePolicy()]) {
-      const answer = await ask(backend(), policy, tool);
+      const answer = await ask(backend(), policy, tool, only);
       expect(answer[list].map((r: Json) => r.scopeStatus)).toEqual(["notCompared", "notCompared", "notCompared", "blocked"]);
       expect(answer.scopes).not.toHaveProperty("declared");
       expect(answer.scopes.note).toContain("nothing was compared");
@@ -99,15 +102,15 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 
   it("accepts unknown scope for this source only (20261227-typed-scopes/AC-12)", async () => {
     const statuses = async (accepted: string) =>
-      (await ask(backend(), readScopePolicy(SCOPES, accepted), tool))[list].map((r: Json) => r.scopeStatus);
+      (await ask(backend(), readScopePolicy(SCOPES, accepted), tool, only))[list].map((r: Json) => r.scopeStatus);
     expect(await statuses(source)).toEqual(["inScope", "inScope", "outOfScope", "accepted"]);
     expect(await statuses(source === "dns" ? "s3Access" : "dns")).toEqual(["inScope", "inScope", "outOfScope", "blocked"]);
   });
 
   it("lists every scope of the source, whatever the filters and the limit (20261227-typed-scopes/AC-3)", async () => {
-    const all = (await ask(backend(), undefined, tool)).scopes;
+    const all = (await ask(backend(), undefined, tool, only)).scopes;
     for (const args of [{ limit: 1 }, { contains: "no such text" }]) {
-      const answer = await ask(backend(), undefined, tool, args);
+      const answer = await ask(backend(), undefined, tool, { ...only, ...args });
       expect(answer.count).toBeLessThan(4);
       expect(answer.scopes).toEqual(all);
     }
@@ -115,7 +118,7 @@ describe.each(SEARCHES)("the answer of %s", (tool, list, source) => {
 
   it("gives each original record the scope of its event (20261227-typed-scopes/AC-2)", async () => {
     const [from, policy] = [backend(), readScopePolicy(SCOPES)];
-    const answer = await ask(from, policy, tool);
+    const answer = await ask(from, policy, tool, only);
     for (const { original, scope, scopeStatus } of answer[list]) {
       const record = await ask(from, policy, "get_original", { id: original.id });
       expect(record).toMatchObject({ found: true, scope, scopeStatus, scopes: answer.scopes });
@@ -275,7 +278,7 @@ describe("a very long ID in the list of scopes (20261227-typed-scopes/AC-3, 2026
 describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
   it("cannot declare a scope or accept evidence", async () => {
     const { tools } = await withClient(backendFor(folderWith({})), undefined, (client) => client.listTools());
-    const events = ["actor", "contains", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
+    const events = ["actor", "classes", "contains", "errorsOnly", "limit", "mutatingOnly", "operation", "region", "service", "since", "sourceIP", "until"];
     const logs = ["contains", "limit", "since", "sourceIP", "until"];
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({

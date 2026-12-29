@@ -31,6 +31,7 @@ import {
   recordedAccountOf,
   recordedScoreOf,
   regionOf,
+  requesterOf,
   resourceTypeOf,
   s3OperationOf,
   s3SourceOf,
@@ -199,9 +200,34 @@ export const S3_FIELDS = {
   time: { ...logField("time", (r) => (hasTime(r) ? isoOfS3Time(r.timeText) : r.timeText)), isReadable: hasTime },
   bucket: logField("bucket", bucketOf),
   remoteIp: logField("remote_ip", s3SourceOf),
-  requester: logField("requester", (r) => ofClass(r, 6005)?.actor.user?.uid),
+  requester: logField("requester", requesterOf),
   operation: logField("operation", s3OperationOf),
   // OCSF takes a status that is a number only, so the event leaves out any other text.
   httpStatus: logField("http_status", (r) => ofClass(r, 6005)?.http_response?.code.toString() ?? text(get(r.raw, "http_status"))),
   userAgent: logField("user_agent", userAgentOf),
 };
+
+// --- The fields of each class in a search over all of them ------------------
+// The shared fields have one name in every class, and the others keep theirs.
+
+export const DATA_ACCESS_FIELDS = {
+  eventTime: S3_FIELDS.time,
+  operation: S3_FIELDS.operation,
+  sourceIP: S3_FIELDS.remoteIp,
+  actor: S3_FIELDS.requester,
+  bucket: S3_FIELDS.bucket,
+  httpStatus: S3_FIELDS.httpStatus,
+  userAgent: S3_FIELDS.userAgent,
+};
+
+export const DNS_LOOKUP_FIELDS = {
+  eventTime: DNS_FIELDS.queryTimestamp,
+  region: DNS_FIELDS.region,
+  sourceIP: DNS_FIELDS.srcAddr,
+  queryName: DNS_FIELDS.queryName,
+  queryType: DNS_FIELDS.queryType,
+  rcode: DNS_FIELDS.rcode,
+};
+
+const { start, srcAddr, ...connection } = FLOW_FIELDS;
+export const CONNECTION_FIELDS = { eventTime: start, sourceIP: srcAddr, ...connection };

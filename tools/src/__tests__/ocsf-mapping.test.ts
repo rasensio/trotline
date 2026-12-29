@@ -12,11 +12,13 @@ import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { KIND_OF, LocalBundleBackend } from "../backends/local-bundle.js";
+import { selectClasses } from "../backends/searched-sources.js";
 import type { Normalizer } from "../normalizer.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { SEVERITY_FILTER, SEVERITY_NAMES } from "../severity.js";
 import { registerTools } from "../tools.js";
-import { RESOURCE_TYPES, type EvidenceBackend } from "../types.js";
+import { EVENT_CLASSES, type EventClass } from "../event-classes.js";
+import { RESOURCE_TYPES, type AggregationMode, type EvidenceBackend } from "../types.js";
 import { convertOne } from "./aws-convert.js";
 import type { Shape } from "./ocsf/build-schema.js";
 import {
@@ -172,6 +174,7 @@ const standIn: EvidenceBackend = {
   name: "stand-in",
   coverage: async () => notAllLoaded,
   scopes: async () => [],
+  selectClasses,
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
@@ -257,7 +260,7 @@ beforeAll(async () => {
   await other.close();
 
   // A group with events that are out of scope, and with events of unknown scope.
-  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1 }] });
+  const group = await connectTo({ ...standIn, aggregateEvents: async () => [{ key: "a", count: 2, outOfScope: 1, blocked: 1, sources: { cloudTrail: 1, s3Access: 1 } }] });
   addFields("evidence_aggregate", await answerOf(group, "evidence_aggregate", { mode: "region" }));
   await group.close();
 
@@ -282,7 +285,7 @@ describe("the mapping document", () => {
     expect(filters.size).toBe(9);
     expect([...fields.values()].reduce((sum, names) => sum + names.size, 0)).toBeGreaterThan(90);
     // Fields that only the stand-in backend shows.
-    expect([...fields.get("evidence_search")!]).toContain("coverage.note");
+    expect([...fields.get("evidence_search")!]).toContain("coverage[].note");
     expect([...fields.get("dns_search")!]).toEqual(expect.arrayContaining(["note", "records[].rcode"]));
     expect([...fields.get("catalog_lookup")!]).toContain("error");
     for (const [tool, names] of fields) expect([...names], tool).toContain("hiddenSecrets");
@@ -324,13 +327,44 @@ describe("the mapping document", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("covers the four CloudTrail classes for every filter and grouping mode (20261227-ocsf-types-and-validation/AC-12)", () => {
-    const cloudTrail = ["3002", "3007", "3008", "6003"];
-    const isCloudTrail = (table: Table) => codes(table.heading).includes("evidence_aggregate");
-    const used = [...tablesOf("Filter"), ...tablesOf("Grouping mode")].filter(isCloudTrail);
+  it("covers every searched class for every filter and grouping mode (20261227-ocsf-types-and-validation/AC-12, 20261227-neutral-tools/AC-22)", () => {
+    const searched = ALL_CLASSES.filter((classUid) => classUid !== "2004");
+    const isEvents = (table: Table) => codes(table.heading).includes("evidence_aggregate");
+    const used = [...tablesOf("Filter"), ...tablesOf("Grouping mode")].filter(isEvents);
     expect(used).toHaveLength(3);
-    for (const { header } of used) expect(header.flatMap(classesIn).sort()).toEqual(cloudTrail);
+    for (const { header } of used) expect(header.flatMap(classesIn).sort()).toEqual(searched);
     expect(documented("Grouping mode").map((row) => row.name).sort()).toEqual([...groupingModes].sort());
+  });
+
+  it("gives the class and the source of each name that `classes` takes (20261227-neutral-tools/AC-7)", () => {
+    const [{ rows }] = tablesOf("Name in the tools");
+    expect(rows.map(([name]) => codes(name)[0])).toEqual([...EVENT_CLASSES]);
+    for (const [name, , source] of rows) {
+      const { sources } = selectClasses({ classes: codes(name) as EventClass[] });
+      expect(sources, name).toEqual(codes(source));
+    }
+    expect(rows.map(([, eventClass]) => classesIn(eventClass)[0]).sort()).toEqual(ALL_CLASSES.filter((classUid) => classUid !== "2004"));
+  });
+
+  it("says None for exactly the classes that a filter or grouping mode leaves out (20261227-neutral-tools/AC-10)", () => {
+    const values: Record<string, unknown> = { mutatingOnly: false, errorsOnly: true };
+    const names = new Map(tablesOf("Name in the tools")[0].rows.map(([name, eventClass]) => [classesIn(eventClass)[0], codes(name)[0]]));
+    const isEvents = (table: Table) => codes(table.heading).includes("evidence_aggregate");
+    let checked = 0;
+    for (const kind of ["Filter", "Grouping mode"]) {
+      for (const { header, rows } of tablesOf(kind).filter(isEvents)) {
+        for (const row of rows) {
+          const [name] = codes(row[0]);
+          if (["limit", "mode", "classes"].includes(name)) continue;
+          const none = header.flatMap((title, i) => (row[i] === "None" ? classesIn(title).map((classUid) => names.get(classUid)) : []));
+          const { notSearched } = kind === "Filter" ? selectClasses({ [name]: values[name] ?? "x" }) : selectClasses({}, name as AggregationMode);
+          expect(notSearched.map((left) => left.class).sort(), row[0]).toEqual(none.sort());
+          for (const { lacks } of notSearched) expect(lacks).toEqual([name]);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBe(15);
   });
 
   it("does not use the deprecated classes (20261227-ocsf-types-and-validation/AC-3)", () => {
@@ -471,7 +505,8 @@ describe("results that would differ from today (20261227-ocsf-types-and-validati
     const paths = pathsInTables().filter(({ where }) => /`(mutatingOnly|events\[\]\.readOnly)`/.test(where));
     for (const name of ["class_uid", "activity_id"]) {
       expect(paths.filter(({ path }) => path === name).map(({ classUid }) => classUid).sort()).toEqual(
-        ["3002", "3002", "3007", "3007", "3008", "3008", "6003", "6003"],
+        // Datastore Activity has the filter, but no field that says it.
+        ["3002", "3002", "3007", "3007", "3008", "3008", "6003", "6003", "6005"],
       );
     }
   });

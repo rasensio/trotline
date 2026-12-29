@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { CALLS } from "../../tools/src/__tests__/classes.js";
 import { compileCopy, ROOT } from "../../tools/src/__tests__/compiled-server.js";
 import { runQueries } from "../reference-results.js";
 import type { BundleName, ReferenceQuery } from "../reference-queries.js";
@@ -85,7 +86,9 @@ function translate(tool: string, args: Record<string, unknown>): Call {
     : name === "mode" ? [name, FILTERS[String(value)] ?? value]
     : [FILTERS[name] ?? name, value],
   );
-  return { tool: TOOLS[tool] ?? tool, arguments: Object.fromEntries(renamed) as Record<string, unknown> };
+  // Before, these two tools read CloudTrail only.
+  const classes = tool.startsWith("evidence_") ? { classes: CALLS } : {};
+  return { tool: TOOLS[tool] ?? tool, arguments: { ...Object.fromEntries(renamed), ...classes } };
 }
 
 const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];

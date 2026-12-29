@@ -14,6 +14,12 @@
       }
     ]
   },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
   "count": 4,
   "events": [
     {
@@ -22,6 +28,8 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "08fa8c8b60a9441ae230ded19de8f7d7"
       },
@@ -86,6 +94,8 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "5eb248fa67bce5198dbdd4ac937c3cbc"
       },
@@ -150,6 +160,8 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "api-activity",
+      "source": "cloudTrail",
       "original": {
         "id": "9450daa71f096e69a7f96fb302626449"
       },
@@ -206,6 +218,8 @@
         "id": "111122223333"
       },
       "scopeStatus": "notCompared",
+      "class": "user-change",
+      "source": "cloudTrail",
       "original": {
         "id": "dd9373b9e582c75952fae47f38cfcf5c"
       },

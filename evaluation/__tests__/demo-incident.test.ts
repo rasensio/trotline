@@ -66,11 +66,11 @@ describe("demo incident", () => {
     for (const { operation, raw } of signIns) {
       expect([operation, raw.responseElements]).toEqual(["ConsoleLogin", { ConsoleLogin: "Failure" }]);
     }
-    const by = (name: string) => signIns.filter((e) => e.actor.includes(name)).length;
+    const by = (name: string) => signIns.filter((e) => e.actor!.includes(name)).length;
     expect([by("vendor.support"), by("sam.okafor")]).toEqual([14, 2]);
 
     const counts: Record<string, number> = {};
-    for (const { operation } of events) counts[operation] = (counts[operation] ?? 0) + 1;
+    for (const { operation } of events) counts[operation!] = (counts[operation!] ?? 0) + 1;
     const buckets = await backend.aggregateEvents("operation", { errorsOnly: true, ...all }, () => "inScope");
     expect(Object.fromEntries(buckets.map((b) => [b.key, b.count]))).toEqual(counts);
   });

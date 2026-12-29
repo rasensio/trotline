@@ -166,6 +166,8 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
 
   // --- What the queries must find, worked out from the plan ---
   const NOTHING = "no-record-holds-this";
+  /** The classes that CloudTrail holds. */
+  const CALLS = ["sign-in", "api-activity", "user-change", "role-change"];
   const shown = (count: number, limit = DEFAULT_LIMIT) => Math.min(count, limit);
   const listed = (tool: string, many: Record<string, unknown>, all: number, matching: number): Expected => [
     { tool, arguments: { contains: NOTHING }, count: 0 },
@@ -175,12 +177,13 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
   ];
   const invoked = countOf(plan.cloudTrail, cloudTrail, (r) => `${r.eventName} ${r.userAgent}`.toLowerCase().includes("invokemodel"));
   const aggregated = ["operation", "actor", "sourceIP", "region", "service"].flatMap((mode): Expected => [
-    { tool: "evidence_aggregate", arguments: { mode }, count: plan.cloudTrail },
-    { tool: "evidence_aggregate", arguments: { mode, contains: "invokemodel" }, count: invoked },
+    { tool: "evidence_aggregate", arguments: { mode, classes: CALLS }, count: plan.cloudTrail },
+    { tool: "evidence_aggregate", arguments: { mode, classes: CALLS, contains: "invokemodel" }, count: invoked },
   ]);
   return [
     ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
       ...search,
+      arguments: { ...search.arguments, classes: CALLS },
       // Only a full answer is sure to hold one of them.
       hides: search.count === HIGHEST_LIMIT,
     })),

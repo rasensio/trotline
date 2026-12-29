@@ -12,6 +12,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { registerTools } from "../tools.js";
 import type { Json } from "./aws-convert.js";
+import { CALLS } from "./classes.js";
 
 vi.mock("node:crypto", async (load) => {
   const real = await load<typeof crypto>();
@@ -67,7 +68,7 @@ describe("the ID of an event", () => {
   it(`is in every answer that returns events, and is different for each one (${ac(1)})`, async () => {
     const ids: string[] = [];
     for (const [tool, list] of LISTS) {
-      const found = (await ask(BROKEN, tool))[list].map((event: Json) => event.original.id);
+      const found = (await ask(BROKEN, tool, tool === "evidence_search" ? { classes: CALLS } : {}))[list].map((event: Json) => event.original.id);
       expect(found.length, tool).toBeGreaterThan(1);
       ids.push(...found);
     }

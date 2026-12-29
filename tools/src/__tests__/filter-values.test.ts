@@ -23,6 +23,7 @@ const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((fiel
 /** The values as the filters read them from the full record before. */
 const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
+    class: read.callClassOf(r),
     operation: read.operationOf(r), service: read.serviceOf(r), region: read.regionOf(r), sourceIP: read.sourceAddressOf(r),
     actor: read.callerOf(r), userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r), failed: read.isFailure(r),
     groups: {
@@ -31,14 +32,18 @@ const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
       service: readField(r, CLOUDTRAIL_FIELDS.service),
     },
   }),
-  dns: (r) => ({ queryName: read.queryNameOf(r), source: read.sourceAddressOf(r), instance: read.instanceOf(r), sourceNotProvided: lacks(r, DNS_FIELDS.srcAddr) }),
+  dns: (r) => ({
+    queryName: read.queryNameOf(r), source: read.sourceAddressOf(r), instance: read.instanceOf(r), sourceNotProvided: lacks(r, DNS_FIELDS.srcAddr),
+    region: read.regionOf(r), groups: { sourceIP: readField(r, DNS_FIELDS.srcAddr), region: readField(r, DNS_FIELDS.region) },
+  }),
   flowLogs: (r) => ({
     source: read.flowSourceOf(r), target: read.flowTargetOf(r), targetPort: read.flowTargetPortOf(r), action: read.flowActionOf(r),
-    addressNotProvided: lacks(r, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr),
+    addressNotProvided: lacks(r, FLOW_FIELDS.srcAddr, FLOW_FIELDS.dstAddr), groups: { sourceIP: readField(r, FLOW_FIELDS.srcAddr) },
   }),
   s3Access: (r) => ({
     bucket: read.bucketOf(r), key: read.keyOf(r), operation: read.s3OperationOf(r), source: read.s3SourceOf(r), failed: read.isFailure(r),
-    sourceNotProvided: lacks(r, S3_FIELDS.remoteIp),
+    sourceNotProvided: lacks(r, S3_FIELDS.remoteIp), actor: read.requesterOf(r) ?? "", userAgent: read.userAgentOf(r), readOnly: read.readOnlyOf(r),
+    groups: { operation: readField(r, S3_FIELDS.operation), actor: readField(r, S3_FIELDS.requester), sourceIP: readField(r, S3_FIELDS.remoteIp) },
   }),
   findings: (r) => ({
     region: read.regionOf(r), regionNotProvided: lacks(r, FINDING_FIELDS.region), type: read.findingTypeOf(r), title: read.titleOf(r),

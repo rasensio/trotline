@@ -20,12 +20,12 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { NOT_PROVIDED } from "../gap-words.js";
 import { RESOURCE_TYPES, scopeKey } from "../types.js";
 import type {
+  ActivityEvent,
   AggregationBucket,
   AggregationMode,
-  CloudTrailEvent,
+  ClassSelection,
   DnsQuery,
   EventQuery,
   EvidenceBackend,
@@ -58,34 +58,23 @@ import {
   type StoredRecord,
   type UnusableCounts,
 } from "./aws-records.js";
-import { toCloudTrailEvent, toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
-import type { CloudTrailValues, DnsValues, FindingValues, FlowValues, S3Values } from "./filter-values.js";
+import { toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
+import type { CloudTrailValues, DnsValues, FindingValues, FlowValues, S3Values, Shown } from "./filter-values.js";
+import {
+  SEARCHED,
+  flowText,
+  isDnsSource,
+  isFlowEnd,
+  isMatch,
+  isS3Source,
+  lacks,
+  selectClasses,
+  type SearchedName,
+  type SearchedSource,
+} from "./searched-sources.js";
 
-/**
- * Whether a filter with the words for a gap finds this record, because the source did not
- * supply the field. So the key of a group can be used as a filter. A record that holds the
- * words as a real value is found by the filter itself, so nobody can hide behind them.
- */
-const lacks = (wanted: string, isNotProvided: boolean): boolean => wanted === NOT_PROVIDED && isNotProvided;
-
-function matches({ time, values: v }: StoredRecord<CloudTrailValues>, q: EventQuery, w: TimeWindow): boolean {
-  if (!inWindow(time, w)) return false;
-  const lacksField = (wanted: string, mode: AggregationMode) => lacks(wanted, v.groups[mode].gap === "notProvided");
-  if (q.operation && v.operation !== q.operation && !lacksField(q.operation, "operation")) return false;
-  if (q.service && v.service !== q.service && !lacksField(q.service, "service")) return false;
-  if (q.region && v.region !== q.region && !lacksField(q.region, "region")) return false;
-  if (q.sourceIP && v.sourceIP !== q.sourceIP && !lacksField(q.sourceIP, "sourceIP")) return false;
-  if (q.actor && !v.actor.toLowerCase().includes(q.actor.toLowerCase()) && !lacksField(q.actor, "actor")) return false;
-  // An event that does not say whether it only reads is kept for both values.
-  if (q.mutatingOnly === true && v.readOnly === true) return false;
-  if (q.mutatingOnly === false && v.readOnly === false) return false;
-  if (q.errorsOnly === true && !v.failed) return false;
-  if (q.contains) {
-    const hay = `${v.operation} ${v.actor} ${v.userAgent} ${v.sourceIP}`.toLowerCase();
-    if (!hay.includes(q.contains.toLowerCase())) return false;
-  }
-  return true;
-}
+/** Events without a usable time come first. */
+const byMoment = ({ time: a = -Infinity }: { time?: number }, { time: b = -Infinity }: { time?: number }): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Fixed text, so that it never quotes a record. */
 const COVERAGE_NOTE =
@@ -161,8 +150,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     const { files, load, source }: SourceFiles<Values[S]> = this.sources[name];
     const parts = files.map((file) => load(join(this.bundleRoot, file), source));
     const records = parts.flatMap((part) => part.records);
-    // By the text of the time, so that the order stays the same for times with an offset.
-    if (name === "cloudTrail") records.sort((a, b) => a.timeText.localeCompare(b.timeText));
+    // The two files are one log. Groups with equal counts are in the order of their first event.
+    if (name === "cloudTrail") records.sort(byMoment);
     for (const record of records) {
       if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
       this.byId.set(record.id, { source: name, record });
@@ -173,10 +162,6 @@ export class LocalBundleBackend implements EvidenceBackend {
     const all: LoadedFile<Values[S]> = { records, counts, scopes };
     Object.assign(this.loaded, { [name]: all });
     return all;
-  }
-
-  private loadEvents(): StoredRecord<CloudTrailValues>[] {
-    return this.load("cloudTrail").records;
   }
 
   async coverage(source: EvidenceSource): Promise<EvidenceCoverage> {
@@ -208,35 +193,56 @@ export class LocalBundleBackend implements EvidenceBackend {
     return undefined;
   }
 
-  async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
+  selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection {
+    return selectClasses(query, mode);
+  }
+
+  /** The records of a source that match, in its order. */
+  private matching<S extends SearchedName>(name: S, query: EventQuery, w: TimeWindow): StoredRecord<Values[S]>[] {
+    // The compiler cannot follow that both tables have the same values for a name.
+    const source = SEARCHED[name] as unknown as SearchedSource<Values[S]>;
+    return this.load(name).records.filter((record) => isMatch(source, record, query, w));
+  }
+
+  async searchEvents(query: EventQuery): Promise<ActivityEvent[]> {
     const w = resolveWindow(query);
-    const all = this.loadEvents().filter((e) => matches(e, query, w));
-    const limit = query.limit ?? 100;
-    return all.slice(0, limit).map((e) => toCloudTrailEvent(e.open()));
+    const found = selectClasses(query).sources.flatMap((name) => this.matching(name, query, w).map((record) => ({ name, time: record.time, record })));
+    // The sort keeps the order of events of the same moment: that of the sources, and then of the files.
+    found.sort(byMoment);
+    return found.slice(0, query.limit ?? 100).map(({ name, record }) => SEARCHED[name].toEvent(record.open()));
   }
 
   async aggregateEvents(
     mode: AggregationMode,
     query: EventQuery,
-    statusOf: (scope: EvidenceScope) => ScopeStatus,
+    statusOf: (source: EvidenceSource, scope: EvidenceScope) => ScopeStatus,
   ): Promise<AggregationBucket[]> {
     const w = resolveWindow(query);
-    const filtered = this.loadEvents().filter((e) => matches(e, query, w));
-    const buckets = new Map<string, AggregationBucket>();
-    // Equal scopes share one object in each file, so each status is worked out once.
-    const statuses = new Map<EvidenceScope, ScopeStatus>();
-    for (const e of filtered) {
-      const { value: key, gap } = e.values.groups[mode];
-      // A gap and a log that holds the same words are two groups.
-      const group = `${gap ?? "value"} ${key}`;
-      const bucket = buckets.get(group) ?? { key, count: 0, ...(gap && { gap }) };
-      bucket.count++;
-      const status = statuses.get(e.scope) ?? statusOf(e.scope);
-      statuses.set(e.scope, status);
-      if (status === "outOfScope" || status === "blocked") bucket[status] = (bucket[status] ?? 0) + 1;
-      buckets.set(group, bucket);
+    const groups = new Map<string, { bucket: AggregationBucket; sources: Partial<Record<EvidenceSource, number>> }>();
+    for (const name of selectClasses(query, mode).sources) {
+      // Equal scopes share one object in each file, so each status is worked out once. The same
+      // scope can have another status in another source.
+      const statuses = new Map<EvidenceScope, ScopeStatus>();
+      for (const { scope, values } of this.matching(name, query, w)) {
+        const shown = (values.groups as Partial<Record<AggregationMode, Shown>>)[mode];
+        // A source whose class lacks the field is not selected, so this is only for the compiler.
+        if (!shown) continue;
+        const { value: key, gap } = shown;
+        // A gap and a log that holds the same words are two groups.
+        const id = `${gap ?? "value"} ${key}`;
+        const group = groups.get(id) ?? { bucket: { key, count: 0, ...(gap && { gap }) }, sources: {} };
+        const { bucket, sources } = group;
+        bucket.count++;
+        sources[name] = (sources[name] ?? 0) + 1;
+        const status = statuses.get(scope) ?? statusOf(name, scope);
+        statuses.set(scope, status);
+        if (status === "outOfScope" || status === "blocked") bucket[status] = (bucket[status] ?? 0) + 1;
+        groups.set(id, group);
+      }
     }
-    return [...buckets.values()].sort((a, b) => b.count - a.count);
+    return [...groups.values()]
+      .map(({ bucket, sources }) => (Object.keys(sources).length > 1 ? { ...bucket, sources } : bucket))
+      .sort((a, b) => b.count - a.count);
   }
 
   async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }> {
@@ -309,10 +315,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("dns").records.filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
-        (!query.sourceIP ||
-          v.source === query.sourceIP ||
-          v.instance === query.sourceIP ||
-          lacks(query.sourceIP, v.sourceNotProvided)) &&
+        (!query.sourceIP || isDnsSource(v, query.sourceIP)) &&
         (!needle || v.queryName.toLowerCase().includes(needle)),
     );
     return out.slice(0, query.limit ?? 100).map((r) => toDnsQuery(r.open()));
@@ -324,13 +327,9 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("flowLogs").records.filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
-        (!query.sourceIP ||
-          v.source === query.sourceIP ||
-          v.target === query.sourceIP ||
-          lacks(query.sourceIP, v.addressNotProvided)) &&
+        (!query.sourceIP || isFlowEnd(v, query.sourceIP)) &&
         (!query.action || v.action.toUpperCase() === query.action.toUpperCase()) &&
-        // A missing port is searched as the text "null".
-        (!needle || `${v.source} ${v.target} ${v.targetPort}`.toLowerCase().includes(needle)),
+        (!needle || flowText(v).toLowerCase().includes(needle)),
     );
     return out.slice(0, query.limit ?? 100).map((r) => toFlowLog(r.open()));
   }
@@ -341,7 +340,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const out = this.load("s3Access").records.filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
-        (!query.sourceIP || v.source === query.sourceIP || lacks(query.sourceIP, v.sourceNotProvided)) &&
+        (!query.sourceIP || isS3Source(v, query.sourceIP)) &&
         (!query.errorsOnly || v.failed) &&
         (!needle || `${v.bucket} ${v.key} ${v.operation}`.toLowerCase().includes(needle)),
     );

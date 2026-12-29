@@ -63,6 +63,8 @@ const table = (rows) => {
 };
 const clock = (t) => `${t.slice(11, 19)} UTC`;
 const ALL = 1000;
+// Reads of stored files are counted on their own below, so they must not be in these lists too.
+const CALLS = ["sign-in", "api-activity", "user-change", "role-change"];
 
 say(bold("\nTrotline demo: the alert at Riverbend Supply"));
 say("Riverbend Supply is a fictional company. This tour is scripted and uses no AI:");
@@ -84,12 +86,12 @@ table([["instance", "region", "type", "started"], ...servers.map((s) => [s.id, s
 say(`\n  Normal is one small server in us-east-1. ${yellow(`${servers.filter((s) => s.region !== "us-east-1").length} large GPU servers in another region are not.`)}`);
 
 await phase(3, "INDICATOR ANALYSIS");
-const launches = (await ask("evidence_search", { operation: "RunInstances", limit: ALL })).events;
+const launches = (await ask("evidence_search", { operation: "RunInstances", classes: CALLS, limit: ALL })).events;
 const launch = must(launches.find((e) => JSON.stringify(e.raw.responseElements ?? {}).includes(instance)), "launch event");
 const suspect = launch.actor.split("/").pop();
 say(`  ${bold(suspect)} started it, using key ${launch.accessKeyId} from ${launch.sourceIP}.\n`);
 
-const signIns = (await ask("evidence_search", { operation: "ConsoleLogin", limit: ALL })).events;
+const signIns = (await ask("evidence_search", { operation: "ConsoleLogin", classes: CALLS, limit: ALL })).events;
 const summary = (name) => {
   const mine = signIns.filter((e) => e.actor.endsWith(`/${name}`));
   const failed = mine.filter((e) => e.raw.responseElements.ConsoleLogin === "Failure");
@@ -112,7 +114,7 @@ if (decoy) {
 }
 
 await phase(4, "SCOPE DETERMINATION");
-const activity = (await ask("evidence_search", { actor: `user/${suspect}`, limit: ALL })).events;
+const activity = (await ask("evidence_search", { actor: `user/${suspect}`, classes: CALLS, limit: ALL })).events;
 const after = activity.filter((e) => e.eventTime >= entry.eventTime);
 const denied = after.filter((e) => e.errorCode);
 say(`  ${after.length} actions after the break-in, ${denied.length} of them refused:`);

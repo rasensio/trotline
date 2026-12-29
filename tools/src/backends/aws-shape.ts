@@ -8,17 +8,30 @@
 
 import { get, wholeNumber } from "../aws/fields.js";
 import { SEVERITY_NAMES } from "../severity.js";
-import type { CloudTrailEvent, DnsQuery, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
+import type { EventClass } from "../event-classes.js";
+import type { ActivityEvent, DnsQuery, EvidenceSource, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
-import { accessKeyOf, errorCodeOf, instanceOf, keyOf, severityLevelOf } from "./event-values.js";
-import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, withGaps } from "./gaps.js";
+import { accessKeyOf, callClassOf, errorCodeOf, instanceOf, keyOf, severityLevelOf } from "./event-values.js";
+import {
+  CLOUDTRAIL_FIELDS,
+  CONNECTION_FIELDS,
+  DATA_ACCESS_FIELDS,
+  DNS_FIELDS,
+  DNS_LOOKUP_FIELDS,
+  FINDING_FIELDS,
+  FLOW_FIELDS,
+  S3_FIELDS,
+  withGaps,
+} from "./gaps.js";
 
-export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
+/** What every event of a search over all classes starts with. */
+const startOf = ({ scope, id }: LoadedRecord, eventClass: EventClass, source: EvidenceSource) => ({ scope, class: eventClass, source, original: { id } });
+
+export function toCallEvent(record: LoadedRecord): ActivityEvent {
   const { values, gaps } = withGaps(record, CLOUDTRAIL_FIELDS);
   const { actor, recipientAccountId, ...call } = values;
   return {
-    scope: record.scope,
-    original: { id: record.id },
+    ...startOf(record, callClassOf(record), "cloudTrail"),
     ...call,
     errorCode: errorCodeOf(record),
     actor,
@@ -27,6 +40,32 @@ export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
     ...gaps,
     raw: record.raw,
   };
+}
+
+export function toDataAccessEvent(record: LoadedRecord): ActivityEvent {
+  const { values, gaps } = withGaps(record, DATA_ACCESS_FIELDS);
+  const { httpStatus, userAgent, ...request } = values;
+  return {
+    ...startOf(record, "data-access", "s3Access"),
+    ...request,
+    key: keyOf(record),
+    httpStatus,
+    errorCode: errorCodeOf(record),
+    bytesSent: bytesSentOf(record),
+    userAgent,
+    ...gaps,
+    raw: record.raw,
+  };
+}
+
+export function toDnsLookupEvent(record: LoadedRecord): ActivityEvent {
+  const { values, gaps } = withGaps(record, DNS_LOOKUP_FIELDS);
+  return { ...startOf(record, "dns-lookup", "dns"), ...values, srcInstance: instanceOf(record), ...gaps, raw: record.raw };
+}
+
+export function toConnectionEvent(record: LoadedRecord): ActivityEvent {
+  const { values, gaps } = withGaps(record, CONNECTION_FIELDS);
+  return { ...startOf(record, "network-connection", "flowLogs"), ...values, ...gaps, raw: record.raw };
 }
 
 export function toFinding(record: LoadedRecord): SecurityFinding {
@@ -47,11 +86,15 @@ export function toFlowLog(record: LoadedRecord): FlowLog {
   return { scope: record.scope, original: { id: record.id }, ...values, ...gaps, raw: record.raw };
 }
 
+/** OCSF has no response without a status, so then the event does not hold the length. */
+function bytesSentOf({ event, raw }: LoadedRecord): number | null {
+  const response = event.class_uid === 6005 ? event.http_response : undefined;
+  return (response ? response.body_length : wholeNumber(get(raw, "bytes_sent"))) ?? null;
+}
+
 export function toS3AccessLog(record: LoadedRecord): S3AccessLog {
   const { values, gaps } = withGaps(record, S3_FIELDS);
   const { httpStatus, userAgent, ...request } = values;
-  const { event } = record;
-  const response = event.class_uid === 6005 ? event.http_response : undefined;
   return {
     scope: record.scope,
     original: { id: record.id },
@@ -59,8 +102,7 @@ export function toS3AccessLog(record: LoadedRecord): S3AccessLog {
     key: keyOf(record),
     httpStatus,
     errorCode: errorCodeOf(record),
-    // OCSF has no response without a status, so then the event does not hold the length.
-    bytesSent: (response ? response.body_length : wholeNumber(get(record.raw, "bytes_sent"))) ?? null,
+    bytesSent: bytesSentOf(record),
     userAgent,
     ...gaps,
     raw: record.raw,

@@ -11,8 +11,9 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readScopePolicy, type ScopePolicy, type ScopeStatus } from "./scope-policy.js";
+import { EVENT_CLASSES } from "./event-classes.js";
 import { SEVERITY_FILTER } from "./severity.js";
-import { RESOURCE_TYPES } from "./types.js";
+import { RESOURCE_TYPES, scopeKey } from "./types.js";
 import type {
   AggregationMode,
   EventQuery,
@@ -35,10 +36,18 @@ import { hideInJson, hideInText } from "./secrets/hide.js";
  * Include a coverage warning only when some evidence was NOT loaded or could not be read, so
  * normal results stay unchanged and a gap is impossible for the agent to miss.
  */
-async function coverageField(backend: EvidenceBackend, from: EvidenceSource, q: EventQuery | FindingQuery | LogQuery) {
+async function coverageField(backend: EvidenceBackend, from: EvidenceSource, q: FindingQuery | LogQuery) {
   if (!backend.coverage) return {};
   const c = await backend.coverage(from, q);
   return c.complete ? {} : { coverage: c };
+}
+
+/** As `coverageField`, for an answer from several sources. A sum would hide which log has the gap. */
+async function coverageOfEach(backend: EvidenceBackend, from: readonly EvidenceSource[], q: EventQuery) {
+  if (!backend.coverage) return {};
+  const all = await Promise.all(from.map(async (source) => ({ source, ...(await backend.coverage!(source, q)) })));
+  const incomplete = all.filter(({ complete }) => !complete);
+  return incomplete.length > 0 ? { coverage: incomplete } : {};
 }
 
 /** An organization's log can hold thousands of accounts, and an answer has to stay short. */
@@ -128,20 +137,42 @@ function withoutSecrets(error: unknown): Error {
 /** For the filters that also find events without the value. */
 const OR_GAP = "; `not provided by source` finds events without one";
 
+/** For the filters that DNS lookups and network connections do not have. */
+const NOT_FOR_NETWORK = ". DNS lookups and network connections do not have it";
+
 const eventQueryShape = {
   since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
   until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
-  operation: z.string().optional().describe("Exact name of the operation, e.g. CreateAccessKey" + OR_GAP),
-  service: z.string().optional().describe("Exact name of the service, e.g. iam.amazonaws.com" + OR_GAP),
-  actor: z.string().optional().describe("Part of the name or ID of who acted, in any letter case" + OR_GAP),
-  sourceIP: z.string().optional().describe("Exact source IP address" + OR_GAP),
-  region: z.string().optional().describe("Exact AWS region" + OR_GAP),
-  mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
+  classes: z.array(z.enum(EVENT_CLASSES)).min(1).optional().describe("Only events of these classes (default: all)"),
+  operation: z
+    .string()
+    .optional()
+    .describe("Exact name of the operation as the results show it, e.g. CreateAccessKey" + NOT_FOR_NETWORK + OR_GAP),
+  service: z
+    .string()
+    .optional()
+    .describe("Exact name of the service as the results show it. Data access, DNS lookups and network connections do not have it" + OR_GAP),
+  actor: z.string().optional().describe("Part of the name or ID of who acted, in any letter case" + NOT_FOR_NETWORK + OR_GAP),
+  sourceIP: z
+    .string()
+    .optional()
+    .describe("Exact source IP address. For a DNS lookup also the ID of the server, and for a network connection either end" + OR_GAP),
+  region: z.string().optional().describe("Exact region. Data access and network connections do not have it" + OR_GAP),
+  mutatingOnly: z
+    .boolean()
+    .optional()
+    .describe("true = only events that change something; false = only events that read. An event that does not say which is in both" + NOT_FOR_NETWORK),
   errorsOnly: z.boolean().optional().describe(
     "true = only events that failed, including failed sign-ins. A failed sign-in can have no errorCode, " +
-    "so a missing errorCode does not mean success.",
+    "so a missing errorCode does not mean success" + NOT_FOR_NETWORK,
   ),
-  contains: z.string().optional().describe("Free-text substring over operation, actor, user agent and source IP"),
+  contains: z
+    .string()
+    .optional()
+    .describe(
+      "Part of the text, in any letter case. Searches operation, actor, user agent and source IP; for data access also bucket " +
+      "and key; for DNS lookups the name, the address and the server; for network connections both addresses and the target port",
+    ),
   limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
 };
 
@@ -179,6 +210,23 @@ const COVERAGE =
   "nothing happened. Without `coverage`, every record in the evidence files was read and has a usable " +
   "time; it does not say that the files hold everything that happened.";
 
+/** For the description of every tool that searches all classes of events. */
+const ALL_CLASSES =
+  "sign-ins, API activity, user changes, role changes, data access (requests to stored files and objects), " +
+  "DNS lookups and network connections";
+const CLASSES =
+  " `classes` limits the search to some classes, for example when DNS lookups and network connections would " +
+  "flood the answer. A class that does not have a filter you use is left out, and `notSearched` names it and " +
+  "what it lacks. `searched` names every source that was searched with its number of records, also a source " +
+  "without any. Two logs can record the same action: then both records are found, so do not count them as two actions.";
+
+/** As `COVERAGE`, for these tools. */
+const COVERAGE_OF_EACH =
+  " `coverage` is present when records of a searched source could not be parsed, are of an unknown kind or " +
+  "have no usable time. It has an entry for each such source, and counts them for the whole source. Then an " +
+  "empty answer does not prove that nothing happened. Without `coverage`, every record in the evidence files " +
+  "was read and has a usable time; it does not say that the files hold everything that happened.";
+
 /** For the description of every tool that returns evidence. */
 const HIDDEN =
   " Known kinds of secret are replaced by a marker such as `[hidden: AWS secret key]`, and `hiddenSecrets` " +
@@ -189,6 +237,23 @@ const HIDDEN =
 export function registerTools(server: McpServer, backend: EvidenceBackend, policy: ScopePolicy = readScopePolicy()): void {
   /** Fields every evidence result starts with: where the evidence comes from. */
   const source = async (...from: ScopedSource[]) => ({ backend: backend.name, scopes: await scopesField(backend, policy, from) });
+
+  /** The same for a search over the classes of events, with what it covers. */
+  const searched = async (query: EventQuery, mode?: AggregationMode) => {
+    const { sources, notSearched } = backend.selectClasses(query, mode);
+    const scopes = await Promise.all(sources.map((name) => backend.scopes(name)));
+    const known = scopes.flat().flatMap(({ scope }) => (scope === "unknown" ? [] : [scopeKey(scope)]));
+    return {
+      /** How many known scopes the sources have together. One account in two logs is one. */
+      knownScopes: new Set(known).size,
+      fields: {
+        ...(await source(...sources)),
+        searched: sources.map((name, i) => ({ source: name, records: scopes[i].reduce((sum, { records }) => sum + records, 0) })),
+        ...(notSearched.length > 0 && { notSearched }),
+        ...(await coverageOfEach(backend, sources, query)),
+      },
+    };
+  };
 
   /** Puts the status of its scope into each record. */
   const withStatus = <T extends { scope: EvidenceScope }>(from: ScopedSource, records: T[]) =>
@@ -218,26 +283,27 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "evidence_search",
     {
-      title: "Search CloudTrail evidence",
+      title: "Search all recorded events",
       description:
-        "Search CloudTrail events (management and data events) " +
-        "with combinable filters. Returns matching normalized events. Read-only." +
+        `Search every class of event at once: ${ALL_CLASSES}. Returns one list in the order in which the events ` +
+        "happened, so a search by `actor` shows a person's sign-ins, API calls and data access together. Events " +
+        "without a usable time come first. Each event names its `class` and the `source` it is from. Findings are " +
+        "in list_findings. Read-only." +
+        CLASSES +
         SCOPES +
         SCOPE_OF_RECORD +
         GAPS +
-        COVERAGE +
+        COVERAGE_OF_EACH +
         HIDDEN,
       inputSchema: eventQueryShape,
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const events = await backend.searchEvents(args as EventQuery);
-      return {
-        ...(await source("cloudTrail")),
-        ...(await coverageField(backend, "cloudTrail", args as EventQuery)),
-        count: events.length,
-        events: withStatus("cloudTrail", events),
-      };
+      const query = args as EventQuery;
+      const { fields } = await searched(query);
+      const events = await backend.searchEvents(query);
+      // Each event has the status of its own source.
+      return { ...fields, count: events.length, events: events.flatMap((event) => withStatus(event.source, [event])) };
     },
   );
 
@@ -245,19 +311,23 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
   registerTool(
     "evidence_aggregate",
     {
-      title: "Aggregate CloudTrail evidence",
+      title: "Count recorded events by group",
       description:
-        "Count CloudTrail events grouped by a field (operation, actor, sourceIP, " +
+        `Count events of every class (${ALL_CLASSES}) grouped by a field (operation, actor, sourceIP, ` +
         "region, or service), with the same filters as evidence_search. Useful for " +
         "spotting bursts, enumeration, and anomalous actors. Read-only. Events without the " +
         "value are one group with the key `not provided by source` and `gap: notProvided`. Values " +
         "that cannot be read are one with the key `not readable` and `gap: notReadable`; that key " +
         "is not a filter value. A group with such a key and no `gap` holds a real value." +
+        CLASSES +
+        " A class without the field to group by is left out too. `sources` in a group splits its count by source, and is " +
+        "present when it has events of several. Grouped by sourceIP, a network connection counts for the address it comes " +
+        "from only, so the filter sourceIP can find more." +
         SCOPES +
         " `outOfScope` and `blocked` in a group count its events with that status, and are left out when there are none. " +
         "`note` is present when the evidence is from several known scopes and none are declared in the server " +
         "configuration: then a group can mix them without a count." +
-        COVERAGE +
+        COVERAGE_OF_EACH +
         HIDDEN,
       inputSchema: {
         mode: z
@@ -269,13 +339,12 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
     },
     async (args) => {
       const { mode, ...query } = args as { mode: AggregationMode } & EventQuery;
-      const known = (await backend.scopes("cloudTrail")).filter(({ scope }) => scope !== "unknown");
-      const buckets = await backend.aggregateEvents(mode, query, (scope) => policy.statusOf("cloudTrail", scope));
+      const { fields, knownScopes } = await searched(query, mode);
+      const buckets = await backend.aggregateEvents(mode, query, (from, scope) => policy.statusOf(from, scope));
       return {
-        ...(await source("cloudTrail")),
-        ...(await coverageField(backend, "cloudTrail", query)),
+        ...fields,
         mode,
-        ...(policy.declared === undefined && known.length > 1 && { note: GROUPS_NOT_SPLIT }),
+        ...(policy.declared === undefined && knownScopes > 1 && { note: GROUPS_NOT_SPLIT }),
         buckets,
       };
     },
