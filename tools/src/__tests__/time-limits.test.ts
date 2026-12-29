@@ -16,6 +16,8 @@ const check = (text: string, common = COMMON, imports = IMPORT) => shortLimits(n
 const short = (line: number, ms: number, kind: keyof CommonLimits = "testTimeout") =>
   `planted.test.ts:${line}: ${ms} ms is below the ${kind} of ${COMMON[kind]} ms`;
 
+// Verifies 20261229-no-short-test-limits/AC-1, 20261229-no-short-test-limits/AC-2, 20261229-no-short-test-limits/AC-3, 20261229-no-short-test-limits/AC-4, 20261229-no-short-test-limits/AC-5.
+
 it(`no test file of the repository has a limit below the common one (${ac(2)})`, async () => {
   // Loaded by path: the Docker build compiles this file without the Vitest configuration.
   const { default: config } = await import(pathToFileURL(join(ROOT, "vitest.config.ts")).href);
@@ -29,6 +31,8 @@ describe(`a limit below the common one is reported with its file and line (${ac(
     ["after the function of it", `it("a", () => {}, LIMIT);`, "testTimeout"],
     ["after the function of test", `test("a", async () => {}, LIMIT);`, "testTimeout"],
     ["after the function of a describe", `describe("a", () => {}, LIMIT);`, "testTimeout"],
+    ["after the function of describe.each", `describe.each([1])("a", () => {}, LIMIT);`, "testTimeout"],
+    ["after the function of an extended beforeEach", `const mine = test.extend({ a: 1 }); mine.beforeEach(() => {}, LIMIT);`, "hookTimeout"],
     ["after the function of it.only", `it.only("a", () => {}, LIMIT);`, "testTimeout"],
     ["after the function of it.each", `it.each([[1], [2]])("a %s", () => {}, LIMIT);`, "testTimeout"],
     ["after the function of it.each with types", `it.each<[number]>([[1]])("a %s", () => {}, LIMIT);`, "testTimeout"],
@@ -111,6 +115,13 @@ describe("nothing is reported for", () => {
   ])(`%s (${ac(4)})`, (_name, text) => {
     expect(check(text)).toEqual([]);
   });
+});
+
+it(`the common limit and the limit of the whole run keep their values (${ac(5)})`, async () => {
+  const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
+  const { default: config } = await load("vitest.config.ts");
+  const { RUN_LIMIT_MS } = await load("tools/run-limit.mjs");
+  expect([config.test.testTimeout, config.test.hookTimeout, RUN_LIMIT_MS]).toEqual([120_000, 120_000, 420_000]);
 });
 
 it(`compares with the common limits that it is given (${ac(4)})`, () => {

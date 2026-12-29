@@ -57,3 +57,11 @@
 **Decided:** completed the implementation, committed it and ended the session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only. Nothing is left open.
+
+## 8. The session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed testing, moved the instance to review, committed and ended the session. Review was not started.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only. Nothing is left open.
