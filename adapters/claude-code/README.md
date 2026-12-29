@@ -29,6 +29,12 @@ npm run build
 
 ## Run an investigation
 
+> [!IMPORTANT]
+> **Tool results leave your machine.** They hold your log data, and Claude Code sends them to its
+> model provider. This is usually Anthropic, or another provider when your Claude Code is set up
+> for one. [Known kinds of secret](../../README.md#hidden-secrets) are hidden first. Everything else is sent as
+> it is, also secrets of other kinds. Before you start, check that this evidence may go there.
+
 Start a new session for each investigation, using one of these:
 
 ```bash
