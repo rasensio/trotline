@@ -25,7 +25,7 @@ Added here: `tools/src/__tests__/compact-results-docs.test.ts` (9 tests), for th
 
 ## Timeouts under load
 
-On a busy machine some tests passed the 5-second limit of Vitest: two of `answer-size.test.ts` (`evidence_search`, AC-11), one of `reference-results.test.ts` and one of `large-bundle.test.ts`. Run by themselves, the three files passed. Run in turn with the code from before this change, they used about the same processor time once the added tests are counted (`reference-results` 11.7 to 14.1 seconds against 10.8 to 12.2; `answer-size` has 31 tests against 11). No limit was raised.
+On a busy machine some tests passed the 5-second limit of Vitest: two of `answer-size.test.ts` (`evidence_search`, AC-11), one of `reference-results.test.ts` and one of `large-bundle.test.ts`. Run by themselves, the three files passed. Run in turn with the code from before this change, they used about the same processor time once the added tests are counted (`reference-results` 11.7 to 14.1 seconds against 10.8 to 12.2; `answer-size` has 31 tests against 11). No limit was raised in this phase. Review then gave three of these tests 30 seconds (`code-review.md`, F5).
 
 The `evidence_search` size tests are the closest to the limit: each took 2.5 to 3 seconds at a load of about 36.
 

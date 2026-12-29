@@ -109,3 +109,11 @@
 **Type:** interpretation
 **Why:** the skill asks for posts only "where the project writes them". This repository has no blog, no post files and no instruction to write them. Earlier items decided the same. To switch, say where posts belong and add one.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 14. The size test stays in `evaluation/__tests__/` — size-test-folder
+
+**Source:** `requirements.md`, AC-12; `code-review.md.review.md`, F6
+**Instruction:** "A test in `tools/src/__tests__/` compares the size of the default form with the Stage 0 reference results"
+**Decided:** the test stays in `evaluation/__tests__/before-compact-results.test.ts`, where the design put it.
+**Type:** deviation
+**Why:** only the folder differs. The test makes the comparison, `npm test` runs it, and the stored results that it reads are in `evaluation/`. To switch, move the file and correct its paths.
