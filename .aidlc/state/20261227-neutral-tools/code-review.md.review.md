@@ -55,7 +55,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [open]
+## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [resolved]
 - **Lens:** project rules
 - **Severity:** major
 - **Section:** workflow/system-prompt.md:16; adapters/claude-code/prompt-preamble.md:36; adapters/claude-code/prompt.md (generated from both)
@@ -65,7 +65,7 @@ reviewer: aidlc-reviewer
 
   The prompt never mentions `classes`, `searched`, `notSearched`, the per-source `coverage` list, or that one group can count the same action from two logs. An agent that follows this prompt will read a count over all classes as a count of API calls. The change's own `demo/tour.mjs` had to add `classes: CALLS` to keep its facts, which shows the difference is real. AC-20 ("No other wording changes") explains why the sentences were left, so the criterion is met as written and the prompt is wrong. `neutral-prompts.test.ts` checks names only and does not catch it.
 - **Suggestion:** This changes prompt wording beyond AC-20, so record it as a decision. Then correct the `evidence_search` bullet to say it searches every event class unless `classes` narrows it, and that the answer says what was and was not searched. Correct the preamble line and regenerate `adapters/claude-code/prompt.md`. Add a case to `neutral-prompts.test.ts` that the prompt names `classes` and does not describe `evidence_search` as a CloudTrail search.
-- **Status:** open — the finding is correct and waits for a person. AC-20 says "No other wording changes", and `roadmap-item.md` puts prompt wording out of scope, so an unattended run may not fix it. Entry 18 in `unattended-stops.md` asks.
+- **Status:** resolved (649a4f2)
 
 ## F7: The README still describes `coverage` as one object in every answer [minor] [resolved]
 - **Lens:** project rules
@@ -374,7 +374,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** Add to item 2 that the two tools that search several sources list the scopes of the sources in `searched`, and none of a source that a filter leaves out. No test can show this: only a document changes.
 - **Status:** resolved (45da208) — no test, because only a document changed.
 
-## F26: The spec delta leaves a requirement in place that this change makes untrue [minor] [accepted-risk]
+## F26: The spec delta leaves a requirement in place that this change makes untrue [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/requirements.md, "Spec delta"; .aidlc/specs/evidence-access.md, "Requirement: Report the scope of every piece of evidence" and "Requirement: Count records that could not be read"
@@ -385,7 +385,7 @@ reviewer: aidlc-reviewer
   - After the fold, the spec states the claim that e37f79c removed from the tool descriptions. Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a corrected claim is corrected in every copy in the instance's records. The delta is the copy that reaches the spec.
   - No code or answer is affected.
 - **Suggestion:** Add two `MODIFIED` entries to the delta, each with its `Base:` line as the other two have, that restrict the sentences to the searched sources for the two event tools. No criterion changes. It alters a completed `requirements.md`, so make it through the amendment that `.aidlc/resources/rules/departures.md` names. If the unattended run may not amend, add the point to entry 18 so that the person decides it with the prompt. No test can show this: only a record changes.
-- **Status:** accepted-risk — it affects no code or answer, and only a person can confirm an amendment in this phase. Entry 19 in `unattended-stops.md` says how to correct it.
+- **Status:** resolved (663bc05) — no test can show it, because only a record changed
 
 ## F27: No findings — project rules, beyond F25 and F26 [info] [open]
 - **Lens:** project rules

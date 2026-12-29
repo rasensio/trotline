@@ -273,8 +273,8 @@ them with the slowest search:
 | Peak memory of the server | 1.1 GB |
 
 Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
-0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, with the
-same server code. Two of them were slower: loading took 8.0 and 26.6 seconds, and the slowest
+0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, after
+only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6 seconds, and the slowest
 search 1.63 and 1.79 seconds. Other work on the machine is the likely cause, but this was not
 proven. The third took 5.8 and 0.36 seconds. The searches include some over all classes, one of
 them for a single actor. Every tenth CloudTrail event holds two invented secrets, so the
