@@ -1,0 +1,57 @@
+# Unattended stops: 20261227-neutral-scorer
+
+## 1. A technique needs its ID and its evidence — interpretation
+
+**Source:** `roadmap-item.md`, AC-2 and "In plain words"
+**Instruction:** "A report that says "Persistence" without the technique or its evidence earns no points for that technique."
+**Decided:** both are required, in the same passage. The answer key gets a list of evidence words for each technique.
+**Type:** interpretation
+**Why:** AC-2 can also mean that one of the two is enough. "In plain words" settles it: "This makes it demand the real technique and evidence". A bare list of IDs is a vague report too. To switch, give the points for the ID alone and retire AC-3 of `requirements.md`.
+
+## 2. "Near" means in the same passage — interpretation
+
+**Source:** `roadmap-item.md`, AC-3
+**Instruction:** "A ruled-out technique counts only when the wording that rules it out is near that technique, not anywhere in the report."
+**Decided:** near is the same table row, list item or paragraph. A paragraph with several technique IDs is read sentence by sentence.
+**Type:** interpretation
+**Why:** a number of characters would reach into the next row of a table, where another technique can be the denied one. The report format puts ID, status and evidence in one row. To switch, change the definition of a passage in `requirements.md` and in the scorer.
+
+## 3. A sub-technique counts for its expected parent — interpretation
+
+**Source:** `roadmap-item.md`, AC-1 and AC-2
+**Instruction:** "techniques, thresholds and expected gaps come only from the answer key"
+**Decided:** `T1110.001` counts where the key expects `T1110`, as it does today. `T1110` does not count where the key expects `T1110.001`, also as today.
+**Type:** interpretation
+**Why:** a more exact answer is not a wrong one, and the evidence words still have to be there. To switch, compare whole IDs only and retire AC-5.
+
+## 4. The phase names and general wording stay in the code — interpretation
+
+**Source:** `roadmap-item.md`, Executive Summary and AC-1
+**Instruction:** "Take every expectation from the answer key"
+**Decided:** the names of the six phases, the observation wording, the wording that rules out and the words for "malicious" stay in `evaluation/score.ts`. What is specific to an incident comes from the key.
+**Type:** interpretation
+**Why:** AC-1 names what must come from the key: techniques, thresholds and expected gaps. The rest describes this project's report format, is the same for every incident and names no vendor. Copying it into each key would let the keys drift apart. To switch, move these lists into the key.
+
+## 5. The scorer also finds secrets of other vendors — interpretation
+
+**Source:** `roadmap-item.md`, Problem and AC-1
+**Instruction:** "Secret patterns are AWS-specific."
+**Decided:** the AWS forms are still found, and common forms of other vendors are found too. The patterns are no longer in `evaluation/score.ts`; design says where they go.
+**Type:** interpretation
+**Why:** moving the AWS patterns to another file would meet the letter of AC-1 and leave the problem. To switch, retire AC-12 and AC-13.
+
+## 6. main was not fast-forwarded — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, The step
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** main not updated: the primary checkout has uncommitted changes. They are the roadmap moves of two started items, and were left alone.
+**Type:** default
+**Why:** information only. This branch starts at `efc2ed3`, which is `origin/main`.
+
+## 7. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** completed the phase, committed, and ended the session without starting design.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
