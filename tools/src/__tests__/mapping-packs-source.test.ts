@@ -4,12 +4,13 @@
  * Only catalog/packs.ts is replaced here, by one with a line more. That line is all that a real pack
  * needs besides its own file.
  *
- * Verifies: 20261227-mapping-packs/AC-2, 20261227-mapping-packs/AC-3
+ * Verifies: 20261227-mapping-packs/AC-2, 20261227-mapping-packs/AC-3, 20261227-mapping-packs/AC-15
  */
 
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
+import { list } from "../../../catalog/list.js";
 import type { AttackTechniqueAnswer, CatalogTechnique, EventAnswer, MappingPack, TechniqueAnswer } from "../../../catalog/types.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { withServer } from "./ask.js";
@@ -49,6 +50,18 @@ describe("a pack for a second source", () => {
       expect(technique.cloudtrailEvents, id).toContain(cloudtrail);
       expect(technique.cloudtrailEvents, id).not.toContain(event);
     }
+  });
+
+  it("shows them in npm run catalog:list too (20261227-mapping-packs/AC-15)", () => {
+    const printed = (...args: string[]) => {
+      const lines: string[] = [];
+      list(args, (line) => lines.push(line));
+      return lines.join("\n");
+    };
+    expect(printed("--id", "T1621")).toContain("events of exampleLog: app:SignIn, iam:CreateUser");
+    // T1621 has no CloudTrail event.
+    expect(printed("--events")).toContain("T1621  ");
+    expect(printed()).toContain("example.json: 5 links for 4 events");
   });
 
   it("does not say that an ID was replaced when only the AWS pack names the old one (20261227-mapping-packs/AC-2)", async () => {

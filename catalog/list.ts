@@ -3,7 +3,7 @@
  *
  * Usage:
  *   npm run catalog:list                 # summary + techniques grouped by tactic
- *   npm run catalog:list -- --events     # only techniques that have CloudTrail events
+ *   npm run catalog:list -- --events     # only techniques that have linked events
  *   npm run catalog:list -- --event iam:CreateAccessKey   # lookup by event
  *   npm run catalog:list -- --id T1496.A007               # lookup by technique id
  */
@@ -19,16 +19,19 @@ type Print = (line: string) => void;
 function printTechnique(t: CatalogTechnique, print: Print, indent = ""): void {
   const source = "attackVersion" in t ? `ATT&CK ${t.attackVersion}` : t.source;
   print(`${indent}${t.id}  ${t.name}  [${source}]`);
+  if ("extension" in t) print(`${indent}  note:    ${t.extension}`);
   if ("idChanged" in t) print(`${indent}  changed: ${t.idChanged}`);
   print(`${indent}  tactics: ${t.tactics.map((x) => x.name).join(", ") || "(none)"}`);
   if (t.cloudtrailEvents?.length) print(`${indent}  events:  ${t.cloudtrailEvents.join(", ")}`);
+  for (const { source, events } of t.otherEvents ?? []) print(`${indent}  events of ${source}: ${events.join(", ")}`);
   const url = t.ttcUrl ?? t.mitreUrl;
   if (url) print(`${indent}  ref:     ${url}`);
 }
 
 function listEvent(event: string, print: Print): void {
-  const { techniques } = lookUpEvent(event);
+  const { techniques, noMapping } = lookUpEvent(event);
   print(`Techniques for event "${event}": ${techniques.length}`);
+  if (noMapping) print(`  ${noMapping}`);
   for (const t of techniques) printTechnique(t, print, "  ");
 }
 
@@ -66,7 +69,7 @@ function listAll(eventsOnly: boolean, print: Print): void {
   for (const { id, name } of attack.tactics) {
     const techniques = lookUpTactic(id)
       .techniques.map((t) => lookUpTechnique(t.id).technique!)
-      .filter((t) => !eventsOnly || t.cloudtrailEvents?.length);
+      .filter((t) => !eventsOnly || t.cloudtrailEvents?.length || t.otherEvents);
     if (techniques.length === 0) continue;
     print(`== ${name} (${id}, ${techniques.length}) ==`);
     for (const t of techniques) printTechnique(t, print, "  ");

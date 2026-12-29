@@ -172,8 +172,10 @@ export interface AttackTechniqueAnswer {
   guidanceSource?: "aws-ttc" | "hand-written";
 }
 
-/** An AWS-only technique as it is in ttc.json, with its events. */
+/** An AWS-only technique as it is in ttc.json, with its events and its label. */
 export interface ExtensionAnswer extends Technique {
+  /** Says that this is not an official ATT&CK technique. No official one has it. */
+  extension: string;
   cloudtrailEvents: string[];
   otherEvents?: OtherEvents[];
 }
@@ -182,6 +184,8 @@ export type CatalogTechnique = AttackTechniqueAnswer | ExtensionAnswer;
 
 export interface EventAnswer {
   techniques: CatalogTechnique[];
+  /** Only without a technique: says so, and that the event can still be harmful. */
+  noMapping?: string;
 }
 
 export interface TechniqueAnswer {
@@ -193,6 +197,6 @@ export interface TechniqueAnswer {
 
 export interface TacticAnswer {
   tactic?: { id: string; name: string };
-  techniques: { id: string; name: string; source?: CatalogSource }[];
+  techniques: { id: string; name: string; extension?: string; source?: CatalogSource }[];
   note: string;
 }

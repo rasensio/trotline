@@ -5,6 +5,7 @@
   "technique": {
     "id": "T1496.A007",
     "name": "Cloud Service Hijacking - Bedrock LLM Abuse",
+    "extension": "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.",
     "tactics": [
       {
         "shortName": "impact",

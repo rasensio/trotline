@@ -3,7 +3,8 @@
  *
  * `catalog_lookup` and `npm run catalog:list` both use this, so they always agree. A revoked ID is
  * never returned as current: its replacement is, with `idChanged`. An AWS-only entry is returned as it
- * is in ttc.json, with its events from the mapping packs, so its `parentId` can be a revoked ID.
+ * is in ttc.json, with its events from the mapping packs and a label that it is not official, so its
+ * `parentId` can be a revoked ID.
  */
 
 import { eventKey, loadCatalog } from "./load.js";
@@ -20,6 +21,12 @@ function eventsOf(id: string): { cloudtrailEvents: string[]; otherEvents?: Other
   const others = [...bySource].filter(([source]) => source !== CLOUDTRAIL).map(([source, events]) => ({ source, events }));
   return { cloudtrailEvents: bySource.get(CLOUDTRAIL) ?? [], ...(others.length > 0 && { otherEvents: others }) };
 }
+
+/** The label of the techniques that are not in ATT&CK, although their IDs look official. */
+const EXTENSION = "Extension to ATT&CK, not an official ATT&CK technique. Do not cite this ID as MITRE's.";
+
+const NO_MAPPING =
+  "No mapping pack links this event to a technique. This does not mean that the event is harmless: judge it by the evidence.";
 
 const changedId = (from: string, to: string) => `${from} was revoked in ATT&CK and replaced by ${to}. Use ${to}.`;
 
@@ -56,9 +63,9 @@ function activeTechnique(id: string, idChanged?: string): AttackTechniqueAnswer 
   };
 }
 
-/** An AWS-only technique, with its events where they were before they moved to the packs. */
+/** An AWS-only technique with its label, and with its events where they were before they moved to the packs. */
 function extensionTechnique({ id, name, tactics, parentId, ...rest }: Technique): ExtensionAnswer {
-  return { id, name, tactics, parentId, ...eventsOf(id), ...rest };
+  return { id, name, extension: EXTENSION, tactics, parentId, ...eventsOf(id), ...rest };
 }
 
 /** The technique that is current for this ID, or undefined when there is none. */
@@ -100,7 +107,7 @@ export function lookUpEvent(event: string): EventAnswer {
     if (formerTechnique && active.has(technique)) return activeTechnique(technique, changedId(formerTechnique, technique));
     return currentTechnique(technique) ?? [];
   });
-  return { techniques };
+  return { techniques, ...(techniques.length === 0 && { noMapping: NO_MAPPING }) };
 }
 
 /** List the techniques of a tactic, e.g. "TA0003", by ID and name. */
@@ -113,7 +120,7 @@ export function lookUpTactic(id: string): TacticAnswer {
     tactic: { id: tactic.id, name: tactic.name },
     techniques: [
       ...attack.techniques.filter(({ tactics }) => tactics.includes(wanted)).map(({ id, name }) => ({ id, name })),
-      ...[...awsOnly.values()].filter(({ tactics }) => tactics.some((t) => t.id === wanted)).map(({ id, name, source }) => ({ id, name, source })),
+      ...[...awsOnly.values()].filter(({ tactics }) => tactics.some((t) => t.id === wanted)).map(({ id, name, source }) => ({ id, name, extension: EXTENSION, source })),
     ],
     note: "Each entry has only its ID and name. Look up a techniqueId for the rest.",
   };
