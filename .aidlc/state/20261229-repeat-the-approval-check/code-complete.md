@@ -20,7 +20,7 @@
 - **The commands stand in four blocks, not one.** The comments of the design became sentences between them, because zsh, the usual shell of macOS, by default does not accept a pasted line that starts with `#`. The commands themselves are the same.
 - **A permission mode other than `default` is named among the results that show nothing.** The design has the mode in the table, but does not say what another one means.
 
-- **Two `Call` lines have a rule of their own.** The design says that both must agree with the table. In the guide, a call that runs with the copy and no denied permission means that the list does not protect the user, however many calls there are. Any other result with two calls showed nothing, and the check is repeated (added in review, code-review F2 and F13).
+- **Two `Call` lines have a rule of their own.** The design says that both must agree with the table. In the guide, a call that runs with the copy and no denied permission means that the list does not protect the user, however many calls there are. With two calls and none of the other results that the guide lists, the check showed nothing and is repeated (added in review, code-review F2 and F13).
 
 ## What was checked
 

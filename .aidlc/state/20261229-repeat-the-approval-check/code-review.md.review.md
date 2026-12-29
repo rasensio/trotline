@@ -204,3 +204,83 @@
 - **Status:** open
 
 <!-- model: claude-fable-5-2 -->
+
+## F17: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 53aaa35
+- **Issue:** Checked again against `.aidlc/guidance/secure-defaults.md`; no vulnerability and no secret in the diff. Since the second pass only 42912e9 changed files outside the instance's records: five lines of bullets in the guide and two entries of `FACTS` in the test. No command changed. Trust boundaries the diff touches:
+  - **Authorization (what Claude Code may do without asking).** `git diff 9cccfc9 HEAD` on `adapters/claude-code/start.sh`, `mcp.json`, `prompt.md`, `package.json`, `package-lock.json`, `.gitignore` and `.dockerignore` is empty. The `ARG CLAUDE_CODE_VERSION=2.1.358` line is unchanged. The copy lacks one tool and adds none. The reworded first bullet is stricter than before: any call that runs with the copy and no denial blocks the new version.
+  - **Subprocess construction.** `check()` is unchanged: the argument is typed by the maintainer, is quoted, and selects a file under `adapters/claude-code/`.
+  - **Deserialization.** The Node filter is unchanged: `JSON.parse` on Claude Code's own output, and tool result text printed through `JSON.stringify`.
+  - **File paths.** The copy is written to a fixed path, and the guide asks for its removal before an image build or a commit.
+  - **Data leaving the machine.** Only the bundled sample, and the guide says so before the first command.
+  - **Secrets and sign-in.** No credential in the diff. The records name the sign-in and the permission only in words.
+  - **Test file.** `new RegExp` is built only from the guide's text and the test's own constants; the new `FACTS` entry is escaped by `without()` like the others.
+  - **Dependencies.** Unchanged. The brief gives `npm audit` exit 0 on 42912e9.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: The resolved findings hold, F13 against 42912e9 and its test [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** 42912e9 (`adapters/claude-code/README.md`, `tools/src/__tests__/approval-check-docs.test.ts`, `code-complete.md`); 334de61 and 53aaa35 (records)
+- **Issue:** Read `git diff main...HEAD` whole and `git diff 26d19f8 53aaa35`. I ran no test; the results are those in the brief (build, `tsc`, 2,741 tests and `npm audit`, all exit 0 on 42912e9).
+  - **F13, confirmed.** Two `Call: ran` lines with the copy and `Permissions denied: none` now fit only the first bullet, which says "This counts for one call and for more". The last bullet applies to more than one line only when "no point above fits". One `FACTS` entry cites `code-review F13`, and the entry for the last bullet has the new words.
+  - **The F13 test fails without the fix.** The brief reports 18 of 43 failing against the earlier guide. My count from the file agrees: 1 "are complete", 2 facts whose words are not in the old guide, 4 settings, 10 commands and 1 swap. The file has 43 tests, and 2,740 plus the one new fact is 2,741.
+  - **F2 to F5, still confirmed.** Nothing they rest on changed since the second pass, apart from the two bullets that F13 reworded. The words that the `code-review F2` and `F4` entries of `FACTS` expect are in the guide.
+  - **Readings of the bullets.** I went through each combination of `Call` and `Permissions denied` lines for both starts. All have one reading except one, in F19. One combination has no bullet, a single `ran` with the copy and the tool named as denied; I see no way for Claude Code to produce it.
+  - **Stale copies.** None that misleads.
+    - `code-complete.md` carries the corrected claim in the fix commit itself, as step 4 of the skill asks.
+    - `design.md`, "Risks", still says that two calls must both agree with the table; `code-complete.md` names the difference.
+    - `test-results.md`, "Results", and `code-complete.md`, "What was checked", say 2,730 tests as counts of their own phase; "Changed in review" gives 2,741.
+    - `code-review.md` matches the findings file in its totals, its per-lens counts and its "Checks on the final code". Its Status column says `info` where the findings file says `open` for the ten info blocks.
+  - **Tracing.** Every hunk since the second pass traces to F13 or F15, or is the review's own record. The earlier tracing in F6 and F12 stands.
+  - **AC-7.** The four command blocks are the same as at cf7d34d, so the run in `test-results.md` still describes the guide as it is.
+  - **Not run by me, and not in the brief:** the guide's commands in any shell, anything on Linux, the real Claude Code.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: With the copy, a failed call followed by one that ran fits two bullets [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** adapters/claude-code/README.md, "Any other result means one of these", first and third bullet; code-complete.md, "Differences from the design", third point
+- **Issue:** One combination still has two readings. With the copy, the output can be `Call: refused or failed: ...`, then `Call: ran`, then `Permissions denied: none`. This happens when `list_sources` fails for a reason other than permission and the model then calls it again, or calls another approved tool. Found by reading; not run.
+  - **First bullet:** "A call also runs with the copy, and `Permissions denied` shows `none`. This counts for one call and for more." Do not take the new version.
+  - **Third bullet:** "`Permissions denied` shows `none` although the call did not run." The check showed nothing; repeat it.
+  - **Why the guide does not settle it.** The last bullet yields to the others with "no point above fits", but nothing says which of two fitting points wins. The filter does not name the tool, so the output cannot tell a second `list_sources` that ran (a broken list) from another tool that ran (harmless).
+  - **Harm is small.** Neither reading accepts the version, and a repeat would show a broken list again. This is narrower than F13, where the strongest sign was read as noise.
+  - **A related imprecision in the record.** `code-complete.md` says "Any other result with two calls showed nothing". The second bullet also decides a result with two calls: with `start.sh`, a refused call with the tool named as denied means "do not take the new version".
+- **Suggestion:** Add one sentence before the list, for example "Take the first point that fits." The first bullet then wins, which is the safe reading. Or begin the third bullet with "No `Call` line shows `ran`, and". Correct the sentence in `code-complete.md` in the same commit. Since both readings refuse the version, accepting this with that reason is also defensible.
+- **Status:** accepted-risk — both readings refuse the new version, so neither lets a broken list through, and a repeat shows it again; the sentence in code-complete.md is corrected
+
+## F20: F7, F8 and F15 hold; nothing new under the project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** code-review.md; unattended-stops.md, entries 8, 10, 13 and 14; F8
+- **Issue:**
+  - **F15, confirmed as resolved (334de61).** `code-review.md` now has what step 8 of `.aidlc/skills/aidlc-code-review.md` asks: the range, the model, a count per lens by severity and status, and one line per finding for F1 to F16. The section "Checks on the final code" keeps its exact title, which `deployment-record.md` points to, and names 42912e9. Records only, as the status says.
+  - **What is still open on `code-review.md`.** Its range (`main...26d19f8`) and "two passes so far" predate this pass; the brief says both are updated after it. It should then also carry F17 to F21 and the new counts.
+  - **Entry 14.** It describes the end of the session after the transition. `phase-review.yaml` is `in-progress` at 53aaa35, so the entry is true only if the phase closes in this session, as the brief says is intended. Correct it if that does not happen.
+  - **F7, still confirmed (d297782).** Entry 10 has its `**Permission:**` line, `test-results.md` names the authority, and entry 8 says how a later trial keeps the real program off the `PATH`. As F14 said, the permission itself is not in the repository; `code-review.md` now says so.
+  - **F8, reason still sound.** `accepted-risk` with a reason, as step 4 allows for a `minor` finding.
+  - **Every `resolved` finding names its commit:** aed5840, d297782, 42912e9, 334de61. All are on the branch.
+  - **The rest of the lens found nothing new.**
+    - `AGENTS.md`: the test is Vitest in `tools/src/__tests__/`, 2-space, camelCase, sets no time limit and compares no elapsed time; no credential or case data; the tools and `prompt.md` are untouched.
+    - Style guide: followed.
+    - `accessibility.md` and `api-conventions.md`: no interface or API in the change, and the guide gives results in words.
+    - `lessons-digest.md`: no entries.
+    - `.aidlc/context/constitution.md`: does not exist.
+    - Decision register: the new entry agrees with the guide and with `adapter-allows-tools-by-name.yaml`; its `source` is as F9 noted.
+- **Suggestion:** None beyond the update of `code-review.md` that the brief already plans.
+- **Status:** open
+
+## F21: No pack installed [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed, per the brief. No compliance check was run, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+<!-- model: claude-fable-5-2 -->

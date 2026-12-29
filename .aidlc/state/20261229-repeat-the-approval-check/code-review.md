@@ -1,9 +1,9 @@
 # Code review: say how to check which tools Claude Code approves
 
-**Result:** the change is ready for a pull request. The review found nothing critical, one major point and seven minor ones. The major point and six of the minor ones are fixed, and one minor point is accepted with its reason. No question to a person is open.
+**Result:** the change is ready for a pull request. The review found nothing critical, one major point and eight minor ones. The major point and six of the minor ones are fixed, and two minor points are accepted with their reasons (F8, F19). No question to a person is open.
 
-- **Reviewed:** `git diff main...26d19f8`, the whole change, tests, docs and records included. The fix of F13 came after it.
-- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`, two passes so far. It reads and does not run the tests. The checks below were run for it.
+- **Reviewed:** `git diff main...53aaa35`, the whole change, tests, docs and records included. After it, only records of this instance changed. The last pass confirmed every fix and found one new minor point, F19.
+- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`, three passes. It reads and does not run the tests. The checks below were run for it.
 
 ## What the review changed
 
@@ -32,10 +32,10 @@ Run on `42912e9`, on macOS with Node 24.15. Only records of this instance change
 
 | Lens | Critical | Major | Minor | Info |
 |---|---|---|---|---|
-| Security | 0 | 0 | 0 | 2 |
-| Adversarial | 0 | 0 | 5 resolved | 2 |
-| Project rules | 0 | 1 resolved | 1 accepted-risk, 1 resolved | 2 |
-| Compliance | 0 | 0 | 0 | 2 (No pack installed) |
+| Security | 0 | 0 | 0 | 3 |
+| Adversarial | 0 | 0 | 5 resolved, 1 accepted-risk | 3 |
+| Project rules | 0 | 1 resolved | 1 accepted-risk, 1 resolved | 3 |
+| Compliance | 0 | 0 | 0 | 3 (No pack installed) |
 
 ## Findings
 
@@ -57,3 +57,8 @@ Run on `42912e9`, on macOS with Node 24.15. Only records of this instance change
 | F14 | F7 and F8 hold; the permission that F7 rests on is not in the repository | project rules | info | info |
 | F15 | Two records describe the review as finished before its second pass | project rules | minor | resolved (334de61) |
 | F16 | No pack installed | compliance | info | info |
+| F17 | No findings — security, third pass | security | info | info |
+| F18 | The resolved findings hold, F13 against 42912e9 and its test | adversarial | info | info |
+| F19 | With the copy, a failed call followed by one that ran fits two bullets | adversarial | minor | accepted-risk |
+| F20 | F7, F8 and F15 hold; nothing new under the project rules | project rules | info | info |
+| F21 | No pack installed | compliance | info | info |
