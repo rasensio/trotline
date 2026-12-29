@@ -1,5 +1,5 @@
 /** The guide has the steps that show what Claude Code approves. This reads the texts and starts nothing. */
-// Covers 20261229-repeat-the-approval-check/AC-1 to AC-6.
+// Covers 20261229-repeat-the-approval-check/AC-1 to 20261229-repeat-the-approval-check/AC-6.
 
 import { describe, expect, it } from "vitest";
 import { read } from "./imports.js";
