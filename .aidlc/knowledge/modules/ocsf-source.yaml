@@ -1,0 +1,11 @@
+id: ocsf-source
+type: module
+name: OCSF source
+description: ocsf-shape.ts has one table of the event paths for each returned field, and
+  ocsf/events.ts takes the events of a file and refuses another version than 1.10.0. Neither reaches
+  AWS code. errorCode is a gap when the event does not say whether it failed.
+confidence: 0.9
+source: tools/src/backends/ocsf-shape.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T23:50:35.600Z

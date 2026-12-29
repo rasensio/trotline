@@ -80,3 +80,35 @@
 **Decided:** `actor` shows the name, then the email address, then the ID. The filter compares all of them.
 **Type:** interpretation
 **Why:** the story is to follow a person from one product to another, and IDs differ between products. To switch, change the order in the table of `tools/src/backends/ocsf-shape.ts`.
+
+## 11. An error code can be unknown for an OCSF event — ocsf-error-code-gap
+
+**Source:** `design.md`, the table of fields for calls
+**Instruction:** `errorCode` is the status code of a failed event, "else null"
+**Decided:** it is null only when the event did not fail. When a failed event gives no code, or the event does not say whether it failed, `errorCode` is a gap: `not provided by source` or `not readable`. The prompt and the timeline format say that this is no error code, and that the result is then `unknown`.
+**Type:** deviation
+**Why:** null reads as "it worked", which the event does not say. To switch, return null for these events in `tools/src/backends/ocsf-shape.ts`, and remove SG-194 and SG-195.
+
+## 12. What a source knows about its records has another form — source-format-by-kind
+
+**Source:** `design.md`, the interface `SourceFormat`
+**Instruction:** separate members `gapFieldsOf` and `shapes`, and a `check` that throws
+**Decided:** `SourceFormat` has one table by kind of event, which holds the fields to check for gaps and how to return a record. `check` returns the reason for a refusal.
+**Type:** deviation
+**Why:** one table cannot name a kind in one place and forget it in the other. A returned reason cannot be confused with a failure in the code. No answer differs.
+
+## 13. Paths are followed link by link — manifest-link-walk
+
+**Source:** `design.md`, how a path is kept in the bundle
+**Instruction:** compare the result of `realpathSync` with the bundle folder
+**Decided:** the server follows each link itself, and stops at the first one that leads out.
+**Type:** deviation
+**Why:** `realpathSync` fails for a link to a file that is not there, so a link out of the bundle would have looked like a missing file.
+
+## 14. `get_original` names files that were not loaded — get-original-not-loaded
+
+**Source:** `requirements.md`, AC-14
+**Instruction:** nothing is said about an ID that is not found
+**Decided:** when a file could not be loaded, the answer for an unknown ID has `coverage` with the reason.
+**Type:** interpretation
+**Why:** the record can be in that file, and "not found" alone would hide this. The sentence "Four tools never have `coverage`" in three documents, and its test, became "never give these counts in `coverage`".

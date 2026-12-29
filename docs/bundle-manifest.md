@@ -109,6 +109,7 @@ Each line is one event, such as this sign-in:
 
 - **Only version 1.10.0 is accepted.** One event of another version, older or newer, refuses its
   whole file: the same field can mean something else there.
+  An event that states no version is counted as `notParsed`, and the rest of the file is loaded.
 - **Events are not checked against the full OCSF schema.** The server checks only the type of each
   field that it reads. A field with the wrong type is `not readable`, and one that is not there is
   `not provided by source`. So a mistake in the export shows as a gap, and not as an error.
