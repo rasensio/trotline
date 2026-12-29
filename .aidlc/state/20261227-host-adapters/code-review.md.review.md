@@ -162,7 +162,7 @@ Second pass (re-review): read the whole change again from the merge base at HEAD
 - **Suggestion:** None.
 - **Status:** open
 
-## F13: Commit 4815ed3 does not build [minor] [open]
+## F13: Commit 4815ed3 does not build [minor] [accepted-risk]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** commit 4815ed3, tools/src/__tests__/start-server.test.ts (the `PATH` hunk at the unchanged-arguments test)
@@ -171,9 +171,9 @@ Second pass (re-review): read the whole change again from the merge base at HEAD
   - **The effect.** The final code is not affected. If the branch is merged without a squash, `main` gets one commit that does not build, which a later `git bisect` can land on.
   - **The statuses.** F2, F8 and F9 name 4815ed3 as their fix. That is correct for what they fix: records and time limits. F4 rightly names 18e785d.
 - **Suggestion:** Squash the branch on merge, or mark this `accepted-risk` and say in `code-review.md` that 4815ed3 alone does not build. No test applies to the history of a branch.
-- **Status:** open
+- **Status:** accepted-risk — the branch history stays as it is, because the review names its commits; only a test file fails to compile in 4815ed3, 18e785d fixes it, and `code-review.md` says so
 
-## F14: The log of unattended decisions has no entry for the two real starts in the review phase [minor] [open]
+## F14: The log of unattended decisions has no entry for the two real starts in the review phase [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-host-adapters/unattended-stops.md (entries 10 to 13); test-results.md:34-43
@@ -183,9 +183,9 @@ Second pass (re-review): read the whole change again from the merge base at HEAD
   - **Why it matters.** The log is how a person finds every choice that nobody made. A session that uses a signed-in account and sends data to a model provider is such a choice, also when the data is the made-up sample.
   - **The risk itself is low.** The runs used the bundled sample and a copy of the repository, and the record says that no setting was changed.
 - **Suggestion:** Add entry 14, of type `interpretation`. Say what was run, that it was for code-review F2, that only the sample was sent and that no credential or setting was read or changed. This is a records-only change, so no test applies.
-- **Status:** open
+- **Status:** resolved (ac24af5) — records only, so no test applies; entry 14 names both starts
 
-## F15: The release plan points to a file that does not exist yet, and two lines in the records are out of date [minor] [open]
+## F15: The release plan points to a file that does not exist yet, and two lines in the records are out of date [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-host-adapters/deployment-record.md:22, :44, :48; test-results.md:47; design.md:171
@@ -198,7 +198,7 @@ Second pass (re-review): read the whole change again from the merge base at HEAD
   - In step 8, put the check results of the brief into `code-review.md`: macOS, Linux, and the trial merge with `origin/main` at 0f5066d (no conflict, 2,698 of 2,698 tests in 77 files).
   - Change `test-results.md:47` to say that Linux was run in the review phase, and where the result is.
   - Correct the count in `design.md:171`, or leave it and say so in `code-complete.md`, "Differences from the design".
-- **Status:** open
+- **Status:** resolved (ac24af5) — records only, so no test applies; `code-review.md` holds the check results that the release plan cites
 
 ## F16: No findings — compliance, second pass [info] [open]
 - **Lens:** compliance
