@@ -4,11 +4,13 @@ title: "Add a tool that lists the available evidence and its gaps"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-list-sources
 depends_on: [item-20261227-neutral-tools]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: [TOL-003]
 milestone: stage-2
 run: autopilot
