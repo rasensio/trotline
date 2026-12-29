@@ -109,3 +109,74 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief says so, and `aidlc compliance list`, run in this pass, shows all six available packs as "not installed". No control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F7: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 13073e6 (merge base 6d6ac18)
+- **Issue:** Nothing to report. The whole diff was read again from the merge base, with the fix commit 8049bd2.
+  - **What the fix adds:** a filter on file names in a test (`keysAmong`, `tools/src/__tests__/current-tactics.test.ts:95-97`), one test on a made-up list of names, and four words in a README. None of it touches a trust boundary.
+  - **Code outside tests:** still none in the diff. `git diff --stat main...HEAD` over `tools/src`, `catalog` and `evaluation` shows only `ttc.json`, `catalog/README.md`, the keys, the two good reports and three test files.
+  - **User input, file paths, subprocess and query construction, authentication and authorization:** none added. The tests read fixed folders under the repository root, and no path comes from a request.
+  - **Deserialization:** `JSON.parse` in tests only, now on files ending in `.json` only.
+  - **Text that reaches the model:** tactic names only, in `ttc.json`, the prompt and two report formats. SG-053 quotes the new sentence, and no safeguard lost words.
+  - **Secrets:** none found in the diff. The hex strings in `current-names.test.ts` are checksums of repository files.
+  - **Dependencies:** `package.json` and the lock file are not in the diff. The brief gives `npm audit` with exit 0 and 0 vulnerabilities on 13073e6.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: Checked: both fixes hold, and the second reading finds nothing new [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; 8049bd2 for F2 and F3
+- **Issue:** Nothing new to report. What was checked in this pass:
+  - **F2 holds.** `git diff 713141c 8049bd2` shows `KEYS = keysAmong(filesIn("evaluation/answer-keys"))`, where `keysAmong` keeps names ending in `.json`. The test "take only the JSON files of the folder as answer keys (code-review F2)" cites the finding and calls the same function that builds `KEYS`, so it fails when the filter goes away.
+    - The brief confirms it on 13073e6. With a `.DS_Store` in the folder, `npm test -- tools/src/__tests__/current-tactics.test.ts` exits 1 without the filter, with a JSON `SyntaxError` and a failure of the new test. It exits 0 with the filter, 46 of 46 tests.
+    - The test "are found" still guards against a filter that keeps nothing.
+  - **F3 holds.** The same commit changes `evidence/sample-incident/README.md:70` to "turning off logs". This is docs only, and the status says why no test shows it. A search of the tree at HEAD no longer finds "evasion" in that file.
+  - **The fix commits change nothing else.** 8049bd2 touches the test file, the sample README and one sentence in `test-results.md`. 13073e6 touches only this findings file. `git diff 8049bd2 HEAD` shows that one file.
+  - **The change, read again from the merge base.**
+    - `ttc.json`: 21 hunks, each one tactic object replaced in place. 7 are Stealth with `TA0005` and 14 are Defense Impairment with `TA0112`, as in section 1 of `design.md`.
+    - Prompt and formats: both lists have the 15 names in the order of the design. The timeline row has Defense Impairment. `adapters/claude-code/prompt.md` has the same three hunks as its sources.
+    - Keys and reports: one item each, tactic and technique ID. The demo key also loses its one sentence. No status, `critical` flag or other evidence text changed.
+    - Tests: none found that would pass with the change removed, apart from those that `test-results.md` names as passing on the old files by design.
+  - **Search of the tree at HEAD, outside `.aidlc/`.**
+    - The old name in any letter case, with a space, hyphen or underscore: `catalog/attack.json` and `catalog/ttc.json` (descriptions), `catalog/README.md` (the sentence about the update), `docs/product/prd.md` (out of scope), `docs/workflow-safeguards.md` (the "Old words" of SG-053) and three test files. No other file has it.
+    - The word "evasion" alone: also in `evidence/sample-incident/findings.json` and two stored reference results under `list_findings`. These are evidence data, which AC-15 says must not change, and they are not in the diff.
+    - `T1562.008`: in the catalog files, the AWS pack, the PRD and tests only. The lookup still needs the ID to lead to `T1685.002`. It is in no answer key, sample report or README of an incident.
+  - **Tracing.** Every hunk outside the records traces to T1, T2 or T3, or to a finding of the first pass. The two hunks of 8049bd2 outside the records trace to F2 and F3. No option, abstraction or code path was added.
+  - **Records against the code.**
+    - `test-results.md` now says that the review added one test and that the final code has 3,164. The brief counts 3,164 in 95 files on 13073e6. `code-complete.md` and the results table keep 3,163, which each states as the count of its own phase.
+    - `deployment-record.md`: the four things under "What is released" match the diff. Step 1 is right: `git log HEAD..main` shows one commit, b972db2, with three files under `.aidlc/` and no code. The files under "Docs" agree with the search above.
+    - Its checklist points to `code-review.md` for the final code. Step 8 of the skill writes that file after this pass, so the pointer has no target yet.
+    - The knowledge graph: the new module and decision say what the tests and the design say. The existing entry `technique-catalog` says nothing about tactic names, so it needed no change.
+  - **Not verified here.** As in F4: the 99 points of the old good report with the new key, the 34 of 93 failures on the old files, and a run with a model. No check result in the brief shows them. Linux with Node 22 was not run; the brief says CI does it on the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — project rules, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing to report. Checked against:
+  - **Style guide and `AGENTS.md`, code conventions:** `keysAmong` is camelCase with two-space indentation, and its test is in `tools/src/__tests__/`. The fix changes how a test reads a folder, and it comes with a test.
+  - **`AGENTS.md`, generated files:** `workflow/` and `adapters/claude-code/prompt.md` did not change after the first pass. `npm test` exited 0 on 13073e6 with the test that fails on a stale prompt.
+  - **`AGENTS.md`, safeguards:** the entry SG-053 has the words of the prompt, and they are not weaker: two names replace one and one tactic is added.
+  - **`AGENTS.md`, safety:** no tool, network access or credential was added. The evidence data is unchanged.
+  - **The review skill, step 4:** both `resolved` findings name their commit. F2 has a test that cites it. F3 has the line that says why no test can show it. No instance record repeated the claim that F3 corrected.
+  - **secure-defaults:** see F7.
+  - **api-conventions and accessibility:** no endpoint, answer field or user interface is in the change.
+  - **lessons-digest:** it has no entries yet.
+  - **Constitution and decision register:** `.aidlc/context/constitution.md` does not exist, and `design.md` says that none of its decisions goes to a register.
+  - **Check results, all on 13073e6 with a clean tree, macOS and Node 24.15:** `npm run build` exit 0; `npx tsc --noEmit` exit 0; `npm test` in three shards exit 0 each, 3,164 tests in 95 files. Not run: lint and a docs check, which the project does not have, and Linux with Node 22.
+  - **The note in F5 on the release plan still applies:** the merge of `main` in step 1 brings files under `.aidlc/` that are outside this instance's state directory.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief says so, and `aidlc compliance list`, run again in this pass, shows all six available packs as "not installed". No control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open

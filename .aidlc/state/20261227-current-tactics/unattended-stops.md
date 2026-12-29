@@ -95,3 +95,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the deployment record of `20261227-mapping-packs` says that this project does not write them. To switch, say where posts belong and add one.
+
+## 13. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release.
+**Type:** default
+**Why:** whatever runs the agent owns the release.
