@@ -4,7 +4,7 @@ Every task leaves the build and all tests passing, includes its tests, and chang
 
 - [x] T1: Freeze the answers of all ten tools for the three bundles under `evidence/` from before the change, with a test that compares them and leaves out only the entry of `ocsf` in `list_sources` (AC-23)
 - [x] T2: Move the reading of records out of `aws-records.ts` into `backends/records.ts`, register the sources in `backends/sources.ts`, and list the filters by kind of event, without changing an answer (AC-23, AC-24)
-- [ ] T3: Read and check the manifest in `bundle-manifest.ts`: fields, version, source names, scopes, sizes, double entries, and paths that leave the folder, also through links; extend the list of approved read operations (AC-1, AC-4, AC-5)
+- [x] T3: Read and check the manifest in `bundle-manifest.ts`: fields, version, source names, scopes, sizes, double entries, and paths that leave the folder, also through links; extend the list of approved read operations (AC-1, AC-4, AC-5)
 - [ ] T4: Load exactly the files of the manifest in the backend, with several files and subfolders for each source and the snapshot, IDs from the path, a second path check before opening, and `absentFiles` and `notListedFiles` in `list_sources` (AC-2, AC-6, AC-7, AC-18)
 - [ ] T5: Give records without a scope the one of their file, keep the scope of a record, and name these files in `scopeFromManifest` (AC-8, AC-9, AC-10, AC-11)
 - [ ] T6: Turn a line of an OCSF file into an event: version, class, time, scope and the type check of each field, with the message for a refused file (AC-12, AC-14, AC-15, AC-16, AC-17)

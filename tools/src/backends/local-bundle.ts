@@ -47,6 +47,7 @@ import type {
   SnapshotDescribed,
   SourceDescription,
 } from "../types.js";
+import { readManifest } from "../bundle-manifest.js";
 import type { Kind } from "../event-classes.js";
 import { get, isFields } from "../fields.js";
 import type { ScopeStatus } from "../scope-policy.js";
@@ -152,6 +153,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     private readonly sources: Sources = SOURCES,
   ) {
     this.name = `local-bundle:${bundleRoot}`;
+    readManifest(bundleRoot);
     this.holders = inSearchOrder(sources).map((name) => ({ name, kinds: kindsOf(sources[name]) }));
   }
 

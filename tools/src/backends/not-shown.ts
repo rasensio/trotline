@@ -96,7 +96,7 @@ function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotSh
  * The top-level fields in which an object has the same name twice. Parsing keeps only the last
  * value of such a name, so the others can be seen only in the text. The text must be valid JSON.
  */
-function repeatedIn(json: string): Set<string> {
+export function repeatedIn(json: string): Set<string> {
   const repeated = new Set<string>();
   /** The names so far of each object that is open. A list has none. */
   const open: (Set<string> | undefined)[] = [];

@@ -86,9 +86,11 @@ describe("the description of a source with one file", () => {
 
   it.skipIf(isRoot)(`is failed, not absent, when the folder cannot be searched (${ac(11)})`, async () => {
     const folder = folderWith({ "dns-queries.jsonl": lines(query()) });
+    // Made before: a folder that cannot be searched at the start could hide a manifest, and stops it.
+    const backend = new LocalBundleBackend(folder);
     chmodSync(folder, 0o600);
     try {
-      expect(await inFolder(folder, "dns")).toEqual({ state: "failed", reason: "dns-queries.jsonl could not be opened or read (EACCES)." });
+      expect(await backend.describeSource("dns")).toEqual({ state: "failed", reason: "dns-queries.jsonl could not be opened or read (EACCES)." });
     } finally {
       chmodSync(folder, 0o700);
     }
