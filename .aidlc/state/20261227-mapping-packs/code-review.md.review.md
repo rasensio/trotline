@@ -92,7 +92,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F9: The reason of rds:CopySnapshot states as fact what a call of another name does (AC-6) [minor] [open]
+## F9: The reason of rds:CopySnapshot states as fact what a call of another name does (AC-6) [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** catalog/packs/aws.json:450
@@ -100,9 +100,9 @@ reviewer: aidlc-reviewer
   I do not object to events whose service prefix differs from the log but whose call exists, such as `cloudwatch:DeleteLogGroup` and `cognito:SignUp`: the reason describes a real call, and `requirements.md` names this under Risks. The other 137 reasons claim nothing I could not find in the call's purpose or the TTC's text. That includes the two that F2 corrected, and `sts:GetFederationToken` and `sts:GetSessionToken`, whose "stay valid if the access key is deleted" is in `description` of T1098.001.
   Reasons are not returned by `catalog_lookup`, so a reader of the pack is the only one misled.
 - **Suggestion:** Check the list of RDS actions in the AWS API reference first. If it has no `CopySnapshot`, write the reason as the name says and no more, such as "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot." Correcting the event name is out of scope. Or accept the risk with that reason. No test can show the fix: AC-6 is judged by reading.
-- **Status:** open
+- **Status:** resolved (f691318). The RDS service model of the AWS CLI 2.44.8 has no `CopySnapshot`. All 130 event names were compared with those models: the other names they lack are events of CloudShell, Identity Center and console sign-in, and `sts:SwitchRole`, whose reason says so. No test can show it: AC-6 is judged by reading.
 
-## F10: Three records still state what the fixes of F2 and F4 changed [minor] [open]
+## F10: Three records still state what the fixes of F2 and F4 changed [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-mapping-packs/design.md:160, .aidlc/state/20261227-mapping-packs/design.md:103, .aidlc/knowledge/decisions/mapping-entry-names-former-technique.yaml
@@ -112,7 +112,7 @@ reviewer: aidlc-reviewer
   - **`design.md:103`** says of each reason "It is one sentence". The two reasons that F2 corrected, at `catalog/packs/aws.json:310` and `:836`, are now two sentences each.
   No code or test is wrong. Only a reader of the records is misled.
 - **Suggestion:** Add the exception to `design.md:160` and to the knowledge entry: "unless the AWS pack links the same event with `formerTechnique`". Change `design.md:103` to "It is short, one or two sentences". Or accept the risk. Records only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (f691318). Records only, so no test can show it.
 
 ## F11: Re-review: the fixes of F2 to F5 hold at 1339646 [info] [open]
 - **Lens:** adversarial
