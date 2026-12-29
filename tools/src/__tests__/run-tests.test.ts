@@ -1,0 +1,120 @@
+/** The script behind `npm test`: a run that hangs ends by itself, and leaves no process behind. */
+
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { ROOT } from "./compiled-server.js";
+
+const AC_2 = "20261229-tests-on-a-busy-machine/AC-2";
+// Loaded by path: the Docker build compiles this file without the Vitest configuration.
+const load = (path: string) => import(pathToFileURL(join(ROOT, path)).href);
+const { RUN_LIMIT_MS, STOP_PAUSE_MS, runLimit } = await load("tools/run-limit.mjs");
+const { default: config } = await load("vitest.config.ts");
+/** Long enough for Vitest to reach the test on a busy machine. */
+const SHORT_RUN_LIMIT_MS = 15_000;
+
+const folders: string[] = [];
+afterAll(() => {
+  for (const folder of folders) rmSync(folder, { recursive: true, force: true });
+});
+
+/** Starts the script on one test that starts another program and then does `rest`. */
+function startRun(rest: string, testTimeout: number) {
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), "run-tests-")));
+  folders.push(folder);
+  const pidFile = join(folder, "pids.json");
+  writeFileSync(join(folder, "vitest.config.mjs"), `export default { test: { globals: true, pool: "forks", testTimeout: ${testTimeout} } };\n`);
+  writeFileSync(
+    join(folder, "hangs.test.mjs"),
+    `import { spawn } from "node:child_process";
+import { renameSync, writeFileSync } from "node:fs";
+it("never ends", async () => {
+  const program = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+  writeFileSync("pids.tmp", JSON.stringify([process.pid, program.pid]));
+  renameSync("pids.tmp", ${JSON.stringify(pidFile)});
+  ${rest}
+});
+`,
+  );
+  const script = spawn(process.execPath, [join(ROOT, "tools/run-tests.mjs")], {
+    cwd: folder,
+    env: { ...process.env, TEST_RUN_LIMIT_MS: String(SHORT_RUN_LIMIT_MS) },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let output = "";
+  script.stdout.on("data", (data) => (output += data));
+  script.stderr.on("data", (data) => (output += data));
+  const ended = new Promise<{ code: number | null; output: string }>((resolve) => {
+    script.on("close", (code) => resolve({ code, output }));
+  });
+  return { script, ended, pidFile };
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The test process and the program it started are gone. */
+async function expectNothingLeft(pidFile: string) {
+  const pids: number[] = JSON.parse(readFileSync(pidFile, "utf8"));
+  expect(pids).toHaveLength(2);
+  // The system may need a moment to clear a process that was stopped.
+  await vi.waitFor(() => expect(pids.filter(isRunning)).toEqual([]), { timeout: 10_000 });
+}
+
+const LOOPS = "for (;;);";
+const WAITS = "await new Promise(() => {});";
+const RUN_LIMIT_REACHED = "The time limit of the whole test run was reached";
+
+describe.concurrent("a test that never ends", () => {
+  it(`fails the run when it loops without waiting (${AC_2})`, async ({ expect }) => {
+    const { ended, pidFile } = startRun(LOOPS, 1_000);
+    const { code, output } = await ended;
+    expect(output).toContain(RUN_LIMIT_REACHED);
+    expect(code).toBe(1);
+    await expectNothingLeft(pidFile);
+  });
+
+  it(`fails at its own limit when it waits (${AC_2})`, async ({ expect }) => {
+    const { ended, pidFile } = startRun(WAITS, 1_000);
+    const { code, output } = await ended;
+    expect(output).toContain("Test timed out in 1000ms");
+    expect(output).not.toContain(RUN_LIMIT_REACHED);
+    expect(code).toBe(1);
+    await expectNothingLeft(pidFile);
+  });
+
+  it(`is stopped with the script, as by Ctrl-C (${AC_2})`, async ({ expect }) => {
+    const { script, ended, pidFile } = startRun(LOOPS, 1_000);
+    await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true), { timeout: SHORT_RUN_LIMIT_MS });
+    script.kill("SIGINT");
+    const { code, output } = await ended;
+    expect(output).not.toContain(RUN_LIMIT_REACHED);
+    expect(code).toBe(1);
+    await expectNothingLeft(pidFile);
+  });
+});
+
+describe("the limits", () => {
+  it(`end a run within 8 minutes, and a waiting test before that (${AC_2})`, () => {
+    expect(RUN_LIMIT_MS + STOP_PAUSE_MS).toBeLessThan(8 * 60_000);
+    expect(config.test.testTimeout).toBeLessThan(RUN_LIMIT_MS);
+    expect(config.test.hookTimeout).toBeLessThan(RUN_LIMIT_MS);
+  });
+
+  it(`can be shortened and not removed (${AC_2})`, () => {
+    expect(runLimit({ TEST_RUN_LIMIT_MS: "1500" })).toBe(1500);
+    expect(runLimit({ TEST_RUN_LIMIT_MS: String(RUN_LIMIT_MS) })).toBe(RUN_LIMIT_MS);
+    for (const value of [undefined, "", "0", "-1", "1.5", "1e3", "abc", "Infinity", String(RUN_LIMIT_MS + 1)]) {
+      expect(runLimit({ TEST_RUN_LIMIT_MS: value }), value).toBe(RUN_LIMIT_MS);
+    }
+  });
+});
