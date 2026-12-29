@@ -282,6 +282,7 @@ describe("the parameters of the tools (20261227-typed-scopes/AC-13)", () => {
     const logs = ["contains", "limit", "since", "sourceIP", "until"];
     // Look at a new parameter before adding it here: text planted in a log can make the agent use it.
     expect(Object.fromEntries(tools.map(({ name, inputSchema }) => [name, Object.keys(inputSchema.properties ?? {}).sort()]))).toEqual({
+      list_sources: [],
       evidence_search: events,
       evidence_aggregate: [...events, "mode"].sort(),
       list_findings: ["contains", "limit", "minSeverity", "region", "resourceType", "type"],

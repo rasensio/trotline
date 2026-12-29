@@ -70,7 +70,9 @@ and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with ten read-only tools:
+  - `list_sources`: list every source of evidence, with the scopes and dates it covers and what it
+    lacks. An absent, an empty and a broken source are three different results
   - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
     changes, data access, DNS lookups and network connections. One search by actor shows what a
     person did in all of them, in the order it happened

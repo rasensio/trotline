@@ -43,6 +43,7 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
         tool server (tools/)  ── evidence_search / aggregate / inventory_search
               |                   list_findings / dns_search / network_search
               |                   data_access_search / get_original / catalog_lookup
+              |                   list_sources
               v
      workflow spec (this dir) ── six phases + schemas + comms rules
               |

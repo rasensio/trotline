@@ -25,7 +25,7 @@ describe("an argument that a tool does not know", () => {
 
   // 20261227-neutral-tools/AC-3
   it("is excluded by the schema that a client sees", () => {
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
     for (const { name, inputSchema } of tools) expect(inputSchema.additionalProperties, name).toBe(false);
   });
 });

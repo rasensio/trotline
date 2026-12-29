@@ -15,6 +15,7 @@
 **Decided:** `accountState` has an entry. It says that a time range does not apply, and names the resource types that the snapshot lacks in place of missing fields.
 **Type:** interpretation
 **Why:** the snapshot is evidence, and `SCOPED_SOURCES` already counts it as a source. A list without it would not show all evidence. To switch, leave it out of the list and retire AC-7.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 3. A source with only unusable records is not empty — unusable-is-not-empty
 
@@ -23,6 +24,7 @@
 **Decided:** empty means that the files hold no record at all. A source whose records are all unusable is available, with zero events and the counts of what could not be used.
 **Type:** interpretation
 **Why:** PRD principle 1, "Unknown is not clean". Something was recorded there and could not be read. To switch, report it as failed.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 4. An absent file of a source with two files is named — absent-file
 
@@ -31,6 +33,7 @@
 **Decided:** `cloudTrail` has two files. When one is there, the source is available, and the entry names the other as absent. When one cannot be loaded, the source failed.
 **Type:** interpretation
 **Why:** without the file of data events, reads of stored files can be missing from the log, and the entry would look complete. To switch, leave out the names of absent files.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 5. What counts as a missing field — missing-fields
 
@@ -39,6 +42,7 @@
 **Decided:** each field that at least one event lacks, with the number of these events, and values that cannot be read apart. The rule is that of the lists `notProvided` and `notReadable`, and the names are those of `evidence_search` and `list_findings`.
 **Type:** interpretation
 **Why:** in `evidence/sample-incident`, 135 of 167 data access events name no source address. A list of only the fields that every event lacks would hide this. To switch, list the names without counts.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 6. The prompt names the tool but does not require it — prompt-lists-tool
 
@@ -47,6 +51,7 @@
 **Decided:** the list of tools in the Claude Code prompt gets the new name. No step or rule changes.
 **Type:** interpretation
 **Why:** the prompt says "These are your only tools", which would be untrue without the name. The step in Phase 1 is an agreed criterion of the later item.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 7. The session ends after requirements — phase-end-turn
 
@@ -63,6 +68,7 @@
 **Decided:** a type is missing when its key is not in `account-state.json`. A type with an empty list is there, with zero records. Items under keys that the server does not know are counted in `unknownKind`, so a snapshot with only such keys is available and not empty.
 **Type:** interpretation
 **Why:** an empty list says that nothing was found, and a missing key says nothing. To switch, treat an empty list as missing too, and leave out `unknownKind` for the snapshot.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 9. The name of the tool in the system prompt — system-prompt-names-tool
 
@@ -71,6 +77,7 @@
 **Decided:** `workflow/system-prompt.md` gets an entry in its list of tools, and the name in the guardrail that repeats this list in brackets. The rule itself, to use only the listed tools, keeps its words. No step is added.
 **Type:** interpretation
 **Why:** the generated prompt includes this file. Without the name, the guardrail would forbid a tool that the preamble offers, and a test of `20261227-neutral-tools` wants every tool named in it. To switch, take the entry and the name out of the file, and except it in that test.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 10. The session ends after design — phase-end-turn
 

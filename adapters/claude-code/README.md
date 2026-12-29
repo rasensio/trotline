@@ -8,7 +8,7 @@ read-only MCP tool server (`tools/`) and follows the six-phase methodology
 [`start.sh`](./start.sh) starts a Claude Code session with:
 
 - **Instructions:** [`prompt.md`](./prompt.md) as the system prompt.
-- **Tools:** the nine `sec_tools` investigation tools, and nothing else.
+- **Tools:** the ten `sec_tools` investigation tools, and nothing else.
 
 It installs nothing and doesn't change your Claude Code settings.
 
@@ -47,7 +47,7 @@ Start a new session for each investigation, using one of these:
 To pass options to Claude Code itself, put them after `--`, for example
 `./adapters/claude-code/start.sh -- --model opus`.
 
-Type `/mcp` to check the connection. You should see `sec_tools` with nine tools.
+Type `/mcp` to check the connection. You should see `sec_tools` with ten tools.
 
 Then describe the suspected event: what was reported, the time window, and the scopes of
 the case, unless you gave them with `--scope`. For the bundled sample, add:
@@ -73,7 +73,7 @@ For a starting report on the bundled sample, see the scenario description in
   (`--tools ""`), so the agent can't change files or run commands.
 - **No other MCP servers.** Servers you have configured elsewhere are not loaded
   (`--strict-mcp-config`), so case data can't reach them through the agent.
-- **No approval prompts.** The `sec_tools` tools are pre-approved because all nine are
+- **No approval prompts.** The `sec_tools` tools are pre-approved because all ten are
   read-only.
 - **No access to AWS.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials. Tool results still go to Claude Code's

@@ -100,6 +100,7 @@ const MODES = ["operation", "actor", "sourceIP", "region", "service"];
 /** The calls that show evidence, for every tool. A tool without an entry fails the first test. */
 const CALLS: Record<string, (folder: string) => Promise<Json[]>> = {
   ...Object.fromEntries(Object.keys(LISTS).map((tool) => [tool, async () => [{}]])),
+  list_sources: async () => [{}],
   evidence_aggregate: async () => MODES.map((mode) => ({ mode })),
   get_original: async (folder) => {
     const lists = await Promise.all(Object.entries(LISTS).map(async ([tool, list]) => (await answer(folder, tool))[list]));
@@ -226,7 +227,7 @@ describe("an error", () => {
     }
   });
 
-  it.each(Object.keys(CALLS).filter((tool) => tool !== "catalog_lookup"))(`of %s has its secrets hidden and counted (${ac(2, 6)})`, async (tool) => {
+  it.each(Object.keys(CALLS).filter((tool) => !["catalog_lookup", "list_sources"].includes(tool)))(`of %s has its secrets hidden and counted (${ac(2, 6)})`, async (tool) => {
     const fail = async () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };

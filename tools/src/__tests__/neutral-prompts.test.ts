@@ -30,7 +30,7 @@ const goneIn = (text: string) => [...GONE.filter((name) => text.includes(name)),
 const toolsIn = (text: string) => [
   ...new Set([
     ...[...text.matchAll(/mcp__sec_tools__([a-z0-9_]+)/g)].map(([, name]) => name),
-    ...[...text.matchAll(/\b(?!mcp__)[a-z0-9]+(?:_[a-z0-9]+)*_(?:search|aggregate|findings|original|lookup|state)\b/g)].map(([name]) => name),
+    ...[...text.matchAll(/\b(?!mcp__)[a-z0-9]+(?:_[a-z0-9]+)*_(?:search|aggregate|findings|original|lookup|state|sources)\b/g)].map(([name]) => name),
   ]),
 ].sort();
 

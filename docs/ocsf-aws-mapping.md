@@ -2,7 +2,7 @@
 
 [OCSF](https://github.com/ocsf/ocsf-schema) (Open Cybersecurity Schema Framework) is an
 open, vendor-neutral format for security events. This page says which OCSF field each AWS
-log field becomes. It covers every filter and every returned field of the nine tools.
+log field becomes. It covers every filter and every returned field of the ten tools.
 
 **Every AWS record is converted to OCSF when it is loaded.** The tools filter, group and
 order the converted events, and still answer in the AWS shape. The code that converts is in
@@ -621,6 +621,39 @@ vendor:
 | `technique.id`, `technique.name`, `technique.parentId`, `technique.tactics[].id`, `technique.tactics[].name`, `technique.tactics[].shortName` | None | The same entry, when one technique is asked for. |
 | `technique.description`, `technique.detection`, `technique.mitigation`, `technique.cloudtrailEvents`, `technique.awsServices` | None | The same entry, when one technique is asked for. |
 | `technique.mitreUrl`, `technique.ttcUrl`, `technique.source` | None | The same entry, when one technique is asked for. |
+
+## What evidence there is: `list_sources`
+
+`list_sources` describes the sources themselves, so nothing in its answer has an OCSF path. It
+takes no filter. `sources` has an entry for each of the five logs and one for
+`account-state.json`, always in the same order.
+
+| `state` | When |
+|---|---|
+| `available` | The source holds records, also when none of them can be used. |
+| `empty` | Its files are there and hold no record at all. |
+| `absent` | None of its files is there, or the backend does not have the source. |
+| `failed` | A file cannot be opened, is not what it has to be, or holds a record that cannot be converted. |
+
+### Fields returned by `list_sources`
+
+| Returned field | OCSF path | Notes |
+|---|---|---|
+| `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
+| `backend` | None | Names the evidence folder. |
+| `scopes.declared`, `scopes.note` | None | The scopes that the server configuration declares, or the note that there are none. |
+| `sources[].source`, `sources[].state` | None | The name of the source, and one of the four states above. |
+| `sources[].reason` | None | Only for `failed`. It names the file without its folder, and quotes nothing from it. |
+| `sources[].absentFiles` | None | Files that are not there, also when the source has others. Left out when there are none. |
+| `sources[].events` | None | The records that the other tools can return. An absent or failed source has none of the fields from here on. |
+| `sources[].timeRange`, `sources[].timeRange.from`, `sources[].timeRange.to` | None | The earliest and the latest usable time, in UTC. A text stands in its place when there are no events, when no event has a usable time, and for the snapshot. |
+| `sources[].notParsed`, `sources[].unknownKind`, `sources[].noUsableTime` | None | The counts of `coverage`, also when they are zero. For the snapshot, `unknownKind` counts records under keys that are not in the table of types above. |
+| `sources[].missingFields`, `sources[].missingFields[].field`, `sources[].missingFields[].notProvided`, `sources[].missingFields[].notReadable` | None | Each field that at least one event lacks, and in how many events. The names are those of `evidence_search`, and of `list_findings` for the findings. `none` when no event lacks one. See "Gaps in the answers". |
+| `sources[].records`, `sources[].types`, `sources[].types[].type`, `sources[].types[].records` | None | Only for the snapshot: its records, and how many there are of each type that it has. |
+| `sources[].missingTypes` | None | Only for the snapshot: the types whose key is not in `account-state.json`. A key with an empty list is there. |
+| `sources[].scopes`, `sources[].scopes.found[].scope`, `sources[].scopes.found[].scope.type`, `sources[].scopes.found[].scope.id`, `sources[].scopes.found[].scopeStatus`, `sources[].scopes.found[].records`, `sources[].scopes.found[].idLength`, `sources[].scopes.leftOut` | None | The scopes of this source, at most ten. See "Where evidence comes from". |
+
+A value that a source does not know is `not known`, which is never zero.
 
 ## Required fields that AWS may not supply
 
