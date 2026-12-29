@@ -54,3 +54,8 @@ _Last changed by 20261227-neutral-workflow, 2026-12-29._
 `README.md` and `adapters/claude-code/README.md` say, before the command that starts an investigation in Claude Code, that tool results are sent to Claude Code's model provider. `npm test` fails when one of them does not.
 
 _Last changed by 20261227-host-adapters, 2026-12-29._
+
+### Requirement: Check what Claude Code approves when its version changes
+`npm test` cannot show which tools Claude Code approves. `adapters/claude-code/README.md` has the steps of a check by hand that does: one start with `start.sh` as it is, where a call of a listed tool runs, and one with a copy that lacks this tool, where the same call is refused. The comment at `CLAUDE_CODE_VERSION` in the `Dockerfile` points to these steps.
+
+_Last changed by 20261229-repeat-the-approval-check, 2026-12-29._
