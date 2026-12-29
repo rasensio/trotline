@@ -5,12 +5,12 @@
  * before a lookup uses it. It uses no network, and the server never loads it. See README.md.
  */
 
-import { closeSync, lstatSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, lstatSync, openSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { eventKey, loadCatalog } from "./load.js";
 import { readRules, type RuleDocument } from "./sigma-files.js";
-import { selectedEvents, techniqueTags, type SelectedEvent } from "./sigma-rule.js";
+import { selectedEvents, shown, techniqueTags, type SelectedEvent } from "./sigma-rule.js";
 import type { MappingEntry, MappingPack, SigmaSource } from "./types.js";
 
 const USAGE = "Usage: npm run catalog:suggest -- <file or folder>... --out <file> [--license <id>] [--rules-url <address>]";
@@ -23,6 +23,7 @@ const OTHER_NAMES = new Map([["logs", "cloudwatch"], ["cognito-idp", "cognito"]]
 
 /** Far above what a real rule has. They keep a hostile rule from filling the disk. */
 const MAX_LINKS = 1000;
+const MAX_TAGS = 100;
 const MAX_TEXT = 1000;
 
 export interface SuggestOptions {
@@ -35,6 +36,9 @@ export interface SuggestOptions {
   /** The address of the folder in `paths`. */
   rulesUrl?: string;
 }
+
+/** Control and direction characters. They could steer a terminal, or make a text look like another one. */
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 const linkKey = (event: string, technique: string) => JSON.stringify([eventKey(event), technique]);
 
@@ -95,8 +99,8 @@ function techniqueProblem(id: string): string | undefined {
   const { active, revoked, deprecated } = loadCatalog();
   if (active.has(id)) return undefined;
   const replacedBy = revoked.get(id)?.replacedBy;
-  if (replacedBy) return `${id} is revoked. ATT&CK replaced it by ${replacedBy}, which is not suggested`;
-  return `${id} is ${deprecated.has(id) ? "deprecated" : "not in ATT&CK"}`;
+  if (replacedBy) return `${shown(id)} is revoked. ATT&CK replaced it by ${replacedBy}, which is not suggested`;
+  return `${shown(id)} is ${deprecated.has(id) ? "deprecated" : "not in ATT&CK"}`;
 }
 
 // --- The command ------------------------------------------------------------
@@ -112,27 +116,33 @@ interface Result {
 }
 
 function suggestions(options: SuggestOptions): Result {
-  const { documents, unread } = readRules(options.paths);
   const known = knownLinks();
   const entries = new Map<string, MappingEntry>();
+  /** The rules of each entry, to leave out copies. */
+  const kept = new Set<string>();
   const result: Result = {
-    rulesRead: documents.length,
+    rulesRead: 0,
     entries: [],
-    unread: unread.map(({ file, reason }) => `${file} ${reason}`),
+    unread: [],
     skippedRules: [],
     skippedTechniques: [],
     alreadyLinked: new Map(),
   };
 
-  for (const document of documents) {
+  function addRule(document: RuleDocument): void {
+    result.rulesRead++;
     const source = sourceOf(document, options);
-    const label = `${document.file} (${source.title.slice(0, MAX_TEXT)})`;
+    const label = `${document.file} (${shown(source.title)})`;
     const skip = (reason: string) => result.skippedRules.push(`${label}: ${reason}`);
 
     const tagged = techniqueTags(document.rule);
     if (tagged.length === 0) {
       skip("no tag of an ATT&CK technique");
-      continue;
+      return;
+    }
+    if (tagged.length > MAX_TAGS) {
+      skip(`this kind of rule is not supported: it has more than ${MAX_TAGS} techniques`);
+      return;
     }
     const techniques = tagged.filter((id) => {
       const problem = techniqueProblem(id);
@@ -159,14 +169,18 @@ function suggestions(options: SuggestOptions): Result {
       return;
     }
     const rule: SigmaSource = { ...source, ...(selected.notes.length > 0 && { notes: selected.notes }) };
+    const copy = JSON.stringify([key, rule]);
+    if (kept.has(copy)) return;
+    kept.add(copy);
     const entry = entries.get(key);
     if (!entry) {
       entries.set(key, { source: SOURCE, event, technique, reason: "", reference: rule.reference, reviewed: false, sigmaRules: [rule] });
-    } else if (!entry.sigmaRules!.some((other) => JSON.stringify(other) === JSON.stringify(rule))) {
+    } else {
       entry.sigmaRules!.push(rule);
     }
   }
 
+  result.unread = readRules(options.paths, addRule).map(({ file, reason }) => `${file} ${reason}`);
   result.entries = [...entries.values()];
   return result;
 }
@@ -184,12 +198,14 @@ function checkOptions({ paths, out, license, rulesUrl }: SuggestOptions): void {
       throw new Error("--rules-url needs an address with https: or http:, without a user name, password, query or fragment.");
     }
     if (paths.length > 1) throw new Error("--rules-url is the address of one folder. Name only one path with it.");
+    // The address of a rule is made from its path below the folder.
+    if (statSync(paths[0], { throwIfNoEntry: false })?.isFile()) throw new Error("--rules-url is the address of a folder. Name the folder and not a file in it.");
   }
   if (exists(out)) throw new Error(existsMessage(out));
 }
 
 /** Writes a new file completely, or not at all. */
-function writeNew(file: string, text: string): void {
+export function writeNew(file: string, text: string): void {
   let handle: number;
   try {
     // Fails when the file exists, also when it appeared in the meantime.
@@ -214,17 +230,24 @@ function commonLicense(entries: MappingEntry[]): string {
   return licenses.size === 1 ? [...licenses][0] : "See each entry";
 }
 
+/** A pack as JSON, with hidden characters written as \uXXXX, so that the reviewer sees them. */
+const jsonOf = (pack: MappingPack) =>
+  JSON.stringify(pack, null, 2).replace(HIDDEN, (character) =>
+    // The only control character that JSON.stringify leaves is its own line break.
+    character === "\n" ? character : [...Array(character.length).keys()].map((i) => `\\u${character.charCodeAt(i).toString(16).padStart(4, "0")}`).join(""),
+  );
+
 /** Writes the file and prints the lists, or throws and changes nothing. */
 export function suggest(options: SuggestOptions, print: (line: string) => void): void {
   checkOptions(options);
   const { rulesRead, entries, unread, skippedRules, skippedTechniques, alreadyLinked } = suggestions(options);
   if (entries.length > 0) {
     const pack: MappingPack = { description: DESCRIPTION, license: commonLicense(entries), entries };
-    writeNew(options.out, `${JSON.stringify(pack, null, 2)}\n`);
+    writeNew(options.out, `${jsonOf(pack)}\n`);
   }
 
   // Text of a rule or a file name could steer the terminal.
-  const printClean = (line: string) => print(line.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " "));
+  const printClean = (line: string) => print(line.replace(HIDDEN, " "));
   const lists: [title: string, lines: string[]][] = [
     ["Files that were not read, or only in part", unread],
     ["Rules that were skipped", skippedRules],

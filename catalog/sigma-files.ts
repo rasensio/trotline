@@ -9,6 +9,7 @@
 import { readdirSync, readFileSync, realpathSync, statSync, type Stats } from "node:fs";
 import { basename, join } from "node:path";
 import { isScalar, parseAllDocuments, visit, type Document } from "yaml";
+import { shown } from "./sigma-rule.js";
 
 /** The largest file that is read. README.md names it. A published rule has a few KB. */
 export const MAX_FILE_KB = 256;
@@ -44,7 +45,7 @@ function readProblem(error: unknown): string {
 }
 
 /** The first line of a message of the parser. The others show a part of the file. */
-const firstLine = (error: unknown) => (error as Error).message.split("\n")[0].replace(/:$/, "");
+const firstLine = (error: unknown) => shown((error as Error).message.split("\n")[0].replace(/:$/, ""));
 
 /** Whether a map of the document has the same key twice. The parser's own check takes too long for many keys. */
 function repeatsKey(document: Document): boolean {
@@ -133,9 +134,11 @@ function filesIn(folder: string, path: string, unread: UnreadFile[]): FoundFile[
     });
 }
 
-/** Reads the rules in these files and folders. A file that is reached twice is read once. */
-export function readRules(paths: string[]): { documents: RuleDocument[]; unread: UnreadFile[] } {
-  const documents: RuleDocument[] = [];
+/**
+ * Reads the rules in these files and folders, and returns what was not read. A file that is reached twice is read once.
+ * `use` gets each rule before the next file is read, so that only one file is in memory.
+ */
+export function readRules(paths: string[], use: (document: RuleDocument) => void): UnreadFile[] {
   const unread: UnreadFile[] = [];
   const read = new Set<string>();
   for (const named of paths) {
@@ -158,9 +161,9 @@ export function readRules(paths: string[]): { documents: RuleDocument[]; unread:
       if (read.has(real)) continue;
       read.add(real);
       const { rules, problem } = rulesIn(file);
-      documents.push(...rules.map((rule) => ({ file, path, rule })));
+      for (const rule of rules) use({ file, path, rule });
       if (problem) unread.push({ file, reason: problem });
     }
   }
-  return { documents, unread };
+  return unread;
 }

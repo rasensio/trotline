@@ -51,6 +51,8 @@ export function packProblems(
     }
     // Lookups do not use such an entry, and nobody would notice why.
     if (entry !== null && "reviewed" in entry && typeof entry.reviewed !== "boolean") report("reviewed is neither true nor false");
+    // Only a link from a Sigma rule needs a review. Without its rules it has lost its attribution.
+    if (entry?.reviewed === true && !fromSigma) report("is marked as reviewed and names no Sigma rule. Put sigmaRules back, or remove reviewed when it is not from a Sigma rule");
     if (fromSigma) ruleProblems(entry.sigmaRules).forEach(report);
 
     if (isText(technique) && !active.has(technique) && !awsOnly.has(technique)) {

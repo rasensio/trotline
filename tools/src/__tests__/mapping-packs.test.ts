@@ -62,11 +62,10 @@ describe("every pack in catalog/", () => {
 });
 
 describe("the repository", () => {
-  it(`holds no Sigma rule outside the made-up ones of the tests, and no link from one (${sigma(24)})`, () => {
-    expect(packs.flatMap(([, { entries }]) => entries).filter((entry) => "sigmaRules" in entry || "reviewed" in entry)).toEqual([]);
+  // A pack with links from rules may be added later. The checks above hold for it.
+  it(`holds no Sigma rule outside the made-up ones of the tests (${sigma(24)})`, () => {
     const files = readdirSync(CATALOG, { recursive: true, encoding: "utf8" });
     expect(files.filter((file) => /\.ya?ml$/i.test(file))).toEqual([]);
-    expect(read("NOTICE")).not.toContain("Detection Rule License");
   });
 });
 
@@ -149,7 +148,7 @@ describe("the documents", () => {
     const [, text] = read("catalog/README.md").match(/```text\n(Detection Rule License[\s\S]*?)```/)!;
     const pack: MappingPack = { description: "", license: "DRL-1.1", entries: [{ ...aws.entries[0], sigmaRules: [] }] };
     expect(noticeProblems("packs/aws-sigma.json", pack, `${read("NOTICE")}\n\n${text}`)).toEqual([]);
-    expect(noticeProblems("packs/aws-sigma.json", pack, read("NOTICE"))).toHaveLength(1);
+    expect(noticeProblems("packs/aws-sigma.json", pack, "")).toHaveLength(1);
   });
 
   it.each(["catalog/README.md", "README.md", "docs/ARCHITECTURE.md", "docs/ocsf-aws-mapping.md"])(`say in %s where the links are, and what the new parts of an answer mean (${ac(16)})`, (file) => {
@@ -271,6 +270,20 @@ describe("the check of links from Sigma rules", () => {
     for (const change of [{}, { reviewed: true, reason: "Made up." }]) {
       expect(checked({ ...change, sigmaRules: [{ ...rule, license }] })).toEqual([problem("Sigma rule 1 states no licence")]);
     }
+  });
+
+  it(`finds a reviewed link that has lost its rules (${sigma(23)}, code-review F6)`, () => {
+    const { sigmaRules: _, ...lost } = link;
+    expect(problemsOf({ entries: [{ ...lost, reviewed: true, reason: "Made up." }] })).toEqual([problem("is marked as reviewed and names no Sigma rule. Put sigmaRules back, or remove reviewed when it is not from a Sigma rule")]);
+  });
+
+  it(`accepts a reviewed pack that was put into use as README.md says (${sigma(19, 22, 23)}, code-review F5)`, () => {
+    const [, text] = read("catalog/README.md").match(/```text\n(Detection Rule License[\s\S]*?)```/)!;
+    const event = "example:MadeUp"; // in no other pack
+    const pack: MappingPack = { description: "", license: "DRL-1.1", entries: [{ ...link, event, reviewed: true, reason: "Made up." }] };
+    expect(packProblems("packs/aws-sigma.json", pack, loadCatalog())).toEqual([]);
+    expect(repeatedLinks([["packs/aws.json", aws], ["packs/aws-sigma.json", pack]])).toEqual([]);
+    expect(noticeProblems("packs/aws-sigma.json", pack, `${read("NOTICE")}\n\n${text}`)).toEqual([]);
   });
 
   it(`finds a link that two packs have, and names both (${sigma(22)})`, () => {

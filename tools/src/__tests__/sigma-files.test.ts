@@ -9,7 +9,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, wr
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { MAX_FILE_KB, readRules } from "../../../catalog/sigma-files.js";
+import { MAX_FILE_KB, readRules, type RuleDocument } from "../../../catalog/sigma-files.js";
 import { read } from "./imports.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-sigma-import/AC-${n}`).join(", ");
@@ -26,10 +26,16 @@ const write = (name: string, content: string | Buffer) => {
   writeFileSync(join(folder, name), content);
   return join(folder, name);
 };
-const titles = (paths: string[]) => readRules(paths).documents.map(({ rule }) => rule.get("title"));
+/** All rules at once. The command takes them one by one. */
+function readAll(paths: string[]) {
+  const documents: RuleDocument[] = [];
+  const unread = readRules(paths, (document) => documents.push(document));
+  return { documents, unread };
+}
+const titles = (paths: string[]) => readAll(paths).documents.map(({ rule }) => rule.get("title"));
 /** Why the only file here is refused. No rule is read from it. */
 function refusal(content: string | Buffer): string {
-  const { documents, unread } = readRules([write("rule.yml", content)]);
+  const { documents, unread } = readAll([write("rule.yml", content)]);
   expect(documents).toEqual([]);
   expect(unread).toHaveLength(1);
   return unread[0].reason;
@@ -38,7 +44,7 @@ function refusal(content: string | Buffer): string {
 describe("the files that are read", () => {
   it(`are those ending in .yml or .yaml in a folder and below it, in one order (${ac(17)})`, () => {
     for (const name of ["b.yml", "a/z.yaml", "a/B.yml", "a/a.YML", "Z.yml", "notes.md", "rule.yml.txt"]) write(name, rule(name));
-    const { documents, unread } = readRules([folder]);
+    const { documents, unread } = readAll([folder]);
     expect(documents.map(({ path }) => path)).toEqual(["Z.yml", "a/B.yml", "a/a.YML", "a/z.yaml", "b.yml"]);
     expect(documents.map(({ file }) => relative(folder, file))).toEqual(["Z.yml", "a/B.yml", "a/a.YML", "a/z.yaml", "b.yml"]);
     expect(unread).toEqual([]);
@@ -47,7 +53,19 @@ describe("the files that are read", () => {
   it("are read once, and a file that is named has any ending", () => {
     const file = write("a/rule.txt", rule("One"));
     write("a/two.yml", rule("Two"));
-    expect(readRules([file, join(folder, "a"), join(folder, "a", "two.yml"), file]).documents.map(({ path }) => path)).toEqual(["rule.txt", "two.yml"]);
+    expect(readAll([file, join(folder, "a"), join(folder, "a", "two.yml"), file]).documents.map(({ path }) => path)).toEqual(["rule.txt", "two.yml"]);
+  });
+
+  it("are read one after the other, so that only one is in memory (code-review F3)", () => {
+    const first = write("a.yml", rule("One"));
+    const second = write("b.yml", rule("Two"));
+    const seen: string[] = [];
+    const unread = readRules([first, second], ({ path }) => {
+      seen.push(path);
+      if (path === "a.yml") rmSync(second);
+    });
+    expect(seen).toEqual(["a.yml"]);
+    expect(unread).toEqual([{ file: second, reason: "cannot be read: it does not exist" }]);
   });
 
   it("can hold several rules, and empty documents between them", () => {
@@ -59,7 +77,7 @@ describe("the files that are read", () => {
     mkdirSync(join(folder, "rules"));
     symlinkSync(join(folder, "outside"), join(folder, "rules", "folder"));
     symlinkSync(join(folder, "outside", "secret.yml"), join(folder, "rules", "link.yml"));
-    const { documents, unread } = readRules([join(folder, "rules")]);
+    const { documents, unread } = readAll([join(folder, "rules")]);
     expect(documents).toEqual([]);
     expect(unread).toEqual(["folder", "link.yml"].map((name) => ({ file: join(folder, "rules", name), reason: "is a symbolic link, which is not followed" })));
     expect(titles([join(folder, "rules", "link.yml")])).toEqual(["Outside"]);
@@ -72,7 +90,7 @@ describe("a file that is not read", () => {
     write("b.yml", rule("Good"));
     write("c.yml", "just: a map");
     const missing = join(folder, "missing.yml");
-    const { documents, unread } = readRules([missing, folder]);
+    const { documents, unread } = readAll([missing, folder]);
     expect(documents.map(({ path }) => path)).toEqual(["b.yml"]);
     expect(unread).toEqual([
       { file: missing, reason: "cannot be read: it does not exist" },
@@ -85,7 +103,7 @@ describe("a file that is not read", () => {
     chmodSync(write("closed.yml", rule("Closed")), 0);
     mkdirSync(join(folder, "closed"));
     chmodSync(join(folder, "closed"), 0);
-    const { unread } = readRules([folder]);
+    const { unread } = readAll([folder]);
     chmodSync(join(folder, "closed"), 0o700);
     expect(unread.map(({ reason }) => reason)).toEqual(Array(2).fill("cannot be read: there is no permission to read it"));
   });
@@ -95,7 +113,7 @@ describe("a file that is not read", () => {
     write("open.yml", rule("Open"));
     chmodSync(join(folder, "locked"), 0o400);
     try {
-      const { documents, unread } = readRules([folder]);
+      const { documents, unread } = readAll([folder]);
       expect(documents.map(({ path }) => path)).toEqual(["open.yml"]);
       expect(unread).toEqual([{ file: join(folder, "locked", "closed.yml"), reason: "cannot be read: there is no permission to read it" }]);
     } finally {
@@ -106,7 +124,7 @@ describe("a file that is not read", () => {
   it(`is no regular file (${ac(15)})`, () => {
     const pipe = join(folder, "pipe.yml");
     expect(spawnSync("mkfifo", [pipe]).status).toBe(0);
-    expect(readRules([pipe]).unread).toEqual([{ file: pipe, reason: "cannot be read: it is not a regular file" }]);
+    expect(readAll([pipe]).unread).toEqual([{ file: pipe, reason: "cannot be read: it is not a regular file" }]);
   });
 
   it.each([
@@ -128,7 +146,7 @@ describe("a file that is not read", () => {
 
   it(`is named beside the rules that it does hold (${ac(13)})`, () => {
     const file = write("mixed.yml", `${rule("One")}---\nother: x\n---\njust text\n`);
-    const { documents, unread } = readRules([file]);
+    const { documents, unread } = readAll([file]);
     expect(documents).toHaveLength(1);
     expect(unread).toEqual([{ file, reason: "has 3 documents, of which 2 are not a Sigma rule" }]);
   });
@@ -159,7 +177,7 @@ describe("a hostile file (20261227-sigma-import/AC-15)", () => {
 
   it("changes no object, and makes none from a tag", () => {
     const text = rule("Tags", '__proto__: {polluted: "yes"}\nconstructor: {prototype: {polluted: "yes"}}\nnumber: !!int 3\ndate: 2026-01-01\nbinary: !!binary aGk=\ncode: !!js/function "x"\nset: !!set {a, b}\n');
-    const { documents } = readRules([write("rule.yml", text)]);
+    const { documents } = readAll([write("rule.yml", text)]);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     const read = documents[0].rule;
     expect(Object.getPrototypeOf(read)).toBe(Map.prototype);

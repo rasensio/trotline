@@ -6,15 +6,18 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { cpSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { CALLS } from "../../tools/src/__tests__/classes.js";
 import { compileCopy, ROOT } from "../../tools/src/__tests__/compiled-server.js";
 import { runQueries } from "../reference-results.js";
 import type { BundleName, ReferenceQuery } from "../reference-queries.js";
 
 const FROZEN = "evaluation/before-neutral-names";
+
+// The old answers have only the links of the AWS pack. Another pack may link more (code-review F5).
+vi.mock("../../catalog/packs.js", () => ({ PACKS: ["aws.json"] }));
 
 interface Group {
   key: string;
@@ -139,6 +142,7 @@ describe("the tour", () => {
   beforeAll(() => {
     copy = compileCopy("trotline-tour");
     cpSync(join(ROOT, "demo"), join(copy, "demo"), { recursive: true });
+    writeFileSync(join(copy, "dist/catalog/packs.js"), 'export const PACKS = ["aws.json"];\n');
   });
   afterAll(() => rmSync(copy, { recursive: true, force: true }));
 

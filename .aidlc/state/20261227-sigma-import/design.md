@@ -239,7 +239,7 @@ All rules are written for this project, with made-up IDs and authors, in `tools/
 |---|---|
 | A complex condition is read wrongly | Tests for each row of the tables in section 2. Forms that are not known are skipped, not guessed |
 | The package gets an advisory later | It is a development dependency with an exact version, only one file imports it, and it can be replaced there |
-| A reviewed entry loses its `sigmaRules` by hand, and so its attribution | `README.md` says to keep them. A test cannot see what was removed |
+| A reviewed entry loses its `sigmaRules` by hand, and so its attribution | `README.md` says to keep them. `npm test` finds a reviewed entry without them. It cannot see it when the mark was removed too |
 | Two names for one event of a service that is not in the table | The link is suggested although a pack has it, and the reviewer sees it. The table gets a line |
 
 ## Open decisions

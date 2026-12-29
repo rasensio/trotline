@@ -77,7 +77,7 @@ npm run catalog:suggest -- ../sigma/rules/cloud/aws/cloudtrail --out aws-sigma.j
 | `<file or folder>...` | Yes | The rule files. In a folder, all files ending in `.yml` or `.yaml` are read, also those in its subfolders |
 | `--out <file>` | Yes | The file to write. It must not exist, so that no reviewed work is overwritten |
 | `--license <id>` | No | The licence of the rule set, for the rules that state none themselves. Without it such an entry says `not stated`. The command does not guess a licence, so look it up |
-| `--rules-url <address>` | No | The address of the folder that you name, such as `https://github.com/SigmaHQ/sigma/blob/<commit>/rules/cloud/aws/cloudtrail`. Each entry then refers to the page of its rule, and otherwise to the rule's ID. It needs exactly one path |
+| `--rules-url <address>` | No | The address of the folder that you name, such as `https://github.com/SigmaHQ/sigma/blob/<commit>/rules/cloud/aws/cloudtrail`. Each entry then refers to the page of its rule, and otherwise to the rule's ID. It needs exactly one path, which is a folder |
 
 The command only reads the files that you name. It uses no network and downloads no rules, and the tool
 server cannot start it. The same rules, arguments and packs always give the same file.
@@ -98,7 +98,7 @@ numbers:
   name together with its service. Patterns such as `Delete*` are not resolved. An event that the rule only
   excludes is not suggested.
 - **A kind of rule** that is not supported: correlations, filters, conditions that count events, and
-  rules far larger than usual.
+  rules far larger than usual or with more than 100 techniques.
 - **A technique** that is revoked, deprecated or not in ATT&CK. For a revoked one, the list names the
   technique that replaced it. The other techniques of the rule are still suggested.
 
@@ -124,8 +124,11 @@ Then put the file into use:
 2. Add `aws-sigma.json` to the list in [`packs.ts`](./packs.ts).
 3. Add the text below to [NOTICE](../NOTICE).
 4. Run `npm test`. It fails when an entry that is marked as reviewed has no reason, when a rule states no
-   licence, and when `NOTICE` does not name the file. An entry that is not reviewed may stay in the file.
+   licence, when a reviewed entry has lost its `sigmaRules`, and when `NOTICE` does not name the file. An entry that is not reviewed may stay in the file.
    It is checked too, but no lookup uses it.
+5. When `npm test` says that stored answers of `catalog_lookup` changed, a new link is for an event of the
+   sample incidents. Rewrite them with `npm run reference:update`, and
+   [review the difference](../evaluation/README.md#reference-results).
 
 The rules of the public collection SigmaHQ are under the Detection Rule License (DRL) 1.1. It asks you to
 keep the author, a link to the rule or rule set where practicable, and a note of the licence. The entries

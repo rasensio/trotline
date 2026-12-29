@@ -31,13 +31,13 @@ On 2026-12-29, on macOS with Node 24.15.0.
 
 None changes a criterion.
 
-- **Repeated keys are found by our own check.** The design measured at most half a second for a file of 256 KB. A file with 32,000 keys took the parser 12.7 seconds, because it compares each key with all others. `sigma-files.ts` turns that check off and makes its own, and the file then takes less than a second. The slowest file found now, with thousands of anchors, takes about 2.4 seconds.
-- **More limits against hostile rules:** 1,000 words in the conditions of a rule, 1,000 events, 1,000 links, and 1,000 characters for a text such as the author. A rule above them is listed as skipped.
+- **Repeated keys are found by our own check.** The design measured at most half a second for a file of 256 KB. A file with 32,000 keys took the parser 12.7 seconds, because it compares each key with all others. `sigma-files.ts` turns that check off and makes its own, and the file then takes less than a second. Of the hostile files of 256 KB that were tried in review, the slowest took 1.6 seconds. It has thousands of anchors and aliases.
+- **More limits against hostile rules:** 1,000 words in the conditions of a rule, 1,000 events, 1,000 links, and 1,000 characters for a text such as the author. Review added two: a limit for the work on one rule, because a rule of 21 KB could use all memory, and 100 techniques for a rule. A rule above any of them is listed as skipped.
 - **The parser's option `resolveKnownTags` is off.** With the `failsafe` schema alone, `!!binary` and `!!set` still made objects.
 - **A condition that names a missing part** is listed under the skipped rules, with the reason "not a Sigma rule". The design has it as a fault of the file.
 - **Messages of the pack check name the path in `catalog/`,** such as `packs/aws-sigma.json`, because the tests already call packs so.
 - **An author that is a list of names** is kept as one text, so that no author is lost.
-- **An existing test changed:** `unchanged-behaviour.test.ts` holds the list of development packages, and now has `yaml` in it. The design says that existing tests stay as they are.
+- **An existing test changed:** `unchanged-behaviour.test.ts` holds the list of development packages, and now has `yaml` in it. The design says that existing tests stay as they are. In review, `catalog-lookup.test.ts` and `before-neutral-names.test.ts` were fixed to the AWS pack, because they compare with old answers and would fail for every added pack.
 
 ## What to know when reviewing
 

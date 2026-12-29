@@ -28,6 +28,10 @@ const NOTES = {
 const MAX_LEVELS = 50;
 /** Ways to match a rule, parts of a condition, and events of a rule. Far above what a real rule has. */
 const MAX_PARTS = 1000;
+/** Work for one rule: the values, exclusions and characters that are looked at. A small rule can repeat its parts very often. */
+const MAX_WORK = 100_000;
+/** The longest text of a rule in a printed line. */
+const MAX_SHOWN = 200;
 
 /** Why a rule gives no events. */
 class Skip extends Error {}
@@ -52,6 +56,17 @@ interface Alternative extends Limits {
 const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
 const textOf = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
+/** A text of a rule for a printed line, which it cannot make very long. */
+export const shown = (text: string): string => (text.length > MAX_SHOWN ? `${text.slice(0, MAX_SHOWN)}…` : text);
+
+/** The work for the rule that is being read. eventsOfRule() starts it again for each rule. */
+let work = 0;
+function spend(amount: number): void {
+  work += amount;
+  if (work > MAX_WORK) throw notSupported("its condition is too large");
+}
+const sizeOf = ({ services, names, excluded }: Alternative) => 1 + (services?.size ?? 0) + (names?.size ?? 0) + excluded.length;
+
 /** The IDs of the techniques that the tags name, in capitals, each once. A tag of a tactic is none. */
 export function techniqueTags(rule: Map<unknown, unknown>): string[] {
   const ids = listOf(rule.get("tags")).flatMap((tag) => /^attack\.(t\d.*)$/i.exec(textOf(tag))?.[1].toUpperCase() ?? []);
@@ -75,6 +90,7 @@ function fieldAlternatives(field: unknown, value: unknown): Alternative[] {
 
   const values: Values = new Map();
   const others: Alternative[] = [];
+  spend(listOf(value).length);
   for (const item of listOf(value)) {
     const read = exact.read(item);
     if (read === undefined) others.push(anyEvent());
@@ -95,6 +111,7 @@ function both(left: Alternative[], right: Alternative[]): Alternative[] {
   if (left.length * right.length > MAX_PARTS) throw notSupported("its condition is too large");
   return left.flatMap((a) =>
     right.flatMap((b) => {
+      spend(sizeOf(a) + sizeOf(b));
       const services = common(a.services, b.services);
       const names = common(a.names, b.names);
       if (services === "nothing" || names === "nothing") return [];
@@ -105,6 +122,7 @@ function both(left: Alternative[], right: Alternative[]): Alternative[] {
 
 function either(parts: Alternative[][]): Alternative[] {
   const all = parts.flat();
+  spend(all.length);
   if (all.length > MAX_PARTS) throw notSupported("its condition is too large");
   return all;
 }
@@ -124,6 +142,7 @@ function selectionAlternatives(selection: unknown): Alternative[] {
 
 /** What is left when none of these match. */
 function noneOf(alternatives: Alternative[]): Alternative[] {
+  spend(alternatives.length);
   // With a further condition, the event can still match.
   const excluded = alternatives.filter(({ more }) => !more).map(({ services, names }) => ({ services, names }));
   return [{ more: alternatives.some(({ more }) => more), excluded }];
@@ -164,8 +183,9 @@ function evaluate(tokens: string[], selections: Map<string, Alternative[]>): Alt
     if (pattern === undefined || pattern === "(" || pattern === ")") throw unreadable();
     // Sigma leaves names with "_" at the start out of `them`.
     const them = pattern.toLowerCase() === "them";
+    spend(selections.size * pattern.length);
     const names = [...selections.keys()].filter((name) => (them ? !name.startsWith("_") : fits(name, pattern)));
-    if (names.length === 0) throw notSigma(`its condition names "${pattern}", which is not in detection`);
+    if (names.length === 0) throw notSigma(`its condition names "${shown(pattern)}", which is not in detection`);
     if (names.length > MAX_PARTS) throw notSupported("its condition is too large");
     const parts = names.map((name) => selected(name, negated));
     return all !== negated ? parts.reduce(both) : either(parts);
@@ -185,11 +205,11 @@ function evaluate(tokens: string[], selections: Map<string, Alternative[]>): Alt
       const word = token.toLowerCase();
       if (word === "all") return several(true, negated);
       if (word === "1" || word === "any") return several(false, negated);
-      throw notSupported(`its condition has "${token} of"`);
+      throw notSupported(`its condition has "${shown(token)} of"`);
     }
     if (selections.has(token)) return selected(token, negated);
     if (["and", "or", ")"].includes(token.toLowerCase())) throw unreadable();
-    throw notSigma(`its condition names "${token}", which is not in detection`);
+    throw notSigma(`its condition names "${shown(token)}", which is not in detection`);
   }
 
   /** Parts that are joined with a word. When it is negated, "and" becomes "or" and the other way round. */
@@ -221,6 +241,7 @@ function eventsOf(alternatives: Alternative[]): SelectedEvent[] {
     if (pairs > MAX_PARTS) throw notSupported("it names too many events");
     for (const service of services.keys()) {
       for (const [key, name] of names) {
+        spend(1 + alternative.excluded.length);
         if (isExcluded(alternative, service, key)) continue;
         const event = selecting.get(`${service}:${key}`);
         if (event) event.by.push(alternative);
@@ -241,6 +262,7 @@ function eventsOf(alternatives: Alternative[]): SelectedEvent[] {
 }
 
 function eventsOfRule(rule: Map<unknown, unknown>): SelectedEvent[] {
+  work = 0;
   if (rule.has("correlation")) throw notSupported("it is a correlation");
   if (rule.has("filter")) throw notSupported("it is a filter for other rules");
   const detection = rule.get("detection");

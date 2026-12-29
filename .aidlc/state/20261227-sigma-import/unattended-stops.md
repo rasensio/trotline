@@ -135,3 +135,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and earlier deployment records say that this project does not write them. To switch, say where posts belong and add one.
+
+## 18. Two older tests load only the AWS pack — frozen-tests-aws-only
+
+**Source:** `design.md`, section 6; code-review F5
+**Instruction:** "Existing tests and stored results | Unchanged: AC-25 to AC-27"
+**Decided:** `catalog-lookup.test.ts` and `before-neutral-names.test.ts` now load `aws.json` and no other pack. What they compare did not change.
+**Type:** deviation
+**Why:** they compare with answers from before the packs, so they failed as soon as somebody added a reviewed pack as `catalog/README.md` says. To switch, remove the lines with `PACKS` and store new answers with each new pack.

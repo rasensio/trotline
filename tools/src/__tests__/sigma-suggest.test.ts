@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
-import { readArguments, suggest, type SuggestOptions } from "../../../catalog/suggest.js";
+import { readArguments, suggest, writeNew, type SuggestOptions } from "../../../catalog/suggest.js";
 import type { MappingPack } from "../../../catalog/types.js";
 import { packProblems } from "./check-packs.js";
 import { reachedFrom, read } from "./imports.js";
@@ -201,6 +201,13 @@ describe("an output file that exists (20261227-sigma-import/AC-14)", () => {
     expect(readFileSync(out, "utf8")).toBe("reviewed work");
   });
 
+  it("is not changed either when it appears while the rules are read (code-review F8)", () => {
+    // The first check has passed then, so only the way in which the file is opened protects it.
+    writeFileSync(out, "reviewed work");
+    expect(() => writeNew(out, "suggestions")).toThrow(`${out} exists. Name a new file, so that no reviewed work is lost. Nothing was changed.`);
+    expect(readFileSync(out, "utf8")).toBe("reviewed work");
+  });
+
   it("can be a link to nothing, which is not followed", () => {
     symlinkSync(join(folder, "elsewhere.json"), out);
     expect(() => run()).toThrow(/exists/);
@@ -227,6 +234,7 @@ describe("the arguments", () => {
     ["no output file", { out: "" }, /--out/],
     ["an empty licence", { license: " " }, /--license/],
     ["two paths with an address", { paths: ["a", "b"], rulesUrl: "https://example.com" }, /only one path/],
+    ["the address with a file instead of a folder (code-review F7)", { paths: [join(RULES, "known.yml")], rulesUrl: "https://example.com" }, /^--rules-url is the address of a folder/],
     ...["example.com", "file:///etc", "javascript:alert(1)", "https://user:secret@example.com", "https://example.com/?a=b", "https://example.com/#", "https://exam ple.com"].map(
       (rulesUrl): [string, Partial<SuggestOptions>, RegExp] => [`the address ${rulesUrl}`, { rulesUrl }, /^--rules-url needs an address/],
     ),
@@ -246,6 +254,16 @@ describe("rule files as data (20261227-sigma-import/AC-15)", () => {
     expect(readdirSync(folder).sort()).toEqual(["rules", "suggested.json"]);
   });
 
+  it("show hidden characters in the file that the reviewer reads (code-review F2)", () => {
+    const title = "Good \u202e\u009b2J\u007f\u2028\u{e0041} rule";
+    rule("a.yml", { title: JSON.stringify(title) });
+    run({ paths: [join(folder, "rules")] });
+    const text = readFileSync(out, "utf8");
+    expect(text.replaceAll("\n", "")).not.toMatch(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u);
+    expect(text).toContain(String.raw`"title": "Good \u202e\u009b2J\u007f\u2028\udb40\udc41 rule"`);
+    expect(written().entries[0].sigmaRules![0].title).toBe(title);
+  });
+
   it("change no object through a name", () => {
     rule("a.yml", { ["__proto__"]: "{polluted: 1}", detection: "{__proto__: {eventSource: iam.amazonaws.com, eventName: constructor}, condition: __proto__}" });
     run({ paths: [join(folder, "rules")] });
@@ -262,6 +280,17 @@ describe("rule files as data (20261227-sigma-import/AC-15)", () => {
       "this kind of rule is not supported: it has more than 1000 links",
       "its ID, title, author, licence or path has more than 1000 characters",
     ]);
+  });
+
+  it("cannot make the printed lists very large (code-review F3)", () => {
+    const tags = (n: number) => `[attack.t1078, ${Array.from({ length: n - 1 }, (_, i) => `attack.t1${i}x`).join(", ")}]`;
+    rule("a.yml", { title: "T".repeat(5000), tags: tags(100) });
+    rule("b.yml", { tags: tags(101) });
+    rule("c.yml", { tags: `[attack.t1${"x".repeat(100_000)}]` });
+    const lines = run({ paths: [join(folder, "rules")] });
+    expect(listed(lines, "Techniques that were skipped")).toHaveLength(100);
+    expect(listed(lines, "Rules that were skipped")).toContainEqual(expect.stringMatching(/b\.yml \(b\.yml\): this kind of rule is not supported: it has more than 100 techniques$/));
+    for (const line of lines) expect(line.length).toBeLessThan(700);
   });
 
   it("cannot make the output large with a long event name", () => {

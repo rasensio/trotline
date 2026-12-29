@@ -222,8 +222,40 @@ describe("a rule that is made to take long (20261227-sigma-import/AC-15)", () =>
     expect(events({ selection: { eventSource: [IAM, TRAIL], eventName: names }, condition: "selection" })).toBe("this kind of rule is not supported: it names too many events");
   });
 
+  it("is refused when a small rule repeats what it rules out very often (code-review F1)", () => {
+    // Such a rule of 21 KB used all memory. An alias repeats a list without making the file larger.
+    const list = Array(1000).fill({ eventName: "a" });
+    const filters = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`f${i}`, list]));
+    const none = "not 1 of f*";
+    const names = Array.from({ length: 1000 }, (_, i) => `Event${i}`);
+    const before = process.cpuUsage();
+    for (const condition of [`${repeat(none, 99, " and ")} and (${repeat(none, 99, " or ")})`, `selection and ${repeat(none, 190, " and ")}`]) {
+      expect(events({ ...filters, selection: iam(...names), condition })).toBe(TOO_LARGE);
+    }
+    // Many names, compared again for each word.
+    expect(events({ a: Array(100).fill(iam(...names)), condition: repeat("a", 2, " and ") })).toBe(TOO_LARGE);
+    expect(events({ a: Array(100).fill(iam(...names)), b: iam(...names), condition: `a and ${repeat("b", 490, " and ")}` })).toBe(TOO_LARGE);
+    expect(process.cpuUsage(before).user / 1e6).toBeLessThan(4);
+  });
+
+  it("does not change what the next rule may use (code-review F1)", () => {
+    const detection = { a: { eventSource: IAM, eventName: Array.from({ length: 900 }, (_, i) => `Event${i}`) }, b: { eventName: "Event1" }, condition: "a and not b" };
+    for (let i = 0; i < 100; i++) expect(events(detection)).toHaveLength(899);
+  });
+
+  it("is not repeated at length in the reason (code-review F3)", () => {
+    const long = "x".repeat(10_000);
+    for (const condition of [long, `1 of ${long}`, `${long} of them`]) {
+      const reason = events({ selection, condition }) as string;
+      expect(reason).toContain(`"${"x".repeat(200)}…`);
+      expect(reason.length).toBeLessThan(300);
+    }
+  });
+
   it("takes no long time for a pattern with many *", () => {
     const name = `${"a".repeat(20_000)}b`;
+    const names = Object.fromEntries(Array.from({ length: 1000 }, (_, i) => [`s${i}`, selection]));
+    expect(events({ ...names, condition: `1 of ${"*a".repeat(5_000)}` })).toBe(TOO_LARGE);
     expect(events({ [name]: selection, condition: `1 of ${"*a".repeat(5_000)}*c` })).toMatch(/^not a Sigma rule: its condition names/);
     expect(events({ [name]: selection, condition: `1 of ${"*a".repeat(5_000)}*b` })).toEqual(["iam:CreateUser"]);
     for (const [pattern, fits] of [["a*a", false], ["*", true], ["a*", true], ["ab*b", false], ["a*b*c", false]] as const) {
