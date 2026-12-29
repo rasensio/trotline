@@ -4,11 +4,13 @@ title: "Generate the technique catalog from official ATT&CK data"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-attack-catalog
 depends_on: [item-20261227-read-only-and-injection-tests]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: [CAT-001, CAT-002, CAT-003, LIC-001]
 milestone: stage-3
 run: autopilot
