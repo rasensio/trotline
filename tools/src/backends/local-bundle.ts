@@ -42,8 +42,10 @@ import type {
   ScopeCount,
   ScopedSource,
   SecurityFinding,
+  SnapshotDescribed,
   SourceDescription,
 } from "../types.js";
+import { get, isFields } from "../aws/fields.js";
 import type { ScopeStatus } from "../scope-policy.js";
 import { levelOf } from "../severity.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
@@ -121,6 +123,11 @@ export const KIND_OF: Record<ResourceType, string> = {
   "data-store": "s3-buckets",
 };
 
+const STATE_FILE = "account-state.json";
+
+/** The records under one key of the snapshot, or undefined when nothing can be read as records. */
+const recordsUnder = (value: unknown): unknown[] | undefined => (Array.isArray(value) ? value : isFields(value) ? Object.values(value) : undefined);
+
 /** Equal scopes become one entry, shown as first written. */
 function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
   const merged = new Map<string, ScopeCount>();
@@ -174,6 +181,8 @@ export class LocalBundleBackend implements EvidenceBackend {
   /** The records of the loaded sources, by ID, with the source that each one is from. */
   private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
   private state: Record<string, unknown> | null = null;
+  /** As it was when the snapshot was loaded. */
+  private statePresence: Presence = "absent";
 
   /** Only tests give other sources. */
   constructor(
@@ -217,7 +226,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async describeSource(source: ScopedSource): Promise<SourceDescription> {
-    if (source === "accountState") return { state: "failed", reason: "The snapshot cannot be described yet." };
+    if (source === "accountState") return this.describeState();
     const { files } = this.sources[source];
     const absentIn = (presence: Presence[]) => {
       const absentFiles = files.filter((_, i) => presence[i] === "absent");
@@ -341,16 +350,57 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   private loadState(): Record<string, unknown> {
     if (this.state) return this.state;
-    const p = join(this.bundleRoot, "account-state.json");
+    const p = join(this.bundleRoot, STATE_FILE);
+    this.statePresence = presenceOf(p);
     if (!existsSync(p)) return (this.state = {});
-    const written = readFileSync(p, "utf-8");
+    let written: string;
+    try {
+      written = readFileSync(p, "utf-8");
+    } catch (error) {
+      throw new FileError(STATE_FILE, error);
+    }
     try {
       this.state = JSON.parse(written) as Record<string, unknown>;
     } catch {
       // The message of the parser quotes the file, so it is not passed on.
-      throw new Error("account-state.json is not valid JSON.");
+      throw new EvidenceError(`${STATE_FILE} is not valid JSON.`);
     }
     return this.state;
+  }
+
+  private async describeState(): Promise<SourceDescription> {
+    try {
+      const state: unknown = this.loadState();
+      if (this.statePresence === "absent") return { state: "absent", absentFiles: [STATE_FILE] };
+      // The other tools treat such a file as one without records.
+      if (this.statePresence instanceof FileError) throw this.statePresence;
+      return { state: "read", content: this.snapshotOf(state), scopes: await this.scopes("accountState") };
+    } catch (error) {
+      return { state: "failed", reason: reasonOf(error) };
+    }
+  }
+
+  /** Throws when a part of the snapshot is not what it has to be. The reason names only keys that this code knows. */
+  private snapshotOf(state: unknown): SnapshotDescribed {
+    if (!isFields(state)) throw new EvidenceError(`${STATE_FILE} is not a JSON object.`);
+    const types: { type: ResourceType; records: number }[] = [];
+    for (const type of RESOURCE_TYPES) {
+      const key = KIND_OF[type];
+      const value = get(state, key);
+      if (value === undefined || value === null) continue;
+      const records = recordsUnder(value);
+      if (!records) throw new EvidenceError(`${STATE_FILE}: "${key}" is neither a list nor an object.`);
+      if (!records.every(isFields)) throw new EvidenceError(`${STATE_FILE}: an item of "${key}" is not an object.`);
+      types.push({ type, records: records.length });
+    }
+    const known = new Set(Object.values(KIND_OF));
+    const others = Object.entries(state).filter(([key]) => !known.has(key));
+    return {
+      kind: "snapshot",
+      records: types.reduce((sum, { records }) => sum + records, 0),
+      types,
+      unknownKind: others.reduce((sum, [, value]) => sum + (recordsUnder(value)?.length ?? 0), 0),
+    };
   }
 
   /** The records of one resource family. */
