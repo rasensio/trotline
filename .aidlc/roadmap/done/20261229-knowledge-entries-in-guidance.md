@@ -3,11 +3,13 @@ id: item-20261229-knowledge-entries-in-guidance
 title: "Name the knowledge entries in the guidance on changing a feature"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-knowledge-entries-in-guidance
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
   - { status: backlog, at: 2026-12-29 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2026-12-29 }
 requirements: []
 milestone: none
 run: autopilot
