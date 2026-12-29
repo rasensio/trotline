@@ -101,3 +101,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 13. A real Claude Code session was run with the laptop's login — real-session
+
+**Source:** `code-complete.md`, "Not checked yet"; `aidlc-testing`, "Security Confirmation"
+**Instruction:** "Use of real credentials or sensitive data"
+**Decided:** ran `adapters/claude-code/start.sh` twice on the synthetic demo bundle, for Phase 1 only. No credential was read, copied or changed.
+**Type:** interpretation
+**Why:** the maintainer allowed checks by hand with the Claude login on this laptop for the autopilot run (2026-12-28). The evidence is made up. The cost was about 0.73 USD.
+
+## 14. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** ran the transition to review and ended the session.
+**Type:** default
+**Why:** the launch prompt names one phase, testing.
