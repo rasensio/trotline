@@ -47,3 +47,19 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 7. A hyphen counts as an empty value in two logs — hyphen-is-empty
+
+**Source:** `requirements.md`, AC-2
+**Instruction:** "Fields that are empty or `null`, and values that the event shows under another name, are not named."
+**Decided:** in S3 access logs and flow logs, a field that holds only `-` is empty, so it is not named in `notShown`.
+**Type:** interpretation
+**Why:** these logs write `-` for a missing value, and the tools already report it as `not provided by source`. No evidence is hidden.
+
+## 8. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.

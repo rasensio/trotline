@@ -1,0 +1,12 @@
+id: cursor-is-position-and-digest
+type: decision
+name: A cursor is a position and a digest
+description: "The cursor of a cut result holds the number of events before the next part and an
+  unkeyed SHA-256 digest of the tool, the filters, the searched evidence and that number. The server
+  stores nothing, and the cursor is the same in every run, so reference results can hold it.
+  Rejected: random cursors in memory, and a secret key."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T14:00:15.724Z
