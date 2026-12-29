@@ -11,5 +11,5 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 - [x] T7: Group all seven classes in `evidence_aggregate`, with the status of each source and the number of events from each one (AC-7, AC-10, AC-11, AC-12, AC-13)
 - [x] T8: Take the vendor names out of every title, description and example of the tools, and add the test that finds a planted one in each place (AC-2)
 - [x] T9: Say in the prompt that one search by actor covers several logs, bring `README.md`, `docs/ARCHITECTURE.md`, `workflow/README.md` and `docs/product/manual.html` up to date, and test that no prompt names something that is gone (AC-20, AC-22)
-- [ ] T10: Check the longest answers over all classes against the limits in the prompt, and that secrets are hidden in the new fields, all tools stay read-only and offline, and old bundles and settings still work (AC-24, AC-25, AC-26)
+- [x] T10: Check the longest answers over all classes against the limits in the prompt, and that secrets are hidden in the new fields, all tools stay read-only and offline, and old bundles and settings still work (AC-24, AC-25, AC-26)
 - [ ] T11: Add searches over all classes to the benchmark, repeat the measurement with 500,000 events and record it in `docs/ARCHITECTURE.md` (AC-27)

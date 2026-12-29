@@ -143,6 +143,20 @@ describe("a secret in the evidence", () => {
     }
   });
 
+  it("is hidden in the fields of every class in one search, and in the groups of all sources (20261227-neutral-tools/AC-25)", async () => {
+    const { events } = await answer(folder, "evidence_search");
+    const hidden = (source: string) => {
+      const { raw, ...event } = events.find((e: Json) => e.source === source && e.operation !== "GetObject");
+      return Object.keys(event).filter((name) => event[name] === TOKEN).sort();
+    };
+    expect(hidden("cloudTrail")).toEqual(["accessKeyId", "actor", "errorCode", "eventCategory", "operation", "recipientAccountId", "region", "service", "sourceIP", "userAgent"]);
+    expect(hidden("s3Access")).toEqual(["actor", "bucket", "errorCode", "httpStatus", "key", "operation", "sourceIP", "userAgent"]);
+    expect(hidden("dns")).toEqual(["queryName", "queryType", "rcode", "region", "sourceIP", "srcInstance"]);
+    expect(hidden("flowLogs")).toEqual(expect.arrayContaining(["action", "dstAddr", "interfaceId", "logStatus", "protocol", "sourceIP"]));
+    const { buckets } = await answer(folder, "evidence_aggregate", { mode: "sourceIP" });
+    expect(buckets).toContainEqual(expect.objectContaining({ key: TOKEN, sources: { cloudTrail: 1, s3Access: 1, dns: 1, flowLogs: 1 } }));
+  });
+
   it("is hidden in a scope too (20261227-typed-scopes/AC-23)", async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       const { scopes, ...rest } = await answer(folder, tool);
