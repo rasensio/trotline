@@ -113,3 +113,54 @@
 - **Issue:** No pack installed. The brief states that no compliance pack is installed, so no compliance check was run, no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F12: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at f7c1e6c
+- **Issue:** Read the whole change again from the merge base against `.aidlc/guidance/secure-defaults.md`. The only trust boundary is still file paths. `testFiles` gives the `include` patterns of the repository's own `vitest.config.ts` (`tools/src/**/*.test.ts` and `evaluation/**/*.test.ts`) to `globSync` with `cwd: ROOT`. No pattern or path comes from a user or the environment. `vitest.config.ts` is loaded with `import()` by a fixed path. The test files are parsed with `noLib` and `noResolve`, `writeFile` of the compiler host does nothing, and no file that is read is run. The message of the guard in `shortLimits` holds only the name of the setting and its value. The diff has no subprocess, query, network call, secret, authentication or deserialization of outside data. `package.json` and the lock file are not in the diff, and `npm audit` at 899b71c reports 0 vulnerabilities. The two commits after 1e1868a that are not review bookkeeping change one knowledge entry (899b71c) and add `code-review.md` (dd4a6ce); neither holds code or a secret. `RUN_LIMIT_MS` on the programs that `start-server.test.ts` starts is unchanged.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: F2, F3, F8 and F9 are confirmed, and nothing new was found [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 1e1868a, 899b71c and dd4a6ce; whole change at f7c1e6c
+- **Issue:** **F2 is confirmed (1e1868a).** `AGENTS.md:24-26` now says that `npm test` "finds one that is written as a number or as a constant of the same file". "What the check does not see" in `code-complete.md` lists every form that F2 names. Each was traced again through `numberOf`, `constant`, `property` and `calledName`, and each gives `undefined` there. The reason for no test holds: for this finding the commit changes words only.
+
+  **F3 is confirmed (1e1868a).** The test that fixed `[120_000, 120_000, 420_000]` is gone. `shortLimits` throws `<kind> is not a number above 0` before it parses anything. The two tests "fails when the configuration has no %s" stand under a comment that cites `code-review F3`. Without the guard, `check("")` returns `[]` and both `toThrow` expectations fail. The brief states that both failed on `time-limits.ts` from before the fix and that the other 47 passed. `npm test` at 899b71c is exit 0 with 78 files and 2,747 tests, and `npx tsc --noEmit` at 899b71c is exit 0.
+
+  **F8 is confirmed (899b71c).** The description in `.aidlc/knowledge/modules/test-time-limits-check.yaml` now says three things: a limit is reported "when it is written as a number or as a constant of the same file", other forms are not reported and `code-complete.md` lists them, and the check fails when a common limit is missing. The commit touches only this entry and the findings file, so the reason for no test holds.
+
+  **F9 is confirmed (dd4a6ce).** `code-review.md` now exists. Its section "Checks on the final code" gives `npm run build`, `npx tsc --noEmit`, `npm test` (78 files, 2,747 tests) and `npm audit` at 899b71c on macOS with Node 24.15, and says that Linux with Node 22 was not run after the fixes. The row in `deployment-record.md` and the last sentence of "Changed in review" in `test-results.md` now point to a file that holds the result. The numbers agree with the check results in the brief. Records only, so the reason for no test holds.
+
+  **Stale copies of the corrected claims.** None found in what the diff adds or changes:
+  - `requirements.md` (AC-1 and the spec delta), `design.md` step 4 and the first bullet of `deployment-record.md` all carry the condition "a number or a constant of the same file".
+  - `time-limits-read-from-syntax.yaml` says only that the check "reports limits below vitest.config.ts", as the reason for reading syntax; it does not claim "each".
+  - "2,743 tests" and "45 new ones" in `code-complete.md`, and "2,746" in `test-results.md`, are dated to their phases; "Changed in review" gives 2,747.
+  - Files outside the diff could not be searched with the commands this reviewer may run. `deployment-record.md` says that no page in `docs/` describes the time limits of tests.
+
+  **Also read again.**
+  - Every hunk traces to T1, T2, a finding (F2, F3, F8, F9) or a phase record. `start-server.test.ts` and `workflow-safeguards.test.ts` lose only limits and `LISTING_LIMIT_MS`.
+  - AC-1 to AC-4 each have tests that fail with `shortLimits` or `testFiles` removed. AC-5 is shown by the diff: `vitest.config.ts` and `tools/run-limit.mjs` are not in it.
+  - Read from the code, not run: a constant that refers to itself would make `numberOf` recurse without end. `tsc` refuses such a constant in the build, and the check would fail and not pass, so this is not a finding.
+  - `code-review.md` says "four minor points. All four are fixed"; that still holds after this pass.
+  - Linux with Node 22 was not run in this phase. `code-review.md` and `deployment-record.md` both say so.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change at f7c1e6c
+- **Issue:** Checked again: the always-read layers of `.aidlc/guidance/index.yaml` (`secure-defaults`, `accessibility`, `api-conventions`, and `lessons-digest`, which has no entries), `.aidlc/context/style-guide.md`, the decision register and the conventions in `AGENTS.md`. There is no constitution. `time-limits.ts` and `time-limits.test.ts` use 2-space indentation, camelCase names and ungrouped imports. The one change of behaviour made in review, the guard in `shortLimits`, has its two tests, as `AGENTS.md` asks ("Add or update a test with every change in behavior"). No test compares elapsed time with a fixed number. The decision `time-limits-read-from-syntax` agrees with `design.md` and the code. `whole-run-test-limit` still holds: `vitest.config.ts` gives 120,000 for `testTimeout` and `hookTimeout`, and neither it nor `tools/run-limit.mjs` is in the diff. No user interface or API changes. The module entry `test-time-limits-check` now agrees with `AGENTS.md` and `code-complete.md`. Every `resolved` finding names its commit, and each of the three with no test gives a one-line reason on its status, as step 4 of the skill requires.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief states that no compliance pack is installed, so no compliance check was run, no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open

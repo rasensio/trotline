@@ -81,3 +81,11 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and earlier deployment records say that this project does not write them.
+
+## 11. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase.
