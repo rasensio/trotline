@@ -1,4 +1,4 @@
-/** The default answer of each tool is short enough for Claude Code to show it (20261227-compact-results/AC-11). */
+/** The default answer of each tool is short enough for Claude Code to show it (20261227-compact-results/AC-11, 20261227-read-only-and-injection-tests/AC-21). */
 
 import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,6 +17,7 @@ import { RESOURCE_TYPES } from "../types.js";
 
 const evidence = (bundle: string) => fileURLToPath(new URL(`../../../evidence/${bundle}`, import.meta.url));
 const SAMPLE = evidence("sample-incident");
+const BUNDLES = ["sample-incident", "demo-incident", "northgate-incident"];
 const SHOWN = 50_000;
 
 /** The longest `part` that a bundle of a million events gives. */
@@ -78,7 +79,7 @@ describe("the default answer of dns_search", () => {
 
 describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-compact-results/AC-11)", () => {
   const TOOLS = { evidence_search: "events", list_findings: "findings", dns_search: "records", network_search: "records", data_access_search: "records" };
-  const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => Object.entries(TOOLS).map(([tool, list]) => ({ bundle, tool, list })));
+  const cases = BUNDLES.flatMap((bundle) => Object.entries(TOOLS).map(([tool, list]) => ({ bundle, tool, list })));
   /** Nothing declared, and two scopes declared of which neither is in the evidence. The first adds a note, and the second the longest status. */
   const POLICIES = [undefined, readScopePolicy("tenant:example-org,account:999988887777")];
 
@@ -118,7 +119,7 @@ describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-comp
     }
   });
 
-  const others = ["sample-incident", "demo-incident"].flatMap((bundle) => [
+  const others = BUNDLES.flatMap((bundle) => [
     ...["operation", "actor", "sourceIP", "region", "service"].map((mode) => ({ bundle, tool: "evidence_aggregate", args: { mode } })),
     ...RESOURCE_TYPES.map((type) => ({ bundle, tool: "inventory_search", args: { type } })),
   ]);
@@ -129,7 +130,7 @@ describe("the longest default answer (20261227-typed-scopes/AC-24, 20261227-comp
 });
 
 describe("the answer of list_sources (20261227-list-sources/AC-17)", () => {
-  const cases = ["sample-incident", "demo-incident"].flatMap((bundle) => [undefined, readScopePolicy("tenant:example-org,account:999988887777")].map((policy) => ({ bundle, policy, declared: policy?.declared ?? "none" })));
+  const cases = BUNDLES.flatMap((bundle) => [undefined, readScopePolicy("tenant:example-org,account:999988887777")].map((policy) => ({ bundle, policy, declared: policy?.declared ?? "none" })));
 
   it.each(cases)("is short enough for $bundle, also with 30 planted scopes in every source, with these declared: $declared", async ({ bundle, policy }) => {
     expect((await ask(evidence(bundle), "list_sources", {}, policy)).length).toBeLessThan(SHOWN);

@@ -1,0 +1,13 @@
+id: log-values-mark
+type: module
+name: Mark for untrusted log values
+description: "json() in tools/src/tools.ts adds the field logValues to every answer, after secrets
+  are hidden. Only catalog_lookup opts out with mark: false. The system prompt repeats its words,
+  and a test compares them. Comparisons with older stored answers leave the field out."
+confidence: 0.9
+source: tools/src/tools.ts
+author: Rodrigo Asensio
+tags:
+  - tools
+  - security
+lastVerified: 2026-12-29T18:14:27.876Z

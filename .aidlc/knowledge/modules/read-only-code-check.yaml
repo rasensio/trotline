@@ -1,0 +1,14 @@
+id: read-only-code-check
+type: module
+name: Check that the server's code only reads
+description: read-only-code.ts parses every file reached from tools/src/index.ts and every backend,
+  and refuses an import outside its APPROVED list, ways around it, and openSync or readFileSync with
+  an option that can write. A new Node.js or package import of the server needs an entry there.
+  evidence-unchanged.test.ts compares the evidence folder before and after every tool.
+confidence: 0.9
+source: tools/src/__tests__/read-only-code.ts
+author: Rodrigo Asensio
+tags:
+  - tests
+  - security
+lastVerified: 2026-12-29T18:14:26.896Z
