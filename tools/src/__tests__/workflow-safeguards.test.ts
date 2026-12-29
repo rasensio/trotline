@@ -27,6 +27,8 @@ const KINDS = [
   "phase", "stop point", "loop-back rule", "draft-only rule", "read-only work", "allowed tools", "evidence scope", "secrets",
   "log content", "visibility gap", "cut result", "failed call", "ruled-out tactic", "other",
 ];
+/** Sections added after 0f959d2, which hold only safeguards. */
+const NEW_SECTIONS = ["Coverage report", "Guidance for sources"];
 
 const plain = (text: string) => text.replace(/\s+/g, " ").trim();
 
@@ -58,7 +60,7 @@ function entriesOf(document: string): Entry[] {
     // The block around a part of a report format is not a part of its words.
     const quoted = plain(quote.replace(/^ ```text\n([\s\S]*)\n ```$/, "$1"));
     const row = /^\| Old words \| New words \|\n\|---\|---\|\n\| (.*) \|$/m.exec(entry)?.[1].split(" | ") ?? [];
-    const [old = "", current = ""] = words === "changed" ? row.map((cell) => cell.replace(/\\([|<])/g, "$1")) : [quoted, quoted];
+    const [old = "", current = ""] = words === "changed" ? row.map((cell) => cell.replace(/\\([|<])/g, "$1")) : [words === "new" ? "" : quoted, quoted];
     return { id: entry.split(":")[0], kind: /^- Kind: (.*)$/m.exec(entry)?.[1] ?? "", before: placeIn(entry, "Before"), now: placeIn(entry, "Now"), words, old, current };
   });
 }
@@ -75,8 +77,9 @@ function problems(entries: Entry[], readFile: Reader = read): string[] {
   for (const [i, { id, kind, before, now, words, old, current }] of entries.entries()) {
     if (id !== `SG-${String(i + 1).padStart(3, "0")}`) found.push(`${id}: not the next number`);
     if (!KINDS.includes(kind)) found.push(`${id}: no kind`);
-    if (!before || !now) found.push(`${id}: no place`);
-    if (!["changed", "unchanged"].includes(words) || !old || !current || (words === "changed") === (old === current)) found.push(`${id}: no words`);
+    // A new safeguard has no place and no words in the old files.
+    if (!now || !before !== (words === "new")) found.push(`${id}: no place`);
+    if (!["changed", "unchanged", "new"].includes(words) || !old !== (words === "new") || !current || (words === "unchanged") !== (old === current)) found.push(`${id}: no words`);
     if (now && !sections.get(now.file)?.get(now.heading)?.includes(current)) found.push(`${id}: not in its section`);
     if (!generated.includes(current)) found.push(`${id}: not in the generated prompt`);
   }
@@ -93,6 +96,9 @@ function problems(entries: Entry[], readFile: Reader = read): string[] {
       }
       const rest = here.reduce((left, { current }) => (current ? left.replaceAll(current, " § ") : left), `${heading} § ${text}`);
       for (const [stop] of rest.matchAll(/.{0,40}\bstop(?:s|ped|ping)?\b.{0,40}/gi)) found.push(`no entry: ${file}: ${stop}`);
+      if (file === SYSTEM && NEW_SECTIONS.includes(heading)) {
+        for (const left of rest.slice(heading.length).split("§").filter((part) => part.trim())) found.push(`no entry: ${heading}: ${left.trim()}`);
+      }
     }
   }
   return found;
@@ -124,6 +130,8 @@ describe(`the list of safeguards (${ac(5, 6, 7)})`, () => {
     ["a loop-back rule", SYSTEM, "- Any phase -> Phase 1:", "- Phase 3 -> Phase 2: a new baseline.\n- Any phase -> Phase 1:", "no entry: - Phase 3 -> Phase 2: a new baseline."],
     ["a stop", SYSTEM, "Assume a credential may be", "Stop when unsure. Assume a credential may be", "Stop when unsure"],
     ["a stop in a report format", "workflow/schemas/timeline.md", "- Include denied calls.", "- The agent stops here.\n- Include denied calls.", "The agent stops here"],
+    ["a rule of the coverage report (code-review F3)", SYSTEM, "None of these proves that nothing happened.", "None of these proves that nothing happened. Name the owner.", "Coverage report: "],
+    ["a rule about guidance (code-review F3)", SYSTEM, "With `notRead`, say once", "Never quote it. With `notRead`, say once", "no entry: Guidance for sources: Never quote it."],
   ])("fails for %s without an entry", (_name, file, before, after, message) => {
     expect(read(file)).toContain(before);
     expect(problems(entries, withChange(file, (text) => text.replace(before, after))).join("\n")).toContain(message);
@@ -138,6 +146,24 @@ describe(`the list of safeguards (${ac(5, 6, 7)})`, () => {
   ])("fails for an entry without %s", (_name, change, message) => {
     const at = entries.findIndex(({ words }, i) => i > 0 && words === "unchanged");
     expect(problems(entries.map((entry, i) => (i === at ? { ...entry, ...change } : entry))).join("\n")).toContain(message);
+  });
+
+  it("has an entry for each safeguard that came with the coverage report and the guidance (code-review F3)", () => {
+    const added = entries.filter(({ words }) => words === "new").map(({ now }) => now!.heading);
+    expect(new Set(added)).toEqual(new Set([...NEW_SECTIONS, "Phase 1 — Case Intake", "Phase 2 — Environment Baseline", "Phase 3 — Indicator Analysis", "Phase 5 — Triage Assessment"]));
+    for (const heading of NEW_SECTIONS) {
+      const without = entries.filter(({ now }) => now?.heading !== heading);
+      expect(problems(without).join("\n")).toContain(`no entry: ${heading}: `);
+    }
+  });
+
+  it("names the same classes wherever the old words named the primary source (20261227-neutral-workflow/AC-6, code-review F2)", () => {
+    const CLASSES = "sign-ins, API activity, and changes of users and roles";
+    for (const [id, times] of [["SG-008", 1], ["SG-030", 1], ["SG-082", 2]] as const) {
+      const { old, current } = entries.find((entry) => entry.id === id)!;
+      expect(old.split("CloudTrail").length - 1, id).toBe(times);
+      expect(current.split(CLASSES).length - 1, id).toBe(times);
+    }
   });
 
   it("reads the old and the new words of an entry that changed", () => {

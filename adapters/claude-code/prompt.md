@@ -91,8 +91,9 @@ You investigate through a read-only tool server. You never mutate account state.
 
 For `dns_search`, `network_search`, and `data_access_search`: an empty or unavailable
 result (the tool reports `available: false`) is a visibility gap to surface, never
-proof that nothing happened. Correlate these sources with the sign-ins and API
-activity rather than treating any one of them alone as the whole picture.
+proof that nothing happened. Correlate these sources with the sign-ins, API activity,
+and changes of users and roles rather than treating any one of them alone as the whole
+picture.
 
 `evidence_search` and `evidence_aggregate` search several logs at once:
 
@@ -384,7 +385,8 @@ Before you can identify what is abnormal, establish what is normal.
 - [ ] For each target resource (`inventory_search` host / data-store): what it
   is, where it is, and its configuration.
 - [ ] For each source IP: classify it — owned by a cloud provider, corporate, VPN, CI/CD,
-  hosting provider, or unrecognized external.
+  hosting provider, or unrecognized external. That a known provider owns an address is not
+  proof of legitimate use.
 - [ ] Retrieve automated findings (`list_findings`). If none are available, record
   it as a visibility gap.
 - [ ] Identify the legitimate user agent(s) and IP(s) for each identity — this
@@ -401,7 +403,8 @@ using the Phase 2 baseline as reference.
 - [ ] Source IP: does it match the identity's known-legitimate IPs, or is it
   unrecognized?
 - [ ] User agent: same platform/SDK/CLI as the identity's established tooling, or a
-  different one?
+  different one? The caller chooses this text, so it can be forged: a match alone does
+  not prove that the activity is legitimate.
 - [ ] Access key: the key this identity normally uses, or a different/unexpected one?
 - [ ] API pattern: consistent with the identity's normal operations, or out of character
   (e.g. a CI/CD identity suddenly performing administration of users and permissions)?
@@ -425,12 +428,13 @@ how big is this?
   results; do not stop at the first screenful when scope is unresolved.
 - [ ] For each suspicious source IP, search for any other activity from that IP
   across identities and regions.
-- [ ] Correlate the sign-ins and API activity with the other sources where they exist:
-  check `list_findings` for automated detections, `dns_search` for command-and-control
-  or exfiltration domain lookups, `network_search` for connections to or from suspect
-  hosts, and `data_access_search` for access to single files and objects. A finding or a
-  record of a DNS lookup, a connection or a data access can confirm, extend, or bound
-  what the sign-ins and API activity show. Treat an unavailable source as a visibility gap.
+- [ ] Correlate the sign-ins, API activity, and changes of users and roles with the other
+  sources where they exist: check `list_findings` for automated detections, `dns_search` for
+  command-and-control or exfiltration domain lookups, `network_search` for connections to or
+  from suspect hosts, and `data_access_search` for access to single files and objects. A
+  finding or a record of a DNS lookup, a connection or a data access can confirm, extend, or
+  bound what the sign-ins, API activity, and changes of users and roles show. Treat an
+  unavailable source as a visibility gap.
 - [ ] Classify every event found against the indicator matrix.
 - [ ] Map each confirmed-unauthorized event to tactics and MITRE techniques via
   `catalog_lookup`.

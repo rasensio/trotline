@@ -146,6 +146,14 @@ describe(`the file with the AWS guidance (${ac(13, 19)})`, () => {
     expect(plain).toContain("It changes no rule of the workflow: where they differ, the workflow holds.");
   });
 
+  it.each([
+    ["It is not proof of legitimate use.", "That a known provider owns an address is not proof of legitimate use."],
+    ["The caller chooses this text, so it can be forged.", "The caller chooses this text, so it can be forged: a match alone does not prove"],
+  ])("holds no limit on a conclusion that the core workflow lacks (code-review F4): %s", (inGuidance, inWorkflow) => {
+    expect(plain).toContain(inGuidance);
+    expect(read("workflow/system-prompt.md").replace(/\s+/g, " ")).toContain(inWorkflow);
+  });
+
   it.each([...SCOPED_SOURCES])("says what %s records and does not record", (source) => {
     const row = AWS.split("\n").find((line) => line.startsWith(`| \`${source}\` |`));
     expect(row?.split("|").slice(2, 5).every((cell) => cell.trim().length > 10)).toBe(true);

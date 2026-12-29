@@ -29,7 +29,7 @@ Files without a folder are in `tools/src/` or `tools/src/__tests__/`. The genera
 
 - **Start with the entries marked `Words: changed`** in `docs/workflow-safeguards.md`. The old and the new words are side by side.
 - **The approved list of vendor names is empty.** Every example has a neutral form.
-- **The new rules have no entry in the document**, because it lists what the workflow had at `0f959d2`. `coverage-prompt.test.ts` checks the words of the new ones.
+- **The new rules have entries of their own**, `SG-174` to `SG-189`, marked `Words: new`. The review added them (code-review F3), so the counts above are of the older entries. `coverage-prompt.test.ts` also checks the words of the coverage report and the guidance.
 - **Two stored answers were rewritten**, those of `list_sources`. A test compares a digest of each, without the guidance, with the answer stored before the change.
 - **No phrase in an existing test of a safeguard changed.** `neutral-tools.test.ts` only lost the lists that moved to `vendor-names.ts`.
 - **The longest answer of `list_sources` is 29,055 characters**, with 30 planted scopes in every source. The limit is 50,000.

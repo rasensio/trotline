@@ -55,6 +55,8 @@ describe("the report formats (20261227-neutral-workflow/AC-25)", () => {
   it.each<[string, string[]]>([
     ["indicator-matrix.md", ["| Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |"]],
     ["timeline.md", ["| Time (UTC) | Principal | Source IP | Event | Region | Result | Tactic | Notes |"]],
+    // code-review F5
+    ["technique-coverage.md", ["| Tactic | Technique (MITRE id) | Status | Evidence |"]],
   ])("%s keeps the columns of its tables", (name, headers) => {
     expect([...new Set(tables(read(`workflow/schemas/${name}`)))]).toEqual(headers);
   });

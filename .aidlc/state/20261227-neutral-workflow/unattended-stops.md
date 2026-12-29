@@ -134,3 +134,20 @@
 **Decided:** none written. The release plan says so.
 **Type:** default
 **Why:** the repository has no blog post and no folder for one, and the earlier deployment records say that this project does not write them.
+
+## 17. Two more rules name changes of users and roles — primary-source
+
+**Source:** `design.md`, section 3, the rows for the other mentions of CloudTrail; code-review F2
+**Instruction:** AC-6: "No entry of that document is missing from the workflow or weaker than before."
+**Decided:** SG-008 and SG-082 now say "sign-ins, API activity, and changes of users and roles", the words that entry 11 chose for SG-030.
+**Type:** deviation
+**Why:** with the shorter words the agent could leave `user-change` and `role-change` out when it correlates sources, which AC-6 rules out.
+
+## 18. Two limits of the AWS advice are in the core workflow too — advice-limits
+
+**Source:** `requirements.md`, AC-13; code-review F4
+**Instruction:** "It holds no safeguard that is not also in the core workflow."
+**Decided:** Phase 2 also says that a known owner of an address is not proof of legitimate use, and Phase 3 that a user agent can be forged. No step is added.
+**Type:** interpretation
+**Why:** both limit a conclusion, so they count as safeguards, and neither is specific to AWS. To switch, take out the two sentences and their entries, SG-188 and SG-189.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
