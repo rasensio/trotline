@@ -18,8 +18,8 @@
  * filters, groups and order read the events. Answers are written back in the AWS shape.
  */
 
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { accessSync, existsSync, lstatSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { RESOURCE_TYPES, scopeKey } from "../types.js";
 import type {
   ActivityEvent,
@@ -28,6 +28,7 @@ import type {
   ClassSelection,
   DnsQuery,
   EventQuery,
+  EventsDescribed,
   EvidenceBackend,
   EvidenceCoverage,
   EvidenceScope,
@@ -41,6 +42,7 @@ import type {
   ScopeCount,
   ScopedSource,
   SecurityFinding,
+  SourceDescription,
 } from "../types.js";
 import type { ScopeStatus } from "../scope-policy.js";
 import { levelOf } from "../severity.js";
@@ -61,6 +63,7 @@ import {
 } from "./aws-records.js";
 import { toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
 import type { CloudTrailValues, DnsValues, FindingValues, FlowValues, S3Values, Shown } from "./filter-values.js";
+import { EvidenceError, FileError, codeOf, reasonOf } from "./load-errors.js";
 import {
   SEARCHED,
   flowText,
@@ -129,9 +132,45 @@ function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
   return [...merged.values()];
 }
 
+/** "absent" is a file that is not there. One that is there and cannot be opened is an error. */
+type Presence = "there" | "absent" | FileError;
+
+/** `existsSync` alone cannot tell the last two apart. */
+function presenceOf(path: string): Presence {
+  try {
+    lstatSync(path);
+  } catch (error) {
+    return codeOf(error) === "ENOENT" ? "absent" : new FileError(basename(path), error);
+  }
+  try {
+    accessSync(path);
+    return "there";
+  } catch (error) {
+    // Such as a link to nothing.
+    return new FileError(basename(path), error);
+  }
+}
+
+/** A source with the files that it was loaded from. */
+interface LoadedSource<V> extends LoadedFile<V> {
+  /** As they were at loading, because the answers come from memory. In the order of the files. */
+  presence: Presence[];
+}
+
+/** A loop, because `Math.min(...times)` fails with many values. */
+function timeRangeOf(records: { time: number | undefined }[]): { from: number; to: number } | null {
+  let [from, to] = [Infinity, -Infinity];
+  for (const { time } of records) {
+    if (time === undefined) continue;
+    if (time < from) from = time;
+    if (time > to) to = time;
+  }
+  return from <= to ? { from, to } : null;
+}
+
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
-  private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
+  private readonly loaded: { [S in EvidenceSource]?: LoadedSource<Values[S]> } = {};
   /** The records of the loaded sources, by ID, with the source that each one is from. */
   private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
   private state: Record<string, unknown> | null = null;
@@ -145,25 +184,59 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   /** Reads the files of a source once. */
-  private load<S extends EvidenceSource>(name: S): LoadedFile<Values[S]> {
-    const known: LoadedFile<Values[S]> | undefined = this.loaded[name];
+  private load<S extends EvidenceSource>(name: S): LoadedSource<Values[S]> {
+    const known: LoadedSource<Values[S]> | undefined = this.loaded[name];
     if (known) return known;
     const { files, load, source }: SourceFiles<Values[S]> = this.sources[name];
-    const parts = files.map((file) => load(join(this.bundleRoot, file), source));
+    const presence = this.presenceOfEach(name);
+    const parts = files.map((file) => {
+      try {
+        return load(join(this.bundleRoot, file), source);
+      } catch (error) {
+        throw new FileError(file, error);
+      }
+    });
     const records = parts.flatMap((part) => part.records);
     // The two files are one log. Groups with equal counts are in the order of their first event.
     if (name === "cloudTrail") records.sort(byMoment);
     for (const record of records) {
-      if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
+      if (this.byId.has(record.id)) throw new EvidenceError("Two records have the same ID. This is a fault in the tool server.");
       this.byId.set(record.id, { source: name, record });
     }
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
     const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
     const missingFields = sumMissing(source.gapFields, parts.flatMap((part) => part.missingFields));
-    const all: LoadedFile<Values[S]> = { records, counts, scopes, missingFields };
+    const all: LoadedSource<Values[S]> = { records, counts, scopes, missingFields, presence };
     Object.assign(this.loaded, { [name]: all });
     return all;
+  }
+
+  private presenceOfEach(name: EvidenceSource): Presence[] {
+    return this.sources[name].files.map((file) => presenceOf(join(this.bundleRoot, file)));
+  }
+
+  async describeSource(source: ScopedSource): Promise<SourceDescription> {
+    if (source === "accountState") return { state: "failed", reason: "The snapshot cannot be described yet." };
+    const { files } = this.sources[source];
+    const absentIn = (presence: Presence[]) => {
+      const absentFiles = files.filter((_, i) => presence[i] === "absent");
+      return absentFiles.length > 0 ? { absentFiles } : {};
+    };
+    let loaded: LoadedSource<unknown>;
+    try {
+      loaded = this.load(source);
+    } catch (error) {
+      return { state: "failed", reason: reasonOf(error), ...absentIn(this.presenceOfEach(source)) };
+    }
+    const { records, counts, missingFields, presence } = loaded;
+    const absent = absentIn(presence);
+    // The other tools treat such a file as one without records.
+    const unopened = presence.find((found) => found instanceof FileError);
+    if (unopened) return { state: "failed", reason: reasonOf(unopened), ...absent };
+    if (absent.absentFiles?.length === files.length) return { state: "absent", ...absent };
+    const content: EventsDescribed = { kind: "events", events: records.length, timeRange: timeRangeOf(records), unusable: counts, missingFields };
+    return { state: "read", scopes: await this.scopes(source), content, ...absent };
   }
 
   async coverage(source: EvidenceSource): Promise<EvidenceCoverage> {

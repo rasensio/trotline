@@ -174,6 +174,7 @@ const standIn: EvidenceBackend = {
   name: "stand-in",
   coverage: async () => notAllLoaded,
   scopes: async () => [],
+  describeSource: async () => ({ state: "absent" }),
   selectClasses,
   getOriginal: async () => undefined,
   searchEvents: async () => [],

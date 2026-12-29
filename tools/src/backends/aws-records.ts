@@ -42,6 +42,7 @@ import {
   readField,
   type ReturnedField,
 } from "./gaps.js";
+import { EvidenceError } from "./load-errors.js";
 
 /** One record of the evidence, with its event. */
 export interface LoadedRecord {
@@ -168,7 +169,7 @@ function readRecord(
 
 /** Skipping the record would hide evidence, so a fault of a normalizer stops the search. */
 function fault(file: string, place: string): Error {
-  return new Error(`${file}, ${place}: the record could not be converted. This is a fault in the tool server.`);
+  return new EvidenceError(`${file}, ${place}: the record could not be converted. This is a fault in the tool server.`);
 }
 
 /**
@@ -413,9 +414,9 @@ export function loadList<V>(path: string, source: AwsSource<V>): LoadedFile<V> {
   const file = basename(path);
   const list = readFileSync(path, "utf-8");
   const items = parse(list);
-  if (!Array.isArray(items)) throw new Error(`${file} is not a valid JSON list.`);
+  if (!Array.isArray(items)) throw new EvidenceError(`${file} is not a valid JSON list.`);
   const originals = itemTexts(list);
-  if (originals.length !== items.length) throw new Error(`${file} could not be split into items. This is a fault in the tool server.`);
+  if (originals.length !== items.length) throw new EvidenceError(`${file} could not be split into items. This is a fault in the tool server.`);
   const places = originals.map((original, i) => {
     const bytes = Buffer.from(original);
     return { bytes, start: 0, end: bytes.length, name: `item ${i + 1}` };

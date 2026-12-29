@@ -280,6 +280,41 @@ export interface EvidenceCoverage {
   note?: string;
 }
 
+/** The backend cannot say. Never zero, and never an empty list. */
+export const NOT_KNOWN = "not known";
+export type Known<T> = T | typeof NOT_KNOWN;
+
+/** What a log, or the findings, hold. */
+export interface EventsDescribed {
+  kind: "events";
+  /** The records that the tools can return. */
+  events: Known<number>;
+  /** Milliseconds since 1970. Null when no event has a usable time. */
+  timeRange: Known<{ from: number; to: number } | null>;
+  unusable: Known<{ notParsed: number; unknownKind: number; noUsableTime: number }>;
+  missingFields: Known<MissingField[]>;
+}
+
+/** What the resource snapshot holds. */
+export interface SnapshotDescribed {
+  kind: "snapshot";
+  records: Known<number>;
+  /** Only the types that the snapshot has, also those with an empty list. */
+  types: Known<{ type: ResourceType; records: number }[]>;
+  /** Records under names that are none of the known types. No tool returns them. */
+  unknownKind: Known<number>;
+}
+
+/** What a backend has of a source. It never says "empty": the tool works that out. */
+export type SourceDescription = {
+  /** Names, without the folder, of the files of the source that are not there. */
+  absentFiles?: string[];
+} & (
+  | { state: "absent" }
+  | { state: "failed"; reason: string }
+  | { state: "read"; scopes: Known<ScopeCount[]>; content: EventsDescribed | SnapshotDescribed }
+);
+
 /**
  * Read-only evidence backend. Implementations must never mutate state.
  */
@@ -298,6 +333,12 @@ export interface EvidenceBackend {
    * taken from another record. Empty when the source is missing.
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
+
+  /**
+   * What the backend has of a source. A source that it does not have is `absent`. One that cannot
+   * be loaded is `failed`: `reason` is fixed text, without a folder and without a quote.
+   */
+  describeSource(source: ScopedSource): Promise<SourceDescription>;
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
