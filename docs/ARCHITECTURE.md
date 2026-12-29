@@ -282,8 +282,8 @@ memory, so that answers never depend on later changes to the files. `findings.js
 The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
 `npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
 real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
-free disk space, and is not part of `npm test`. Five runs were measured first. This is the one of
-them with the slowest search:
+free disk space, and is not part of `npm test`. Three runs were measured with compact and cut
+results. This is the one of them with the slowest search:
 
 | What | Result |
 |---|---|
@@ -293,15 +293,16 @@ them with the slowest search:
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
-| Loading, until every source was read | 5.6 seconds |
-| Slowest of 41 searches | 0.54 seconds, `evidence_aggregate` with `mode` `sourceIP`, over all classes |
-| Peak memory of the server | 1.1 GB |
+| Loading, until every source was read | 9.1 seconds |
+| Slowest of 70 searches, each part counted | 1.01 seconds, `evidence_search` with `limit` 1000, over all classes of CloudTrail |
+| Slowest later part of a cut result | 0.64 seconds |
+| Peak memory of the server | 0.9 GB |
 
-Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
-0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, after
-only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6
-seconds, and the slowest search 1.63 and 1.79 seconds. Other work on the machine is the likely
-cause, but this was not proven. The third took 5.8 and 0.36 seconds. The searches include some over
+Times differ between runs, and other work was running on the machine. In the other two, loading took
+5.9 and 6.9 seconds, the slowest search 0.39 and 0.42 seconds, and the slowest later part 0.13
+seconds. Memory reached 1.3 GB. For each search tool, the benchmark reads the second part of the
+search without a filter, and one cut result to its last part. It checks that the parts hold as many
+different events as the answer says. The searches include some over
 all classes, one of them for a single actor. Every tenth CloudTrail event holds two invented
 secrets, so the times include hiding them. The bundle has 20,000 source addresses.
 `evidence_aggregate` returns every group, so its answer grows with their number: when each of the
@@ -309,7 +310,8 @@ secrets, so the times include hiding them. The bundle has 20,000 source addresse
 the answer of about 30 MB to the client.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
-TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
+TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very
+many groups. The search tools stay far below it: 1,000 findings of the benchmark take about 1 MB.
 
 ## Sample data
 

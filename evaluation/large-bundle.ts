@@ -36,6 +36,10 @@ export interface ExpectedSearch {
   count: number;
   /** The answer holds events whose record has an invented secret. */
   hides?: boolean;
+  /** How many events match in all, also those that the answer leaves out. */
+  matched?: number;
+  /** How many parts of a cut result to read. One when it is left out. */
+  parts?: number;
 }
 
 export type Expected = ExpectedSearch[];
@@ -47,7 +51,7 @@ const SEARCH_LIMIT_MS = 2_000;
 const REQUEST_TIMEOUT_MS = 5 * 60_000;
 /** A CloudTrail file up to this size could be read as one text, which would prove less. */
 const LARGEST_TEXT = 537_000_000;
-/** The client closes the connection at a longer answer. Its own limit is 10 MB, and 1,000 findings are more. */
+/** The client closes the connection at a longer answer. Its own limit is 10 MB, and very many groups can be more. */
 const LARGEST_ANSWER = 100_000_000;
 const HIGHEST_LIMIT = 1000;
 
@@ -55,6 +59,10 @@ const HIGHEST_LIMIT = 1000;
 
 type Fields = Record<string, unknown>;
 const START = Date.parse("2026-08-01T00:00:00Z");
+/** The time that the events cover. */
+const SECONDS = 2_000_000;
+/** About how many events a cut result holds that is read to its end. */
+const FOLLOWED = 3_500;
 /** Every so many CloudTrail events hold an invented secret. */
 const SECRET_EVERY = 10;
 /** How many source addresses there are. A search that groups by address returns all of them. */
@@ -68,7 +76,7 @@ const WITH_SECRET =
 const padded = (n: number, length: number) => String(n).padStart(length, "0");
 const hex = (n: number, length: number) => n.toString(16).padStart(length, "0");
 /** Not in order, so that sorting has work to do. */
-const timeOf = (i: number) => START + ((i * 7919) % 2_000_000) * 1000;
+const timeOf = (i: number) => START + ((i * 7919) % SECONDS) * 1000;
 const isoOf = (i: number) => new Date(timeOf(i)).toISOString().replace(".000", "");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function s3TimeOf(i: number): string {
@@ -170,11 +178,25 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
   const CALLS = ["sign-in", "api-activity", "user-change", "role-change"];
   const shown = (count: number, limit = DEFAULT_LIMIT) => Math.min(count, limit);
   const listed = (tool: string, many: Record<string, unknown>, all: number, matching: number): Expected => [
-    { tool, arguments: { contains: NOTHING }, count: 0 },
-    { tool, arguments: many, count: shown(matching) },
-    { tool, arguments: { ...many, limit: HIGHEST_LIMIT }, count: shown(matching, HIGHEST_LIMIT) },
-    { tool, arguments: { limit: HIGHEST_LIMIT }, count: shown(all, HIGHEST_LIMIT) },
+    { tool, arguments: { contains: NOTHING }, count: 0, matched: 0 },
+    { tool, arguments: many, count: shown(matching), matched: matching },
+    { tool, arguments: { ...many, limit: HIGHEST_LIMIT }, count: shown(matching, HIGHEST_LIMIT), matched: matching },
+    { tool, arguments: { limit: HIGHEST_LIMIT }, count: shown(all, HIGHEST_LIMIT), matched: all },
   ];
+  /** Reads a cut result to its end (20261227-compact-results/AC-20). A small bundle gets a lower limit, so that it is cut too. */
+  const followed = (tool: string, filter: Record<string, unknown>, matching: number): ExpectedSearch => {
+    const limit = Math.min(HIGHEST_LIMIT, Math.ceil(matching / 3));
+    return { tool, arguments: { ...filter, limit }, count: shown(matching, limit), matched: matching, parts: Math.ceil(matching / limit) };
+  };
+  /** The same, for the first events of these logs: about `FOLLOWED` of them, or half of a small log. */
+  const followedInTime = (tool: string, ...logs: number[]): ExpectedSearch => {
+    const all = logs.reduce((sum, count) => sum + count, 0);
+    const until = START + Math.floor(SECONDS * Math.min(0.5, FOLLOWED / all)) * 1000;
+    const matching = logs.reduce((sum, count) => sum + Array.from({ length: count }, (_, i) => timeOf(i)).filter((time) => time <= until).length, 0);
+    return followed(tool, { until: new Date(until).toISOString() }, matching);
+  };
+  /** The part after the first one of a search without a filter, which has the most to sort. */
+  const second = (tool: string, all: number): ExpectedSearch => ({ tool, arguments: {}, count: shown(all), matched: all, parts: 2 });
   const invoked = countOf(plan.cloudTrail, cloudTrail, (r) => `${r.eventName} ${r.userAgent}`.toLowerCase().includes("invokemodel"));
   const aggregated = ["operation", "actor", "sourceIP", "region", "service"].flatMap((mode): Expected => [
     { tool: "evidence_aggregate", arguments: { mode, classes: CALLS }, count: plan.cloudTrail },
@@ -193,8 +215,23 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     ...Object.entries(inGroups).map(([mode, count]) => ({ tool: "evidence_aggregate", arguments: { mode }, count })),
     { tool: "evidence_aggregate", arguments: { mode: "sourceIP", actor: ACTOR }, count: ofActor },
   ];
+  const high = countOf(plan.findings, findings, (r) => Number(r.Severity) >= 7);
+  const cut: Expected = [
+    second("evidence_search", all),
+    second("dns_search", lookups),
+    second("network_search", connections),
+    second("data_access_search", requests),
+    second("list_findings", plan.findings),
+    followedInTime("evidence_search", calls, requests, lookups, connections),
+    followedInTime("dns_search", lookups),
+    followedInTime("network_search", connections),
+    followedInTime("data_access_search", requests),
+    // It has no time filter, and holds fewer events than the others.
+    followed("list_findings", { minSeverity: "High" }, high),
+  ];
   return [
     ...everyClass,
+    ...cut,
     ...listed("evidence_search", { contains: "invokemodel" }, plan.cloudTrail, invoked).map((search) => ({
       ...search,
       arguments: { ...search.arguments, classes: CALLS },
@@ -206,7 +243,7 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     ...listed("dns_search", { contains: "GUARDDUTY" }, plan.dns, countOf(plan.dns, dns, (r) => String(r.query_name).includes("guardduty"))),
     ...listed("network_search", { action: "REJECT" }, plan.flowLogs, countOf(plan.flowLogs, flowLogs, (r) => r.action === "REJECT")),
     ...listed("data_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
-    ...listed("list_findings", { minSeverity: "High" }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 7)),
+    ...listed("list_findings", { minSeverity: "High" }, plan.findings, high),
   ];
 }
 
@@ -214,7 +251,8 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
 
 export interface Measured {
   loadingMs: number;
-  searches: { search: ExpectedSearch; ms: number }[];
+  /** Each part of a cut result is a search of its own. */
+  searches: { search: ExpectedSearch; ms: number; part?: number }[];
   /** The most memory that the server process used. */
   peakBytes: number;
   /** What is wrong with the answers. */
@@ -228,16 +266,51 @@ function countIn(answer: Fields): number {
   return ((answer.events ?? answer.findings ?? answer.records) as unknown[]).length;
 }
 
+const nameOf = ({ tool, arguments: args }: ExpectedSearch, part = 1) => `${tool} ${JSON.stringify(args)}${part > 1 ? `, part ${part}` : ""}`;
+
 /** What is wrong with this answer, if anything. */
 export function problemWith(search: ExpectedSearch, text: string): string | undefined {
-  const name = `${search.tool} ${JSON.stringify(search.arguments)}`;
+  const name = nameOf(search);
   const answer = JSON.parse(text) as Fields;
   const count = countIn(answer);
   if (count !== search.count) return `${name}: ${count} events, not ${search.count}`;
+  const matched = (answer.part as { matched: number } | undefined)?.matched ?? count;
+  if (search.matched !== undefined && matched !== search.matched) return `${name}: ${matched} matches, not ${search.matched}`;
   if (answer.coverage) return `${name}: some records could not be read`;
   if (text.includes(PASSWORD) || text.includes(SIGNATURE)) return `${name}: the answer shows an invented secret`;
   if (search.hides && !text.includes('"secretsNotShown"')) return `${name}: no secret was found, so finding them was not measured`;
   return undefined;
+}
+
+/** Runs one search with all the parts it asks for, times each, and says what is wrong with them. */
+export async function runSearch(
+  search: ExpectedSearch,
+  ask: (tool: string, args: Fields) => Promise<string>,
+): Promise<{ times: number[]; problems: string[] }> {
+  const { parts = 1, count: size, matched = size } = search;
+  const times: number[] = [];
+  const problems: string[] = [];
+  const ids = new Set<string>();
+  let cursor: string | undefined;
+  for (let n = 0; n < parts; n++) {
+    const before = performance.now();
+    const text = await ask(search.tool, { ...search.arguments, ...(cursor !== undefined && { cursor }) });
+    times.push(performance.now() - before);
+    const problem = problemWith({ ...search, count: parts === 1 ? size : Math.min(size, matched - n * size) }, text);
+    if (problem) problems.push(`${problem}${n > 0 ? ` (part ${n + 1})` : ""}`);
+    if (parts === 1) continue;
+    const answer = JSON.parse(text) as Fields;
+    for (const { original } of (answer.events ?? answer.findings ?? answer.records) as { original: { id: string } }[]) ids.add(original.id);
+    cursor = (answer.part as { cursor?: string } | undefined)?.cursor;
+    // Without a cursor, the next call would read the first part again.
+    if ((cursor !== undefined) !== ((n + 1) * size < matched)) {
+      problems.push(`${nameOf(search)}: part ${n + 1} ${cursor ? "has a cursor, but nothing follows" : "has no cursor, but more follows"}`);
+      break;
+    }
+  }
+  const read = Math.min(matched, parts * size);
+  if (parts > 1 && ids.size !== read) problems.push(`${nameOf(search)}: ${ids.size} different events in ${parts} parts, not ${read}`);
+  return { times, problems };
 }
 
 /** Runs the compiled server on the bundle, with the default settings of Node.js. */
@@ -273,11 +346,9 @@ export async function measure(folder: string, expected: Expected): Promise<Measu
     await ask("get_original", { id: "unknown" });
     loadingMs = performance.now() - start;
     for (const search of expected) {
-      const before = performance.now();
-      const text = await ask(search.tool, search.arguments);
-      searches.push({ search, ms: performance.now() - before });
-      const problem = problemWith(search, text);
-      if (problem) problems.push(problem);
+      const result = await runSearch(search, ask);
+      result.times.forEach((ms, n) => searches.push({ search, ms, part: n + 1 }));
+      problems.push(...result.problems);
     }
   } finally {
     await client.close();
@@ -292,7 +363,7 @@ export function failuresOf({ loadingMs, searches, problems }: Measured): string[
     ...(loadingMs < LOADING_LIMIT_MS ? [] : [`Loading took ${seconds(loadingMs)}. The target is under ${seconds(LOADING_LIMIT_MS)}.`]),
     ...searches
       .filter(({ ms }) => ms >= SEARCH_LIMIT_MS)
-      .map(({ search, ms }) => `${search.tool} ${JSON.stringify(search.arguments)} took ${seconds(ms)}. The target is under ${seconds(SEARCH_LIMIT_MS)}.`),
+      .map(({ search, ms, part }) => `${nameOf(search, part)} took ${seconds(ms)}. The target is under ${seconds(SEARCH_LIMIT_MS)}.`),
     ...problems,
   ];
 }
@@ -313,8 +384,9 @@ function report(folder: string, plan: BundlePlan, { loadingMs, searches, peakByt
     ["Bundle", `${events.toLocaleString("en-US")} events, ${inMegabytes(size)}`],
     ["CloudTrail file", `${plan.cloudTrail.toLocaleString("en-US")} events, ${inMegabytes(statSync(join(folder, "cloudtrail-mgmt.jsonl")).size)}`],
     ["Loading", `${(loadingMs / 1000).toFixed(1)} seconds`],
-    ["Slowest search", `${(slowest.ms / 1000).toFixed(2)} seconds, \`${slowest.search.tool}\` with \`${JSON.stringify(slowest.search.arguments)}\``],
-    ["Searches", String(searches.length)],
+    ["Slowest search", `${(slowest.ms / 1000).toFixed(2)} seconds, \`${slowest.search.tool}\` with \`${JSON.stringify(slowest.search.arguments)}\`, part ${slowest.part ?? 1}`],
+    ["Slowest later part", `${(Math.max(0, ...searches.filter(({ part = 1 }) => part > 1).map(({ ms }) => ms)) / 1000).toFixed(2)} seconds`],
+    ["Searches, each part counted", String(searches.length)],
     ["Peak memory of the server", inGigabytes(peakBytes)],
   ];
   return ["| What | Result |", "|---|---|", ...rows.map(([what, result]) => `| ${what} | ${result} |`)].join("\n");
