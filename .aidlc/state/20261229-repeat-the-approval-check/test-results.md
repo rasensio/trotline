@@ -38,7 +38,7 @@ The cost was not read. The guide gives about 0.07 USD for both starts.
 
 ## Changed in review
 
-The review changed sentences of the guide and added tests (`aed5840`). The four command blocks are the same as in the run above, so the steps were not followed again. `npm test` now has 2,740 tests; `code-review.md` names the runs after this change.
+The review changed sentences of the guide and added tests (`aed5840`, `42912e9`). The four command blocks are the same as in the run above, so the steps were not followed again. `npm test` now has 2,741 tests; `code-review.md` names the runs after this change.
 
 ## Coverage
 

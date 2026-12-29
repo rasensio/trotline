@@ -130,3 +130,77 @@
 - **Status:** open
 
 <!-- model: claude-fable-5-2 -->
+
+## F11: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 26d19f8
+- **Issue:** Checked again against `.aidlc/guidance/secure-defaults.md`; no vulnerability and no secret in the diff. The fixes after the first pass (aed5840, d297782, 26d19f8) changed sentences of the guide, the test and this instance's records, and no command. Trust boundaries the diff touches:
+  - **Authorization (what Claude Code may do without asking).** `git diff 9cccfc9 HEAD` on `adapters/claude-code/start.sh`, `mcp.json`, `package.json`, `package-lock.json`, `.gitignore` and `.dockerignore` is empty. The `ARG CLAUDE_CODE_VERSION=2.1.358` line is unchanged. The copy lacks one tool and adds none, and the new sentences do not ask the maintainer to loosen a setting.
+  - **Subprocess construction.** `check()` is as in the first pass: the argument is typed by the maintainer, is quoted, and selects a file under `adapters/claude-code/`.
+  - **Deserialization.** The Node filter is unchanged: `JSON.parse` on Claude Code's own output, and tool result text printed through `JSON.stringify`.
+  - **File paths.** The copy is written to a fixed path. The new sentence asks for its removal before an image build or a commit.
+  - **Data leaving the machine.** Only the bundled sample, and the guide says so before the first command.
+  - **Secrets and sign-in.** No credential in the diff. The records name the sign-in only in words. The permission that entry 10 now cites is a rules matter, in F14.
+  - **Test file.** The new `approvedTools` uses a literal pattern on the repository's own `start.sh`. `new RegExp` is still built only from the guide's text and from the test's own constants.
+  - **Dependencies.** Unchanged. The brief gives `npm audit` exit 0 on aed5840.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: The resolved findings F2 to F5 hold against their commits and tests [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** aed5840 (`adapters/claude-code/README.md`, `tools/src/__tests__/approval-check-docs.test.ts`); d297782 (`code-review.md`, `test-results.md`, `unattended-stops.md`)
+- **Issue:** Read `git diff 19ef0ab 26d19f8` and the whole change again. I ran no test; the results are those in the brief (build, `tsc`, 2,740 tests and `npm audit`, all exit 0 on aed5840).
+  - **F2, confirmed.** The guide has a bullet for `Permissions denied` showing `none` although the call did not run, and the last bullet now names more than one `Call` line. The bullet for a refusal with `start.sh` now asks that `Permissions denied` name the tool. The fix does not print the tool name, as the suggestion offered; it asks for a repeat instead, and `code-complete.md` records this difference from `design.md`. Two entries in `FACTS` cite `code-review F2`. F13 is one case this leaves.
+  - **F3, confirmed.** `COMMANDS` now holds the `bash "adapters/claude-code/$1"` line, the line with `< /dev/null`, and the `Call` and `Permissions denied` lines of the filter. `FACTS` has "You need a build". The table's number is compared with the count of `ALLOWED_TOOLS`. The lines that define `start`, `end` and `answers`, and the first three `console.log` lines, are still unguarded; the suggestion did not ask for them.
+  - **F4, confirmed.** The sentence above the `rm` block says "before you build the image or commit", and a `FACTS` entry cites `code-review F4`. `.gitignore` and `.dockerignore` are unchanged, which is the second option of the suggestion.
+  - **F5, confirmed.** `code-review.md` has a section titled exactly "Checks on the final code", with the commands, the commit aed5840 and the exit codes. Records only, as its status says.
+  - **The tests fail without the fix.** The brief reports 19 of 42 failing against the guide of 19ef0ab. That agrees with my count from the file: 1 "are complete", 3 new facts, 10 commands, 4 settings and 1 swap. Each of the last 15 expects exactly one problem, so the three missing facts fail it. The brief also says the new F3 cases guard text that was already right; they fail only on a planted text, which is what F3 asked for.
+  - **Stale copies.** None found that misleads. `test-results.md`, "Results", and `code-complete.md` still say 2,730 tests, as counts of their own phase; `test-results.md`, "Changed in review", gives 2,740. `design.md`, "Risks", still says that two calls must both agree with the table; `code-complete.md` names the difference.
+  - **AC-7 after the fix.** The four command blocks are the same as at cf7d34d; only the sentence above the `rm` block and the bullets changed. The run in `test-results.md` gave the expected table, which the new bullets do not touch. Not following the steps again is sound.
+  - **Tracing.** Every hunk added since the first pass traces to F2, F3, F4, F5 or F7.
+  - **Not run by me, and not in the brief:** the guide's commands in any shell, anything on Linux, the real Claude Code.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: Two calls that both ran with the copy are read as "the check showed nothing" [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** adapters/claude-code/README.md, "Any other result means one of these", first and last bullet (added in aed5840 for F2)
+- **Issue:** Two bullets fit one result and give different orders. If the model calls `list_sources` twice with the copy and both calls run, the output has two `Call: ran` lines and `Permissions denied: none`. The first bullet says "The call also runs with the copy ... Do not take the new version until you know the cause." The last one says "There is no `Call` line or more than one ... The check showed nothing. Correct the cause and repeat it." The guide does not say which bullet wins. A maintainer who picks the last one treats the strongest sign of a broken list as noise. The harm is limited, because that bullet asks for a repeat and never for acceptance. Found by reading; not run.
+- **Suggestion:** Say which bullet wins, for example in the last bullet: "more than one, unless `Permissions denied` shows `none` with the copy; then the first bullet applies". Or state once that with the copy the `Permissions denied` line decides: `none` together with any `Call: ran` is the first bullet.
+- **Status:** resolved (42912e9)
+
+## F14: F7 and F8 hold; the permission that F7 rests on is not in the repository [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/state/20261229-repeat-the-approval-check/unattended-stops.md, entries 8, 10 and 13; test-results.md, "On whose authority"; F8
+- **Issue:**
+  - **F7, confirmed as resolved (d297782).** Entry 10 now has a `**Permission:**` line with the date, and says that the review added it after the fact. `test-results.md` names the authority. Entry 8 says how a later trial keeps the real program off the `PATH`. Entry 13 logs the fix. This is the first option of the suggestion; records only, as the status says.
+  - **What I could verify.** The repository does not hold the permission. I read the maintainer's note for Claude outside the repository. It is dated 2026-12-28, is for the autopilot run of this backlog, and tells Claude to run each check by hand that it can do on this laptop, naming the Claude login. It keeps new credentials for the maintainer; the run used the existing sign-in and no new one. The wording of entry 10 agrees with it.
+  - **What a later reader cannot verify.** Anyone with only the repository has the entry's word for it. That matters because `.aidlc/resources/rules/unattended.md` lists "handling real credentials" and `testing-security` as hard stops. The entry's **Type** is still `interpretation`, so nothing holds the merge for a person. The matching entry 14 of `20261227-host-adapters` rests on the same permission.
+  - **F8, reason judged sound.** A test that fixes `2.1.358` would fail at the next version change. For the list, `start-server.test.ts` compares the names with the server, and the F3 fix now ties the table's number to the count of `ALLOWED_TOOLS`. The diff against 9cccfc9 on `start.sh` and the packages is still empty. The reason does not answer the test without a fixed version that F8 offered; for a `minor` finding this is acceptable.
+  - **The rest of the lens found nothing new.** `AGENTS.md`: Vitest in `tools/src/__tests__/`, 2-space, camelCase, no credential or case data, tools and `prompt.md` untouched. Style guide: followed. `accessibility.md` and `api-conventions.md`: no interface or API. `lessons-digest.md`: nothing that applies. No `constitution.md`. The decision entry is as in F9.
+- **Suggestion:** None needed for the gate. The maintainer can confirm the cited permission in the pull request, so that the repository's history holds a person's word.
+- **Status:** open
+
+## F15: Two records describe the review as finished before its second pass [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261229-repeat-the-approval-check/unattended-stops.md, entry 14; code-review.md
+- **Issue:** Both were committed (d297782, 26d19f8) while `phase-review.yaml` has `status: in-progress` and before this re-review.
+  - **Entry 14** says "ended the session when the phase completed". `.aidlc/resources/rules/unattended.md`, "The log", asks for one entry per default, decision or hard stop, which means one that was taken. At 26d19f8 the phase is not complete, and a new `major` finding would send the work back to step 4.
+  - **`code-review.md`** was written before step 7 of `.aidlc/skills/aidlc-code-review.md`, although step 8 comes after it. F5 needed the section "Checks on the final code", so writing it early is understandable. Step 8 asks for "a count per lens by severity and status, and one line per finding: its id, title, lens and status". The file has neither, and it describes only the first pass.
+- **Suggestion:** After this pass, rewrite `code-review.md` as step 8 says, with F1 to F16, and keep the section "Checks on the final code" under that exact title, because `deployment-record.md` points to it. Keep entry 14 only if the phase closes in that session; otherwise correct it to what happened.
+- **Status:** open
+
+## F16: No pack installed [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed, per the brief. No compliance check was run, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+<!-- model: claude-fable-5-2 -->
