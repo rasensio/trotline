@@ -2,7 +2,7 @@
 
 Each task ends with a passing `npm run build` and `npm test`, and one commit. Details are in the named section of `design.md`.
 
-- [ ] T1: Leave entries that are not reviewed out of every lookup (AC-18, AC-19, AC-25, AC-26)
+- [x] T1: Leave entries that are not reviewed out of every lookup (AC-18, AC-19, AC-25, AC-26)
 - [ ] T2: Check the mark, the licence, `NOTICE` and links in two packs in `npm test` (AC-20, AC-22, AC-23)
 - [ ] T3: Read the events and techniques of one Sigma rule (AC-4, AC-5, AC-8, AC-10)
 - [ ] T4: Find, read and parse rule files safely, with the package `yaml` (AC-13, AC-15, AC-27)

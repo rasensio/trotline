@@ -1,0 +1,115 @@
+{
+  "description": "Made-up links from made-up Sigma rules, reviewed and not, for tests only.",
+  "license": "DRL-1.1",
+  "entries": [
+    {
+      "source": "cloudTrail",
+      "event": "example:Reviewed",
+      "technique": "T1621",
+      "reason": "Made up: a person reviewed this link.",
+      "reference": "https://example.com/rules/1.yml",
+      "reviewed": true,
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Made-up rule 1",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/1.yml"
+        }
+      ]
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:NotReviewed",
+      "technique": "T1014",
+      "reason": "",
+      "reference": "https://example.com/rules/2.yml",
+      "reviewed": false,
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Made-up rule 2",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/2.yml"
+        }
+      ]
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:NoMark",
+      "technique": "T1014",
+      "reason": "Made up: the mark is missing.",
+      "reference": "https://example.com/rules/3.yml",
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Made-up rule 3",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/3.yml"
+        }
+      ]
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:WrongMark",
+      "technique": "T1014",
+      "reason": "Made up: the mark is a text.",
+      "reference": "https://example.com/rules/4.yml",
+      "reviewed": "true",
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "title": "Made-up rule 4",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/4.yml"
+        }
+      ]
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:EmptyMark",
+      "technique": "T1014",
+      "reason": "Made up: the mark is null.",
+      "reference": "https://example.com/rules/5.yml",
+      "reviewed": null,
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "title": "Made-up rule 5",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/5.yml"
+        }
+      ]
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:MarkedByHand",
+      "technique": "T1014",
+      "reason": "Made up: not from a Sigma rule, and marked as not reviewed.",
+      "reference": "https://example.com/rules/9.yml",
+      "reviewed": false
+    },
+    {
+      "source": "cloudTrail",
+      "event": "example:Reviewed",
+      "technique": "T1014",
+      "reason": "",
+      "reference": "https://example.com/rules/6.yml",
+      "reviewed": false,
+      "sigmaRules": [
+        {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "title": "Made-up rule 6",
+          "author": "A. Author",
+          "license": "DRL-1.1",
+          "reference": "https://example.com/rules/6.yml"
+        }
+      ]
+    }
+  ]
+}
