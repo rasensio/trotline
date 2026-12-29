@@ -4,7 +4,7 @@ Source: `requirements.md`.
 
 ## Summary
 
-Two files change: the page, `.aidlc/guidance/removing-a-feature.md`, and its test, `tools/src/__tests__/guidance.test.ts`. The product does not change.
+Two files change: the page, `.aidlc/guidance/removing-a-feature.md`, and its test, `tools/src/__tests__/guidance.test.ts`. One is added: a knowledge entry for decision 1 below, `.aidlc/knowledge/decisions/guidance-corrected-statement-in-step-one.yaml`. The product does not change.
 
 ## Existing files this builds on
 

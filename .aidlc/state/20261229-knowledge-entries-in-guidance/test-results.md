@@ -2,7 +2,7 @@
 
 ## Test plan
 
-The change is a page of guidance and its test. No code that runs in the product changed, so the tests are those of `tools/src/__tests__/guidance.test.ts`, run with the whole suite. Implementation wrote them; this phase ran them again and added none, because each criterion already has one.
+The change is a page of guidance, its test, and a knowledge entry that records a design decision. No test checks the entry. No code that runs in the product changed, so the tests are those of `tools/src/__tests__/guidance.test.ts`, run with the whole suite. Implementation wrote them; this phase ran them again and added none, because each criterion already has one.
 
 ## Results
 

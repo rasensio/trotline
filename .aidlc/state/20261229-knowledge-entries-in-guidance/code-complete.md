@@ -5,6 +5,7 @@
 | Task | Files | Criteria |
 |---|---|---|
 | T1 | `.aidlc/guidance/removing-a-feature.md`, `tools/src/__tests__/guidance.test.ts` | AC-1 to AC-7 |
+| None: added in the design phase | `.aidlc/knowledge/decisions/guidance-corrected-statement-in-step-one.yaml` | None: it records decision 1 of `design.md` |
 
 The page is the text in `design.md`, word for word. It has 50 lines and 448 words; the test allows 50 and 450.
 
@@ -18,6 +19,7 @@ On macOS with Node 24.15.0, on 2026-12-29:
 - **Build and tests:** `npm run build` and `npm test` pass: 78 test files, 2,749 tests.
 - **The index (AC-6)** did not change.
 - **The five knowledge entries** about the page, which `requirements.md` names, were read again against the new text. They are still true, so none changed.
+- **The new entry** was read against the page as built during the review (F2 in `code-review.md.review.md`). It is true.
 
 **The checks were also made to fail afterwards,** one breakage at a time, and each was undone:
 
