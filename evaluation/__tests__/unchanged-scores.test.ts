@@ -100,7 +100,7 @@ describe("the time for a hostile report", () => {
     ["lines of one paragraph", repeated("and so on\n")],
     ["conclusions in one sentence", repeated("low ", "severity ")],
     ["conclusions in one word", repeated("low/", "severity ")],
-    ["fields in one line", repeated("; severity: a")],
+    ["fields in one line", repeated("(severity: a ")],
     ["blanks in a cell", repeated(" ", "| severity | a", "b | c |")],
     ["table rows", repeated("| T1078.004 | ops-sync | denied |\n")],
     ["table rows without outer lines", repeated("T1078.004 | ops-sync\n", "a | b\n---|---\n")],
