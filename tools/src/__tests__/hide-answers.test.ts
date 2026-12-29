@@ -167,6 +167,20 @@ describe("a secret in the evidence", () => {
     }
   });
 
+  it("is hidden in the scopes and the reasons of list_sources (20261227-list-sources/AC-18)", async () => {
+    const scopesOf = (result: Json, source: string) => result.sources.find((entry: Json) => entry.source === source).scopes.found.map((entry: Json) => entry.scope);
+    const listed = await answer(folder, "list_sources");
+    for (const source of ["cloudTrail", "findings", "dns", "flowLogs"]) expect(scopesOf(listed, source), source).toContainEqual({ type: "account", id: TOKEN });
+
+    // The local bundle has no such reason. Another backend could have one.
+    const real = new LocalBundleBackend(folder);
+    const describeSource = async () => ({ state: "failed" as const, reason: `password=${PASSWORD}`, absentFiles: [GITHUB_TOKEN] });
+    const backend = new Proxy(real as EvidenceBackend, { get: (target, key) => (key === "describeSource" ? describeSource : Reflect.get(target, key)) });
+    const failed = await answer(backend, "list_sources");
+    expect(failed.sources[0]).toEqual({ source: "cloudTrail", state: "failed", reason: "password=[hidden: password or secret]", absentFiles: [TOKEN] });
+    expect(failed.hiddenSecrets).toEqual({ "password or secret": 6, "GitHub or Slack token": 6 });
+  });
+
   it(`is hidden in the same places of \`raw\` and of the original record (${ac(2, 5)})`, async () => {
     for (const [tool, list] of Object.entries(LISTS)) {
       for (const event of (await answer(folder, tool))[list]) {
@@ -239,6 +253,17 @@ describe("an error", () => {
       isError: true,
       text: 'could not read password=[hidden: password or secret] here (hiddenSecrets: {"password or secret":1})',
     });
+  });
+
+  it("of a backend is not passed on by list_sources, which has an entry for each source all the same (20261227-list-sources/AC-11, 20261227-list-sources/AC-18)", async () => {
+    const fail = async () => {
+      throw new Error(`could not read password=${PASSWORD} in /home/alex/evidence`);
+    };
+    const backend = new Proxy({ name: "failing" } as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
+    const { sources } = await answer(backend, "list_sources");
+    expect(sources).toEqual(
+      ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"].map((source) => ({ source, state: "failed", reason: "The source could not be described." })),
+    );
   });
 
   it(`without a secret stays as it was (${ac(6, 19)})`, async () => {
