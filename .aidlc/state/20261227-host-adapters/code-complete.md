@@ -24,7 +24,7 @@ The test files are in `tools/src/__tests__/`. No code of the tool server changed
 | `README.md` | No sentence is false or contradicts the notice. The sentences about no network calls are about the tool server or the guided tour, and stay. |
 | `adapters/claude-code/README.md` | "No approval prompts" was corrected, and a section for maintainers was added. Nothing else was false. |
 | `docs/ARCHITECTURE.md` | Not changed. It says that the agent can use only the ten tools and that results go to the model provider of the host. Both stay true. |
-| `docs/product/manual.html` | Not changed. "Know where data goes" says the same as the notice. The text was read, not the drawing. |
+| `docs/product/manual.html` | Not changed. "Know where data goes" says the same as the notice. Its drawing only has the names of the six phases. |
 
 ## Differences from the design
 
