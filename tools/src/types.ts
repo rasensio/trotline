@@ -277,6 +277,9 @@ export interface Found<T> {
   records: T[];
 }
 
+/** A record in the answer of a tool that covers one kind of record, with the source that it is from. */
+export type FromSource<T> = T & { source: EvidenceSource };
+
 /** What a query over the classes of events covers. */
 export interface ClassSelection {
   /** In a fixed order, also those that hold no record. */
@@ -402,18 +405,20 @@ export interface EvidenceBackend {
    * List security findings, highest level first, and within a level the highest score first.
    * Empty if unavailable. `total` counts the findings of the region, before the other filters.
    * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
-   * severity is unknown. `matched` counts the findings that pass every filter.
+   * severity is unknown. `matched` counts the findings that pass every filter. It covers every
+   * source of `sourcesOf("findings")`.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: FromSource<SecurityFinding>[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
    * omits these, and the tools report the source as a visibility gap rather than
-   * erroring.
+   * erroring. Each covers every source of `sourcesOf` for its kind, in the order of time when
+   * there are several.
    */
-  searchDnsQueries?(query: LogQuery): Promise<Found<DnsQuery>>;
-  searchFlowLogs?(query: LogQuery): Promise<Found<FlowLog>>;
-  searchS3AccessLogs?(query: LogQuery): Promise<Found<S3AccessLog>>;
+  searchDnsQueries?(query: LogQuery): Promise<Found<FromSource<DnsQuery>>>;
+  searchFlowLogs?(query: LogQuery): Promise<Found<FromSource<FlowLog>>>;
+  searchS3AccessLogs?(query: LogQuery): Promise<Found<FromSource<S3AccessLog>>>;
 
   /**
    * Query resource/identity state. `selector` is an optional id/name.

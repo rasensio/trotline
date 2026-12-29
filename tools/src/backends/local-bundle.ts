@@ -38,6 +38,7 @@ import type {
   FindingQuery,
   FlowLog,
   Found,
+  FromSource,
   LogQuery,
   ResourceRecord,
   ResourceType,
@@ -135,6 +136,12 @@ interface LoadedSource extends LoadedFile {
   presence: Presence[];
   /** Of a source that needs a manifest: the files that gave nothing, because they were refused or could not be opened. */
   notLoaded: FileError[];
+}
+
+/** A record of one kind, with the source that it is from. */
+interface RecordOf<K extends Kind> {
+  name: EvidenceSource;
+  record: StoredRecord<ValuesOf<K>>;
 }
 
 /** What one file holds of the resource snapshot. */
@@ -377,9 +384,12 @@ export class LocalBundleBackend implements EvidenceBackend {
     return this.load(name).records.filter((record) => isMatch(record, query, w, kinds));
   }
 
-  /** The records of one kind, in the order of the source. */
-  private recordsOf<K extends Kind>(name: EvidenceSource, kind: K): StoredRecord<ValuesOf<K>>[] {
-    return this.load(name).records.filter((record): record is StoredRecord<ValuesOf<K>> => record.values.kind === kind);
+  /** The records of one kind that pass, of every source that can hold it. One source keeps its order, and several are in the order of time. */
+  private recordsOf<K extends Exclude<Kind, "calls">>(kind: K, passes: (record: StoredRecord<ValuesOf<K>>) => boolean): RecordOf<K>[] {
+    const isOfKind = (record: StoredRecord): record is StoredRecord<ValuesOf<K>> => record.values.kind === kind;
+    const names = this.sourcesOf(kind);
+    const found = names.flatMap((name) => this.load(name).records.filter(isOfKind).filter(passes).map((record) => ({ name, record })));
+    return names.length > 1 ? found.sort((a, b) => byMoment(a.record, b.record)) : found;
   }
 
   /** How the tool of a kind returns the records of a source. */
@@ -435,23 +445,22 @@ export class LocalBundleBackend implements EvidenceBackend {
       .sort((a, b) => b.count - a.count);
   }
 
-  async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }> {
-    const loaded = this.recordsOf("findings", "findings");
+  async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: FromSource<SecurityFinding>[] }> {
     const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
-    const all = region ? loaded.filter(({ values: v }) => v.region === region || lacks(region, v.regionNotProvided)) : loaded;
+    const all = this.recordsOf("findings", ({ values: v }) => !region || v.region === region || lacks(region, v.regionNotProvided));
     const matching = all.filter(
-      ({ values: v }) =>
+      ({ record: { values: v } }) =>
         (!type || v.type.toLowerCase().includes(type.toLowerCase())) &&
         (!resourceType || (v.resourceType ?? "").toLowerCase().includes(resourceType.toLowerCase())) &&
         (!needle || `${v.type} ${v.title} ${v.description}`.toLowerCase().includes(needle)),
     );
     const lowest = minSeverity === undefined ? 0 : levelOf(minSeverity);
-    const filtered = matching.filter(({ values: v }) => v.level >= lowest);
+    const filtered = matching.filter(({ record }) => record.values.level >= lowest);
     // Highest first, so the most important alerts surface at the top.
-    filtered.sort((a, b) => b.values.level - a.values.level || b.values.score - a.values.score);
-    const unknownSeverityLeftOut = lowest > 0 ? matching.filter(({ values: v }) => v.level === 0).length : 0;
-    const { matched, records } = partOf(filtered, query, (r) => this.ownShape("findings", "findings").own(r.open()));
+    filtered.sort(({ record: { values: a } }, { record: { values: b } }) => b.level - a.level || b.score - a.score);
+    const unknownSeverityLeftOut = lowest > 0 ? matching.filter(({ record }) => record.values.level === 0).length : 0;
+    const { matched, records } = partOf(filtered, query, ({ name, record }) => ({ ...this.ownShape(name, "findings").own(record.open()), source: name }));
     return { total: all.length, unknownSeverityLeftOut, matched, findings: records };
   }
 
@@ -549,41 +558,44 @@ export class LocalBundleBackend implements EvidenceBackend {
     return list;
   }
 
-  async searchDnsQueries(query: LogQuery): Promise<Found<DnsQuery>> {
+  async searchDnsQueries(query: LogQuery): Promise<Found<FromSource<DnsQuery>>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.recordsOf("dns", "dnsLookups").filter(
+    const out = this.recordsOf(
+      "dnsLookups",
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isDnsSource(v, query.sourceIP)) &&
         (!needle || v.queryName.toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => this.ownShape("dns", "dnsLookups").own(r.open()));
+    return partOf(out, query, ({ name, record }) => ({ ...this.ownShape(name, "dnsLookups").own(record.open()), source: name }));
   }
 
-  async searchFlowLogs(query: LogQuery): Promise<Found<FlowLog>> {
+  async searchFlowLogs(query: LogQuery): Promise<Found<FromSource<FlowLog>>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.recordsOf("flowLogs", "connections").filter(
+    const out = this.recordsOf(
+      "connections",
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isFlowEnd(v, query.sourceIP)) &&
         (!query.action || v.action.toUpperCase() === query.action.toUpperCase()) &&
         (!needle || flowText(v).toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => this.ownShape("flowLogs", "connections").own(r.open()));
+    return partOf(out, query, ({ name, record }) => ({ ...this.ownShape(name, "connections").own(record.open()), source: name }));
   }
 
-  async searchS3AccessLogs(query: LogQuery): Promise<Found<S3AccessLog>> {
+  async searchS3AccessLogs(query: LogQuery): Promise<Found<FromSource<S3AccessLog>>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.recordsOf("s3Access", "dataAccess").filter(
+    const out = this.recordsOf(
+      "dataAccess",
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isS3Source(v, query.sourceIP)) &&
         (!query.errorsOnly || v.failed) &&
         (!needle || `${v.bucket} ${v.key} ${v.operation}`.toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => this.ownShape("s3Access", "dataAccess").own(r.open()));
+    return partOf(out, query, ({ name, record }) => ({ ...this.ownShape(name, "dataAccess").own(record.open()), source: name }));
   }
 }

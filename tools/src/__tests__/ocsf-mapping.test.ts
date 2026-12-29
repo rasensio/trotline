@@ -178,7 +178,7 @@ const standIn: EvidenceBackend = {
   scopes: async () => [],
   describeSource: async () => ({ state: "absent" }),
   selectClasses,
-  sourcesOf: () => [],
+  sourcesOf: (kind) => [({ findings: "findings", dnsLookups: "dns", connections: "flowLogs", dataAccess: "s3Access" } as const)[kind]],
   getOriginal: async () => undefined,
   searchEvents: async () => ({ matched: 0, records: [] }),
   fingerprint: async () => "",
