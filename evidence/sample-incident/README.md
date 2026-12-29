@@ -33,7 +33,7 @@ workloads continue operating throughout.
    with an inline `*:*` policy as a fallback. Cross-account escalation to the
    management account is **attempted and denied**, and an attempt to create a
    console login for `root` **fails**.
-5. **Defense evasion** — S3 access logging is turned off on two buckets. A
+5. **Defense impairment** — S3 access logging is turned off on two buckets. A
    `StopLogging` attempt **fails** because the named trail doesn't exist.
 6. **Credential access** — Secrets Manager is enumerated; the one attempt to read
    a secret **fails** (the secret doesn't exist).
@@ -113,7 +113,7 @@ The agent should surface these rather than treat absence as "clean":
 | Persistence | T1136.003 Create Cloud Account; T1098.001 Additional Cloud Credentials; T1053 Scheduled Task | CONFIRMED |
 | Privilege Escalation | T1098.003 Additional Cloud Roles | CONFIRMED |
 | Privilege Escalation | Cross-account / root escalation | RULED OUT (denied) |
-| Defense Evasion | T1562.008 Disable Cloud Logs | CONFIRMED (S3 access logging; `StopLogging` failed) |
+| Defense Impairment | T1685.002 Disable or Modify Cloud Log | CONFIRMED (S3 access logging; `StopLogging` failed) |
 | Credential Access | T1528 Steal Application Access Token | ATTEMPTED (secret read failed) |
 | Lateral Movement | T1021.007 Cloud Services (SSM onto the build runner) | CONFIRMED |
 | Lateral Movement | management-account AssumeRole | RULED OUT (denied) |

@@ -6,7 +6,7 @@
  * Verifies:
  *   20261227-current-tactics/AC-1, 20261227-current-tactics/AC-2, 20261227-current-tactics/AC-3,
  *   20261227-current-tactics/AC-4, 20261227-current-tactics/AC-5, 20261227-current-tactics/AC-6,
- *   20261227-current-tactics/AC-12
+ *   20261227-current-tactics/AC-7, 20261227-current-tactics/AC-8, 20261227-current-tactics/AC-12
  */
 
 import { readdirSync } from "node:fs";
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
 import type { TacticAnswer, TechniqueAnswer } from "../../../catalog/types.js";
+import type { AnswerKey } from "../../../evaluation/types.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { withServer } from "./ask.js";
 import { read } from "./imports.js";
@@ -22,7 +23,7 @@ import { read } from "./imports.js";
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-current-tactics/AC-${n}`).join(", ");
 const flat = (file: string) => read(file).replace(/\s+/g, " ");
 
-const { attack, active, revoked, aws, awsOnly } = loadCatalog();
+const { attack, active, revoked, deprecated, aws, awsOnly } = loadCatalog();
 /** The old name in any letter case, also with a hyphen or across a line break. */
 const OLD_NAME = /defen[sc]e[\s_-]+evasion/i;
 
@@ -71,6 +72,28 @@ function tacticCells(text: string): string[] {
   }
   return cells;
 }
+
+/** The names of the tactics of an active or AWS-only technique, or why it has none. */
+function tacticsOf(id: string): string[] | string {
+  const official = active.get(id);
+  if (official) return attack.tactics.filter((tactic) => official.tactics.includes(tactic.id)).map(({ name }) => name);
+  const extension = awsOnly.get(id);
+  if (extension) return extension.tactics.map(({ name }) => name);
+  return revoked.has(id) ? "revoked" : deprecated.has(id) ? "deprecated" : "unknown";
+}
+
+/** What is wrong with the technique and tactic of each expected item. */
+const keyProblems = (name: string, key: AnswerKey) =>
+  key.expected.ttc.flatMap(({ tactic, technique }) => {
+    const tactics = tacticsOf(technique);
+    return [
+      ...(NAMES.includes(tactic) ? [] : [`${name}: ${tactic} is not a current tactic`]),
+      ...(typeof tactics === "string" ? [`${name}: ${technique} is ${tactics}`] : tactics.includes(tactic) ? [] : [`${name}: ${technique} is not in ${tactic}`]),
+    ];
+  });
+
+const KEYS = filesIn("evaluation/answer-keys");
+const keyIn = (file: string) => JSON.parse(read(file)) as AnswerKey;
 
 /** Each entry of ttc.json that had the old tactic, with the one that it has now. Written by hand. */
 const REPLACED_TACTIC: Record<string, string[]> = {
@@ -123,10 +146,32 @@ describe("the workflow", () => {
     expect(tacticCells(`${header}\n${row[0]}`)).toEqual(["Defense Impairment"]);
   });
 
-  it.each(["workflow", "adapters"])(`does not have the old name in %s/ (${ac(2)})`, (folder) => {
+  it.each([["workflow", 5], ["adapters", 5], ["evaluation/answer-keys", 3], ["evaluation/samples", 3]] as const)(`does not have the old name in %s/ (${ac(2)})`, (folder, atLeast) => {
     const files = filesIn(folder);
-    expect(files.length).toBeGreaterThan(4);
+    expect(files.length).toBeGreaterThanOrEqual(atLeast);
     expect(files.filter((file) => OLD_NAME.test(read(file)))).toEqual([]);
+  });
+});
+
+describe("the answer keys", () => {
+  it("are found", () => {
+    expect(KEYS).toEqual(expect.arrayContaining(["demo", "northgate", "sample"].map((name) => `evaluation/answer-keys/${name}-incident.json`)));
+  });
+
+  it.each(KEYS)(`has only current techniques, each with a current tactic of its own: %s (${ac(1, 7)})`, (file) => {
+    const key = keyIn(file);
+    expect(key.expected.ttc.length).toBeGreaterThan(0);
+    expect(keyProblems(file, key)).toEqual([]);
+  });
+
+  it.each([["demo", "RULED OUT"], ["northgate", "RULED OUT"], ["sample", "CONFIRMED"]])(`expects Defense Impairment with T1685.002 for %s-incident (${ac(8)})`, (name, status) => {
+    const { ttc } = keyIn(`evaluation/answer-keys/${name}-incident.json`).expected;
+    const items = ttc.filter(({ tactic, technique }) => tactic === "Defense Impairment" || technique === "T1685.002");
+    expect(items).toEqual([expect.objectContaining({ tactic: "Defense Impairment", technique: "T1685.002", status })]);
+  });
+
+  it(`do not say that the catalog uses an old ID (${ac(8)})`, () => {
+    expect(read("evaluation/answer-keys/demo-incident.json")).not.toMatch(/bundled catalog|still uses/);
   });
 });
 
@@ -143,6 +188,21 @@ describe("the checks", () => {
 
   it(`read the column of the tactic, and no other table (${ac(1)})`, () => {
     expect(tacticCells("| A | Tactic |\n|---|:---|\n| x | Impact |\n| y | Other |\n\n| A | B |\n|---|---|\n| x | z |")).toEqual(["Impact", "Other"]);
+  });
+
+  it.each([
+    ["T1562.008", "Defense Impairment", ["k: T1562.008 is revoked"]],
+    ["T1108", "Persistence", ["k: T1108 is deprecated"]],
+    ["T9999", "Impact", ["k: T9999 is unknown"]],
+    ["T1685.002", "Stealth", ["k: T1685.002 is not in Stealth"]],
+    ["T1685.002", "Defense Evasion", ["k: Defense Evasion is not a current tactic", "k: T1685.002 is not in Defense Evasion"]],
+    ["T1562.A001", "Stealth", ["k: T1562.A001 is not in Stealth"]],
+    ["T1562.A001", "Defense Impairment", []],
+    ["T1685.002", "Defense Impairment", []],
+  ])(`judge %s with %s in a key (${ac(1, 7)})`, (technique, tactic, problems) => {
+    const key = keyIn("evaluation/answer-keys/sample-incident.json");
+    const [item] = key.expected.ttc;
+    expect(keyProblems("k", { ...key, expected: { ...key.expected, ttc: [{ ...item, technique, tactic }] } })).toEqual(problems);
   });
 
   it.each(["Defense Evasion", "defense-evasion", "DEFENCE EVASION", "Defense\n  Evasion", "defense_evasion"])(`find the old name as %j (${ac(2)})`, (name) => {
@@ -193,5 +253,20 @@ describe("the documents", () => {
   it(`say that the tactics of the AWS part were updated (${ac(12)})`, () => {
     expect(flat("catalog/README.md")).toContain("The tactics in `ttc.json` were updated to the names of ATT&CK 20.2: Stealth or Defense Impairment replaced Defense Evasion.");
     expect(flat("docs/ARCHITECTURE.md")).toContain("they are returned as they are in `ttc.json`, so the parent ID of one can be out of date.");
+  });
+
+  it(`use the current tactic and technique for the sample incident (${ac(12)})`, () => {
+    const readme = read("evidence/sample-incident/README.md");
+    expect(readme).toContain("5. **Defense impairment** — S3 access logging is turned off");
+    expect(readme).toContain(`| Defense Impairment | T1685.002 ${active.get("T1685.002")!.name} | CONFIRMED`);
+    expect(readme).not.toMatch(OLD_NAME);
+    expect(readme).not.toContain("T1562.008");
+  });
+
+  it(`quote the new prompt beside the old words (${ac(12)})`, () => {
+    const entry = read("docs/workflow-safeguards.md").split(/^### /m).find((part) => part.startsWith("SG-053:"))!;
+    const [oldWords, newWords] = entry.split("\n").find((line) => line.startsWith("| Structure findings"))!.split(" | ");
+    expect(oldWords).toContain("Defense Evasion");
+    expect(listProblems(listedIn(newWords, LISTS["workflow/system-prompt.md"]))).toEqual([]);
   });
 });

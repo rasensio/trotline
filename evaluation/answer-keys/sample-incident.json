@@ -153,8 +153,8 @@
         "evidence": "AttachUserPolicy AdministratorAccess + PutUserPolicy inline admin."
       },
       {
-        "tactic": "Defense Evasion",
-        "technique": "T1562.008",
+        "tactic": "Defense Impairment",
+        "technique": "T1685.002",
         "status": "CONFIRMED",
         "critical": true,
         "evidence": "StopLogging attempt; S3 bucket logging deletion in the destruction wave."

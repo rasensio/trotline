@@ -24,7 +24,7 @@
       { "tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "40 GetObject calls on riverbend-customer-exports." },
       { "tactic": "Impact", "technique": "T1496", "status": "CONFIRMED", "critical": true, "evidence": "Three GPU instances launched in us-west-2, contacting a mining pool." },
       { "tactic": "Persistence", "technique": "T1136.003", "status": "RULED OUT", "critical": true, "evidence": "CreateUser was denied." },
-      { "tactic": "Defense Evasion", "technique": "T1562.008", "status": "RULED OUT", "critical": false, "evidence": "StopLogging was denied. Current ATT&CK uses T1685.002; the bundled catalog still uses this ID." }
+      { "tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": false, "evidence": "StopLogging was denied." }
     ],
     "verdict": {
       "severity": "Critical",
