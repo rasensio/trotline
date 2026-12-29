@@ -14,6 +14,10 @@ Re-review, third pass. Range: `git diff main...HEAD`, HEAD `00d825f`, 42 files, 
 Check results from the brief, each on `0c83a55`: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm audit` exit 0 with 0 vulnerabilities, and `npm test` five times in a row, each exit 0 with 2,498 tests, at a load average of 39 to 295, with no process left afterwards. A trial merge with `main` at `161bcd8` had no conflict, and its build and `npm test` exit 0 with 2,502 tests. Linux with Node 22 was not run. `verify.command` is not set, so there is no receipt. No compliance pack is installed.
 The findings of this pass start at F17. No new finding is `critical` or `major`. F13 is set back to `open`: its fix has neither a test that cites it nor a line saying why none applies (F19).
 
+Re-review, fourth pass. Range: `git diff main...HEAD`, HEAD `3a1df53`, 42 files, read again from the merge base. The fix commits are `6883aac`, `0c83a55` and `746e53f`; `3a1df53` changes only the instance state directory.
+Check results from the brief, each on `746e53f`: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm audit` exit 0 with 0 vulnerabilities, and one full `npm test`, exit 0 with 69 files and 2,499 tests in 39 seconds, at a load average of 13 to 55. The five runs in a row under load are those on `0c83a55`, each exit 0 with 2,498 tests, at a load average of 39 to 295; `746e53f` changes no logic of the script after that. A trial merge of `746e53f` with `main` at `161bcd8` had no conflict, and its build and `npm test` exit 0 with 2,503 tests. Linux with Node 22 was not run. `verify.command` is not set, so there is no receipt. No compliance pack is installed.
+The findings of this pass start at F23. No new finding is `critical` or `major`. F13, F19 and F20 stay `resolved`. F25 and F26 are new and `minor`.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -307,6 +311,97 @@ The findings of this pass start at F17. No new finding is `critical` or `major`.
 - **Status:** open
 
 ## F22: No findings in the third pass — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No compliance pack is installed, so no compliance check was run and there is no control to apply to this change.
+- **Suggestion:** None.
+- **Status:** open
+
+## F23: No findings in the fourth pass — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/run-tests.mjs, tools/run-limit.mjs, tools/src/__tests__/run-tests.test.ts, tools/src/__tests__/search-growth.ts, package.json, vitest.config.ts
+- **Issue:** Nothing to report. The whole change was read again against `secure-defaults.md`, and F1, F11 and F17 still hold.
+  - **What `746e53f` adds:** one test that calls `stopPause` and `runDepth` with fixed values, one comment in `tools/run-limit.mjs`, and two records. It starts no process, reads no outside input and writes no file.
+  - **Subprocess construction:** Vitest starts from `process.execPath` with an argument list and no shell, from a path resolved from the script's own location.
+  - **Environment input:** `TEST_RUN_LIMIT_MS` and `TEST_RUN_DEPTH` are accepted only as whole numbers. The first can only shorten the limit and the second can only shorten the pause before SIGKILL. A depth too large for a number gives a pause of 0 and counts as 0 one level deeper, so no value removes the SIGKILL or the limit. The new test covers the wrong values of the second.
+  - **Signals:** they go only to the group the script created. In theory the last SIGKILL could reach a new group that took over the group id in the moment after the old one emptied. That needs the process ids to wrap around inside that moment and the same user, so it is not raised.
+  - **File paths and generated code:** the tests write only into folders from `mkdtempSync`, and each path in generated code passes through `JSON.stringify`.
+  - **Secrets and dependencies:** the diff adds no secret and no package. `npm audit` on `746e53f`: exit 0, 0 vulnerabilities.
+  - **Not touched:** authentication, authorization, deserialization of outside data, queries and network access.
+- **Suggestion:** None.
+- **Status:** open
+
+## F24: F2 to F6, F8, F13, F14, F19 and F20 are confirmed, and no hunk is untraced [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff 746e53f~1 746e53f`; `git diff 0c83a55~1 0c83a55`; whole diff
+- **Issue:** Each `resolved` finding was checked against its commit and its test. All ten stay `resolved`.
+  - **F2, F3, F4 (`6883aac`):** unchanged since the third pass, and read again in the code at HEAD. `startRun` takes its limit as a parameter, the test citing `code-review F3` can fail only at `MOST_MS`, and the inner test of `code-review F4` ignores the signal.
+  - **F5, F6, F8 (`6883aac`):** records only. The "Risks" row and the last sentence of "Decisions" in `design.md`, the line on the two trials in `code-complete.md`, and the `source` fields of the two register entries read as the findings asked.
+  - **F13 (`0c83a55`, test in `746e53f`):** one `stopPause(depth)` serves all three paths, and `runDepth` accepts more than one digit. The test citing `code-review F13` checks the pause at depths 0, 1 and 2, a depth of 10, and seven wrong values. The brief confirms that it fails with `runDepth` back at one digit. It also fails on the code before `0c83a55`, where `stopPause` does not exist. The test came one commit after the fix, and the status names both commits.
+  - **F14 (`0c83a55`):** the exit handler calls `stop("SIGTERM", code ?? 1)`, and the test citing `code-review F14` is unchanged.
+  - **F19 (`746e53f`):** all four points are met. The test above exists. "the limits" now adds `stopPause(0)`, the number the script uses at the outermost run, to `RUN_LIMIT_MS`. The comment in `run-limit.mjs` names the margin. `test-results.md`, "Findings", names it with 2.5 and 1.25 seconds, which agree with `stopPause`.
+  - **F20 (`746e53f`):** `test-results.md`, "Security", names three inputs, and `design.md`, "Setting", names `TEST_RUN_DEPTH`. The sentence about tests is now true for both settings. Records only.
+
+  Every hunk of `746e53f` traces to T1 and AC-2 through F19 and F20. No other hunk changed since the third pass, and the rest of the diff traces as F7, F12 and F18 say.
+
+  Claims checked against the code and the brief, and found correct:
+  - **Test counts:** 10 tests in `run-tests.test.ts` and 4 in `search-growth.test.ts` are the "fourteen new" of `test-results.md`, and 2,485 plus 14 is the 2,499 of the brief, of `test-results.md` and of the checklist in `deployment-record.md`.
+  - **The trial merge:** 2,503 tests with `main` at `161bcd8`, as the release plan says.
+  - **The last commit:** `3a1df53` changes three files, all in the instance state directory, so the results on `746e53f` hold for HEAD.
+  - **The 8 minutes of AC-2:** 420 seconds plus the 5 of `stopPause(0)`.
+
+  Looked at and not raised:
+  - **Wording of the margin.** `test-results.md` says an inner run "must stop its processes within its margin". More exactly, it must be done within the pause of the run around it. Its own pause is half of that, and the other half is how late it may be. The numbers are right.
+  - **Limits in unchanged test files.** This pass had no search tool, so the claim in F7 that no remaining per-test limit is below the common one was not searched again. No commit since the first pass touches those files.
+  - **The points of F18** on the first moments of the script and on Linux still stand as written there.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: A signal the script does not pass on leaves Vitest running, and the record accepts that only for SIGKILL [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/run-tests.mjs:19 (`detached: true`) and :56 (the list of signals); design.md, "Risks", third row
+- **Issue:** Unconfirmed: no check result shows this case, and I could not run it. A trial settles it: start `npm test` on a looping test in a terminal, press Ctrl-\, and look for the Vitest processes.
+
+  Vitest runs in a process group of its own, so the terminal's signals reach only `npm` and the script. The script passes on SIGINT, SIGTERM and SIGHUP. Any other signal that ends the script leaves the group without a whole-run limit, as F5 describes for SIGKILL.
+  - **Ctrl-\ (SIGQUIT):** it ends `npm` and the script with the default action. Vitest runs on and keeps writing to the terminal, and a looping test runs for ever. Before this change, Vitest was in the foreground group and ended too.
+  - **Ctrl-Z (SIGTSTP):** it pauses the script and its timer, and Vitest runs on.
+
+  `design.md` accepts the SIGKILL case with the reason "nothing can catch SIGKILL". That reason does not cover SIGQUIT, which a Node.js program can handle. AC-2 does not ask for this case, so no criterion is broken.
+
+  The earlier passes did not raise it.
+- **Suggestion:** Add `"SIGQUIT"` to the list at line 56, and run the Ctrl-C test once for each of the two signals. Or widen the "Risks" row to every signal the script does not pass on, with Ctrl-\ and Ctrl-Z named, and accept it there.
+- **Status:** accepted-risk — AC-2 does not ask for it, Ctrl-C stops the whole run, and `design.md`, "Risks", now names Ctrl-\ and Ctrl-Z
+
+## F26: No test fails reliably when the script stops counting the depth [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/run-tests.mjs:20 (`TEST_RUN_DEPTH: String(depth + 1)`) and :41 (`stopPause(depth)`); tools/src/__tests__/run-tests.test.ts, the tests citing `code-review F4` and `code-review F13`
+- **Issue:** The test for F13 checks `stopPause` and `runDepth` by themselves. It does not show that the script uses them. With line 20 changed to pass `depth` on, or line 41 changed to a fixed pause, that test still passes, and so does every other test but one.
+
+  The one is the test citing `code-review F4`, and it fails only when the outer script wins a race. Unconfirmed how often: the nearest figure is the trial of the first script, which gave both runs the same pause and failed in 2 of 3 runs (`test-results.md`, "After the review"). So a change that undoes F4 and F13 can pass `npm test` (exit 0 on `746e53f` shows only that the current code passes). The test citing `code-review F14` does not depend on the depth: its inner test ends at the first signal.
+- **Suggestion:** Let the generated test write `process.env.TEST_RUN_DEPTH` beside the two process ids. In the test for F4, expect the inner value to be one above the outer one, and the outer one to be one above the depth of the test's own run. That needs no further run and no time. Or accept the risk with this reason: the race-based test catches the regression in most runs.
+- **Status:** accepted-risk — the test for F4 caught equal pauses in 2 of 3 runs, so such a mistake would soon show, and it matters only for a run inside another one
+
+## F27: No findings in the fourth pass — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole diff
+- **Issue:** Nothing to report. Checked again over the whole change:
+  - **Style guide:** `746e53f` keeps 2-space indentation and camelCase names, with upper-case constants as elsewhere.
+  - **`AGENTS.md`:** the new test is a Vitest file in `tools/src/__tests__/`. The text added to `AGENTS.md` agrees with the code: 2 minutes in `vitest.config.ts`, 7 in `tools/run-limit.mjs`, and `expectSteadySearch` in `search-growth.ts`. F26 names where a behaviour of the script has no reliable test.
+  - **Guidance layers:** `accessibility` and `api-conventions` do not apply, since there is no interface or API change. `lessons-digest` has no entries.
+  - **Decision register:** `whole-run-test-limit` and `secret-search-growth-check` agree with `design.md` and with the code at HEAD. `ci-workflow-guard-test` is kept: the guard test reads `tools/run-tests.mjs` too, and `.github/workflows/ci.yml` is unchanged.
+  - **Constitution:** there is none.
+  - **Review skill, step 4:** every `resolved` finding names its commit, and has its test or the line saying why none applies. F13 names the fix commit and the commit of its test.
+  - **Review skill, step 4, copies of a claim:** the counts and commit ids that `746e53f` made out of date are corrected in `test-results.md` and `deployment-record.md`. No record of the instance still gives 2,498 or 2,502 as the current count.
+- **Suggestion:** None.
+- **Status:** open
+
+## F28: No findings in the fourth pass — compliance [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** none

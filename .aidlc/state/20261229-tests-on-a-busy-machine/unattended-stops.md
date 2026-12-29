@@ -90,3 +90,19 @@
 **Decided:** the script tells each run how many runs it is inside of, in `TEST_RUN_DEPTH`. The outermost run waits up to 5 seconds after Ctrl-C, and each inner one half as long as the run around it. The same pause holds at the time limit and when Vitest ends by itself.
 **Type:** deviation
 **Why:** with the same pause, the outer script could stop the inner one before that had stopped its own processes. A trial with the old script left them behind in 2 of 3 runs, which AC-2 rules out. The scope does not change. A longer pause than 1 second leaves room on a busy machine, and is only used up when a process does not end. To switch, use one pause in `stopPause` of `tools/run-limit.mjs`.
+
+## 12. Two minor findings of the last pass are accepted — last-pass-minor
+
+**Source:** aidlc-code-review, Instructions, step 4
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** F25 (Ctrl-\ and Ctrl-Z do not stop Vitest) and F26 (no test that always fails when the script stops counting nested runs) are accepted. The code stays as the reviewer read it.
+**Type:** interpretation
+**Why:** neither breaks a criterion. To switch, add SIGQUIT to the signals in `tools/run-tests.mjs`, and let the nested test compare `TEST_RUN_DEPTH` of both runs. Both need another review pass.
+
+## 13. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** wrote the release plan, completed the review and ended the session. No push, pull request, merge or release. No blog post was written, because this project does not write them.
+**Type:** default
+**Why:** whatever runs the agent owns the release.

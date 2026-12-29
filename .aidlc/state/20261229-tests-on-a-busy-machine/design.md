@@ -117,6 +117,7 @@ Decisions 1 and 4 are in the decision register, as `whole-run-test-limit` and `s
 
 | Risk | What limits it |
 |---|---|
+| Ctrl-\ ends the script without stopping Vitest, and Ctrl-Z pauses the script and its limit while Vitest goes on. This follows from the code and was not tried. | Accepted in review (F25): Ctrl-C stops the whole run. To change it, add SIGQUIT to the signals in `run-tests.mjs`. |
 | Vitest has fixed limits of 60 and 90 seconds for starting and stopping a test process, which no setting changes. | The whole run took 51 seconds at a load of up to 73. The five runs of AC-1 would show it. |
 | MCP requests in tests have a limit of 60 seconds from the SDK. | Whole tests with many requests took at most 7.3 seconds. |
 | The script itself is stopped with SIGKILL, alone or with its process group, and the run goes on without a limit. A looping test then runs until someone stops it. Before this change, SIGKILL to the group of `npm test` ended Vitest too. | Accepted: nothing can catch SIGKILL. SIGTERM, SIGINT and SIGHUP stop the whole run, and the limit of each test still ends a waiting test. |
