@@ -4,11 +4,13 @@ title: "Replace the AWS account check with typed scopes"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-typed-scopes
 depends_on: [item-20261227-offline-safety-and-scale]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-28 }
+  - { status: done, at: 2026-12-29 }
 requirements: [SCP-001, SCP-002, SCP-003]
 milestone: stage-2
 run: autopilot

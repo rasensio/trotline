@@ -54,3 +54,13 @@ _Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
 A bundle of 500,000 events, most of them in one CloudTrail file, loads in under 60 seconds and answers each search in under 2 seconds on the machine named in `docs/ARCHITECTURE.md`. A script under `evaluation/` generates the bundle and repeats the measurement. It is not part of `npm test`.
 
 _Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
+
+### Requirement: Report the scope of every piece of evidence
+Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in the whole source, whatever the filters. A record that does not name its own scope is unknown: the scope is never taken from the caller, another record or another source.
+
+_Last changed by 20261227-typed-scopes, 2026-12-29._
+
+### Requirement: Compare evidence with the declared scopes
+The server configuration can declare several scopes of different types. Each scope in a result is then in scope or out of scope. Evidence of unknown scope is blocked, or accepted when the configuration accepts its source, and is never in scope. Without declared scopes, the result says that nothing was compared. Out-of-scope and blocked evidence is flagged and still returned, and `evidence_aggregate` counts it separately in each group. No tool parameter can declare a scope or accept evidence. The server does not start when a declared scope or an accepted source is not valid.
+
+_Last changed by 20261227-typed-scopes, 2026-12-29._
