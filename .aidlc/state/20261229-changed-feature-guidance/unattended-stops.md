@@ -1,0 +1,25 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Step 2 of the page also covers changed features — step-two-wording
+
+**Source:** `roadmap-item.md`, What success looks like
+**Instruction:** "Requirements for a change in what a feature does list every text that describes it, and allow the meaning of those texts to be corrected."
+**Decided:** added AC-4, which the item does not list: step 2 also asks for text that describes how the feature worked before.
+**Type:** interpretation
+**Why:** step 2 looks only for text that needs the feature to exist, so it would miss the outdated text this item is about. It is one more phrase on the same page. To switch, retire AC-4 and leave step 2 as it is.
+
+## 3. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
