@@ -52,4 +52,4 @@ There is nothing else to monitor.
 
 ## Outcome
 
-Nothing deployed — the change extends guidance for maintainers, its test and the knowledge entries; it ships no package, image or service.
+Nothing deployed — the change extends guidance for maintainers and its test, and adds one knowledge entry; it ships no package, image or service.
