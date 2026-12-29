@@ -47,3 +47,11 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, requirements.
+
+## 7. The session ends after design — phase-end-turn
+
+**Source:** aidlc-design, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, design.

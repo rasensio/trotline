@@ -1,0 +1,12 @@
+id: current-tactics-checked-against-catalog
+type: decision
+name: Tactic names are compared with attack.json by a test
+description: "catalog/attack.json is the one list of current tactics. The prompt, the report
+  formats, ttc.json and the answer keys are written by hand and a test compares them with it.
+  Rejected: generating the prompt from a shared list, and replacing old tactics when ttc.json is
+  loaded."
+confidence: 0.9
+source: .aidlc/state/20261227-current-tactics/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T21:57:13.496Z
