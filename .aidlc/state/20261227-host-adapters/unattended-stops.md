@@ -1,0 +1,44 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input. Three of its statements about today are no longer true, and `requirements.md` says so under "What happens today".
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The adapter lists its tools by name — tools-by-name
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "The adapter in `adapters/claude-code/` allows exactly the tools the server registers. A test in `tools/src/__tests__/` compares them."
+**Decided:** `start.sh` names each of the ten tools instead of the pattern `mcp__sec_tools__*`. The preamble's list is compared too.
+**Type:** interpretation
+**Why:** a pattern has no list to compare, and approves any later tool without a decision. The item itself asks for this change, and it only narrows what is approved in advance, so it is not a hard stop about permissions. To switch, put the pattern back and compare only the preamble.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 3. The notice moves to where the user starts — notice-place
+
+**Source:** `roadmap-item.md`, "Problem" and acceptance criterion 3
+**Instruction:** "No guide tells users that tool results leave their machine" and "say that tool results are sent to Claude Code's model provider"
+**Decided:** both files already say it, late or in passing. The notice must now stand before the first command that starts an investigation, and a test checks it.
+**Type:** interpretation
+**Why:** the item wants "a clear notice" and says that it is easy to forget. Text that users meet after they have started does not do that. To switch, keep the present sentences and test only that they exist.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 4. The start is checked by a test and once by hand — start-check
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "The Claude Code adapter starts and lists the new tools."
+**Decided:** a test starts the server through the adapter with a stand-in for Claude Code. The testing phase also starts the real Claude Code once and records what it shows.
+**Type:** interpretation
+**Why:** the automated checks have no Claude Code and no sign-in, and a stand-in alone does not show that the real one accepts the arguments. The agent of the testing phase can do this check on this machine, so no person is needed. To switch, retire AC-5.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 5. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
