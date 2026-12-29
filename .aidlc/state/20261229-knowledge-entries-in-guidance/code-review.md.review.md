@@ -91,7 +91,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F7: Two sentences of the deployment record still count the change without the knowledge entry [minor] [open]
+## F7: Two sentences of the deployment record still count the change without the knowledge entry [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-knowledge-entries-in-guidance/deployment-record.md:28 and :55
@@ -102,7 +102,7 @@ reviewer: aidlc-reviewer
   - **Rules it rests on.** Step 4 of `.aidlc/skills/aidlc-code-review.md` asks a fix that corrects a claim to correct every copy in the instance's records in the same commit. Line 31 of the page under change asks the same.
   - **F2's status.** F2 stays `resolved`: the three records it named are corrected. It said of this file only that it names the entry, so these two sentences are new here.
 - **Suggestion:** Name the entry in both sentences, for example "The page, its test and the knowledge entry go back together." Or mark this `accepted-risk`, because line 9 names the entry and the revert removes it either way. No test can show it: this is a record.
-- **Status:** open
+- **Status:** resolved (cac8882). No test can show it: only a record changed.
 
 ## F8: Resolved findings confirmed; criteria, tests and record claims checked again [info] [open]
 - **Lens:** adversarial
