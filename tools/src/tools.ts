@@ -385,6 +385,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
           .enum(["operation", "actor", "sourceIP", "region", "service"])
           .describe("Field to group by"),
         ...eventQueryShape,
+        limit: LIMIT.describe("Has no effect here: every group is always returned"),
       },
       annotations: READ_ONLY_TOOL,
     },

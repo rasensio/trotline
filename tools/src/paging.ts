@@ -9,8 +9,11 @@
 
 import { createHash } from "node:crypto";
 
-/** How many events a search tool returns when the call does not say. */
-export const DEFAULT_LIMIT = 100;
+/**
+ * How many events a search tool returns when the call does not say. Claude Code does not show an
+ * answer of 50,000 characters or more; `answer-size.test.ts` checks that this many events fit.
+ */
+export const DEFAULT_LIMIT = 40;
 
 /** What a cursor belongs to. */
 export interface Search {

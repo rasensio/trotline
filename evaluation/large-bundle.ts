@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { DEFAULT_LIMIT } from "../tools/src/paging.js";
 
 export interface BundlePlan {
   cloudTrail: number;
@@ -49,7 +50,6 @@ const LARGEST_TEXT = 537_000_000;
 /** The client closes the connection at a longer answer. Its own limit is 10 MB, and 1,000 findings are more. */
 const LARGEST_ANSWER = 100_000_000;
 const HIGHEST_LIMIT = 1000;
-const DEFAULT_LIMIT = 100;
 
 // --- Generating --------------------------------------------------------------
 

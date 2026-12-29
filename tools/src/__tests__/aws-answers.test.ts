@@ -652,9 +652,9 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
     expect(await counts({ limit: 1 })).toEqual([3, 1]);
   });
 
-  it("stop at 100 without a limit", async () => {
+  it("stop at 40 without a limit", async () => {
     const { total, count } = await list(Array(101).fill(finding));
-    expect([total, count]).toEqual([101, 100]);
+    expect([total, count]).toEqual([101, 40]);
   });
 
   it("find a part of the type, the title, the description or the resource, in any case", async () => {

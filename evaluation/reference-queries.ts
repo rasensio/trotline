@@ -373,7 +373,7 @@ function queriesByTool(v: BundleValues): Record<string, NamedArguments> {
     network_search: {
       ...logQueries(v.flows),
       "action-accept": { action: "ACCEPT", until: v.flows.actionUntil },
-      "action-reject": { action: "REJECT", until: v.flows.actionUntil },
+      "action-reject": { action: "REJECT", until: v.flows.actionUntil, ...ALL },
       ...lastPart("network_search"),
     },
     data_access_search: {
