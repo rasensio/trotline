@@ -135,3 +135,19 @@
 **Decided:** completed the phase, moved to review, committed, and ended the session without starting the review.
 **Type:** default
 **Why:** the launch prompt names one phase, testing.
+
+## 18. main was not fast-forwarded — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, The step
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** main not updated: the primary checkout has uncommitted changes. They are the roadmap moves of two started items, and were left alone.
+**Type:** default
+**Why:** information only. This branch lacks one commit of `origin/main`, with lifecycle records only.
+
+## 19. No blog post files — release-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none written. The release plan says so.
+**Type:** default
+**Why:** the repository has no blog post and no folder for one, and the deployment record of `20261227-current-tactics` says that this project does not write them. To switch, say where posts belong and add one.
