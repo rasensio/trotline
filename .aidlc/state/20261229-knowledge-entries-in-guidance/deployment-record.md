@@ -25,7 +25,7 @@ Whatever runs this instance does these, not the review session.
 
 ## Rollback
 
-Revert the merge commit through a pull request. The page and its test go back together. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
+Revert the merge commit through a pull request. The page, its test and the knowledge entry go back together. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
 
 ## Post-deployment verification
 
@@ -52,4 +52,4 @@ There is nothing else to monitor.
 
 ## Outcome
 
-Nothing deployed — the change extends guidance for maintainers and its test; it ships no package, image or service.
+Nothing deployed — the change extends guidance for maintainers, its test and the knowledge entries; it ships no package, image or service.
