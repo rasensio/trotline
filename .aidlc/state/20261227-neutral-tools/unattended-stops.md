@@ -23,6 +23,7 @@
 **Decided:** `evidence_search` and `evidence_aggregate` cover seven classes unless `classes` limits them. Findings stay in `list_findings`.
 **Type:** interpretation
 **Why:** it is what the sentence says. A finding is an alert about activity, not activity, and has its own tool in PRD section 6. To switch, give `classes` a default without DNS and network.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 4. A filter that a class does not have leaves the class out — class-without-filter
 
@@ -31,6 +32,7 @@
 **Decided:** DNS and network records have no actor, so a search by actor leaves them out and says so in the answer. The same holds for the other filters in the table of AC-10.
 **Type:** interpretation
 **Why:** to return them would bury the actor's events. To leave them out silently would break PRD principle 1, "Unknown is not clean".
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 5. The same action in two logs is returned twice — no-joining
 
@@ -39,6 +41,7 @@
 **Decided:** both records are returned with their source, and groups count each source.
 **Type:** interpretation
 **Why:** the records are separate evidence, and no shared ID proves that they are one action. Joining them could hide a record.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 6. The sign-ins are tested on the demo bundle — sign-ins-in-demo
 
@@ -47,6 +50,7 @@
 **Decided:** the test runs on `evidence/sample-incident` for API calls and data access, and on `evidence/demo-incident` for all three.
 **Type:** interpretation
 **Why:** `evidence/sample-incident` holds no event from `signin.amazonaws.com`, and the evidence must not change. A test on it alone would pass without showing a sign-in.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 7. What the evidence says is not translated — evidence-keeps-its-words
 
@@ -55,3 +59,12 @@
 **Decided:** source names such as `cloudTrail`, secret markers, `raw`, and the text of the filter `resourceType` of `list_findings` stay as the source or the server settings write them. The description of `resourceType` says so.
 **Type:** interpretation
 **Why:** criterion 2 names what must be neutral, and answers are not in it. The analyst has to know which log a record is from, and the settings of the scope check use the same source names.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 8. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.

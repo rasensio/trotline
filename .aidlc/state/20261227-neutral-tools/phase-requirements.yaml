@@ -1,12 +1,12 @@
 artifacts:
   - name: requirements.md
-    status: not-started
-completed_at: null
-completed_by: null
+    status: complete
+completed_at: 2026-12-29T00:13:01.502Z
+completed_by: a5de71c2-c98e-4d6e-a7f0-b4edac0e6d97
 entered_at: 2026-12-29T00:09:31.073Z
 metrics:
-  elapsed_seconds: 0
+  elapsed_seconds: 210
 owner: null
 phase: requirements
 skip_reason: null
-status: pending
+status: complete
