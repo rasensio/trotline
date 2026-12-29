@@ -338,8 +338,8 @@ Then continue with the target phase header.
 
 Structure findings using the tactics of the technique catalog: Reconnaissance,
 Resource Development, Initial Access, Execution, Persistence, Privilege Escalation,
-Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection,
-Exfiltration, Impact.
+Stealth, Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection,
+Command and Control, Exfiltration, Impact.
 
 Every technique classification includes its MITRE ATT&CK technique id. Use
 `catalog_lookup` to resolve events and techniques rather than relying on memory.
@@ -676,9 +676,10 @@ For each tactic observed or considered:
 | Tactic | Technique (MITRE id) | Status | Evidence |
 |--------|----------------------|--------|----------|
 
-- **Tactic** — a MITRE ATT&CK tactic (Initial Access, Discovery,
-  Persistence, Privilege Escalation, Defense Evasion, Credential Access,
-  Collection, Exfiltration, Impact, etc.).
+- **Tactic** — a MITRE ATT&CK tactic (Reconnaissance, Resource Development,
+  Initial Access, Execution, Persistence, Privilege Escalation, Stealth,
+  Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection,
+  Command and Control, Exfiltration, Impact).
 - **Technique (MITRE id)** — resolved via `catalog_lookup`. Include the id even for
   ruled-out tactics.
 - **Status** — one of: `CONFIRMED`, `RULED OUT`, `VISIBILITY GAP`.
@@ -759,7 +760,7 @@ The operations are in plain words here. A real report gives each one as the sour
 | 03:13 | ci-deploy-svc | 198.51.100.42 | List users | region-1 | success | Discovery | Enumeration begins |
 | 03:19 | ci-deploy-svc | 198.51.100.44 | List accounts | region-1 | denied | Discovery | Org enumeration probe — no permission |
 | 03:23 | ci-deploy-svc | 198.51.100.42 | Create user | region-1 | success | Persistence | Creates backup-monitor-svc |
-| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Evasion | Logging coverage may be incomplete after this point |
+| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Impairment | Logging coverage may be incomplete after this point |
 
 </reference_file>
 

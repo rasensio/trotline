@@ -4,10 +4,13 @@
  * Files are read from their folders, so a new report format or answer key is checked without a change here.
  *
  * Verifies:
- *   20261227-current-tactics/AC-1, 20261227-current-tactics/AC-2, 20261227-current-tactics/AC-4,
- *   20261227-current-tactics/AC-5, 20261227-current-tactics/AC-6, 20261227-current-tactics/AC-12
+ *   20261227-current-tactics/AC-1, 20261227-current-tactics/AC-2, 20261227-current-tactics/AC-3,
+ *   20261227-current-tactics/AC-4, 20261227-current-tactics/AC-5, 20261227-current-tactics/AC-6,
+ *   20261227-current-tactics/AC-12
  */
 
+import { readdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
@@ -22,6 +25,52 @@ const flat = (file: string) => read(file).replace(/\s+/g, " ");
 const { attack, active, revoked, aws, awsOnly } = loadCatalog();
 /** The old name in any letter case, also with a hyphen or across a line break. */
 const OLD_NAME = /defen[sc]e[\s_-]+evasion/i;
+
+const NAMES = attack.tactics.map(({ name }) => name);
+
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+/** The files in a folder and the folders in it, by their path from the root. */
+const filesIn = (folder: string) =>
+  readdirSync(join(ROOT, folder), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)))
+    .sort();
+
+/** The files that list all tactics, with the words around the list. */
+const LISTS: Record<string, RegExp> = {
+  "workflow/system-prompt.md": /using the tactics of the technique catalog: ([^.]+)\./,
+  "workflow/schemas/technique-coverage.md": /a MITRE ATT&CK tactic \(([^)]+)\)\./,
+};
+
+/** The tactics between the words around a list. Throws when the words are not there. */
+function listedIn(text: string, list: RegExp): string[] {
+  const found = list.exec(text.replace(/\s+/g, " "));
+  if (!found) throw new Error(`No list of tactics: ${list}`);
+  return found[1].split(", ");
+}
+
+/** What differs between a list and the current tactics. */
+const listProblems = (listed: string[]) => [
+  ...NAMES.filter((name) => !listed.includes(name)).map((name) => `lacks ${name}`),
+  ...listed.filter((name) => !NAMES.includes(name)).map((name) => `has ${name}`),
+  ...listed.filter((name, i) => listed.indexOf(name) !== i).map((name) => `repeats ${name}`),
+];
+
+/** The cells of every column "Tactic" in the Markdown tables of a text. */
+function tacticCells(text: string): string[] {
+  const cells: string[] = [];
+  let column = -1;
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("|")) {
+      column = -1;
+      continue;
+    }
+    const row = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (row.includes("Tactic")) column = row.indexOf("Tactic");
+    else if (column !== -1 && !/^:?-+:?$/.test(row[column])) cells.push(row[column]);
+  }
+  return cells;
+}
 
 /** Each entry of ttc.json that had the old tactic, with the one that it has now. Written by hand. */
 const REPLACED_TACTIC: Record<string, string[]> = {
@@ -42,13 +91,62 @@ const AWS_ONLY: Record<string, string[]> = {
 };
 
 const lookUp = async <T>(args: Record<string, string>): Promise<T> =>
-  withServer(new LocalBundleBackend(fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url))), async (ask) => JSON.parse(await ask("catalog_lookup", args)) as T);
+  withServer(new LocalBundleBackend(join(ROOT, "evidence/sample-incident")), async (ask) => JSON.parse(await ask("catalog_lookup", args)) as T);
 
 describe("the current tactics", () => {
   it(`are 15, with Stealth and Defense Impairment (${ac(1)})`, () => {
     expect(attack.tactics).toHaveLength(15);
     expect(attack.tactics).toContainEqual(expect.objectContaining({ id: "TA0005", name: "Stealth" }));
     expect(attack.tactics).toContainEqual(expect.objectContaining({ id: "TA0112", name: "Defense Impairment" }));
+  });
+});
+
+describe("the workflow", () => {
+  it.each(Object.entries(LISTS))(`lists exactly the current tactics in %s (${ac(1)})`, (file, list) => {
+    expect(listProblems(listedIn(read(file), list))).toEqual([]);
+  });
+
+  it(`names only current tactics in the tables of the report formats (${ac(1)})`, () => {
+    const formats = filesIn("workflow/schemas");
+    const cells = formats.flatMap((file) => tacticCells(read(file)).map((tactic) => ({ file, tactic })));
+    // Guards against tables that are not read.
+    for (const file of ["workflow/schemas/technique-coverage.md", "workflow/schemas/timeline.md"]) expect(cells.filter((cell) => cell.file === file)).toHaveLength(5);
+    // An event of the timeline can have no tactic.
+    expect(cells.filter(({ tactic }) => tactic !== "—" && !NAMES.includes(tactic))).toEqual([]);
+  });
+
+  it(`gives turning off audit logging the tactic Defense Impairment (${ac(3)})`, () => {
+    const rows = read("workflow/schemas/timeline.md").split("\n");
+    const header = rows.find((row) => row.startsWith("| Time (UTC) |"))!;
+    const row = rows.filter((one) => one.includes("| Turn off audit logging |"));
+    expect(row).toHaveLength(1);
+    expect(tacticCells(`${header}\n${row[0]}`)).toEqual(["Defense Impairment"]);
+  });
+
+  it.each(["workflow", "adapters"])(`does not have the old name in %s/ (${ac(2)})`, (folder) => {
+    const files = filesIn(folder);
+    expect(files.length).toBeGreaterThan(4);
+    expect(files.filter((file) => OLD_NAME.test(read(file)))).toEqual([]);
+  });
+});
+
+describe("the checks", () => {
+  it(`find a tactic that is missing, wrong or there twice in a list (${ac(1)})`, () => {
+    const text = `(${NAMES.join(", ")})`;
+    const list = /\(([^)]+)\)/;
+    expect(listProblems(listedIn(text, list))).toEqual([]);
+    expect(listProblems(listedIn(text.replace("Stealth, ", ""), list))).toEqual(["lacks Stealth"]);
+    expect(listProblems(listedIn(text.replace("Stealth", "Defense\nEvasion"), list))).toEqual(["lacks Stealth", "has Defense Evasion"]);
+    expect(listProblems(listedIn(text.replace("Impact", "Impact, Impact, etc."), list))).toEqual(["has etc.", "repeats Impact"]);
+    expect(() => listedIn("Other words.", list)).toThrow("No list of tactics");
+  });
+
+  it(`read the column of the tactic, and no other table (${ac(1)})`, () => {
+    expect(tacticCells("| A | Tactic |\n|---|:---|\n| x | Impact |\n| y | Other |\n\n| A | B |\n|---|---|\n| x | z |")).toEqual(["Impact", "Other"]);
+  });
+
+  it.each(["Defense Evasion", "defense-evasion", "DEFENCE EVASION", "Defense\n  Evasion", "defense_evasion"])(`find the old name as %j (${ac(2)})`, (name) => {
+    expect(`a ${name} b`).toMatch(OLD_NAME);
   });
 });
 

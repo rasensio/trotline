@@ -11,9 +11,10 @@ For each tactic observed or considered:
 | Tactic | Technique (MITRE id) | Status | Evidence |
 |--------|----------------------|--------|----------|
 
-- **Tactic** — a MITRE ATT&CK tactic (Initial Access, Discovery,
-  Persistence, Privilege Escalation, Defense Evasion, Credential Access,
-  Collection, Exfiltration, Impact, etc.).
+- **Tactic** — a MITRE ATT&CK tactic (Reconnaissance, Resource Development,
+  Initial Access, Execution, Persistence, Privilege Escalation, Stealth,
+  Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection,
+  Command and Control, Exfiltration, Impact).
 - **Technique (MITRE id)** — resolved via `catalog_lookup`. Include the id even for
   ruled-out tactics.
 - **Status** — one of: `CONFIRMED`, `RULED OUT`, `VISIBILITY GAP`.
