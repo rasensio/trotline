@@ -69,7 +69,7 @@ describe("generated prompts", () => {
     if (copy) rmSync(copy, { recursive: true, force: true });
   });
 
-  it.each(PROMPTS)(`$file is up to date (20261227-free-root-agent-instructions/AC-15)`, ({ file, script }) => {
+  it.each(PROMPTS)(`$file is up to date (20261227-free-root-agent-instructions/AC-15, 20261227-host-adapters/AC-12)`, ({ file, script }) => {
     const upToDate = existsSync(join(ROOT, file)) && read(file) === readFileSync(join(copy, file), "utf8");
     expect(upToDate, `${file} is stale. Run ./${script} and commit the result.`).toBe(true);
   });

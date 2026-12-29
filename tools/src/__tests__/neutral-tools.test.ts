@@ -52,7 +52,7 @@ beforeAll(async () => {
 
 // 20261227-neutral-tools/AC-2
 describe("the tools, as a client gets them", () => {
-  it(`are these ten (${ac(1)})`, () => {
+  it(`are these ten (${ac(1)}, 20261227-host-adapters/AC-12)`, () => {
     expect(tools.map(({ name }) => name).sort()).toEqual([
       "catalog_lookup", "data_access_search", "dns_search", "evidence_aggregate", "evidence_search",
       "get_original", "inventory_search", "list_findings", "list_sources", "network_search",
