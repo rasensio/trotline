@@ -50,7 +50,7 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
 - **Section:** tools/src/__tests__/start-server.test.ts:309-311
 - **Issue:** Only the new scope case needs Node.js, because `start.sh` starts the server once to check a scope. The hunk adds `nodeOnly` to `PATH` for all four cases. Before, "no options", "--bundle DIR" and "arguments after --" ran with `standIn:/usr/bin:/bin` only. That showed a plain start needs no Node.js of its own. T1 asks for "a case for the scope options", not for a change to the old ones.
 - **Suggestion:** Give each case its own `PATH`: the old three as before, the new one with `nodeOnly`.
-- **Status:** resolved (4815ed3) — the change is in the test itself: the three old cases run without Node.js on PATH again
+- **Status:** resolved (18e785d) — first changed in 4815ed3, which did not build; the change is in the test itself: the three old cases run without Node.js on PATH again
 
 ## F5: The manual shows the command for the user's own logs with no notice before it [minor] [accepted-risk]
 - **Lens:** adversarial
