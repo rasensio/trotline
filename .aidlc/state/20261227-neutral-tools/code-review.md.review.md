@@ -423,3 +423,114 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F29: No findings — security, fifth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..5621190)
+- **Issue:** The whole change was read again from the merge base, against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **F1 stays fixed.** `classes` in `tools/src/tools.ts` still has `.max(EVENT_CLASSES.length)`. The case in `strict-arguments.test.ts` that cites "code-review F1 of 20261227-neutral-tools" accepts seven names and refuses eight, for both tools.
+  - **Trust boundaries.** They are the ones F2 names. 45da208 changes four lines of `docs/ARCHITECTURE.md` and two records. 5621190 changes only status lines in `code-review.md.review.md`. Neither adds a boundary, an argument or a code path.
+  - **Tool arguments.** All nine tools still go through `z.strictObject` in `registerTool`. `classes`, `mode`, `type` and `minSeverity` are fixed lists, and groups are kept in a `Map`.
+  - **Scope authorization.** Statuses are still given only in `tools.ts`, through `policy.statusOf(source, scope)`. Each event of a search over several sources gets the status of its own source, and `aggregateEvents` keeps its cache of statuses for each source.
+  - **Secrets.** Every answer still leaves through `json()` and every error through `withoutSecrets`. `searched` and `notSearched` hold only fixed names and counts. No secret was found in the diff or in the stored JSON sampled again.
+  - **Dependencies.** `git diff --stat main...HEAD` lists no `package.json`, lock file, `.github` or `evidence/` path. The brief reports `npm audit` with 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F30: The mapping document does not list the changed order of groups with equal counts [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** docs/ocsf-aws-mapping.md, "Answers that changed to neutral names"; tools/src/backends/local-bundle.ts, `load` (the sort of `cloudTrail`) and `aggregateEvents`; .aidlc/state/20261227-neutral-tools/design.md, "Order (AC-9)"
+- **Issue:** AC-22 says the mapping document "lists the changed answers". One changed answer is not in it.
+  - `load` now sorts CloudTrail by the moment, and no longer by the text of the time. `aggregateEvents` returns groups with equal counts in the order of their first event. So these groups change places in a bundle whose times have an offset or cannot be read.
+  - `design.md` says so and promises the row: "This changes only bundles in which times have an offset or cannot be read, and gets a row in the mapping document."
+  - The table has a row for "`evidence_search`: the order of the events" only. No row names `evidence_aggregate`.
+  - The diff shows the change is real. In `hide-answers.test.ts`, "keeps two groups apart that look the same", the expected groups moved from `TOKEN, TOKEN, ACCESS_KEY_ID, bob` to `TOKEN, bob, TOKEN, ACCESS_KEY_ID`, because the event without a usable time now comes first.
+  - Over several sources there is a second rule that no document states. Groups are made source by source, so equal counts come in the order `cloudTrail`, `s3Access`, `dns`, `flowLogs`, and not in the order of the moment.
+  - No count is wrong. AC-23 holds: the frozen groups of both bundles are compared in their order, and `npm test` on e37f79c passed 2187 of 2187.
+- **Suggestion:** Add a row to "Answers that changed to neutral names" for `evidence_aggregate`: groups with equal counts follow the first event by moment, events without a usable time first, and over several sources the order of the sources. No test can show this: only a document changes.
+- **Status:** open
+
+## F31: No findings — adversarial, beyond F30 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 27 commits, 266 files; 45da208 and 5621190
+- **Issue:** What was checked:
+  - **F3, F4, F12 and F19 stay fixed.**
+    - `answer-size.test.ts` asserts fewer than 1000 events for each class.
+    - `levelFor` in `before-neutral-names.test.ts` throws for a score without a level, and its case cites code-review F4.
+    - "Large bundles" in `docs/ARCHITECTURE.md` has the slowest of five runs.
+    - `SCOPES_OF_EACH` is used by the two event tools only, and "the list of scopes" in `across-classes.test.ts` cites code-review F19.
+  - **Check results.**
+    - macOS, Node 24.15.0, e37f79c: `npm run build` exit 0, and `npm test` 58 files, 2187 of 2187 passed.
+    - Linux, `node:22`, fresh clone of 897f5ee: build and tests, 2186 passed and 1 skipped.
+    - Unconfirmed on 5621190: the brief has no result for the current HEAD. `git diff e37f79c HEAD --stat` shows only `docs/ARCHITECTURE.md` outside `.aidlc/state/20261227-neutral-tools/`. Tests do read that file: `neutral-prompts.test.ts`, `scope-docs.test.ts`, `evidence-honesty-docs.test.ts`, `guides.test.ts` and two more. I read the first three against the new text and none of their phrases is touched. `npm run build` and `npm test` on 5621190 settle it.
+    - Unconfirmed on 5621190: `npm run benchmark` was last run on 4a099f7. No source that a search reads changed since.
+  - **Criteria.** AC-1 to AC-27 were read against the code a fifth time. `tools.ts`, `searched-sources.ts`, `local-bundle.ts` and `gaps.ts` were read in full, and the diffs of the other sources and of every test. The paths traced by hand:
+    - `selectClasses` and `neededBy` against the table of AC-10, also for empty text, `errorsOnly: false` and `mutatingOnly: false`.
+    - `withGaps` names a gap by the key of the field table, so `notProvided` uses the new names (AC-4), also `actor` for a data access without a requester.
+    - `severityLevelOf` gives Unknown for Other (99) and for a missing level, and `unknownSeverityLeftOut` is counted before the limit.
+    - `byMoment` at loading and in `searchEvents`: a missing time sorts first, and the sort is stable.
+    - The split of a group in `sources`, and the status of each event from its own source.
+  - **Stored answers.** Sampled again: `without-the-filter.json` and `min-severity.json` of the sample bundle, `every-class-gap.json` and `every-class-by-region.json` of the demo bundle, and the first 40 frozen queries. They agree with the code. `git log` still shows only 6b122ea for `evaluation/before-neutral-names/`.
+  - **Hunk tracing.** The change to `docs/ARCHITECTURE.md` in 45da208 traces to F25, and entry 19 to F26. The rest of 45da208 and all of 5621190 are the fourth-pass findings and their status lines. Earlier blocks are in place. No untraced hunk.
+  - **Small points, not defects.**
+    - `docs/ARCHITECTURE.md` still says that `aws-shape.ts` "is temporary: Stage 2 removes it". This instance is in Stage 2 and extends that file. F20 named the same passage.
+    - `code-complete.md` lists one difference from the design. `matches` also lost its window argument, which moved into `isMatch`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F32: The accepted risk of F26 does not reach the person who can correct it [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-neutral-tools/unattended-stops.md, entries 18 and 19; .aidlc/state/20261227-neutral-tools/deployment-record.md, "Steps, in order" and "Checklist"
+- **Issue:** I judged the `accepted-risk` of F26 against the files.
+  - **The risk itself is acceptable.**
+    - F26 is `minor`, and step 4 of `.aidlc/skills/aidlc-code-review.md` allows `accepted-risk` with a reason for it.
+    - The reason holds. No code or answer is affected, and the added requirement "Search all event classes at once" states the right behaviour.
+    - `.aidlc/skills/aidlc-requirements.md`, "Amending a Completed Phase", says that from testing onwards the amendment needs `--confirm`, "which only a person can give". So an unattended run cannot make it.
+  - **The hand-off is incomplete.** This is the gap F14 found for entry 18, one entry later.
+    - Entry 19 makes its correction depend on the answer to entry 18: "If the answer to entry 18 is to amend AC-20, add two `MODIFIED` blocks to the delta in the same amendment."
+    - Entry 18 does not name entry 19. Its "To switch" list ends with the test in `neutral-prompts.test.ts`.
+    - `deployment-record.md` names only entry 18, in step 4 and in the checklist row "Deferred tasks".
+    - So a person who answers entry 18 from the release plan amends AC-20 and never sees that the same amendment should carry the two blocks.
+  - **The type hides it.** Entry 19 has **Type:** `interpretation`. `.aidlc/resources/rules/unattended.md` defines that as "how an unclear requirement was read", and `open-question` as "needs a person". Nothing here was unclear, and the entry itself says that only a person can confirm the amendment. Entries 3 to 13 show that the autopilot watcher keeps an `interpretation` without a person.
+  - **The other branch has no owner.** "Otherwise the next instance that changes these requirements can correct them." No roadmap item or record tells that instance. `.aidlc/specs/evidence-access.md` then keeps two sentences that the added requirement contradicts.
+- **Suggestion:** Carry entry 19 to the person with entry 18. Add the two `MODIFIED` blocks to "To switch" in entry 18. Name entry 19 in step 4 and in the checklist of `deployment-record.md`. Set the type of entry 19 to `open-question`, or say in it why a person need not see it. For the case that AC-20 stays, say where the correction is recorded. No test can show this: only records change.
+- **Status:** open
+
+## F33: No findings — project rules, beyond F32 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature, departures and unattended rules; 45da208 against F25; entries 18 and 19 of unattended-stops.md
+- **Issue:** What was checked:
+  - **F25 is fixed (45da208).**
+    - `docs/ARCHITECTURE.md`, "Evidence scope", item 2, now says that a filter cannot hide a scope "of a source that was read".
+    - It adds that `evidence_search` and `evidence_aggregate` read several sources, that `classes` or another filter can leave a whole source out, and that its scopes are then not in the answer.
+    - This agrees with `SCOPES_OF_EACH` in `tools/src/tools.ts`, with README.md, "Evidence scope", and with `docs/ocsf-aws-mapping.md`, "Where evidence comes from".
+    - The status line gives the reason no test was added, and it holds.
+  - **Other copies of the claim.** `git log -S` for the wording of the claim finds it in `tools/src/tools.ts`, `tools/src/types.ts`, `local-bundle.ts`, README.md, the mapping document, the prompt and the spec.
+    - The first three describe the backend method or one source, and are true.
+    - The two documents were corrected in e37f79c.
+    - The prompt waits with entry 18, and the spec is F26.
+  - **F7, F8, F14 and F15 stay fixed.** As F27 says. `deployment-record.md` still has the step "Wait for a person to answer entry 18" before the merge.
+  - **F26.** Judged in F32: the risk is acceptable, and its hand-off is not complete.
+  - **F6.** Still correct, still `major`, and rightly `open` for a person. AC-20 and `roadmap-item.md` keep prompt wording out of an unattended run, and `.aidlc/resources/rules/departures.md` leaves the change to the owner.
+    - `workflow/system-prompt.md` line 16 and `adapters/claude-code/prompt-preamble.md` line 36 are as entry 18 quotes them.
+    - Entry 18 did not change since the fourth pass, and its facts still match the files.
+  - **removing-a-feature.** The prompts, README.md, `docs/ARCHITECTURE.md`, `workflow/README.md`, the changed part of `docs/product/manual.html` and the changed sections of the mapping document were read in full. Old names remain only where they explain an earlier change, as entry 13 says. The leftovers are F6, F26 and F30.
+  - **secure-defaults.** See F29.
+  - **accessibility, api-conventions, lessons-digest.** As F9 says. Nothing since the fourth pass touches a page or an endpoint.
+  - **Style guide.** No source line changed since the fourth pass. The new code keeps 2-space indentation and camelCase.
+  - **Constitution and decision register.** There is neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F34: No findings — compliance, fifth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open

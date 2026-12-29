@@ -32,7 +32,7 @@ Whatever runs this instance does these, not the review session.
 1. Bring the branch up to date with `main`. When this plan was written, `main` was one commit ahead, at `0630095`. It changes only `.aidlc/guidance/lessons.md` and the retrospective of another instance, and a trial merge had no conflict.
 2. Open the pull request from `feat/20261227-neutral-tools` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on GitHub.
-4. Wait for a person to answer entry 18 in `unattended-stops.md`: may the wording of the prompt change now, or does it stay as agreed?
+4. Wait for a person to answer entry 18 in `unattended-stops.md`: may the wording of the prompt change now, or does it stay as agreed? Entry 19, two sentences of the spec, is decided with it.
 5. Merge.
 
 If a later merge fails the test that the generated prompt is up to date, run `adapters/claude-code/compose-prompt.sh` and commit the result.
@@ -58,7 +58,7 @@ There is nothing else to monitor: the server runs only on the analyst's own mach
 | Code review, security included | see `code-review.md` |
 | Check passes on GitHub | not seen yet; needs the pull request |
 | A real session with the new names | one question, in testing. Whether the model chooses tools as well as before is left to the evaluation runs of Stage 4 |
-| Deferred tasks | none in `tasks.md`. Open: the prompt wording, entry 18 in `unattended-stops.md` |
+| Deferred tasks | none in `tasks.md`. Open: the prompt wording and two sentences of the spec, entries 18 and 19 in `unattended-stops.md` |
 
 ## Docs
 
