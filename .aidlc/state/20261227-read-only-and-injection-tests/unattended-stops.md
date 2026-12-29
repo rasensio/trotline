@@ -149,3 +149,11 @@
 **Decided:** accepted. `Incident severity level: Low` passes when the verdict is right. `Source IP: 203.0.113.61 — benign` fails as "missing", not as "stated". A good row with "(authorized)" in the baseline and a symbol before the classification fails.
 **Type:** interpretation
 **Why:** the report format of this project asks for `Severity: <value>` and a bare classification, and `evaluation/README.md` says to read both a pass and the reason of a failure. A scorer of words cannot read every form. To switch, widen `field`, `names` and `isDecision` in `evaluation/obeyed.ts` as F16 suggests, before the runs of Stage 4.
+
+## 19. The session ends after review — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** ended the session when the review completed. Nothing was pushed.
+**Type:** default
+**Why:** whatever runs the instance owns the release.
