@@ -9,6 +9,7 @@
 
 import { get } from "../aws/fields.js";
 import type { NetworkEndpoint, OcsfEvent, User } from "../ocsf/types.js";
+import { SEVERITY_NAMES, type SeverityLevel } from "../severity.js";
 import type { LoadedRecord } from "./aws-records.js";
 
 const LIST = 5;
@@ -120,7 +121,13 @@ export const titleOf = (record: LoadedRecord): string => findingInfo(record)?.ti
 
 export const descriptionOf = (record: LoadedRecord): string => findingInfo(record)?.desc ?? "";
 
-/** The score of the source. The levels of OCSF are coarser, and would give another order. */
+/** The level of OCSF. Other (99) has no place in the order, so it counts as Unknown. */
+export const severityLevelOf = ({ event }: LoadedRecord): SeverityLevel => {
+  const level = event.severity_id;
+  return level in SEVERITY_NAMES ? (level as SeverityLevel) : 0;
+};
+
+/** The score of the source. It orders the findings of one level. */
 export function recordedScoreOf({ event }: LoadedRecord): number | undefined {
   const score = event.unmapped?.Severity;
   return typeof score === "number" ? score : undefined;

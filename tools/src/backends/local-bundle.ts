@@ -42,6 +42,7 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import type { ScopeStatus } from "../scope-policy.js";
+import { levelOf } from "../severity.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import {
   CLOUDTRAIL,
@@ -228,21 +229,23 @@ export class LocalBundleBackend implements EvidenceBackend {
     return [...buckets.values()].sort((a, b) => b.count - a.count);
   }
 
-  async listFindings(query: FindingQuery = {}): Promise<{ total: number; findings: SecurityFinding[] }> {
+  async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }> {
     const loaded = this.load("findings").records;
     const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
     const all = region ? loaded.filter(({ values: v }) => v.region === region || lacks(region, v.regionNotProvided)) : loaded;
-    const filtered = all.filter(
+    const matching = all.filter(
       ({ values: v }) =>
         (!type || v.type.toLowerCase().includes(type.toLowerCase())) &&
-        (minSeverity === undefined || v.score >= minSeverity) &&
         (!resourceType || (v.resourceType ?? "").toLowerCase().includes(resourceType.toLowerCase())) &&
         (!needle || `${v.type} ${v.title} ${v.description}`.toLowerCase().includes(needle)),
     );
-    // Highest score first, so the most important alerts surface at the top.
-    filtered.sort((a, b) => b.values.score - a.values.score);
-    return { total: all.length, findings: filtered.slice(0, query.limit ?? 100).map((r) => toFinding(r.open())) };
+    const lowest = minSeverity === undefined ? 0 : levelOf(minSeverity);
+    const filtered = matching.filter(({ values: v }) => v.level >= lowest);
+    // Highest first, so the most important alerts surface at the top.
+    filtered.sort((a, b) => b.values.level - a.values.level || b.values.score - a.values.score);
+    const unknownSeverityLeftOut = lowest > 0 ? matching.filter(({ values: v }) => v.level === 0).length : 0;
+    return { total: all.length, unknownSeverityLeftOut, findings: filtered.slice(0, query.limit ?? 100).map((r) => toFinding(r.open())) };
   }
 
   private loadState(): Record<string, unknown> {

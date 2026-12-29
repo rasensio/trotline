@@ -29,6 +29,7 @@ import {
   s3SourceOf,
   scoreOf,
   serviceOf,
+  severityLevelOf,
   sourceAddressOf,
   titleOf,
   userAgentOf,
@@ -151,6 +152,8 @@ export interface FindingValues {
   title: string;
   description: string;
   resourceType: string | null;
+  /** The OCSF level, 0 when it is unknown. */
+  level: number;
   score: number;
 }
 
@@ -161,5 +164,6 @@ export const findingValues = (record: LoadedRecord, { text }: Once): FindingValu
   title: text(titleOf(record)),
   description: text(descriptionOf(record)),
   resourceType: text(resourceTypeOf(record)),
+  level: severityLevelOf(record),
   score: scoreOf(record),
 });

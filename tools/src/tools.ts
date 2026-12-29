@@ -11,6 +11,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readScopePolicy, type ScopePolicy, type ScopeStatus } from "./scope-policy.js";
+import { SEVERITY_FILTER } from "./severity.js";
 import { RESOURCE_KINDS } from "./types.js";
 import type {
   AggregationMode,
@@ -288,7 +289,10 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "List GuardDuty-style security findings, with optional filters to narrow a long " +
         "list (for example, to find the alert that opened a case). Returns an empty list " +
         "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
-        "Read-only." +
+        "`severity` is a level that is the same for every vendor, and `vendorScore` is the score of the " +
+        "source, unchanged. Findings come with the highest level first, and within a level with the " +
+        "highest score first. `unknownSeverityLeftOut` counts the findings that `minSeverity` left out " +
+        "because their severity is unknown. Read-only." +
         SCOPES +
         SCOPE_OF_RECORD +
         GAPS +
@@ -298,9 +302,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         region: z.string().optional().describe("Filter findings to a region" + OR_GAP),
         type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
         minSeverity: z
-          .number()
+          .enum(SEVERITY_FILTER)
           .optional()
-          .describe("Only findings with severity >= this (GuardDuty scale 1-8+)"),
+          .describe("Only findings of this severity level or a higher one"),
         resourceType: z
           .string()
           .optional()
@@ -311,11 +315,12 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const { total, findings } = await backend.listFindings(args as FindingQuery);
+      const { total, unknownSeverityLeftOut, findings } = await backend.listFindings(args as FindingQuery);
       return {
         ...(await source("findings")),
         ...(await coverageField(backend, "findings", args as FindingQuery)),
         total,
+        ...(unknownSeverityLeftOut > 0 && { unknownSeverityLeftOut }),
         count: findings.length,
         findings: withStatus("findings", findings),
       };

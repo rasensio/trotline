@@ -555,7 +555,7 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       {
         ...ACCOUNT_SCOPE,
         original,
-        id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+        id: "1", type: "Recon:EC2/Portscan", severity: "Medium", vendorScore: 5.5, title: "Example title", description: "Example description",
         region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z", raw: finding,
       },
     ]);
@@ -567,23 +567,48 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
       resource: "AccessKey", createdAt: "2026-08-27T12:00:00Z",
     };
     const [answer] = await search([{ ...finding, ...lower }]);
-    expect(without(answer, "raw", "original")).toEqual({ ...ACCOUNT_SCOPE, ...lower, severity: 8 });
+    expect(without(answer, "raw", "original")).toEqual({ ...ACCOUNT_SCOPE, ...lower, severity: "High", vendorScore: 8 });
   });
 
   it("name the gaps of the finding", async () => {
     // Without a time as well, so this also shows that such a finding is returned.
     expect(await search([{}])).toEqual([
-      { ...UNKNOWN_SCOPE, original, ...lacks("id", "type", "severity", "title", "description", "region", "resource", "createdAt"), raw: {} },
+      { ...UNKNOWN_SCOPE, original, severity: "Unknown", ...lacks("id", "type", "vendorScore", "title", "description", "region", "resource", "createdAt"), raw: {} },
     ]);
   });
 
-  it("come with the highest score first, and in the order of the file for the same score", async () => {
-    // 7.2 and 8.5 have the same level in OCSF.
+  it("come with the highest level first, then the highest score, and in the order of the file for the same score (20261227-neutral-tools/AC-18)", async () => {
     const all = [["a", 7.2], ["b", 8.5], ["c", 7.2], ["d", undefined], ["e", 9]].map(([Id, Severity]) => ({ ...finding, Id, Severity }));
     expect(await ids(all)).toEqual(["e", "b", "a", "c", "d"]);
     expect(await ids(all, { limit: 2 })).toEqual(["e", "b"]);
-    expect(await ids(all, { minSeverity: 7.2 })).toEqual(["e", "b", "a", "c"]);
-    expect(await ids(all, { minSeverity: 0 })).toEqual(["e", "b", "a", "c", "d"]);
+    expect((await search(all)).map((f) => f.severity)).toEqual(["Critical", "High", "High", "High", "Unknown"]);
+  });
+
+  // 20261227-neutral-tools/AC-17
+  it("of a level and above are kept, and those of unknown severity that this left out are counted", async () => {
+    const all = [["a", 2], ["b", 5], ["c", 8], ["d", 9.5], ["e", 0.5], ["f", undefined]].map(([Id, Severity]) => ({ ...finding, Id, Severity }));
+    const kept = async (args: Json) => {
+      const { findings, unknownSeverityLeftOut } = await list(all, args);
+      return [findings.map((f: Json) => f.id).join(""), unknownSeverityLeftOut];
+    };
+    expect(await kept({ minSeverity: "Informational" })).toEqual(["dcba", 2]);
+    expect(await kept({ minSeverity: "Low" })).toEqual(["dcba", 2]);
+    expect(await kept({ minSeverity: "Medium" })).toEqual(["dcb", 2]);
+    expect(await kept({ minSeverity: "High" })).toEqual(["dc", 2]);
+    expect(await kept({ minSeverity: "Critical" })).toEqual(["d", 2]);
+    expect(await kept({ minSeverity: "Fatal" })).toEqual(["", 2]);
+    // Only what this filter left out is counted, and nothing is said when it left out none.
+    expect(await kept({ minSeverity: "High", contains: "no such text" })).toEqual(["", undefined]);
+    expect(await kept({})).toEqual(["dcbaef", undefined]);
+    expect((await list(all, { minSeverity: "Unknown" })).error).toContain("minSeverity");
+    expect((await list(all, { minSeverity: 8 })).error).toContain("minSeverity");
+  });
+
+  // 20261227-neutral-tools/AC-16
+  it("keep a score below the first level, whose level is unknown", async () => {
+    const [answer] = await search([{ ...finding, Severity: 0.5 }]);
+    expect(answer).toMatchObject({ severity: "Unknown", vendorScore: 0.5 });
+    expect(answer).not.toHaveProperty("notProvided");
   });
 
   it("count the findings of the region in `total`, before the other filters and the limit", async () => {
@@ -643,14 +668,14 @@ describe("finding answers (20261227-aws-normalizers/AC-7, 20261227-aws-normalize
         const lower = { id: gap, type: gap, severity: gap, title: gap, description: gap, region: gap, resource: gap };
         const [answer] = await search([{ ...finding, ...lower }]);
         expect(without(answer, "raw", "original"), JSON.stringify(gap)).toEqual({
-          ...ACCOUNT_SCOPE, id: "1", type: "Recon:EC2/Portscan", severity: 5.5, title: "Example title", description: "Example description",
+          ...ACCOUNT_SCOPE, id: "1", type: "Recon:EC2/Portscan", severity: "Medium", vendorScore: 5.5, title: "Example title", description: "Example description",
           region: "us-east-1", resource: "Instance", createdAt: "2026-08-28T12:00:00Z",
         });
       }
     });
 
     it("show a score that is no number as unreadable", async () => {
-      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0].severity).toBe(NOT_READABLE);
+      for (const Severity of ["high", true, [5], {}]) expect((await search([{ ...finding, Severity }]))[0]).toMatchObject({ severity: "Unknown", vendorScore: NOT_READABLE, notReadable: ["vendorScore"] });
     });
 
     it("treat a list or an object as unreadable, empty text as missing, and a number as text", async () => {

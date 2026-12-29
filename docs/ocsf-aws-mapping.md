@@ -181,9 +181,20 @@ When the activity is Other (99), `activity_name` holds the name of the event or 
 
 ### What `severity_id` says
 
-Only GuardDuty gives a severity. Its score becomes the level that AWS documents for it: Low (2)
-from 1.0, Medium (3) from 4.0, High (4) from 7.0 and Critical (5) from 9.0. Without a score, or
-with one below 1.0, it is Unknown (0).
+Only GuardDuty gives a severity. Its score becomes the level that AWS documents for it:
+
+| GuardDuty score | Level | `severity_id` |
+|---|---|---|
+| None, or one that is not a number | Unknown | 0 |
+| Below 1.0 | Unknown | 0 |
+| From 1.0, below 4.0 | Low | 2 |
+| From 4.0, below 7.0 | Medium | 3 |
+| From 7.0, below 9.0 | High | 4 |
+| From 9.0 | Critical | 5 |
+
+`list_findings` returns the name of the level in `severity`, and the score unchanged in
+`vendorScore`. OCSF also has the levels Informational (1) and Fatal (6), which GuardDuty never
+gives. The filter `minSeverity` accepts them, because other sources can.
 
 ### What `rcode_id` says
 
@@ -339,7 +350,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 |---|---|---|
 | `region` | `cloud.region` | |
 | `type` | `finding_info.types[]` | |
-| `minSeverity` | `severity_id`, `unmapped` | OCSF has levels, not scores. `severity_id` holds the level. The original score stays in `unmapped`, and this filter needs it to give the same result. |
+| `minSeverity` | `severity_id` | Takes the name of a level, from `Informational` to `Fatal`. Findings of unknown severity are left out, and `unknownSeverityLeftOut` counts them. |
 | `resourceType` | `resources[].type` | Searches part of the text. See `findings[].resource` for what the list holds. |
 | `contains` | `finding_info.types[]`, `finding_info.title`, `finding_info.desc` | Searches all three. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
@@ -353,12 +364,14 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `backend` | None | Names the evidence folder, not an event. |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
+| `unknownSeverityLeftOut` | None | Describes the answer. How many findings only `minSeverity` left out, because their severity is unknown. Left out when there are none. |
 | `findings[].scope`, `findings[].scope.type`, `findings[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
 | `findings[].scope.id` | `cloud.account.uid` | |
 | `findings[].original.id` | None | Names the record, for `get_original`. See "How a record gets its ID". |
 | `findings[].id` | `finding_info.uid` | |
 | `findings[].type` | `finding_info.types[]` | A list with one item. |
-| `findings[].severity` | `severity_id`, `unmapped` | As for the filter `minSeverity`. OCSF reserves its field `vendor_attributes` for corrections by a later system, so the score does not go there. |
+| `findings[].severity` | `severity_id` | The name of the level. See "What `severity_id` says". |
+| `findings[].vendorScore` | `unmapped` | The score as GuardDuty gave it. OCSF reserves its field `vendor_attributes` for corrections by a later system, so the score does not go there. |
 | `findings[].title` | `finding_info.title` | |
 | `findings[].description` | `finding_info.desc` | |
 | `findings[].region` | `cloud.region` | |
@@ -857,6 +870,15 @@ These answers changed after the conversion, on purpose. "Before" is the answer r
 | Every answer from evidence | `account` held one value for the whole answer: the account found most often among the CloudTrail events, also in answers from other logs. | `account` is gone. `scopes` lists every scope in the source, and each record has `scope` and `scopeStatus`. | A second account was hidden, and other logs were never checked. |
 | A CloudTrail event without `recipientAccountId` | Counted for the account of the caller. | Its scope is `unknown`. | A caller can come from another account, so this was a guess. |
 | S3 access logs and `query_state` | Showed the account of the CloudTrail events. | The scope is `unknown`, and `blocked` until it is accepted. | These sources name no account. |
+
+### Answers that changed to neutral names
+
+The tables above use the names of their time. This one gives the names of today.
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| `list_findings`: `severity` | The GuardDuty score, such as `8`. | The name of the OCSF level, such as `High`. The score is in `vendorScore`, unchanged, and a missing one is named there in `notProvided`. | Each vendor has its own scale. |
+| `list_findings`: `minSeverity` | A score, such as `5.5`. | The name of a level. It can no longer separate two scores of one level. `unknownSeverityLeftOut` counts the findings of unknown severity that it left out. | A filter on the scale of one vendor is wrong for every other. |
 
 ### Values that come from the original record
 

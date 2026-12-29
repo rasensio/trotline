@@ -42,7 +42,7 @@ const EXPECTED: Record<EvidenceSource, (r: LoadedRecord) => unknown> = {
   }),
   findings: (r) => ({
     region: read.regionOf(r), regionNotProvided: lacks(r, FINDING_FIELDS.region), type: read.findingTypeOf(r), title: read.titleOf(r),
-    description: read.descriptionOf(r), resourceType: read.resourceTypeOf(r), score: read.scoreOf(r),
+    description: read.descriptionOf(r), resourceType: read.resourceTypeOf(r), level: read.severityLevelOf(r), score: read.scoreOf(r),
   }),
 };
 

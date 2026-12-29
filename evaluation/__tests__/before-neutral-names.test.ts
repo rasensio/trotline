@@ -67,9 +67,13 @@ function partsOf(a: Answer): Parts {
 
 type Call = Pick<ReferenceQuery, "tool" | "arguments">;
 
+/** The level for each score that the old queries ask for. */
+const LEVELS = new Map<unknown, string>([[8, "High"], [5, "Medium"]]);
+
 /** An old call in the names of today. */
 function translate(tool: string, args: Record<string, unknown>): Call {
-  return { tool, arguments: args };
+  const renamed = Object.entries(args).map(([name, value]) => (name === "minSeverity" ? [name, LEVELS.get(value)] : [name, value]));
+  return { tool, arguments: Object.fromEntries(renamed) as Record<string, unknown> };
 }
 
 const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];
@@ -108,6 +112,10 @@ describe("the tour", () => {
     expect(tour.status).toBe(0);
     // The lines that show a query have the names of today.
     const facts = (text: string) => text.split("\n").filter((line) => !line.startsWith("  > "));
-    expect(facts(tour.stdout)).toEqual(facts(readFileSync(join(FROZEN, "tour.txt"), "utf-8")));
+    // The column with the score of the vendor now has the level too.
+    const severity: Record<string, string> = { severity: "severity", "8": "High (8)", "5": "Medium (5)", "2": "Low (2)" };
+    const withLevel = (line: string) =>
+      line.replace(/^ {4}(severity|[852]) +(?=region|us-)/, (_, cell: string) => `    ${severity[cell].padEnd("Medium (5)".length)}  `);
+    expect(facts(tour.stdout)).toEqual(facts(readFileSync(join(FROZEN, "tour.txt"), "utf-8")).map(withLevel));
   });
 });

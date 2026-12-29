@@ -189,7 +189,7 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
     ...listed("dns_search", { contains: "GUARDDUTY" }, plan.dns, countOf(plan.dns, dns, (r) => String(r.query_name).includes("guardduty"))),
     ...listed("network_search", { action: "REJECT" }, plan.flowLogs, countOf(plan.flowLogs, flowLogs, (r) => r.action === "REJECT")),
     ...listed("s3_access_search", { errorsOnly: true }, plan.s3Access, countOf(plan.s3Access, s3Access, (r) => Number(r.http_status) >= 400)),
-    ...listed("list_findings", { minSeverity: 8 }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 8)),
+    ...listed("list_findings", { minSeverity: "High" }, plan.findings, countOf(plan.findings, findings, (r) => Number(r.Severity) >= 7)),
   ];
 }
 

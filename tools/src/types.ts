@@ -10,6 +10,7 @@
 import type { GapWords } from "./gap-words.js";
 import type { EvidenceScope, ScopeCount } from "./scope.js";
 import type { ScopeStatus } from "./scope-policy.js";
+import type { SeverityFilter, SeverityName } from "./severity.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
@@ -91,7 +92,10 @@ export interface EventQuery {
 export interface SecurityFinding extends ReturnedEvent {
   id: string;
   type: string;
-  severity: number | GapWords; // GuardDuty numeric severity
+  /** The name of the OCSF level. */
+  severity: SeverityName;
+  /** The score as the source gave it, on the scale of that vendor. */
+  vendorScore: number | GapWords;
   title: string;
   description: string;
   region: string;
@@ -105,8 +109,8 @@ export interface FindingQuery {
   region?: string;
   /** Match a finding type substring. */
   type?: string;
-  /** Only findings with this severity or a higher one. */
-  minSeverity?: number;
+  /** Only findings of this level or a higher one. Findings of unknown severity are left out. */
+  minSeverity?: SeverityFilter;
   /** Match a resource type substring. */
   resourceType?: string;
   /** Free-text substring matched against type/title/description. */
@@ -255,10 +259,12 @@ export interface EvidenceBackend {
   ): Promise<AggregationBucket[]>;
 
   /**
-   * List security findings (GuardDuty-style), highest severity first. Empty if unavailable.
-   * `total` counts the findings of the region, before the other filters.
+   * List security findings, highest level first, and within a level the highest score first.
+   * Empty if unavailable. `total` counts the findings of the region, before the other filters.
+   * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
+   * severity is unknown.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source

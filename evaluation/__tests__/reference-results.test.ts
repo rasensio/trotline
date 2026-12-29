@@ -94,6 +94,9 @@ const client = await connect("sample-incident");
 const { tools } = await client.listTools();
 await client.close();
 
+/** Levels are an order, and the bundles do not hold findings of each one. aws-answers.test.ts tests them all. */
+const ANY_LEVEL = ["minSeverity"];
+
 interface Parameter {
   tool: string;
   name: string;
@@ -105,7 +108,7 @@ const parameters: Parameter[] = tools.flatMap((tool) =>
   Object.entries(tool.inputSchema.properties ?? {}).map(([name, schema]) => ({
     tool: tool.name,
     name,
-    values: name === "mutatingOnly" ? [true, false] : (schema as { enum?: unknown[] }).enum,
+    values: name === "mutatingOnly" ? [true, false] : ANY_LEVEL.includes(name) ? undefined : (schema as { enum?: unknown[] }).enum,
   })),
 );
 const filters = parameters.filter(

@@ -70,7 +70,7 @@ say("it shows the tools and the six-phase method the AI agent follows.");
 
 await phase(1, "CASE INTAKE");
 const { findings } = await ask("list_findings");
-table([["severity", "region", "finding"], ...findings.map((f) => [f.severity, f.region, f.title])]);
+table([["severity", "region", "finding"], ...findings.map((f) => [`${f.severity} (${f.vendorScore})`, f.region, f.title])]);
 const alert = must(findings[0], "findings");
 const instance = must(alert.raw.Resource?.InstanceDetails?.InstanceId, "instance in the top alert");
 say(`\n  The case: ${bold(instance)} in ${alert.scope.type} ${alert.scope.id} looked up a cryptocurrency domain.`);

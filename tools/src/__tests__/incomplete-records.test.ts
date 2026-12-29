@@ -374,8 +374,8 @@ describe("today's answers: findings", () => {
     [ac(9), { contains: NOT_PROVIDED }, []],
     [ac(12), { limit: 1 }, ["high-higher"]],
     [ac(12), { limit: 3 }, ["high-higher", "high-lower", "medium-higher"]],
-    [ac(12), { minSeverity: 5.5 }, ["high-higher", "high-lower", "medium-higher"]],
-    [ac(12), { minSeverity: 8 }, ["high-higher"]],
+    [ac(12), { minSeverity: "Medium" }, ["high-higher", "high-lower", "medium-higher", "medium-lower"]],
+    [ac(12), { minSeverity: "High" }, ["high-higher", "high-lower"]],
   ])("%s: list_findings %j", async (_criteria, args, expected) => {
     expect(await ids("list_findings", args)).toEqual(expected);
   });

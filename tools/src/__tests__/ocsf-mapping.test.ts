@@ -14,6 +14,7 @@ import { s3Access } from "../aws/s3-access.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import type { Normalizer } from "../normalizer.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
+import { SEVERITY_FILTER, SEVERITY_NAMES } from "../severity.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend } from "../types.js";
 import { convertOne } from "./aws-convert.js";
@@ -174,7 +175,7 @@ const standIn: EvidenceBackend = {
   getOriginal: async () => undefined,
   searchEvents: async () => [],
   aggregateEvents: async () => [],
-  listFindings: async () => ({ total: 0, findings: [] }),
+  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, findings: [] }),
   queryState: async () => [],
 };
 
@@ -586,6 +587,38 @@ describe("the document since the conversion (20261227-aws-normalizers/AC-16)", (
     expect(words(section("The rule for CloudTrail"))).toContain(
       "1. A record with `readOnly: true` is API Activity (6003), also for a sign-in or an IAM call",
     );
+  });
+
+  // 20261227-neutral-tools/AC-19
+  it("gives the level that the code uses for every range of GuardDuty scores", () => {
+    const [table] = tablesOf("GuardDuty score");
+    expect(table.header).toEqual(["GuardDuty score", "Level", "`severity_id`"]);
+    const ranges = table.rows.map(([score, name, id]) => {
+      const [from, below] = [/^From (\d+\.\d)/, /[Bb]elow (\d+\.\d)$/].map((limit) => limit.exec(score)?.[1]);
+      return { score, name, id: Number(id), from: Number(from ?? -Infinity), below: Number(below ?? Infinity) };
+    });
+    const [none, ...scores] = ranges;
+    expect(none.score).toBe("None, or one that is not a number");
+    // The ranges follow each other without a hole.
+    expect(scores.map(({ from }) => from)).toEqual([-Infinity, ...scores.slice(0, -1).map(({ below }) => below)]);
+    expect(scores.at(-1)!.below).toBe(Infinity);
+
+    const levelOf = (Severity?: unknown) =>
+      convertOne(guardDuty, { CreatedAt: "2026-08-28T12:00:00Z", Severity }).event.severity_id as keyof typeof SEVERITY_NAMES;
+    for (const { name, id } of ranges) expect(SEVERITY_NAMES[id as keyof typeof SEVERITY_NAMES]).toBe(name);
+    for (const score of [undefined, "high"]) expect(levelOf(score)).toBe(none.id);
+    for (const score of [0.9, 1.0, 3.9, 4.0, 6.9, 7.0, 8.9, 9.0]) {
+      const inRange = scores.filter(({ from, below }) => score >= from && score < below);
+      expect(inRange.map(({ id }) => id), String(score)).toEqual([levelOf(score)]);
+    }
+  });
+
+  // 20261227-neutral-tools/AC-16
+  it("uses the official names of the levels", () => {
+    const { enum: numbers, names } = schema.classes["2004"].attributes.severity_id as { enum: number[]; names: Record<string, string> };
+    const official = numbers.filter((id) => id !== 99).map((id) => [String(id), names[String(id)]]);
+    expect(Object.entries(SEVERITY_NAMES)).toEqual(official);
+    expect(SEVERITY_FILTER).toEqual(official.slice(1).map(([, name]) => name));
   });
 
   it("gives the DNS results that the code uses (20261227-aws-normalizers/AC-3)", () => {

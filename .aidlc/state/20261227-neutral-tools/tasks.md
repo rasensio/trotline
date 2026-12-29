@@ -4,7 +4,7 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 
 - [x] T1: Freeze the answers of all reference queries and the output of the tour from before the change, with a test that runs each query and the tour again and compares (AC-21, AC-23)
 - [x] T2: Refuse unknown arguments in every tool (AC-3)
-- [ ] T3: Return the OCSF level of a finding with the unchanged score beside it, filter and order by level, count the findings of unknown severity that were left out, and document the conversion table (AC-16, AC-17, AC-18, AC-19)
+- [x] T3: Return the OCSF level of a finding with the unchanged score beside it, filter and order by level, count the findings of unknown severity that were left out, and document the conversion table (AC-16, AC-17, AC-18, AC-19)
 - [ ] T4: Replace `query_state` by `inventory_search` with the five neutral types, keep the name of the source on each record, and document the table of types (AC-1, AC-14, AC-15)
 - [ ] T5: Rename `s3_access_search` to `data_access_search`, and the filters, grouping modes and returned fields of `evidence_search` and `evidence_aggregate`, without aliases (AC-1, AC-3, AC-4)
 - [ ] T6: Search all seven classes in `evidence_search`, with `classes`, the class and source of each event, the order by moment, and the blocks `searched`, `notSearched` and `coverage` (AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13)

@@ -67,12 +67,12 @@ const logs: Log[] = [
       Region: "us-east-1", CreatedAt: "2026-08-28T12:00:00Z", UpdatedAt: "2026-08-28T12:00:00Z", Resource: { ResourceType: "Instance" },
     },
     fields: {
-      id: ["id", "Id"], type: ["type", "Type"], severity: ["severity", "Severity"], title: ["title", "Title"],
+      id: ["id", "Id"], type: ["type", "Type"], vendorScore: ["severity", "Severity"], title: ["title", "Title"],
       description: ["description", "Description"], region: ["region", "Region"], resource: ["resource", "Resource.ResourceType"],
       createdAt: ["createdAt", "CreatedAt"],
     },
     times: ["createdAt"],
-    unreadable: { severity: "high" },
+    unreadable: { vendorScore: "high" },
   },
   {
     tool: "dns_search", file: "dns-queries.jsonl", list: "records", dash: false,
@@ -165,7 +165,9 @@ describe("a returned field", () => {
       // Nothing else in the answer changes.
       // Only the scope does, when the missing field is what it comes from (20261227-typed-scopes/AC-4).
       const scope = name === "recipientAccountId" ? ["scope", "scopeStatus"] : [];
-      const rest = (a: Json) => without(a, name, "notProvided", "original", "raw", ...scope);
+      // And the level, which comes from the score (20261227-neutral-tools/AC-16).
+      const level = name === "vendorScore" ? ["severity"] : [];
+      const rest = (a: Json) => without(a, name, "notProvided", "original", "raw", ...scope, ...level);
       expect(rest(answer)).toEqual(rest(before));
     }
   });
@@ -207,7 +209,7 @@ describe("a returned field", () => {
   it.each(fields.filter(({ places }) => places.length > 1))(
     `$tool $name has no gap as long as one of its places has a value (${ac(5)})`,
     async ({ name, log, places }) => {
-      const value = log.times.includes(name) ? "2026-08-27T12:00:00Z" : name === "severity" ? 3 : "example";
+      const value = log.times.includes(name) ? "2026-08-27T12:00:00Z" : name === "vendorScore" ? 3 : "example";
       for (const place of places) {
         for (const gap of [null, "", ["a"]]) {
           const [answer] = await search(log, [put(putAll(log.complete, places, gap), place, value)]);
@@ -235,7 +237,7 @@ describe("the lists of gaps", () => {
     const [event] = await search(cloudTrail, [{ ...cloudTrail.complete, readOnly: false, userIdentity: { userName: "unknown" } }]);
     expect(event).toMatchObject({ readOnly: false, principal: "unknown" });
     const [finding] = await search(findings, [{ ...findings.complete, Severity: 0 }]);
-    expect(finding.severity).toBe(0);
+    expect(finding.vendorScore).toBe(0);
     const [flow] = await search(flows, [{ ...flows.complete, srcport: "0", packets: 0, bytes: "0", protocol: 0 }]);
     expect(flow).toMatchObject({ srcPort: 0, packets: 0, bytes: 0, protocol: "0" });
     for (const answer of [event, finding, flow]) expect(answer).not.toHaveProperty("notProvided");

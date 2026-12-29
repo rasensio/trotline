@@ -144,7 +144,7 @@ const createdText = ({ raw }: LoadedRecord) => text(get(raw, "createdAt")) ?? te
 export const FINDING_FIELDS = {
   id: field(["id", "Id"], findingIdOf),
   type: field(["type", "Type"], findingTypeOf),
-  severity: field(["severity", "Severity"], recordedScoreOf),
+  vendorScore: field(["severity", "Severity"], recordedScoreOf),
   title: field(["title", "Title"], titleOf),
   description: field(["description", "Description"], descriptionOf),
   region: field(["region", "Region"], regionOf),

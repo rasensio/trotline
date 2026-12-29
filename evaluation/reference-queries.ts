@@ -75,12 +75,12 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         region: { region: "us-east-1" },
         type: { type: "C&CActivity" },
-        "min-severity": { minSeverity: 8 },
+        "min-severity": { minSeverity: "High" },
         "resource-type": { resourceType: "S3Bucket" },
         contains: { contains: "Exfiltration" },
         limit: { limit: 2 },
       },
-      combined: { type: "S3", minSeverity: 5, resourceType: "S3Bucket" },
+      combined: { type: "S3", minSeverity: "Medium", resourceType: "S3Bucket" },
       extra: {},
     },
     originals: {
@@ -166,12 +166,12 @@ const values: Record<BundleName, BundleValues> = {
       filters: {
         region: { region: "us-west-2" },
         type: { type: "Anomalous" },
-        "min-severity": { minSeverity: 5 },
+        "min-severity": { minSeverity: "Medium" },
         "resource-type": { resourceType: "Instance" },
         contains: { contains: "bitcoin" },
         limit: { limit: 2 },
       },
-      combined: { region: "us-east-1", minSeverity: 5, resourceType: "AccessKey" },
+      combined: { region: "us-east-1", minSeverity: "Medium", resourceType: "AccessKey" },
       extra: {
         "contains-title": { contains: "queried" },
         "contains-description": { contains: "pool.coinmine" },

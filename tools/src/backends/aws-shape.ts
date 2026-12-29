@@ -7,9 +7,10 @@
  */
 
 import { get, wholeNumber } from "../aws/fields.js";
+import { SEVERITY_NAMES } from "../severity.js";
 import type { CloudTrailEvent, DnsQuery, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
-import { accessKeyOf, errorCodeOf, instanceOf, keyOf } from "./event-values.js";
+import { accessKeyOf, errorCodeOf, instanceOf, keyOf, severityLevelOf } from "./event-values.js";
 import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, withGaps } from "./gaps.js";
 
 export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
@@ -30,7 +31,9 @@ export function toCloudTrailEvent(record: LoadedRecord): CloudTrailEvent {
 
 export function toFinding(record: LoadedRecord): SecurityFinding {
   const { values, gaps } = withGaps(record, FINDING_FIELDS);
-  return { scope: record.scope, original: { id: record.id }, ...values, ...gaps, raw: record.raw };
+  const { id, type, ...rest } = values;
+  const severity = SEVERITY_NAMES[severityLevelOf(record)];
+  return { scope: record.scope, original: { id: record.id }, id, type, severity, ...rest, ...gaps, raw: record.raw };
 }
 
 export function toDnsQuery(record: LoadedRecord): DnsQuery {
