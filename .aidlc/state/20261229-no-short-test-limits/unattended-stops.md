@@ -25,3 +25,11 @@
 **Type:** interpretation
 **Why:** the item says that it can be removed, but its acceptance criterion 2 names only the two short limits. The tests keep the same limit, so nothing changes for them. To switch, keep the constant: AC-4 allows it.
 **Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 4. The session ends after the design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed the design, committed it and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only. Nothing is left open.
