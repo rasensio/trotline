@@ -14,6 +14,7 @@ import { readScopePolicy, type ScopePolicy, type ScopeStatus } from "./scope-pol
 import { DEFAULT_LIMIT, offsetOf, partField, type Search } from "./paging.js";
 import { EVENT_CLASSES } from "./event-classes.js";
 import { SEVERITY_FILTER } from "./severity.js";
+import { GUIDES, guidanceFor, type Guide } from "./guidance.js";
 import { LIST_SOURCES_DESCRIPTION, listSource } from "./list-sources.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "./types.js";
 import type {
@@ -287,8 +288,8 @@ const HIDDEN =
   " Known kinds of secret are replaced by a marker such as `[hidden: private key]`, and `hiddenSecrets` " +
   "counts the places in this answer. Without `hiddenSecrets`, a marker is text of the log. Other secrets are not found.";
 
-/** Without a policy, nothing is declared and nothing is accepted. */
-export function registerTools(server: McpServer, backend: EvidenceBackend, policy: ScopePolicy = readScopePolicy()): void {
+/** Without a policy, nothing is declared and nothing is accepted. Only tests give other guides. */
+export function registerTools(server: McpServer, backend: EvidenceBackend, policy: ScopePolicy = readScopePolicy(), guides: readonly Guide[] = GUIDES): void {
   /** Fields every evidence result starts with: where the evidence comes from. */
   const source = async (...from: ScopedSource[]) => ({ backend: backend.name, scopes: await scopesField(backend, policy, from) });
 
@@ -351,11 +352,11 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       inputSchema: {},
       annotations: READ_ONLY_TOOL,
     },
-    async () => ({
-      backend: backend.name,
-      scopes: declaredField(policy),
-      sources: await Promise.all(SCOPED_SOURCES.map((name) => listSource(backend, name, (counts) => scopesOfSource(policy, name, counts)))),
-    }),
+    async () => {
+      const sources = await Promise.all(SCOPED_SOURCES.map((name) => listSource(backend, name, (counts) => scopesOfSource(policy, name, counts))));
+      const guidance = guidanceFor(sources, guides);
+      return { backend: backend.name, scopes: declaredField(policy), sources, ...(guidance.length > 0 && { guidance }) };
+    },
   );
 
   // --- evidence_search -----------------------------------------------------
