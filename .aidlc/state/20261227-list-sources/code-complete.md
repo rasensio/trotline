@@ -49,4 +49,4 @@ On macOS with Node 24.15.0:
 
 ## For the deployment phase
 
-`.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md` still say nine tools. The spec delta does not cover them. Entry 17 in `unattended-stops.md` asks a person about it.
+`.aidlc/specs/agent-instructions.md` and `.aidlc/specs/reference-results.md` still say nine tools. The spec delta does not cover them. Rodrigo decided to correct them after the merge, in `20261229-spec-text-for-list-sources` (entry 17 in `unattended-stops.md`).

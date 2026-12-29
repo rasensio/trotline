@@ -6,6 +6,11 @@ import { read } from "./imports.js";
 const AC = "20261227-list-sources/AC-20";
 const oneLine = (path: string) => read(path).replace(/\s+/g, " ");
 
+/** The guides also say that no `coverage` means that all was read, which these four do not prove. */
+const FOUR_WITHOUT =
+  "Four tools never have `coverage`: `list_sources` gives these counts in the entry of each source instead, " +
+  "and `get_original`, `inventory_search` and `catalog_lookup` do not give them.";
+
 describe("the documents and prompts", () => {
   it.each([
     "README.md",
@@ -41,13 +46,21 @@ describe("the documents and prompts", () => {
   });
 
   it.each([
-    ["README.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
-    ["workflow/README.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
-    ["docs/ocsf-aws-mapping.md", "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
+    ["README.md", FOUR_WITHOUT],
+    ["workflow/README.md", FOUR_WITHOUT],
+    ["docs/ocsf-aws-mapping.md", FOUR_WITHOUT],
     ["docs/ARCHITECTURE.md", "`list_sources` never has `coverage`: it gives these counts in the entry of each source instead."],
     ["workflow/system-prompt.md", "It has no `coverage`: each entry gives the counts of records that could not be read or have no usable time."],
     ["adapters/claude-code/prompt.md", "It has no `coverage`: each entry gives the counts of records that could not be read or have no usable time."],
   ])("%s says where the counts are, as this tool has no `coverage` (code-review F4)", (file, text) => {
     expect(oneLine(file)).toContain(text);
   });
+
+  it.each(["README.md", "workflow/README.md", "docs/ocsf-aws-mapping.md"])(
+    "%s does not say that only this tool has no `coverage` (code-review F11)",
+    (file) => {
+      expect(oneLine(file)).toContain(FOUR_WITHOUT);
+      expect(oneLine(file)).not.toMatch(/only `list_sources` never has/i);
+    },
+  );
 });

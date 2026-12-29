@@ -150,3 +150,4 @@
 **Type:** open-question
 **Why:** no code, answer, guide or prompt is affected. The guides and the prompt already say the right thing, and only the spec would be out of date. Only a person can confirm an amendment now.
 **To switch:** confirm an amendment of `requirements.md` that retires no criterion, has `Reopens: none`, and adds three `MODIFIED` blocks to the spec delta. Two change "nine" to "ten" (`Base: a7e7ad5a` and `Base: 6655bbe0`). The third adds to its requirement: "`list_sources` has no `coverage` and gives the counts in the entry of each source, also when they are zero." If the answer is no, the three sentences stay and need a roadmap item. The recommendation is the amendment.
+**Review:** kept 2026-12-29 (by Rodrigo Asensio in the autopilot watcher)

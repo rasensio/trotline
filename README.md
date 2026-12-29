@@ -181,9 +181,10 @@ A line that is not a JSON object does not stop the investigation. It is in no an
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
 without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
 `evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
-Without `coverage`, every record in the files was read. Only `list_sources` never has `coverage`: it
-gives these counts in the entry of each source instead. If `findings.json` as a whole is not a valid
-JSON list, `list_findings` returns an error.
+Without `coverage`, every record in the files was read. Four tools never have `coverage`:
+`list_sources` gives these counts in the entry of each source instead, and `get_original`,
+`inventory_search` and `catalog_lookup` do not give them. If `findings.json` as a whole is not a
+valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example

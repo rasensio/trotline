@@ -72,8 +72,9 @@ as proof of a clean environment. Known limits the agent should surface:
   not proof that nothing happened.
 - Automated findings (`list_findings`) may be empty if no detector is enabled.
 - Records that could not be read are counted in `coverage`, in every answer from their
-  source. Without `coverage`, every record in the files was read. Only `list_sources` never has
-  `coverage`: it gives these counts in the entry of each source instead.
+  source. Without `coverage`, every record in the files was read. Four tools never have
+  `coverage`: `list_sources` gives these counts in the entry of each source instead, and
+  `get_original`, `inventory_search` and `catalog_lookup` do not give them.
 - A value that the log did not supply is `not provided by source`, and `notProvided` names
   the field.
 - Known kinds of secret are hidden, also in original records, and `hiddenSecrets` counts them.
