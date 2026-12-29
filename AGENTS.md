@@ -19,11 +19,18 @@ npm test
 
 Every pull request runs the same three commands. Run them before you commit.
 
+A test may take 2 minutes (`vitest.config.ts`) and the whole run 7 (`tools/run-limit.mjs`),
+so that other work on the machine does not make correct code fail. A run that reaches its
+limit is stopped and fails.
+
 ## Code conventions
 
 - TypeScript with ES modules, 2-space indentation, and camelCase names.
 - Tests use Vitest. Put them in `tools/src/__tests__/` or `evaluation/__tests__/`.
 - Add or update a test with every change in behavior.
+- Do not compare the time that passed with a fixed number in a test: it depends on what else
+  the machine does. To check that a search stays fast, use `expectSteadySearch` in
+  `tools/src/__tests__/search-growth.ts`.
 
 ## Generated files
 
