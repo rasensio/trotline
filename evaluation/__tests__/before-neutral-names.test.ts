@@ -85,6 +85,9 @@ const TYPES: Record<string, string> = {
   "iam-users": "user", "iam-access-keys": "credential", "iam-roles": "role", "ec2-instances": "host", "s3-buckets": "data-store",
 };
 
+/** These tools returned at most 100 records when a call gave no `limit`. */
+const SEARCHES = ["evidence_search", "list_findings", "dns_search", "network_search", "s3_access_search"];
+
 /** An old call in the names of today. */
 function translate(tool: string, args: Record<string, unknown>): Call {
   const renamed = Object.entries(args).map(([name, value]) =>
@@ -95,7 +98,8 @@ function translate(tool: string, args: Record<string, unknown>): Call {
   );
   // Before, these two tools read CloudTrail only.
   const classes = tool.startsWith("evidence_") ? { classes: CALLS } : {};
-  return { tool: TOOLS[tool] ?? tool, arguments: { ...Object.fromEntries(renamed), ...classes } };
+  const limit = SEARCHES.includes(tool) ? { limit: 100 } : {};
+  return { tool: TOOLS[tool] ?? tool, arguments: { ...limit, ...Object.fromEntries(renamed), ...classes } };
 }
 
 const frozen = JSON.parse(readFileSync(join(FROZEN, "answers.json"), "utf-8")) as Frozen[];
@@ -107,7 +111,7 @@ describe("answers from before the neutral names", () => {
   });
 
   it("are not compared when an old score has no level (code-review F4)", () => {
-    expect(translate("list_findings", { minSeverity: 8 }).arguments).toEqual({ minSeverity: "High" });
+    expect(translate("list_findings", { minSeverity: 8 }).arguments).toEqual({ limit: 100, minSeverity: "High" });
     expect(() => translate("list_findings", { minSeverity: 7 })).toThrow("No level");
   });
 
