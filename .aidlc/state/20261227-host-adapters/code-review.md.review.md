@@ -3,6 +3,8 @@
 
 Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, against `main`. Reviewer: aidlc-reviewer. Check results are those in the brief; I ran no build or test myself.
 
+Second pass (re-review): read the whole change again from the merge base at HEAD 8bc9932 (code at 18e785d), against `main`. Reviewer: aidlc-reviewer. Check results are those in the brief, collected at 18e785d; I ran no build or test myself. F1 to F10 are kept as they were, with no status changed. F11 to F16 are new in this pass.
+
 ## F1: No vulnerability found — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -123,5 +125,85 @@ Reviewed `git diff main...HEAD` at HEAD 53808d4 (code at 6d57377), first pass, a
 - **Severity:** info
 - **Section:** n/a
 - **Issue:** No pack installed. The brief carries no compliance check result, so no control was applied.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** adapters/claude-code/start.sh:78-105; tools/src/__tests__/start-server.test.ts:308-318, :400-482; .aidlc/state/20261227-host-adapters/test-results.md:34-43
+- **Issue:** I read the whole change again and found no vulnerability and no secret.
+  - **What changed since the first pass.** Commits 4815ed3 and 18e785d touch one test file and records only. `start.sh` and both guides are as they were at 6d57377, so everything in F1 still holds.
+  - **F2 confirmed as resolved (4815ed3).** `test-results.md`, "A tool that is not on the list", records two starts with Claude Code 2.1.358 and the same user settings, which allow no `sec_tools` tool. With `start.sh` as released, the call ran. With a copy lacking the `list_sources` line, the call was refused. Both showed ten tools. This is the control and the negative run that F2 asked for, and the brief reports the same result. The reason given for having no unit test is sound: only Claude Code decides what it approves.
+  - **Limit of that confirmation.** The record is a table written by hand. No output is kept, on purpose, so nothing on disk can confirm it. The quoted refusal is, as far as I know, the wording Claude Code gives. By the commit dates there are about six and a half minutes between the release plan (53808d4) and the fix (4815ed3). The first review, the copy with its build and both runs fall in that time. That is fast but possible, and it is not a reason to doubt the result.
+  - **The claim in the guide.** `adapters/claude-code/README.md:82-84` says that a tool off the list needs the user's approval "unless your own Claude Code settings allow it". The two runs support this. Options that the user puts after `--` can also widen it; that is unchanged, and `design.md:170` says so.
+  - **Docker path.** `demo/entrypoint.sh:23` still goes through `start.sh`, and `Dockerfile:34` pins 2.1.358, the version of both records.
+  - **Dependencies.** Unchanged. The brief reports `npm audit` with 0 vulnerabilities at 4815ed3.
+  - **Not touched.** Authentication, credentials, deserialization of untrusted data and file paths from input. The quoted refusal in `test-results.md:41` holds no secret and no path of the machine.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: Resolved findings confirmed, criteria and tracing checked again [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; tools/src/__tests__/start-server.test.ts:16, :255-259, :308-318, :400-402
+- **Issue:** What I checked in this pass, and the result of each.
+  - **F4 confirmed as resolved (18e785d).** `start()` at `:255-259` gives `PATH` as `standIn:/usr/bin:/bin`. At `:312` only the case with `needsNode` adds `nodeOnly`, so the three old cases run without Node.js again, as on `main`. The change is in a test, so the test is its own proof. The brief reports that the build failed at 4815ed3 and exits 0 at 18e785d; see F13.
+  - **F8 confirmed as resolved (4815ed3).** The three limits are `LISTING_LIMIT_MS`, 120 seconds, at `:402`. Each of these tests starts one program with `RUN_LIMIT_MS`, which is 20 seconds here and 60 on `main`, so a slow start fails with the program named. The reason for having no test is sound.
+  - **Two small points on F8, neither a finding.** After the merge, 120,000 repeats the number in `vitest.config.ts`, which `main` calls "the one limit"; the constant can go once the branch is up to date. The new scope case at `:300-307` starts the server twice in one test, so in theory two starts of just under 60 seconds reach the limit of the test.
+  - **F3, accepted-risk: reasonable.** The state folders of finished instances are in the tree, and `main` keeps the folder of 20261229-tests-on-a-busy-machine after its close-out. `.github/workflows/ci.yml` checks out the whole repository, and the `Dockerfile` runs no tests, so no check runs without the file.
+  - **F5, accepted-risk: reasonable.** SAF-006 in `docs/product/prd.md:340` asks for the notice in the README and the adapter guide only. `code-complete.md:27` now says that the manual's notice comes after its commands.
+  - **F6.** The brief's Linux run as a non-root user skips one test, as F6 expected.
+  - **Criteria.** AC-1 to AC-12 are met as F7 says; I checked each again against the code at 18e785d. In this pass I also read `docs/product/architecture.html`, which F7 left out. It says nothing about approval, and its sentence on the model provider is true.
+  - **One more place of the F5 kind.** `README.md:293` shows a `start.sh --bundle` command under "Evidence scope" with no notice in that section. AC-7 asks only for the section that tells how to run an investigation, and this command comes after the notice in the file, so the criterion is met.
+  - **Tests that would pass with the code removed.** None new. With the pattern back in `start.sh`, the first test at `:452` fails. `start-record.test.ts` checks a record and not the adapter, as F3 says.
+  - **Tracing.** Each hunk of 4815ed3 traces to F2, F4, F5, F8 or F9, and the one hunk of 18e785d to F4. Every other hunk traces to T1 to T5 as before. No hunk is untraced.
+  - **Counts.** 2,684 tests in 75 files in `test-results.md:18` agrees with the brief at 18e785d.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: Commit 4815ed3 does not build [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** commit 4815ed3, tools/src/__tests__/start-server.test.ts (the `PATH` hunk at the unchanged-arguments test)
+- **Issue:** The brief reports that `npm run build` failed at 4815ed3 with a type error in this test file, while the tests passed. It gives no exit code. 18e785d fixes it, and the build exits 0 there.
+  - **The rule.** `AGENTS.md:20` says of build and test: "Run them before you commit." `tasks.md:3` says every task leaves the build passing.
+  - **The effect.** The final code is not affected. If the branch is merged without a squash, `main` gets one commit that does not build, which a later `git bisect` can land on.
+  - **The statuses.** F2, F8 and F9 name 4815ed3 as their fix. That is correct for what they fix: records and time limits. F4 rightly names 18e785d.
+- **Suggestion:** Squash the branch on merge, or mark this `accepted-risk` and say in `code-review.md` that 4815ed3 alone does not build. No test applies to the history of a branch.
+- **Status:** open
+
+## F14: The log of unattended decisions has no entry for the two real starts in the review phase [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-host-adapters/unattended-stops.md (entries 10 to 13); test-results.md:34-43
+- **Issue:** The review phase started the real Claude Code twice with the sign-in of this machine, once with a changed list of approved tools. `test-results.md:36` and the brief both say so. The log has no entry for it.
+  - **The rule.** `.aidlc/resources/rules/unattended.md`, "The log": "Append one entry per default, decision or hard stop".
+  - **Why entry 10 does not cover it.** Entry 10 is about the one start in testing that AC-5 asks for ("checked once"). These two starts are in another phase, and no criterion asks for them. They follow the suggestion of F2. A reviewer's suggestion is not a person's decision.
+  - **Why it matters.** The log is how a person finds every choice that nobody made. A session that uses a signed-in account and sends data to a model provider is such a choice, also when the data is the made-up sample.
+  - **The risk itself is low.** The runs used the bundled sample and a copy of the repository, and the record says that no setting was changed.
+- **Suggestion:** Add entry 14, of type `interpretation`. Say what was run, that it was for code-review F2, that only the sample was sent and that no credential or setting was read or changed. This is a records-only change, so no test applies.
+- **Status:** open
+
+## F15: The release plan points to a file that does not exist yet, and two lines in the records are out of date [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-host-adapters/deployment-record.md:22, :44, :48; test-results.md:47; design.md:171
+- **Issue:** Three claims in the records are not supported at HEAD 8bc9932.
+  - **`code-review.md` is cited but absent.** The release plan says that `code-review.md` "says how a trial merge went" (`:22`) and sends the reader there "for the final code and for Linux" (`:44`). The file is written in step 8 of the review skill. That step lists the range, the model, counts and one line for each finding; it does not list check results. If the file is written to that list only, the plan points at nothing.
+  - **Linux.** `test-results.md:47` says "Linux with Node 22 was not run here. The checks on GitHub do this for the pull request." The same file now has a section from the review phase, and the brief reports a Linux run in that phase: `node:22` as a non-root user, build exit 0, 2,683 tests pass and 1 is skipped. A reader cannot tell which phase "here" means.
+  - **A count in the design.** `design.md:171` says the stand-in starts the server four times. The test starts it five times (`start-server.test.ts:452-481`), and the new scope case adds two starts by `start.sh`. `code-complete.md:32` names the added case but not the count.
+  - **The rule.** Step 4 of `.aidlc/skills/aidlc-code-review.md` says a fix that corrects a claim corrects every copy in the instance's records. Step 5 says that `code-review.md` carries nothing to a later phase, so what the plan cites must be in it.
+- **Suggestion:** Do three things. These are records only, so no test applies.
+  - In step 8, put the check results of the brief into `code-review.md`: macOS, Linux, and the trial merge with `origin/main` at 0f5066d (no conflict, 2,698 of 2,698 tests in 77 files).
+  - Change `test-results.md:47` to say that Linux was run in the review phase, and where the result is.
+  - Correct the count in `design.md:171`, or leave it and say so in `code-complete.md`, "Differences from the design".
+- **Status:** open
+
+## F16: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** n/a
+- **Issue:** No pack installed. `aidlc compliance list` shows all six packs as "not installed", which agrees with the brief. The brief carries no compliance check result, so no control was applied and there is no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
