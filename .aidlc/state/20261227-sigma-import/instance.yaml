@@ -1,0 +1,10 @@
+branch: feat/20261227-sigma-import
+claim: null
+created_at: 2026-12-29T21:51:57.893Z
+created_by: rodrigo
+current_phase: design
+name: 20261227-sigma-import
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

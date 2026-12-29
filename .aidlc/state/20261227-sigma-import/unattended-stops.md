@@ -1,0 +1,65 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input. It states nothing about today's behaviour, so what `requirements.md` says about today comes from the code.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Only CloudTrail rules give suggestions — cloudtrail-rules-only
+
+**Source:** `roadmap-item.md`, "What success looks like"
+**Instruction:** "A set of Sigma rules becomes reviewable suggestions that keep their source."
+**Decided:** the command suggests entries from rules for AWS CloudTrail. A rule for another log is listed as skipped with that reason.
+**Type:** interpretation
+**Why:** each log names its events in its own fields, and CloudTrail is the only source with a mapping pack. The name that Okta events will have is decided in `20261227-okta-source`. To switch, add the fields of another log to the importer and change AC-4 and AC-10.
+
+## 3. A revoked technique is skipped, not replaced — revoked-is-skipped
+
+**Source:** `roadmap-item.md`, acceptance criterion 3
+**Instruction:** "Rules with no ATT&CK tag, or with a revoked technique, are listed as skipped with the reason."
+**Decided:** the revoked technique gives no suggestion, and the list names its replacement. Other valid techniques of the same rule are still suggested.
+**Type:** interpretation
+**Why:** the item says skipped. Dropping the whole rule would lose links that are valid. To switch, skip the whole rule, or suggest the replacement with `formerTechnique`, and change AC-9.
+
+## 4. A missing licence is reported, not assumed — licence-not-assumed
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "writes suggested entries with rule ID, author and licence"
+**Decided:** the licence comes from the rule, or from an option in which the user names the licence of the rule set. Without both, the entry says that it is not stated, and `npm test` refuses such an entry in `catalog/`.
+**Type:** interpretation
+**Why:** the field is optional in Sigma, and the public rules that were read do not have it. Assuming DRL 1.1 would put a false licence on a private rule. To switch, use DRL 1.1 as the default and change AC-3.
+
+## 5. The reviewer writes the reason — reviewer-writes-reason
+
+**Source:** `roadmap-item.md`, "Challenge"
+**Instruction:** "Sigma tags describe what a rule detects, not what a single event means, so many suggestions will be poor. That is why review is required"
+**Decided:** the importer leaves the reason empty. The tests refuse an entry that is marked as reviewed and has no reason.
+**Type:** interpretation
+**Why:** a reason made from the rule's title would describe the rule and not the event, and could be approved unread. To switch, fill in the title and change AC-6 and AC-20.
+
+## 6. Links from Sigma rules may have their own pack — second-pack-for-sigma
+
+**Source:** `catalog/README.md`, "Mapping packs"
+**Instruction:** "The links of a source are all in one pack"
+**Decided:** a source can have a second pack for its links from Sigma rules. The tests refuse a link that is in two packs. The sentence and the test that holds it change.
+**Type:** interpretation
+**Why:** a pack has one licence, and `packs/aws.json` is MIT-0 and is compared link by link with a stored copy. The sentence was there because a repeated link would be listed twice, which the new check prevents. To switch, have reviewers copy entries into the source's pack, and drop AC-22.
+
+## 7. Attribution is checked, and NOTICE gets no entry now — notice-checked-not-written
+
+**Source:** `roadmap-item.md`, acceptance criterion 4, and `## Decisions`
+**Instruction:** "Any bundled Sigma content is attributed under the Detection Rule License 1.1 in `NOTICE`." and "Bundling Sigma rules — no; read files the user supplies"
+**Decided:** nothing from Sigma is bundled, so `NOTICE` does not change. A check in `npm test` fails when a pack with Sigma content is added without its notice.
+**Type:** interpretation
+**Why:** a notice for content that is not there would be false, and the check keeps the criterion true later. To switch, add a general paragraph to `NOTICE` now.
+
+## 8. The session ends after requirements — phase-end-turn
+
+**Source:** aidlc-requirements, Completion
+**Instruction:** "Then end the turn as **The next-steps rule** (`.aidlc/resources/rules/next-steps.md`) says."
+**Decided:** ended the session when the phase completed.
+**Type:** default
+**Why:** the launch prompt names one phase, requirements.
