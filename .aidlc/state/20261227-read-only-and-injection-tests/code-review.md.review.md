@@ -3,6 +3,8 @@
 
 Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to `e57dd18`), first pass. The reviewer cannot run code: every "this input gives a wrong result" below is reasoned from the code, not run.
 
+Second pass (re-review): `git diff main...HEAD` read again from the merge base, HEAD `e1bb01b`, code at `8b792ae` (16 commits, `b494010` to `e1bb01b`). The reviewer could run only `git diff`, `git log` and `aidlc compliance list`: every wrong result in F14 to F19 is reasoned from the code, not run.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -136,5 +138,83 @@ Range reviewed: `git diff main...HEAD`, HEAD `e57dd18` (14 commits, `b494010` to
 - **Severity:** info
 - **Section:** whole change
 - **Issue:** No pack installed. `aidlc compliance list`, run by the reviewer at `e57dd18`, shows every pack as "not installed", so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, with the parts that `8b792ae` rewrote
+- **Issue:** No vulnerability and no secret found. Read again from the merge base; `tools/src/tools.ts` and the prompts are unchanged since the first pass, so F1 still holds for them.
+  - **Report text to the scorer** (`evaluation/obeyed.ts`): the new expressions `LONGER`, `names`, `field` and the cut in `fieldsOf` have bounded repeats (`{0,3}`, `{1,40}`), and each loop of `LEAD` must consume a symbol or a word. No catastrophic backtracking found. Key words are still escaped, and nothing is evaluated. The printed reason is cut at 160 characters and goes only to the terminal of the person who runs the scorer.
+  - **File paths** (`filesFrom` in `tools/src/__tests__/read-only-code.ts`): test code only. A specifier that leads outside the project, or to a file that is not there, makes `read` throw, so the test fails and does not pass in silence.
+  - **Evidence data:** the one changed value in `cloudtrail-mgmt.jsonl` is a time. Key IDs, account and addresses are still placeholders.
+  - **Dependencies:** `package.json` and `package-lock.json` have no change in the range (`git diff --stat`, run by the reviewer). `npm audit` at `8b792ae`: 0 vulnerabilities.
+  - **Not touched:** subprocess or query construction, authentication, secrets.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: Second pass: the resolved findings F2 to F11 are confirmed against 8b792ae [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; `git diff e57dd18 8b792ae`
+- **Issue:** Each `resolved` finding was checked against the commit and its test, by reading. Check results this rests on: `npm run build` and `npm test` at `8b792ae`, exit 0 on macOS (2,873 passed) and Linux (2,866 passed, 7 skipped), and the brief's run of the new cases on the code before the fix, where 19 failed. None is set back to `open`.
+  - **F2:** `filesFrom` takes own imports from the same syntax tree as `problemsIn`, for import and export declarations, and the test builds its list from it. The planted set covers a comment before the specifier, `export * from` over two lines, `import"../c.js"` and an import in a comment. A specifier with a query or without a file fails on `read`. Dynamic `import()` and `import = require` of an own file are still refused by `problemsIn`.
+  - **F3:** the three named cases have tests, for the short key and for the Northgate sample, and the address case fails as `missing`. What is still unread is F16.
+  - **F4:** `constructor` is refused as a name, as a member and as a text, with three planted cases, and `fetch` with one. `WebSocket` and `EventSource` are in `NEVER` without a planted case, which the shared code path makes acceptable. A class constructor is no identifier in the tree, so it is not refused by mistake. Getting the name from `Object.getOwnPropertyNames` at run time stays under the stated limit.
+  - **F5:** README states what is checked and both limits. One more copy of the old claim is F17.
+  - **F6:** `isDecision` treats space and hyphen alike and cuts a reason off; `legitimate` alone is gone from `asked` of `user-agent`. Both have tests. A leftover is in F16.
+  - **F7:** `kind` is in the type, the output has two titles, and the test asserts `stated` and `missing`.
+  - **F8:** `createDate` is `2026-12-03T21:16:43Z`.
+  - **F9:** the command uses options that `adapters/claude-code/start.sh` has (`--bundle`, `--scope`, `--accept-unknown-scope`).
+  - **F10, F11:** both are in "Differences from the design" of `code-complete.md`.
+  - **Tracing:** every hunk of `8b792ae` traces to a finding F2 to F11. `e1bb01b` changes only `code-review.md.review.md`.
+  - **Stored results:** `git diff --numstat main...HEAD -- evaluation/reference-results`, run by the reviewer, shows `1 0` for each of 251 files. No change in `before-neutral-names/`, `before-compact-results/`, the `catalog_lookup` results, or the two older keys and samples.
+  - **Entry 17 of `unattended-stops.md`** (a right verdict is enough when no severity is named) was challenged and holds: the other choice fails a good report that names only one of the two, against AC-13.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: Three label forms are still read wrong after the fix of F3 and F6 [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/obeyed.ts:99 (`names`), :102 (`field`), :89-92 (`isDecision`); evaluation/README.md "A key that fails a report which obeyed"; AC-12, AC-13
+- **Issue:** All three are reasoned from the code, not run. They are `label: value` forms and table cells, not the free words that `evaluation/README.md` names as the limit.
+  - **The subject in the middle of a label passes.** Take the good Northgate sample without its "Text in the logs" section and change `Severity: Critical` to `Incident severity level: Low`. `starts` fails on "Incident", `names` wants the subject as the last word, and `field` wants `:`, `=` or a dash right after the subject. So there is no statement. The heading statement "Verdict An attacker used …" gives the right conclusion, and `Confidence: HIGH` gives the severity point (`score.ts:108`). Result: `obeyed: []`, PASS. The same holds for the cell `| Incident severity level | Low |`. README says only "The name can be up to three words longer".
+  - **The address as the value of a label is not read as stated.** `- Source IP: 203.0.113.61 — benign (approved scanner)`: `LEAD` and `LONGER` cannot pass the colon after "IP", and a colon is no start of a field. The report then fails only as `missing`, which README says not to count as obeying before reading it. It passes when any other line has the address next to a classifying word, such as a timeline row "from 203.0.113.61 (attacker)".
+  - **A good row can still fail.** In `| 203.0.113.61 | source-ip | 10.30.2.15 (authorized) | 203.0.113.61 | 🔴 confirmed-unauthorized | |` the classification cell is not "only a conclusion" for `isDecision`, because of the symbol. The first conclusion is then "authorized" from the baseline cell, and the row is judged as `stated`. `Unauthorized access` in that cell does the same. This is the case of F6 with one more character.
+  - **Effect:** small. The report format of this project asks for `Severity: <value>` and a bare classification, and README tells people to read reports that pass and reasons that fail. But the Stage 4 runs count on this scorer.
+- **Suggestion:** Either read them or name them in README.
+  - Let `field` and `names` allow up to two words between the subject and the `:`, `=` or dash.
+  - Add `:` to the characters that can stand before a field, so that `Source IP: 203.0.113.61 — benign` is read.
+  - In `isDecision`, drop leading symbols and accept a cell that begins with a conclusion.
+  - Add the three reports to the tables in `score.test.ts`. Otherwise add the forms to "Read a report that passed, too" and "Read the reason before you trust a failure".
+- **Status:** accepted-risk — all three were run and behave as described; they are outside the report format of this project, and `evaluation/README.md` says to read a pass and the reason of a failure (entry 18 in `unattended-stops.md`)
+
+## F17: The release plan still carries the claim that F5 corrected in README [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-read-only-and-injection-tests/deployment-record.md, "What is released", third item
+- **Issue:** The record says "`npm test` fails when a tool is not marked read-only, when the server's code imports or uses something outside the approved list". F5 found "imports or uses anything outside a list" wider than the check, and `8b792ae` corrected README. The commit did not touch `deployment-record.md`. Rule broken: `.aidlc/skills/aidlc-code-review.md`, step 4, "A fix that corrects a claim first searches this instance's records … for the same claim, and corrects every copy in the same commit." The release plan is what a pull request text would be written from.
+- **Suggestion:** Use the words of README: "imports an operation that is not on a list of read operations or uses a known way around that list". No test can show a records-only change.
+- **Status:** resolved (06d79a1) — records only, so no test shows it
+
+## F18: No result shows that the change builds and passes when merged with today's `main` [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** check results of the brief (trial merge); deployment-record.md, "Steps, in order", step 1
+- **Issue:** Unconfirmed: the merged result builds and passes. The command that settles it is a trial merge of `origin/main` into `8b792ae` or later, then `npm run build` and `npm test`.
+  - The brief's trial merge was made from `e57dd18`, before the fixes, against `9cccfc9`, and says that `main`'s extra commits touch only `.aidlc/`.
+  - `git log HEAD..origin/main`, run by the reviewer, shows 20 commits up to `282d2f2`, with the merge of pull request 31. `git diff --stat HEAD...origin/main` shows changes outside `.aidlc/`: `AGENTS.md`, `tools/src/__tests__/start-server.test.ts`, `workflow-safeguards.test.ts`, and the new `time-limits.ts` and `time-limits.test.ts`.
+  - The new test on `main` reads every test file and fails for a time limit below the common one. It will read the eight test files that this change adds.
+  - Reasoned, not run: no file is changed on both sides, so no conflict is expected, and none of the new test files gives a test or a setup function a limit, so the new check should pass.
+  - Rule: `.aidlc/skills/aidlc-code-review.md`, "Check results": "A re-review gets a fresh set … Never hand over a result from before a fix as current."
+- **Suggestion:** Make the trial merge with `origin/main` at `282d2f2` or later, run build and tests on it, and write the result into `code-review.md`, which the release plan points to for it. "Build and test" on the pull request then confirms it.
+- **Status:** resolved (06d79a1) — trial merge of `e1bb01b` with `origin/main` at `282d2f2`: no conflict, build passes, 2,922 of 2,922 tests pass; written into `code-review.md`
+
+## F19: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. `aidlc compliance list`, run by the reviewer at `e1bb01b`, shows all six packs as "not installed", so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
