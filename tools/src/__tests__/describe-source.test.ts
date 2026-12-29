@@ -11,8 +11,9 @@ import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:f
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CLOUDTRAIL } from "../backends/aws-records.js";
-import { LocalBundleBackend, SOURCES } from "../backends/local-bundle.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { reasonOf } from "../backends/load-errors.js";
+import { SOURCES } from "../backends/sources.js";
 import type { Normalizer } from "../normalizer.js";
 import { SCOPED_SOURCES, type EvidenceSource } from "../types.js";
 import { TIME, event, finding, flow, lines, query, request, writeEvidence } from "./scope-evidence.js";
@@ -104,7 +105,7 @@ describe("the reason of a failure", () => {
   it(`names the place of a record that cannot be converted (${ac(11)})`, async () => {
     const folder = folderWith({ "cloudtrail-mgmt.jsonl": lines(event("1"), event("2")) });
     const normalizer: Normalizer = { convert: () => ({ outcome: "no-event", reason: "hunter2" }) };
-    const sources = { ...SOURCES, cloudTrail: { ...SOURCES.cloudTrail, source: { ...CLOUDTRAIL, normalizer } } };
+    const sources = { ...SOURCES, cloudTrail: { ...SOURCES.cloudTrail, format: { ...CLOUDTRAIL, normalizer } } };
     expect(await new LocalBundleBackend(folder, sources).describeSource("cloudTrail")).toEqual({
       state: "failed",
       reason: "cloudtrail-mgmt.jsonl, line 1: the record could not be converted. This is a fault in the tool server.",

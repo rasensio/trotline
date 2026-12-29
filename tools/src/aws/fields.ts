@@ -5,6 +5,7 @@
  */
 
 import { isIP } from "node:net";
+import { isFields, text, type Fields } from "../fields.js";
 import { NOT_PROVIDED } from "../gap-words.js";
 import type { Conversion, EvidenceScope, SourceContext } from "../normalizer.js";
 import type { Cloud, Metadata, NetworkEndpoint } from "../ocsf/types.js";
@@ -12,29 +13,11 @@ import { OCSF_VERSION } from "../ocsf/version.js";
 
 /** Stands for missing text that names someone or something. A log can hold it too: look in `missing`. */
 export { NOT_PROVIDED };
+export { get, isFields, text, type Fields } from "../fields.js";
 
 export const NO_USABLE_TIME = { outcome: "unparsed", reason: "the record has no usable time" } satisfies Conversion;
 export const NOT_AN_OBJECT = { outcome: "unparsed", reason: "the record is not a JSON object" } satisfies Conversion;
 const NOT_JSON = { outcome: "unparsed", reason: "the record is not valid JSON" } satisfies Conversion;
-
-export type Fields = Record<string, unknown>;
-
-export const isFields = (value: unknown): value is Fields =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Own names only, so that "constructor" is not found on every object. */
-export function get(value: unknown, ...path: string[]): unknown {
-  return path.reduce<unknown>(
-    (inner, name) => (isFields(inner) && Object.hasOwn(inner, name) ? inner[name] : undefined),
-    value,
-  );
-}
-
-/** A number or true/false becomes text. Null, empty text, a list and an object count as missing. */
-export function text(value: unknown): string | undefined {
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  return typeof value === "string" && value !== "" ? value : undefined;
-}
 
 /** As `text`, for the logs that write "-" for a missing value. */
 export function logText(value: unknown): string | undefined {

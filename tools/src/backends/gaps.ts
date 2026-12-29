@@ -14,7 +14,7 @@ import { isoOfS3Time } from "../aws/s3-access.js";
 import { NOT_PROVIDED, NOT_READABLE, type GapWords } from "../gap-words.js";
 import type { OcsfEvent } from "../ocsf/types.js";
 import type { Gap } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 import {
   bucketOf,
   descriptionOf,

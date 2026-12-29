@@ -47,40 +47,17 @@ import type {
   SnapshotDescribed,
   SourceDescription,
 } from "../types.js";
-import { get, isFields } from "../aws/fields.js";
+import type { Kind } from "../event-classes.js";
+import { get, isFields } from "../fields.js";
 import type { ScopeStatus } from "../scope-policy.js";
 import { DEFAULT_LIMIT } from "../paging.js";
 import { levelOf } from "../severity.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
-import {
-  CLOUDTRAIL,
-  FLOW_LOGS,
-  GUARDDUTY,
-  RESOLVER_DNS,
-  S3_ACCESS,
-  loadLines,
-  loadList,
-  sumMissing,
-  type AwsSource,
-  type LoadedFile,
-  type StoredRecord,
-  type UnusableCounts,
-} from "./aws-records.js";
-import { toDnsQuery, toFinding, toFlowLog, toS3AccessLog } from "./aws-shape.js";
-import type { CloudTrailValues, DnsValues, FindingValues, FlowValues, S3Values, Shown } from "./filter-values.js";
+import type { Shown, ValuesOf } from "./filter-values.js";
 import { EvidenceError, FileError, codeOf, reasonOf } from "./load-errors.js";
-import {
-  SEARCHED,
-  flowText,
-  isDnsSource,
-  isFlowEnd,
-  isMatch,
-  isS3Source,
-  lacks,
-  selectClasses,
-  type SearchedName,
-  type SearchedSource,
-} from "./searched-sources.js";
+import { formatOf, sumMissing, type LoadedFile, type Shapes, type StoredRecord, type UnusableCounts } from "./records.js";
+import { flowText, isDnsSource, isFlowEnd, isMatch, isS3Source, lacks, selectClasses, type Holder } from "./searched-sources.js";
+import { SOURCES, inSearchOrder, kindsOf, type Sources } from "./sources.js";
 
 /** Events without a usable time come first. */
 const byMoment = ({ time: a = -Infinity }: { time?: number }, { time: b = -Infinity }: { time?: number }): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -90,32 +67,6 @@ const COVERAGE_NOTE =
   "These counts are for the whole source, whatever the filters. Records that could not be parsed or are of " +
   "an unknown kind are not in any answer. A time filter cannot find a record without a usable time. " +
   "Treat them as a visibility gap.";
-
-/** Where the records of a source are, and how they are read. */
-interface SourceFiles<V> {
-  files: string[];
-  load(path: string, source: AwsSource<V>): LoadedFile<V>;
-  source: AwsSource<V>;
-}
-
-/** What filters read, for each source. */
-interface Values {
-  cloudTrail: CloudTrailValues;
-  dns: DnsValues;
-  flowLogs: FlowValues;
-  s3Access: S3Values;
-  findings: FindingValues;
-}
-type Sources = { [S in EvidenceSource]: SourceFiles<Values[S]> };
-
-/** In the order in which an ID is looked up. A broken findings.json must not hide a log line. */
-export const SOURCES: Sources = {
-  cloudTrail: { files: ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"], load: loadLines, source: CLOUDTRAIL },
-  dns: { files: ["dns-queries.jsonl"], load: loadLines, source: RESOLVER_DNS },
-  flowLogs: { files: ["flow-logs.jsonl"], load: loadLines, source: FLOW_LOGS },
-  s3Access: { files: ["s3-access.jsonl"], load: loadLines, source: S3_ACCESS },
-  findings: { files: ["findings.json"], load: loadList, source: GUARDDUTY },
-};
 
 /** The key of each type in account-state.json, which is the name that AWS evidence uses for it. */
 export const KIND_OF: Record<ResourceType, string> = {
@@ -167,7 +118,7 @@ function presenceOf(path: string): Presence {
 }
 
 /** A source with the files that it was loaded from. */
-interface LoadedSource<V> extends LoadedFile<V> {
+interface LoadedSource extends LoadedFile {
   /** As they were at loading, because the answers come from memory. In the order of the files. */
   presence: Presence[];
 }
@@ -185,13 +136,15 @@ function timeRangeOf(records: { time: number | undefined }[]): { from: number; t
 
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
-  private readonly loaded: { [S in EvidenceSource]?: LoadedSource<Values[S]> } = {};
+  private readonly loaded: { [S in EvidenceSource]?: LoadedSource } = {};
   private readonly fingerprints: { [S in EvidenceSource]?: string } = {};
   /** The records of the loaded sources, by ID, with the source that each one is from. */
-  private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
+  private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord }>();
   private state: Record<string, unknown> | null = null;
   /** As it was when the snapshot was loaded. */
   private statePresence: Presence = "absent";
+  /** The sources that can hold events, in the order in which events of the same moment are returned. */
+  private readonly holders: readonly Holder[];
 
   /** Only tests give other sources. */
   constructor(
@@ -199,17 +152,18 @@ export class LocalBundleBackend implements EvidenceBackend {
     private readonly sources: Sources = SOURCES,
   ) {
     this.name = `local-bundle:${bundleRoot}`;
+    this.holders = inSearchOrder(sources).map((name) => ({ name, kinds: kindsOf(sources[name]) }));
   }
 
   /** Reads the files of a source once. */
-  private load<S extends EvidenceSource>(name: S): LoadedSource<Values[S]> {
-    const known: LoadedSource<Values[S]> | undefined = this.loaded[name];
+  private load(name: EvidenceSource): LoadedSource {
+    const known = this.loaded[name];
     if (known) return known;
-    const { files, load, source }: SourceFiles<Values[S]> = this.sources[name];
+    const { fixedFiles: files, load, format } = this.sources[name];
     const presence = this.presenceOfEach(name);
     const parts = files.map((file) => {
       try {
-        return load(join(this.bundleRoot, file), source);
+        return load(join(this.bundleRoot, file), format);
       } catch (error) {
         throw new FileError(file, error);
       }
@@ -226,25 +180,25 @@ export class LocalBundleBackend implements EvidenceBackend {
     const sum = (count: keyof UnusableCounts) => parts.reduce((total, part) => total + part.counts[count], 0);
     const counts = { notParsed: sum("notParsed"), unknownKind: sum("unknownKind"), noUsableTime: sum("noUsableTime") };
     const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
-    const missingFields = sumMissing(source.gapFields, parts.flatMap((part) => part.missingFields));
-    const all: LoadedSource<Values[S]> = { records, counts, scopes, missingFields, presence };
-    Object.assign(this.loaded, { [name]: all });
+    const missingFields = sumMissing(format, parts.flatMap((part) => part.missingFields));
+    const all: LoadedSource = { records, counts, scopes, missingFields, presence };
+    this.loaded[name] = all;
     this.fingerprints[name] = ids.digest("hex");
     return all;
   }
 
   private presenceOfEach(name: EvidenceSource): Presence[] {
-    return this.sources[name].files.map((file) => presenceOf(join(this.bundleRoot, file)));
+    return this.sources[name].fixedFiles.map((file) => presenceOf(join(this.bundleRoot, file)));
   }
 
   async describeSource(source: ScopedSource): Promise<SourceDescription> {
     if (source === "accountState") return this.describeState();
-    const { files } = this.sources[source];
+    const { fixedFiles: files } = this.sources[source];
     const absentIn = (presence: Presence[]) => {
       const absentFiles = files.filter((_, i) => presence[i] === "absent");
       return absentFiles.length > 0 ? { absentFiles } : {};
     };
-    let loaded: LoadedSource<unknown>;
+    let loaded: LoadedSource;
     try {
       loaded = this.load(source);
     } catch (error) {
@@ -295,22 +249,36 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection {
-    return selectClasses(query, mode);
+    const { sources, notSearched } = selectClasses(this.holders, query, mode);
+    return { sources, notSearched };
   }
 
   /** The records of a source that match, in its order. */
-  private matching<S extends SearchedName>(name: S, query: EventQuery, w: TimeWindow): StoredRecord<Values[S]>[] {
-    // The compiler cannot follow that both tables have the same values for a name.
-    const source = SEARCHED[name] as unknown as SearchedSource<Values[S]>;
-    return this.load(name).records.filter((record) => isMatch(source, record, query, w));
+  private matching(name: EvidenceSource, query: EventQuery, w: TimeWindow, kinds: ReadonlySet<Kind>): StoredRecord[] {
+    return this.load(name).records.filter((record) => isMatch(record, query, w, kinds));
+  }
+
+  /** The records of one kind, in the order of the source. */
+  private recordsOf<K extends Kind>(name: EvidenceSource, kind: K): StoredRecord<ValuesOf<K>>[] {
+    return this.load(name).records.filter((record): record is StoredRecord<ValuesOf<K>> => record.values.kind === kind);
+  }
+
+  /** How the tool of a kind returns the records of a source. */
+  private ownShape<K extends Exclude<Kind, "calls">>(name: EvidenceSource, kind: K): Shapes[K] {
+    return formatOf(this.sources[name].format, kind).shape;
   }
 
   async searchEvents(query: EventQuery): Promise<Found<ActivityEvent>> {
     const w = resolveWindow(query);
-    const found = selectClasses(query).sources.flatMap((name) => this.matching(name, query, w).map((record) => ({ name, time: record.time, record })));
+    const { sources, kinds } = selectClasses(this.holders, query);
+    const found = sources.flatMap((name) => this.matching(name, query, w, kinds).map((record) => ({ name, time: record.time, record })));
     // The sort keeps the order of events of the same moment: that of the sources, and then of the files.
     found.sort(byMoment);
-    return partOf(found, query, ({ name, record }) => SEARCHED[name].toEvent(record.open()));
+    return partOf(found, query, ({ name, record }) => {
+      const { kind } = record.values;
+      if (kind === "findings") throw new EvidenceError("A finding is no event of a class. This is a fault in the tool server.");
+      return formatOf(this.sources[name].format, kind).shape.event(record.open());
+    });
   }
 
   async aggregateEvents(
@@ -320,13 +288,15 @@ export class LocalBundleBackend implements EvidenceBackend {
   ): Promise<AggregationBucket[]> {
     const w = resolveWindow(query);
     const groups = new Map<string, { bucket: AggregationBucket; sources: Partial<Record<EvidenceSource, number>> }>();
-    for (const name of selectClasses(query, mode).sources) {
+    const { sources: searched, kinds } = selectClasses(this.holders, query, mode);
+    for (const name of searched) {
       // Equal scopes share one object in each file, so each status is worked out once. The same
       // scope can have another status in another source.
       const statuses = new Map<EvidenceScope, ScopeStatus>();
-      for (const { scope, values } of this.matching(name, query, w)) {
+      for (const { scope, values } of this.matching(name, query, w, kinds)) {
+        if (values.kind === "findings") continue;
         const shown = (values.groups as Partial<Record<AggregationMode, Shown>>)[mode];
-        // A source whose class lacks the field is not selected, so this is only for the compiler.
+        // A kind that lacks the field is not selected, so this is only for the compiler.
         if (!shown) continue;
         const { value: key, gap } = shown;
         // A gap and a log that holds the same words are two groups.
@@ -347,7 +317,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }> {
-    const loaded = this.load("findings").records;
+    const loaded = this.recordsOf("findings", "findings");
     const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
     const all = region ? loaded.filter(({ values: v }) => v.region === region || lacks(region, v.regionNotProvided)) : loaded;
@@ -362,7 +332,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     // Highest first, so the most important alerts surface at the top.
     filtered.sort((a, b) => b.values.level - a.values.level || b.values.score - a.values.score);
     const unknownSeverityLeftOut = lowest > 0 ? matching.filter(({ values: v }) => v.level === 0).length : 0;
-    const { matched, records } = partOf(filtered, query, (r) => toFinding(r.open()));
+    const { matched, records } = partOf(filtered, query, (r) => this.ownShape("findings", "findings").own(r.open()));
     return { total: all.length, unknownSeverityLeftOut, matched, findings: records };
   }
 
@@ -455,38 +425,38 @@ export class LocalBundleBackend implements EvidenceBackend {
   async searchDnsQueries(query: LogQuery): Promise<Found<DnsQuery>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.load("dns").records.filter(
+    const out = this.recordsOf("dns", "dnsLookups").filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isDnsSource(v, query.sourceIP)) &&
         (!needle || v.queryName.toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => toDnsQuery(r.open()));
+    return partOf(out, query, (r) => this.ownShape("dns", "dnsLookups").own(r.open()));
   }
 
   async searchFlowLogs(query: LogQuery): Promise<Found<FlowLog>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.load("flowLogs").records.filter(
+    const out = this.recordsOf("flowLogs", "connections").filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isFlowEnd(v, query.sourceIP)) &&
         (!query.action || v.action.toUpperCase() === query.action.toUpperCase()) &&
         (!needle || flowText(v).toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => toFlowLog(r.open()));
+    return partOf(out, query, (r) => this.ownShape("flowLogs", "connections").own(r.open()));
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<Found<S3AccessLog>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
-    const out = this.load("s3Access").records.filter(
+    const out = this.recordsOf("s3Access", "dataAccess").filter(
       ({ time, values: v }) =>
         inWindow(time, w) &&
         (!query.sourceIP || isS3Source(v, query.sourceIP)) &&
         (!query.errorsOnly || v.failed) &&
         (!needle || `${v.bucket} ${v.key} ${v.operation}`.toLowerCase().includes(needle)),
     );
-    return partOf(out, query, (r) => toS3AccessLog(r.open()));
+    return partOf(out, query, (r) => this.ownShape("s3Access", "dataAccess").own(r.open()));
   }
 }

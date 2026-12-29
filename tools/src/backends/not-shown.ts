@@ -9,7 +9,7 @@
 import { isFields } from "../aws/fields.js";
 import { hideInJson } from "../secrets/hide.js";
 import type { ReturnedEvent } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 import type { ReturnedField } from "./gaps.js";
 
 export type NotShown = Pick<ReturnedEvent, "notShown" | "notShownMore" | "secretsNotShown">;

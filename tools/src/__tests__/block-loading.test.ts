@@ -5,8 +5,9 @@ import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CLOUDTRAIL, loadLines, type LoadedFile } from "../backends/aws-records.js";
-import { SOURCES } from "../backends/local-bundle.js";
+import { CLOUDTRAIL } from "../backends/aws-records.js";
+import { loadLines, type LoadedFile } from "../backends/records.js";
+import { SOURCES } from "../backends/sources.js";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
@@ -20,7 +21,7 @@ const load = (content: string | Buffer, blockSize?: number) => {
   fs.writeFileSync(path, content);
   return loadLines(path, CLOUDTRAIL, blockSize);
 };
-const summary = ({ records, counts }: LoadedFile<unknown>) => ({
+const summary = ({ records, counts }: LoadedFile) => ({
   counts, records: records.map((r) => [r.id, r.original, r.timeText, r.values, r.open().raw]),
 });
 const event = (name: string) => JSON.stringify({ eventTime: "2026-08-28T12:00:00Z", eventName: name });
@@ -67,10 +68,10 @@ describe("a log file that is read in blocks", () => {
 
   it(`gives the same records in every bundle (${ac(15, 18)})`, () => {
     for (const bundle of ["evidence/sample-incident", "evidence/demo-incident", "tools/src/__tests__/fixtures/broken-bundle"]) {
-      for (const { files, source } of [SOURCES.cloudTrail, SOURCES.dns, SOURCES.flowLogs, SOURCES.s3Access]) {
-        for (const file of files) {
+      for (const { fixedFiles, format } of [SOURCES.cloudTrail, SOURCES.dns, SOURCES.flowLogs, SOURCES.s3Access]) {
+        for (const file of fixedFiles) {
           const at = join(ROOT, bundle, file);
-          const ids = (blockSize?: number) => loadLines<unknown>(at, source, blockSize).records.map((r) => r.id);
+          const ids = (blockSize?: number) => loadLines(at, format, blockSize).records.map((r) => r.id);
           expect(ids(1000), at).toEqual(ids());
         }
       }

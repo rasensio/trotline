@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { LocalBundleBackend, SOURCES } from "../backends/local-bundle.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { SOURCES } from "../backends/sources.js";
 import type { Normalizer } from "../normalizer.js";
 import { registerTools } from "../tools.js";
 import type { EvidenceBackend, EvidenceSource } from "../types.js";
@@ -96,7 +97,7 @@ describe("coverage", () => {
   });
 
   it.each(TOOLS)(`of %s %j counts a record of an unknown kind, and the others are answered (${ac(13)})`, async (tool, args, source, counts) => {
-    const { normalizer } = SOURCES[source].source;
+    const { normalizer } = SOURCES[source].format;
     // One record of each source holds one of these texts.
     const odd = /"good-1"|"i-good-1"|"eni-good-1"/;
     const standIn: Normalizer = {
@@ -105,7 +106,7 @@ describe("coverage", () => {
           ? { outcome: "unclassified", reason: "the kind is not known" }
           : normalizer.convert(original, context),
     };
-    const sources = { ...SOURCES, [source]: { ...SOURCES[source], source: { ...SOURCES[source].source, normalizer: standIn } } };
+    const sources = { ...SOURCES, [source]: { ...SOURCES[source], format: { ...SOURCES[source].format, normalizer: standIn } } };
     const before = await ask(new LocalBundleBackend(BROKEN), tool, args);
     const answer = await ask(new LocalBundleBackend(BROKEN, sources), tool, args);
     expect(answer.coverage).toEqual(reported(tool, source, { ...counts, unknownKind: 1 }));

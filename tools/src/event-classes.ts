@@ -9,3 +9,10 @@ export const EVENT_CLASSES = [
   "network-connection",
 ] as const;
 export type EventClass = (typeof EVENT_CLASSES)[number];
+
+/**
+ * What is searched in the same way, and is returned with the same fields. A source holds one kind or
+ * several. In the order in which events of the same moment are returned.
+ */
+export const KINDS = ["calls", "dataAccess", "dnsLookups", "connections", "findings"] as const;
+export type Kind = (typeof KINDS)[number];
