@@ -295,6 +295,7 @@ answer names the class and the filter. This is also so for the value `not provid
 | `errorsOnly` | `status_id` | `status_id` | `status_id` | None | None | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". DNS lookups and network connections do not have it. |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `actor.user.uid`, `api.operation`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.name`, `databucket.name`, `databucket.file.path` | `query.hostname`, `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name`, `dst_endpoint.port` | Searches all of them. For CloudTrail records without an ARN it also searches the other `actor` paths. |
 | `limit` | None | None | None | None | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | None | None | None | None | Gets the next part of a cut result. It is not part of an event. `evidence_aggregate` does not have it. See "Cut results". |
 
 #### How `actor` is filled
 
@@ -335,6 +336,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `hiddenSecrets` | None | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `note` | None | None | Describes the answer. Returned by `evidence_aggregate` when the evidence is from several known scopes and none are declared, because a group then mixes them without a count. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
@@ -398,6 +400,7 @@ does not name it.
 | `resourceType` | `resources[].type` | Searches part of the text. See `findings[].resource` for what the list holds. |
 | `contains` | `finding_info.types[]`, `finding_info.title`, `finding_info.desc` | Searches all three. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `list_findings`
 
@@ -406,6 +409,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
 | `unknownSeverityLeftOut` | None | Describes the answer. How many findings only `minSeverity` left out, because their severity is unknown. Left out when there are none. |
@@ -436,6 +440,7 @@ does not name it.
 | `contains` | `query.hostname` | |
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | Matches the address or the instance. `name` holds text that is not an address. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `dns_search`
 
@@ -444,6 +449,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
@@ -472,6 +478,7 @@ does not name it.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name` | Matches either side. `name` holds text that is not an address. |
 | `action` | `action_id`, `action` | `ACCEPT` is Allowed (1) and `REJECT` is Denied (2). `action` holds any other text. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `network_search`
 
@@ -480,6 +487,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
@@ -513,6 +521,7 @@ does not name it.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `errorsOnly` | `status_id` | Failure (2) when the record has an error code, as today. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `data_access_search`
 
@@ -521,6 +530,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because the log names no account. The requester can come from another account. |
@@ -832,6 +842,21 @@ record for the `original.id` of an event.
   first. A name with more than 64 characters is not listed. `notShownMore` counts what is missing.
 - **`secretsNotShown`** names the known kinds of secret in all these fields. `hiddenSecrets` counts
   only the places in the answer, so it does not count them.
+
+## Cut results
+
+A search tool returns at most `limit` events. When more match, the answer has `part`:
+
+- `matched` is the number of all matches, and `from` and `to` are the positions of the events in
+  this answer, counted from 1. In `list_findings`, `total` is something else: it counts the
+  findings of the region before the other filters.
+- `cursor` gets the next part, from the same tool with the same filters. `limit` may change. The
+  last part has no `cursor`, and its `note` says that nothing follows.
+- An answer without `part` holds every match.
+
+A cursor holds a position and the start of a SHA-256 digest of the tool, the filters, the searched
+evidence and that position. So it is refused when it was changed, or when the tool, a filter or the
+evidence is another one. It shows no evidence and no filter, and it is the same in every run.
 
 ## Records that could not be read
 

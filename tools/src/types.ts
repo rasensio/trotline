@@ -132,6 +132,8 @@ export interface EventQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A GuardDuty-style finding. */
@@ -163,6 +165,8 @@ export interface FindingQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A Route 53 Resolver DNS query-log record (normalized). */
@@ -219,6 +223,8 @@ export interface LogQuery {
   /** S3 only: only entries with an HTTP error (4xx/5xx) when true. */
   errorsOnly?: boolean;
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** The types of resource that the inventory is queried by, whatever the source calls them. */
@@ -254,6 +260,14 @@ export interface AggregationBucket {
   blocked?: number;
   /** How many of the events are from each source. Left out when all are from one. */
   sources?: Partial<Record<EvidenceSource, number>>;
+}
+
+/** One part of what a search found. */
+export interface Found<T> {
+  /** How many records match, in all parts together. */
+  matched: number;
+  /** Those of this part. */
+  records: T[];
 }
 
 /** What a query over the classes of events covers. */
@@ -301,6 +315,9 @@ export interface EvidenceBackend {
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
+  /** The same text as long as the source holds the same records in the same order, also after a restart. */
+  fingerprint(source: EvidenceSource): Promise<string>;
+
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
 
@@ -311,7 +328,7 @@ export interface EvidenceBackend {
    * Search the events of all classes, in the order of the moments they happened. Events without
    * a usable time come first, so that a limit cannot cut them off unseen.
    */
-  searchEvents(query: EventQuery): Promise<ActivityEvent[]>;
+  searchEvents(query: EventQuery): Promise<Found<ActivityEvent>>;
 
   /**
    * Group the events of all classes by a field. `statusOf` says which events are out of scope or
@@ -327,18 +344,18 @@ export interface EvidenceBackend {
    * List security findings, highest level first, and within a level the highest score first.
    * Empty if unavailable. `total` counts the findings of the region, before the other filters.
    * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
-   * severity is unknown.
+   * severity is unknown. `matched` counts the findings that pass every filter.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
    * omits these, and the tools report the source as a visibility gap rather than
    * erroring.
    */
-  searchDnsQueries?(query: LogQuery): Promise<DnsQuery[]>;
-  searchFlowLogs?(query: LogQuery): Promise<FlowLog[]>;
-  searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
+  searchDnsQueries?(query: LogQuery): Promise<Found<DnsQuery>>;
+  searchFlowLogs?(query: LogQuery): Promise<Found<FlowLog>>;
+  searchS3AccessLogs?(query: LogQuery): Promise<Found<S3AccessLog>>;
 
   /**
    * Query resource/identity state. `selector` is an optional id/name.

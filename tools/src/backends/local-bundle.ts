@@ -18,6 +18,7 @@
  * filters, groups and order read the events. Answers are written back in the AWS shape.
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { RESOURCE_TYPES, scopeKey } from "../types.js";
@@ -34,6 +35,7 @@ import type {
   EvidenceSource,
   FindingQuery,
   FlowLog,
+  Found,
   LogQuery,
   ResourceRecord,
   ResourceType,
@@ -43,6 +45,7 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import type { ScopeStatus } from "../scope-policy.js";
+import { DEFAULT_LIMIT } from "../paging.js";
 import { levelOf } from "../severity.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import {
@@ -117,6 +120,11 @@ export const KIND_OF: Record<ResourceType, string> = {
   "data-store": "s3-buckets",
 };
 
+/** Cuts the matches to the part that was asked for. Only its records are opened, because that is slow. */
+function partOf<R, T>(matches: R[], { limit = DEFAULT_LIMIT, offset = 0 }: { limit?: number; offset?: number }, open: (match: R) => T): Found<T> {
+  return { matched: matches.length, records: matches.slice(offset, offset + limit).map(open) };
+}
+
 /** Equal scopes become one entry, shown as first written. */
 function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
   const merged = new Map<string, ScopeCount>();
@@ -131,6 +139,7 @@ function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
 export class LocalBundleBackend implements EvidenceBackend {
   readonly name: string;
   private readonly loaded: { [S in EvidenceSource]?: LoadedFile<Values[S]> } = {};
+  private readonly fingerprints: { [S in EvidenceSource]?: string } = {};
   /** The records of the loaded sources, by ID, with the source that each one is from. */
   private readonly byId = new Map<string, { source: EvidenceSource; record: StoredRecord<unknown> }>();
   private state: Record<string, unknown> | null = null;
@@ -152,7 +161,9 @@ export class LocalBundleBackend implements EvidenceBackend {
     const records = parts.flatMap((part) => part.records);
     // The two files are one log. Groups with equal counts are in the order of their first event.
     if (name === "cloudTrail") records.sort(byMoment);
+    const ids = createHash("sha256");
     for (const record of records) {
+      ids.update(record.id);
       if (this.byId.has(record.id)) throw new Error("Two records have the same ID. This is a fault in the tool server.");
       this.byId.set(record.id, { source: name, record });
     }
@@ -161,6 +172,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     const scopes = mergeScopes(parts.flatMap((part) => part.scopes));
     const all: LoadedFile<Values[S]> = { records, counts, scopes };
     Object.assign(this.loaded, { [name]: all });
+    this.fingerprints[name] = ids.digest("hex");
     return all;
   }
 
@@ -175,6 +187,11 @@ export class LocalBundleBackend implements EvidenceBackend {
     // No record of the snapshot names its account. An ARN in it can be that of something else.
     const records = RESOURCE_TYPES.reduce((total, type) => total + this.itemsOf(KIND_OF[type]).length, 0);
     return records > 0 ? [{ scope: "unknown", records }] : [];
+  }
+
+  async fingerprint(source: EvidenceSource): Promise<string> {
+    this.load(source);
+    return this.fingerprints[source]!;
   }
 
   /** The ID is only compared with known IDs. */
@@ -204,12 +221,12 @@ export class LocalBundleBackend implements EvidenceBackend {
     return this.load(name).records.filter((record) => isMatch(source, record, query, w));
   }
 
-  async searchEvents(query: EventQuery): Promise<ActivityEvent[]> {
+  async searchEvents(query: EventQuery): Promise<Found<ActivityEvent>> {
     const w = resolveWindow(query);
     const found = selectClasses(query).sources.flatMap((name) => this.matching(name, query, w).map((record) => ({ name, time: record.time, record })));
     // The sort keeps the order of events of the same moment: that of the sources, and then of the files.
     found.sort(byMoment);
-    return found.slice(0, query.limit ?? 100).map(({ name, record }) => SEARCHED[name].toEvent(record.open()));
+    return partOf(found, query, ({ name, record }) => SEARCHED[name].toEvent(record.open()));
   }
 
   async aggregateEvents(
@@ -245,7 +262,7 @@ export class LocalBundleBackend implements EvidenceBackend {
       .sort((a, b) => b.count - a.count);
   }
 
-  async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }> {
+  async listFindings(query: FindingQuery = {}): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }> {
     const loaded = this.load("findings").records;
     const { type, minSeverity, resourceType, region } = query;
     const needle = query.contains?.toLowerCase();
@@ -261,7 +278,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     // Highest first, so the most important alerts surface at the top.
     filtered.sort((a, b) => b.values.level - a.values.level || b.values.score - a.values.score);
     const unknownSeverityLeftOut = lowest > 0 ? matching.filter(({ values: v }) => v.level === 0).length : 0;
-    return { total: all.length, unknownSeverityLeftOut, findings: filtered.slice(0, query.limit ?? 100).map((r) => toFinding(r.open())) };
+    const { matched, records } = partOf(filtered, query, (r) => toFinding(r.open()));
+    return { total: all.length, unknownSeverityLeftOut, matched, findings: records };
   }
 
   private loadState(): Record<string, unknown> {
@@ -309,7 +327,7 @@ export class LocalBundleBackend implements EvidenceBackend {
     return list;
   }
 
-  async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
+  async searchDnsQueries(query: LogQuery): Promise<Found<DnsQuery>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("dns").records.filter(
@@ -318,10 +336,10 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.sourceIP || isDnsSource(v, query.sourceIP)) &&
         (!needle || v.queryName.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map((r) => toDnsQuery(r.open()));
+    return partOf(out, query, (r) => toDnsQuery(r.open()));
   }
 
-  async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
+  async searchFlowLogs(query: LogQuery): Promise<Found<FlowLog>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("flowLogs").records.filter(
@@ -331,10 +349,10 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.action || v.action.toUpperCase() === query.action.toUpperCase()) &&
         (!needle || flowText(v).toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map((r) => toFlowLog(r.open()));
+    return partOf(out, query, (r) => toFlowLog(r.open()));
   }
 
-  async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
+  async searchS3AccessLogs(query: LogQuery): Promise<Found<S3AccessLog>> {
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
     const out = this.load("s3Access").records.filter(
@@ -344,6 +362,6 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.errorsOnly || v.failed) &&
         (!needle || `${v.bucket} ${v.key} ${v.operation}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100).map((r) => toS3AccessLog(r.open()));
+    return partOf(out, query, (r) => toS3AccessLog(r.open()));
   }
 }

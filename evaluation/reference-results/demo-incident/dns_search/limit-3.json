@@ -15,6 +15,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 312,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.406f7e6acf481264ff63b3600731cd6f"
+  },
   "count": 3,
   "records": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"759b3677d7dd1ac05647b5884451dd7e"},"queryTimestamp":"2026-11-16T00:00:03Z","queryName":"s3.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcAddr":"10.20.1.15","srcInstance":"i-0demo0000000web1","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]},

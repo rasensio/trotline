@@ -17,6 +17,13 @@
       "records": 129
     }
   ],
+  "part": {
+    "matched": 129,
+    "from": 1,
+    "to": 5,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "5.38f142b0f4882bc491b46f7f0996d095"
+  },
   "count": 5,
   "events": [
     {"scope":"unknown","scopeStatus":"blocked","class":"dns-lookup","source":"dns","original":{"id":"141ca388d94291a804478684492e269a"},"eventTime":"2026-08-28T16:00:09Z","region":"us-east-1","sourceIP":"10.0.3.14","queryName":"guardduty-data-v2.us-east-1.amazonaws.com","queryType":"AAAA","rcode":"NOERROR","srcInstance":"i-0ac0ffee1deadbeef","notShown":["version","vpc_id","query_class","srcport","transport"]},

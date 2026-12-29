@@ -15,6 +15,13 @@
     ]
   },
   "total": 3,
+  "part": {
+    "matched": 3,
+    "from": 1,
+    "to": 2,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "2.2462b8e11e501d76fe6e6b4b0f279aed"
+  },
   "count": 2,
   "findings": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"075e7fa2b188044b133ea2f21596023c"},"id":"17802100373fa4992565692f0961f23b","type":"CryptoCurrency:EC2/BitcoinTool.B!DNS","severity":"High","vendorScore":8,"title":"A cryptocurrency domain was queried by an EC2 instance.","description":"EC2 instance i-0demo00000000001 is querying pool.coinmine.example, a domain associated with cryptocurrency activity.","region":"us-west-2","resource":"Instance","createdAt":"2026-11-17T21:47:48Z","notShown":["Resource"]},

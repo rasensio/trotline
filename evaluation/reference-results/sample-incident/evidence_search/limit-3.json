@@ -20,6 +20,13 @@
       "records": 114
     }
   ],
+  "part": {
+    "matched": 114,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.95c09132c2aaab7718c6420ce04091d1"
+  },
   "count": 3,
   "events": [
     {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"0d7579083e6942decd7bf5f7e89daa29"},"eventTime":"2026-08-28T15:13:33Z","service":"s3.amazonaws.com","operation":"HeadObject","region":"us-east-1","sourceIP":"10.0.2.20","userAgent":"[aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp]","eventCategory":"Data","readOnly":true,"errorCode":"NoSuchKey","actor":"arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794890296","accessKeyId":"ASIAEXAMPLE0W6DBLMDF","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","errorMessage","requestParameters","additionalEventData","requestID","eventID","resources","eventType","managementEvent","tlsDetails"]},

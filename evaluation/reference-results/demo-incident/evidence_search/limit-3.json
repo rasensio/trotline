@@ -20,6 +20,13 @@
       "records": 545
     }
   ],
+  "part": {
+    "matched": 545,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.5ad7b2451a9bc84b647247dcff6c6a4b"
+  },
   "count": 3,
   "events": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"ab1c930272d2d72b23d00dd6b90a2198"},"eventTime":"2026-11-16T00:00:03Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},

@@ -53,6 +53,13 @@
       "records": 193
     }
   ],
+  "part": {
+    "matched": 603,
+    "from": 1,
+    "to": 20,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "20.d8067d83873ace422bf96a545cd4973d"
+  },
   "count": 20,
   "events": [
     {"scope":"unknown","scopeStatus":"blocked","class":"data-access","source":"s3Access","original":{"id":"0c6aecbd46ddf48a262433ade22b7b0e"},"eventTime":"2026-08-28T15:08:39Z","operation":"REST.GET.ACCELERATE","sourceIP":"not provided by source","actor":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","bucket":"example-prod-data-lake","key":"-","httpStatus":"200","errorCode":null,"bytesSent":113,"userAgent":"not provided by source","notProvided":["sourceIP","userAgent"],"notShown":["owner","request_id","request_uri","total_time"]},

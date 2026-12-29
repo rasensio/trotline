@@ -110,12 +110,12 @@ describe("a compact event", () => {
     const backend = new LocalBundleBackend(join(ROOT, bundle));
     const all = { limit: 100_000 };
     const found: [Source, boolean, Json[]][] = [
-      ["dns", false, await backend.searchDnsQueries(all)],
-      ["flowLogs", false, await backend.searchFlowLogs(all)],
-      ["s3Access", false, await backend.searchS3AccessLogs(all)],
+      ["dns", false, (await backend.searchDnsQueries(all)).records],
+      ["flowLogs", false, (await backend.searchFlowLogs(all)).records],
+      ["s3Access", false, (await backend.searchS3AccessLogs(all)).records],
       ["findings", false, (await backend.listFindings(all)).findings],
     ];
-    const activity = await backend.searchEvents(all);
+    const activity = (await backend.searchEvents(all)).records;
     for (const source of ["cloudTrail", "dns", "flowLogs", "s3Access"] as const) found.push([source, true, activity.filter((e) => e.source === source)]);
     for (const [source, isShared, events] of found) {
       expect(events.length, source).toBeGreaterThan(0);
@@ -186,7 +186,7 @@ describe("the names of the fields that are left out", () => {
     for (const bundle of BUNDLES.slice(0, 2)) {
       const backend = new LocalBundleBackend(join(ROOT, bundle));
       const all = { limit: 100_000 };
-      const events = source === "findings" ? (await backend.listFindings(all)).findings : (await backend.searchEvents(all)).filter((e) => e.source === source);
+      const events = source === "findings" ? (await backend.listFindings(all)).findings : (await backend.searchEvents(all)).records.filter((e) => e.source === source);
       for (const event of events) for (const name of event.notShown ?? []) names.add(name);
     }
     expect([...names].filter((name) => !DOCUMENTED[source].split(" ").includes(name))).toEqual([]);

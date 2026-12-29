@@ -176,9 +176,10 @@ const standIn: EvidenceBackend = {
   scopes: async () => [],
   selectClasses,
   getOriginal: async () => undefined,
-  searchEvents: async () => [],
+  searchEvents: async () => ({ matched: 0, records: [] }),
+  fingerprint: async () => "",
   aggregateEvents: async () => [],
-  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, findings: [] }),
+  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, matched: 0, findings: [] }),
   queryState: async () => [],
 };
 
@@ -242,7 +243,7 @@ beforeAll(async () => {
   }
 
   // Fields that only the stand-in shows.
-  const none = async () => [];
+  const none = async () => ({ matched: 0, records: [] });
   const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
   for (const name of ["dns_search", "network_search", "data_access_search"]) addFields(name, await answerOf(withLogs, name));
   await withLogs.close();
@@ -357,7 +358,7 @@ describe("the mapping document", () => {
       for (const { header, rows } of tablesOf(kind).filter(isEvents)) {
         for (const row of rows) {
           const [name] = codes(row[0]);
-          if (["limit", "mode", "classes"].includes(name)) continue;
+          if (["limit", "cursor", "mode", "classes"].includes(name)) continue;
           const none = header.flatMap((title, i) => (row[i] === "None" ? classesIn(title).map((classUid) => names.get(classUid)) : []));
           const { notSearched } = kind === "Filter" ? selectClasses({ [name]: values[name] ?? "x" }) : selectClasses({}, name as AggregationMode);
           expect(notSearched.map((left) => left.class).sort(), row[0]).toEqual(none.sort());

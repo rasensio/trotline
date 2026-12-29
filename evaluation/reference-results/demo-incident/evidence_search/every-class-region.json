@@ -47,6 +47,13 @@
       ]
     }
   ],
+  "part": {
+    "matched": 79,
+    "from": 1,
+    "to": 20,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "20.2ee39fade6e24ecd657dd529d0766bb2"
+  },
   "count": 20,
   "events": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"35b601b926f2bb5ced9cf0b9928787b8"},"eventTime":"2026-11-17T21:20:38Z","service":"ec2.amazonaws.com","operation":"DescribeInstances","region":"us-west-2","sourceIP":"198.51.100.77","userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/142.0 Safari/537.36","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","eventID","eventType","managementEvent"]},

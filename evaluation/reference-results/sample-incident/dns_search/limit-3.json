@@ -12,6 +12,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 129,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.e9649ab952f57f2e778b5c7e077abe35"
+  },
   "count": 3,
   "records": [
     {"scope":"unknown","scopeStatus":"blocked","original":{"id":"141ca388d94291a804478684492e269a"},"queryTimestamp":"2026-08-28T16:00:09Z","queryName":"guardduty-data-v2.us-east-1.amazonaws.com","queryType":"AAAA","rcode":"NOERROR","srcAddr":"10.0.3.14","srcInstance":"i-0ac0ffee1deadbeef","region":"us-east-1","notShown":["version","vpc_id","query_class","srcport","transport"]},

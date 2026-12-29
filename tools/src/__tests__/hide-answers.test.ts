@@ -278,7 +278,7 @@ describe("what is asked about evidence with secrets", () => {
   });
 
   it(`gives the IDs that the evidence has always had (${ac(19)})`, async () => {
-    const direct = await new LocalBundleBackend(folder).searchEvents({});
+    const direct = (await new LocalBundleBackend(folder).searchEvents({})).records;
     const ids = (await answer(folder, "evidence_search")).events.map((e: Json) => e.original);
     expect(ids).toEqual(direct.map((e) => e.original));
   });

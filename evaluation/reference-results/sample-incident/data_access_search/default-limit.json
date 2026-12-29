@@ -12,6 +12,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 167,
+    "from": 1,
+    "to": 100,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "100.db0fe02fed46e27656a18358ac64f6a4"
+  },
   "count": 100,
   "records": [
     {"scope":"unknown","scopeStatus":"blocked","original":{"id":"06965c02626be239677cd5316ed54e89"},"time":"2026-08-28T15:09:49Z","bucket":"example-prod-data-lake","remoteIp":"not provided by source","requester":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","operation":"REST.HEAD.BUCKET","key":"-","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"not provided by source","notProvided":["remoteIp","userAgent"],"notShown":["owner","request_id","request_uri","total_time","turnaround"]},

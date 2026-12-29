@@ -12,6 +12,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 112,
+    "from": 1,
+    "to": 5,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "5.d3160fa881d9a6277f02e8c14b5524db"
+  },
   "count": 5,
   "records": [
     {"scope":"unknown","scopeStatus":"blocked","original":{"id":"b78648d6f9a46da3b0283aa4e7e069f4"},"time":"2026-11-16T00:15:11Z","bucket":"riverbend-customer-exports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.PUT.OBJECT","key":"outbox/order-9947.csv","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},

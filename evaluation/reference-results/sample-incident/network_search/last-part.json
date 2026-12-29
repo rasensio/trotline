@@ -1,0 +1,31 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "flowLogs",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 193
+      }
+    ]
+  },
+  "available": true,
+  "part": {
+    "matched": 193,
+    "from": 190,
+    "to": 193,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 4,
+  "records": [
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"0a627422162634e27ce4f6cc0936655e"},"start":"2026-08-28T16:14:26.000Z","end":"2026-08-28T16:14:56.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"10.0.3.14","dstAddr":"16.15.254.65","srcPort":42448,"dstPort":443,"protocol":"6","packets":17,"bytes":1842,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"f8588771c56d74200e0ad263e5a902f7"},"start":"2026-08-28T16:14:26.000Z","end":"2026-08-28T16:14:56.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"10.0.3.14","dstAddr":"35.168.180.88","srcPort":57892,"dstPort":443,"protocol":"6","packets":14,"bytes":2854,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"f381cab3844121c4744a4e322f7885c3"},"start":"2026-08-28T16:16:30.000Z","end":"2026-08-28T16:16:56.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"10.0.3.14","dstAddr":"203.0.113.17","srcPort":57616,"dstPort":443,"protocol":"6","packets":3,"bytes":180,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"4ab7983e695060d178bdc2a3bf03fed0"},"start":"2026-08-28T16:16:30.000Z","end":"2026-08-28T16:16:56.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"10.0.3.14","dstAddr":"203.0.113.17","srcPort":37478,"dstPort":4444,"protocol":"6","packets":3,"bytes":180,"action":"ACCEPT","logStatus":"OK","notShown":["version"]}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
+  "part": {
+    "matched": 114,
+    "from": 111,
+    "to": 114,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 4,
+  "events": [
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"3b828f7ffa0fc5b26b41489fdc6c5724"},"eventTime":"2026-08-28T16:19:33Z","service":"bedrock.amazonaws.com","operation":"Retrieve","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"bedrock.amazonaws.com","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"ASIAEXAMPLE04D7LSB4M","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestParameters","requestID","eventID","resources","eventType","managementEvent","sharedEventID","vpcEndpointId","vpcEndpointAccountId"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"1061afcd852a2cb2c9349b1f9dfe38fe"},"eventTime":"2026-08-28T16:19:34Z","service":"bedrock.amazonaws.com","operation":"Converse","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"bedrock.amazonaws.com","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"ASIAEXAMPLE04D7LSB4M","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","requestID","eventID","resources","eventType","managementEvent","vpcEndpointId"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"82fab2d324edd13d34cc74124e0a2235"},"eventTime":"2026-08-28T16:19:34Z","service":"bedrock.amazonaws.com","operation":"RetrieveAndGenerate","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock-agent-runtime.retrieve-and-generate","eventCategory":"Data","readOnly":false,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"AKIAEXAMPLE0XEHO7VH5","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestParameters","responseElements","requestID","eventID","resources","eventType","managementEvent","tlsDetails"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"000f9852fbb928fa2bf4f4bf24f99bd3"},"eventTime":"2026-08-28T16:19:36Z","service":"bedrock.amazonaws.com","operation":"DeleteGuardrail","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#bedrock.delete-guardrail","eventCategory":"Management","readOnly":false,"errorCode":"AccessDenied","actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"AKIAEXAMPLE0XEHO7VH5","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","errorMessage","requestID","eventID","eventType","managementEvent","tlsDetails"]}
+  ]
+}

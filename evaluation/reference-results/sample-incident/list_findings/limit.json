@@ -15,6 +15,13 @@
     ]
   },
   "total": 16,
+  "part": {
+    "matched": 16,
+    "from": 1,
+    "to": 2,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "2.ac87f6396f115ea7e1931497db67d465"
+  },
   "count": 2,
   "findings": [
     {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"581c7e7069bea02a55a37fe5879d78b0"},"id":"4ad0f404384abdfc608c3161ebbaaef4","type":"Backdoor:Runtime/C&CActivity.B!DNS","severity":"High","vendorScore":8,"title":"A Command & Control server domain name was queried by EC2 instance i-0ac0ffee1deadbeef.","description":"A process is querying a domain name associated with a known Command & Control server.","region":"us-east-1","resource":"Instance","createdAt":"2026-08-28T16:32:36.000Z","notShown":["Arn","Partition","Resource","SchemaVersion","Service","UpdatedAt"]},

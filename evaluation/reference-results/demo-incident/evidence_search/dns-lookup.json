@@ -20,6 +20,13 @@
       "records": 312
     }
   ],
+  "part": {
+    "matched": 312,
+    "from": 1,
+    "to": 5,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "5.23ad9f32d3990eb6f8f051860d16312f"
+  },
   "count": 5,
   "events": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"dns-lookup","source":"dns","original":{"id":"759b3677d7dd1ac05647b5884451dd7e"},"eventTime":"2026-11-16T00:00:03Z","region":"us-east-1","sourceIP":"10.20.1.15","queryName":"s3.us-east-1.amazonaws.com","queryType":"A","rcode":"NOERROR","srcInstance":"i-0demo0000000web1","notShown":["version","vpc_id","query_class","srcport","transport"]},

@@ -15,6 +15,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 193,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.6f31fcb4b34d740fd5c15108303470d4"
+  },
   "count": 3,
   "records": [
     {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"a89f2285e462de8810f21b72fb1a265a"},"start":"2026-08-28T15:45:23.000Z","end":"2026-08-28T15:45:48.000Z","interfaceId":"eni-0b1a2b3c4d5e6f708","srcAddr":"10.0.3.14","dstAddr":"98.87.173.113","srcPort":42696,"dstPort":443,"protocol":"6","packets":5,"bytes":297,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},

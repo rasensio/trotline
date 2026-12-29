@@ -12,6 +12,13 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 373,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.e7c2fb1bb7d0df14e84cc5ceb773c7bf"
+  },
   "count": 3,
   "records": [
     {"scope":"unknown","scopeStatus":"blocked","original":{"id":"de178d0cb8c857240d3eefec0d6f990c"},"time":"2026-11-16T00:00:03Z","bucket":"riverbend-reports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.GET.OBJECT","key":"templates/page-2.json","httpStatus":"200","errorCode":null,"bytesSent":88384,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},

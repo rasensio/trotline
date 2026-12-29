@@ -17,6 +17,13 @@
       "records": 373
     }
   ],
+  "part": {
+    "matched": 373,
+    "from": 1,
+    "to": 5,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "5.27135a9e9ca6d08a28186fd78f0c6e1a"
+  },
   "count": 5,
   "events": [
     {"scope":"unknown","scopeStatus":"blocked","class":"data-access","source":"s3Access","original":{"id":"de178d0cb8c857240d3eefec0d6f990c"},"eventTime":"2026-11-16T00:00:03Z","operation":"REST.GET.OBJECT","sourceIP":"10.20.1.15","actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","bucket":"riverbend-reports","key":"templates/page-2.json","httpStatus":"200","errorCode":null,"bytesSent":88384,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]},

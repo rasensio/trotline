@@ -20,6 +20,13 @@
       "records": 288
     }
   ],
+  "part": {
+    "matched": 288,
+    "from": 1,
+    "to": 5,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "5.cb3905bb6194353ff75be0beef396ec7"
+  },
   "count": 5,
   "events": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"network-connection","source":"flowLogs","original":{"id":"3d6f4785252f4eac6c96fc4adc9a0fab"},"eventTime":"2026-11-16T00:00:03.000Z","sourceIP":"10.20.1.15","end":"2026-11-16T00:01:03.000Z","interfaceId":"eni-0demo0000000web1","dstAddr":"192.0.2.51","srcPort":38142,"dstPort":443,"protocol":"6","packets":17,"bytes":13507,"action":"ACCEPT","logStatus":"OK","notShown":["version"]},

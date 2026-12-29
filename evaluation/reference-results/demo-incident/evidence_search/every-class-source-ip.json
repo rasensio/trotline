@@ -56,6 +56,13 @@
       "records": 288
     }
   ],
+  "part": {
+    "matched": 89,
+    "from": 1,
+    "to": 20,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "20.6924adf415bbc423b1ee9600330802c8"
+  },
   "count": 20,
   "events": [
     {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"8c03bde3c2a03f949a53bdb862b1906f"},"eventTime":"2026-11-17T21:28:00Z","service":"sts.amazonaws.com","operation":"GetCallerIdentity","region":"us-east-1","sourceIP":"203.0.113.88","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::444455556666:user/vendor.support","accessKeyId":"AKIAEXAMPLE0VENDOR01","recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","eventID","eventType","managementEvent"]},
