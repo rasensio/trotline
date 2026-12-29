@@ -257,8 +257,8 @@ memory, so that answers never depend on later changes to the files. `findings.js
 The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
 `npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
 real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
-free disk space, and is not part of `npm test`. Five runs were measured. This is the one with
-the slowest search:
+free disk space, and is not part of `npm test`. Five runs were measured first. This is the one of
+them with the slowest search:
 
 | What | Result |
 |---|---|
@@ -273,7 +273,10 @@ the slowest search:
 | Peak memory of the server | 1.1 GB |
 
 Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
-0.28 to 0.31 seconds, and memory reached 1.3 GB. The searches include some over all classes, one of
+0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, with the
+same server code. Two of them were slower: loading took 8.0 and 26.6 seconds, and the slowest
+search 1.63 and 1.79 seconds. Other work on the machine is the likely cause, but this was not
+proven. The third took 5.8 and 0.36 seconds. The searches include some over all classes, one of
 them for a single actor. Every tenth CloudTrail event holds two invented secrets, so the
 times include hiding them. The bundle has 20,000 source addresses. `evidence_aggregate` returns
 every group, so its answer grows with their number: when each of the 450,000 events had an address
