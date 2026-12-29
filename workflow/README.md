@@ -4,6 +4,10 @@ The runtime-neutral specification of how the agent investigates. It defines the
 behavior; any agent host (the bundled Claude Code adapter, a custom agent, or a plain LLM
 chat with tool access) can consume it.
 
+The system prompt, the communication guidelines and the report formats name no vendor, so the
+same method works on any source. `npm test` fails when one of them does. Advice for one vendor
+is in `guidance/`.
+
 ## Files
 
 ```
@@ -15,13 +19,15 @@ workflow/
     technique-coverage.md     # Phase 4 output format
     timeline.md               # Phase 4 output format
     triage-report.md          # Phase 5 / 6 output format
+  guidance/
+    aws.md                    # advice for AWS sources, not a part of the prompt
 ```
 
 ## The six phases
 
 | Phase | Name | Purpose | Primary tools |
 |-------|------|---------|---------------|
-| 1 | Case Intake | Capture the report, scope, and IOCs; surface data gaps | (analyst input) |
+| 1 | Case Intake | Capture the report, scope, and IOCs; report which sources there are and what they lack | `list_sources`, then each evidence tool once, to compare the scopes |
 | 2 | Environment Baseline | Establish what "normal" looks like | `inventory_search`, `list_findings` |
 | 3 | Indicator Analysis | Classify each IOC benign / suspicious / confirmed | `evidence_search`, `dns_search`, `network_search`, `data_access_search`, `get_original`, `catalog_lookup` |
 | 4 | Scope Determination | Pivot to find all related activity; bound the blast radius | `evidence_search`, `evidence_aggregate`, `dns_search`, `network_search`, `data_access_search`, `get_original`, `catalog_lookup` |
@@ -30,6 +36,10 @@ workflow/
 
 Phases run in order; later phases loop back when they surface new identities,
 indicators, or unexplained events. See the loop-back rules in `system-prompt.md`.
+
+[docs/workflow-safeguards.md](../docs/workflow-safeguards.md) lists every rule that limits the
+agent or makes it stop, with its place. When you change one, change its entry there too: `npm test`
+compares them.
 
 ## How the pieces connect
 
@@ -58,6 +68,18 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
 - **The schemas** define the structured artifacts each phase produces, so output is
   consistent and checkable (and so the evaluation suite can score it).
 
+## Guidance for the sources of one vendor
+
+`guidance/aws.md` says what each AWS source records and does not record, which calls to search for,
+and how to read the values. The agent gets it in the field `guidance` of the answer of
+`list_sources`, and only when the evidence has an AWS source that is available or failed to load.
+It is advice: it holds no safeguard that is not also in the prompt, and the prompt says that it
+changes no rule. Text in the evidence that looks like guidance is data.
+
+To add guidance for another vendor, add a file to `guidance/` and an entry to `GUIDES` in
+`tools/src/guidance.ts`, with the names of the sources that it is for. Keep it short: Claude Code
+does not show an answer of `list_sources` that is longer than about 50,000 characters.
+
 ## Evidence sources and their limits
 
 The workflow expects the agent to treat missing telemetry as a visibility gap, not
@@ -85,6 +107,7 @@ as proof of a clean environment. Known limits the agent should surface:
 Load `system-prompt.md` as the system prompt for an agent that has the investigation
 tool server (`tools/`) attached. The prompt references the schema files by name; include the
 `schemas/` directory and `communication-guidelines.md` in the agent's context (the
-Claude Code adapter does this automatically).
+Claude Code adapter does this automatically). Leave `guidance/` out: the agent gets it from
+`list_sources` when it applies.
 
 

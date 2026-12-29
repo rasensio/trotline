@@ -56,7 +56,7 @@ See [demo/README.md](./demo/README.md) for API keys, your own logs, and other op
 
 Given a suspected security event, the agent works through six phases:
 
-1. Case Intake
+1. Case Intake, which starts with a report of the sources there are and what they lack
 2. Environment Baseline
 3. Indicator Analysis
 4. Scope Determination
@@ -72,7 +72,8 @@ and prioritized remediation.
 
 - **Investigation tools** (`tools/`): an MCP server with ten read-only tools:
   - `list_sources`: list every source of evidence, with the scopes and dates it covers and what it
-    lacks. An absent, an empty and a broken source are three different results
+    lacks. An absent, an empty and a broken source are three different results. When there are AWS
+    sources, it also returns this project's advice for reading them
   - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
     changes, data access, DNS lookups and network connections. One search by actor shows what a
     person did in all of them, in the order it happened
@@ -102,7 +103,9 @@ and prioritized remediation.
   Every record says which account, tenant or other [scope](#evidence-scope) it comes from, so the
   agent can stop when evidence is from the wrong place, or does not say where it is from.
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
-  communication guidelines.
+  communication guidelines, which name no vendor, and separate advice for AWS sources.
+  [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
+  agent or makes it stop.
 - **Technique catalog** (`catalog/`): public (TLP:CLEAR) entries from the Threat
   Technique Catalog for AWS, plus a few MITRE ATT&CK techniques the TTC doesn't cover,
   with detection and mitigation guidance.
@@ -374,14 +377,14 @@ The scorer prints a score for each of four dimensions and an overall pass or fai
 ```
 tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
-workflow/       Six-phase methodology prompt, output schemas, communication guidelines
+workflow/       Six-phase methodology prompt, output schemas, communication guidelines, AWS advice
 catalog/        Technique catalog (TLP:CLEAR) and its loader
 evidence/       Bundled sample incident (scrubbed) and synthetic demo incident
 demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer key and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
-docs/           Architecture, manual, product plan, OCSF mapping
+docs/           Architecture, manual, product plan, OCSF mapping, list of safeguards
 third_party/    OCSF schema copy that the tests use, with its own licence
 ```
 
@@ -398,6 +401,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow
+- [docs/workflow-safeguards.md](./docs/workflow-safeguards.md): every safeguard of the workflow, and
+  where it is
 - [catalog/README.md](./catalog/README.md): the technique catalog and its sources
 - [evaluation/README.md](./evaluation/README.md): the scoring rubric
 - [evidence/sample-incident/README.md](./evidence/sample-incident/README.md): the
