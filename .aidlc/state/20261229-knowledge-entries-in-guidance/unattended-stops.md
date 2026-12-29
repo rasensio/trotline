@@ -15,6 +15,7 @@
 **Decided:** added AC-4, which the item does not list: the description and the opening of the page also name a corrected statement as a reason to read it.
 **Type:** interpretation
 **Why:** the page is read only on demand, and today both texts name only changes to a feature. Someone who only corrects a statement would have no reason to open it, so AC-2 alone would not reach them. It is one more phrase in two places. To switch, retire AC-4 and leave both texts as they are.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 3. Session ends after requirements — phase-end-turn
 
@@ -23,3 +24,19 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 4. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. The new commits on `origin/main` do not touch the page, its test or the knowledge entries about it.
+
+## 5. The session ends after the design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed the design, committed it and ended the session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only. Nothing is left open.
