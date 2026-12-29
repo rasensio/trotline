@@ -82,8 +82,9 @@ describe("the report formats (20261227-neutral-workflow/AC-25)", () => {
 describe("the dependencies (20261227-neutral-workflow/AC-26)", () => {
   // That no connection is opened while the tools answer is in offline.test.ts.
   it("has no new package", () => {
+    // yaml is for npm run catalog:suggest only (20261227-sigma-import, ADR-0001). The server does not load it.
     const { dependencies, devDependencies } = JSON.parse(readFileSync(fileURLToPath(new URL("../../../package.json", import.meta.url)), "utf8"));
     expect(Object.keys(dependencies)).toEqual(["@modelcontextprotocol/sdk"]);
-    expect(Object.keys(devDependencies)).toEqual(["@types/node", "typescript", "vitest"]);
+    expect(Object.keys(devDependencies)).toEqual(["@types/node", "typescript", "vitest", "yaml"]);
   });
 });
