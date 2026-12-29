@@ -33,7 +33,9 @@ const FACTS: [fact: string, words: string, criterion: number][] = [
   ["when the check showed nothing", "The check showed nothing. Correct the cause and repeat it.", 3],
   ["when to do the check", "Do this check when you change `CLAUDE_CODE_VERSION`", 5],
   // code-review F2: results that are neither a pass nor a refusal.
-  ["what more than one call means", "There is no `Call` line or more than one", 3],
+  ["what more than one call means", "There is no `Call` line, there is more than one and no point above fits", 3],
+  // code-review F13: two calls that both run with the copy are a broken list, not an empty result.
+  ["that more than one call can run with the copy", "**A call also runs with the copy, and `Permissions denied` shows `none`.** This counts for one call and for more.", 3],
   ["what a call that failed for another reason means", "`Permissions denied` shows `none` although the call did not run.", 3],
   // code-review F4: a copy that is left behind would go into the image.
   ["when to remove the copy", "before you build the image or commit", 5],

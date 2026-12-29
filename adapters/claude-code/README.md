@@ -202,11 +202,13 @@ Both starts show ten tools, so that number is not the result of the check. The l
 
 Any other result means one of these:
 
-- **The call also runs with the copy.** The list does not protect the user, or one of your own
-  settings allows the tool. Do not take the new version until you know the cause.
+- **A call also runs with the copy, and `Permissions denied` shows `none`.** This counts for one call
+  and for more. The list does not protect the user, or one of your own settings allows the tool. Do
+  not take the new version until you know the cause.
 - **The call is refused with `start.sh` as it is**, and `Permissions denied` names the tool. The list
   does not approve the tool. Do not take the new version until you know the cause.
 - **`Permissions denied` shows `none` although the call did not run.** The call failed for another
   reason, so the check showed nothing. Correct the cause and repeat it.
-- **There is no `Call` line or more than one, an error appears in place of the lines, or the version
-  or the permission mode is another one.** The check showed nothing. Correct the cause and repeat it.
+- **There is no `Call` line, there is more than one and no point above fits, an error appears in place
+  of the lines, or the version or the permission mode is another one.** The check showed nothing.
+  Correct the cause and repeat it.
