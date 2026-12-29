@@ -154,3 +154,124 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write. I ran no compliance command and rely on the brief for this.
 - **Suggestion:** None.
 - **Status:** open
+
+## F9: No findings — security, second pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (HEAD 714597d); the fix commit 315f502
+- **Issue:** Checked again against `.aidlc/guidance/secure-defaults.md`, from the merge base. No vulnerability and no secret was found. F1 still holds for every boundary it names.
+  - **The fix commit.** 315f502 changes guides, the prompt, one test file and records. It changes no source file under `tools/src/` outside `__tests__/`, so no boundary moved.
+  - **Tool arguments.** `list_sources` is registered through `registerTool` with an empty shape, so `z.strictObject` refuses any argument.
+  - **File paths.** `presenceOf`, `load` and `loadState` in `tools/src/backends/local-bundle.ts` join the bundle folder only with the fixed names of `SOURCES` and `account-state.json`.
+  - **Error text.** `reasonOf` in `tools/src/backends/load-errors.ts` passes on only the message of an `EvidenceError`. Any other error becomes the file name, with a code only when it matches `^[A-Z][A-Z0-9_]*$`. A throw in `describeSource` becomes fixed text in `listSource`.
+  - **Untrusted text.** Scope IDs are the only text from the evidence in an entry. `foundScopes` limits them to ten per source, and `withListedIds` to 256 characters each and 1000 per list. Field names, types and snapshot keys in reasons come from tables in the code.
+  - **A planted time cannot make a source fail.** `readSeconds` and `readDate` in `tools/src/aws/` give undefined for a time outside the range of a date, so `toISOString` in `eventsEntry` cannot throw.
+  - **Secrets.** The whole answer leaves through `json()`. The tokens in the tests are the fixtures that were there before.
+  - **Network, subprocess, dependencies.** None added. The brief reports `npm audit` with 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: No findings — adversarial, second pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; `requirements.md` AC-1 to AC-22; `tasks.md` T1 to T6; findings F2, F4, F5, F6 against 315f502
+- **Issue:** What was checked:
+  - **Resolved findings.**
+    - **F2 holds.** The new case in `tools/src/__tests__/list-sources-docs.test.ts` asserts the cell `<td data-l="Tool today"><code>list_sources</code></td>` and refuses `Not available` in that column. The manual at HEAD has the cell, and the removed side of the diff shows the old one. The case cites `code-review F2`.
+    - **F4 holds for its own issue.** All six texts now say that `list_sources` has no `coverage` and where its counts are, and six cases cite `code-review F4`. Three of the new sentences say more than is true: see F11.
+    - **F5 holds.** `requirements.md` at HEAD has only the `ADDED` block. `git log main..HEAD` for the file shows the edit of cbc2d0e and its reversal in 315f502. Entry 17 is an `open-question`, and step 4 of the release plan waits for it. F12 is about what happened to that question since.
+    - **F6 holds.** `code-complete.md`, `test-results.md`, `deployment-record.md` and `docs/ARCHITECTURE.md` now agree: three of five runs met every target, one missed, and the figures of one were not kept.
+    - The brief reports that the seven new cases fail on the texts before the fix and pass at 315f502.
+  - **Check results this rests on** (from the brief).
+    - `npm run build` and `npx tsc --noEmit` at 315f502: exit 0.
+    - `npm test` on macOS at 315f502 with `--testTimeout=60000`: exit 0, 2365 of 2365.
+    - Linux, Node 22.24.0, clean `npm ci` of 315f502: 2364 passed, 1 skipped.
+    - `npm run benchmark` at 714597d: exit 0, loading 6.7 seconds, slowest search 0.77 seconds.
+  - **`npm test` with the normal limit failed twice.** The run at 315f502 had one failure: `answer-size.test.ts`, `evidence_search` on `demo-incident`, "Test timed out in 5000ms", at a load average of 34 to 38. This is not a finding against the change:
+    - The test was there before the change, and the same commit passes with the longer limit.
+    - `test-results.md` and the release plan describe the limit.
+    - The first "Build and test" on GitHub can still fail this way. Step 3 of the release plan covers it.
+  - **Criteria.** AC-1 to AC-22 were traced again through `list-sources.ts`, `load-errors.ts`, the changed parts of `tools.ts`, `local-bundle.ts`, `aws-records.ts` and `types.ts`, `gaps.ts`, and every new or changed test. All are met.
+  - **Tests that would pass with the code removed.** None found.
+  - **Hunk tracing.** Every hunk of 315f502 traces to a finding or to step 1 of the review skill:
+    - The six guide and prompt texts, and their cases: F4.
+    - The case for the manual: F2.
+    - `requirements.md` and entries 15 and 17: F5.
+    - The benchmark sentences in four files: F6.
+    - `deployment-record.md` and entry 16: step 1.
+    - 714597d holds only the findings file. The rest is as F3 traced it.
+  - **Unconfirmed: the trial merge is one commit behind.** The brief merged with `origin/main` at 75f52db. `git log HEAD..origin/main` now ends at 120addb, which adds one file under `.aidlc/roadmap/backlog/`. The branch touches no path there, so I expect no conflict. Step 1 of the release plan settles it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: Three guides now say that only `list_sources` has no `coverage`, and three other tools never have it [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** README.md lines 184-185; workflow/README.md lines 75-76; docs/ocsf-aws-mapping.md lines 858-859; tools/src/__tests__/list-sources-docs.test.ts, the first three cases of "says where the counts are" (all from 315f502, the fix of F4)
+- **Issue:** Step 2 of the code-review skill has the reviewer check the docs against the code. The fix of F4 added this sentence to three guides: "Only `list_sources` never has `coverage`: it gives these counts in the entry of each source instead." The word "Only" is untrue.
+  - In `tools/src/tools.ts`, only `list_findings`, `evidence_search`, `evidence_aggregate` and the three log searches add `coverage`. The handlers of `get_original`, `inventory_search` and `catalog_lookup` never do.
+  - Each guide says just before it that without `coverage` every record in the files was read. Together the two sentences tell a reader that an answer of `get_original` or `inventory_search` without `coverage` proves a complete source.
+  - **`get_original`.** For a record of `tools/src/__tests__/fixtures/broken-bundle` it answers without `coverage`. `describe-source.test.ts` expects `notParsed: 3` and `noUsableTime: 2` for `cloudTrail` of that bundle.
+  - **`inventory_search`.** It never has `coverage`. `list_sources` now counts records of the snapshot under unknown keys in `unknownKind`, which no answer of `inventory_search` shows.
+  - The claim that every answer from a source holds `coverage` was loose on `main` already. The explicit "Only" is new, and a test now pins it.
+  - `docs/ARCHITECTURE.md`, `workflow/system-prompt.md` and the generated prompt do not say "Only", and are right.
+  - The harm is small. The prompt, which the agent reads, is right; the three guides are for people.
+- **Suggestion:** Fix the three guides in one commit:
+  - **Text.** Use the sentence of `docs/ARCHITECTURE.md`, which has no "Only". Or name the others: `get_original`, `inventory_search` and `catalog_lookup` have no `coverage` either.
+  - **Test.** Change the three expected texts in `list-sources-docs.test.ts`. Add a case that cites `code-review F11` and refuses "Only `list_sources` never has" in the three files. It fails at 315f502.
+  - **Records.** Entry 17 in `unattended-stops.md` and the release plan do not repeat the sentence, so no record changes.
+- **Status:** resolved (30d5e00). The three new cases that cite this finding fail on the texts before the fix.
+
+## F12: The release plan still waits for an answer that has been given, and does not say what it was [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-list-sources/deployment-record.md, "Steps, in order" (steps 1, 4 and 6) and "Checklist", row "Questions to a person"; unattended-stops.md, entry 17
+- **Issue:** The release plan no longer says what the records show. Step 4 waits "until a person has answered entry 17" and says "The recommendation is yes". The checklist counts one open question.
+  - **The answer is on disk, uncommitted.** `git diff HEAD` shows one new line in `unattended-stops.md`, under entry 17: a `**Review:** kept 2026-12-29` mark that names a person, not the watcher.
+  - **"Kept" means no amendment.** `.aidlc/skills/aidlc-autopilot.md` has the person "keep, reject or promote each logged decision". The decision of entry 17 is that `requirements.md` stays as it is and the spec keeps the three sentences.
+  - **`origin/main` agrees.** `git log HEAD..origin/main` shows 120addb, "add the list_sources spec correction to the backlog". It adds `.aidlc/roadmap/backlog/20261229-spec-text-for-list-sources.md`, which entry 17 asks for when the answer is no.
+  - **Unconfirmed: I did not read that backlog item.** It is not in this worktree's tree. `git show 120addb` settles what it covers.
+  - **What goes wrong.** Whoever runs the release cannot tell from the plan that the question is settled, or which way.
+    - Step 6 will fold one `ADDED` block. `.aidlc/specs/` then still says "nine tools" twice and "every answer from that source includes `coverage`".
+    - Nothing in the instance records names the item that tracks those three sentences.
+    - A clean checkout of the branch does not have the answer at all.
+  - Step 1 says that `main` was three commits ahead at 75f52db. It is now four, at 120addb.
+  - F5 stays resolved: the open-question route was taken, and a person answered.
+- **Suggestion:** Correct the records in one commit, which touches only `.aidlc/state/20261227-list-sources/`:
+  - **The mark.** Commit the review line of entry 17, unless the autopilot commits it itself.
+  - **Step 4.** Say that the question was answered on 2026-12-29: no amendment.
+  - **Step 6.** Say that the fold adds one requirement, and that the three sentences stay until the backlog item `20261229-spec-text-for-list-sources` corrects them.
+  - **Checklist.** Set "Questions to a person" to none open, with the answer.
+  - **Step 1.** Name 120addb, or drop the commit id.
+  - If "kept" was meant as a yes to the amendment, have the person confirm the amendment instead and say so in step 4.
+  - No test can show this: only records change.
+- **Status:** resolved (30d5e00). Rodrigo's answer, no amendment before the merge, is confirmed by the backlog item in 120addb. No test can show this, because only records change.
+
+## F13: No findings — project rules, beyond F11 and F12, second pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** `.aidlc/guidance/`, `.aidlc/context/style-guide.md`, `.aidlc/knowledge/`, the instance records, docs, prompts, tool description, spec delta and release plan
+- **Issue:** What was checked:
+  - **Guidance layers.** `.aidlc/guidance/index.yaml` names secure-defaults, accessibility, api-conventions and the lessons digest as always read. I read `secure-defaults.md` and the index in this pass. For accessibility, api-conventions and the lessons digest I rely on F7, because 315f502 changes no HTML, no endpoint and no lesson.
+  - **Accessibility.** The word diff of `docs/product/manual.html` and `docs/product/architecture.html` shows text changes only. In the drawing, the visible label and the `aria-label` both say ten.
+  - **Style guide.** 2-space indentation, camelCase and ungrouped imports in the new code and in the new test cases.
+  - **Constitution and decisions.** There is no constitution and no register file. The four decisions and three module entries that this change adds under `.aidlc/knowledge/` describe the code as it is. `scope-status-given-in-tools` is kept: `policy.statusOf` is called only in `tools/src/tools.ts`.
+  - **Tool description.** `LIST_SOURCES_DESCRIPTION` agrees with `entryOf`, `eventsEntry` and `snapshotEntry`, and names no vendor.
+  - **Docs and prompts.**
+    - The state table and the rows of "Fields returned by `list_sources`" in `docs/ocsf-aws-mapping.md` agree with the code and with the stored answer of `sample-incident`.
+    - The prompt gains one sentence in the entry for the tool. No step or rule changes, so AC-20 holds, and the generated prompt has the same hunk.
+    - `docs/ARCHITECTURE.md` says "one of 42 searches", as the benchmark in the brief does.
+    - The exception is F11.
+  - **Spec delta.** One `ADDED` block, which agrees with the code. `.aidlc/specs/` is unchanged on the branch. The brief reports that `aidlc spec fold --dry-run` folds 1 ADDED.
+  - **Release plan.** What is released, the four differences people will notice, the rollback and the benchmark row agree with the code and the brief. The exception is F12.
+  - **Interpretations.** Entries 2, 3, 4, 5, 6, 8, 9 and 12 are as F7 found them. Entry 15 is replaced by entry 17, and entry 16 is a default that fits the repository.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** `aidlc compliance list` at HEAD shows six packs available and none installed: aspice, gdpr, gxp, iso27001, soc2 and sox. The brief carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open
