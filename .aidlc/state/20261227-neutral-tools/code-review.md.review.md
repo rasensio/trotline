@@ -3,13 +3,13 @@ artifact: code-review.md
 reviewer: aidlc-reviewer
 ---
 
-## F1: The new `classes` argument has no maximum length [minor] [open]
+## F1: The new `classes` argument has no maximum length [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
 - **Section:** tools/src/tools.ts, `eventQueryShape.classes`; tools/src/backends/searched-sources.ts, `isMatch`
 - **Issue:** `classes` is declared as `z.array(z.enum(EVENT_CLASSES)).min(1).optional()`. Each value is checked against the seven class names, but the list has no upper bound and may repeat a name. The secure-defaults layer says "Enforce maximum length, type, and format constraints on every input field". `isMatch` calls `q.classes.includes` for each record, so a caller can send a list of many thousands of repeated names and make every record of a 500,000-event bundle pay for it. The caller is the local agent and the server is read-only, so this slows a search and exposes nothing. No test sends a long or repeated list.
 - **Suggestion:** Add `.max(EVENT_CLASSES.length)` to the schema, or turn the list into a `Set` once in `selectClasses`. Add a case to `strict-arguments.test.ts` that sends more than seven names and expects a refusal.
-- **Status:** open
+- **Status:** resolved (f1be299)
 
 ## F2: No findings — security, beyond F1 [info] [open]
 - **Lens:** security
@@ -25,21 +25,21 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F3: The answer-size test for `evidence_search` rests on an assumption it does not assert [minor] [open]
+## F3: The answer-size test for `evidence_search` rests on an assumption it does not assert [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/answer-size.test.ts:102-109
 - **Issue:** For `evidence_search` the test builds the list of record sizes from seven searches, one per class, each with `limit: 1000`. Its comment says "A bundle can hold more events than the highest limit, but no single class does". Nothing checks that. `expect(sizes.length).toBeLessThan(1000)` sits in the `else` branch and runs only for the other four tools. If a class in either bundle grows to 1000 events or more, the largest records beyond the first 1000 are left out and the test still passes while it no longer shows AC-26. `npm test` on b1a0888 exits 0 (2183 of 2183) either way.
 - **Suggestion:** In the `evidence_search` branch, assert that each per-class answer holds fewer than 1000 events (or that its count equals the class total in `searched`), so the test fails when the assumption stops holding.
-- **Status:** open
+- **Status:** resolved (f1be299)
 
-## F4: `translate()` drops a `minSeverity` it has no level for [minor] [open]
+## F4: `translate()` drops a `minSeverity` it has no level for [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/__tests__/before-neutral-names.test.ts, `translate()`
 - **Issue:** The test that compares today's answers with the frozen ones maps an old numeric `minSeverity` through `LEVELS.get(value)`. Only 8 and 5 are in the map. Any other score gives `undefined`, the filter is left out without a word, and the comparison would then run an unfiltered query against a filtered frozen answer, or pass for the wrong reason if the answers happen to match. Today the frozen queries use only 8 and 5, so nothing is wrong yet. The frozen `answers.json` and `tour.txt` were added in 6b122ea and not changed since (`git log --stat`), so the freeze claim holds.
 - **Suggestion:** Throw in `translate()` when the old value has no entry in `LEVELS`.
-- **Status:** open
+- **Status:** resolved (f1be299)
 
 ## F5: No findings — adversarial, beyond F3 and F4 [info] [open]
 - **Lens:** adversarial
@@ -55,7 +55,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [open]
+## F6: The system prompt still says `evidence_search` searches CloudTrail events [major] [rejected]
 - **Lens:** project rules
 - **Severity:** major
 - **Section:** workflow/system-prompt.md:16; adapters/claude-code/prompt-preamble.md:36; adapters/claude-code/prompt.md (generated from both)
@@ -65,17 +65,17 @@ reviewer: aidlc-reviewer
 
   The prompt never mentions `classes`, `searched`, `notSearched`, the per-source `coverage` list, or that one group can count the same action from two logs. An agent that follows this prompt will read a count over all classes as a count of API calls. The change's own `demo/tour.mjs` had to add `classes: CALLS` to keep its facts, which shows the difference is real. AC-20 ("No other wording changes") explains why the sentences were left, so the criterion is met as written and the prompt is wrong. `neutral-prompts.test.ts` checks names only and does not catch it.
 - **Suggestion:** This changes prompt wording beyond AC-20, so record it as a decision. Then correct the `evidence_search` bullet to say it searches every event class unless `classes` narrows it, and that the answer says what was and was not searched. Correct the preamble line and regenerate `adapters/claude-code/prompt.md`. Add a case to `neutral-prompts.test.ts` that the prompt names `classes` and does not describe `evidence_search` as a CloudTrail search.
-- **Status:** open
+- **Status:** rejected — the sentences are outdated, but the fix is outside what was agreed. AC-20 says "No other wording changes", and `roadmap-item.md` puts prompt wording out of scope, so an unattended run may not make it. The descriptions of the tools, which the agent also gets, name the classes, `classes`, `searched`, `notSearched` and the double records. A person decides: entry 18 in `unattended-stops.md`.
 
-## F7: The README still describes `coverage` as one object in every answer [minor] [open]
+## F7: The README still describes `coverage` as one object in every answer [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** README.md, the two passages on `coverage.notParsed` (around lines 92-94 and 178-181); docs/product/manual.html, the table headed "Tool today / Planned name"
 - **Issue:** Same rule as F6. `evidence_search` and `evidence_aggregate` now return `coverage` as a list with one entry per source, but the README still describes `coverage.notParsed` as a single object for every answer. In `docs/product/manual.html` the names table still has the headings "Tool today" and "Planned name", though the planned names are now the names. One more leftover, outside AC-2 because it is in answers and not in descriptions: the `logResult` notes in `tools/src/tools.ts` still say "VPC Flow Logs" and "S3 server access logs". They cannot be reached with the local backend.
 - **Suggestion:** Say in the README that the two event tools give `coverage` per source. Rename the manual's column headings. Leave the `logResult` notes or make them neutral, and say which in the status line.
-- **Status:** open
+- **Status:** resolved (f1be299) — README corrected; no test, because only docs changed. The headings of the manual stay: `list_sources` is in the same table and is still planned. The `logResult` notes stay: they say what the evidence is, which entry 7 leaves alone.
 
-## F8: The deployment record understates what changes for people who update [minor] [open]
+## F8: The deployment record understates what changes for people who update [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-neutral-tools/deployment-record.md; .aidlc/state/20261227-neutral-tools/test-results.md against docs/ARCHITECTURE.md
@@ -84,7 +84,7 @@ reviewer: aidlc-reviewer
   - The record says the mapping document "lists every old name with its new one". The five resource types are in another section of `docs/ocsf-aws-mapping.md`; the names table has only an example.
   - The benchmark figures differ between `test-results.md` (5.8 s and 0.30 s) and `docs/ARCHITECTURE.md` (5.7 s and 0.31 s). They look like two runs; neither file says which run it reports.
 - **Suggestion:** List every change to the shape of an answer in the release plan, point to the section that maps the types, and give one set of benchmark figures with the commit it ran on. Step 4 of the code-review skill asks that every copy of a corrected claim is fixed in the same commit.
-- **Status:** open
+- **Status:** resolved (f1be299) — no test, because only records changed. The two benchmark figures are two runs, and `test-results.md` now says so.
 
 ## F9: No findings — project rules, beyond F6 to F8 [info] [open]
 - **Lens:** project rules
