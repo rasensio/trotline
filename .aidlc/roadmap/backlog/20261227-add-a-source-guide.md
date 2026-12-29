@@ -12,7 +12,7 @@ history:
 requirements: [SRC-005]
 milestone: stage-4
 run: autopilot
-priority: 17
+priority: 12
 ---
 # Publish a guide for adding a log source
 
