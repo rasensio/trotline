@@ -72,6 +72,27 @@ No fault was found. Two limits of the solution are worth knowing:
 - **Linux with Node 22.** "Build and test" on the pull request will show it.
 - **Speed on an idle machine** was not measured again, because the machine was not idle. `code-complete.md` has the comparison from implementation.
 
+## After the review
+
+Commit `6883aac` changed `tools/run-tests.mjs`, `tools/run-limit.mjs` and two test files, and added two tests. So the checks were repeated on it, on the same laptop and day.
+
+- **Build, `tsc --noEmit` and `npm audit`:** pass.
+- **AC-1:** five full runs of `npm test` in a row passed. Beside them ran 24 processes that only used the processor, other work on the laptop, and for part of the time the tests of a trial merge with `main`.
+
+| Run | Load at start | Load at end | Passed | Failed | Time |
+|---|---|---|---|---|---|
+| 1 | 39 | 129 | 2,497 | 0 | 73 s |
+| 2 | 129 | 127 | 2,497 | 0 | 53 s |
+| 3 | 127 | 125 | 2,497 | 0 | 39 s |
+| 4 | 125 | 134 | 2,497 | 0 | 38 s |
+| 5 | 134 | 143 | 2,497 | 0 | 34 s |
+
+- **AC-2:** a run that a test started inside another run is now stopped completely after Ctrl-C. With the old script, the new test failed in 2 of 3 runs and left processes behind.
+- **AC-3:** with the limit of 2 seconds taken out of `search-growth.ts`, the new test for it fails.
+- **AC-4:** no test was removed or skipped. Twelve are new since `0f959d2`.
+
+The run with the real limits and the trial with a slow search were not repeated. The limits and the check itself did not change.
+
 ## Coverage
 
 ```ac-coverage

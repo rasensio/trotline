@@ -4,7 +4,7 @@
 
 ### What is released
 
-- **`npm test` starts Vitest through `tools/run-tests.mjs`.** The script stops the whole run after 7 minutes, with every process that the run started, and the run then fails.
+- **`npm test` starts Vitest through `tools/run-tests.mjs`.** The script stops the whole run after 7 minutes, with every process that the run started, and the run then fails. Ctrl-C stops all of them too.
 - **Every test and its setup may take 2 minutes**, set once in `vitest.config.ts`. Before, the limit was 5 seconds, or between 30 seconds and 2 minutes where a test set its own.
 - **The search for secrets is judged by how its time grows** with the length of the text, no longer by a fixed 2 seconds.
 - `AGENTS.md` describes the limits.
@@ -40,9 +40,9 @@ There is nothing else to monitor. If a run says that its time limit was reached,
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests on this branch, macOS, Node 24.15.0 | pass, 2,495 tests, `test-results.md` |
-| Build and tests on a trial merge with `main` at `161bcd8` | pass, 2,499 tests in 69 files, at a load of 41 at the start |
-| Five full runs under load | pass, `test-results.md` |
+| Build and tests on this branch, macOS, Node 24.15.0 | pass, 2,497 tests on `6883aac`, `test-results.md` |
+| Build and tests on a trial merge with `main` at `161bcd8` | pass, 2,501 tests in 69 files, with `6883aac` |
+| Five full runs under load | pass, again on `6883aac`, `test-results.md` |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | Build and tests on Linux with Node 22 | not run; needs the pull request |
