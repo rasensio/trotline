@@ -59,6 +59,27 @@ describe.each([...PROMPTS.map((file) => [file, ac(28)]), ...DOCUMENTS.map((file)
   });
 });
 
+describe("the full tool names in the preamble (20261227-host-adapters/AC-3)", () => {
+  const FILE = "adapters/claude-code/prompt-preamble.md";
+  /** The agent calls a tool by this name, so a name without the prefix does not count. */
+  const fullNamesIn = (text: string) => [...new Set(text.match(/\bmcp__sec_tools__[a-z0-9_]+/g))].sort();
+  const expected = () => tools.map(({ name }) => `mcp__sec_tools__${name}`).sort();
+
+  it("are those of the server", () => {
+    expect(fullNamesIn(read(FILE))).toEqual(expected());
+  });
+
+  it.each([
+    ["has no prefix", "`dns_search`", (names: string[]) => names.filter((name) => name !== "mcp__sec_tools__dns_search")],
+    ["is no tool", "`mcp__sec_tools__dns_search`, `mcp__sec_tools__new_tool`", (names: string[]) => [...names, "mcp__sec_tools__new_tool"].sort()],
+  ])("differ when one %s", (_name, planted, found) => {
+    const text = read(FILE).replaceAll("`mcp__sec_tools__dns_search`", planted);
+    expect(text).not.toBe(read(FILE));
+    expect(fullNamesIn(text)).toEqual(found(expected()));
+    expect(fullNamesIn(text)).not.toEqual(expected());
+  });
+});
+
 describe("the prompts", () => {
   it.each(PROMPTS)(`say that one search by actor covers several logs: %s (${ac(28)})`, (file) => {
     expect(read(file).replace(/\s+/g, " ")).toContain("by `actor` covers sign-ins, API calls and data access at once.");

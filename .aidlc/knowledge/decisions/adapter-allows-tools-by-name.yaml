@@ -1,0 +1,12 @@
+id: adapter-allows-tools-by-name
+type: decision
+name: The adapter allows each tool by its full name
+description: "start.sh passes the full names of the server's tools to --allowedTools as one
+  comma-separated argument. A test compares them with the running server. A pattern, or asking the
+  server at each start, was rejected: a tool added later would be approved without a decision. The
+  list decides what is approved, not what Claude Code shows."
+confidence: 0.9
+source: .aidlc/state/20261227-host-adapters/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T16:53:39.827Z

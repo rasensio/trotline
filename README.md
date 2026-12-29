@@ -29,8 +29,9 @@ git clone https://github.com/rasensio/trotline.git && cd trotline && docker comp
 ```
 
 To let the AI agent investigate the same incident, run this from the `trotline` folder.
-Sign in to Claude when asked, then reply `continue` after each phase. It uses your Claude
-plan or API credit:
+The results of its tools, which hold the log data, are sent to Claude Code's model provider,
+usually Anthropic; the data of this incident is made up. Sign in to Claude when asked, then
+reply `continue` after each phase. It uses your Claude plan or API credit:
 
 ```bash
 docker compose run --rm --build investigate
@@ -244,6 +245,12 @@ tool server. After the build, and before you restart the MCP host, clean up:
    delete it. Keep anything that something else uses.
 
 ## Run it in Claude Code
+
+> [!IMPORTANT]
+> **Tool results leave your machine.** They hold your log data, and Claude Code sends them to its
+> model provider. This is usually Anthropic, or another provider when your Claude Code is set up
+> for one. [Known kinds of secret](#hidden-secrets) are hidden first. Everything else is sent as
+> it is, also secrets of other kinds. Before you start, check that this evidence may go there.
 
 The included adapter connects the tool server and the methodology prompt to Claude Code.
 Start a session limited to the investigation tools:

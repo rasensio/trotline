@@ -259,6 +259,9 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
       ...env,
     });
 
+  /** Stands for the list of allowed tools, which has its own test below. */
+  const ALLOWED = "(allowed tools)";
+
   /** What the script passed to Claude Code before live AWS was removed. */
   const expected = (bundle: string, extra: string[] = []) => [
     copy,
@@ -273,7 +276,7 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     "--mcp-config",
     join(copy, "adapters/claude-code/mcp.json"),
     "--allowedTools",
-    "mcp__sec_tools__*",
+    ALLOWED,
     "--setting-sources",
     "user",
     "--settings",
@@ -295,12 +298,23 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
       bundle: "evidence/sample-incident",
       extra: ["--model", "opus"],
     },
-  ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16)", ({ args, bundle, extra }) => {
+    {
+      name: "the scope options, --bundle DIR and arguments after --",
+      args: ["--scope", "account:111122223333", "--bundle", "evidence/demo-incident", "--accept-unknown-scope", "s3Access", "--", "--model", "opus"],
+      bundle: "evidence/demo-incident",
+      extra: ["--model", "opus"],
+      // With a scope, the script starts the server once to check it, and that needs Node.js.
+      needsNode: true,
+    },
+  ])("starts Claude Code as before with $name (20261227-remove-live-aws/AC-16, 20261227-host-adapters/AC-11)", ({ args, bundle, extra, needsNode }) => {
     // A setting left over from live AWS has no effect here, as before.
     const environments: Record<string, string>[] = [{}, { SEC_BACKEND: "aws" }];
     for (const env of environments) {
-      expect(start(args, env).status).toBe(0);
-      expect(readFileSync(record, "utf8").split("\n").slice(0, -1)).toEqual(expected(bundle, extra));
+      const path: Record<string, string> = needsNode ? { PATH: `${standIn}:${nodeOnly}:/usr/bin:/bin` } : {};
+      expect(start(args, { ...path, ...env }).status).toBe(0);
+      const passed = readFileSync(record, "utf8").split("\n").slice(0, -1);
+      passed[passed.indexOf("--allowedTools") + 1] = ALLOWED;
+      expect(passed).toEqual(expected(bundle, extra));
     }
   });
 
@@ -372,6 +386,100 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     expect(stdout).toMatch(/^Usage.*\n.*start\.sh .*\n.*--bundle DIR.*\n\nSay which.*\n +--scope TYPE:ID .*\n +--accept-unknown-scope SOURCE .*\n\nArguments after `--`.*\n$/);
     expect(stdout).not.toMatch(/aws|--region|--profile/i);
   });
+});
+
+/** What differs between the tools of the server and the names that the adapter allows. */
+function differences(tools: string[], allowed: string[]): string[] {
+  const names = tools.map((tool) => `mcp__sec_tools__${tool}`);
+  return [
+    ...tools.filter((_tool, i) => !allowed.includes(names[i])).map((tool) => `the server has ${tool}, but start.sh does not allow it`),
+    ...allowed.filter((name) => !names.includes(name)).map((name) => `start.sh allows ${name}, but the server has no such tool`),
+    ...allowed.filter((name, i) => allowed.indexOf(name) !== i).map((name) => `start.sh allows ${name} more than once`),
+  ];
+}
+
+describe("the tools that start.sh allows", () => {
+  /** Longer than the limit of the program, so that a failure names the program. */
+  const LISTING_LIMIT_MS = 120_000;
+  let folder: string;
+
+  // A stand-in for Claude Code. It starts the server from the file after --mcp-config, as Claude Code does,
+  // and prints the tools of the server and the names after --allowedTools.
+  beforeAll(() => {
+    folder = join(copy, "listing");
+    mkdirSync(folder);
+    writeFileSync(
+      join(copy, "list.mjs"),
+      `import { readFileSync } from "node:fs";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+const after = (option) => {
+  const at = process.argv.indexOf(option);
+  if (at < 0) throw new Error(option + " is missing");
+  return process.argv[at + 1];
+};
+const filled = (text) => text.replace(/\\$\\{(\\w+)\\}/g, (_all, name) => {
+  if (process.env[name] === undefined) throw new Error(name + " is not set");
+  return process.env[name];
+});
+const { mcpServers } = JSON.parse(readFileSync(after("--mcp-config"), "utf8"));
+const [{ command, args = [], env = {} }] = Object.values(mcpServers);
+const settings = Object.fromEntries(Object.entries(env).map(([name, value]) => [name, filled(value)]));
+const client = new Client({ name: "stand-in", version: "1.0.0" });
+await client.connect(new StdioClientTransport({
+  command: filled(command), args: args.map(filled), env: { ...process.env, ...settings }, cwd: ${JSON.stringify(tmpdir())}, stderr: "ignore",
+}));
+const tools = (await client.listTools()).tools.map(({ name }) => name);
+await client.close();
+console.log(JSON.stringify({ servers: Object.keys(mcpServers), allowed: after("--allowedTools").split(","), tools }));
+`,
+    );
+    writeFileSync(join(folder, "claude"), `#!/bin/sh\nexec node "${join(copy, "list.mjs")}" "$@"\n`);
+    chmodSync(join(folder, "claude"), 0o755);
+  });
+
+  function list(script = "start.sh"): { servers: string[]; allowed: string[]; tools: string[] } {
+    const result = spawnSync("/bin/bash", [join(copy, "adapters/claude-code", script)], {
+      cwd: tmpdir(),
+      env: { PATH: `${folder}:${nodeOnly}:/usr/bin:/bin`, HOME: userInfo().homedir },
+      input: "",
+      encoding: "utf8",
+      timeout: RUN_LIMIT_MS,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    return JSON.parse(result.stdout);
+  }
+
+  it("are exactly those of the server that mcp.json starts (20261227-host-adapters/AC-1, 20261227-host-adapters/AC-4)", () => {
+    const { servers, allowed, tools } = list();
+    expect(servers).toEqual(["sec_tools"]);
+    expect(tools).not.toEqual([]);
+    expect(differences(tools, allowed)).toEqual([]);
+  }, LISTING_LIMIT_MS);
+
+  const LINE = "  mcp__sec_tools__dns_search\n";
+  it.each<[string, string, string, string[]]>([
+    ["a tool that is not allowed", LINE, "", ["the server has dns_search, but start.sh does not allow it"]],
+    ["a name that is no tool", LINE, `${LINE}  mcp__sec_tools__new_tool\n`, ["start.sh allows mcp__sec_tools__new_tool, but the server has no such tool"]],
+    ["a name that stands twice", LINE, `${LINE}${LINE}`, ["start.sh allows mcp__sec_tools__dns_search more than once"]],
+  ])("are reported with %s (20261227-host-adapters/AC-2)", (_name, from, to, expected) => {
+    const script = readFileSync(join(copy, "adapters/claude-code/start.sh"), "utf8");
+    const planted = script.replace(from, to);
+    expect(planted).not.toBe(script);
+    writeFileSync(join(copy, "adapters/claude-code/planted.sh"), planted);
+    const { allowed, tools } = list("planted.sh");
+    expect(differences(tools, allowed)).toEqual(expected);
+  }, LISTING_LIMIT_MS);
+
+  it("are reported when a pattern stands in place of the names (20261227-host-adapters/AC-1)", () => {
+    const script = readFileSync(join(copy, "adapters/claude-code/start.sh"), "utf8");
+    const planted = script.replace(/ALLOWED_TOOLS=\([^)]*\)/, "ALLOWED_TOOLS=('mcp__sec_tools__*')");
+    expect(planted).not.toBe(script);
+    writeFileSync(join(copy, "adapters/claude-code/planted.sh"), planted);
+    const { allowed, tools } = list("planted.sh");
+    expect(allowed).toEqual(["mcp__sec_tools__*"]);
+    expect(differences(tools, allowed)).toContain("start.sh allows mcp__sec_tools__*, but the server has no such tool");
+  }, LISTING_LIMIT_MS);
 });
 
 describe("the guidance for sources (20261227-neutral-workflow/AC-22)", () => {

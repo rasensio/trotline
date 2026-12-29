@@ -1,0 +1,13 @@
+id: allowed-tools
+type: module
+name: Tools allowed in Claude Code
+description: ALLOWED_TOOLS in adapters/claude-code/start.sh names each tool that Claude Code may use
+  without asking; there is no pattern. start-server.test.ts starts the server through mcp.json with
+  a stand-in for Claude Code and fails when the names differ from the tools of the server.
+  neutral-prompts.test.ts compares the preamble. provider-notice.test.ts checks that both guides
+  say, before the start command, that tool results go to a model provider.
+confidence: 0.95
+source: adapters/claude-code/start.sh
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T16:58:34.920Z
