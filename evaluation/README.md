@@ -122,6 +122,13 @@ npm run reference:update
 If you add a tool or a parameter, the test fails until `reference-queries.ts` has a
 query that uses it.
 
+**Stored cursors.** The queries `next-part` and `last-part` use a cursor from `cursors` in
+`reference-queries.ts`. A cursor belongs to the evidence and the filters, so it is refused after
+one of these changes on purpose. To replace it, run the same search without the cursor and with
+`limit` set to the number before its dot, and copy `part.cursor` from the answer. That number is
+how many events come before the part. If the number of events changed, choose it so that a few
+are left for the last part.
+
 ### Answers from before the neutral names
 
 `before-neutral-names/` holds what the same queries, and the tour in `demo/`, answered before

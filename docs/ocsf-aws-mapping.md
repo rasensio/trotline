@@ -996,6 +996,19 @@ ignored, so the answer looked complete.
 | `evidence_aggregate`: a group with events of several sources | Could not occur. | `sources` says how many are from each. | Two logs can record the same action, so 40 reads must not look like 80. |
 | `query_state` | Took a `kind` that AWS uses, such as `iam-users`. | The tool is `inventory_search`, and takes a `type`, such as `user`. The old name is refused. Each record has `type`, and `kind` still holds the name that the source uses. | A type can be the same for every vendor. |
 
+### Answers that changed to be compact
+
+These changes are in the five search tools. The other tools answer as before.
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Every event and finding: `raw` | Held the whole original record. | `raw` is gone. `notShown` names the fields that the event leaves out, `notShownMore` counts those it does not list, and `get_original` returns the record. | The original took most of the answer, and the agent could read only a few events at a time. |
+| An event with a known kind of secret in a field that it leaves out | A marker stood in `raw`, and `hiddenSecrets` counted it. | `secretsNotShown` names the kind. `hiddenSecrets` counts only the places in the answer. | A secret in a log is a finding, also when the event does not show it. |
+| An event of a sign-in service | Only `raw` said whether the sign-in failed. | `signInResult` is `failed`, `succeeded` or `unclear`. | A failed sign-in can have no `errorCode`. |
+| The text of an answer | Each value was on a line of its own. | Each event is on one line. The values are the same. | Line breaks and blanks took space. |
+| A search that finds more events than `limit` | Nothing said that events were missing. | `part` gives the number of all matches, and a cursor for the next part. | A cut answer looked complete. |
+| A search without `limit` | At most 100 events. | At most 40 events. | 100 events did not fit in what Claude Code shows. |
+
 ### Values that come from the original record
 
 The answers take these values from the original record, because the event cannot hold them

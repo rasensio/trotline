@@ -93,6 +93,10 @@ and prioritized remediation.
   `not provided by source`, never as an empty value. When records of a source could not be
   read, every answer from it includes `coverage`, with their number.
 
+  Search results are compact. Each event names the fields of its log record that it leaves out,
+  and `get_original` returns the whole record. A search returns 40 events unless it asks for
+  another number. When more match, the result says how many, and how to get the next part.
+
   Every record says which account, tenant or other [scope](#evidence-scope) it comes from, so the
   agent can stop when evidence is from the wrong place, or does not say where it is from.
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
@@ -411,7 +415,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 
 Logs can hold passwords and keys. Every tool replaces known kinds of secret with a marker such
 as `[hidden: AWS secret key]`, also in original records and in errors. The field
-`hiddenSecrets` counts them. These kinds are known:
+`hiddenSecrets` counts them. When a search result leaves out the field that holds a secret,
+`secretsNotShown` names its kind. These kinds are known:
 
 | Kind | What is recognized |
 |---|---|

@@ -9,5 +9,5 @@ Every task leaves the build and all tests passing, and changes no file under `ev
 - [x] T5: Return the number of matches from the backend, add the fingerprint of each source, `paging.ts`, the parameter `cursor` and the block `part`, with stored queries for a next and a last part, and test that the parts hold every match once (AC-6, AC-7, AC-8, AC-9, AC-10, AC-15, AC-16, AC-19)
 - [x] T6: Set the default of `limit` to 40, say that `limit` has no effect in `evidence_aggregate`, and check the longest default answer of each tool on both bundles (AC-11, AC-15)
 - [x] T7: Tell the agent to follow or narrow a cut result and to list what was not read, except in the scope check of Phase 1; remove the table of limits from the preamble, generate the prompt again, and test that `raw` is not named as a returned field (AC-14)
-- [ ] T8: Bring `docs/ocsf-aws-mapping.md`, `docs/ARCHITECTURE.md`, `README.md`, `adapters/claude-code/README.md` and `evaluation/README.md` up to date, with the table of changed answers (AC-16)
+- [x] T8: Bring `docs/ocsf-aws-mapping.md`, `docs/ARCHITECTURE.md`, `README.md`, `adapters/claude-code/README.md` and `evaluation/README.md` up to date, with the table of changed answers (AC-16)
 - [ ] T9: Add second and last parts to the benchmark, repeat the measurement with 500,000 events and record it in `docs/ARCHITECTURE.md` (AC-20)

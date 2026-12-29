@@ -50,6 +50,7 @@ not the foundation.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result says which account, tenant or other scope each record comes from.
    The agent stops when one is not in the case, or is unknown: see [Evidence scope](#evidence-scope).
+   Events are compact, and a long result comes in parts: see [Compact results](#compact-results).
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
 5. `catalog_lookup` resolves observed events to techniques/tactics.
@@ -171,6 +172,28 @@ The tests try the contract on made-up Okta records. That converter is test code,
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
 AWS field becomes, and which answers changed with the conversion.
 
+## Compact results
+
+A model can read only so much, and an agent host can refuse a long answer. Claude Code does not
+show one longer than about 50,000 characters. So the five search tools answer briefly, and say what
+they leave out:
+
+- **An event leaves out its original record.** `tools/src/backends/not-shown.ts` compares the record
+  with the returned fields, and `notShown` names what the event does not show. The names come from
+  the log, so their number and length are limited.
+- **A result can be cut.** `limit` is 40 unless the call gives another, and at most 1000. When more
+  events match, `part` gives their number and a cursor for the next part. `tools/src/paging.ts` makes
+  the cursors. The server keeps nothing between calls: a cursor holds a position, and a digest that
+  binds it to the tool, the filters and the evidence. The digest has no secret key, because a forged
+  cursor could only reach events that the same search returns anyway.
+- **Each event is one line of the answer.** It is still JSON.
+
+`answer-size.test.ts` works out the longest answer that each tool can give without `limit` on the two
+sample bundles, and fails at 50,000 characters. Events of another bundle can be longer. Then the
+agent asks again with a lower `limit`.
+
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md#what-an-event-leaves-out) gives the exact rules.
+
 ## Hiding secrets
 
 Tool results go to a model provider, so known kinds of secret are hidden in them first. All tools
@@ -180,7 +203,9 @@ be forgotten. Errors are treated the same way.
 
 A secret is replaced by a marker that names its kind, such as `[hidden: private key]`. The field
 `hiddenSecrets` counts the places in the answer, by kind. A log can hold the words of a marker, so
-only this count proves that something was hidden. It is left out when nothing was.
+only this count proves that something was hidden. It is left out when nothing was. A secret in a
+field that a compact event leaves out is not in the answer, so `secretsNotShown` in that event names
+its kind.
 
 | Kind | What is recognized |
 |---|---|

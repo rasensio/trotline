@@ -90,8 +90,11 @@ For a starting report on the bundled sample, see the scenario description in
 - **Sessions are saved locally.** Claude Code keeps transcripts, including tool results,
   under `~/.claude/projects/`. Handle them as case data.
 - **Large results.** Claude Code saves a tool result longer than about 50,000 characters
-  to a file, which this agent can't open. The prompt tells it to split large queries. If
-  it reports a result it couldn't read, ask it to narrow the time window.
+  to a file, which this agent can't open. Search results are compact and come in parts of
+  40 events, which fit for the sample bundles. Longer events may not. The prompt tells the
+  agent to ask again with a lower `limit`, to read a cut result to its end or narrow it, and
+  to list what it did not read. If it reports a result it couldn't read, ask it to narrow
+  the time window.
 
 ## For maintainers: keeping prompt.md in sync
 
