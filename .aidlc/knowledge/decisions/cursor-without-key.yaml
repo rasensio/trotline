@@ -1,0 +1,13 @@
+id: cursor-without-key
+type: decision
+name: A cursor has no secret key and no server state
+description: "The digest only notices changed or misplaced cursors. Rejected: random cursors kept in
+  memory, and a keyed digest, because both differ in every run and protect nothing: a forged cursor
+  reaches only events of the same search."
+confidence: 0.9
+source: .aidlc/state/20261227-compact-results/design.md
+author: Rodrigo Asensio
+tags:
+  - tools
+  - security
+lastVerified: 2026-12-29T14:29:42.169Z

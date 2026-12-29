@@ -47,9 +47,16 @@ export interface ReturnedEvent {
   notProvided?: string[];
   /** Names of the fields that cannot be read. A time is still returned as written. */
   notReadable?: string[];
-  /** The parsed original, in the shape of its source. */
-  raw: Record<string, unknown>;
+  /** Names of the fields of the original that hold a value this event does not show, as the source writes them. */
+  notShown?: string[];
+  /** How many more names there are. Left out when all are listed. */
+  notShownMore?: number;
+  /** The kinds of known secret in those fields. Never the secret, or where it is. */
+  secretsNotShown?: string[];
 }
+
+/** Whether a sign-in failed. "unclear" when the record shows neither a failure nor a success. */
+export type SignInResult = "failed" | "succeeded" | "unclear";
 
 /**
  * An event of any class, in a search over all of them.
@@ -72,6 +79,8 @@ export interface ActivityEvent extends ReturnedEvent {
   userAgent?: string;
 
   // Sign-ins, API activity, user changes and role changes.
+  /** Only for events from the sign-in service. A failed sign-in can lack an `errorCode`. */
+  signInResult?: SignInResult;
   eventCategory?: string;
   readOnly?: boolean | GapWords;
   /** Access key id used, if present. */
@@ -130,6 +139,8 @@ export interface EventQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A GuardDuty-style finding. */
@@ -161,6 +172,8 @@ export interface FindingQuery {
   contains?: string;
   /** Max results to return. */
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** A Route 53 Resolver DNS query-log record (normalized). */
@@ -217,6 +230,8 @@ export interface LogQuery {
   /** S3 only: only entries with an HTTP error (4xx/5xx) when true. */
   errorsOnly?: boolean;
   limit?: number;
+  /** How many matches to leave out before the first result. */
+  offset?: number;
 }
 
 /** The types of resource that the inventory is queried by, whatever the source calls them. */
@@ -252,6 +267,14 @@ export interface AggregationBucket {
   blocked?: number;
   /** How many of the events are from each source. Left out when all are from one. */
   sources?: Partial<Record<EvidenceSource, number>>;
+}
+
+/** One part of what a search found. */
+export interface Found<T> {
+  /** How many records match, in all parts together. */
+  matched: number;
+  /** Those of this part. */
+  records: T[];
 }
 
 /** What a query over the classes of events covers. */
@@ -334,6 +357,9 @@ export interface EvidenceBackend {
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
+  /** The same text as long as the source holds the same records in the same order, also after a restart. */
+  fingerprint(source: EvidenceSource): Promise<string>;
+
   /**
    * What the backend has of a source. A source that it does not have is `absent`. One that cannot
    * be loaded is `failed`: `reason` is fixed text, without a folder and without a quote.
@@ -350,7 +376,7 @@ export interface EvidenceBackend {
    * Search the events of all classes, in the order of the moments they happened. Events without
    * a usable time come first, so that a limit cannot cut them off unseen.
    */
-  searchEvents(query: EventQuery): Promise<ActivityEvent[]>;
+  searchEvents(query: EventQuery): Promise<Found<ActivityEvent>>;
 
   /**
    * Group the events of all classes by a field. `statusOf` says which events are out of scope or
@@ -366,18 +392,18 @@ export interface EvidenceBackend {
    * List security findings, highest level first, and within a level the highest score first.
    * Empty if unavailable. `total` counts the findings of the region, before the other filters.
    * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
-   * severity is unknown.
+   * severity is unknown. `matched` counts the findings that pass every filter.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
    * omits these, and the tools report the source as a visibility gap rather than
    * erroring.
    */
-  searchDnsQueries?(query: LogQuery): Promise<DnsQuery[]>;
-  searchFlowLogs?(query: LogQuery): Promise<FlowLog[]>;
-  searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
+  searchDnsQueries?(query: LogQuery): Promise<Found<DnsQuery>>;
+  searchFlowLogs?(query: LogQuery): Promise<Found<FlowLog>>;
+  searchS3AccessLogs?(query: LogQuery): Promise<Found<S3AccessLog>>;
 
   /**
    * Query resource/identity state. `selector` is an optional id/name.

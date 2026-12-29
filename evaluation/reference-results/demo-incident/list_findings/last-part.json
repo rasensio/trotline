@@ -1,0 +1,28 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "findings",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 3
+      }
+    ]
+  },
+  "total": 3,
+  "part": {
+    "matched": 3,
+    "from": 3,
+    "to": 3,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 1,
+  "findings": [
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"52b6126ea0ab899313d561b62fa34a01"},"id":"29bf011220d55f180abcf91e00bc4001","type":"InitialAccess:IAMUser/AnomalousBehavior","severity":"Low","vendorScore":2,"title":"Sign-in from a new address.","description":"A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.","region":"us-east-1","resource":"AccessKey","createdAt":"2026-11-17T21:05:00Z","notShown":["Resource"]}
+  ]
+}

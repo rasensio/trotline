@@ -7,10 +7,12 @@
  * can hold the same words.
  */
 
+import { SIGN_IN } from "../aws/cloudtrail.js";
 import { get } from "../aws/fields.js";
 import type { EventClass } from "../event-classes.js";
 import type { NetworkEndpoint, OcsfEvent, User } from "../ocsf/types.js";
 import { SEVERITY_NAMES, type SeverityLevel } from "../severity.js";
+import type { SignInResult } from "../types.js";
 import type { LoadedRecord } from "./aws-records.js";
 
 const LIST = 5;
@@ -67,6 +69,12 @@ export function readOnlyOf({ event }: LoadedRecord): boolean | null {
 
 /** The error code. A failed sign-in can lack one: see `status_id` for whether an event failed. */
 export const errorCodeOf = ({ event }: LoadedRecord): string | null => event.status_code ?? null;
+
+const SIGN_IN_RESULTS = new Map<number, SignInResult>([[1, "succeeded"], [2, "failed"]]);
+
+/** The result of a sign-in, or undefined for an event of another service. A read-only sign-in event counts too. */
+export const signInResultOf = (record: LoadedRecord): SignInResult | undefined =>
+  serviceOf(record) === SIGN_IN ? (SIGN_IN_RESULTS.get(record.event.status_id ?? 0) ?? "unclear") : undefined;
 
 const CALL_CLASSES = new Map<number, EventClass>([[3002, "sign-in"], [3007, "user-change"], [3008, "role-change"]]);
 

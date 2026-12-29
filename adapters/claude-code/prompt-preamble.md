@@ -20,24 +20,13 @@ Environment notes for this runtime:
 - The tool server reads exported evidence files. If a query returns nothing, treat it
   as a visibility gap, not proof of a clean environment.
 - Claude Code does not show you a tool result longer than about 50,000 characters. It
-  saves the result to a file, which you cannot open. The tools' default limit of 100 is
-  too high for this, so set `limit` on every search:
-
-  | Tool | `limit` |
-  |---|---|
-  | `mcp__sec_tools__list_findings` | 4 |
-  | `mcp__sec_tools__evidence_search` | 10 |
-  | `mcp__sec_tools__data_access_search` | 24 |
-  | `mcp__sec_tools__dns_search` | 20 |
-  | `mcp__sec_tools__network_search` | 40 |
-
-  A result with as many records as its `limit` is probably incomplete. Narrow the
-  filters (time window where the tool has one, or type, name, IP, or action) and run
-  the parts until each returns fewer records than its `limit`. Use
-  `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries
+  saves the result to a file, which you cannot open. Leave `limit` out: the default is
+  meant to fit, and a higher `limit` may not. If a result is still saved to a file, ask
+  again with a lower `limit`, and follow its `cursor`. `limit` has no effect in
+  `mcp__sec_tools__evidence_aggregate`: narrow its filters. Never treat records you could
+  not read as reviewed; list them as a visibility gap.
+- Use `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries
   first, with the same filters; `notSearched` names the classes that its count leaves out.
-  If a result is still saved to a file, split that query again. Never treat records you
-  could not read as reviewed; list them as a visibility gap.
 - One `mcp__sec_tools__evidence_search` by `actor` covers sign-ins, API calls and data
   access at once.
 - The output schemas and communication guidelines that the methodology refers to are

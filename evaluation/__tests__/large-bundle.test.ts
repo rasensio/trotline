@@ -9,10 +9,10 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 import { registerTools } from "../../tools/src/tools.js";
-import { FULL_PLAN, PASSWORD, failuresOf, generateBundle, problemWith, type BundlePlan, type Measured } from "../large-bundle.js";
+import { FULL_PLAN, PASSWORD, failuresOf, generateBundle, problemWith, runSearch, type BundlePlan, type Measured } from "../large-bundle.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
-const SMALL: BundlePlan = { cloudTrail: 1_400, dns: 180, flowLogs: 140, s3Access: 130, findings: 40 };
+const SMALL: BundlePlan = { cloudTrail: 1_400, dns: 180, flowLogs: 140, s3Access: 130, findings: 100 };
 
 const folders: string[] = [];
 afterAll(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })));
@@ -33,8 +33,12 @@ describe("the generated bundle", () => {
     await server.connect(serverSide);
     await client.connect(clientSide);
     for (const search of expected) {
-      const result = await client.callTool({ name: search.tool, arguments: search.arguments });
-      expect(problemWith(search, (result.content as { text: string }[])[0].text)).toBeUndefined();
+      const { times, problems } = await runSearch(search, async (name, args) => {
+        const result = await client.callTool({ name, arguments: args });
+        return (result.content as { text: string }[])[0].text;
+      });
+      expect(problems).toEqual([]);
+      expect(times).toHaveLength(search.parts ?? 1);
     }
     await client.close();
     const tools = new Set(expected.map((search) => search.tool));
@@ -51,11 +55,20 @@ describe("the generated bundle", () => {
     }
     expect(expected.some((search) => search.hides)).toBe(true);
 
+    // The second part without a filter, and a cut result read to its end (20261227-compact-results/AC-20).
+    // These two tools never cut their answer.
+    for (const tool of [...tools].filter((name) => name !== "evidence_aggregate" && name !== "list_sources")) {
+      const cut = expected.filter((search) => search.tool === tool && (search.parts ?? 1) > 1);
+      expect(cut.map(({ parts, count, matched }) => parts! * count >= matched!), tool).toEqual([false, true]);
+      expect(cut[0].arguments, tool).toEqual({});
+    }
+
     // Over all classes too, and for one actor (20261227-neutral-tools/AC-27).
     const everyClass = expected.filter(({ tool, arguments: args }) => tool.startsWith("evidence_") && !("classes" in args));
     expect(everyClass.filter(({ arguments: args }) => "actor" in args).map(({ tool }) => tool)).toEqual(["evidence_search", "evidence_search", "evidence_aggregate"]);
     expect(everyClass.find(({ arguments: args }) => args.mode === "sourceIP")?.count).toBe(SMALL.cloudTrail + SMALL.dns + SMALL.flowLogs + SMALL.s3Access);
-  });
+    // On a busy machine the default of 5 seconds is too short (code-review F5, 20261227-compact-results).
+  }, 30_000);
 
   it(`has the planned number of records, and the size of those in the sample (${ac(11)})`, () => {
     const { folder } = generate();
@@ -95,13 +108,24 @@ describe("the measurement", () => {
     expect(failuresOf({ ...good, problems: ["wrong"] })).toEqual(["wrong"]);
   });
 
-  it(`notices a wrong count, unread records, and secrets that were not hidden (${ac(12, 13)})`, () => {
+  it(`notices a wrong count, unread records, and secrets that were not found (${ac(12, 13)})`, () => {
     const answer = (more: object) => JSON.stringify({ records: [1, 2], ...more });
     expect(problemWith(search, answer({}))).toBeUndefined();
     expect(problemWith(search, answer({ records: [1] }))).toBe("dns_search {}: 1 events, not 2");
     expect(problemWith(search, answer({ coverage: {} }))).toContain("could not be read");
     expect(problemWith(search, answer({ note: PASSWORD }))).toContain("shows an invented secret");
-    expect(problemWith({ ...search, hides: true }, answer({}))).toContain("no secret was hidden");
+    expect(problemWith({ ...search, hides: true }, answer({}))).toContain("no secret was found");
+  });
+
+  it("notices a wrong number of matches, and parts that do not fit together (20261227-compact-results/AC-20)", async () => {
+    const cut = { tool: "dns_search", arguments: {}, count: 1, matched: 2, parts: 2 };
+    const part = (id: string, matched: number, cursor?: string) => JSON.stringify({ part: { matched, cursor }, records: [{ original: { id } }] });
+    const problems = async (...answers: string[]) => (await runSearch(cut, async () => answers.shift()!)).problems;
+    expect(await problems(part("a", 2, "c"), part("b", 2))).toEqual([]);
+    expect(await problems(part("a", 3, "c"), part("b", 2))).toEqual(["dns_search {}: 3 matches, not 2"]);
+    expect(await problems(part("a", 2, "c"), part("a", 2))).toEqual(["dns_search {}: 1 different events in 2 parts, not 2"]);
+    expect((await problems(part("a", 2)))[0]).toBe("dns_search {}: part 1 has no cursor, but more follows");
+    expect((await problems(part("a", 2, "c"), part("b", 2, "d")))[0]).toBe("dns_search {}: part 2 has a cursor, but nothing follows");
   });
 
   it(`runs neither in npm test nor in CI (${ac(14)})`, () => {

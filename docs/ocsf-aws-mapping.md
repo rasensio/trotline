@@ -295,6 +295,7 @@ answer names the class and the filter. This is also so for the value `not provid
 | `errorsOnly` | `status_id` | `status_id` | `status_id` | None | None | Failure (2), also for a failed sign-in without an error code. See "What `status_id` says" and "Answers changed on purpose after the conversion". DNS lookups and network connections do not have it. |
 | `contains` | `api.operation`, `actor.user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `api.operation`, `user.uid`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.svc_name` | `actor.user.uid`, `api.operation`, `http_request.user_agent`, `src_endpoint.ip`, `src_endpoint.name`, `databucket.name`, `databucket.file.path` | `query.hostname`, `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name`, `dst_endpoint.port` | Searches all of them. For CloudTrail records without an ARN it also searches the other `actor` paths. |
 | `limit` | None | None | None | None | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | None | None | None | None | Gets the next part of a cut result. It is not part of an event. `evidence_aggregate` does not have it. See "Cut results". |
 
 #### How `actor` is filled
 
@@ -335,6 +336,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `hiddenSecrets` | None | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `count`, `mode`, `buckets[].key`, `buckets[].count` | None | None | Describe the answer, not an event. `buckets[].key` holds a value from the path of the grouping mode. |
 | `note` | None | None | Describes the answer. Returned by `evidence_aggregate` when the evidence is from several known scopes and none are declared, because a group then mixes them without a count. |
 | `buckets[].gap` | None | None | `notProvided` for the group of events without the value, and `notReadable` for those whose value cannot be read. Left out for every other group. |
@@ -357,11 +359,13 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].eventCategory` | None | None | OCSF does not separate management events from data events. The value stays in `unmapped`. |
 | `events[].readOnly` | `class_uid`, `activity_id` | `class_uid`, `activity_id` | As for the filter `mutatingOnly`. |
 | `events[].errorCode` | `status_code` | `status_code` | See "What `status_id` says" for how a failure is marked. |
+| `events[].signInResult` | `status_id` | `status_id` | Only for events from `signin.amazonaws.com`: `failed` (2), `succeeded` (1) or `unclear` (0). Left out for every other event. See "What `status_id` says". |
 | `events[].actor` | `actor.user.uid` | `user.uid` | See "How `actor` is filled" for records without an ARN. |
 | `events[].accessKeyId` | `actor.user.credential_uid` | `user.credential_uid` | The identifier of the key, never the secret. |
 | `events[].recipientAccountId` | `cloud.account.uid` | `cloud.account.uid` | |
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `events[].raw` | `raw_data` | `raw_data` | The original record, as text. A later change decides how originals are kept. |
+| `events[].notShown`, `events[].notShownMore` | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `events[].secretsNotShown` | None | None | The known kinds of secret in those fields. Left out when there are none. |
 
 The other classes have the fields above where the next table names them, and the details that the
 tool for their own class returns. A field that a class does not have is left out, and `notProvided`
@@ -381,7 +385,8 @@ does not name it.
 | `events[].bucket`, `events[].key`, `events[].httpStatus`, `events[].errorCode`, `events[].bytesSent`, `events[].userAgent` | `databucket.name`, `databucket.file.path`, `http_response.code`, `status_code`, `http_response.body_length`, `http_request.user_agent` | None | None | One path for each field, in this order. As in `data_access_search`. |
 | `events[].queryName`, `events[].queryType`, `events[].rcode`, `events[].srcInstance` | None | `query.hostname`, `query.type`, `rcode_id`, `src_endpoint.instance_uid` | None | One path for each field, in this order. As in `dns_search`. |
 | `events[].end`, `events[].interfaceId`, `events[].dstAddr`, `events[].srcPort`, `events[].dstPort`, `events[].protocol`, `events[].packets`, `events[].bytes`, `events[].action`, `events[].logStatus` | None | None | `end_time`, `device.interface_uid`, `dst_endpoint.ip`, `src_endpoint.port`, `dst_endpoint.port`, `connection_info.protocol_num`, `traffic.packets`, `traffic.bytes`, `action_id`, `status_code` | One path for each field, in this order. As in `network_search`. |
-| `events[].raw` | `raw_data` | `raw_data` | `raw_data` | The original record, as text. |
+| `events[].notShown`, `events[].notShownMore` | None | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `events[].secretsNotShown` | None | None | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## GuardDuty: `list_findings`
 
@@ -395,6 +400,7 @@ does not name it.
 | `resourceType` | `resources[].type` | Searches part of the text. See `findings[].resource` for what the list holds. |
 | `contains` | `finding_info.types[]`, `finding_info.title`, `finding_info.desc` | Searches all three. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `list_findings`
 
@@ -403,6 +409,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `total`, `count` | None | Describe the answer, not an event. |
 | `unknownSeverityLeftOut` | None | Describes the answer. How many findings only `minSeverity` left out, because their severity is unknown. Left out when there are none. |
@@ -419,7 +426,8 @@ does not name it.
 | `findings[].resource` | `resources[].type` | The tool returns the one `ResourceType` of the finding, such as `Instance`. Every item of `resources[]` has that type. Other details, such as the `AccessKeyDetails` of a finding about a bucket, do not become items: `resourceType` would then find the finding under a second type. They stay in `unmapped`. |
 | `findings[].createdAt` | `finding_info.created_time` | Becomes milliseconds since 1970. |
 | `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `findings[].raw` | `raw_data` | The original record, as text. |
+| `findings[].notShown`, `findings[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `findings[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## DNS query logs: `dns_search`
 
@@ -432,6 +440,7 @@ does not name it.
 | `contains` | `query.hostname` | |
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `src_endpoint.instance_uid` | Matches the address or the instance. `name` holds text that is not an address. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `dns_search`
 
@@ -440,6 +449,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
@@ -453,7 +463,8 @@ does not name it.
 | `records[].srcInstance` | `src_endpoint.instance_uid` | |
 | `records[].region` | `cloud.region` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## VPC Flow Logs: `network_search`
 
@@ -467,6 +478,7 @@ does not name it.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name`, `dst_endpoint.ip`, `dst_endpoint.name` | Matches either side. `name` holds text that is not an address. |
 | `action` | `action_id`, `action` | `ACCEPT` is Allowed (1) and `REJECT` is Denied (2). `action` holds any other text. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `network_search`
 
@@ -475,6 +487,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scope.type`, `records[].scopeStatus` | None | `scope` is the text `unknown` when the record names no account. The type is `account` for every AWS log. |
@@ -493,7 +506,8 @@ does not name it.
 | `records[].action` | `action_id`, `action` | `action` holds the OCSF name: Allowed or Denied. |
 | `records[].logStatus` | `status_code` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## S3 server access logs: `data_access_search`
 
@@ -507,6 +521,7 @@ does not name it.
 | `sourceIP` | `src_endpoint.ip`, `src_endpoint.name` | `name` holds text that is not an address. |
 | `errorsOnly` | `status_id` | Failure (2) when the record has an error code, as today. |
 | `limit` | None | Limits how many results come back. It is not part of an event. |
+| `cursor` | None | Gets the next part of a cut result. It is not part of an event. See "Cut results". |
 
 ### Fields returned by `data_access_search`
 
@@ -515,6 +530,7 @@ does not name it.
 | `hiddenSecrets` | None | Counts the hidden secrets of each kind, in the whole answer. Left out when there are none. |
 | `scopes.declared`, `scopes.note`, `scopes.found[].source`, `scopes.found[].scope`, `scopes.found[].scope.type`, `scopes.found[].scope.id`, `scopes.found[].scopeStatus`, `scopes.found[].records`, `scopes.found[].idLength`, `scopes.leftOut` | None | Describe the answer, not an event: every scope in the whole source. See "Where evidence comes from". |
 | `backend` | None | Names the evidence folder, not an event. |
+| `part.matched`, `part.from`, `part.to`, `part.note`, `part.cursor` | None | Describe the answer: that it is cut, how many events match, and how to get the next part. Left out when the answer holds every match. See "Cut results". |
 | `coverage.complete`, `coverage.requestedStart`, `coverage.requestedEnd`, `coverage.loadedFrom`, `coverage.notParsed`, `coverage.unknownKind`, `coverage.noUsableTime`, `coverage.note` | None | Say how much of the evidence was loaded and could be read. Returned only when something is missing. See "Records that could not be read". |
 | `available`, `note`, `count` | None | Describe the answer, not an event. `note` is returned only when the source is not available. |
 | `records[].scope`, `records[].scopeStatus` | None | Always `unknown`, because the log names no account. The requester can come from another account. |
@@ -530,7 +546,8 @@ does not name it.
 | `records[].bytesSent` | `http_response.body_length` | S3 counts the bytes without the protocol overhead, so this is the length of the body and not of the whole response. |
 | `records[].userAgent` | `http_request.user_agent` | |
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
-| `records[].raw` | `raw_data` | The original record, as text. |
+| `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
+| `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
 
 ## The original record: `get_original`
 
@@ -842,6 +859,41 @@ does not search the words for a gap.
 In these fields an empty value is an answer, so they are never listed: `errorCode`,
 `accessKeyId`, `srcInstance`, and `key` and `bytesSent` in S3 access logs.
 
+## What an event leaves out
+
+The search tools return compact events, without the original record. `get_original` returns the
+record for the `original.id` of an event.
+
+- **`notShown`** names each field of the record, at its top level, that holds a value which the
+  event does not show. A value is shown only when a returned field reads its place and returns the
+  same text. The times of flow logs and S3 access logs, a DNS name without its last dot and a bucket
+  name without its last hyphen count as shown too. The same text in another place does not count.
+- **Empty values are not named:** `null`, empty text, empty lists and objects, and `-` in S3 access
+  and flow logs.
+- **The list is limited**, because anyone who can write to a log can choose the names. It takes at
+  most 600 characters, with the markers for secrets counted. The names that the source documents come
+  first, and then the others, shortest first. A name with more than 64 characters is not listed.
+  `notShownMore` counts what is missing.
+- **A name can be written twice** in one object. Only its last value is read, so the field at the top
+  level always counts as left out, and `secretsNotShown` covers the whole record.
+- **`secretsNotShown`** names the known kinds of secret in all these fields. `hiddenSecrets` counts
+  only the places in the answer, so it does not count them.
+
+## Cut results
+
+A search tool returns at most `limit` events. When more match, the answer has `part`:
+
+- `matched` is the number of all matches, and `from` and `to` are the positions of the events in
+  this answer, counted from 1. In `list_findings`, `total` is something else: it counts the
+  findings of the region before the other filters.
+- `cursor` gets the next part, from the same tool with the same filters. `limit` may change. The
+  last part has no `cursor`, and its `note` says that nothing follows.
+- An answer without `part` holds every match.
+
+A cursor holds a position and the start of a SHA-256 digest of the tool, the filters, the searched
+evidence and that position. So it is refused when it was changed, or when the tool, a filter or the
+evidence is another one. It shows no evidence and no filter, and it is the same in every run.
+
 ## Records that could not be read
 
 When a source has records that cannot be used, every answer from it holds `coverage`, also an
@@ -982,6 +1034,19 @@ ignored, so the answer looked complete.
 | `evidence_aggregate`: a group with events of several sources | Could not occur. | `sources` says how many are from each. | Two logs can record the same action, so 40 reads must not look like 80. |
 | `query_state` | Took a `kind` that AWS uses, such as `iam-users`. | The tool is `inventory_search`, and takes a `type`, such as `user`. The old name is refused. Each record has `type`, and `kind` still holds the name that the source uses. | A type can be the same for every vendor. |
 
+### Answers that changed to be compact
+
+These changes are in the five search tools. The other tools answer as before.
+
+| Answer | Before | Now | Reason |
+|---|---|---|---|
+| Every event and finding: `raw` | Held the whole original record. | `raw` is gone. `notShown` names the fields that the event leaves out, `notShownMore` counts those it does not list, and `get_original` returns the record. | The original took most of the answer, and the agent could read only a few events at a time. |
+| An event with a known kind of secret in a field that it leaves out | A marker stood in `raw`, and `hiddenSecrets` counted it. | `secretsNotShown` names the kind. `hiddenSecrets` counts only the places in the answer. | A secret in a log is a finding, also when the event does not show it. |
+| An event of a sign-in service | Only `raw` said whether the sign-in failed. | `signInResult` is `failed`, `succeeded` or `unclear`. | A failed sign-in can have no `errorCode`. |
+| The text of an answer | Each value was on a line of its own. | Each event is on one line. The values are the same. | Line breaks and blanks took space. |
+| A search that finds more events than `limit` | Nothing said that events were missing. | `part` gives the number of all matches, and a cursor for the next part. | A cut answer looked complete. |
+| A search without `limit` | At most 100 events. | At most 40 events. | 100 events did not fit in what Claude Code shows. |
+
 ### Values that come from the original record
 
 The answers take these values from the original record, because the event cannot hold them
@@ -996,7 +1061,7 @@ exactly:
 - The end of a flow record, when it is not in seconds since 1970.
 - The HTTP status of an S3 request, when it is not a plain number, and then the bytes sent. OCSF
   accepts a response only with a status that is a number.
-- `raw`, which is the original record.
+- Which fields hold a value that the answer does not show: see "What an event leaves out".
 
 ### Values that look different in the events
 

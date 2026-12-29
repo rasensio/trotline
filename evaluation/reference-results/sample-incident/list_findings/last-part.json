@@ -1,0 +1,28 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "findings",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 16
+      }
+    ]
+  },
+  "total": 16,
+  "part": {
+    "matched": 16,
+    "from": 16,
+    "to": 16,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 1,
+  "findings": [
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","original":{"id":"dee60e1dd1552d7c09afa436546045bf"},"id":"58d00d9f9ecca4182abadbd3afc8f77d","type":"Discovery:S3/AnomalousBehavior","severity":"Low","vendorScore":2,"title":"An API commonly used to discover S3 objects was invoked in an unusual way.","description":"An IAM entity has invoked an S3 API to discover S3 buckets in your environment, such as ListBuckets. This type of activity is associated with the discovery stage of an attack wherein an attacker is gathering information to determine if your AWS environment is susceptible to a broader attack. This activity is suspicious because the way the IAM entity invoked the API was unusual. For example, this IAM entity had no prior history of invoking this type of API, or the API was invoked from an unusual location.","region":"us-east-1","resource":"S3Bucket","createdAt":"2026-08-28T17:34:24.000Z","notShown":["Arn","Partition","Resource","SchemaVersion","Service","UpdatedAt"]}
+  ]
+}

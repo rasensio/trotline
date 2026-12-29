@@ -22,63 +22,6 @@
   ],
   "count": 1,
   "events": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "class": "api-activity",
-      "source": "cloudTrail",
-      "original": {
-        "id": "449d9b853e52e349fed6e0d1ec8eefb8"
-      },
-      "eventTime": "2026-11-17T23:48:21Z",
-      "service": "s3.amazonaws.com",
-      "operation": "GetObject",
-      "region": "us-east-1",
-      "sourceIP": "10.20.1.15",
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "eventCategory": "Data",
-      "readOnly": true,
-      "errorCode": null,
-      "actor": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "accessKeyId": null,
-      "recipientAccountId": "444455556666",
-      "raw": {
-        "eventVersion": "1.11",
-        "userIdentity": {
-          "type": "AssumedRole",
-          "arn": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-          "accountId": "444455556666",
-          "sessionContext": {
-            "sessionIssuer": {
-              "type": "Role",
-              "arn": "arn:aws:iam::444455556666:role/web-app",
-              "userName": "web-app"
-            }
-          }
-        },
-        "eventTime": "2026-11-17T23:48:21Z",
-        "eventSource": "s3.amazonaws.com",
-        "eventName": "GetObject",
-        "awsRegion": "us-east-1",
-        "sourceIPAddress": "10.20.1.15",
-        "userAgent": "Boto3/1.40.0 os/linux lang/python",
-        "requestParameters": {
-          "bucketName": "riverbend-reports",
-          "key": "templates/page-26.json"
-        },
-        "additionalEventData": {
-          "bytesTransferredOut": 79827
-        },
-        "eventID": "0cd612d1-44fe-ae06-5e90-28ca44436c1a",
-        "readOnly": true,
-        "eventType": "AwsApiCall",
-        "managementEvent": false,
-        "recipientAccountId": "444455556666",
-        "eventCategory": "Data"
-      }
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"449d9b853e52e349fed6e0d1ec8eefb8"},"eventTime":"2026-11-17T23:48:21Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]}
   ]
 }

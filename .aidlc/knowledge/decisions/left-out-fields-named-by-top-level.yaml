@@ -1,0 +1,11 @@
+id: left-out-fields-named-by-top-level
+type: decision
+name: Left-out fields are named by their top-level field
+description: "notShown names a top-level field of the original when any value in it is not returned
+  from the same path. Rejected: full paths, which use up the space that was saved, and comparing by
+  value alone, which hides a field when another holds the same text."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T14:00:15.921Z

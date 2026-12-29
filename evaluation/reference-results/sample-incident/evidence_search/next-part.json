@@ -1,0 +1,36 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "111122223333"
+        },
+        "scopeStatus": "notCompared",
+        "records": 114
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 114
+    }
+  ],
+  "part": {
+    "matched": 114,
+    "from": 4,
+    "to": 6,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "6.1e573711e39a285e1b5a3caf8391db97"
+  },
+  "count": 3,
+  "events": [
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"8e40f68f9765b8f5e29080adc7821974"},"eventTime":"2026-08-28T16:14:27Z","service":"sts.amazonaws.com","operation":"GetCallerIdentity","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#sts.get-caller-identity","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"AKIAEXAMPLE0XEHO7VH5","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","additionalEventData","requestID","eventID","eventType","managementEvent","tlsDetails"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"4755fcc8c5db85e3ef93c3064ed2bf7e"},"eventTime":"2026-08-28T16:14:28Z","service":"ecr.amazonaws.com","operation":"GetAuthorizationToken","region":"us-east-1","sourceIP":"198.51.100.42","userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#ecr.get-authorization-token","eventCategory":"Management","readOnly":true,"errorCode":null,"actor":"arn:aws:iam::111122223333:user/ci-deploy-svc","accessKeyId":"AKIAEXAMPLE0XEHO7VH5","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestID","eventID","eventType","managementEvent","tlsDetails"]},
+    {"scope":{"type":"account","id":"111122223333"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"654f8cc081d4c5e47d9ad2e39a42595a"},"eventTime":"2026-08-28T16:14:34Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.0.2.20","userAgent":"[aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#s3.cp]","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::111122223333:assumed-role/example-app-backend-role/app-backend-1794893957","accessKeyId":"ASIAEXAMPLE0VVLGL3ZQ","recipientAccountId":"111122223333","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","requestID","eventID","resources","eventType","managementEvent","tlsDetails"]}
+  ]
+}

@@ -1,0 +1,14 @@
+id: cut-results
+type: module
+name: Cut results and cursors
+description: "tools/src/paging.ts: the default limit (40), the part block and the cursor. A cursor
+  is an offset with a digest of the tool, filters, evidence fingerprints and offset; the server
+  keeps no state. answer-size.test.ts checks that the default fits in 50,000 characters. Stored
+  cursors are in evaluation/reference-queries.ts."
+confidence: 0.95
+source: tools/src/paging.ts
+author: Rodrigo Asensio
+tags:
+  - tools
+  - evidence
+lastVerified: 2026-12-29T14:29:41.609Z

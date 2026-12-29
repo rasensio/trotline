@@ -14,35 +14,6 @@
   "available": true,
   "count": 1,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "b78648d6f9a46da3b0283aa4e7e069f4"
-      },
-      "time": "2026-11-16T00:15:11Z",
-      "bucket": "riverbend-customer-exports",
-      "remoteIp": "10.20.1.15",
-      "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-      "operation": "REST.PUT.OBJECT",
-      "key": "outbox/order-9947.csv",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": null,
-      "userAgent": "Boto3/1.40.0 os/linux lang/python",
-      "raw": {
-        "bucket": "riverbend-customer-exports",
-        "time": "[16/Nov/2026:00:15:11 +0000]",
-        "remote_ip": "10.20.1.15",
-        "requester": "arn:aws:sts::444455556666:assumed-role/web-app/session",
-        "request_id": "0267B55CBC8C6948",
-        "operation": "REST.PUT.OBJECT",
-        "key": "outbox/order-9947.csv",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "user_agent": "Boto3/1.40.0 os/linux lang/python"
-      }
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"b78648d6f9a46da3b0283aa4e7e069f4"},"time":"2026-11-16T00:15:11Z","bucket":"riverbend-customer-exports","remoteIp":"10.20.1.15","requester":"arn:aws:sts::444455556666:assumed-role/web-app/session","operation":"REST.PUT.OBJECT","key":"outbox/order-9947.csv","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"Boto3/1.40.0 os/linux lang/python","notShown":["request_id"]}
   ]
 }

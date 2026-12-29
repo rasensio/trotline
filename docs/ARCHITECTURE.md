@@ -50,6 +50,7 @@ not the foundation.
 3. Each tool call goes through the backend, which reads the files in the local bundle.
    Every evidence result says which account, tenant or other scope each record comes from.
    The agent stops when one is not in the case, or is unknown: see [Evidence scope](#evidence-scope).
+   Events are compact, and a long result comes in parts: see [Compact results](#compact-results).
 4. `get_original` returns the record behind an event as the source wrote it, with known
    secrets hidden, so that a claim can be checked against the source.
 5. `catalog_lookup` resolves observed events to techniques/tactics.
@@ -177,6 +178,28 @@ The tests try the contract on made-up Okta records. That converter is test code,
 support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
 AWS field becomes, and which answers changed with the conversion.
 
+## Compact results
+
+A model can read only so much, and an agent host can refuse a long answer. Claude Code does not
+show one longer than about 50,000 characters. So the five search tools answer briefly, and say what
+they leave out:
+
+- **An event leaves out its original record.** `tools/src/backends/not-shown.ts` compares the record
+  with the returned fields, and `notShown` names what the event does not show. The names come from
+  the log, so their number and length are limited.
+- **A result can be cut.** `limit` is 40 unless the call gives another, and at most 1000. When more
+  events match, `part` gives their number and a cursor for the next part. `tools/src/paging.ts` makes
+  the cursors. The server keeps nothing between calls: a cursor holds a position, and a digest that
+  binds it to the tool, the filters and the evidence. The digest has no secret key, because a forged
+  cursor could only reach events that the same search returns anyway.
+- **Each event is one line of the answer.** It is still JSON.
+
+`answer-size.test.ts` works out the longest answer that each tool can give without `limit` on the two
+sample bundles, and fails at 50,000 characters. Events of another bundle can be longer. Then the
+agent asks again with a lower `limit`.
+
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md#what-an-event-leaves-out) gives the exact rules.
+
 ## Hiding secrets
 
 Tool results go to a model provider, so known kinds of secret are hidden in them first. All tools
@@ -186,7 +209,9 @@ be forgotten. Errors are treated the same way.
 
 A secret is replaced by a marker that names its kind, such as `[hidden: private key]`. The field
 `hiddenSecrets` counts the places in the answer, by kind. A log can hold the words of a marker, so
-only this count proves that something was hidden. It is left out when nothing was.
+only this count proves that something was hidden. It is left out when nothing was. A secret in a
+field that a compact event leaves out is not in the answer, so `secretsNotShown` in that event names
+its kind.
 
 | Kind | What is recognized |
 |---|---|
@@ -263,8 +288,8 @@ memory, so that answers never depend on later changes to the files. `findings.js
 The target is 500,000 events: loading in under 60 seconds, and each search in under 2 seconds.
 `npm run benchmark` generates such a bundle in the temporary folder of the system, measures the
 real server with the default settings of Node.js, and removes the bundle. It needs about 750 MB of
-free disk space, and is not part of `npm test`. Five runs were measured first. This is the one of
-them with the slowest search:
+free disk space, and is not part of `npm test`. Three runs were measured with compact and cut
+results. This is the one of them with the slowest search:
 
 | What | Result |
 |---|---|
@@ -274,32 +299,36 @@ them with the slowest search:
 | Command | `npm run benchmark` |
 | Bundle | 500,000 events, 751 MB |
 | CloudTrail file | 450,000 events, 721 MB |
-| Loading, until every source was read | 5.6 seconds |
-| Slowest of 41 searches | 0.54 seconds, `evidence_aggregate` with `mode` `sourceIP`, over all classes |
-| Peak memory of the server | 1.1 GB |
+| Loading, until every source was read | 9.1 seconds |
+| Slowest of 70 searches, each part counted | 1.01 seconds, `evidence_search` with `limit` 1000, over all classes of CloudTrail |
+| Slowest later part of a cut result | 0.64 seconds |
+| Peak memory of the server | 0.9 GB |
 
-Times differ between runs. In the other four, loading took 5.3 to 5.8 seconds and the slowest search
-0.28 to 0.31 seconds, and memory reached 1.3 GB. Three more runs followed on the same day, after
-only tool descriptions had changed in the server. Two of them were slower: loading took 8.0 and 26.6
-seconds, and the slowest search 1.63 and 1.79 seconds. Other work on the machine is the likely
-cause, but this was not proven. The third took 5.8 and 0.36 seconds. The searches include some over
+Times differ between runs, and other work was running on the machine. In the other two, loading took
+5.9 and 6.9 seconds, the slowest search 0.39 and 0.42 seconds, and the slowest later part 0.13
+seconds. Memory reached 1.3 GB. For each search tool, the benchmark reads the second part of the
+search without a filter, and one cut result to its last part. It checks that the parts hold as many
+different events as the answer says. The searches include some over
 all classes, one of them for a single actor. Every tenth CloudTrail event holds two invented
-secrets, so the times include hiding them. The bundle has 20,000 source addresses.
-`evidence_aggregate` returns every group, so its answer grows with their number: when each of the
-450,000 events had an address of its own, grouping by address took 2.0 seconds, most of it to move
-the answer of about 30 MB to the client.
+secrets in a field that the events leave out, so the times include finding them. The bundle has
+20,000 source addresses. `evidence_aggregate` returns every group, so its answer grows with their
+number: when each of the 450,000 events had an address of its own, grouping by address took 2.0
+seconds, most of it to move the answer of about 30 MB to the client.
 
-`list_sources` was added after these runs, and is now one of 42 searches. It answers in about 0.02
-seconds once the evidence is loaded, and every time under 0.12 seconds. To make this possible, the
-missing fields of each source are counted at loading, which takes about 0.7 seconds more of
-processor time. Three runs of `npm run benchmark` followed on 2026-12-29, on the same machine. In two
-of them, loading took 6.2 and 7.4 seconds and the slowest search 1.28 and 0.39 seconds, and memory
-reached 1.2 GB. The other one missed the target for searches: loading took 56.7 seconds and the slowest
-search 5.7 seconds. Other work was using the processor then, and the code from before the change
-loaded just as slowly at that time.
+`list_sources` is not in these runs. It was added separately, and makes 71 searches. It answers in
+about 0.02 seconds once the evidence is loaded, and every time under 0.12 seconds. To make this
+possible, the missing fields of each source are counted at loading, which takes about 0.7 seconds more
+of processor time. Three runs of `npm run benchmark` were made on 2026-12-29 with `list_sources` and
+without compact and cut results, on the same machine. In two of them, loading took 6.2 and 7.4 seconds
+and the slowest search 1.28 and 0.39 seconds, and memory reached 1.2 GB. The other one missed the
+target for searches: loading took 56.7 seconds and the slowest search 5.7 seconds. Other work was using
+the processor then, and the code from before `list_sources` loaded just as slowly at that time. One run
+with both changes together followed on the same day: loading took 9.6 seconds, the slowest of the 71
+searches 0.81 seconds and the slowest later part 0.14 seconds, and memory reached 1.0 GB.
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
-TypeScript closes the connection at 10 MB, which `list_findings` with `limit: 1000` can exceed.
+TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very
+many groups. The search tools stay far below it: 1,000 findings of the benchmark take about 1 MB.
 
 ## Sample data
 
