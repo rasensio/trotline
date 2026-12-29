@@ -1,0 +1,12 @@
+id: approval-check-in-guide
+type: decision
+name: The approval check is steps in the guide
+description: "The check of what Claude Code approves is a block of commands in
+  adapters/claude-code/README.md, not a script: a copy of start.sh beside it without list_sources,
+  one start of each, and a short Node filter that prints the version, permission mode, number of
+  tools, call result and denials. It sets no permission mode, so it tests the start that users get."
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T18:36:05.740Z
