@@ -33,9 +33,10 @@ Environment notes for this runtime:
   A result with as many records as its `limit` is probably incomplete. Narrow the
   filters (time window where the tool has one, or type, name, IP, or action) and run
   the parts until each returns fewer records than its `limit`. Use
-  `mcp__sec_tools__evidence_aggregate` to size CloudTrail queries first. If a result is
-  still saved to a file, split that query again. Never treat records you could not read
-  as reviewed; list them as a visibility gap.
+  `mcp__sec_tools__evidence_aggregate` to size `mcp__sec_tools__evidence_search` queries
+  first, with the same filters; `notSearched` names the classes that its count leaves out.
+  If a result is still saved to a file, split that query again. Never treat records you
+  could not read as reviewed; list them as a visibility gap.
 - One `mcp__sec_tools__evidence_search` by `actor` covers sign-ins, API calls and data
   access at once.
 - The output schemas and communication guidelines that the methodology refers to are
