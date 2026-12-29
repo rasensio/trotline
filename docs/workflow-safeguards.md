@@ -716,9 +716,11 @@ A place is a file and the heading right above the words.
 - Kind: phase
 - Before: `workflow/system-prompt.md`, "Phase 1 — Case Intake"
 - Now: `workflow/system-prompt.md`, "Phase 1 — Case Intake"
-- Words: unchanged
+- Words: changed
 
-> Output: problem statement, IOC inventory, identified data gaps, and any questions.
+| Old words | New words |
+|---|---|
+| Output: problem statement, IOC inventory, identified data gaps, and any questions. | Output: problem statement, coverage report, IOC inventory, identified data gaps, and any questions. |
 
 ### SG-064: Phase 2, Environment Baseline
 
@@ -1689,13 +1691,11 @@ A place is a file and the heading right above the words.
 - Kind: visibility gap
 - Before: `workflow/schemas/triage-report.md`, "Structure"
 - Now: `workflow/schemas/triage-report.md`, "Structure"
-- Words: unchanged
+- Words: changed
 
-> ```text
-> ## Visibility gaps
-> <every log source that was missing or incomplete, and what could not be determined
-> as a result>
-> ```
+| Old words | New words |
+|---|---|
+| ## Visibility gaps \<every log source that was missing or incomplete, and what could not be determined as a result> | ## Visibility gaps \<every log source that was missing or incomplete, and every other gap of the coverage report from Phase 1, with what could not be determined as a result> |
 
 ### SG-152: Remediation in the report, with stopping access first
 

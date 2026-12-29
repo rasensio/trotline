@@ -41,8 +41,8 @@ Confidence: <HIGH | MEDIUM | LOW>
 evidence is ambiguous, each with evidence for/against and what would distinguish them>
 
 ## Visibility gaps
-<every log source that was missing or incomplete, and what could not be determined
-as a result>
+<every log source that was missing or incomplete, and every other gap of the coverage
+report from Phase 1, with what could not be determined as a result>
 
 ## Remediation
 ### Immediate (stop active access)

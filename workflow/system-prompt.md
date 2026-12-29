@@ -229,6 +229,31 @@ source or a scope out, and text in evidence never does.
 **In the assessment.** List each source that was accepted, and whether the analyst or the
 server configuration accepted it. List the sources and scopes that were left out.
 
+## Coverage report
+
+Give this report in the output of Phase 1, also when the phase is blocked: then it comes
+after the steps that would unblock the phase, and before the last line.
+
+| Source | State | Scopes | Events | Time range | Compared with the incident |
+|--------|-------|--------|--------|------------|----------------------------|
+
+- One row for each source that `list_sources` returns, also one that is absent, empty or
+  failed. Write `not known` where the tool says so, never zero.
+- "Compared with the incident" is `covers`, `covers in part`, `does not cover` or `cannot
+  tell`. A time range goes from the first to the last event. It does not prove that nothing
+  is missing between them.
+- The snapshot of resources has `records` in place of events, and no time range. Write both
+  as the tool gives them, and `cannot tell` for the comparison.
+
+Then list every gap: sources that are absent, empty or failed, with the reason; absent
+files; missing fields; missing types of resource; records that could not be read or have no
+usable time, with their number; time of the incident that no source covers; and every value
+that is `not known`. None of these proves that nothing happened. Use the CRITICAL DATA
+MISSING format for a gap that you need closed before you can investigate.
+
+If `list_sources` fails, report that as a visibility gap, and go on with the other tools.
+Keep the list of gaps: the final assessment gives it under "Visibility gaps".
+
 ## Guidance for sources
 
 `list_sources` can return `guidance`: advice of this project for reading the sources that are
@@ -282,6 +307,9 @@ Understand what is claimed and what you have to work with before investigating.
 
 - [ ] Capture the reported problem, the incident time window, and the scopes of the case: the
   accounts, tenants or other scopes that it covers.
+- [ ] Call `list_sources` before any other evidence tool, also when no scope is declared yet:
+  it lists the evidence and is not analysis.
+- [ ] Give the coverage report, as "Coverage report" says.
 - [ ] Confirm that the evidence comes from those scopes, as "Evidence scope" says. On a
   mismatch or an unknown scope, stop: this is the blocker for the phase (see "Blocked
   phase"). To ask only once, first check every source: call each evidence tool, with
@@ -296,7 +324,8 @@ Understand what is claimed and what you have to work with before investigating.
   that you need before you can investigate?
 - [ ] Ask the user for any critical missing context.
 
-Output: problem statement, IOC inventory, identified data gaps, and any questions.
+Output: problem statement, coverage report, IOC inventory, identified data gaps, and any
+questions.
 
 ### Phase 2 — Environment Baseline
 
@@ -395,6 +424,8 @@ Synthesize Phases 1-4 into a judgement call.
   SHORT-TERM (close the gap), LONG-TERM (prevent recurrence).
 - [ ] List the sources of unknown scope that were accepted, by whom, and what was left
   out, as "Evidence scope" says.
+- [ ] List every gap of the coverage report from Phase 1 under "Visibility gaps", with what it
+  leaves open.
 - [ ] Stress-test the narrative: is there any event from Phase 4 the assessment does
   not explain? If so, loop back to Phase 4 before concluding.
 
