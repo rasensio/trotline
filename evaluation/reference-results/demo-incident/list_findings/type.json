@@ -17,40 +17,6 @@
   "total": 3,
   "count": 1,
   "findings": [
-    {
-      "scope": {
-        "type": "account",
-        "id": "444455556666"
-      },
-      "scopeStatus": "notCompared",
-      "original": {
-        "id": "52b6126ea0ab899313d561b62fa34a01"
-      },
-      "id": "29bf011220d55f180abcf91e00bc4001",
-      "type": "InitialAccess:IAMUser/AnomalousBehavior",
-      "severity": "Low",
-      "vendorScore": 2,
-      "title": "Sign-in from a new address.",
-      "description": "A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.",
-      "region": "us-east-1",
-      "resource": "AccessKey",
-      "createdAt": "2026-11-17T21:05:00Z",
-      "raw": {
-        "Id": "29bf011220d55f180abcf91e00bc4001",
-        "AccountId": "444455556666",
-        "Region": "us-east-1",
-        "Type": "InitialAccess:IAMUser/AnomalousBehavior",
-        "Severity": 2,
-        "Title": "Sign-in from a new address.",
-        "Description": "A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.",
-        "CreatedAt": "2026-11-17T21:05:00Z",
-        "Resource": {
-          "ResourceType": "AccessKey",
-          "AccessKeyDetails": {
-            "UserName": "sam.okafor"
-          }
-        }
-      }
-    }
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","original":{"id":"52b6126ea0ab899313d561b62fa34a01"},"id":"29bf011220d55f180abcf91e00bc4001","type":"InitialAccess:IAMUser/AnomalousBehavior","severity":"Low","vendorScore":2,"title":"Sign-in from a new address.","description":"A console sign-in for sam.okafor came from an address not seen before, 192.0.2.201.","region":"us-east-1","resource":"AccessKey","createdAt":"2026-11-17T21:05:00Z","notShown":["Resource"]}
   ]
 }

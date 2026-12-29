@@ -12,126 +12,17 @@
     ]
   },
   "available": true,
+  "part": {
+    "matched": 167,
+    "from": 1,
+    "to": 3,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "3.3e5aa0c4f0b6e95eda4613b2893632df"
+  },
   "count": 3,
   "records": [
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "06965c02626be239677cd5316ed54e89"
-      },
-      "time": "2026-08-28T15:09:49Z",
-      "bucket": "example-prod-data-lake",
-      "remoteIp": "not provided by source",
-      "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
-      "operation": "REST.HEAD.BUCKET",
-      "key": "-",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": null,
-      "userAgent": "not provided by source",
-      "notProvided": [
-        "remoteIp",
-        "userAgent"
-      ],
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-prod-data-lake-",
-        "time": "[28/Aug/2026:15:09:49 +0000]",
-        "remote_ip": "-",
-        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
-        "request_id": "A0S0RQJJMCV74XEG",
-        "operation": "REST.HEAD.BUCKET",
-        "key": "-",
-        "request_uri": "HEAD /example-prod-data-lake-/ HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "-",
-        "object_size": "-",
-        "total_time": "14",
-        "turnaround": "12",
-        "referer": "-",
-        "user_agent": "-"
-      }
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "8943f7f547442bbc8435c7a049819cad"
-      },
-      "time": "2026-08-28T15:13:35Z",
-      "bucket": "example-prod-data-lake",
-      "remoteIp": "72.176.233.129",
-      "requester": "not provided by source",
-      "operation": "REST.HEAD.OBJECT",
-      "key": "analytics/customer-export-manifest.json",
-      "httpStatus": "403",
-      "errorCode": "InvalidAccessKeyId",
-      "bytesSent": 354,
-      "userAgent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp",
-      "notProvided": [
-        "requester"
-      ],
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-prod-data-lake-",
-        "time": "[28/Aug/2026:15:13:35 +0000]",
-        "remote_ip": "72.176.233.129",
-        "requester": "-",
-        "request_id": "6STQH3904WQE6GNP",
-        "operation": "REST.HEAD.OBJECT",
-        "key": "analytics/customer-export-manifest.json",
-        "request_uri": "HEAD /analytics/customer-export-manifest.json HTTP/1.1",
-        "http_status": "403",
-        "error_code": "InvalidAccessKeyId",
-        "bytes_sent": "354",
-        "object_size": "-",
-        "total_time": "13",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp"
-      }
-    },
-    {
-      "scope": "unknown",
-      "scopeStatus": "blocked",
-      "original": {
-        "id": "f8c547edc8a6b63c56ddf10a2fc2dee3"
-      },
-      "time": "2026-08-28T15:12:33Z",
-      "bucket": "example-prod-data-lake",
-      "remoteIp": "not provided by source",
-      "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
-      "operation": "REST.GET.BUCKET_ABAC",
-      "key": "-",
-      "httpStatus": "200",
-      "errorCode": null,
-      "bytesSent": 137,
-      "userAgent": "not provided by source",
-      "notProvided": [
-        "remoteIp",
-        "userAgent"
-      ],
-      "raw": {
-        "owner": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154",
-        "bucket": "example-prod-data-lake-",
-        "time": "[28/Aug/2026:15:12:33 +0000]",
-        "remote_ip": "-",
-        "requester": "arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe",
-        "request_id": "RDEV4X6QQA6CBY09",
-        "operation": "REST.GET.BUCKET_ABAC",
-        "key": "-",
-        "request_uri": "GET /?abac HTTP/1.1",
-        "http_status": "200",
-        "error_code": "-",
-        "bytes_sent": "137",
-        "object_size": "-",
-        "total_time": "15",
-        "turnaround": "-",
-        "referer": "-",
-        "user_agent": "-"
-      }
-    }
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"06965c02626be239677cd5316ed54e89"},"time":"2026-08-28T15:09:49Z","bucket":"example-prod-data-lake","remoteIp":"not provided by source","requester":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","operation":"REST.HEAD.BUCKET","key":"-","httpStatus":"200","errorCode":null,"bytesSent":null,"userAgent":"not provided by source","notProvided":["remoteIp","userAgent"],"notShown":["owner","request_id","request_uri","total_time","turnaround"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"8943f7f547442bbc8435c7a049819cad"},"time":"2026-08-28T15:13:35Z","bucket":"example-prod-data-lake","remoteIp":"72.176.233.129","requester":"not provided by source","operation":"REST.HEAD.OBJECT","key":"analytics/customer-export-manifest.json","httpStatus":"403","errorCode":"InvalidAccessKeyId","bytesSent":354,"userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp","notProvided":["requester"],"notShown":["owner","request_id","request_uri","total_time"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"f8c547edc8a6b63c56ddf10a2fc2dee3"},"time":"2026-08-28T15:12:33Z","bucket":"example-prod-data-lake","remoteIp":"not provided by source","requester":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","operation":"REST.GET.BUCKET_ABAC","key":"-","httpStatus":"200","errorCode":null,"bytesSent":137,"userAgent":"not provided by source","notProvided":["remoteIp","userAgent"],"notShown":["owner","request_id","request_uri","total_time"]}
   ]
 }

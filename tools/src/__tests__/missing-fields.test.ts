@@ -33,7 +33,7 @@ async function listed(bundle: string, name: EvidenceSource): Promise<MissingFiel
   const events: ReturnedEvent[] =
     name === "findings"
       ? (await backend.listFindings({ limit })).findings
-      : (await backend.searchEvents({ limit })).filter(({ source }) => source === name);
+      : (await backend.searchEvents({ limit })).records.filter(({ source }) => source === name);
   const counts = new Map<string, MissingField>();
   for (const event of events) {
     for (const gap of ["notProvided", "notReadable"] as const) {

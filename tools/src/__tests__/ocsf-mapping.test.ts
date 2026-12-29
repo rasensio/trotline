@@ -142,9 +142,9 @@ function follow(classUid: string, path: string): { problem?: string; steps: Step
 
 // --- What the tools take and return ---------------------------------------------
 
-/** Names of all fields: "events[].eventTime". What is under `raw`, `attributes` and `hiddenSecrets` is free-form. */
+/** Names of all fields: "events[].eventTime". What is under `attributes` and `hiddenSecrets` is free-form. */
 function fieldNames(value: unknown, name = ""): string[] {
-  if (/(^|\.)(raw|attributes|hiddenSecrets)$/.test(name)) return [name];
+  if (/(^|\.)(attributes|hiddenSecrets)$/.test(name)) return [name];
   if (Array.isArray(value)) {
     // A list of plain values, such as catalog guidance, is one field.
     return value.some((item) => typeof item === "object") ? value.flatMap((item) => fieldNames(item, `${name}[]`)) : [];
@@ -177,9 +177,10 @@ const standIn: EvidenceBackend = {
   describeSource: async () => ({ state: "absent" }),
   selectClasses,
   getOriginal: async () => undefined,
-  searchEvents: async () => [],
+  searchEvents: async () => ({ matched: 0, records: [] }),
+  fingerprint: async () => "",
   aggregateEvents: async () => [],
-  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, findings: [] }),
+  listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 1, matched: 0, findings: [] }),
   queryState: async () => [],
 };
 
@@ -222,7 +223,9 @@ beforeAll(async () => {
   // The count of hidden secrets, which every tool can return.
   const folder = mkdtempSync(join(tmpdir(), "ocsf-mapping-"));
   try {
-    const record = JSON.stringify({ eventName: GITHUB_TOKEN, password: PASSWORD });
+    // One shown field of each log holds a secret, one field is left out, and one has a name that is too long to list.
+    const shown = Object.fromEntries(["eventName", "query_name", "action", "key", "Title"].map((name) => [name, GITHUB_TOKEN]));
+    const record = JSON.stringify({ ...shown, password: PASSWORD, ["x".repeat(65)]: 1 });
     for (const file of ["cloudtrail-mgmt", "dns-queries", "flow-logs", "s3-access"]) writeFileSync(join(folder, `${file}.jsonl`), record);
     writeFileSync(join(folder, "findings.json"), `[${record}]`);
     writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));
@@ -270,7 +273,7 @@ beforeAll(async () => {
   await listed(readScopePolicy("account:1"));
 
   // Fields that only the stand-in shows.
-  const none = async () => [];
+  const none = async () => ({ matched: 0, records: [] });
   const withLogs = await connectTo({ ...standIn, searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none });
   for (const name of ["dns_search", "network_search", "data_access_search"]) addFields(name, await answerOf(withLogs, name));
   await withLogs.close();
@@ -385,7 +388,7 @@ describe("the mapping document", () => {
       for (const { header, rows } of tablesOf(kind).filter(isEvents)) {
         for (const row of rows) {
           const [name] = codes(row[0]);
-          if (["limit", "mode", "classes"].includes(name)) continue;
+          if (["limit", "cursor", "mode", "classes"].includes(name)) continue;
           const none = header.flatMap((title, i) => (row[i] === "None" ? classesIn(title).map((classUid) => names.get(classUid)) : []));
           const { notSearched } = kind === "Filter" ? selectClasses({ [name]: values[name] ?? "x" }) : selectClasses({}, name as AggregationMode);
           expect(notSearched.map((left) => left.class).sort(), row[0]).toEqual(none.sort());

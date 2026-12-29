@@ -1,0 +1,36 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
+  "part": {
+    "matched": 545,
+    "from": 4,
+    "to": 6,
+    "note": "This result is cut. For the next part, call this tool again with the same filters and this cursor.",
+    "cursor": "6.9d55875695f5571ceca632a087ef9eb5"
+  },
+  "count": 3,
+  "events": [
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"0447babe4fa12cf50e89db51c57a0c45"},"eventTime":"2026-11-16T00:15:09Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"67a15bff38e56625ac95d4cefce1f9cd"},"eventTime":"2026-11-16T00:15:11Z","service":"s3.amazonaws.com","operation":"PutObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":false,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"eddb3cb0669ca97c3201aa3a11494eaf"},"eventTime":"2026-11-16T00:27:52Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]}
+  ]
+}

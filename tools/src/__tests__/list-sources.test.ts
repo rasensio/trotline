@@ -60,10 +60,11 @@ const entryIn = async (files: Record<string, string>, source: ScopedSource) => e
 /** A backend without evidence, which describes each source as given. */
 function standIn(describeSource: (source: ScopedSource) => Promise<SourceDescription>, more: Partial<EvidenceBackend> = {}): EvidenceBackend {
   const none = async () => [];
+  const noneFound = async () => ({ matched: 0, records: [] });
   return {
-    name: "stand-in", scopes: none, describeSource, getOriginal: async () => undefined, selectClasses: () => ({ sources: [], notSearched: [] }),
-    searchEvents: none, aggregateEvents: none, listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 0, findings: [] }), queryState: none,
-    searchDnsQueries: none, searchFlowLogs: none, searchS3AccessLogs: none, ...more,
+    name: "stand-in", scopes: none, fingerprint: async () => "", describeSource, getOriginal: async () => undefined, selectClasses: () => ({ sources: [], notSearched: [] }),
+    searchEvents: noneFound, aggregateEvents: none, listFindings: async () => ({ total: 0, unknownSeverityLeftOut: 0, matched: 0, findings: [] }), queryState: none,
+    searchDnsQueries: noneFound, searchFlowLogs: noneFound, searchS3AccessLogs: noneFound, ...more,
   };
 }
 const NOT_COUNTED = ["events", "records", "timeRange", "notParsed", "unknownKind", "noUsableTime", "missingFields", "types", "missingTypes", "scopes"];

@@ -1,0 +1,36 @@
+{
+  "backend": "local-bundle:evidence/demo-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "cloudTrail",
+        "scope": {
+          "type": "account",
+          "id": "444455556666"
+        },
+        "scopeStatus": "notCompared",
+        "records": 545
+      }
+    ]
+  },
+  "searched": [
+    {
+      "source": "cloudTrail",
+      "records": 545
+    }
+  ],
+  "part": {
+    "matched": 545,
+    "from": 542,
+    "to": 545,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 4,
+  "events": [
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"9e0ab2ccb6cc65d36dcd98a41361694a"},"eventTime":"2026-11-17T23:28:23Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"b2615b55a7f2a449008398ca720418ab"},"eventTime":"2026-11-17T23:28:25Z","service":"s3.amazonaws.com","operation":"PutObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":false,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"143f39bca60c0597d0f6d088059b8964"},"eventTime":"2026-11-17T23:36:39Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]},
+    {"scope":{"type":"account","id":"444455556666"},"scopeStatus":"notCompared","class":"api-activity","source":"cloudTrail","original":{"id":"449d9b853e52e349fed6e0d1ec8eefb8"},"eventTime":"2026-11-17T23:48:21Z","service":"s3.amazonaws.com","operation":"GetObject","region":"us-east-1","sourceIP":"10.20.1.15","userAgent":"Boto3/1.40.0 os/linux lang/python","eventCategory":"Data","readOnly":true,"errorCode":null,"actor":"arn:aws:sts::444455556666:assumed-role/web-app/session","accessKeyId":null,"recipientAccountId":"444455556666","notShown":["eventVersion","userIdentity","requestParameters","additionalEventData","eventID","eventType","managementEvent"]}
+  ]
+}

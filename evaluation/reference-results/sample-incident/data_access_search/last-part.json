@@ -1,0 +1,28 @@
+{
+  "backend": "local-bundle:evidence/sample-incident",
+  "scopes": {
+    "note": "No scopes are declared in the server configuration, so nothing was compared. Compare each scope with the scopes that the analyst declared.",
+    "found": [
+      {
+        "source": "s3Access",
+        "scope": "unknown",
+        "scopeStatus": "blocked",
+        "records": 167
+      }
+    ]
+  },
+  "available": true,
+  "part": {
+    "matched": 167,
+    "from": 164,
+    "to": 167,
+    "note": "This is the last part of a cut result. Nothing follows."
+  },
+  "count": 4,
+  "records": [
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"b68d0e547e6e5afaaa6d41ee95882daa"},"time":"2026-08-28T15:14:05Z","bucket":"example-deploy-artifacts","remoteIp":"not provided by source","requester":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","operation":"REST.GET.BUCKETPOLICY","key":"-","httpStatus":"404","errorCode":"NoSuchBucketPolicy","bytesSent":345,"userAgent":"not provided by source","notProvided":["remoteIp","userAgent"],"notShown":["owner","request_id","request_uri","total_time"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"1032723831c2e76669e8fd18da6a05b7"},"time":"2026-08-28T15:14:05Z","bucket":"example-deploy-artifacts","remoteIp":"not provided by source","requester":"arn:aws:sts::111122223333:assumed-role/AWSServiceRoleForConfig/AWSConfig-Describe","operation":"REST.GET.LOGGING_STATUS","key":"-","httpStatus":"200","errorCode":null,"bytesSent":284,"userAgent":"not provided by source","notProvided":["remoteIp","userAgent"],"notShown":["owner","request_id","request_uri","total_time"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"7f8f4b19e64fff8b1604e35d3a1167fd"},"time":"2026-08-28T15:30:14Z","bucket":"example-deploy-artifacts","remoteIp":"52.91.77.238","requester":"arn:aws:sts::111122223333:assumed-role/example-build-runner-role/i-0ac0ffee1deadbeef","operation":"REST.GET.OBJECT","key":"build/manifest.json","httpStatus":"200","errorCode":null,"bytesSent":43,"userAgent":"aws-cli/2.38.0 md/awscrt#0.37.0 ua/2.1 os/linux#6.18.62-127.179.amzn2023.x86_64 md/arch#x86_64 lang/python#3.9.25 md/pyimpl#CPython m/G,b,Z,E,Ag cfg/retry-mode#standard md/installer#source sid/9843e3420924 md/distrib#amzn.2023 md/prompt#off md/command#s3.cp CRTS3NativeClient/1.2.0 platform/t3.micro m/AY,Aa,Ab","notShown":["owner","request_id","request_uri","object_size","total_time","turnaround"]},
+    {"scope":"unknown","scopeStatus":"blocked","original":{"id":"06b5befcec840994c9cffd3108b645eb"},"time":"2026-08-28T15:13:27Z","bucket":"example-deploy-artifacts","remoteIp":"72.176.233.129","requester":"not provided by source","operation":"REST.PUT.OBJECT","key":"releases/frontend/build-1794890294.json","httpStatus":"403","errorCode":"InvalidAccessKeyId","bytesSent":374,"userAgent":"aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/G,AQ,W,Z,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/9a5010f5e83c md/prompt#off md/command#s3.cp","notProvided":["requester"],"notShown":["owner","request_id","request_uri","total_time"]}
+  ]
+}

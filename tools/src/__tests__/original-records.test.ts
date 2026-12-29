@@ -108,8 +108,8 @@ describe("get_original", () => {
     const folder = folderWith({ [file]: content });
     const found = (await ask(folder, tool))[list] as Json[];
     expect(found).toHaveLength(2);
-    for (const { original, raw } of found) {
-      const expected = "same" in raw ? text : timeless;
+    for (const { original, notShown } of found) {
+      const expected = notShown.includes("same") ? text : timeless;
       expect(await ask(folder, "get_original", { id: original.id })).toEqual({
         backend: `local-bundle:${folder}`, scopes: expect.any(Object), found: true, scope: "unknown", scopeStatus: "blocked", file, original: expected,
       });
