@@ -75,3 +75,20 @@
 **Decided:** ended the session when the phase completed.
 **Type:** default
 **Why:** the launch prompt names one phase, implementation.
+
+## 10. The real Claude Code is started with the machine's sign-in — testing-security
+
+**Source:** aidlc-testing, "Security Confirmation", and `requirements.md`, AC-5
+**Instruction:** "This is checked once by hand in the testing phase."
+**Decided:** ran `start.sh` once on the bundled sample with the Claude Code already signed in on this machine. No credential was read or changed.
+**Type:** interpretation
+**Why:** the requirements ask for this run and name its risk: a short message and made-up sample data go to the model. It reaches no production system and deletes nothing. See entry 4.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
+
+## 11. The session ends after testing — phase-end-turn
+
+**Source:** aidlc-testing, Completion
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** ended the session when the phase completed. Review follows testing.
+**Type:** default
+**Why:** the launch prompt names one phase, testing.

@@ -6,4 +6,4 @@ Every task leaves the build and all tests passing. T5 belongs to the testing pha
 - [x] T2: Compare the full tool names in `prompt-preamble.md` with the server's list in `neutral-prompts.test.ts`, with planted differences, and add the ID of AC-12 to the titles of the two tests that already cover it (AC-3, AC-12)
 - [x] T3: Add the notice to `README.md` and `adapters/claude-code/README.md` and the sentence to "Try it now", with `provider-notice.test.ts` and its planted cases (AC-6, AC-7, AC-8, AC-9)
 - [x] T4: Correct "No approval prompts", add the maintainer section, then read both guides, `docs/ARCHITECTURE.md` and `docs/product/manual.html` in full for a sentence that is false or contradicts the notice, and record the result in `code-complete.md` (AC-9, AC-10)
-- [>] T5: In the testing phase, start the real Claude Code once through `start.sh`, record it in `test-results.md`, and add `start-record.test.ts` (AC-5) (deferred 2026-12-29: the record can only be made in the testing phase, so this task is done there)
+- [x] T5: In the testing phase, start the real Claude Code once through `start.sh`, record it in `test-results.md`, and add `start-record.test.ts` (AC-5)

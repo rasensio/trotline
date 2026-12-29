@@ -1,4 +1,5 @@
 /** Both guides say, before the command that starts an investigation, that tool results go to a model provider. */
+// Covers 20261227-host-adapters/AC-6, 20261227-host-adapters/AC-7, 20261227-host-adapters/AC-8 and 20261227-host-adapters/AC-9.
 
 import { describe, expect, it } from "vitest";
 import { read } from "./imports.js";
