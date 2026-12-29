@@ -168,3 +168,11 @@
 **Type:** open-question
 **Why:** no code or answer is affected, and the requirement "Search all event classes at once", which the delta adds, states the right behaviour. From testing onwards, only a person can confirm an amendment.
 **To switch:** decide it together with entry 18. If AC-20 is amended, add two `MODIFIED` blocks to the spec delta in the same amendment, one for "Report the scope of every piece of evidence" and one for "Count records that could not be read". If AC-20 stays, the two sentences stay too, and need a roadmap item of their own. The recommendation is the amendment.
+
+## 20. The session ends after review — release-boundary
+
+**Source:** aidlc-code-review, Completion; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "end the session after the transition — no push, pull request, merge or release"
+**Decided:** ended the session when the review phase completed.
+**Type:** default
+**Why:** review follows testing, so it is the release phase. Entries 18 and 19 wait for a person before the merge.

@@ -534,3 +534,100 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
 - **Suggestion:** None.
 - **Status:** open
+
+## F35: No findings — security, sixth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (93a1441..69896fb)
+- **Issue:** The whole change was read again from the merge base, against `.aidlc/guidance/secure-defaults.md`. Nothing new was found.
+  - **F1 stays fixed.** `classes` in `tools/src/tools.ts` still has `.max(EVENT_CLASSES.length)`. The case in `strict-arguments.test.ts` that cites "code-review F1 of 20261227-neutral-tools" accepts seven names and refuses eight, for both tools.
+  - **Trust boundaries.** They are the ones F2 names. 264b672 adds one row to `docs/ocsf-aws-mapping.md` and changes two records. 69896fb changes four lines of `code-review.md.review.md`. Neither adds a boundary, an argument or a code path.
+  - **Tool arguments.** All nine tools still go through `z.strictObject` in `registerTool`. `classes`, `mode`, `type` and `minSeverity` are fixed lists. Text filters are compared with `===` and `includes`, never used as a pattern or a path. Groups are kept in a `Map`.
+  - **Scope authorization.** Statuses are still given only in `tools.ts`, through `policy.statusOf(source, scope)`. Each event of a search over several sources gets the status of its own source. `aggregateEvents` keeps one cache of statuses for each source.
+  - **Secrets.** Every answer still leaves through `json()` and every error through `withoutSecrets`. `searched` and `notSearched` hold only fixed names and counts. No secret was found in the source, tests, prompts and docs, or in the stored JSON sampled again.
+  - **Subprocess.** `before-neutral-names.test.ts` starts `process.execPath` with fixed arguments in a compiled copy. No input reaches the command.
+  - **Dependencies.** `git diff --stat main...HEAD` lists no `package.json`, lock file, `.github` or `evidence/` path. The brief reports `npm audit` with 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F36: No findings — adversarial, sixth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, 29 commits, 266 files; 264b672 against F30
+- **Issue:** What was checked:
+  - **F30 is fixed (264b672).** "Answers that changed to neutral names" in `docs/ocsf-aws-mapping.md` has a new row for `evidence_aggregate`, the order of groups with equal counts. Both columns match the code.
+    - Before: the order of the first CloudTrail event, by the time as text. `main` sorted CloudTrail with `timeText.localeCompare`.
+    - Now: `load` sorts only CloudTrail, with `byMoment`, and a missing time counts as `-Infinity`. `aggregateEvents` goes through the sources in the order of `SEARCHED`: `cloudTrail`, `s3Access`, `dns`, `flowLogs`. The other three keep the order of their files, and the sort by count is stable.
+    - `design.md`, "Order (AC-9)", promised this row.
+    - The status line gives the reason no test was added, in the form that F7, F8, F12 and F25 used.
+  - **F3, F4, F12 and F19 stay fixed.**
+    - `answer-size.test.ts` asserts fewer than 1000 events for each class.
+    - `levelFor` in `before-neutral-names.test.ts` throws for a score without a level.
+    - "Large bundles" in `docs/ARCHITECTURE.md` has the slowest of five runs.
+    - `SCOPES_OF_EACH` is used by the two event tools only, and "the list of scopes" in `across-classes.test.ts` cites code-review F19.
+  - **Check results.**
+    - macOS, Node 24.15.0, on the content of 264b672: `npm run build` without errors, and `npm test` 58 files, 2187 of 2187 passed. The brief gives no exit code. The count is that of the fourth pass, which fits: no test was added since.
+    - Unconfirmed on 264b672 for Linux: the last run was on 897f5ee. Since then only `docs/ARCHITECTURE.md` and `docs/ocsf-aws-mapping.md` changed outside `.aidlc/`, and tests read both. `npm ci`, `npm run build` and `npm test` in the `node:22` container on 264b672 settle it.
+    - Unconfirmed on 264b672: `npm run benchmark` was last run on 4a099f7. No source that a search reads changed since.
+  - **Criteria.** AC-1 to AC-27 were read against the code a sixth time. The full source diff, every new test and the diff of every changed test were read. The paths traced by hand:
+    - `selectClasses` and `neededBy` against the table of AC-10.
+    - `isMatch` with `classes`, and the comparator `byMoment`.
+    - `readOnlyOf` for data access.
+    - `severityLevelOf`, and the order by level and then score.
+    - `searched` in `tools.ts`: the sources, `knownScopes`, and `coverageOfEach`.
+  - **Design against the code.** `design.md` was read for promises not kept. The only differences are the missing `groupOf`, which `code-complete.md` names, and `.max(...)` on `classes`, which F20 names.
+  - **Stored answers.** Sampled: `every-class-actor.json` and `every-class-by-region.json` of the demo bundle, `without-the-filter.json` and `min-severity.json` of the sample bundle, and the first frozen queries. They agree with the code. `git log` still shows only 6b122ea for `evaluation/before-neutral-names/`.
+  - **Hunk tracing.** In 264b672 the row traces to F30, and the changes to entries 18 and 19 and to `deployment-record.md` trace to F32. The rest is the fifth-pass blocks. 69896fb changes the headings and status lines of F30 and F32. F1 to F34 are in place. No untraced hunk.
+  - **Small points, not defects.**
+    - The new row is pinned only in part. `hide-answers.test.ts` asserts the order of equal groups inside CloudTrail, and the test of AC-11 inside the S3 access log. No test asserts the order between sources.
+    - `searched[].records` is the size of the whole source, also when `classes` narrows the search. `design.md` says so. The description of the tools says "its number of records", without "whatever the filters".
+    - The list of differences in `deployment-record.md` names the order of events and not that of equal groups. It points to the table that has both.
+- **Suggestion:** None.
+- **Status:** open
+
+## F37: No findings — project rules, sixth pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** guidance layers, style guide, removing-a-feature, departures and unattended rules; 264b672 against F32; entries 18 and 19 of unattended-stops.md
+- **Issue:** What was checked:
+  - **F32 is fixed (264b672).**
+    - "To switch" in entry 18 now ends with "add the two `MODIFIED` blocks of entry 19 to the spec delta in the same amendment".
+    - Entry 19 has **Type:** `open-question` and a "To switch" of its own. It names the two requirements, says to decide it with entry 18, and says that the sentences need a roadmap item of their own if AC-20 stays.
+    - `deployment-record.md` names entry 19 in step 4 and in the checklist row "Deferred tasks".
+    - The status line gives the reason no test was added, and it holds: only records changed.
+    - A small point: no such roadmap item exists yet. The person who answers sees that in the entry.
+  - **The facts of entry 18, checked against the files.**
+    - `workflow/system-prompt.md` line 16 says "search CloudTrail events (management and data events)". Correct.
+    - `adapters/claude-code/prompt-preamble.md` line 36 says "to size CloudTrail queries first". Correct.
+    - `workflow/system-prompt.md` lines 45 to 51 describe `coverage` for one source. Correct.
+    - Lines 134 to 135 say "each scope in the whole source, whatever your filters", and lines 230 to 231 tell the agent to read `scopes` of each evidence tool. Correct.
+    - Neither prompt names `classes`, `searched` or `notSearched`, or says that a group can count one action from two logs. Correct: both were read in full.
+    - The tool descriptions state all five points. Correct: `ALL_CLASSES`, `CLASSES`, `COVERAGE_OF_EACH` and `SCOPES_OF_EACH` in `tools/src/tools.ts`.
+    - All three calls of the session in `test-results.md` had `actor`. Correct.
+    - `.aidlc/roadmap/backlog/20261227-neutral-workflow.md` is in the backlog and depends on `compact-results` and `list-sources`. Its AC-1 does not cover the preamble, and no criterion asks for the search over all classes. Correct.
+    - Both quoted instructions match AC-20 and `roadmap-item.md`, "Out of scope". Correct.
+  - **The facts of entry 19, checked against the files.**
+    - `.aidlc/specs/evidence-access.md` has both quoted sentences, under "Report the scope of every piece of evidence" and "Count records that could not be read". Correct.
+    - The added requirement "Search all event classes at once" says that the answer names every searched source "with its scopes and its unreadable records". Correct.
+    - The quoted instruction is the first sentence of "Amending a Completed Phase" in `.aidlc/skills/aidlc-requirements.md`. The same section says that from testing onwards `aidlc amend` needs `--confirm`, "which only a person can give". Correct.
+    - A small point: a `MODIFIED` block needs its `Base:` line from `aidlc spec show`. F26 says so, and the entry does not.
+  - **F6.** Still correct, still `major`, and rightly `open` for a person. AC-20 and `roadmap-item.md` keep prompt wording out of an unattended run, and `.aidlc/resources/rules/departures.md` leaves the change to the owner. The release plan holds the merge until entry 18 is answered.
+  - **F26.** Still `minor`, and `accepted-risk` with a reason that holds. Entry 19 now carries it to the person.
+  - **The other specs.** `.aidlc/specs/agent-instructions.md`, `reference-results.md`, `event-format.md` and `continuous-checks.md` were read. None has a sentence that this change makes untrue, so the delta lacks nothing beyond F26.
+  - **F7, F8, F14, F15 and F25 stay fixed.** As F27 and F33 say. `docs/ARCHITECTURE.md`, "Evidence scope", item 2, still says that a filter can leave a whole source out.
+  - **removing-a-feature.** The prompts were read in full, and the changed parts of README.md, `docs/ARCHITECTURE.md`, `workflow/README.md`, `docs/product/manual.html` and the mapping document. Old names remain only where they explain an earlier change. The leftovers are F6 and F26.
+  - **`main`.** Still one commit ahead of the merge base, at 0630095, as step 1 of `deployment-record.md` says.
+  - **secure-defaults.** See F35.
+  - **accessibility, api-conventions, lessons-digest.** As F9 says. Nothing since the fifth pass touches a page or an endpoint.
+  - **Style guide.** No source line changed since the fourth pass. The new code keeps 2-space indentation and camelCase.
+  - **Constitution and decision register.** There is neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F38: No findings — compliance, sixth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance packs
+- **Issue:** No pack is installed, as the brief says, and it carries no compliance check result. There are no controls to apply and no `code-review.md.compliance.md` to write.
+- **Suggestion:** None.
+- **Status:** open
