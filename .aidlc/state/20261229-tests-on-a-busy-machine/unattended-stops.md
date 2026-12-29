@@ -98,6 +98,7 @@
 **Decided:** F25 (Ctrl-\ and Ctrl-Z do not stop Vitest) and F26 (no test that always fails when the script stops counting nested runs) are accepted. The code stays as the reviewer read it.
 **Type:** interpretation
 **Why:** neither breaks a criterion. To switch, add SIGQUIT to the signals in `tools/run-tests.mjs`, and let the nested test compare `TEST_RUN_DEPTH` of both runs. Both need another review pass.
+**Review:** kept 2026-12-29 (kept by the autopilot watcher, not a person)
 
 ## 13. The session ends at the release boundary — release-boundary
 
