@@ -9,6 +9,13 @@ const FILE = "removing-a-feature.md";
 
 const read = (name: string) => readFileSync(join(ROOT, ".aidlc/guidance", name), "utf8");
 const oneLine = (text: string) => text.replace(/\s+/g, " ");
+// The index is read as text: the project has no YAML parser.
+const entriesFor = (file: string) =>
+  read("index.yaml")
+    .split(/^ {2}- /m)
+    .slice(1)
+    .map((entry) => entry.trimEnd().split(/\n\s*/))
+    .filter((entry) => entry.includes(`file: ${file}`));
 // The text of one step, so that an instruction is noticed when it moves
 // (20261229-changed-feature-guidance, code-review F2). It ends at the next step.
 const step = (number: 1 | 2) =>
@@ -23,7 +30,7 @@ describe("the guidance for removing or changing a feature", () => {
     "Read every listed file from start to end",
     "Compare with an expected or allowed list where one is possible",
     "Otherwise, treat a word search as a safety net only.",
-  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7)", (instruction) => {
+  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-read-change-guidance-early/AC-4)", (instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
   });
 
@@ -73,19 +80,19 @@ describe("the guidance for removing or changing a feature", () => {
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 
-  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2, 20261229-read-change-guidance-early/AC-5)", () => {
-    // The index is read as text: the project has no YAML parser.
-    const entries = read("index.yaml")
-      .split(/^ {2}- /m)
-      .slice(1)
-      .map((entry) => entry.trimEnd().split(/\n\s*/));
-    const entriesFor = (file: string) => entries.filter((entry) => entry.includes(`file: ${file}`));
-
-    // Without `on_demand`, the always-read rule covers the page.
-    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature"]]);
+  // Holds before and after the page became always-read: only `on_demand` may differ.
+  it("keeps its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5)", () => {
+    expect(entriesFor(FILE).map((entry) => entry.filter((line) => !line.startsWith("on_demand:")))).toEqual([
+      [`file: ${FILE}`, "name: removing-a-feature"],
+    ]);
     expect(entriesFor("mermaid-diagrams.md")).toEqual([
       ["file: mermaid-diagrams.md", "name: mermaid-diagrams", "on_demand: true"],
     ]);
+  });
+
+  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2)", () => {
+    // Without `on_demand`, the always-read rule covers the page.
+    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature"]]);
   });
 
   it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5)", () => {
