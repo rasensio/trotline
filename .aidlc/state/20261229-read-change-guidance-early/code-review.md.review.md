@@ -17,7 +17,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The AC-4 tag is on tests that do not show the page is unchanged [minor] [open]
+## F2: The AC-4 tag is on tests that do not show the page is unchanged [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/guidance.test.ts:33 (the name of the first `it.each`, commit 927923d)
@@ -26,9 +26,9 @@ reviewer: aidlc-reviewer
   - **What does show AC-4.** `git diff main...HEAD` has no hunk for `.aidlc/guidance/removing-a-feature.md`. `test-results.md` names this diff beside the tests, so the record is accurate.
   - **Why it matters.** Anything that counts criteria by test tag reads AC-4 as covered by a test, when only the diff covers it.
 - **Suggestion:** Remove the tag and leave AC-4 to the diff, as `test-results.md` already does for part of AC-5. Or mark this `accepted-risk`, because the record names the diff. No test can show a file is unchanged from another branch.
-- **Status:** open
+- **Status:** resolved (e7829e1). No test can show it: only the name of a test and a record changed.
 
-## F3: Two hunks in the knowledge entries trace to no task or criterion [minor] [open]
+## F3: Two hunks in the knowledge entries trace to no task or criterion [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/guidance-read-on-entry.yaml (new file); .aidlc/knowledge/modules/feature-removal-guidance.yaml, the added line `metadata: {}`
@@ -37,7 +37,7 @@ reviewer: aidlc-reviewer
   - **`metadata: {}`.** `code-complete.md` says `aidlc knowledge update` added it and that other entries have it. I did not check the other entries.
   - **Everything else traces.** The index line is AC-1. The description of `feature-removal-guidance` is AC-3. The test hunks are AC-1, AC-2 and AC-5: the helper `entriesFor` moved to file scope so that both index tests use it, and the removed helper `fields` has no remaining use.
 - **Suggestion:** Mark this `accepted-risk`: both hunks are records, accurate and declared. No test can show it.
-- **Status:** open
+- **Status:** accepted-risk. Both hunks are accurate records that change no behaviour, and `code-complete.md` declares them. 19 entries have `metadata: {}`, this one among them.
 
 ## F4: No further findings — adversarial [info] [open]
 - **Lens:** adversarial
