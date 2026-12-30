@@ -2,12 +2,39 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261227-bundle-manifest
-pass: 2
+pass: 3
 base: main (merge base a8c67e3)
-head: b2a947a
+head: 79b3647
 ---
 
-# Code review findings: 20261227-bundle-manifest, pass 2
+# Code review findings: 20261227-bundle-manifest, pass 3
+
+## Pass 3 (re-review)
+
+Read again from the merge base: `git diff main...HEAD` (112 files), tests included, and the touched
+files in full where the diff was not enough (`tools/src/bundle-manifest.ts`,
+`tools/src/backends/local-bundle.ts`, `records.ts`, `sources.ts`, `searched-sources.ts`,
+`ocsf-shape.ts`, `load-errors.ts`, `gaps.ts`, `not-shown.ts`, `event-values.ts`,
+`tools/src/ocsf/events.ts`, `tools/src/normalizer.ts`, `tools/src/fields.ts`, `tools/src/aws/fields.ts`,
+`tools/src/json-text.ts`, `tools/src/tools.ts`, `docs/bundle-manifest.md`, and the tests
+`bundle-manifest.test.ts`, `manifest-loading.test.ts`, `ocsf-source.test.ts`). Then the fix commits:
+`git diff 3f4a10f~1 3f4a10f` (7 files) and the source and test part of `git diff d81f506~1 d81f506`.
+Also read: `requirements.md`, `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`,
+`unattended-stops.md`, `deployment-record.md`, the always-read guidance layers, the changed entries of
+the decision register and `errors-only-reads-status`, the style guide, and `.aidlc/specs/evidence-access.md`,
+`agent-instructions.md` and `event-format.md`. There is no constitution.
+
+Check results given in the brief, all on 79b3647 with a clean working tree: `npm run build` exit 0;
+`npx tsc --noEmit` exit 0; `npm test` in three shards exit 0 each (104 files, 3,499 tests, macOS,
+Node 24); `npm audit` 0 vulnerabilities; a throwaway merge with `main` at a420f50 on Linux with Node
+22.24.0, without a network and as a user that is not root, in two shards, exit 0 each (110 files,
+3,860 tests passed, 1 skipped); `aidlc spec fold 20261227-bundle-manifest --dry-run` applies all seven
+entries. The project has no lint or docs check, and no receipt. No compliance pack is installed.
+
+Result of this pass: F15, F16 and F17 are confirmed as `resolved` against 3f4a10f, and F1 to F5, F7
+and F8 again against d81f506 and their tests. The reason of F13 (`accepted-risk`) is sound, and the
+status of F4 now says what F13 found. No status is disputed. New blocks are F20 to F27; none is
+critical or major.
 
 ## Pass 2 (re-review)
 
@@ -199,5 +226,69 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Severity:** info
 - **Section:** not applicable
 - **Issue:** Pass 2. No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/bundle-manifest.ts; tools/src/backends/local-bundle.ts; tools/src/backends/records.ts; tools/src/backends/load-errors.ts; tools/src/ocsf/events.ts; tools/src/backends/ocsf-shape.ts; tools/src/normalizer.ts; tools/src/aws/fields.ts; tools/src/tools.ts; adapters/claude-code/start.sh
+- **Issue:** Pass 3, whole change and both fix commits. Trust boundaries: the manifest, the paths in it, and the lines of an OCSF file. 3f4a10f changes no code but one description, so nothing moved since pass 2; the boundaries were read again. The manifest: `textOf()` reads the size before the content and wraps every failure in a text without the folder; `checkFields()` works on own names, so `__proto__` and `constructor` are refused; repeated names are refused from the text. Paths: `follow()` walks every part and every link itself from the resolved folder, so `place` never holds a link; a `..` or an absolute target in a link is followed and only the final place counts, compared with the folder and a separator. `pathOf()` does this again before each open and opens the resolved place, and refuses what is no regular file. Every way out of `placeInside()` was traced: `checkPlaces()` (start), `presenceOf()`, `load()` and `readState()` each turn a failure into a reason with the quoted path and the error code only. OCSF lines: `scopeOf()` gives `unreadable` for a list, an object, true, or text in place of `cloud` or `metadata`, and `normalizeRecord()` makes that `unknown`; a blank ID counts as none, which is the agreed rule. A name written twice in a line keeps its last value for the scope, and `notShown` names the field. `checkVersion()` quotes a version only in the form `1.2.3`. `severityLevelOf()` uses `in` on numbers only. Seen and not a finding: an unknown field name of the manifest is JSON-quoted in the start message but may hold a format character such as U+202E; it goes to stderr of the person who wrote the manifest, and into no answer. No secret is in the diff. No dependency changed; `npm audit` reports 0 on 79b3647.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: `get_original` gives the three counts in `coverage`, which the documents and the delta say it never does [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/tools.ts, handler of `get_original` (the filter `entry.notLoaded !== undefined`); tools/src/backends/local-bundle.ts:338-344 (`coverage`); README.md, workflow/README.md and docs/ocsf-aws-mapping.md ("Four tools never give these counts in `coverage`"); tools/src/__tests__/list-sources-docs.test.ts (`FOUR_WITHOUT`); requirements.md, delta "Count records that could not be read"
+- **Issue:** Unconfirmed: no check result shows this; a test in `npm test` with the bundle below settles it. For an ID that is not found, the handler keeps each `coverage` entry that has `notLoaded`, whole. `coverage()` writes `notLoaded` and, when the loaded files have lines that could not be used, the three counts into the same entry (`...(isCounted && counts)`), with both notes. Input: a manifest that lists two `ocsf` files, `bad.jsonl` with one event of version 1.1.0 and `good.jsonl` with the line `{broken` and one valid event; then `get_original` with the ID `none`. Expected by the comment in the handler ("The other gaps are in the answers of the searches"), by the sentence in three documents and its test, and by the delta that 3f4a10f added: no counts. Result as the code reads: `coverage: [{ source: "ocsf", complete: false, notLoaded: "...", notParsed: 1, unknownKind: 0, noUsableTime: 0, note: ... }]`. The existing test ("gives no event, and every answer says so") uses a bundle without such a line, so it does not reach this. The counts are true and hide nothing, so this is minor; but the sentence goes into `.aidlc/specs/evidence-access.md` at the fold as a statement of what the system does.
+- **Suggestion:** In the handler, keep of each such entry only `source`, `complete`, `notLoaded` and the note for `notLoaded`, with a test on the bundle above that cites `code-review F21`. Or say in the three documents, in `FOUR_WITHOUT` and in the delta that `get_original` gives the counts only beside `notLoaded`.
+- **Status:** open
+
+## F22: One new test fails for a user that is root, where the others of this change are skipped [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/ocsf-source.test.ts:360-367, test "has the same form when it cannot be opened"
+- **Issue:** Unconfirmed: no check result shows this; `npm test` run as root settles it. The Linux result in the brief is from a user that is not root, and exits 0. The test takes the rights from `o.jsonl` with `chmodSync(..., 0o000)` and expects one event and `coverage[0].notLoaded` with EACCES. Root reads such a file, so the search returns two events and no `coverage`, and the test fails on `count` (and `coverage[0]` is not there). The other tests of this change that need a file nobody may read guard against it: `it.skipIf(isRoot)` in `manifest-loading.test.ts:216` and `describe-source.test.ts`, and `if (isRoot) return` in `bundle-manifest.test.ts:134`. So `npm test` in a container with its default user fails with this change, for a reason of the test and not of the code. AC-14 for a file that cannot be opened is then shown only on machines where the test runs.
+- **Suggestion:** Use `it.skipIf(process.getuid?.() === 0)` as the sibling tests do. A test change only; no behaviour changes.
+- **Status:** open
+
+## F23: Twelve hunks of the fix commit trace to no finding [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-bundle-manifest/unattended-stops.md, the twelve hunks of 3f4a10f (entries 2 to 10 and 14 to 16)
+- **Issue:** The commit says that it fixes F15 to F17. Each of these hunks adds one line, `**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)`, to an entry of the type `interpretation`. None of the three findings asks for it. The lines are what the watcher of an autopilot run writes for a routine call (`.aidlc/skills/aidlc-autopilot.md`, step 7, `watcher-keep`); they were in the working tree and went into the fix commit. They change no behaviour, no code and no claim about the code, and they say themselves that no person gave the verdict. The date is that of UTC at the time of the commit. Entry 1 (a default) and entries 11 to 13 (deviations) have no such line. Listed because every hunk has to trace; nothing is wrong with what the lines say.
+- **Suggestion:** Accept, with the reason that these are records of the lifecycle that the watcher writes. Records only, so no test can show it.
+- **Status:** open
+
+## F24: Resolved findings confirmed, hunks of 3f4a10f traced, and what was not checked [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff 3f4a10f~1 3f4a10f, 7 files; git diff d81f506~1 d81f506; whole diff against requirements.md and tasks.md
+- **Issue:** Pass 3. Hunks of 3f4a10f: `requirements.md` (three more MODIFIED requirements and one sentence in "Report the scope of every piece of evidence") and step 5 of `deployment-record.md` trace to F15; the decision `normalize-record-adds-original-and-scope` and the two hunks of `design.md` trace to F16; `tools/src/list-sources.ts` and the changed expectation in `ocsf-source.test.ts`, which cites `code-review F3, F17`, trace to F17; see F23 for the rest. 48b6bb6 and 79b3647 change only `code-review.md.review.md`. Confirmed against the code as it is: F15 (seven entries, which the dry run of the fold applies: two added, four modified in `evidence-access`, one in `agent-instructions`; step 5 gives these numbers; see F21 and F25 for what the delta still says wrongly); F16 (the decision and section 4 of `design.md` give the rule for a scope that cannot be read, and line 277 names the three decisions); F17 (the description says `ocsf` for the first half and names the error for other sources; the regular expression of the test does not match the old text). F1 to F5, F7 and F8 again: each fix is in the code, and each test cites its finding and fails without the fix as far as reading shows (`npm test` exit 0 on 79b3647). F13: the reason holds, because `written()` returns the object and the AWS source fails in both versions. F4: its status now names F13. The whole change was read again: every hunk outside `.aidlc/` still traces to a task, no file under `evidence/` changed, neither did `package.json` or `package-lock.json`, and all 26 criteria have a test that would fail with the code removed, except AC-26, which the Linux run without a network on 79b3647 now shows for this head. Not checked: no run as root (F22); no real export of a product; `main` has one later commit (e36d65a), said to change only the roadmap, which was not read.
+- **Suggestion:** None.
+- **Status:** open
+
+## F25: Two more statements of the specs are no longer true for OCSF files after the fold [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/specs/evidence-access.md "Say which values the source did not supply", "Find every failed CloudTrail event"; .aidlc/state/20261227-bundle-manifest/requirements.md "Spec delta"; deployment-record.md, step 5
+- **Issue:** Rule: the head of each file in `.aidlc/specs/` ("What the system does today"), and the decision `spec-keeps-number-of-tools` (an item changes the statements it makes stale in its own delta); the same rule as F15, for two requirements that F15 did not name. (1) "Say which values the source did not supply" ends: "Fields where an empty value is an answer, such as an error code, are not reported." For an event of an OCSF file, `errorCode` is named in `notProvided` or `notReadable` when the event does not say whether it failed, or failed without a code (`errorOf()` and `withGap()` in `tools/src/backends/ocsf-shape.ts`; `ocsf-source.test.ts`, "whether an event failed"; entry 11 of `unattended-stops.md`). The delta changes `agent-instructions` for this very rule and leaves the sentence that uses the error code as its example. (2) "Find every failed CloudTrail event" begins: "With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2)". For an event of an OCSF file without a status, a code of 400 or more in `http_response.code` counts as failed (`resultOf()`), so `errorsOnly` keeps it: input `{ status_id: undefined, http_response: { code: 403 } }`, which the test expects to be found. The heading limits this requirement to CloudTrail, so this one is the weaker of the two. `docs/bundle-manifest.md` has both rules right.
+- **Suggestion:** Add to the delta: MODIFIED `evidence-access` "Say which values the source did not supply", with a sentence that an event of an OCSF file names its error code as a gap when it does not say whether it failed; and either a sentence in "Find every failed CloudTrail event" or in "Load files of OCSF events" on how such an event counts as failed. Correct the numbers in step 5 of `deployment-record.md`, and run the dry run of the fold again. Records only, so no test can show it.
+- **Status:** open
+
+## F26: Guidance layers, register, style guide, documents and release plan checked again [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md; .aidlc/knowledge/decisions/; .aidlc/context/style-guide.md; README.md, docs/, workflow/, adapters/claude-code/; .aidlc/specs/; code-complete.md, test-results.md, deployment-record.md
+- **Issue:** Pass 3. Secure defaults: nothing changed in code since pass 2 but one description; the limits, the allowlists, the reasons without a folder and the approved read operations (`readlinkSync`, `statSync`) hold, and no package changed. Decisions against the code: `normalize-record-adds-original-and-scope` now gives the rule of `normalizeRecord()`; `state-records-have-unknown-scope`, `one-search-entry-per-source`, `record-id-from-content`, `sources-by-kind-of-event`, `bundle-manifest-refused-file`, `manifest-read-by-backend` and `errors-only-reads-status` (which speaks of CloudTrail only) hold. Documents against the code: `docs/bundle-manifest.md` (fields and limits, refused paths and IDs, the three scope rules, the table of gaps, the table of places, which a test compares with the code), `README.md`, `docs/ARCHITECTURE.md`, `workflow/README.md`, `adapters/claude-code/README.md`, the prompt, SG-190 to SG-195 and the description of `list_sources` match; see F21 for one sentence about `get_original`. Specs: the seven entries of the delta match the code except for that sentence; see F25 for two requirements that the delta does not touch; `event-format` stays true. Records: `code-complete.md` and `test-results.md` give the counts of their own phases; the release plan matches the change (nothing is deployed, steps, rollback and known limits are right, step 5 gives the numbers of the delta as it is now, and would change with F25); its checklist says of Linux "passed before the review", which is still true and is now also shown for 79b3647. Accessibility: no user interface. API conventions do not apply to MCP tools. The lessons digest has no entries. Style guide: 2-space indentation and camelCase hold. There is no constitution.
+- **Suggestion:** None.
+- **Status:** open
+
+## F27: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** not applicable
+- **Issue:** Pass 3. No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
