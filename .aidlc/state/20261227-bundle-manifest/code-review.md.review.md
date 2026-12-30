@@ -237,29 +237,29 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Suggestion:** None.
 - **Status:** open
 
-## F21: `get_original` gives the three counts in `coverage`, which the documents and the delta say it never does [minor] [open]
+## F21: `get_original` gives the three counts in `coverage`, which the documents and the delta say it never does [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/tools.ts, handler of `get_original` (the filter `entry.notLoaded !== undefined`); tools/src/backends/local-bundle.ts:338-344 (`coverage`); README.md, workflow/README.md and docs/ocsf-aws-mapping.md ("Four tools never give these counts in `coverage`"); tools/src/__tests__/list-sources-docs.test.ts (`FOUR_WITHOUT`); requirements.md, delta "Count records that could not be read"
 - **Issue:** Unconfirmed: no check result shows this; a test in `npm test` with the bundle below settles it. For an ID that is not found, the handler keeps each `coverage` entry that has `notLoaded`, whole. `coverage()` writes `notLoaded` and, when the loaded files have lines that could not be used, the three counts into the same entry (`...(isCounted && counts)`), with both notes. Input: a manifest that lists two `ocsf` files, `bad.jsonl` with one event of version 1.1.0 and `good.jsonl` with the line `{broken` and one valid event; then `get_original` with the ID `none`. Expected by the comment in the handler ("The other gaps are in the answers of the searches"), by the sentence in three documents and its test, and by the delta that 3f4a10f added: no counts. Result as the code reads: `coverage: [{ source: "ocsf", complete: false, notLoaded: "...", notParsed: 1, unknownKind: 0, noUsableTime: 0, note: ... }]`. The existing test ("gives no event, and every answer says so") uses a bundle without such a line, so it does not reach this. The counts are true and hide nothing, so this is minor; but the sentence goes into `.aidlc/specs/evidence-access.md` at the fold as a statement of what the system does.
 - **Suggestion:** In the handler, keep of each such entry only `source`, `complete`, `notLoaded` and the note for `notLoaded`, with a test on the bundle above that cites `code-review F21`. Or say in the three documents, in `FOUR_WITHOUT` and in the delta that `get_original` gives the counts only beside `notLoaded`.
-- **Status:** open
+- **Status:** resolved (9732cfe). Confirmed: the new test in `ocsf-source.test.ts` fails on the old code.
 
-## F22: One new test fails for a user that is root, where the others of this change are skipped [minor] [open]
+## F22: One new test fails for a user that is root, where the others of this change are skipped [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/ocsf-source.test.ts:360-367, test "has the same form when it cannot be opened"
 - **Issue:** Unconfirmed: no check result shows this; `npm test` run as root settles it. The Linux result in the brief is from a user that is not root, and exits 0. The test takes the rights from `o.jsonl` with `chmodSync(..., 0o000)` and expects one event and `coverage[0].notLoaded` with EACCES. Root reads such a file, so the search returns two events and no `coverage`, and the test fails on `count` (and `coverage[0]` is not there). The other tests of this change that need a file nobody may read guard against it: `it.skipIf(isRoot)` in `manifest-loading.test.ts:216` and `describe-source.test.ts`, and `if (isRoot) return` in `bundle-manifest.test.ts:134`. So `npm test` in a container with its default user fails with this change, for a reason of the test and not of the code. AC-14 for a file that cannot be opened is then shown only on machines where the test runs.
 - **Suggestion:** Use `it.skipIf(process.getuid?.() === 0)` as the sibling tests do. A test change only; no behaviour changes.
-- **Status:** open
+- **Status:** resolved (9732cfe). A change of a test only: it is skipped for root, as the others are.
 
-## F23: Twelve hunks of the fix commit trace to no finding [minor] [open]
+## F23: Twelve hunks of the fix commit trace to no finding [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-bundle-manifest/unattended-stops.md, the twelve hunks of 3f4a10f (entries 2 to 10 and 14 to 16)
 - **Issue:** The commit says that it fixes F15 to F17. Each of these hunks adds one line, `**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)`, to an entry of the type `interpretation`. None of the three findings asks for it. The lines are what the watcher of an autopilot run writes for a routine call (`.aidlc/skills/aidlc-autopilot.md`, step 7, `watcher-keep`); they were in the working tree and went into the fix commit. They change no behaviour, no code and no claim about the code, and they say themselves that no person gave the verdict. The date is that of UTC at the time of the commit. Entry 1 (a default) and entries 11 to 13 (deviations) have no such line. Listed because every hunk has to trace; nothing is wrong with what the lines say.
 - **Suggestion:** Accept, with the reason that these are records of the lifecycle that the watcher writes. Records only, so no test can show it.
-- **Status:** open
+- **Status:** accepted-risk. These are records that the watcher of autopilot wrote into the log while the review ran. They belong there and change no behaviour.
 
 ## F24: Resolved findings confirmed, hunks of 3f4a10f traced, and what was not checked [info] [open]
 - **Lens:** adversarial
@@ -269,13 +269,13 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Suggestion:** None.
 - **Status:** open
 
-## F25: Two more statements of the specs are no longer true for OCSF files after the fold [minor] [open]
+## F25: Two more statements of the specs are no longer true for OCSF files after the fold [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/specs/evidence-access.md "Say which values the source did not supply", "Find every failed CloudTrail event"; .aidlc/state/20261227-bundle-manifest/requirements.md "Spec delta"; deployment-record.md, step 5
 - **Issue:** Rule: the head of each file in `.aidlc/specs/` ("What the system does today"), and the decision `spec-keeps-number-of-tools` (an item changes the statements it makes stale in its own delta); the same rule as F15, for two requirements that F15 did not name. (1) "Say which values the source did not supply" ends: "Fields where an empty value is an answer, such as an error code, are not reported." For an event of an OCSF file, `errorCode` is named in `notProvided` or `notReadable` when the event does not say whether it failed, or failed without a code (`errorOf()` and `withGap()` in `tools/src/backends/ocsf-shape.ts`; `ocsf-source.test.ts`, "whether an event failed"; entry 11 of `unattended-stops.md`). The delta changes `agent-instructions` for this very rule and leaves the sentence that uses the error code as its example. (2) "Find every failed CloudTrail event" begins: "With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the events whose OCSF `status_id` is Failure (2)". For an event of an OCSF file without a status, a code of 400 or more in `http_response.code` counts as failed (`resultOf()`), so `errorsOnly` keeps it: input `{ status_id: undefined, http_response: { code: 403 } }`, which the test expects to be found. The heading limits this requirement to CloudTrail, so this one is the weaker of the two. `docs/bundle-manifest.md` has both rules right.
 - **Suggestion:** Add to the delta: MODIFIED `evidence-access` "Say which values the source did not supply", with a sentence that an event of an OCSF file names its error code as a gap when it does not say whether it failed; and either a sentence in "Find every failed CloudTrail event" or in "Load files of OCSF events" on how such an event counts as failed. Correct the numbers in step 5 of `deployment-record.md`, and run the dry run of the fold again. Records only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (9732cfe). Records only, so no test shows it. The delta has eight entries, and its dry run applies. How an OCSF event counts as failed is in "Load files of OCSF events".
 
 ## F26: Guidance layers, register, style guide, documents and release plan checked again [info] [open]
 - **Lens:** project rules
