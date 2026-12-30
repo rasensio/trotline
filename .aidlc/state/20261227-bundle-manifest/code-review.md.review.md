@@ -2,12 +2,39 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261227-bundle-manifest
-pass: 1
+pass: 2
 base: main (merge base a8c67e3)
-head: 8c3668a
+head: b2a947a
 ---
 
-# Code review findings: 20261227-bundle-manifest, pass 1
+# Code review findings: 20261227-bundle-manifest, pass 2
+
+## Pass 2 (re-review)
+
+Read again from the merge base: `git diff main...HEAD` (111 files), tests included, and the touched
+files in full where the diff was not enough (`tools/src/bundle-manifest.ts`,
+`tools/src/backends/local-bundle.ts`, `records.ts`, `sources.ts`, `searched-sources.ts`,
+`ocsf-shape.ts`, `load-errors.ts`, `tools/src/ocsf/events.ts`, `tools/src/normalizer.ts`,
+`tools/src/fields.ts`, `tools/src/aws/fields.ts`, `guardduty.ts`, `s3-access.ts`,
+`tools/src/json-text.ts`). Then the fix commit, `git diff d81f506~1 d81f506` (29 files). Also read:
+`requirements.md`, `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`,
+`unattended-stops.md`, `deployment-record.md`, the always-read guidance layers, the decision
+register, the style guide, and `.aidlc/specs/evidence-access.md`, `event-format.md` and
+`agent-instructions.md`. There is no constitution.
+
+Check results given in the brief, all run on b2a947a with a clean working tree: `npm run build` exit 0;
+`npx tsc --noEmit` exit 0; `npm test` in three shards exit 0 each (104 files, 3,499 tests, macOS,
+Node 24); `npm audit` 0 vulnerabilities; a throwaway merge with `main` at a420f50 had no conflict,
+build exit 0 and `npm test` exit 0 (110 files, 3,861 tests). The new tests for F1, F2 and F4 failed on
+the code before the fix. Not run: Linux with Node 22 (no result for this head). The project has no lint
+or docs check, and no receipt.
+
+Result of this pass: F1 to F5, F7 and F8 are confirmed as `resolved` against d81f506 and their tests.
+The reason of F9 (`accepted-risk`) is sound: the test proves AC-23 as it stands, and the text from
+before can be made again from 013feec. No status is disputed. New blocks are F12 to F19; none is
+critical or major.
+
+## Pass 1
 
 Reviewed `git diff main...HEAD` as a whole (101 files), tests included, with `requirements.md`,
 `design.md`, `tasks.md`, `code-complete.md`, `test-results.md`, `unattended-stops.md`,
@@ -108,5 +135,69 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Severity:** info
 - **Section:** not applicable
 - **Issue:** No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — security [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/bundle-manifest.ts; tools/src/backends/local-bundle.ts; tools/src/backends/records.ts; tools/src/ocsf/events.ts; tools/src/normalizer.ts; tools/src/fields.ts; tools/src/aws/fields.ts; adapters/claude-code/start.sh
+- **Issue:** Pass 2, whole change and the fixes. Trust boundaries: the manifest, the paths in it, and the lines of an OCSF file. The manifest: size read before the content (1 MiB), fixed lists of fields, sources and scope types, repeated names and `__proto__` refused, 1 to 500 files, lengths of path and ID limited. Paths: `follow()` resolves every link itself against the resolved folder, `placeInside()` compares the final place with the folder and a separator (a twin folder name is refused), at the start and again in `pathOf()` before each open; a pipe or a folder is refused before reading; hard links and other spellings of one file are found by device and inode. OCSF lines: only checked copies of fields are used, the version is quoted only in the form `1.2.3`, and no message quotes a line. F1 confirmed: `scopeOf()` and `accountScope()` return `unreadable` for a place that is filled and is no text, and `normalizeRecord()` turns it into `unknown`, never the scope of the file; without a manifest the result is `unknown` as before, so AC-23 holds (`npm test` exit 0 on b2a947a). With `SEC_ACCEPT_UNKNOWN_SCOPE` such a record is accepted as unknown, which is what that setting means. F2 confirmed: every sentence that names a listed file uses `shown`, the JSON-quoted path (`failureOf`, `pathOf`, `readState`, `snapshotOf`, `loadRecords`, `loadList`, `StoredRecord.open`, `placeInside`); fixed names stay unquoted, so answers without a manifest do not change. `NOT_SHOWN` refuses `\p{Cc}`, `\p{Cf}`, `\p{Zl}` and `\p{Zp}` in a path and in an ID. Not refused, and not a finding because the path is quoted and the analyst writes the manifest: blank characters of other classes, such as U+00A0, U+2800 and U+3164. `start.sh` quotes its variables and prints only the message of the server. No secret is in the diff. No dependency changed; `npm audit` reports 0 on b2a947a.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The fix of F4 changes the message for an AWS line, which its status says is unchanged [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/backends/records.ts:377-384 (`written`), :395 (`asGiven` in `loadLines`); code-review.md.review.md F4, Status
+- **Issue:** Unconfirmed: no check result shows this; a test in `npm test` with a CloudTrail line that has `"eventTime":"never"` and a value nested 20,000 deep settles it. `written()` is used for every source that `loadLines` reads, not only for `ocsf`. For such an AWS line it now returns the parsed object where `JSON.stringify` threw before. `readLine()` in `tools/src/aws/fields.ts:70` takes only text, so the normalizer answers "not valid JSON", `readRecord` returns undefined, and `loadRecords` throws `<file>, line N: the record could not be converted. This is a fault in the tool server.` Before d81f506 the `RangeError` left `loadRecords` and the reason was `<file> could not be opened or read.` The source fails in both cases, so no evidence is hidden and AC-23 is not touched (none of the three bundles has such a line). But the status of F4 says "For AWS files ... nothing was changed", and the new text blames the server for a line of the evidence.
+- **Suggestion:** Either count such a line as `notParsed` for every source (the first suggestion of F4), with a test that cites `code-review F13`, or correct the status of F4 to say that the reason of the failure changed, and accept it.
+- **Status:** open
+
+## F14: Hunks of the fix commit traced, and what was not checked [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff d81f506~1 d81f506, 29 files
+- **Issue:** Every hunk of d81f506 traces to a finding of pass 1. F1: `tools/src/fields.ts` (`isUnreadable`), `tools/src/normalizer.ts`, `tools/src/ocsf/events.ts` (`SCOPE_PLACES`, `scopeOf`), `tools/src/aws/fields.ts` and the four callers in `cloudtrail.ts`, `dns.ts`, `flow-logs.ts`, `guardduty.ts`; tests in `normalizer.test.ts`, `ocsf-events.test.ts`, `manifest-scope.test.ts`, each citing `code-review F1`. F2: `shownPath`, `NOT_SHOWN` and `shown` in `bundle-manifest.ts`, `local-bundle.ts` and `records.ts`; tests in `bundle-manifest.test.ts` and `manifest-loading.test.ts` citing `code-review F2`, and changed expectations of quoted paths. F3: `list-sources.ts` and `docs/bundle-manifest.md`; `ocsf-source.test.ts` checks the sentence. F4: `written()` in `records.ts` and `parsed()` in `ocsf/events.ts`; the test cites `code-review F4` (see F13). F5: `start-server.test.ts`. F7: `README.md`, `workflow/README.md`, `docs/ARCHITECTURE.md`, `docs/bundle-manifest.md`. F8: three decisions, the module `bundle-manifest`, entry 13, and one message in `design.md`. No hunk is untraced, no file under `evidence/` changed, and neither did `package.json` or `package-lock.json`. The whole change was read again: all 26 criteria still have a test that would fail with the code removed, except AC-26. Not checked: Linux with Node 22 has no result for b2a947a, so d81f506 was run on macOS only; `deployment-record.md` says correctly that the Linux run was "before the review", and step 3 of the release plan repeats it on the pull request. `code-complete.md` (3,476 tests) and `test-results.md` (3,479) give the counts of their own phases, and the record of the review gives 3,499.
+- **Suggestion:** None. The count of this pass belongs in `code-review.md`.
+- **Status:** open
+
+## F15: The spec delta leaves three statements of the specs false after the fold [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-bundle-manifest/requirements.md "Spec delta"; .aidlc/specs/evidence-access.md "Count records that could not be read", "Look up the original of any event"; .aidlc/specs/agent-instructions.md "How to tell whether a call failed"; deployment-record.md, step 5
+- **Issue:** Rule: the head of each file in `.aidlc/specs/` ("What the system does today", changed only by folding a delta), and the decision `spec-keeps-number-of-tools` (an item changes the statements it makes stale in its own delta). The delta adds two requirements and modifies two, and step 5 of the release plan says so. The change makes more of the specs untrue. (1) `evidence-access`, "Count records that could not be read": "except in four tools that never have `coverage`". `get_original` now returns `coverage` with `notLoaded` for an ID that is not found (`tools/src/tools.ts`, entry 14 of `unattended-stops.md`), and the change reworded this very sentence in three documents and in `list-sources-docs.test.ts`. The requirement also knows nothing of `notLoaded`, or of the list form in the four tools for one kind of record. (2) `agent-instructions`, "How to tell whether a call failed": "`success` for every other call". SG-195 in `workflow/schemas/timeline.md` now says `unknown` when `errorCode` is in `notProvided` or `notReadable`. (3) `evidence-access`, "Look up the original of any event": "the exact text of a log line, or the item of `findings.json`" and "For an unknown ID it says that no record was found", without the line of an OCSF file and without `coverage`. Also, since the fix of F1, the modified requirement "Report the scope of every piece of evidence" does not say that a record whose own scope cannot be read stays unknown, which `docs/bundle-manifest.md` and `docs/ARCHITECTURE.md` now say. An earlier item, `20261229-spec-text-for-list-sources`, existed only to correct such a sentence afterwards.
+- **Suggestion:** Add to the delta in `requirements.md`: MODIFIED `evidence-access` "Count records that could not be read" and "Look up the original of any event", MODIFIED `agent-instructions` "How to tell whether a call failed", and one sentence about a scope that cannot be read in "Report the scope of every piece of evidence". Correct step 5 of `deployment-record.md` to the new numbers. Records only, so no test can show it.
+- **Status:** open
+
+## F16: The register still gives the scope rule from before the fix of F1 [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/knowledge/decisions/normalize-record-adds-original-and-scope.yaml; .aidlc/state/20261227-bundle-manifest/design.md:277 and section 4 "Scope of a record"
+- **Issue:** Rule: the decision register, and step 4 of the review skill (a fix that corrects a claim corrects every copy in the same commit). d81f506 changed the contract of `Normalizer`: `Conversion.scope` can be `"unreadable"`, and `normalizeRecord()` then gives `unknown` and never the given scope (`tools/src/normalizer.ts:57-64, 137`). The decision `normalize-record-adds-original-and-scope` still says "the scope (record first, then given, else unknown)", which is the gap of the same kind that F8 named for three other decisions. The next item, `20261227-okta-source`, writes a normalizer against this contract. In `design.md`, section 4 still gives the three places of an OCSF scope without the rule for a place that cannot be read, and line 277 still says that none of its decisions belongs in the register, although the change added three (named in the Issue of F8, not in its Suggestion, and not corrected). The status of F8 stays `resolved`: what its Suggestion asked for was done.
+- **Suggestion:** Add to the decision that a scope which the record names and which cannot be read gives `unknown`, not the given one, with this instance as the source. Add one sentence to section 4 of `design.md`, and correct or remove the sentence at line 277. Records only, so no test can show it.
+- **Status:** open
+
+## F17: The description of `list_sources` says of every failed source what holds for OCSF files [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** tools/src/list-sources.ts:21-26 (`LIST_SOURCES_DESCRIPTION`)
+- **Issue:** Rule: step 1 of the review skill, the docs are checked against the code; the same gap as F7, in the text that the model reads. The description says of the state `failed`: "when it has several files, the others can be loaded: the other tools return their records, and only the answers of those tools give their number and scopes". This holds for the source `ocsf`. For a source with fixed names, `load()` throws (`local-bundle.ts:249`): with `cloudtrail-mgmt.jsonl` not readable (EACCES) and `cloudtrail-data.jsonl` in order, `evidence_search` returns an error and no record of the second file. It holds for such a source only when a file is a link to nothing. The first half of the sentence is from before the fix; d81f506 added the second half for F3 and kept the general form. SG-190 in the prompt is right, because it speaks only of `notLoaded`. The effect is small: the agent meets the error of the tool, which names the file.
+- **Suggestion:** Say "when a source of OCSF files has several files", or add "for the other sources, the tools that need them return an error". Extend the check of the sentence in `ocsf-source.test.ts`, citing `code-review F17`.
+- **Status:** open
+
+## F18: Guidance layers, register and style guide checked again [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md; .aidlc/knowledge/decisions/; .aidlc/context/style-guide.md; README.md, docs/, workflow/, adapters/claude-code/; deployment-record.md
+- **Issue:** Pass 2. Secure defaults hold for the fixes: the new limits on the form of a path and an ID are an allowlist by character class, messages still hold no folder (`list-sources-reasons-from-allowlist`: only texts of `EvidenceError` are passed on, and the quoted name goes through the same way), and no package changed. The imports of the server stay within the approved read operations (`read-only-code.ts`: `readlinkSync` and `statSync` were added, both only read). Decisions checked against the code as it is now: `state-records-have-unknown-scope`, `one-search-entry-per-source`, `record-id-from-content`, `sources-by-kind-of-event`, `bundle-manifest-refused-file`, `manifest-read-by-backend`, `list-sources-presence-by-lstat`, `errors-only-reads-status`, `scope-status-given-in-tools` hold; see F16 for the one that does not. Documents against the code: `docs/bundle-manifest.md` (fields, refused paths and IDs, the scope that cannot be read, the table of gaps), `README.md`, `docs/ARCHITECTURE.md`, `workflow/README.md`, the prompt and SG-190 to SG-195 match; see F17 for the description of the tool and F15 for the specs. The release plan matches the change: nothing is deployed, the steps and the rollback are right, and its list of known limits is still true; only the numbers in step 5 depend on F15. Accessibility: no user interface. The lessons digest has no entries. Style guide: 2-space indentation and camelCase hold in the fixes. There is no constitution.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** not applicable
+- **Issue:** Pass 2. No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
