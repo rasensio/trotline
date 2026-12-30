@@ -16,7 +16,7 @@ import { EVENT_CLASSES } from "./event-classes.js";
 import { SEVERITY_FILTER } from "./severity.js";
 import { GUIDES, guidanceFor, type Guide } from "./guidance.js";
 import { LIST_SOURCES_DESCRIPTION, listSource } from "./list-sources.js";
-import { RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "./types.js";
+import { NOT_LOADED_NOTE, RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "./types.js";
 import type {
   AggregationMode,
   EventQuery,
@@ -556,7 +556,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         const from = SCOPED_SOURCES.filter((name) => holders.has(name)) as EvidenceSource[];
         // The record can be in a file that was not loaded. The other gaps are in the answers of the searches.
         const { coverage = [] } = await coverageOfEach(backend, from, {});
-        const notLoaded = coverage.filter((entry) => entry.notLoaded !== undefined);
+        const notLoaded = coverage.flatMap(({ source: name, notLoaded: files }) =>
+          files === undefined ? [] : [{ source: name, complete: false, notLoaded: files, note: NOT_LOADED_NOTE }],
+        );
         return { ...(await source(...from)), ...(notLoaded.length > 0 && { coverage: notLoaded }), found: false, note: "No record in this evidence has this ID." };
       }
       const { source: from, scope, file, original } = record;

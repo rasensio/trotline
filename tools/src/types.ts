@@ -308,6 +308,11 @@ export interface EvidenceCoverage {
   note?: string;
 }
 
+/** The note for `notLoaded`. Fixed text, so that it never quotes a record. */
+export const NOT_LOADED_NOTE =
+  "`notLoaded` names files that could not be loaded. None of their records is in any answer, so an answer " +
+  "without events does not mean that nothing happened. Treat them as a visibility gap.";
+
 /** The backend cannot say. Never zero, and never an empty list. */
 export const NOT_KNOWN = "not known";
 export type Known<T> = T | typeof NOT_KNOWN;

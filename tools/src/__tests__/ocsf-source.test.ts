@@ -357,7 +357,15 @@ describe("a file that is refused", () => {
     expect(await ask(folder, "get_original", { id: original.id })).toMatchObject({ found: true });
   });
 
-  it(`has the same form when it cannot be opened (${ac(14)})`, async () => {
+  it("is named without the counts of the other file when get_original finds no record (code-review F21)", async () => {
+    const both = bundleWith({ "bad.jsonl": lines(old), "good.jsonl": lines("{broken", apiActivity) }, listed("bad.jsonl", "ocsf"), listed("good.jsonl", "ocsf"));
+    expect((await search(both)).coverage).toMatchObject([{ source: "ocsf", notLoaded: expect.any(String), notParsed: 1 }]);
+    const { coverage } = await ask(both, "get_original", { id: "none" });
+    expect(coverage).toEqual([{ source: "ocsf", complete: false, notLoaded: expect.stringContaining("1.1.0"), note: expect.stringMatching(/^`notLoaded` names files .* visibility gap\.$/) }]);
+    expect(coverage[0].note).not.toContain("counts");
+  });
+
+  it.skipIf(process.getuid?.() === 0)(`has the same form when it cannot be opened (${ac(14)})`, async () => {
     const locked = bundleWith({ "o.jsonl": lines(apiActivity), "p.jsonl": lines(apiActivity) }, listed("o.jsonl", "ocsf"), listed("p.jsonl", "ocsf"));
     chmodSync(join(locked, "o.jsonl"), 0o000);
     const { count, coverage } = await search(locked);

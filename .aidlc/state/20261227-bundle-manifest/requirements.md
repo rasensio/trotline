@@ -130,7 +130,7 @@ A bundle can have a `bundle-manifest.json` that lists its files, each with its s
 
 ### ADDED evidence-access: Load files of OCSF events
 
-A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per line, and loads without a normalizer for its product. Every tool that covers the class of an event finds it. A file with an event of another OCSF version is refused as a whole, with a message that names both versions, and the other sources still load. Events of a class that the code does not define are counted as of an unknown kind. The server does not check events against the full schema.
+A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per line, and loads without a normalizer for its product. Every tool that covers the class of an event finds it. Such an event counts as failed when its `status_id` is Failure (2), or when it has no status and its HTTP response code is 400 or more. A file with an event of another OCSF version is refused as a whole, with a message that names both versions, and the other sources still load. Events of a class that the code does not define are counted as of an unknown kind. The server does not check events against the full schema.
 
 ### MODIFIED evidence-access: Report the scope of every piece of evidence
 
@@ -161,3 +161,9 @@ Every event that a tool returns has an ID, which stays the same when the same ev
 Base: 119e0469
 
 The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event that the tools mark as failed. A missing `errorCode` alone does not prove that a sign-in succeeded. An `errorCode` that is listed as not provided or not readable is no error code: the record does not say whether the call failed, or gives no code for the failure. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no clear result and for a call whose `errorCode` is such a gap, unless the original record shows the result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
+
+### MODIFIED evidence-access: Say which values the source did not supply
+
+Base: 7749524a
+
+A returned value that the source did not supply is shown as `not provided by source`, and its field is named in a list next to the event. A value that is present but cannot be read is shown as not readable. `evidence_aggregate` counts events without the grouped value in a group of their own, and the filters for name, service, region, caller and address find such events by those words. Fields where an empty value is an answer, such as the error code of an AWS event, are not reported. The error code of an event from an OCSF file is reported when the event failed and gives no code, or does not say whether it failed.

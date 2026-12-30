@@ -22,7 +22,7 @@
 import { createHash } from "node:crypto";
 import { accessSync, existsSync, lstatSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "../types.js";
+import { NOT_LOADED_NOTE, RESOURCE_TYPES, SCOPED_SOURCES, scopeKey } from "../types.js";
 import type {
   ActivityEvent,
   AggregationBucket,
@@ -70,10 +70,6 @@ const COVERAGE_NOTE =
   "These counts are for the whole source, whatever the filters. Records that could not be parsed or are of " +
   "an unknown kind are not in any answer. A time filter cannot find a record without a usable time. " +
   "Treat them as a visibility gap.";
-
-const NOT_LOADED_NOTE =
-  "`notLoaded` names files that could not be loaded. None of their records is in any answer, so an answer " +
-  "without events does not mean that nothing happened. Treat them as a visibility gap.";
 
 /** A bundle can have hundreds of files, and this is in every answer. */
 const MAX_REASONS = 5;

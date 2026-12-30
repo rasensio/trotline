@@ -24,7 +24,7 @@ Whatever runs this instance does these, not the review session.
 2. Open the pull request from `feat/20261227-bundle-manifest` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass.
 4. Merge. No question to a person is open.
-5. At the close-out, run `aidlc spec fold 20261227-bundle-manifest` and commit the result on `main`. It adds two requirements to `evidence-access`, changes four there, and changes one in `agent-instructions`.
+5. At the close-out, run `aidlc spec fold 20261227-bundle-manifest` and commit the result on `main`. It adds two requirements to `evidence-access`, changes five there, and changes one in `agent-instructions`.
 
 ### Known after the release
 
