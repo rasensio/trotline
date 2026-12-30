@@ -1,0 +1,10 @@
+branch: feat/20261229-read-change-guidance-early
+claim: null
+created_at: 2026-12-30T02:57:10.337Z
+created_by: rodrigo
+current_phase: design
+name: 20261229-read-change-guidance-early
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature
