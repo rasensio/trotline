@@ -191,7 +191,7 @@ The message is `"sso/events.jsonl": an event has OCSF version 1.1.0. Only versio
 2. `cloud.project_uid`: a `project`.
 3. `metadata.tenant_uid`: a `tenant`.
 
-A number counts as an ID here. Otherwise an account written as a number would get the scope of the manifest, and could look like part of the case.
+When the first place that is there cannot be read, such as a list, the scope is `unknown`, and not that of the manifest. A number counts as an ID here. Otherwise an account written as a number would get the scope of the manifest, and could look like part of the case.
 
 The server does not check events against the schema. A test does this for the events in the test bundle, with the validator that only tests load.
 
@@ -274,7 +274,7 @@ The descriptions of the tools and the prompt explain `notLoaded`. The same way i
 | `actor` shows the name first | An analyst follows a person by name from one product to another | The ID first, as for AWS, where it holds the name |
 | Unknown fields in the manifest are refused | AC-4. A misspelled `scope` would otherwise be lost | Ignore them |
 
-None is project-wide in the sense of the decision register: there is no new package or service, and the version field lets the format change later.
+Three of them are in the decision register: `manifest-read-by-backend`, `sources-by-kind-of-event` and `bundle-manifest-refused-file`. There is no new package or service, and the version field lets the format change later.
 
 ## Non-functional requirements
 

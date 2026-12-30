@@ -136,10 +136,28 @@ A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per
 
 Base: 5bd6d658
 
-Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope has the scope that the manifest of the bundle states for its file, and is unknown when there is no manifest or it states none. The scope that a record names is always kept. The scope is never taken from the caller, another record or another source.
+Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope has the scope that the manifest of the bundle states for its file, and is unknown when there is no manifest or it states none. The scope that a record names is always kept, and a record that names one which cannot be read is unknown. The scope is never taken from the caller, another record or another source.
 
 ### MODIFIED evidence-access: List the sources and their gaps
 
 Base: 22c6c13e
 
 The read-only tool `list_sources` takes no argument and returns an entry for each source: the logs, the OCSF files, the findings and the resource snapshot. An entry says whether the source is available, empty, absent or failed. For an available source it gives the scopes with their status, the earliest and latest time, the number of events, the counts of records that could not be parsed, are of an unknown kind or have no usable time, and each field that events lack, with their number. For the snapshot it names the resource types that are not in it, and gives no time range. An absent or failed source has no number of events, a failed one has a reason, and neither hides the others. An absent file of a source that has other files is named. For a bundle with a manifest, the answer also names the files whose scope the manifest states, and each file with a fixed AWS name that is there and not listed. A value that a source does not know is reported as not known, never as zero. The tool does not judge whether the evidence is enough.
+
+### MODIFIED evidence-access: Count records that could not be read
+
+Base: 8acf03ee
+
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts, except in four tools that never give these counts in `coverage`. `list_sources` gives the counts that apply in the entry of each source that it could read instead, also when they are zero. `get_original`, `inventory_search` and `catalog_lookup` do not give them. In `evidence_search` and `evidence_aggregate`, and in the tools for one kind of record when they search several sources, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When OCSF files that a manifest lists could not be loaded, `coverage` also has `notLoaded` with the reasons. When there is neither, `coverage` is left out.
+
+### MODIFIED evidence-access: Look up the original of any event
+
+Base: a0bf0992
+
+Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the source record for an ID: the exact text of a log line or of a line of an OCSF file, or the item of the list of findings. Only known secrets in it are replaced by a marker. For an unknown ID it says that no record was found, and `coverage` names the OCSF files that could not be loaded, if there are any.
+
+### MODIFIED agent-instructions: How to tell whether a call failed
+
+Base: 119e0469
+
+The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event that the tools mark as failed. A missing `errorCode` alone does not prove that a sign-in succeeded. An `errorCode` that is listed as not provided or not readable is no error code: the record does not say whether the call failed, or gives no code for the failure. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no clear result and for a call whose `errorCode` is such a gap, unless the original record shows the result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.

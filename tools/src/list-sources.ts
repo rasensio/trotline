@@ -21,8 +21,9 @@ export const LIST_SOURCES_DESCRIPTION =
   "List every source of evidence with what it covers and what it lacks: each log, the findings and the " +
   "snapshot of resources. Takes no argument. Read-only. `state` is `available`; `empty` (the files are there " +
   "and hold no record); `absent` (the evidence does not have this source); or `failed` (it is there and could " +
-  "not be loaded, and `reason` says why; when it has several files, the others can be loaded: the other tools " +
-  "return their records, and only the answers of those tools give their number and scopes). An absent, empty or failed source and a missing field are gaps, " +
+  "not be loaded, and `reason` says why; for `ocsf` with several files, the others can be loaded: the other tools " +
+  "return their records, and only the answers of those tools give their number and scopes; for another source, a " +
+  "tool that needs it can return an error). An absent, empty or failed source and a missing field are gaps, " +
   "never proof that nothing happened. `absentFiles` names files that are not there, also when the source has " +
   "others. `notListedFiles` names files that are there and were not loaded, because the manifest of the " +
   "evidence does not list them. `scopeFromManifest` names files for which the manifest states the scope: a " +

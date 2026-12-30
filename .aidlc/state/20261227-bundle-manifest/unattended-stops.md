@@ -15,6 +15,7 @@
 **Decided:** the criterion covers `northgate-incident` too, which was added after the item was written.
 **Type:** interpretation
 **Why:** the item's success says "today's bundles load unchanged". To switch, name only two bundles in AC-23.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 3. The manifest gives a scope only to records that name none — manifest-scope-fills-gaps
 
@@ -23,6 +24,7 @@
 **Decided:** the scope in the manifest is used when a record names none. The scope of a record always wins. `list_sources` names the files whose scope the manifest states. This changes the current rule that such a record is unknown, so the spec delta modifies it.
 **Type:** interpretation
 **Why:** a scope in the manifest without an effect would be useless, and the normalizer interface already defines this order. The manifest cannot say what belongs to the case, so `SEC_SCOPES` still decides. To switch, drop AC-8 and AC-10 and only show the stated scope.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 4. A wrong manifest stops the start, a missing file does not — wrong-manifest-stops
 
@@ -31,6 +33,7 @@
 **Decided:** a path outside the folder, or any other mistake in the manifest, stops the start with a message. A missing file is a gap in `list_sources`, and the rest loads.
 **Type:** interpretation
 **Why:** a wrong `SEC_SCOPES` entry already stops the start. Falling back to the fixed names would load other evidence than the person described. To switch, report the wrong entry as a failed source.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 5. A known file that the manifest leaves out is reported — unlisted-file-reported
 
@@ -39,6 +42,7 @@
 **Decided:** only listed files load. A file with one of today's fixed names that is there and not listed is named in `list_sources`.
 **Type:** interpretation
 **Why:** adding a manifest to an AWS bundle could otherwise drop a log without a word. Only the fixed names are checked, so no file name from outside gets into an answer this way. To switch, drop AC-7.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 6. One event of another version refuses the whole file — other-version-refuses-file
 
@@ -47,6 +51,7 @@
 **Decided:** the file is refused as a whole when any event states another version than 1.10.0, also a newer one. An event that states no version is counted as not parsed, and does not refuse the file.
 **Type:** interpretation
 **Why:** loading a part of a file would look complete, and a newer version is just as unknown to the code as an older one. To switch, count such events in place of refusing the file, in AC-14.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 7. Names and forms of the files — manifest-and-ocsf-form
 
@@ -55,6 +60,7 @@
 **Decided:** the manifest is `bundle-manifest.json`, in JSON. Its source names are those of `SEC_ACCEPT_UNKNOWN_SCOPE`, plus `ocsf`. An OCSF file has one event per line.
 **Type:** interpretation
 **Why:** JSON needs no new package. A plain `manifest.json` could already be in someone's folder and would then stop a bundle that works today. One event per line is how every log in a bundle is stored. To switch, change the name in AC-1 or allow a JSON list in AC-12.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 
 ## 8. A refused OCSF file does not make the tools fail — refused-file-in-coverage
@@ -64,6 +70,7 @@
 **Decided:** the other sources still answer in every tool. Each answer that searched the refused source has `notLoaded` with the reason in `coverage`.
 **Type:** interpretation
 **Why:** the criterion speaks only of `list_sources`. `ocsf` is part of every search, so an error would block the whole case, and silence would hide a gap. To switch, let `load()` throw for this source as it does for the AWS sources.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 9. Which scope an OCSF event names — ocsf-event-scope
 
@@ -72,6 +79,7 @@
 **Decided:** the cloud account comes first, then the project, then the tenant. An account is a project or a subscription when its type says so.
 **Type:** interpretation
 **Why:** OCSF has several places for this and the criterion names none. The narrowest one is the safest to compare. A wrong type gives `outOfScope`, which stops the agent, and never a false match. To switch, change the order in `tools/src/ocsf/events.ts`.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 10. An OCSF event shows the name of who acted before the ID — ocsf-actor-name-first
 
@@ -80,6 +88,7 @@
 **Decided:** `actor` shows the name, then the email address, then the ID. The filter compares all of them.
 **Type:** interpretation
 **Why:** the story is to follow a person from one product to another, and IDs differ between products. To switch, change the order in the table of `tools/src/backends/ocsf-shape.ts`.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 11. An error code can be unknown for an OCSF event — ocsf-error-code-gap
 
@@ -112,6 +121,7 @@
 **Decided:** when a file could not be loaded, the answer for an unknown ID has `coverage` with the reason.
 **Type:** interpretation
 **Why:** the record can be in that file, and "not found" alone would hide this. The sentence "Four tools never have `coverage`" in three documents, and its test, became "never give these counts in `coverage`".
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 15. `list_sources` names every file, also for a very large manifest — large-manifest-answer
 
@@ -120,6 +130,7 @@
 **Decided:** no name is left out. With about 500 files that are absent or have a stated scope, the answer can pass 50,000 characters, which Claude Code may not show. `test-results.md` has the sizes.
 **Type:** interpretation
 **Why:** the criteria ask for each name, and 200 such files still fit. To switch, list the first names and a count of the others, and change AC-6 and AC-10.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 16. No release blog post — no-release-blog-post
 
@@ -128,3 +139,4 @@
 **Decided:** none is written. The release plan says so.
 **Type:** interpretation
 **Why:** the project has no blog and no earlier instance wrote a post. To switch, write one from `deployment-record.md`.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)

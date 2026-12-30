@@ -341,9 +341,9 @@ describe("a file that is refused", () => {
   it(`is failed with the versions, and the other sources are described (${ac(14)})`, async () => {
     expect(await entryOf(folder)).toEqual({ source: "ocsf", state: "failed", reason: REASON });
     expect(await entryOf(folder, "dns")).toMatchObject({ state: "available", events: 1 });
-    // The other file of the source is not described here, so the tool says where to look (code-review F3).
+    // The other file of the source is not described here, so the tool says where to look (code-review F3, F17).
     const { LIST_SOURCES_DESCRIPTION } = await import("../list-sources.js");
-    expect(LIST_SOURCES_DESCRIPTION).toContain("only the answers of those tools give their number and scopes");
+    expect(LIST_SOURCES_DESCRIPTION).toMatch(/for `ocsf` with several files, .* only the answers of those tools give their number and scopes; for another source, a tool that needs it can return an error/);
   });
 
   it(`gives no event, and every answer says so (${ac(14)})`, async () => {
