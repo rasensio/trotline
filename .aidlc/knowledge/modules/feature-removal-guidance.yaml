@@ -1,11 +1,12 @@
 id: feature-removal-guidance
 type: module
 name: Feature-removal guidance
-description: "On-demand guidance layer .aidlc/guidance/removing-a-feature.md: list the files, read
-  them in full, choose the check. Its wording, size, example paths and index entry are checked by
-  tools/src/__tests__/guidance.test.ts."
+description: "Guidance layer .aidlc/guidance/removing-a-feature.md, which every phase reads on
+  entry: list the files, read them in full, choose the check. Its wording, size, example paths and
+  index entry are checked by tools/src/__tests__/guidance.test.ts."
 confidence: 0.9
 source: .aidlc/guidance/removing-a-feature.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T15:47:59.906Z
+lastVerified: 2026-12-30T03:03:02.662Z
+metadata: {}

@@ -73,17 +73,19 @@ describe("the guidance for removing or changing a feature", () => {
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 
-  it("is in the index once, as an on-demand layer (20261228-feature-removal-guidance/AC-2, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-6)", () => {
+  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2, 20261229-read-change-guidance-early/AC-5)", () => {
     // The index is read as text: the project has no YAML parser.
     const entries = read("index.yaml")
       .split(/^ {2}- /m)
       .slice(1)
       .map((entry) => entry.trimEnd().split(/\n\s*/));
     const entriesFor = (file: string) => entries.filter((entry) => entry.includes(`file: ${file}`));
-    const fields = (entry: string[]) => entry.map((line) => line.split(":")[0]);
 
-    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature", "on_demand: true"]]);
-    expect(entriesFor("mermaid-diagrams.md").map(fields)).toEqual(entriesFor(FILE).map(fields));
+    // Without `on_demand`, the always-read rule covers the page.
+    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature"]]);
+    expect(entriesFor("mermaid-diagrams.md")).toEqual([
+      ["file: mermaid-diagrams.md", "name: mermaid-diagrams", "on_demand: true"],
+    ]);
   });
 
   it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5)", () => {
