@@ -2,12 +2,41 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261227-bundle-manifest
-pass: 3
+pass: 4
 base: main (merge base a8c67e3)
-head: 79b3647
+head: d975f2a
 ---
 
-# Code review findings: 20261227-bundle-manifest, pass 3
+# Code review findings: 20261227-bundle-manifest, pass 4
+
+## Pass 4 (re-review, the final pass)
+
+Read again from the merge base: `git diff main...HEAD` (112 files), tests included, and the touched
+files in full where the diff was not enough (`tools/src/bundle-manifest.ts`,
+`tools/src/backends/local-bundle.ts`, `records.ts`, `sources.ts`, `searched-sources.ts`,
+`ocsf-shape.ts`, `load-errors.ts`, `tools/src/ocsf/events.ts`, `docs/bundle-manifest.md`, and the tests
+`bundle-manifest.test.ts`, `manifest-loading.test.ts`, `ocsf-source.test.ts`). The rest was read in the
+diff: `tools.ts`, `types.ts`, `list-sources.ts`, `normalizer.ts`, `fields.ts`, `aws/fields.ts` and the
+four AWS normalizers, `gaps.ts`, `not-shown.ts`, `json-text.ts`, `event-classes.ts`, `start.sh`, the
+documents and the prompt, and the tests `manifest-scope`, `ocsf-events`, `ocsf-safety`,
+`several-sources`, `start-server`, `describe-source` and `list-sources-docs`. Then the fix commit of
+the third pass, `git diff 9732cfe~1 9732cfe` (6 files). Also read: `requirements.md`, `design.md`,
+`tasks.md`, `code-complete.md`, `test-results.md`, `unattended-stops.md`, `deployment-record.md`, the
+always-read guidance layers, the changed entries of the decision register, the style guide, and
+`.aidlc/specs/evidence-access.md`. There is no constitution.
+
+Check results given in the brief, all on d975f2a with a clean working tree: `npm run build` exit 0;
+`npx tsc --noEmit` exit 0; `npm test` in three shards exit 0 each (104 files, 3,500 tests, macOS,
+Node 24); `npm audit` 0 vulnerabilities; a throwaway merge with `main` at e36d65a without a conflict, on
+Linux with Node 22.24.0, without a network and as a user that is not root, in two shards, exit 0 each
+(110 files, 3,861 tests passed, 1 skipped); the new test for F21 failed on the handler from before the
+fix; `aidlc spec fold 20261227-bundle-manifest --dry-run` applies all eight entries. The project has no
+lint or docs check, and no receipt. No compliance pack is installed.
+
+Result of this pass: F21, F22 and F25 are confirmed as `resolved` against 9732cfe, and F1 to F5, F7,
+F8 and F15 to F17 again against their commits. The reasons of F9, F13 and F23 (`accepted-risk`) are
+sound. No status is disputed. New blocks are F28 to F32. F28 is the only new problem, and it is minor;
+none is critical or major.
 
 ## Pass 3 (re-review)
 
@@ -290,5 +319,45 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Severity:** info
 - **Section:** not applicable
 - **Issue:** Pass 3. No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F28: A scope ID that an OCSF event writes as a very large number is rounded, so two accounts can become one scope [minor] [accepted-risk]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** tools/src/ocsf/events.ts:38-41 (`TYPES.id`), :155-162 (`scopeOf`)
+- **Issue:** Unconfirmed: no check result shows this; a test in `npm test` with the two events below settles it. `TYPES.id` turns every number into text with `String(value)`, also one that JavaScript cannot hold exactly. `JSON.parse` has already rounded such a number, so the scope is an ID that the line does not write. Input: two events in a listed `ocsf` file, one with `"cloud":{"account":{"uid":9007199254740992}}` and one with `"cloud":{"account":{"uid":9007199254740993}}`, and `SEC_SCOPES=account:9007199254740992`. Result as the code reads: both events get the scope `account:9007199254740992` and the status `inScope`, `scopes` counts them as one scope with two records, and `recipientAccountId` shows the rounded number for the second event, although its line names another account. Only `get_original` shows the true text. A number with a fraction or an exponent is taken the same way (`1e21` gives the ID `1e+21`). This is the scope rule that `requirements.md` asks the review to look at: section 4 of `design.md` counts a number as an ID so that it is not dropped, and says nothing of a number that cannot be read exactly; `ocsf-events.test.ts` covers only `111122223333`. It is minor because OCSF defines these IDs as text, real account IDs written as numbers are far below the limit, and the two IDs must differ only beyond the sixteenth digit. The AWS readers convert a number in the same way (`text()` in `tools/src/fields.ts`); that part is older than this change.
+- **Suggestion:** In `TYPES.id`, take a number only when `Number.isSafeInteger(value)`. Any other number then gives undefined, `isUnreadable()` says that the place is filled, and the scope is `unknown`, as for a list. Add a case with `9007199254740993` to "is unknown, and not that of the file, when it cannot be read" in `ocsf-events.test.ts`, citing `code-review F28`. Or accept the risk, with one sentence in `docs/bundle-manifest.md` that a scope ID must be text when it has more than 15 digits.
+- **Status:** accepted-risk. OCSF defines these IDs as text, and an account ID of AWS has 12 digits, far below the limit. Two IDs would have to be written as numbers and differ only after about the sixteenth digit. `get_original` shows the true text. The release plan names it.
+
+## F29: Trust boundaries read again, and the fix of the third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/bundle-manifest.ts; tools/src/backends/local-bundle.ts; tools/src/backends/records.ts; tools/src/backends/load-errors.ts; tools/src/ocsf/events.ts; tools/src/backends/ocsf-shape.ts; tools/src/normalizer.ts; tools/src/aws/fields.ts; tools/src/tools.ts; tools/src/types.ts; adapters/claude-code/start.sh
+- **Issue:** Pass 4, whole change and 9732cfe. Trust boundaries: the manifest, the paths in it, and the lines of an OCSF file; see F28 for the one thing found. The manifest: the size is read before the content, a folder or a pipe under its name is refused before reading, own names only, repeated names refused from the text, 1 to 500 files, limits on path and ID, `NOT_SHOWN` on both. Paths: `follow()` checks every part with `lstat`, also the parts of a link target and those after an absolute target, so the place that is opened holds no link; `placeInside()` compares it with the resolved folder and a separator, at the start and again in `pathOf()` before each open; what is no regular file is refused. A failure that is no `EvidenceError` at the start (a loop of links, a folder without permission) reads nothing and fails at loading with the quoted path and the error code. OCSF lines: only the checked copy is used, own names only, `put()` writes only paths that the code names, and no message quotes a line but a version in the form `1.2.3`. F1 and F2 hold in the code as it is. 9732cfe: the handler of `get_original` now builds each `coverage` entry itself from `source`, the text of `notLoaded` and the fixed `NOT_LOADED_NOTE`, so nothing else of the entry of the backend leaves; `notLoaded` holds only reasons of `EvidenceError` with a quoted path, and the answer leaves through the same exit that hides secrets. Moving the note to `types.ts` changes no text. No secret is in the diff. No dependency changed; `npm audit` reports 0 on d975f2a.
+- **Suggestion:** None.
+- **Status:** open
+
+## F30: Resolved findings confirmed, accepted risks judged, hunks of 9732cfe traced, and what was not checked [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** git diff 9732cfe~1 9732cfe, 6 files; whole diff against requirements.md and tasks.md
+- **Issue:** Pass 4. Hunks of 9732cfe: the handler in `tools/src/tools.ts`, the constant moved from `local-bundle.ts` to `types.ts` (the handler needs it, and its text is the same), and the new test in `ocsf-source.test.ts`, which cites `code-review F21`, trace to F21; `it.skipIf(process.getuid?.() === 0)` on the test for a locked file traces to F22; the sentence in "Load files of OCSF events", the new entry "Say which values the source did not supply" in `requirements.md`, and step 5 of `deployment-record.md` trace to F25. No hunk is untraced. 99f8d69 and d975f2a change only `code-review.md.review.md`. Confirmed: F21 (the answer for an unknown ID has `source`, `complete`, `notLoaded` and the one note; the test first shows that the search answer of the same bundle has `notParsed: 1`, and the brief says that it failed on the handler from before); F22 (all four tests of this change that take the rights from a file or folder are now skipped for root); F25 (the delta has eight entries: two added, five modified in `evidence-access`, one in `agent-instructions`; step 5 gives these numbers; the dry run applies them; both sentences match `resultOf()` and `errorOf()`). F1 to F5, F7, F8 and F15 to F17 again: each fix is in the code or the record, and each test cites its finding (`npm test` exit 0 on d975f2a). Accepted risks: F9 holds (the test proves AC-23, and 013feec gives the text again); F13 holds (`written()` returns the object, and the AWS source fails in both versions); F23 holds (the twelve lines are records of the watcher and change nothing). The whole change was read again: every hunk outside `.aidlc/` traces to a task, no file under `evidence/` or `.aidlc/specs/` changed, neither did a `package.json` or `package-lock.json`, and all 26 criteria have a test that would fail with the code removed, except AC-26, which the Linux run without a network shows for this head merged with `main` at e36d65a. e36d65a changes only files under `.aidlc/roadmap/`. Not checked: no run as root; no real export of a product; F28 was read from the code and not run.
+- **Suggestion:** None.
+- **Status:** open
+
+## F31: Guidance layers, register, style guide, documents, records and release plan checked again [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md; .aidlc/knowledge/decisions/; .aidlc/context/style-guide.md; README.md, docs/, workflow/, adapters/claude-code/; .aidlc/specs/evidence-access.md; code-complete.md, test-results.md, unattended-stops.md, deployment-record.md
+- **Issue:** Pass 4. Secure defaults: the fix adds no input, no path and no package; limits, allowlists, reasons without a folder and the approved read operations hold (see F28 for the form of one input field). Decisions against the code: the three new ones and the four changed ones hold. Documents against the code after 9732cfe: the sentence "Four tools never give these counts in `coverage`" in `README.md`, `workflow/README.md` and `docs/ocsf-aws-mapping.md`, and its test, are now true for `get_original`; its description, `docs/bundle-manifest.md`, `docs/ARCHITECTURE.md`, the prompt and the description of `list_sources` match. Specs: each of the eight entries of the delta was compared with the code and matches; the requirements of `evidence-access` that the delta leaves alone stay true. Records: entry 14 of `unattended-stops.md` and `code-complete.md` say that `get_original` names the files that were not loaded, which is what it does; `code-complete.md` and `test-results.md` give the counts and the commit of `main` of their own phases. Release plan: nothing is deployed; steps, rollback, known limits and the two checks after the merge match the code (`cloudTrail` with 2 events and `ocsf` with 10 are the numbers of `fixtures/mixed-bundle`). Step 1 names the trial merge at `a420f50`; `main` is now at e36d65a, and the step itself brings the branch up to date and runs the checks again, so it stays right. Accessibility: no user interface. API conventions do not apply to MCP tools. The lessons digest has no entries. Style guide: 2-space indentation and camelCase hold in the fix. There is no constitution.
+- **Suggestion:** None.
+- **Status:** open
+
+## F32: No findings — compliance [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** not applicable
+- **Issue:** Pass 4. No pack installed. No compliance check was run, and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open

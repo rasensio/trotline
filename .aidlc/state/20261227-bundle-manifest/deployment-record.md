@@ -20,7 +20,7 @@ The GitHub repository `rasensio/trotline`. People get the change when they pull 
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main`, which has the merged `20261227-neutral-scorer`. A trial merge with `main` at `a420f50` had no conflict (`test-results.md`). Run `npm run build` and `npm test` again afterwards.
+1. Bring the branch up to date with `main`, which has the merged `20261227-neutral-scorer`. A trial merge with `main` at `e36d65a` had no conflict (`code-review.md`). Run `npm run build` and `npm test` again afterwards.
 2. Open the pull request from `feat/20261227-bundle-manifest` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass.
 4. Merge. No question to a person is open.
@@ -32,6 +32,7 @@ Whatever runs this instance does these, not the review session.
 - **Only OCSF 1.10.0 is accepted.** One event of another version refuses its whole file.
 - **No export of a real product was tried.** The OCSF files in the tests are invented.
 - **No test shows that a model follows the new rules of the prompt** (SG-190 to SG-195 in `docs/workflow-safeguards.md`).
+- **Account IDs that an OCSF event writes as numbers of 16 digits or more are rounded,** so two of them could look like one scope. OCSF defines these IDs as text.
 - **A manifest with several hundred files can make the answer of `list_sources` too long for Claude Code.** `test-results.md` has the sizes.
 
 ## Rollback
@@ -50,7 +51,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 | Check | State |
 |---|---|
 | Build and tests | passed on macOS with Node 24, `test-results.md`; see `code-review.md` for the final code |
-| Linux with Node 22 | passed before the review, merged with `main`, `test-results.md`; "Build and test" on the pull request repeats it |
+| Linux with Node 22 | passed on the final code, merged with `main`, `code-review.md`; "Build and test" on the pull request repeats it |
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | 0 vulnerabilities, `test-results.md` |
 | Code review, security included | see `code-review.md` |
