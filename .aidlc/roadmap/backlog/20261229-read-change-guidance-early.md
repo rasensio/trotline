@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
+  - { status: backlog, at: 2026-12-30 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 1
 ---
 # Have the guidance on changing a feature read at the start of each phase
 
