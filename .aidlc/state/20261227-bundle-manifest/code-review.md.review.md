@@ -80,7 +80,7 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Section:** tools/src/backends/records.ts:141 (`readRecord`), :382 (`asGiven` in `loadLines`)
 - **Issue:** Unconfirmed: no check result shows this; a test with the line below, run by `npm test`, settles it. For a record without a usable time, `readRecord` calls `asGiven(source.withStandInTime(raw))`, which is `JSON.stringify` of the parsed line, outside the `try` of `normalizeRecord`. `JSON.parse` reads a value nested 20,000 deep, but `JSON.stringify` cannot write it; the comment in `ocsf-source.test.ts` ("Written as text, because `JSON.stringify` cannot write such a value") says the same. Input: an OCSF line with `"time":"never"` and `"unmapped"` nested 20,000 deep. Expected by AC-16: the event counts as `noUsableTime` and the file loads. Likely result: a `RangeError` leaves `loadRecords`, the file is in `notLoaded` with the reason `<file> could not be opened or read.`, which is not what happened, and none of its events is returned. The existing test for deep nesting uses only events with a usable time, so it does not reach this path. The same path exists for the AWS files, where it makes the source fail; that part is older than this change.
 - **Suggestion:** Catch the failure of writing the copy in `readRecord` and count the line as `notParsed`, or give the stand-in time without writing the record again. Add the line above to the deep-nesting test.
-- **Status:** resolved (d81f506). Confirmed: the new test in `ocsf-source.test.ts` fails on the old code. The event now counts as `noUsableTime` and is returned. For AWS files, where this is older than the change, nothing was changed.
+- **Status:** resolved (d81f506). Confirmed: the new test in `ocsf-source.test.ts` fails on the old code. The event now counts as `noUsableTime` and is returned. An AWS file with such a line still fails, as before this change, with another reason in the message (F13).
 
 ## F5: A test names the wrong criterion [minor] [resolved]
 - **Lens:** adversarial
@@ -146,13 +146,13 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Suggestion:** None.
 - **Status:** open
 
-## F13: The fix of F4 changes the message for an AWS line, which its status says is unchanged [minor] [open]
+## F13: The fix of F4 changes the message for an AWS line, which its status says is unchanged [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/backends/records.ts:377-384 (`written`), :395 (`asGiven` in `loadLines`); code-review.md.review.md F4, Status
 - **Issue:** Unconfirmed: no check result shows this; a test in `npm test` with a CloudTrail line that has `"eventTime":"never"` and a value nested 20,000 deep settles it. `written()` is used for every source that `loadLines` reads, not only for `ocsf`. For such an AWS line it now returns the parsed object where `JSON.stringify` threw before. `readLine()` in `tools/src/aws/fields.ts:70` takes only text, so the normalizer answers "not valid JSON", `readRecord` returns undefined, and `loadRecords` throws `<file>, line N: the record could not be converted. This is a fault in the tool server.` Before d81f506 the `RangeError` left `loadRecords` and the reason was `<file> could not be opened or read.` The source fails in both cases, so no evidence is hidden and AC-23 is not touched (none of the three bundles has such a line). But the status of F4 says "For AWS files ... nothing was changed", and the new text blames the server for a line of the evidence.
 - **Suggestion:** Either count such a line as `notParsed` for every source (the first suggestion of F4), with a test that cites `code-review F13`, or correct the status of F4 to say that the reason of the failure changed, and accept it.
-- **Status:** open
+- **Status:** accepted-risk. Such a line made its AWS source fail before this change too, and it still does, so nothing is hidden. Only the reason in the message is another one. The status of F4 now says so.
 
 ## F14: Hunks of the fix commit traced, and what was not checked [info] [open]
 - **Lens:** adversarial
@@ -162,29 +162,29 @@ from all three into answers and into stderr of `adapters/claude-code/start.sh`.
 - **Suggestion:** None. The count of this pass belongs in `code-review.md`.
 - **Status:** open
 
-## F15: The spec delta leaves three statements of the specs false after the fold [minor] [open]
+## F15: The spec delta leaves three statements of the specs false after the fold [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-bundle-manifest/requirements.md "Spec delta"; .aidlc/specs/evidence-access.md "Count records that could not be read", "Look up the original of any event"; .aidlc/specs/agent-instructions.md "How to tell whether a call failed"; deployment-record.md, step 5
 - **Issue:** Rule: the head of each file in `.aidlc/specs/` ("What the system does today", changed only by folding a delta), and the decision `spec-keeps-number-of-tools` (an item changes the statements it makes stale in its own delta). The delta adds two requirements and modifies two, and step 5 of the release plan says so. The change makes more of the specs untrue. (1) `evidence-access`, "Count records that could not be read": "except in four tools that never have `coverage`". `get_original` now returns `coverage` with `notLoaded` for an ID that is not found (`tools/src/tools.ts`, entry 14 of `unattended-stops.md`), and the change reworded this very sentence in three documents and in `list-sources-docs.test.ts`. The requirement also knows nothing of `notLoaded`, or of the list form in the four tools for one kind of record. (2) `agent-instructions`, "How to tell whether a call failed": "`success` for every other call". SG-195 in `workflow/schemas/timeline.md` now says `unknown` when `errorCode` is in `notProvided` or `notReadable`. (3) `evidence-access`, "Look up the original of any event": "the exact text of a log line, or the item of `findings.json`" and "For an unknown ID it says that no record was found", without the line of an OCSF file and without `coverage`. Also, since the fix of F1, the modified requirement "Report the scope of every piece of evidence" does not say that a record whose own scope cannot be read stays unknown, which `docs/bundle-manifest.md` and `docs/ARCHITECTURE.md` now say. An earlier item, `20261229-spec-text-for-list-sources`, existed only to correct such a sentence afterwards.
 - **Suggestion:** Add to the delta in `requirements.md`: MODIFIED `evidence-access` "Count records that could not be read" and "Look up the original of any event", MODIFIED `agent-instructions` "How to tell whether a call failed", and one sentence about a scope that cannot be read in "Report the scope of every piece of evidence". Correct step 5 of `deployment-record.md` to the new numbers. Records only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (3f4a10f). Records only, so no test shows it. The delta changes three more requirements and has the sentence about a scope that cannot be read; step 5 of the release plan has the new numbers.
 
-## F16: The register still gives the scope rule from before the fix of F1 [minor] [open]
+## F16: The register still gives the scope rule from before the fix of F1 [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/normalize-record-adds-original-and-scope.yaml; .aidlc/state/20261227-bundle-manifest/design.md:277 and section 4 "Scope of a record"
 - **Issue:** Rule: the decision register, and step 4 of the review skill (a fix that corrects a claim corrects every copy in the same commit). d81f506 changed the contract of `Normalizer`: `Conversion.scope` can be `"unreadable"`, and `normalizeRecord()` then gives `unknown` and never the given scope (`tools/src/normalizer.ts:57-64, 137`). The decision `normalize-record-adds-original-and-scope` still says "the scope (record first, then given, else unknown)", which is the gap of the same kind that F8 named for three other decisions. The next item, `20261227-okta-source`, writes a normalizer against this contract. In `design.md`, section 4 still gives the three places of an OCSF scope without the rule for a place that cannot be read, and line 277 still says that none of its decisions belongs in the register, although the change added three (named in the Issue of F8, not in its Suggestion, and not corrected). The status of F8 stays `resolved`: what its Suggestion asked for was done.
 - **Suggestion:** Add to the decision that a scope which the record names and which cannot be read gives `unknown`, not the given one, with this instance as the source. Add one sentence to section 4 of `design.md`, and correct or remove the sentence at line 277. Records only, so no test can show it.
-- **Status:** open
+- **Status:** resolved (3f4a10f). Records only, so no test shows it.
 
-## F17: The description of `list_sources` says of every failed source what holds for OCSF files [minor] [open]
+## F17: The description of `list_sources` says of every failed source what holds for OCSF files [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** tools/src/list-sources.ts:21-26 (`LIST_SOURCES_DESCRIPTION`)
 - **Issue:** Rule: step 1 of the review skill, the docs are checked against the code; the same gap as F7, in the text that the model reads. The description says of the state `failed`: "when it has several files, the others can be loaded: the other tools return their records, and only the answers of those tools give their number and scopes". This holds for the source `ocsf`. For a source with fixed names, `load()` throws (`local-bundle.ts:249`): with `cloudtrail-mgmt.jsonl` not readable (EACCES) and `cloudtrail-data.jsonl` in order, `evidence_search` returns an error and no record of the second file. It holds for such a source only when a file is a link to nothing. The first half of the sentence is from before the fix; d81f506 added the second half for F3 and kept the general form. SG-190 in the prompt is right, because it speaks only of `notLoaded`. The effect is small: the agent meets the error of the tool, which names the file.
 - **Suggestion:** Say "when a source of OCSF files has several files", or add "for the other sources, the tools that need them return an error". Extend the check of the sentence in `ocsf-source.test.ts`, citing `code-review F17`.
-- **Status:** open
+- **Status:** resolved (3f4a10f). `ocsf-source.test.ts` checks the sentence, and fails on the old text.
 
 ## F18: Guidance layers, register and style guide checked again [info] [open]
 - **Lens:** project rules
