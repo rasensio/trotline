@@ -23,3 +23,19 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 4. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` and this branch have every commit of `origin/main`.
+
+## 5. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
