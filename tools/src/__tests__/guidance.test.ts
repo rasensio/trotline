@@ -30,7 +30,7 @@ describe("the guidance for removing or changing a feature", () => {
     "Read every listed file from start to end",
     "Compare with an expected or allowed list where one is possible",
     "Otherwise, treat a word search as a safety net only.",
-  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-read-change-guidance-early/AC-4)", (instruction) => {
+  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7)", (instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
   });
 
