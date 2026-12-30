@@ -78,3 +78,61 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief reports that `aidlc compliance list` shows none, so there is no check result and no control to apply.
 - **Suggestion:** None.
 - **Status:** open
+
+## F7: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (9 commits up to f0aab77, 21 files)
+- **Issue:** The whole change was read again from the merge base against `.aidlc/guidance/secure-defaults.md`. Nothing was found.
+  - **Since the first pass.** e7829e1 changes the name of one test and three lines of `test-results.md`. 1a2b5a9 and f0aab77 change only this findings file. None adds code that runs.
+  - **Trust boundaries.** Still none touched: no user input, file path built from input, subprocess, query, secret, authentication, authorization or deserialization.
+  - **The test code.** `entriesFor` reads `.aidlc/guidance/index.yaml` through a fixed path. Both of its callers pass a string written in the test file.
+  - **The page every phase now reads.** `.aidlc/guidance/removing-a-feature.md` has no hunk in the diff. I read it in full: it holds no instruction to run a command, reach a network or handle a credential.
+  - **Secrets.** None in any of the 21 files.
+  - **Dependencies.** No `package.json`, lock file or workflow is in the diff. `npm audit` on e7829e1 found 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: No new findings — adversarial, re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD`; commits e7829e1 and f0aab77 for the earlier findings
+- **Issue:** The criteria, the hunks and the two earlier findings were checked again at f0aab77. Nothing new was found.
+  - **F2 holds.** e7829e1 removes the AC-4 tag from the name of the wording tests at `tools/src/__tests__/guidance.test.ts:33`. It also corrects the three places in `test-results.md` that named those tests for AC-4: the test plan, the breakage table and the coverage block. No other record of this instance makes that claim. Its commit message cites `code-review F2`, and its status line says why no test can show it.
+  - **F3 holds as accepted-risk.** The history of `.aidlc/knowledge/` shows 19 entries with a `metadata` line, `feature-removal-guidance.yaml` among them, as the status line and the brief say.
+  - **Build and tests.** On e7829e1: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` exit 0 with 3527 of 3527 tests in 101 files. Only this findings file changed between e7829e1 and HEAD.
+  - **AC-1.** The page's entry in the index is `file` and `name` only, so `.aidlc/resources/rules/always-read.md` covers it.
+  - **AC-2.** The brief's hand-run shows it: with the index of `main`, the test "is in the index once, as a layer that every phase reads" fails and the other 15 pass. The name of the test no longer says on-demand.
+  - **AC-3.** In the history of `.aidlc/knowledge/`, only `feature-removal-guidance.yaml` and `guidance-read-on-entry.yaml` ever matched "on-demand" or `on_demand`. The first now says "which every phase reads on entry". The second says the entry has no such field.
+  - **AC-4.** The diff has no hunk for the page.
+  - **AC-5.** The index diff removes one line. The brief's second hand-run shows the test: without `on_demand: true` on `mermaid-diagrams.md`, "keeps its file and name in the index, and leaves the diagrams page on-demand" fails and the other 15 pass.
+  - **Overlap in the AC-5 test.** Its first assertion is weaker than the AC-1 test, so on this branch it cannot fail alone. Only its `mermaid-diagrams.md` assertion adds a check. This is as designed, because the test is meant to pass on `main` too.
+  - **Hunks.** The test-name hunk and the `test-results.md` hunks of e7829e1 trace to F2. Everything else traces as F3 and F4 say.
+  - **Records.** `code-complete.md` and `design.md` describe the single index test as it was before the testing phase split it; `test-results.md` records the split. `deployment-record.md` matches the diff, and its count of 3,527 tests matches the check result.
+  - **Not confirmed.** Whether `aidlc update` writes anything from the index that would now differ. No check result shows it, and running `aidlc update` and reading `git status` would settle it. The generated review skill names only `secure-defaults.md`, although other pages were already always-read, which suggests it does not.
+  - **Not run.** Linux with Node 22. The pull request's "Build and test" does it, as `deployment-record.md` says.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — project rules, re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD`
+- **Issue:** Checked again against the layers the index now makes always-read (`secure-defaults.md`, `accessibility.md`, `api-conventions.md`, `lessons-digest.md` and `removing-a-feature.md`) and `.aidlc/context/style-guide.md`. Nothing was found.
+  - **No constitution and no decision register.** I looked for both; the design says the same.
+  - **`removing-a-feature.md`, step 1, a corrected statement.** The F2 fix corrected every copy of the claim in one commit, as F8 says.
+  - **`removing-a-feature.md`, step 1, the list.** In the history of the repository outside instance state, the page is named by the index, the test, knowledge entries, `.aidlc/guidance/lessons.md` and roadmap items. `requirements.md` accounts for each of these, as changed or as a record of its time.
+  - **`removing-a-feature.md`, step 3.** Both index tests compare with an expected list.
+  - **Style guide.** 2-space indentation and camelCase in the test file.
+  - **Earlier decision `guidance-index-entry-test`.** Kept. Its text is still true: the tests read single entries as text.
+  - **`lessons-digest.md`.** No entries.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief for this pass reports that `aidlc compliance list` shows none, so there is no check result, no control to apply and no compliance file.
+- **Suggestion:** None.
+- **Status:** open
