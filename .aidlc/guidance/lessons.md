@@ -309,3 +309,10 @@ Drafted by the agent from the record; not reviewed by a person.
 - A word search was made stricter so that a name is not found inside a longer name with a hyphen. It then also missed the name in ordinary compounds such as "CreateUser-based", and nothing said so. The new tests covered only the longer names. Asking what the stricter pattern no longer finds showed it. The effect was kept, documented and tested. [test: evaluation/__tests__/techniques.test.ts] — from 20261227-neutral-scorer, 2026-12-29
   repeats: "A text check was narrowed because it rejected a harmless phrase, and it then missed two wrong phrases it had caught before." — from 20261227-correct-tool-docs, 2026-12-28
 - Two kinds of secret that a check misses were documented as a limit, because the shared list of patterns has none for them. Another function in the repository finds both in the same text, by the name of the field. The test left these forms out, so it passed. Running both functions on the same examples showed it. Closing the gap is queued as `20261229-presigned-urls-in-reports`. [test: evaluation/__tests__/report-secrets.test.ts] — from 20261227-neutral-scorer, 2026-12-29
+
+## 20261229-read-change-guidance-early — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A guidance page was made always-read so that agents see it when they write requirements, and the test proved only that the index says so. In 31 earlier items, all requirements sessions had read the two pages that the skill or the rule names, but only 3 and 7 had read two others that stand in the index alone. The page that was changed also stands only there. Searching the session transcripts for text of each page showed it. A name that fits the page better is queued as `20261229-name-for-change-guidance`. [guidance: .aidlc/guidance/index.yaml] — from 20261229-read-change-guidance-early, 2026-12-29
+  repeats: "The guidance that asks for a full list of such files existed, but the requirements and the design do not mention it." — from 20261227-attack-catalog, 2026-12-29
