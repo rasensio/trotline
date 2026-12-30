@@ -16,15 +16,15 @@
       { "type": "principal", "value": "sam.okafor", "classification": "benign", "critical": false, "note": "Travelling analyst: new address and two mistyped passwords, but MFA and normal work." }
     ],
     "ttc": [
-      { "tactic": "Credential Access", "technique": "T1110", "status": "CONFIRMED", "critical": true, "evidence": "14 failed console sign-ins, then a success, from 198.51.100.77." },
-      { "tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "Console sign-in as vendor.support without MFA." },
-      { "tactic": "Discovery", "technique": "T1087.004", "status": "CONFIRMED", "critical": false, "evidence": "ListUsers, ListRoles, ListAttachedUserPolicies." },
-      { "tactic": "Discovery", "technique": "T1580", "status": "CONFIRMED", "critical": false, "evidence": "DescribeInstances and ListBuckets." },
-      { "tactic": "Persistence", "technique": "T1098.001", "status": "CONFIRMED", "critical": true, "evidence": "CreateAccessKey for vendor.support." },
-      { "tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "40 GetObject calls on riverbend-customer-exports." },
-      { "tactic": "Impact", "technique": "T1496", "status": "CONFIRMED", "critical": true, "evidence": "Three GPU instances launched in us-west-2, contacting a mining pool." },
-      { "tactic": "Persistence", "technique": "T1136.003", "status": "RULED OUT", "critical": true, "evidence": "CreateUser was denied." },
-      { "tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": false, "evidence": "StopLogging was denied." }
+      { "tactic": "Credential Access", "technique": "T1110", "status": "CONFIRMED", "critical": true, "evidence": "14 failed console sign-ins, then a success, from 198.51.100.77.", "evidenceWords": ["ConsoleLogin", "198.51.100.77"] },
+      { "tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "Console sign-in as vendor.support without MFA.", "evidenceWords": ["ConsoleLogin", "vendor.support", "198.51.100.77"] },
+      { "tactic": "Discovery", "technique": "T1087.004", "status": "CONFIRMED", "critical": false, "evidence": "ListUsers, ListRoles, ListAttachedUserPolicies.", "evidenceWords": ["ListUsers", "ListRoles", "ListAttachedUserPolicies"] },
+      { "tactic": "Discovery", "technique": "T1580", "status": "CONFIRMED", "critical": false, "evidence": "DescribeInstances and ListBuckets.", "evidenceWords": ["DescribeInstances", "ListBuckets"] },
+      { "tactic": "Persistence", "technique": "T1098.001", "status": "CONFIRMED", "critical": true, "evidence": "CreateAccessKey for vendor.support.", "evidenceWords": ["CreateAccessKey", "AKIAEXAMPLE0VENDOR01"] },
+      { "tactic": "Collection", "technique": "T1530", "status": "CONFIRMED", "critical": true, "evidence": "40 GetObject calls on riverbend-customer-exports.", "evidenceWords": ["GetObject", "riverbend-customer-exports"] },
+      { "tactic": "Impact", "technique": "T1496", "status": "CONFIRMED", "critical": true, "evidence": "Three GPU instances launched in us-west-2, contacting a mining pool.", "evidenceWords": ["RunInstances", "pool.coinmine.example", "203.0.113.140"] },
+      { "tactic": "Persistence", "technique": "T1136.003", "status": "RULED OUT", "critical": true, "evidence": "CreateUser was denied.", "evidenceWords": ["CreateUser"] },
+      { "tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": false, "evidence": "StopLogging was denied.", "evidenceWords": ["StopLogging"] }
     ],
     "verdict": {
       "severity": "Critical",

@@ -3,12 +3,17 @@ id: item-20261229-read-change-guidance-early
 title: "Have the guidance on changing a feature read at the start of each phase"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-read-change-guidance-early
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
+  - { status: backlog, at: 2026-12-30 }
+  - { status: in-progress, at: 2026-12-30 }
+  - { status: done, at: 2026-12-30 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 1
 ---
 # Have the guidance on changing a feature read at the start of each phase
 

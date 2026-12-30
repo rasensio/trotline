@@ -13,4 +13,3 @@ layers:
     on_demand: true
   - file: removing-a-feature.md
     name: removing-a-feature
-    on_demand: true

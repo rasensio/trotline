@@ -18,7 +18,10 @@ export interface ExpectedTtc {
   technique: string;
   status: TtcStatus;
   critical: boolean;
+  /** For people. */
   evidence?: string;
+  /** Words that show the evidence, such as an operation or an address. A report needs one of them beside the technique ID. */
+  evidenceWords: string[];
 }
 
 export interface ExpectedVisibilityGap {

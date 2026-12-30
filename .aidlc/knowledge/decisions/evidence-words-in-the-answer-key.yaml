@@ -1,0 +1,11 @@
+id: evidence-words-in-the-answer-key
+type: decision
+name: A technique counts only with its ID and an evidence word in one passage
+description: "20261227-neutral-scorer: each technique of an answer key lists evidenceWords. A table
+  row, list item or paragraph has to name the ID and one of them. A key without them is refused. The
+  sentence in evidence is for people only."
+confidence: 0.9
+source: .aidlc/state/20261227-neutral-scorer/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T22:36:45.933Z

@@ -299,3 +299,20 @@ Drafted by the agent from the record; not reviewed by a person.
 - A test run that was meant to have no network did have one, in two items in a row. On macOS, the `sandbox-exec` rule `(allow network* (local ip "localhost:*"))` lets a program connect to any address. `curl` to a name can still fail there, because only the name lookup is blocked, so that check does not reveal it. Trying a connection to an address did. A block that works is queued for the guide as `20261229-network-block-for-checks`. [guidance: AGENTS.md] — from 20261227-current-tactics, 2026-12-29
 - A new test read every file in a folder as data, so the `.DS_Store` that macOS can leave there made it fail with an unrelated error. Git ignores that file, so neither `git status` nor CI shows the cause. The review found it in the new test only. Putting such a file into the other folders showed the same fault in three older tests, which are queued as `20261229-stray-files-in-tests`. [test: tools/src/__tests__/current-tactics.test.ts] — from 20261227-current-tactics, 2026-12-29
   repeats: "Copying the code into a Linux container with macOS `tar` added `._*` files, which Vitest picked up as tests and failed on." — from 20261227-automated-checks, 2026-12-27
+
+## 20261227-neutral-scorer — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A check of an input file was extended to "every part that the program reads", but it covered only parts that are missing. A mistyped status was still accepted and gave points for a wrong answer. Each review pass found more, because each fix covered only the kind of mistake that had been named. Going through every field that is read, and asking what happens when it is missing, empty or wrong, found them. Two rare mistakes are still accepted. [test: evaluation/__tests__/answer-keys.test.ts] — from 20261227-neutral-scorer, 2026-12-29
+  repeats: "The first fix listed one exact name and left a possible sibling wrong." — from 20261227-aws-normalizers, 2026-12-28
+- A word search was made stricter so that a name is not found inside a longer name with a hyphen. It then also missed the name in ordinary compounds such as "CreateUser-based", and nothing said so. The new tests covered only the longer names. Asking what the stricter pattern no longer finds showed it. The effect was kept, documented and tested. [test: evaluation/__tests__/techniques.test.ts] — from 20261227-neutral-scorer, 2026-12-29
+  repeats: "A text check was narrowed because it rejected a harmless phrase, and it then missed two wrong phrases it had caught before." — from 20261227-correct-tool-docs, 2026-12-28
+- Two kinds of secret that a check misses were documented as a limit, because the shared list of patterns has none for them. Another function in the repository finds both in the same text, by the name of the field. The test left these forms out, so it passed. Running both functions on the same examples showed it. Closing the gap is queued as `20261229-presigned-urls-in-reports`. [test: evaluation/__tests__/report-secrets.test.ts] — from 20261227-neutral-scorer, 2026-12-29
+
+## 20261229-read-change-guidance-early — 2026-12-29
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A guidance page was made always-read so that agents see it when they write requirements, and the test proved only that the index says so. In 31 earlier items, all requirements sessions had read the two pages that the skill or the rule names, but only 3 and 7 had read two others that stand in the index alone. The page that was changed also stands only there. Searching the session transcripts for text of each page showed it. A name that fits the page better is queued as `20261229-name-for-change-guidance`. [guidance: .aidlc/guidance/index.yaml] — from 20261229-read-change-guidance-early, 2026-12-29
+  repeats: "The guidance that asks for a full list of such files existed, but the requirements and the design do not mention it." — from 20261227-attack-catalog, 2026-12-29
