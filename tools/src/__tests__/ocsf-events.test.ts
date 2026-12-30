@@ -148,7 +148,19 @@ describe("the scope of an event", () => {
 
   it(`is the tenant when the event names no account or project (${ac(9)})`, () => {
     expect(scopeOf(undefined, { tenant_uid: "t" })).toEqual({ type: "tenant", id: "t" });
-    expect(scopeOf("text", { tenant_uid: 5 })).toEqual({ type: "tenant", id: "5" });
+    expect(scopeOf({}, { tenant_uid: 5 })).toEqual({ type: "tenant", id: "5" });
+  });
+
+  it.each<[string, unknown, Fields]>([
+    ["an account that is a list", { account: { uid: ["999988887777"] } }, {}],
+    ["an account that is an object", { account: { uid: { id: "999988887777" } }, project_uid: "p" }, { tenant_uid: "t" }],
+    ["an account that is true", { account: { uid: true } }, {}],
+    ["an account in a list", { account: [{ uid: "999988887777" }] }, {}],
+    ["text in place of the cloud", "999988887777", {}],
+    ["a project that is a list", { project_uid: ["p"] }, {}],
+    ["a tenant that is a list", {}, { tenant_uid: ["t"] }],
+  ])(`is unknown, and not that of the file, when it cannot be read: %s (${ac(9)}, code-review F1)`, (_what, cloud, metadata) => {
+    expect(scopeOf(cloud, metadata)).toBe("unknown");
   });
 
   it("is that of the file when the event names none", () => {

@@ -171,6 +171,8 @@ interface Place {
 export interface FileOrigin {
   /** As answers show it. It is in the ID of each record. */
   name: string;
+  /** As a message names it. */
+  shown: string;
   /** For the records that name none. */
   scope: EvidenceScope;
 }
@@ -178,6 +180,8 @@ export interface FileOrigin {
 /** How the records of a file are read. */
 interface Reader<V extends KindValues = KindValues> {
   file: string;
+  /** As a message names the file. */
+  shown: string;
   scope: EvidenceScope;
   source: SourceFormat<V>;
   /** Turns a parsed record, and its text, into what the normalizer takes. */
@@ -227,7 +231,7 @@ export class StoredRecord<V extends KindValues = KindValues> {
     const raw = JSON.parse(original) as Fields;
     const read = readRecord(raw, reader.asGiven(raw, original), reader);
     // It gave an event at loading, so this is only for the compiler.
-    if (!read || "unknownKind" in read) throw fault(file, `record ${id}`);
+    if (!read || "unknownKind" in read) throw fault(reader.shown, `record ${id}`);
     return { id, original, file, ...read };
   }
 }
@@ -247,7 +251,7 @@ export function sumMissing(source: SourceFormat, counts: MissingField[]): Missin
 }
 
 function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Reader<V>): LoadedFile<V> {
-  const { file, source, asGiven } = reader;
+  const { file, shown, source, asGiven } = reader;
   const records: StoredRecord<V>[] = [];
   const counts: UnusableCounts = { notParsed: 0, unknownKind: 0, noUsableTime: 0 };
   /** How many records have the same text, by the ID of the first one. */
@@ -280,13 +284,13 @@ function loadRecords<V extends KindValues>(places: Iterable<Place>, reader: Read
       continue;
     }
     const checked = source.check?.(raw) ?? "usable";
-    if (typeof checked === "object") throw new EvidenceError(`${file}: ${checked.refused}`);
+    if (typeof checked === "object") throw new EvidenceError(`${shown}: ${checked.refused}`);
     if (checked === "notParsed") {
       counts.notParsed++;
       continue;
     }
     const read = readRecord(raw, asGiven(raw, original), reader);
-    if (!read) throw fault(file, place.name);
+    if (!read) throw fault(shown, place.name);
     const scope = counted(read.scope);
     if ("unknownKind" in read) {
       counts.unknownKind++;
@@ -370,8 +374,17 @@ function* linesOf(path: string, blockSize: number): Iterable<Place> {
   }
 }
 
+/** The text of a record, or the record itself when it is nested too deep: it can be read then, but not written. */
+function written(raw: Fields): unknown {
+  try {
+    return JSON.stringify(raw);
+  } catch {
+    return raw;
+  }
+}
+
 /** A file that no manifest describes. */
-const originOf = (path: string): FileOrigin => ({ name: basename(path), scope: "unknown" });
+const originOf = (path: string): FileOrigin => ({ name: basename(path), shown: basename(path), scope: "unknown" });
 
 /** Reads a file with one record per line. A missing file gives no records. Only tests give a block size. */
 export function loadLines<V extends KindValues>(path: string, source: SourceFormat<V>, origin = originOf(path), blockSize = BLOCK_SIZE): LoadedFile<V> {
@@ -379,21 +392,21 @@ export function loadLines<V extends KindValues>(path: string, source: SourceForm
   // A block stays in memory as a whole, so many small files must not take a full one each.
   const size = Math.min(blockSize, statSync(path).size + 1);
   // The normalizer takes the text. It is written again only for a copy with a stand-in time.
-  const asGiven = (raw: Fields, original?: string) => original ?? JSON.stringify(raw);
-  return loadRecords(linesOf(path, size), { file: origin.name, scope: origin.scope, source, asGiven });
+  const asGiven = (raw: Fields, original?: string) => original ?? written(raw);
+  return loadRecords(linesOf(path, size), { file: origin.name, shown: origin.shown, scope: origin.scope, source, asGiven });
 }
 
 /** As `loadLines`, for a file with one JSON list of records. */
-export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>, { name: file, scope } = originOf(path)): LoadedFile<V> {
+export function loadList<V extends KindValues>(path: string, source: SourceFormat<V>, { name: file, shown, scope } = originOf(path)): LoadedFile<V> {
   if (!existsSync(path)) return nothing();
   const list = readFileSync(path, "utf-8");
   const items = parse(list);
-  if (!Array.isArray(items)) throw new EvidenceError(`${file} is not a valid JSON list.`);
+  if (!Array.isArray(items)) throw new EvidenceError(`${shown} is not a valid JSON list.`);
   const originals = itemTexts(list);
-  if (originals.length !== items.length) throw new EvidenceError(`${file} could not be split into items. This is a fault in the tool server.`);
+  if (originals.length !== items.length) throw new EvidenceError(`${shown} could not be split into items. This is a fault in the tool server.`);
   const places = originals.map((original, i) => {
     const bytes = Buffer.from(original);
     return { bytes, start: 0, end: bytes.length, name: `item ${i + 1}` };
   });
-  return loadRecords(places, { file, scope, source, asGiven: (raw) => raw });
+  return loadRecords(places, { file, shown, scope, source, asGiven: (raw) => raw });
 }

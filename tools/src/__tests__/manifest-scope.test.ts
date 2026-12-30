@@ -12,6 +12,7 @@ import type { EvidenceScope, ScopedSource } from "../types.js";
 import type { Json } from "./aws-convert.js";
 import { withServer } from "./ask.js";
 import { listed, manifestOf, writeBundle } from "./manifest-evidence.js";
+import { dnsActivity } from "./ocsf/examples.js";
 import { event, finding, flow, lines, query, request } from "./scope-evidence.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-bundle-manifest/AC-${n}`).join(", ");
@@ -58,6 +59,20 @@ describe("the scope that the manifest states", () => {
     expect(record.scope).toEqual(ACCOUNT);
     expect(answer.scopes.found.map((entry: Json) => entry.scope)).toEqual([ACCOUNT]);
     expect(await ask(folder, "get_original", { id: record.original.id })).toMatchObject({ found: true, scope: ACCOUNT });
+  });
+
+  it.each<[ScopedSource, string, string, string]>([
+    ["cloudTrail", lines(event(undefined, { recipientAccountId: [A] })), "evidence_search", "events"],
+    ["findings", JSON.stringify([finding({ AccountId: { id: A } })]), "list_findings", "findings"],
+    ["dns", lines(query({ account_id: [A] })), "dns_search", "records"],
+    ["dns", lines(query({ account_id: [A], query_timestamp: "never" })), "dns_search", "records"],
+    ["flowLogs", lines(flow({ "account-id": { id: A } })), "network_search", "records"],
+    ["ocsf", lines({ ...dnsActivity, cloud: { account: { uid: [A] } } }), "dns_search", "records"],
+  ])(`is not given to a record of %s whose own scope cannot be read (${ac(9)}, code-review F1)`, async (source, content, tool, list) => {
+    const folder = bundleWith(["x", source, ORG, content]);
+    const [record] = (await ask(folder, tool, {}, readScopePolicy("tenant:example-org")))[list];
+    expect([record.scope, record.scopeStatus]).toEqual(["unknown", "blocked"]);
+    expect(await ask(folder, "get_original", { id: record.original.id })).toMatchObject({ scope: "unknown" });
   });
 
   it(`is that of its own file only (${ac(8)})`, async () => {

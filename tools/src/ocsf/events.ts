@@ -8,9 +8,9 @@
  * Record content is untrusted. Nothing here quotes it, except a version in the usual form.
  */
 
-import { FIRST, get, isFields, type Fields } from "../fields.js";
+import { FIRST, get, isFields, isUnreadable, type Fields } from "../fields.js";
 import type { Conversion, Normalizer, SourceContext } from "../normalizer.js";
-import type { EvidenceScope } from "../scope.js";
+import type { ScopeType } from "../scope.js";
 import type { OcsfEvent } from "./types.js";
 import { OCSF_VERSION } from "./version.js";
 
@@ -144,21 +144,29 @@ function put(copy: Fields, path: string[], value: unknown): void {
 /** The types of account in OCSF that are a scope of another type here. */
 const ACCOUNT_TYPES = new Map<unknown, "project" | "subscription">([[11, "project"], [13, "subscription"]]);
 
+/** Where an event can name its scope. The first place that is there counts, also when it cannot be read. */
+const SCOPE_PLACES: { path: string[]; typeOf(raw: Fields): ScopeType }[] = [
+  { path: ["cloud", "account", "uid"], typeOf: (raw) => ACCOUNT_TYPES.get(get(raw, "cloud", "account", "type_id")) ?? "account" },
+  { path: ["cloud", "project_uid"], typeOf: () => "project" },
+  { path: ["metadata", "tenant_uid"], typeOf: () => "tenant" },
+];
+
 /** The scope that the event itself names. */
-function scopeOf(raw: Fields, context: SourceContext): EvidenceScope {
-  const account = TYPES.id(get(raw, "cloud", "account", "uid"));
-  if (account) return { type: ACCOUNT_TYPES.get(get(raw, "cloud", "account", "type_id")) ?? "account", id: account };
-  const project = TYPES.id(get(raw, "cloud", "project_uid"));
-  if (project) return { type: "project", id: project };
-  const tenant = TYPES.id(get(raw, "metadata", "tenant_uid"));
-  return tenant ? { type: "tenant", id: tenant } : context.scope;
+function scopeOf(raw: Fields, context: SourceContext): Conversion["scope"] {
+  for (const { path, typeOf } of SCOPE_PLACES) {
+    const id = TYPES.id(get(raw, ...path));
+    if (id) return { type: typeOf(raw), id };
+    if (isUnreadable(raw, ...path)) return "unreadable";
+  }
+  return context.scope;
 }
 
 // --- The normalizer ---
 
+/** A copy of an event that is nested too deep to be written comes as an object. */
 function parsed(line: unknown): unknown {
   try {
-    return typeof line === "string" ? JSON.parse(line) : undefined;
+    return typeof line === "string" ? JSON.parse(line) : line;
   } catch {
     return undefined;
   }

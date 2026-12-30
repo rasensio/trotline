@@ -49,7 +49,7 @@ import type {
   SnapshotDescribed,
   SourceDescription,
 } from "../types.js";
-import { identityOf, isThere, placeInside, readManifest, type ManifestFile } from "../bundle-manifest.js";
+import { identityOf, isThere, placeInside, readManifest, shownPath, type ManifestFile } from "../bundle-manifest.js";
 import type { Kind } from "../event-classes.js";
 import { get, isFields } from "../fields.js";
 import type { ScopeStatus } from "../scope-policy.js";
@@ -116,6 +116,8 @@ function mergeScopes(counts: ScopeCount[]): ScopeCount[] {
 interface BundleFile {
   /** Relative to the bundle folder. It is in the ID of each record, and in answers. */
   name: string;
+  /** As a message names it. A name from a manifest is quoted, and a fixed name is not. */
+  shown: string;
   /** For the records that name none. "unknown" without a manifest. */
   scope: EvidenceScope;
   fromManifest: boolean;
@@ -125,9 +127,9 @@ interface BundleFile {
 type Presence = "there" | "absent" | FileError;
 
 /** The message of Node.js holds the folder. For the fixed names, the tools have always passed it on. */
-function failureOf({ name, fromManifest }: BundleFile, error: unknown): FileError {
-  const failure = new FileError(name, error);
-  return fromManifest ? new FileError(name, new EvidenceError(reasonOf(failure))) : failure;
+function failureOf({ shown, fromManifest }: BundleFile, error: unknown): FileError {
+  const failure = new FileError(shown, error);
+  return fromManifest ? new FileError(shown, new EvidenceError(reasonOf(failure))) : failure;
 }
 
 /** A source with the files that it was loaded from. */
@@ -213,8 +215,8 @@ export class LocalBundleBackend implements EvidenceBackend {
     const ofEach = <T>(make: (name: ScopedSource) => T) => Object.fromEntries(SCOPED_SOURCES.map((name) => [name, make(name)])) as Record<ScopedSource, T>;
     this.files = ofEach((name) =>
       manifest
-        ? manifest.filter(({ source }) => source === name).map(({ path, scope }) => ({ name: path, scope, fromManifest: true }))
-        : fixed(name).map((file) => ({ name: file, scope: "unknown", fromManifest: false })),
+        ? manifest.filter(({ source }) => source === name).map(({ path, scope }) => ({ name: path, shown: shownPath(path), scope, fromManifest: true }))
+        : fixed(name).map((file) => ({ name: file, shown: file, scope: "unknown", fromManifest: false })),
     );
     const isListed = listedIn(bundleRoot, manifest ?? []);
     this.notListed = ofEach((name) => (manifest ? fixed(name).filter((file) => isThere(join(bundleRoot, file)) && !isListed(file)) : []));
@@ -272,11 +274,11 @@ export class LocalBundleBackend implements EvidenceBackend {
    * Where to open a file. The place of a listed one is worked out again each time, just before it is
    * opened, so that a link which was changed after the start is noticed.
    */
-  private pathOf({ name, fromManifest }: BundleFile): string {
+  private pathOf({ name, shown, fromManifest }: BundleFile): string {
     if (!fromManifest) return join(this.bundleRoot, name);
     const place = placeInside(this.bundleRoot, name);
     // Reading a pipe would never end.
-    if (isThere(place) && !statSync(place).isFile()) throw new EvidenceError(`${name} is not a file.`);
+    if (isThere(place) && !statSync(place).isFile()) throw new EvidenceError(`${shown} is not a file.`);
     return place;
   }
 
@@ -482,7 +484,7 @@ export class LocalBundleBackend implements EvidenceBackend {
       return JSON.parse(written) as Record<string, unknown>;
     } catch {
       // The message of the parser quotes the file, so it is not passed on.
-      throw new EvidenceError(`${file.name} is not valid JSON.`);
+      throw new EvidenceError(`${file.shown} is not valid JSON.`);
     }
   }
 
@@ -495,7 +497,7 @@ export class LocalBundleBackend implements EvidenceBackend {
       // The other tools treat such a file as one without records.
       const unopened = presence.find((found) => found instanceof FileError);
       if (unopened) throw unopened;
-      return { state: "read", content: joined(states.map(({ file, content }) => this.snapshotOf(file.name, content))), scopes: await this.scopes("accountState"), ...about };
+      return { state: "read", content: joined(states.map(({ file, content }) => this.snapshotOf(file.shown, content))), scopes: await this.scopes("accountState"), ...about };
     } catch (error) {
       return { state: "failed", reason: reasonOf(error), ...this.aboutFiles("accountState", this.presenceOfEach("accountState")) };
     }

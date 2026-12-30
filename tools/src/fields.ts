@@ -16,6 +16,20 @@ export function get(value: unknown, ...path: string[]): unknown {
   }, value);
 }
 
+/**
+ * Whether something stands in this place that is no text, or stands where an object on the way to
+ * it should be. For a value that a reader did not find: it is then there and cannot be read.
+ */
+export function isUnreadable(value: unknown, ...path: string[]): boolean {
+  let inner = value;
+  for (const name of path) {
+    if (inner === undefined || inner === null || inner === "") return false;
+    if (!isFields(inner)) return true;
+    inner = get(inner, name);
+  }
+  return inner !== undefined && inner !== null && typeof inner !== "string";
+}
+
 /** A number or true/false becomes text. Null, empty text, a list and an object count as missing. */
 export function text(value: unknown): string | undefined {
   if (typeof value === "number" || typeof value === "boolean") return String(value);

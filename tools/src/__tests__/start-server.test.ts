@@ -398,8 +398,10 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
       ["an unknown source", { text: GOOD.replace("ocsf", "okta") }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the source must be one of cloudTrail`],
       ["no JSON", { text: "{" }, MANIFEST],
       ["a link to nothing", { link: "gone.json" }, MANIFEST],
+      ["a path out of the folder through a link (code-review F5)", { text: GOOD }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the path leads outside the bundle folder.`],
     ])("shows what is wrong with it before it starts Claude Code: %s (20261227-bundle-manifest/AC-21)", (_name, manifest, message) => {
       const bundle = bundleWith(manifest);
+      if (message.includes("leads outside")) symlinkSync("../../gone.jsonl", join(bundle, "sso/events.jsonl"));
       // The fixed name does not help: the manifest counts.
       writeFileSync(join(bundle, "cloudtrail-mgmt.jsonl"), "");
       const { status, stderr } = startWithNode(bundle);
@@ -408,7 +410,7 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
       expect(existsSync(record)).toBe(false);
     });
 
-    it("names both files when there is neither (20261227-bundle-manifest/AC-20)", () => {
+    it("names both files when there is neither (20261227-bundle-manifest/AC-21)", () => {
       const { status, stderr } = startWithNode(bundleWith(undefined));
       expect(status).toBe(1);
       expect(stderr).toMatch(/^No bundle-manifest\.json and no cloudtrail-mgmt\.jsonl in /m);

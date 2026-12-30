@@ -181,7 +181,7 @@ It implements `Normalizer`, and `check()` for the version:
 
 The version is checked before the class, so an event of an unknown class can refuse the file too.
 
-The message is `sso/events.jsonl: an event has OCSF version 1.1.0. Only version 1.10.0 can be loaded.` The version is shown only when all of it has the form `1.2.3`, with at most three digits in each part, and optionally `-dev` or `-rc.1`. Otherwise the message says: `an event has an OCSF version that cannot be read`.
+The message is `"sso/events.jsonl": an event has OCSF version 1.1.0. Only version 1.10.0 can be loaded.` The version is shown only when all of it has the form `1.2.3`, with at most three digits in each part, and optionally `-dev` or `-rc.1`. Otherwise the message says: `an event has an OCSF version that cannot be read`.
 
 **Wrong types (AC-17).** The normalizer copies only the fields that the tools read, and only when each has the right type. So the code after it never meets a list where it expects a text. `readField()` looks at the original line: a field that is there but was not copied is `not readable`, and one that is not there is `not provided by source`. This is the rule of the other sources. The number 0 (Unknown) in `activity_id` and `action_id` counts as not provided. `ReturnedField` gets an optional `isGap` for this.
 

@@ -88,7 +88,7 @@ describe("normalizeRecord", () => {
     }
   });
 
-  it.each<[string, EvidenceScope | undefined, EvidenceScope, EvidenceScope]>([
+  it.each<[string, Conversion["scope"], EvidenceScope, EvidenceScope]>([
     ["the record", OTHER, TENANT, OTHER],
     ["the record, when the context has none", OTHER, "unknown", OTHER],
     ["the context, when the record has none", undefined, TENANT, TENANT],
@@ -97,6 +97,7 @@ describe("normalizeRecord", () => {
     ["the context, when the record has a blank type", { type: "" as "tenant", id: "example-tenant-2" }, TENANT, TENANT],
     ["the context, when the record has another type (20261227-typed-scopes/AC-1)", { type: "region" as "tenant", id: "example" }, TENANT, TENANT],
     ["nobody", undefined, "unknown", "unknown"],
+    ["nobody, when the one in the record cannot be read (code-review F1)", "unreadable", TENANT, "unknown"],
     ["nobody, when the context has a blank ID", undefined, { type: "tenant", id: "" }, "unknown"],
     ["nobody, when the types are in capitals (20261227-typed-scopes/AC-1)", { type: "Tenant" as "tenant", id: "a" }, { type: "ACCOUNT" as "account", id: "b" }, "unknown"],
   ])("takes the scope from %s (20261227-normalizer-interface/AC-7)", (_from, fromRecord, given, expected) => {

@@ -101,7 +101,7 @@
 
 **Source:** `design.md`, how a path is kept in the bundle
 **Instruction:** compare the result of `realpathSync` with the bundle folder
-**Decided:** the server follows each link itself, and stops at the first one that leads out.
+**Decided:** the server follows each link itself, and refuses a path whose final place is outside the bundle folder. A path may lead out and back in.
 **Type:** deviation
 **Why:** `realpathSync` fails for a link to a file that is not there, so a link out of the bundle would have looked like a missing file.
 

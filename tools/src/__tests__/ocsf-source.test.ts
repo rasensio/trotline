@@ -34,7 +34,7 @@ function bundleWith(files: Record<string, string>, ...entries: ReturnType<typeof
   return folder;
 }
 /** A bundle with these events in one OCSF file. */
-const ocsfWith = (...events: object[]) => bundleWith({ "o.jsonl": lines(...events) }, listed("o.jsonl", "ocsf"));
+const ocsfWith = (...events: (object | string)[]) => bundleWith({ "o.jsonl": lines(...events) }, listed("o.jsonl", "ocsf"));
 const ask = (folder: string, tool: string, args: Json = {}, policy?: ScopePolicy): Promise<Json> =>
   withServer(new LocalBundleBackend(folder), async (send) => JSON.parse(await send(tool, args)), policy);
 const search = (folder: string, args: Json = {}) => ask(folder, "evidence_search", args);
@@ -290,6 +290,16 @@ describe("a field of an event", () => {
     expect(await entryOf(folder)).toMatchObject({ state: "available", events: events.length, notParsed: 0 });
   });
 
+  it(`can be nested very deep in an event without a usable time (${ac(16, 17)}, code-review F4)`, async () => {
+    const deep = `${'{"a":'.repeat(20_000)}1${"}".repeat(20_000)}`;
+    const line = `${JSON.stringify({ ...apiActivity, time: "never" }).slice(0, -1)},"unmapped":${deep}}`;
+    const folder = ocsfWith(line, apiActivity);
+    expect(await entryOf(folder)).toMatchObject({ state: "available", events: 2, noUsableTime: 1, notParsed: 0 });
+    const { events } = await search(folder);
+    expect(events).toHaveLength(2);
+    expect((await ask(folder, "get_original", { id: events[0].original.id })).found).toBe(true);
+  });
+
   it(`is counted as a gap of the source (${ac(17)})`, async () => {
     const { missingFields } = await entryOf(ocsfWith({ ...authentication, user: {} }, { ...userManagement, actor: undefined }, { ...apiActivity, actor: { user: 5 } }));
     expect(missingFields.find((entry: Json) => entry.field === "actor")).toEqual({ field: "actor", notProvided: 2, notReadable: 1 });
@@ -326,11 +336,14 @@ describe("a file that is refused", () => {
     "findings.json": JSON.stringify([finding()]),
   };
   const folder = bundleWith(files, listed("sso/events.jsonl", "ocsf"), listed("good.jsonl", "ocsf"), listed("dns.jsonl", "dns"), listed("findings.json", "findings"));
-  const REASON = `sso/events.jsonl: an event has OCSF version 1.1.0. Only version ${OCSF_VERSION} can be loaded.`;
+  const REASON = `"sso/events.jsonl": an event has OCSF version 1.1.0. Only version ${OCSF_VERSION} can be loaded.`;
 
   it(`is failed with the versions, and the other sources are described (${ac(14)})`, async () => {
     expect(await entryOf(folder)).toEqual({ source: "ocsf", state: "failed", reason: REASON });
     expect(await entryOf(folder, "dns")).toMatchObject({ state: "available", events: 1 });
+    // The other file of the source is not described here, so the tool says where to look (code-review F3).
+    const { LIST_SOURCES_DESCRIPTION } = await import("../list-sources.js");
+    expect(LIST_SOURCES_DESCRIPTION).toContain("only the answers of those tools give their number and scopes");
   });
 
   it(`gives no event, and every answer says so (${ac(14)})`, async () => {
@@ -349,7 +362,7 @@ describe("a file that is refused", () => {
     chmodSync(join(locked, "o.jsonl"), 0o000);
     const { count, coverage } = await search(locked);
     expect(count).toBe(1);
-    expect(coverage[0].notLoaded).toBe("o.jsonl could not be opened or read (EACCES).");
+    expect(coverage[0].notLoaded).toBe('"o.jsonl" could not be opened or read (EACCES).');
     chmodSync(join(locked, "o.jsonl"), 0o600);
   });
 

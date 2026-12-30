@@ -61,6 +61,8 @@ Every field is required, and no other field is allowed.
 
 - **A record that names its own scope keeps it.** The manifest cannot replace it. So a record of
   another customer in the file is still found.
+- **A record whose own scope cannot be read stays unknown**, such as an account that is a list. It
+  does not get the scope of its file, because it can be from somewhere else.
 - **A record that names none gets the scope of its file.** With `"unknown"`, it stays unknown, and
   the agent stops until you accept the source.
 - **The manifest does not say what belongs to the case.** You still declare the scopes, in your
@@ -81,6 +83,7 @@ These are refused:
 - a manifest that is larger than 1 MiB, that is not valid JSON, or that has the same name twice in one object;
 - another `version`, a field that is missing or not known, and a value of the wrong type;
 - a `path` that is absolute, or that has `..`, a backslash, or an empty or `.` part;
+- a `path` or an ID with a character that is not shown, such as a line break;
 - a path that leads out of the folder through a link, also when nothing is there;
 - the same file twice, also through a link or in another letter case.
 
@@ -93,8 +96,8 @@ is not:
 |---|---|
 | A listed file is not there | `absentFiles` of its source |
 | A file with one of the fixed names is there and is not listed | `notListedFiles` of its source. It is not loaded |
-| A file cannot be opened | The source is `failed`, with the reason |
-| An OCSF file is refused or cannot be opened | The source is `failed`. The other files and sources still answer, and `coverage` has `notLoaded` with the reason |
+| An AWS file cannot be opened or read | The source is `failed`, with the reason. The tools that need it return an error |
+| An OCSF file is refused or cannot be opened | The source is `failed`. The other files and sources still answer, and `coverage` has `notLoaded` with the reason. The number and the scopes of the events in the other files are only in those answers |
 | A line cannot be used | `notParsed`, `unknownKind` or `noUsableTime` in `coverage` and in `list_sources` |
 
 Other files that are not listed are not named.
@@ -116,7 +119,7 @@ Each line is one event, such as this sign-in:
 - **`time` is in milliseconds since 1970.** A file with seconds is loaded, and its events are in
   January 1970: look at `timeRange` in `list_sources`.
 - **An event can name its scope** in `cloud.account.uid`, `cloud.project_uid` or
-  `metadata.tenant_uid`. The first one that is there counts. The type is `account` for the first
+  `metadata.tenant_uid`. The first one that is there counts, also when it cannot be read. The type is `account` for the first
   one, or `project` or `subscription` when `cloud.account.type_id` is 11 or 13.
 
 Events of these classes are loaded. Others are counted as `unknownKind`:

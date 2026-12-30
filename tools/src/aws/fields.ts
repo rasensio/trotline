@@ -5,9 +5,9 @@
  */
 
 import { isIP } from "node:net";
-import { isFields, text, type Fields } from "../fields.js";
+import { isFields, isUnreadable, text, type Fields } from "../fields.js";
 import { NOT_PROVIDED } from "../gap-words.js";
-import type { Conversion, EvidenceScope, SourceContext } from "../normalizer.js";
+import type { Conversion, SourceContext } from "../normalizer.js";
 import type { Cloud, Metadata, NetworkEndpoint } from "../ocsf/types.js";
 import { OCSF_VERSION } from "../ocsf/version.js";
 
@@ -91,6 +91,8 @@ export function cloud(account: string | undefined, region?: string): Cloud {
   return { provider: "AWS", ...(account && { account: { uid: account } }), ...(region && { region }) };
 }
 
-export function accountScope(account: string | undefined, context: SourceContext): EvidenceScope {
-  return account ? { type: "account", id: account } : context.scope;
+/** `names` are the fields of the record that can hold the account. */
+export function accountScope(account: string | undefined, record: Fields, names: string[], context: SourceContext): Conversion["scope"] {
+  if (account) return { type: "account", id: account };
+  return names.some((name) => isUnreadable(record, name)) ? "unreadable" : context.scope;
 }

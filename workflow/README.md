@@ -101,8 +101,8 @@ as proof of a clean environment. Known limits the agent should surface:
   source. Without `coverage`, every record in the files was read. Four tools never give
   these counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
   `get_original`, `inventory_search` and `catalog_lookup` do not give them.
-- Files that a manifest lists and that could not be loaded are named in `notLoaded`. Files with a
-  fixed name that it does not list are in `notListedFiles` of `list_sources`.
+- OCSF files that a manifest lists and that could not be loaded are named in `notLoaded`. An AWS
+  file that is there and cannot be loaded makes the tools that need it fail. Files with a fixed name that it does not list are in `notListedFiles` of `list_sources`.
 - A value that the log did not supply is `not provided by source`, and `notProvided` names
   the field.
 - Known kinds of secret are hidden, also in original records, and `hiddenSecrets` counts them.

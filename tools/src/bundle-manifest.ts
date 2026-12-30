@@ -33,6 +33,9 @@ export interface ManifestFile {
   scope: EvidenceScope;
 }
 
+/** Control characters, line separators, and characters that only change how others are shown. */
+const NOT_SHOWN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+
 type Fail = (why: string) => never;
 
 /** Whether there is anything at this path, also a link to nothing. */
@@ -83,11 +86,14 @@ function isLink(path: string): boolean {
   }
 }
 
+/** A path in a sentence. It is quoted, so that a name does not read as words of the server. */
+export const shownPath = (path: string): string => JSON.stringify(path);
+
 /** Where a listed file really is, or would be. Throws an EvidenceError when that is outside the folder. */
-export function placeInside(bundleRoot: string, path: string): string {
+export function placeInside(bundleRoot: string, path: string, shown = shownPath(path)): string {
   const root = realpathSync(bundleRoot);
   const place = follow(root, path);
-  if (!place.startsWith(root === "/" ? root : `${root}/`)) throw new EvidenceError(`${path}: the path leads outside the bundle folder.`);
+  if (!place.startsWith(root === "/" ? root : `${root}/`)) throw new EvidenceError(`${shown}: the path leads outside the bundle folder.`);
   return place;
 }
 
@@ -107,7 +113,7 @@ export function identityOf(path: string): string | undefined {
 function textOf(bundleRoot: string): string | undefined {
   if (!isThere(join(bundleRoot, MANIFEST_FILE))) return undefined;
   try {
-    const place = placeInside(bundleRoot, MANIFEST_FILE);
+    const place = placeInside(bundleRoot, MANIFEST_FILE, MANIFEST_FILE);
     const found = statSync(place);
     if (!found.isFile()) throw new EvidenceError(`${MANIFEST_FILE} is not a file.`);
     if (found.size > MAX_BYTES) throw new EvidenceError(`${MANIFEST_FILE} is larger than 1 MiB.`);
@@ -130,7 +136,7 @@ function checkFields(value: Fields, names: readonly string[], fail: Fail): void 
 
 function readPath(value: unknown, fail: Fail): string {
   if (typeof value !== "string" || value === "" || value.length > MAX_PATH) return fail(`the path must be text of 1 to ${MAX_PATH} characters.`);
-  if (/[\\\p{Cc}]/u.test(value)) return fail("the path holds a backslash or a control character. Write / between folders.");
+  if (value.includes("\\") || NOT_SHOWN.test(value)) return fail("the path holds a backslash, or a character that is not shown. Write / between folders.");
   if (value.startsWith("/")) return fail("the path must not be absolute. Write it from the bundle folder.");
   if (value.includes("..")) return fail('the path must not contain "..".');
   if (value.split("/").some((part) => part === "" || part === ".")) return fail('the path must not have an empty part or the part ".".');
@@ -147,6 +153,7 @@ function readScope(value: unknown, fail: Fail): EvidenceScope {
   if (typeof id !== "string" || id === "" || id.length > MAX_ID || id.trim() !== id) {
     return fail(`the ID of the scope must be text of 1 to ${MAX_ID} characters, without blanks at its ends.`);
   }
+  if (NOT_SHOWN.test(id)) return fail("the ID of the scope holds a character that is not shown, such as a line break.");
   return { type, id };
 }
 
@@ -167,7 +174,7 @@ function readEntry(value: unknown, i: number): ManifestFile {
   return { path: value.path as string, source, scope: readScope(value.scope, fail) };
 }
 
-const nameOf = (path: string, i: number): string => `files[${i}] (${JSON.stringify(path)})`;
+const nameOf = (path: string, i: number): string => `files[${i}] (${shownPath(path)})`;
 
 /** Parsing keeps only the last value of a name that is written twice in one object. */
 function checkRepeated(json: string, fail: Fail): void {

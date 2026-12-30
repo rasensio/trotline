@@ -57,8 +57,11 @@ export type Conversion = {
    * The scope that the record itself names. Leave it out when the record names none: the
    * scope from the context is then used, as it is when this one is "unknown". It can be
    * given with every outcome.
+   *
+   * "unreadable" means that the record names one that cannot be read. The scope is then
+   * "unknown", and never the one from the context: the record can be from somewhere else.
    */
-  scope?: EvidenceScope;
+  scope?: EvidenceScope | "unreadable";
 } & (
   | {
       /** The record gave at least one event. */
@@ -105,7 +108,7 @@ export type NormalizedRecord = Conversion & {
    * them before showing it to anyone.
    */
   original: unknown;
-  /** The scope from the record, else the one from the context, else "unknown". */
+  /** The scope from the record, else the one from the context, else "unknown". It is "unknown" too when the record names one that cannot be read. */
   scope: EvidenceScope;
 };
 
@@ -130,7 +133,8 @@ export function normalizeRecord(
   try {
     const conversion = { ...normalizer.convert(original, { ...context, scope: given }) };
     if (isComplete(conversion)) {
-      return { ...conversion, original, scope: isStated(conversion.scope) ? conversion.scope : given };
+      const { scope } = conversion;
+      return { ...conversion, original, scope: scope === "unreadable" ? "unknown" : isStated(scope) ? scope : given };
     }
   } catch {
     // The error is dropped on purpose: its message may quote the record.
@@ -153,7 +157,7 @@ function isComplete(conversion: Conversion): boolean {
 }
 
 /** Checks more than the types promise, because a scope can come from parsed JSON. */
-function isStated(scope: EvidenceScope | null | undefined): scope is Exclude<EvidenceScope, "unknown"> {
+function isStated(scope: Conversion["scope"] | null): scope is Exclude<EvidenceScope, "unknown"> {
   return typeof scope === "object" && scope !== null && SCOPE_TYPES.includes(scope.type) && isText(scope.id);
 }
 

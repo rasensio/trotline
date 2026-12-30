@@ -100,7 +100,8 @@ unknown. It keeps evidence of another customer out of a case.
 1. **The record says it.** A normalizer reads the scope from the record. When the record names
    none, the scope that the manifest states for its file is used. Nothing else fills it in: not the
    caller, not another record, not another log. S3 access logs and `account-state.json` name no
-   account, so without a manifest their scope is always unknown. `list_sources` names the files
+   account, so without a manifest their scope is always unknown. A record that names a scope which
+   cannot be read stays unknown too, because it can be from somewhere else. `list_sources` names the files
    with a stated scope in `scopeFromManifest`.
 2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
    cannot hide one of a source that was read. `evidence_search` and `evidence_aggregate` read
@@ -174,8 +175,9 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
-  When a manifest lists a file that cannot be loaded, `notLoaded` gives the reason. The other files
-  still answer.
+  When an OCSF file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
+  other files still answer. An AWS file that is there and cannot be loaded makes the tools that need
+  it fail.
   `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
 - **What evidence there is.** `list_sources` has an entry for each source: every log, the findings
   and the snapshot of resources. It tells four states apart: `available`, `empty`, `absent` and

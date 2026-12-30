@@ -204,8 +204,9 @@ without a usable time (`noUsableTime`), which a time filter cannot find. In `evi
 Without `coverage`, every record in the files was read. Four tools never give these
 counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
 `get_original`, `inventory_search` and `catalog_lookup` do not give them.
-With a manifest, `coverage` also names files that could not be loaded (`notLoaded`), and
-`get_original` names them when it does not find a record. The tools for one kind of record then have a
+When a manifest lists OCSF files, `coverage` also names those that could not be loaded (`notLoaded`),
+and `get_original` names them when it does not find a record. An AWS file that is there and cannot be
+loaded makes the tools that need it return an error instead. The tools for one kind of record then have a
 list too, when they search several sources. If `findings.json` as a whole is not a
 valid JSON list, `list_findings` returns an error.
 

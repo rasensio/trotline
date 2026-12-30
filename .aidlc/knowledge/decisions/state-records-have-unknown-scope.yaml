@@ -1,10 +1,13 @@
 id: state-records-have-unknown-scope
 type: decision
-name: Every record of account-state.json has an unknown scope
-description: Also when it holds an ARN, because an ARN can name something the record only refers to.
+name: A record of account-state.json names no scope of its own
+description: Its scope is unknown, or the one that the manifest of the bundle states for the file
+  (20261227-bundle-manifest). An ARN in it is not read as its scope, because an ARN can name
+  something the record only refers to.
 confidence: 0.9
 source: .aidlc/state/20261227-typed-scopes/design.md
 author: Rodrigo Asensio
 tags:
   - scope
-lastVerified: 2026-12-28T22:58:22.136Z
+lastVerified: 2026-12-30T00:12:02.633Z
+metadata: {}
