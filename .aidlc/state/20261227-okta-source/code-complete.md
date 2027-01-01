@@ -58,7 +58,7 @@ Two stored answers changed, both of `list_sources`: each has one more entry, `ok
 
 ## Design faults (AC-17)
 
-The 14 files in the list of `docs/ocsf-okta-mapping.md` are exactly the files that the branch changed outside `.aidlc/`, the files of Okta and the three registrations.
+The 15 files in the list of `docs/ocsf-okta-mapping.md` are exactly the files that the branch changed outside `.aidlc/`, the files of Okta and the three registrations. The review added the 15th, `catalog/README.md` (code-review F5).
 
 ## Differences from the design
 

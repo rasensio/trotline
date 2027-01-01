@@ -9,6 +9,7 @@ suggest them. Two data files hold the techniques and are joined by technique ID 
 | [`attack.json`](./attack.json) | All 706 active techniques of MITRE ATT&CK Enterprise 20.2, its 15 tactics, 149 revoked IDs with their replacements, and 12 deprecated IDs | `npm run catalog:update`, never a person |
 | [`ttc.json`](./ttc.json) | The AWS part: detection and mitigation guidance, and 32 techniques that are not in ATT&CK, such as `T1496.A007` | A snapshot. No command rebuilds it |
 | [`packs/aws.json`](./packs/aws.json) | The mapping pack for AWS: 138 links from 130 CloudTrail events to techniques | A person |
+| [`packs/okta.json`](./packs/okta.json) | The mapping pack for Okta: 22 links from 21 events of the Okta System Log to techniques | A person |
 
 Some IDs in `ttc.json` were revoked later, such as `T1562.008`. The file keeps them as they are, and
 the lookup returns the current technique with that guidance. `metadata.counts.withCloudtrailEvents` in
@@ -44,7 +45,7 @@ Each entry is one link:
 
 | Field | Required | What it holds |
 |---|---|---|
-| `source` | Yes | The log that records the event. `cloudTrail` for AWS. Write it the same in every entry: here, letter case matters. A source has one pack, and can have a second one for its links from Sigma rules. No link is in both |
+| `source` | Yes | The log that records the event. `cloudTrail` for AWS, `okta` for Okta. Write it the same in every entry: here, letter case matters. A source has one pack, and can have a second one for its links from Sigma rules. No link is in both |
 | `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards |
 | `technique` | Yes | An active ATT&CK technique, or one of the 32 extensions. Not a revoked or deprecated ID |
 | `reason` | Yes | What the event does that fits the technique. It does not say that the event is malicious, and it claims nothing that the reference or the event itself does not support |
@@ -269,6 +270,7 @@ catalog/
   attack.json            # official techniques, generated
   ttc.json               # AWS guidance, and the techniques that are not in ATT&CK
   packs/aws.json         # which CloudTrail events suggest which technique
+  packs/okta.json        # which Okta events suggest which technique
   packs.ts               # the list of packs that are loaded
   ATTACK-LICENSE.txt     # MITRE's copyright notice, licence and disclaimers
   attack-source.ts       # version, address and checksum of the ATT&CK data

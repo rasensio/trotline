@@ -320,6 +320,7 @@ Okta was the first one that tested this. These other files had to change too:
 | `tools/src/__tests__/bundle-manifest.test.ts` | `okta` was its example of an unknown source | The example is `noSuchSource` |
 | `tools/src/__tests__/bundle-manifest-docs.test.ts` | `okta` was its example of an unknown source | The example is `noSuchSource` |
 | `tools/src/__tests__/start-server.test.ts` | `okta` was its example of an unknown source | The example is `noSuchSource` |
+| `catalog/README.md` | It names every mapping pack, and said that there is only the one for AWS | It names the pack for Okta |
 | `docs/bundle-manifest.md` | It names every source, and said that only an OCSF file can fail without stopping the others | It names `okta`, and says so for both |
 | `README.md` | It names every source that can be accepted, and said that other products get in only as OCSF | It names `okta`, and links this page |
 | `docs/ARCHITECTURE.md` | It said that the code for Okta is only a test | It says that Okta is a source |
@@ -334,4 +335,6 @@ at them.
   the network module of Node.js.
 - The description of the tool `list_sources` names only `ocsf` as a source whose other files still load
   when one fails. That holds for `okta` too. A description of a tool was not to change here.
-- `catalog/README.md` lists the mapping pack of AWS by name, and not that of Okta.
+- Two files that all sources share, `event-values.ts` and `gaps.ts` in `tools/src/backends/`, import code
+  from `tools/src/aws/`: `cloudtrail.ts`, `dns.ts`, `fields.ts`, `flow-logs.ts` and `s3-access.ts`. So the
+  code for Okta loads these AWS files too, although no Okta record is converted by them.

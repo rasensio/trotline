@@ -227,7 +227,7 @@ The document also lists **ties that needed no change**:
 
 - `isAddress` is imported from `tools/src/aws/fields.ts`, although it has nothing to do with AWS. A test allows only that file to import `node:net`.
 - The description of `list_sources` names only `ocsf` as a source whose other files still load when one fails. This holds for `okta` too, but a description must not change (AC-18).
-- `catalog/README.md` lists the AWS pack by name and not the new one.
+- `catalog/README.md` lists the AWS pack by name and not the new one. Changed in review: it now names both, and is a design fault (code-review F5).
 
 ## Tests
 

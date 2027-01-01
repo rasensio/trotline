@@ -57,6 +57,12 @@ describe("the Okta pack", () => {
     for (const [event, reason] of reasons) expect(reason.length, event).toBeGreaterThan(15);
   });
 
+  it("is in the README of the catalog, with its numbers (code-review F5)", () => {
+    const readme = read("catalog/README.md");
+    expect(readme).toContain("[`packs/okta.json`](./packs/okta.json)");
+    expect(readme).toContain(`${pack.entries.length} links from ${linked.size} events of the Okta System Log`);
+  });
+
   it(`links no technique that a stored or frozen answer about AWS holds (${ac(20)})`, () => {
     const techniques = new Set(pack.entries.map(({ technique }) => technique));
     for (const technique of ["T1098.001", "T1136.003", "T1078", "T1496.A007"]) expect(techniques, technique).not.toContain(technique);

@@ -100,6 +100,19 @@ describe("a bundle with only an Okta file", () => {
     expect(await entryOf(folder)).toEqual({ source: "okta", state: "absent" });
     expect((await search(folder)).events).toEqual([]);
   });
+
+  it("is failed when one of its files cannot be opened, and the other file still answers (code-review F3)", async () => {
+    // The place of the first file is a folder.
+    const folder = writeBundle(
+      { "bad.jsonl/other.txt": "", "good.jsonl": EVENTS[0] },
+      manifestOf(listed("bad.jsonl", "okta", ORG), listed("good.jsonl", "okta", ORG)),
+    );
+    folders.push(folder);
+    expect(await entryOf(folder)).toMatchObject({ source: "okta", state: "failed", reason: expect.stringContaining("bad.jsonl") });
+    const { events, coverage } = await search(folder);
+    expect(events.map(({ source }: Json) => source)).toEqual(["okta"]);
+    expect(coverage).toMatchObject([{ source: "okta", complete: false, notLoaded: expect.stringContaining("bad.jsonl") }]);
+  });
 });
 
 describe("the filters", () => {

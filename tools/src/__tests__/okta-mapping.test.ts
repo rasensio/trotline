@@ -191,6 +191,7 @@ describe("the design faults", () => {
   /** Written by hand. The testing phase compares it with the files that the branch changed. */
   const FILES = [
     "README.md",
+    "catalog/README.md",
     "docs/ARCHITECTURE.md",
     "docs/bundle-manifest.md",
     "evaluation/__tests__/before-bundle-manifest.test.ts",
