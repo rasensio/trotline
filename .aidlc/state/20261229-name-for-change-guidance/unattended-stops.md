@@ -23,6 +23,7 @@
 **Decided:** `20261227-okta-source` counts as an item that changes a feature. Its requirements session did not read the page, so the rename goes ahead.
 **Type:** interpretation
 **Why:** the page applies when a feature "changes what it covers". With Okta, evidence and catalog cover more than AWS, and the review of that item applied the page for this reason. Without this item only two counted items are left, which is fewer than the three that the criterion asks for. To switch, close the item without a rename.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 4. The new name — new-name
 
@@ -31,6 +32,7 @@
 **Decided:** `changing-or-removing-a-feature`.
 **Type:** interpretation
 **Why:** it says both words, as "What success looks like" asks. `changing-a-feature` is shorter but leaves removing to be guessed. To switch, change the same places again.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 5. Session ends after requirements — phase-end-turn
 
@@ -55,6 +57,7 @@
 **Decided:** the test also fails when a knowledge entry has the old name.
 **Type:** interpretation
 **Why:** AC-3 also says that the knowledge entries use the new name, and the open branch of `20270101-specs-in-change-guidance` adds one with the old name. To switch, remove the lines about `.aidlc/knowledge` from the new test.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 8. Session ends after design — phase-end-turn
 
