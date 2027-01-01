@@ -13,6 +13,7 @@ import {
 } from "../reference-results.js";
 import { updateReferenceResults } from "../update-reference-results.js";
 import { KIND_OF, LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
+import { withoutStrayFiles } from "../../tools/src/__tests__/stray-files.js";
 import type { ResourceType } from "../../tools/src/types.js";
 
 const bundles: BundleName[] = ["sample-incident", "demo-incident"];
@@ -281,7 +282,7 @@ describe("stored results (20261227-attack-catalog/AC-26, 20261227-mapping-packs/
 /** Every file in a folder with its content. */
 function filesIn(folder: string): Record<string, string> {
   return Object.fromEntries(
-    readdirSync(folder, { recursive: true, encoding: "utf-8" })
+    withoutStrayFiles(readdirSync(folder, { recursive: true, encoding: "utf-8" }))
       .filter((f) => statSync(join(folder, f)).isFile())
       .sort()
       .map((f) => [f, readFileSync(join(folder, f), "utf-8")]),

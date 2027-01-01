@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
+import { withoutStrayFiles } from "./stray-files.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
@@ -126,9 +127,11 @@ describe("Claude Code investigation", () => {
 describe("supported hosts", () => {
   it(`has one adapter, for Claude Code (20261227-free-root-agent-instructions/AC-16)`, () => {
     // git ignores empty folders, so list files instead of folders.
-    const files = readdirSync(join(ROOT, "adapters"), { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => relative(join(ROOT, "adapters"), join(entry.parentPath, entry.name)));
+    const files = withoutStrayFiles(
+      readdirSync(join(ROOT, "adapters"), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(join(ROOT, "adapters"), join(entry.parentPath, entry.name))),
+    );
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((file) => !file.startsWith("claude-code/"))).toEqual([]);
   });
