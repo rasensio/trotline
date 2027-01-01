@@ -25,6 +25,36 @@ limit is stopped and fails. Do not give a test or its setup a shorter limit of i
 `npm test` finds one that is written as a number or as a constant of the same file, fails,
 and names the file and line.
 
+## Run the checks without a network
+
+This works on macOS only. Run `npm ci` first, because it downloads packages. Then copy this
+whole block. It tries a connection to an address, and runs the checks only if it was refused:
+
+```bash
+rules='(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))'
+
+sandbox-exec -p "$rules" node -e '
+  require("node:net").connect(443, "1.1.1.1")
+    .on("connect", () => { console.log("CONNECTED: the network is open"); process.exit(1); })
+    .on("error", (error) => { console.log(error.code); process.exit(error.code === "EPERM" ? 0 : 1); });
+' && sandbox-exec -p "$rules" sh -c 'npm run build && npm test'
+```
+
+- `EPERM` on the first line means that the rules refused the connection, and the checks start.
+- `CONNECTED` means that the network is open. The checks do not start, and a run under these
+  rules does not count.
+- Any other result, such as `ENETUNREACH` or `ETIMEDOUT`, does not show that the rules work.
+  The checks do not start.
+
+Do not use a name such as `example.com` for this check. A connection to a name can fail only
+because the name was not found, while connections to addresses still work.
+
+Names can still be looked up under these rules, so a test that only looks up a name passes.
+
 ## Code conventions
 
 - TypeScript with ES modules, 2-space indentation, and camelCase names.

@@ -47,3 +47,35 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 7. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` and this branch have every commit of `origin/main`.
+
+## 8. The task runs in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 9. No comment line in the code block — block-comment-line
+
+**Source:** `design.md`, "The new section"
+**Instruction:** "# 1. Try a connection to an address. 2. Only if it was refused, run the checks."
+**Decided:** moved this comment out of the code block, into the sentence above it.
+**Type:** deviation
+**Why:** pasted into an interactive `zsh`, the line printed `zsh: command not found: #`, so `EPERM` was not on the first line. The rules, the commands and the criteria are the same.
+
+## 10. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
