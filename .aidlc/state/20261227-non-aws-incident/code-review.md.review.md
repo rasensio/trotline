@@ -152,3 +152,72 @@ reviewer: aidlc-reviewer
   None of this proves the cause. Step 1 of the release plan requires a passing run after the merge.
 - **Suggestion:** Take the result of the run with a git repository. If the two tests pass, set this resolved with that result: no code change and no test is needed. If they fail, find the cause before the pull request is opened.
 - **Status:** resolved (3906a72, no change needed). In the same copy with a git repository, all 4,899 tests in 121 files pass. The two tests ask git, and the first copy had none
+
+## F15: Re-review, third pass: no vulnerability, and F2 and F11 hold [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (9d7403f to 32336bc); commits 319c587 and 5f90bcc
+- **Issue:** No vulnerability found. The whole change was read again from the merge base. `npm audit` reports 0 vulnerabilities on d3cc739, and no dependency changed since (brief).
+  - **Trust boundaries.** They are those of F1. The commits after 3906a72 add one assertion to a test, change one comment in the generator, re-wrap one sentence in `evaluation/README.md` and change lifecycle records. None touches a file path, a subprocess, a secret, a query, or input from outside. The diff holds no secret.
+  - **F2, confirmed (319c587).** The generator writes `Larkfield Mail` and `Larkfield CRM`, and the key does not name them. The test at `evaluation/__tests__/larkfield-incident.test.ts:183-187` holds the seven application names and cites `code-review F2`.
+  - **F11, confirmed (5f90bcc).** Lines 188 to 190 of the same test hold the five values of `asOrg`, `Larkfield Trading` included, and cite `code-review F11`. The assertion compares with a fixed list, so it cannot pass on an empty match, and a new operator name fails until somebody adds it. It passes on the log from before the fix too: it closes a hole in a test. Entry 4 of `unattended-stops.md` (line 39) names `Fileharbor` and says that a rename changes the key.
+  - **What F11 leaves, and I judge needs no change.** The list in the test is named `lookedUp`, and its comment says that a name is looked up before it is added. `Larkfield Mail` and `Larkfield Wiki` were not searched on their own, as the status of F11 says. The comment at `evaluation/generate-larkfield-incident.mjs:49-50` says this correctly: the names with Larkfield are the company's own. I have no web access and could not repeat any search.
+  - **Sampled.** Lines 84 to 125 of the log: addresses, network numbers, domains and IDs are of the reserved or made-up forms that the tests require.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: Re-review, third pass: F6 to F9, F13 and F14 hold, and the reasons of F4 and F5 stand [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (9d7403f to 32336bc); commits 319c587, 5f90bcc, 6da784c and 32336bc
+- **Issue:** The whole change was read again from the merge base. `npm run build` and `npm test` exit 0 on 32336bc, with 120 files and 4,719 tests (brief).
+  - **F6, F7, F8 and F9, confirmed (319c587).** Nothing changed them since F12. The test lines are now 459 to 465 (F6), 554 to 555 (F7) and 597 (F8).
+  - **F13, confirmed (5f90bcc).** I worked the numbers out again from `evaluation/score.ts:35-68` and the key. The gaps weigh 2, 2, 1 and 1. So a critical gap is 33 of 100, another one is 17, and 5 of 6 is 83, above 75. Entry 4 of `unattended-stops.md` (line 38) and the status of F5 now say this. `git log -S"a few points"` finds the old wording only in the two commits that wrote it and the one that removed it; it stays only as a quote in the Issue of F13. A correction of records, so no test can show it.
+  - **F14, confirmed.** The merge of 3906a72 with d182320 in a copy with a git repository: exit 0, 121 files, 4,899 tests (brief). No code changed, so the commit in the status is the one that was tested, not a fix.
+  - **The merge with today's `main`.** A copy of the merge with origin/main at 988fa5d had no conflict: exit 0, 123 files, 4,905 tests (brief). The branch was then at 6da784c, and 32336bc changes only `deployment-record.md`. Step 1 of the release plan says the same. I read what `main` changed in `README.md`, `docs/ARCHITECTURE.md` and `evaluation/README.md`: after the merge, no sentence of this change becomes untrue.
+  - **F4, the reason stands.** The statement in the key is true and is not scored, and entry 4 puts it to the person.
+  - **F5, the reason stands.** It now gives the real size of the effect. The choice is with the person.
+  - **The key is untouched.** `git log -- evaluation/answer-keys/larkfield-incident.json` has only b77e085, before 041f080. AC-9 and AC-10 hold, and "Changes to the key: none" stays true.
+  - **Tracing.** The hunks of 5f90bcc trace to F11 and F13. 6da784c moves one word up a line in the sentence that F9 corrected (T5) and changes no text. 32336bc and d3cc739 change lifecycle records only.
+  - **Not covered.** Linux was not run. I read 42 of the 638 log lines, not all.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: Each person who "forgot" a password had signed in with it earlier that day [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/generate-larkfield-incident.mjs:216-235 (`forgotten`), 181-186 (`workday`); evidence/larkfield-incident/okta-system-log.jsonl:104-124
+- **Issue:** `forgotten` is written apart from `workday`. All five people who forget a password (`clara.novak`, `hanna.brandt`, `jonas.weber`, `ruth.adeyemi`, `samir.patel`) are in `STAFF`, so each signs in with success on the same morning. The earlier session is not ended, and goes on after the reset.
+
+  In the log, `clara.novak` on 2026-12-07:
+  - 12:51 she signs in, and passes the factor check at 12:52, in one session.
+  - 13:20 she fails twice in a second session.
+  - 13:31 `ines.cabral` resets her password.
+  - 13:35 she signs in, in the second session.
+  - 13:36 the first session opens `Larkfield Mail`.
+
+  No criterion fails: AC-4 asks only for failed sign-ins and changes by an administrator. No score changes. The key does not depend on it, and the attacker's reset of `marcus.oyelaran` follows the same pattern, so it does not give the attack away. The risk is in the runs of the next backlog item. A careful agent can take one of these five for a second suspicious user, and the key does not name them as benign. The README of the bundle lists how the log differs from a real one, and does not list this.
+- **Suggestion:** The person who reads the key should know it; it can be accepted as it is. A cure in the generator changes the random numbers for every later record, so the whole log and perhaps the facts of the key would change (AC-10). I do not suggest that now. If the text is changed, one line under "How close it is to a real log" in `evidence/larkfield-incident/README.md` is enough. No test can show it: the tests cannot say what a real person would do.
+- **Status:** accepted-risk: no criterion, score or answer depends on it, and a cure would rewrite the log. Entry 4 of `unattended-stops.md` puts it to the person who reads the key, and the release plan names it
+
+## F18: No findings — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change; `.aidlc/guidance/secure-defaults.md`, `.aidlc/guidance/changing-or-removing-a-feature.md`, `.aidlc/guidance/lessons-digest.md`, `.aidlc/decisions/decision-register.md`, the style guide
+- **Issue:** Nothing new to report.
+  - **Decision register.** The change adds no dependency, service or one-way door, so ADR-0001 is not touched and no entry is needed.
+  - **Changing a feature.** `README.md`, `docs/ARCHITECTURE.md` and `evaluation/README.md` say four bundles, or "the three AWS bundles" where they mean the old ones (F9). The correction of F13 reached every copy in the records of this instance.
+  - **Style guide.** The new lines use 2 spaces and camelCase, with Node.js and Vitest.
+  - **Lessons digest.** It has no entries.
+  - **Not applicable.** The accessibility and API layers: no interface or API changes. There is no constitution.
+  - **Not run.** The project has no lint or docs check (brief).
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No pack installed [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** compliance
+- **Issue:** No pack installed. The brief says that no compliance pack is installed, so there is no check result to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
