@@ -1,7 +1,7 @@
 id: guidance-corrected-statement-in-step-one
 type: decision
 name: The removal guidance covers a corrected statement in step 1
-description: "removing-a-feature.md says in step 1, where the files are listed, to look for every
+description: "changing-or-removing-a-feature.md says in step 1, where the files are listed, to look for every
   other file that repeats a corrected statement. Step 2 was rejected: it starts from a finished
   list, so a copy that is not listed is never read."
 confidence: 0.9

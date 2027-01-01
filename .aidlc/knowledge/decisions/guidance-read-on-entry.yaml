@@ -1,7 +1,7 @@
 id: guidance-read-on-entry
 type: decision
 name: Every phase reads the guidance on changing a feature
-description: "The entry of removing-a-feature.md in .aidlc/guidance/index.yaml has no on_demand
+description: "The entry of changing-or-removing-a-feature.md in .aidlc/guidance/index.yaml has no on_demand
   field, so every phase reads the page on entry. A pointer in AGENTS.md was rejected: an agent would
   still have to decide to open the page."
 confidence: 0.9

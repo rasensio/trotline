@@ -1,5 +1,5 @@
 ---
-name: removing-a-feature
+name: changing-or-removing-a-feature
 description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected.
 ---
 # Removing or changing a feature

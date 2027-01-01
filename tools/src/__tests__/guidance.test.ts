@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
-const FILE = "removing-a-feature.md";
+const FILE = "changing-or-removing-a-feature.md";
 
 const read = (name: string) => readFileSync(join(ROOT, ".aidlc/guidance", name), "utf8");
 const oneLine = (text: string) => text.replace(/\s+/g, " ");
@@ -81,18 +81,30 @@ describe("the guidance for removing or changing a feature", () => {
   });
 
   // Holds before and after the page became always-read: only `on_demand` may differ.
-  it("keeps its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5)", () => {
+  it("keeps its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
     expect(entriesFor(FILE).map((entry) => entry.filter((line) => !line.startsWith("on_demand:")))).toEqual([
-      [`file: ${FILE}`, "name: removing-a-feature"],
+      [`file: ${FILE}`, "name: changing-or-removing-a-feature"],
     ]);
     expect(entriesFor("mermaid-diagrams.md")).toEqual([
       ["file: mermaid-diagrams.md", "name: mermaid-diagrams", "on_demand: true"],
     ]);
   });
 
-  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2)", () => {
+  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
     // Without `on_demand`, the always-read rule covers the page.
-    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature"]]);
+    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: changing-or-removing-a-feature"]]);
+  });
+
+  it("has its old name nowhere in use (20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3)", () => {
+    // The new name contains the old one.
+    const oldName = /(?<!changing-or-)removing-a-feature/;
+    const knowledge = join(ROOT, ".aidlc/knowledge");
+    const entries = readdirSync(knowledge, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".yaml"));
+    // Fails when the folder moves and the search would find nothing for that reason.
+    expect(entries).toContain(join("modules", "feature-removal-guidance.yaml"));
+    expect(entries.filter((file) => oldName.test(readFileSync(join(knowledge, file), "utf8")))).toEqual([]);
+    expect(read("index.yaml")).not.toMatch(oldName);
+    expect(existsSync(join(ROOT, ".aidlc/guidance/removing-a-feature.md"))).toBe(false);
   });
 
   it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5)", () => {
@@ -102,9 +114,9 @@ describe("the guidance for removing or changing a feature", () => {
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(450);
   });
 
-  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7)", () => {
+  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3)", () => {
     const frontMatter = read(FILE).match(/^---\n([\s\S]*?)\n---\n/)?.[1].split("\n");
-    expect(frontMatter).toContain("name: removing-a-feature");
+    expect(frontMatter).toContain("name: changing-or-removing-a-feature");
     expect(frontMatter).toContainEqual(
       expect.stringMatching(/^description: .*\bRead when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected\.$/),
     );
