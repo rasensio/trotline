@@ -428,6 +428,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/bundle-manifest.md](./docs/bundle-manifest.md): how to list your own files, and load OCSF events
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
+- [docs/ocsf-okta-mapping.md](./docs/ocsf-okta-mapping.md): how to load an Okta System Log, and how its
+  fields map to OCSF
 - [workflow/README.md](./workflow/README.md): the investigation workflow
 - [docs/workflow-safeguards.md](./docs/workflow-safeguards.md): every safeguard of the workflow, and
   where it is

@@ -151,6 +151,10 @@ A file that already holds OCSF events takes the same way, with two differences.
 version. `tools/src/backends/ocsf-shape.ts` writes the returned fields: one table says from which places
 of the event each field comes. It reaches no code for AWS, and a test checks that.
 
+An export of the Okta System Log is converted by its normalizer, as the AWS records are. Only a manifest can
+name such a file, because a record does not say which organization it is from.
+`tools/src/backends/okta-shape.ts` writes the returned fields.
+
 `evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
 `tools/src/backends/searched-sources.ts` has one entry for each kind of record in a source: its classes of event, the
 filters that these have, and how each filter compares. When a filter does not exist for a class, the
@@ -177,7 +181,7 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
-  When an OCSF file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
+  When an OCSF or Okta file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
   other files still answer. An AWS file that is there and cannot be loaded makes the tools that need
   it fail.
   `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
@@ -209,9 +213,13 @@ event can be counted and shown. The tools do so in `coverage`.
 its source. The original can hold secrets, which the tools hide in every answer: see
 [Hiding secrets](#hiding-secrets).
 
-The tests try the contract on made-up Okta records. That converter is test code, not
-support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
-AWS field becomes, and which answers changed with the conversion.
+The normalizer for the Okta System Log is the first for a product outside AWS. It is in
+`tools/src/okta/`: `event-types.ts` has the event types that are converted, and `system-log.ts` converts a
+record. The tests try the contract on its made-up records.
+
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each AWS field becomes, and which
+answers changed with the conversion. [ocsf-okta-mapping.md](./ocsf-okta-mapping.md) says the same of
+Okta fields, and which event types have a technique.
 
 ## Guidance for sources
 
