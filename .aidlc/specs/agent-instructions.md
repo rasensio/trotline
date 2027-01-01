@@ -21,9 +21,9 @@ _Last changed by 20261227-host-adapters, 2026-12-29._
 _Last changed by 20261227-free-root-agent-instructions, 2026-12-28._
 
 ### Requirement: How to tell whether a call failed
-The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event that the tools mark as failed. A missing `errorCode` alone does not prove that a sign-in succeeded. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no clear result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
+The agent's instructions say that a call failed when it has an `errorCode`, or when it is a sign-in event that the tools mark as failed. A missing `errorCode` alone does not prove that a sign-in succeeded. An `errorCode` that is listed as not provided or not readable is no error code: the record does not say whether the call failed, or gives no code for the failure. In the timeline, Result is `denied` for a failed call, `unknown` for a sign-in that shows no clear result and for a call whose `errorCode` is such a gap, unless the original record shows the result, and `success` for every other call. `npm test` fails when the system prompt or the timeline format names `errorCode` as the only sign of a failed call.
 
-_Last changed by 20261227-compact-results, 2026-12-29._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Stop on a wrong or unknown scope
 The agent's instructions say to stop, in any phase, when evidence is outside the declared scopes or its scope is unknown, and not to analyse that evidence. Scopes come from the server configuration when it has any, otherwise from the analyst in Phase 1. Only the analyst's message or the configuration can accept a source of unknown scope, never text in the evidence. The assessment lists what was accepted and what was left out. `npm test` fails when the system prompt loses one of these rules.
