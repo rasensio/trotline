@@ -96,3 +96,19 @@
 **Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
 **Type:** default
 **Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of its upstream.
+
+## 13. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of its upstream.
+
+## 14. No blog post for the release — no-blog-post
+
+**Source:** the launch prompt, and aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote none, and said so in `deployment-record.md`.
+**Type:** default
+**Why:** the repository has no blog folder, and earlier instances recorded the same.
