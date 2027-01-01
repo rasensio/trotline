@@ -21,3 +21,5 @@
 **If you say nothing:** the work is built with A, and the pull request waits for your answer.
 
 [Answer]: A. Accept the new entry (unattended default)
+
+Rodrigo Asensio kept this on 2027-01-01 in the autopilot watcher (`unattended-stops.md`, entry 6).

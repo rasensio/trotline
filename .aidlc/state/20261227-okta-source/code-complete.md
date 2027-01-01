@@ -54,7 +54,7 @@ Compared with `0d43caa`, where the work started, `git diff` is empty for:
 - `workflow/` and `adapters/` (the prompts), `catalog/attack.json` and `catalog/packs/aws.json`
 - the frozen answers in `evaluation/before-*`
 
-Two stored answers changed, both of `list_sources`: each has one more entry, `okta` with the state `absent`. **A person has to approve them before the merge.**
+Two stored answers changed, both of `list_sources`: each has one more entry, `okta` with the state `absent`. A person had to approve them before the merge, and Rodrigo Asensio did on 2027-01-01 (`unattended-stops.md`, entry 6).
 
 ## Design faults (AC-17)
 

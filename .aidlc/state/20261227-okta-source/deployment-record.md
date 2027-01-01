@@ -24,7 +24,7 @@ Whatever runs this instance does these, not the review session.
 1. Bring the branch up to date with `main`. When this plan was written, `main` was at `0d43caa`, where the branch started, so there was nothing to take in.
 2. Open the pull request from `feat/20261227-okta-source` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass.
-4. **Before the merge, a person approves the two changed stored answers,** in `evaluation/reference-results/`: `demo-incident/list_sources/all.json` and `sample-incident/list_sources/all.json`. Each has one more entry, `okta` with the state `absent`. This is the open question of `requirements-questions.md` (`unattended-stops.md`, entry 6).
+4. Check that the only changed stored answers are the two that were approved, in `evaluation/reference-results/`: `demo-incident/list_sources/all.json` and `sample-incident/list_sources/all.json`. Each has one more entry, `okta` with the state `absent`. Rodrigo Asensio approved this on 2027-01-01 in the autopilot watcher (`unattended-stops.md`, entry 6).
 5. Merge.
 6. At the close-out, run `aidlc spec fold 20261227-okta-source` and commit the result on `main`. It adds two requirements to `event-format` and one to `evidence-access`, and changes two in `event-format` and one in `technique-catalog`.
 
@@ -57,7 +57,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 | Dependencies pinned | done, by `package-lock.json`; unchanged here |
 | Dependency audit | 0 vulnerabilities, `test-results.md` |
 | Code review, security included | see `code-review.md` |
-| Questions to a person | one open: the two changed stored answers, step 4 |
+| Questions to a person | none open; the two changed stored answers were approved, step 4 |
 | Deferred tasks | none |
 
 ## Docs

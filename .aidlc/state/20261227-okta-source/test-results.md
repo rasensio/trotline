@@ -52,6 +52,6 @@ AC-22: build and tests pass with no network (see Results), package.json and pack
 - **A real export.** All records are made up from Okta's published description.
 - **Linux.** Only macOS was used. "Build and test" on the pull request will show it.
 
-## Still open
+## Answered since
 
-The two changed stored answers of `list_sources` need a person's approval before the merge (`unattended-stops.md`, entry 6).
+The two changed stored answers of `list_sources` needed a person's approval before the merge. Rodrigo Asensio gave it on 2027-01-01 in the autopilot watcher (`unattended-stops.md`, entry 6).
