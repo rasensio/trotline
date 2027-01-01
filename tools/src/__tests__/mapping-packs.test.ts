@@ -87,6 +87,14 @@ describe("the AWS pack", () => {
     expect(aws.entries.filter(({ formerTechnique }) => formerTechnique)).toHaveLength(15);
   });
 
+  it("keeps the number and order of the links, and their techniques and references (20261229-correct-aws-event-names/AC-7)", () => {
+    const pages = new Map(ttc.map(({ id, ttcUrl }) => [id, ttcUrl]));
+    const links = Object.entries(before).flatMap(([id, events]) => events.map(() => id));
+    expect(aws.entries.map(({ technique, formerTechnique, reference }) => ({ technique, formerTechnique, reference }))).toEqual(
+      links.map((id) => ({ technique: REPLACED[id] ?? id, formerTechnique: id in REPLACED ? id : undefined, reference: pages.get(id) })),
+    );
+  });
+
   it(`refers to the page that the link comes from, and has a reason of its own for each link (${ac(6)}, ${names(7)})`, () => {
     const pages = new Map(ttc.map(({ id, ttcUrl }) => [id, ttcUrl]));
     for (const { event, technique, formerTechnique, reference } of aws.entries) {

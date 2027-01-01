@@ -197,6 +197,18 @@ describe("a lookup by event", () => {
     });
   });
 
+  // signin:SwitchRole is left out, because a corrected link joins it. The test below has both of its techniques.
+  it("gives for each event whose name was not corrected the techniques it gave before (20261229-correct-aws-event-names/AC-8)", async () => {
+    const skipped = new Set([...Object.keys(CORRECTED), ...Object.values(CORRECTED)]);
+    const events = [...new Set(Object.values(eventsBefore).flat())].filter((event) => !skipped.has(event));
+    expect(events).toHaveLength(120);
+    const answers = await lookUp<EventAnswer>(events.map((event) => ({ event })));
+    answers.forEach(({ techniques }, i) => {
+      const ids = Object.keys(eventsBefore).filter((id) => eventsBefore[id].includes(events[i]));
+      expect(techniques.map(({ id }) => id), events[i]).toEqual(ids.map((id) => REPLACED[id] ?? id));
+    });
+  });
+
   it.each(Object.entries(CORRECTED))(`gives for the corrected name of %s what the old one gave, and nothing for the old one (${names(2)})`, async (old, event) => {
     const [now, before] = await lookUp<EventAnswer>([{ event }, { event: old }]);
     const ids = Object.keys(eventsBefore).filter((id) => eventsBefore[id].includes(old));
@@ -214,7 +226,7 @@ describe("a lookup by event", () => {
     expect(role.techniques.map(({ id }) => id)).toEqual(["T1199.A002", "T1538"]);
   });
 
-  it("does not depend on letter case or blanks", async () => {
+  it("does not depend on letter case or blanks (20261229-correct-aws-event-names/AC-9)", async () => {
     const [exact, written] = await lookUp<EventAnswer>([{ event: "cloudtrail:StopLogging" }, { event: " CloudTrail:stoplogging " }]);
     expect(written.techniques).toEqual(exact.techniques);
   });
