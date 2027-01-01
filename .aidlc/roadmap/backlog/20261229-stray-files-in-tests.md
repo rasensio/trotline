@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
+  - { status: backlog, at: 2027-01-01 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 38
 ---
 # Keep three tests from failing on a stray .DS_Store
 
@@ -47,7 +50,7 @@ All tests pass with a `.DS_Store` in any of these folders, and still fail for an
 
 ## Acceptance criteria
 
-- AC-1: Each of the three tests passes with a `.DS_Store` in its folder.
+- AC-1: Each of the three tests (`tools/src/__tests__/workflow-safeguards.test.ts`, `tools/src/__tests__/generated-prompts.test.ts` and `evaluation/__tests__/reference-results.test.ts`) passes with a `.DS_Store` in its folder.
 - AC-2: Each still fails when another unexpected file is there, such as a second adapter or a leftover result.
 
 ## Out of scope

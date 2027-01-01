@@ -1,0 +1,15 @@
+title: Made-up same link
+id: 00000000-0000-4000-8000-000000000002
+author: B. Author, C. Author
+license: MIT
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName: madeupcreate
+    errorCode: AccessDenied
+  condition: selection
+tags:
+  - attack.t1136.003

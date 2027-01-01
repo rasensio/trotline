@@ -1,0 +1,9 @@
+title: Made-up correlation
+id: 00000000-0000-4000-8000-000000000003
+author: A. Author
+correlation:
+  type: event_count
+  rules:
+    - made_up
+tags:
+  - attack.t1110

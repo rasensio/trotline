@@ -4,7 +4,8 @@
  *
  * attack.json holds the official ATT&CK techniques, ttc.json the AWS guidance, and the packs that
  * packs.ts names the links from events to techniques. lookup.ts answers questions from what this
- * returns. Nothing here checks a pack: the tests do, before it is merged.
+ * returns. Nothing here checks a pack: the tests do, before it is merged. A link that waits for its
+ * review is kept apart, so no lookup can use it.
  */
 
 import { readFileSync, existsSync } from "node:fs";
@@ -37,8 +38,10 @@ export interface LoadedCatalog {
   awsOnly: Map<string, Technique>;
   /** The other AWS entries, by the ID that is active today: T1685.002 -> the entry T1562.008. */
   awsByCurrentId: Map<string, Technique>;
-  /** By file name, in the order of packs.ts. */
+  /** By file name, in the order of packs.ts. Only with the entries in use. */
   packs: Map<string, MappingPack>;
+  /** By file name: the other entries. No lookup may use them. */
+  notReviewed: Map<string, MappingEntry[]>;
   /** By event, as `eventKey` writes it. Each technique once, in the order of the packs. */
   linksByEvent: Map<string, MappingEntry[]>;
   /** By current technique ID, then by source: the events as the packs write them. */
@@ -47,6 +50,10 @@ export interface LoadedCatalog {
 
 /** What two names of the same event have in common. */
 export const eventKey = (event: string) => event.trim().toLowerCase();
+
+/** Whether lookups may use a link. One from a Sigma rule needs `reviewed: true`. */
+export const isInUse = (entry: MappingEntry): boolean =>
+  entry.reviewed === true || (entry.reviewed === undefined && !("sigmaRules" in entry));
 
 /** The value of a key, which is added when it is missing. */
 function valueFor<K, V>(map: Map<K, V>, key: K, empty: V): V {
@@ -75,7 +82,13 @@ export function loadCatalog(): LoadedCatalog {
     else if (!deprecated.has(t.id)) awsOnly.set(t.id, t);
   }
 
-  const packs = new Map(PACKS.map((name) => [name, readData(`packs/${name}`) as MappingPack]));
+  const packs = new Map<string, MappingPack>();
+  const notReviewed = new Map<string, MappingEntry[]>();
+  for (const name of PACKS) {
+    const pack = readData(`packs/${name}`) as MappingPack;
+    packs.set(name, { ...pack, entries: pack.entries.filter(isInUse) });
+    notReviewed.set(name, pack.entries.filter((entry) => !isInUse(entry)));
+  }
   const linksByEvent = new Map<string, MappingEntry[]>();
   const eventsByTechnique = new Map<string, Map<string, string[]>>();
   for (const link of [...packs.values()].flatMap(({ entries }) => entries)) {
@@ -87,6 +100,6 @@ export function loadCatalog(): LoadedCatalog {
     valueFor(valueFor(eventsByTechnique, link.technique, new Map<string, string[]>()), link.source, []).push(link.event);
   }
 
-  cached = { attack, aws, active, revoked, deprecated, awsOnly, awsByCurrentId, packs, linksByEvent, eventsByTechnique };
+  cached = { attack, aws, active, revoked, deprecated, awsOnly, awsByCurrentId, packs, notReviewed, linksByEvent, eventsByTechnique };
   return cached;
 }

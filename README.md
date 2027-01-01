@@ -111,8 +111,10 @@ and prioritized remediation.
   [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
   agent or makes it stop.
 - **Technique catalog** (`catalog/`): all active techniques of MITRE ATT&CK Enterprise 20.2, with
-  replaced and deprecated IDs. Mapping packs in `catalog/packs/`, one per source, link events
-  to techniques. The AWS detection and mitigation guidance is in `catalog/ttc.json`. The AWS links and
+  replaced and deprecated IDs. Mapping packs in `catalog/packs/` link events to techniques. A source has
+  one, and can have a second one for links from Sigma rules. `npm run catalog:suggest` suggests such links
+  from rule files that you have, and none is used before a person
+  [reviewed it](./catalog/README.md#suggestions-from-sigma-rules). The AWS detection and mitigation guidance is in `catalog/ttc.json`. The AWS links and
   most of the guidance are from the public (TLP:CLEAR) Threat Technique Catalog for AWS.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are

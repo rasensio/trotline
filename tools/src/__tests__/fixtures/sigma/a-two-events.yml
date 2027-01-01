@@ -1,0 +1,17 @@
+title: Made-up two events
+id: 00000000-0000-4000-8000-000000000001
+status: test
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName:
+      - MadeUpCreate
+      - MadeUpAttach
+  condition: selection
+tags:
+  - attack.persistence
+  - attack.t1136.003
