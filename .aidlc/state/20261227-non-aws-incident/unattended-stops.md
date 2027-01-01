@@ -95,3 +95,11 @@
 **Type:** interpretation
 **Why:** the repository has no blog folder, and the deployment records of earlier instances say that this project does not write them.
 **Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 12. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed the review phase, committed, and ended the session. Nothing was pushed, merged or released. The decision in entry 4 stays open.
+**Type:** default
+**Why:** whatever runs the agent owns the pull request and the release.
