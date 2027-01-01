@@ -82,3 +82,11 @@
 **Decided:** completed the phase, moved the instance to review, committed and stopped. Review is not started.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 11. No blog post was written — release-blog-post
+
+**Source:** the launch prompt; `.aidlc/skills/aidlc-code-review.md`, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** no blog post. `deployment-record.md` says so under "Docs".
+**Type:** interpretation
+**Why:** this project has no blog post files, and no earlier release wrote one.
