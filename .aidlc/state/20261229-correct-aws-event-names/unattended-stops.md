@@ -23,6 +23,7 @@
 **Decided:** `s3:PutBucketLifecycleConfiguration` becomes `s3:PutBucketLifecycle`, and so does any other name that the full comparison finds wrong. To switch, put the old name back in the pack and take it out of the lists in the two tests.
 **Type:** interpretation
 **Why:** the item's table has eight names, but its success covers every event. The S3 documentation states the difference, and the sample incident has the recorded name. The old name then gives `noMapping`, which `requirements.md` lists as a risk.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 4. A name that cannot be confirmed stays in the pack — unconfirmed-names
 
@@ -31,6 +32,7 @@
 **Decided:** such a link keeps its name unless a source gives a better one, and the record lists it as not confirmed. No link is removed, also when CloudTrail may not record the event at all. To switch, remove the listed links from the pack.
 **Type:** interpretation
 **Why:** the item does not say what happens to these names. Keeping them loses nothing, and the item corrects names, not the choice of links.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 5. Session ends after requirements — phase-end-turn
 
@@ -55,6 +57,7 @@
 **Decided:** the first task merges `origin/main` into this branch, locally. The design phase did not do it. To switch, leave T1 out and do the work on `catalog/suggest.ts` and the spec delta once autopilot has brought the branch up to date.
 **Type:** interpretation
 **Why:** the rule keeps the release of this branch for autopilot, and a local commit on the instance branch releases nothing. Autopilot's own prompt for conflicts asks an agent to merge `origin/main` and also says "Do not push, merge or release". Without this step, two tests of the merged Sigma import fail later, and the spec delta cannot be folded.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 8. The workaround for the wrong names in catalog:suggest is removed — sigma-workaround
 
@@ -63,6 +66,7 @@
 **Decided:** `OTHER_NAMES` in `catalog/suggest.ts` goes, and two expectations in `sigma-suggest.test.ts` get the corrected name. To switch, keep the table and change only the two expectations.
 **Type:** interpretation
 **Why:** the requirements do not name this file, because it was merged after them. It exists only because of the wrong names, and its tests expect one of them. The command and its arguments stay as they are.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 9. What confirms a name, and what makes it wrong — name-evidence
 
@@ -71,6 +75,7 @@
 **Decided:** a statement that all calls of a service are recorded does not confirm a name. A name that AWS describes as recorded is not wrong because the public API is recorded under another one, so the `sso-directory` events of the console stay. To switch, change the results in the record and the list of corrected names.
 **Type:** interpretation
 **Why:** this is the strict reading of the criterion. Names that are not confirmed stay in the pack, so no lookup loses its answer.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 10. Session ends after design — phase-end-turn
 
@@ -79,3 +84,35 @@
 **Decided:** ended the session once the design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 11. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 12. All tasks in one session — task-agents-default
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session. Only the check of the sources (T3) went to a fresh agent, as its task says.
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the roadmap item names a mode.
+
+## 13. A call that a page only mentions is not confirmed — mentioned-calls
+
+**Source:** `design.md`, section 1, "What counts as a source"
+**Instruction:** "A sentence that a certain call is recorded, without showing its `eventName`"
+**Decided:** a list of recorded calls confirms a name, as for `bedrock:Converse`. A sentence such as "calls to DeleteCluster generate entries" does not, so `route53domains:RegisterDomain` and four others are not confirmed. To switch, change these rows and the numbers in `catalog/aws-event-names.md`.
+**Type:** interpretation
+**Why:** the line between the two is thin, and the check in T3 asked for one rule. No name in the pack depends on it, so every lookup stays the same.
+
+## 14. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
