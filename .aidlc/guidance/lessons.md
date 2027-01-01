@@ -316,3 +316,13 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A guidance page was made always-read so that agents see it when they write requirements, and the test proved only that the index says so. In 31 earlier items, all requirements sessions had read the two pages that the skill or the rule names, but only 3 and 7 had read two others that stand in the index alone. The page that was changed also stands only there. Searching the session transcripts for text of each page showed it. A name that fits the page better is queued as `20261229-name-for-change-guidance`. [guidance: .aidlc/guidance/index.yaml] — from 20261229-read-change-guidance-early, 2026-12-29
   repeats: "The guidance that asks for a full list of such files existed, but the requirements and the design do not mention it." — from 20261227-attack-catalog, 2026-12-29
+
+## 20261227-sigma-import — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A command that reads files from outside had a limit for each part of one rule, and testing had added another. A rule of 21 KB could still use all memory, because lists grew each time two parts were joined. After that was fixed, three files with many rules at the limits still gave more text than Node can write, because nothing limited the whole run. Asking what one rule, one file and one run can cost at most found both. [test: tools/src/__tests__/sigma-suggest.test.ts] — from 20261227-sigma-import, 2027-01-01
+  repeats: "A limit on the length of one value from a log did not limit the list that holds it: 20 values just under the limit could still make every answer too long to read." — from 20261227-typed-scopes, 2026-12-28
+- A design named half a second as the largest cost of reading a file at the size limit, from the files it had tried. A file of that size with 32,000 keys took 12.7 seconds, because the parser compares each key with all others. Trying a file with as many items of one kind as fit showed it. [test: tools/src/__tests__/sigma-files.test.ts] — from 20261227-sigma-import, 2027-01-01
+  repeats: "The number of records an answer may hold was chosen by measuring runs of neighbouring records, and the longest fitted." — from 20261227-evidence-honesty, 2026-12-28
+- A guide told users how to add a second data file, and four tests failed for whoever did so correctly. Two stated that the change itself adds no such file, and two older ones compared all data with stored answers. All tests passed, because the repository had no second file. Following the guide's steps in a copy showed it. The corrected tests allow such a file, but no test follows all the steps. [observation] — from 20261227-sigma-import, 2027-01-01

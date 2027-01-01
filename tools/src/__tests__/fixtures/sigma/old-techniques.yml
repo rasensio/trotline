@@ -1,0 +1,17 @@
+title: Made-up old techniques
+id: 00000000-0000-4000-8000-000000000007
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: ec2.amazonaws.com
+    eventName: MadeUpStop
+  condition: selection
+tags:
+  - attack.t1562.008
+  - attack.t1108
+  - attack.t9999
+  - attack.t1496.a007
+  - attack.t1489

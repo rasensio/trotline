@@ -1,14 +1,16 @@
 id: technique-catalog
 type: module
 name: Technique catalog
-description: catalog/attack.json (ATT&CK Enterprise 20.2, generated), catalog/ttc.json (AWS guidance
-  and the 32 techniques that are not in ATT&CK) and the mapping packs in catalog/packs/ (links from
-  events to techniques, one file per source, listed in packs.ts), joined by load.ts. lookup.ts gives
-  all answers of catalog_lookup and catalog:list, turns revoked IDs into current ones, labels the 32
-  as extension and gives noMapping for an event without a link.
+description: "catalog/attack.json (ATT&CK Enterprise 20.2, generated), catalog/ttc.json (AWS
+  guidance and the 32 techniques that are not in ATT&CK) and the mapping packs in catalog/packs/
+  (links from events to techniques, one file per source and at most a second one for its links from
+  Sigma rules, listed in packs.ts), joined by load.ts. load.ts leaves out every link from a Sigma
+  rule that is not marked reviewed: true, and keeps those in notReviewed. lookup.ts gives all
+  answers of catalog_lookup and catalog:list, turns revoked IDs into current ones, labels the 32 as
+  extension and gives noMapping for an event without a link."
 confidence: 0.9
 source: catalog/lookup.ts
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-29T20:51:55.522Z
+lastVerified: 2026-12-29T22:15:25.415Z
 metadata: {}

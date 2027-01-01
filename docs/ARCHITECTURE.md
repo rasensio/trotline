@@ -41,11 +41,13 @@ not the foundation.
   folder of exported evidence, set in the environment.
 - **Catalog** (`catalog/`) holds the techniques of MITRE ATT&CK Enterprise 20.2 in `attack.json`,
   and the AWS guidance in `ttc.json`. The links from events to techniques are in mapping packs in
-  `catalog/packs/`, one per source, and `catalog/packs.ts` lists the packs to load. A new source needs
+  `catalog/packs/`, and `catalog/packs.ts` lists the packs to load. A source has one pack, and can have a
+  second one for its links from Sigma rules. `npm run catalog:suggest` suggests such links from local rule
+  files, and `catalog/load.ts` leaves each one out until a person marked it as reviewed. A new source needs
   its pack and one line there. `npm test` checks every pack. `catalog/load.ts` joins all of this by
   technique ID, and `catalog/lookup.ts` answers from it and turns a replaced ID into the current one.
-  `npm run catalog:update` rebuilds `attack.json`. A maintainer runs it by hand, and the server cannot
-  start it.
+  `npm run catalog:update` rebuilds `attack.json`. A person runs these two commands by hand, and the server
+  cannot start them.
 - **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
   Claude Code.
 

@@ -78,6 +78,22 @@ export interface MappingEntry {
   reference: string;
   /** Only when the reference names an ID that ATT&CK replaced by `technique`. */
   formerTechnique?: string;
+  /** `false` until a person reviewed the link. Needed only with `sigmaRules`. */
+  reviewed?: boolean;
+  /** The Sigma rules that the link was suggested from. */
+  sigmaRules?: SigmaSource[];
+}
+
+/** A Sigma rule that a link was suggested from. What the rule does not state is "not stated". */
+export interface SigmaSource {
+  id: string;
+  title: string;
+  author: string;
+  license: string;
+  /** The address of the rule, or its ID. */
+  reference: string;
+  /** What the reviewer has to know about how the rule selects the event. */
+  notes?: string[];
 }
 
 export interface MappingPack {

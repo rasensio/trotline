@@ -1,0 +1,13 @@
+title: Made-up revoked technique
+id: 00000000-0000-4000-8000-000000000008
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: ec2.amazonaws.com
+    eventName: MadeUpStart
+  condition: selection
+tags:
+  - attack.t1562.008

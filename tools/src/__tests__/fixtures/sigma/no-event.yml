@@ -1,0 +1,13 @@
+title: Made-up pattern
+id: 00000000-0000-4000-8000-000000000005
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName: MadeUp*
+  condition: selection
+tags:
+  - attack.t1078
