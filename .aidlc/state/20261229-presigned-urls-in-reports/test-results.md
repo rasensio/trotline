@@ -1,6 +1,6 @@
 # Test results: fail a report that shows a presigned URL
 
-All criteria are covered, and the build and all 3,891 tests in 101 files pass on macOS. `npm audit` finds no vulnerabilities, and the change adds no package.
+All criteria are covered. At the end of testing, the build and all 3,891 tests in 101 files passed on macOS; `code-review.md` has the results for the final code. `npm audit` finds no vulnerabilities, and the change adds no package.
 
 ## What was tested
 

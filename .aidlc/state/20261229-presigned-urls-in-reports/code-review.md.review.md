@@ -2,9 +2,9 @@
 artifact: code-review.md
 reviewer: aidlc-reviewer
 instance: 20261229-presigned-urls-in-reports
-pass: 1
+pass: 2
 base: main (merge base 2a99dfa)
-head: 57636eb
+head: 4ff99dc (code as of ad5dd35)
 ---
 
 # Code review findings: 20261229-presigned-urls-in-reports
@@ -20,6 +20,17 @@ verify receipt (`verify.command` is not set). No compliance pack is installed.
 
 The reviewer cannot run code. Every statement below about what a text gives is read from the source,
 not tried.
+
+**Second pass (re-review).** The whole change was read again from the merge base with
+`git diff main...HEAD`, and the fixes on their own with `git diff 57636eb ad5dd35`. After ad5dd35 only
+this file changed (`git diff ad5dd35 HEAD`). Read in full for this pass: `evaluation/secrets.ts`,
+`tools/src/secrets/hide.ts`, `tools/src/__tests__/search-growth.ts`, `evaluation/__tests__/scorer-docs.test.ts`,
+`vitest.config.ts`, `package.json`, `AGENTS.md`, the records of this instance, the three decision entries
+that cover the change, `removing-a-feature.md` and `secure-defaults.md`. Check results from the brief, all on
+ad5dd35f5386262e3d55beaed3be4778c3a9a807, macOS, Node 24.15.0: `npm run build` exit 0, `npx tsc --noEmit`
+exit 0, `npm test` exit 0 with 101 files and 3,909 of 3,909 tests, `npm audit` 0 vulnerabilities. Not run:
+lint and a docs check (the project has neither), Linux with Node 22, and a verify receipt. No compliance
+pack is installed. Blocks F1 to F7 are the first pass, in place with their statuses. F8 to F13 are this pass.
 
 ## F1: Trust boundaries checked, no vulnerability found [info] [resolved]
 - **Lens:** security
@@ -97,5 +108,78 @@ not tried.
 - **Severity:** info
 - **Section:** none
 - **Issue:** No pack installed. The brief says that `aidlc compliance list` shows none, so no control was applied and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: Re-review — the fix of F1 is confirmed, and the fixes open no new boundary [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** evaluation/secrets.ts:37-65, evaluation/score.ts:209-212, evaluation/__tests__/report-secrets.test.ts:160-164
+- **Issue:** Nothing to fix. What was checked in this pass:
+  - **F1 is fixed by ad5dd35.** `URL_VALUE` now repeats its group at most 100,000 times (`secrets.ts:43`), so the places that V8 keeps for the repeat have an upper limit. The test "is found behind a value of 50 million characters" cites `code-review F1`. It fails with `evaluation/secrets.ts` of 57636eb (brief: 14 of 490 fail there, this test among them) and passes on ad5dd35 (`npm test`, exit 0). By hand on 50 MB: no error, 895 ms at most (brief).
+  - **The limit hides no usable value.** One group takes a whole run of letters and digits, so a real token uses a few dozen repeats. Only text with more than 100,000 encoded bytes or escaped slashes in one value is cut, and the search then goes on behind the name.
+  - **The time still grows in step with the length.** A value that is read a second time has fewer than 32 characters without its encoded bytes and backslashes, so it holds at most two more names. Any part of the text is therefore read at most three times, with or without the limit. A run of backslashes without a slash ends the value after one pass over it. The three new growth tests passed (`npm test`, ad5dd35, exit 0).
+  - **No report text becomes a pattern, and the result quotes nothing more.** `showsPresignedValue` still returns only true or false. `score.ts` is not in the diff.
+  - **Secrets in the diff.** None found. The values in the new tests come from `secret-examples.ts` or are put together from made-up parts.
+  - **The time limit of the new 51-million-character test.** `vitest.config.ts` allows 120 seconds for a test, and the test sets no limit of its own, as `AGENTS.md` asks.
+  - **File paths, subprocess, network, sign-in, deserialization, packages.** Not touched. `npm audit`: 0 vulnerabilities (ad5dd35).
+  - Unconfirmed: the change, with the limit of 100,000 and the 51-million-character test, passes on Linux with Node 22. Nothing read needs a newer Node. "Build and test" on the pull request (`npm run build`, `npm test`) settles it, as step 3 of the release plan says.
+  - Unconfirmed: one unbroken run of 50 MB of letters after a name raises no error. The three forms tried by hand all have encoded bytes or backslashes. The patterns of `kinds.ts` read such runs in the same way and are not new. `showsSecret` on `X-Amz-Signature=` with 50 MB of `a` settles it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: Re-review — F2 and F3 are confirmed, F4 is rightly accepted, and every fix hunk traces [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** evaluation/secrets.ts:38-43, evaluation/__tests__/report-secrets.test.ts:141-158 and :220-229, evaluation/__tests__/unchanged-scores.test.ts:148-150
+- **Issue:** Nothing to fix. What was checked:
+  - **F2 is fixed by ad5dd35.** `BEFORE_VALUE` passes `[` behind the sign, and `URL_VALUE` reads `\/` with any number of backslashes, which also covers JSON inside JSON. The 12 list cases sit under the comment `// code-review F2`, and the test for escaped slashes cites it by name. All 13 fail with `secrets.ts` of 57636eb (brief). The placeholders `[token]` and the two markers, after both names, still do not count: those cases are in the AC-3 table and passed.
+  - **One limit of the F2 fix.** A list whose value stands on the line after `[`, as indented JSON writes it, is not counted, because `BEFORE_VALUE` passes no line break. `hideInText` hides it. The README names this case with "on the next line" and says to check by hand, so it is not a finding.
+  - **F3 is fixed by ad5dd35.** The test now writes the URL where the result quotes the report, expects a reason of kind "stated", the miss, and no eight characters of either value in the result. With the guard of `score.ts:211` switched off, exactly the two AC-11 tests fail (brief). The sentence in `test-results.md` is corrected in the same commit.
+  - **F4, `accepted-risk`, is sound.** It is minor, the sentence is true for the code, and `requirements.md` allows it ("It may name presigned URLs"). The lines that ad5dd35 added to the same hunk trace to F5.
+  - **Criteria.** AC-1 to AC-11 each have a test that cites them. With `secrets.ts` of 2a99dfa, 105 of 490 tests of `report-secrets.test.ts` fail (brief), so AC-5 holds. The counts agree: 90, plus the changed AC-11 test, plus the 14 of this review; and 3,891 plus 18 new tests gives 3,909.
+  - **Tracing of ad5dd35.** `secrets.ts` traces to F1 and F2. In `report-secrets.test.ts`, the list cases, the escaped-slash test and the 50-million test trace to F2 and F1, and the changed AC-11 test to F3. The three growth tests cover the new forms of F1 and F2 under AC-7. The README hunk and the new test in `scorer-docs.test.ts` trace to F5. The changes to `code-complete.md`, `design.md`, `test-results.md` and `deployment-record.md` repeat the fixes, as step 4 of the skill asks. No hunk is untraced.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: A token whose `+`, `/` or `=` JSON wrote as `\u002B`, `\u002F` or `\u003D` is not counted [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/secrets.ts:43 (`URL_VALUE`), requirements.md AC-2
+- **Issue:** The fix of F2 reads `\/`, but no other escape. Read from the code: in `URL_VALUE` a backslash must be followed by `/`, so the value ends at `\u002B`. When that stands before character 32 of the token, nothing is counted, and the rest of the token is not tried. The JSON writer of .NET (`System.Text.Json`) writes `+` this way by default, and a token is base64, so it often holds a `+` early. A signature is hexadecimal and is not affected. `hideInText` hides the token, because it decodes `\u` escapes (`hide.ts:208`). No report is known to show this form, and the README says only "found only right after their names", so this is minor. It is the same kind of gap as F2, in a form that F2 did not name.
+- **Suggestion:** Mark this `accepted-risk`, with the reason that a report rarely copies JSON with these escapes and that the tool server hides the value before the agent reads it. Or add `\\+u00(?:2[BbFf]|3[Dd])` as a fourth part of the group, take it out in `written` as the backslashes are, and add one case to the escaped-slash test and one growth test.
+- **Status:** open
+
+## F11: Re-review — F5 is confirmed, and the project rules hold for the fixes [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** evaluation/README.md:86-91, evaluation/__tests__/scorer-docs.test.ts:66-73, AGENTS.md, .aidlc/knowledge/decisions/, .aidlc/context/style-guide.md
+- **Issue:** Nothing to fix. What was checked:
+  - **F5 is fixed by ad5dd35.** Item 3 of "The four dimensions" now says that the two values are found only right after their names, and tells the reader to check the next cell of a table, the next line, and a URL that is percent-encoded as a whole. These are the forms that the suggestion named, and each is true for the code as read. The fix puts them in another section than the suggestion did, so AC-6 and its test keep their wording. That meets step 1 of `removing-a-feature.md`: the README no longer claims more than the scorer does. The new test cites `code-review F5`. The four phrases are not in the README of 57636eb, so it fails there; this is read, not run.
+  - **Copies of the corrected claims.** `deployment-record.md`, `design.md`, `test-results.md` and `code-complete.md` were corrected in the same commit. No other tracked text repeats the old claims. The two that remain are in F12.
+  - **`AGENTS.md` and `secret-search-growth-check`.** The three new time tests use `expectSteadySearch`. No new test compares a time with a number or sets a limit of its own.
+  - **`scorer-uses-the-shared-secret-kinds`.** The two names are still defined only in `kinds.ts`. **`presigned-values-found-by-form`** still agrees with the code: 32 characters and a digit.
+  - **Style guide.** 2-space indentation, camelCase names, constants in capitals.
+  - **Always-read layers.** `secure-defaults.md`: see F8. `accessibility.md` and `api-conventions.md` do not apply. `lessons-digest.md` has no entries. There is no constitution.
+  - **The update with `main`.** As in F6: the 3,909 tests and the `npm audit` result describe the branch before step 1 of the release plan, and the plan now asks for `npm ci`, the build, the tests and `npm audit` after the update.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: Two records send the reader to `code-review.md` for the final results, and two sentences in the records are out of date [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** test-results.md:3 and :53, deployment-record.md:41, design.md:108
+- **Issue:** `.aidlc/guidance/removing-a-feature.md`, step 1: "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it." Three points, none in shipped code:
+  - `test-results.md:53` says "The results for the final code are in `code-review.md`", and the checklist of `deployment-record.md:41` gives `code-review.md` as the source for "Build and tests, macOS". Step 8 of the skill lists what that file holds, and the check results are not on the list. If they are left out, both records point to nothing.
+  - `test-results.md:3` still opens with "all 3,891 tests in 101 files pass". That was true at the end of testing. The count on ad5dd35 is 3,909.
+  - `design.md:108` says of its decisions "none goes to the decision register". The change adds `.aidlc/knowledge/decisions/presigned-values-found-by-form.yaml`, whose source is this design. The first pass read both and did not name the difference.
+- **Suggestion:** When `code-review.md` is written, put the check results of this pass in it: each command, the commit ad5dd35, the exit code, 101 files and 3,909 tests, `npm audit`, and what was not run. In the same commit, which touches only the state directory, add "at the end of testing" to `test-results.md:3` and correct the sentence of `design.md:108`. Then set this to `resolved` with that commit; it is a change to records only, so no test can show it. Or mark the last two points `accepted-risk`.
+- **Status:** open
+
+## F13: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack installed. The brief says so again for this pass, so no control was applied and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open

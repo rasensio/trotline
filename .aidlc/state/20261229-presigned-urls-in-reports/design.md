@@ -105,7 +105,7 @@ New tests cite `20261229-presigned-urls-in-reports/AC-n`.
 3. **The form of the value decides, with 32 characters as the least.** A signature always has 64 and a token has hundreds, so a shorter value opens no file. Alternative: any value that is no known placeholder, as for the other kinds. Then "`X-Amz-Signature:` 64 hex characters" fails a report because of its digits. The cost: a shortened value of 32 characters or more still counts. That is the safe side of a critical check.
 4. **A URL that is percent-encoded as a whole is not covered.** The requirements allow it only if it costs nothing. It does: the `&` after a value is then `%26`, so the value and the next field run together, and `REDACTED%26response%3D200…` starts to look like a value.
 
-None of these is project-wide, so none goes to the decision register.
+None of these is project-wide, so none became an architecture decision record. Decisions 1 and 3 are in the knowledge entry `presigned-values-found-by-form`.
 
 ## Non-functional requirements
 
