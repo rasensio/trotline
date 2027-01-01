@@ -21,7 +21,7 @@ services, and changes to a stated constraint. Smaller decisions stay in the know
 
 | ADR | Title | Status | Door |
 |-----|-------|--------|------|
-| ADR-0001 | Read YAML with the package `yaml` | Proposed | two-way |
+| ADR-0001 | Read YAML with the package `yaml` | Accepted | two-way |
 
 ## Entry skeleton
 

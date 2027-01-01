@@ -15,6 +15,7 @@
 **Decided:** the command suggests entries from rules for AWS CloudTrail. A rule for another log is listed as skipped with that reason.
 **Type:** interpretation
 **Why:** each log names its events in its own fields, and CloudTrail is the only source with a mapping pack. The name that Okta events will have is decided in `20261227-okta-source`. To switch, add the fields of another log to the importer and change AC-4 and AC-10.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 3. A revoked technique is skipped, not replaced — revoked-is-skipped
 
@@ -23,6 +24,7 @@
 **Decided:** the revoked technique gives no suggestion, and the list names its replacement. Other valid techniques of the same rule are still suggested.
 **Type:** interpretation
 **Why:** the item says skipped. Dropping the whole rule would lose links that are valid. To switch, skip the whole rule, or suggest the replacement with `formerTechnique`, and change AC-9.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 4. A missing licence is reported, not assumed — licence-not-assumed
 
@@ -31,6 +33,7 @@
 **Decided:** the licence comes from the rule, or from an option in which the user names the licence of the rule set. Without both, the entry says that it is not stated, and `npm test` refuses such an entry in `catalog/`.
 **Type:** interpretation
 **Why:** the field is optional in Sigma, and the public rules that were read do not have it. Assuming DRL 1.1 would put a false licence on a private rule. To switch, use DRL 1.1 as the default and change AC-3.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 5. The reviewer writes the reason — reviewer-writes-reason
 
@@ -39,6 +42,7 @@
 **Decided:** the importer leaves the reason empty. The tests refuse an entry that is marked as reviewed and has no reason.
 **Type:** interpretation
 **Why:** a reason made from the rule's title would describe the rule and not the event, and could be approved unread. To switch, fill in the title and change AC-6 and AC-20.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 6. Links from Sigma rules may have their own pack — second-pack-for-sigma
 
@@ -47,6 +51,7 @@
 **Decided:** a source can have a second pack for its links from Sigma rules. The tests refuse a link that is in two packs. The sentence and the test that holds it change.
 **Type:** interpretation
 **Why:** a pack has one licence, and `packs/aws.json` is MIT-0 and is compared link by link with a stored copy. The sentence was there because a repeated link would be listed twice, which the new check prevents. To switch, have reviewers copy entries into the source's pack, and drop AC-22.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 7. Attribution is checked, and NOTICE gets no entry now — notice-checked-not-written
 
@@ -55,6 +60,7 @@
 **Decided:** nothing from Sigma is bundled, so `NOTICE` does not change. A check in `npm test` fails when a pack with Sigma content is added without its notice.
 **Type:** interpretation
 **Why:** a notice for content that is not there would be false, and the check keeps the criterion true later. To switch, add a general paragraph to `NOTICE` now.
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 8. The session ends after requirements — phase-end-turn
 
@@ -71,6 +77,7 @@
 **Decided:** the command is designed with the package `yaml` 2.9.1 as a development dependency. ADR-0001 in `.aidlc/decisions/decision-register.md` is Proposed, and the question is in `design-questions.md`.
 **Type:** open-question
 **Why:** the requirements allow one YAML parser, and only the owner accepts a new dependency. To switch, replace the parser in `catalog/sigma-files.ts`, the only file that imports it, and remove the package.
+**Review:** kept 2027-01-01 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 10. Several services with several events give every pair — every-pair-with-note
 
@@ -79,6 +86,7 @@
 **Decided:** a rule that names several services and several events gives an entry for each pair, with a note that the reviewer has to check whether the service has the event.
 **Type:** interpretation
 **Why:** the rule matches each pair, but some may not exist. Nothing is used before a person reviewed it. To switch, skip such rules with the reason "no exact event name".
+**Review:** kept 2026-12-30 (kept by the autopilot watcher, not a person)
 
 ## 11. The session ends after design — phase-end-turn
 
