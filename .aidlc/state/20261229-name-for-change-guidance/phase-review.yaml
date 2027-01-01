@@ -1,12 +1,12 @@
 artifacts:
   - name: code-review.md
-    status: not-started
-completed_at: null
-completed_by: null
+    status: complete
+completed_at: 2027-01-01T20:05:27.744Z
+completed_by: ebcb889d-5bd0-41f9-b3b3-e2f61d7cac04
 entered_at: 2027-01-01T19:58:09.905Z
 metrics:
-  elapsed_seconds: 0
+  elapsed_seconds: 438
 owner: null
 phase: review
 skip_reason: null
-status: in-progress
+status: complete
