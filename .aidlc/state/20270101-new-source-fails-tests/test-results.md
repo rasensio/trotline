@@ -60,6 +60,20 @@ AC-10: git diff from 9e0a5c2 is empty for evidence/, evaluation/reference-result
 - If `npm test` is stopped at its limit or by hand, `new-source.test.ts` cannot remove its copies. They stay in the temporary folder of the system. They hold the files that git has and new ones that it does not ignore, but no `.env` file and no new file under `evidence/`. (Corrected in review. When this was tested, the copies also held files that git ignores.)
 - The sentence in `evaluation/README.md` about when to run `npm run reference:update` did not name a new source. No criterion covers it. The review phase corrected it.
 
+## Linux after the review fixes
+
+Run in review, in the Docker image `node:22-bookworm`. The code is that of `e63d90b`.
+
+| Run | Result |
+|---|---|
+| 12 processors, as root, load average of the laptop about 47 | **1 failed**, 4,640 passed, 11 skipped (10 of them because of root), 75 seconds. The type check passes |
+| 4 processors, three full runs | 4,651 passed, 1 skipped, each time. 84, 92 and 107 seconds |
+| The same without `new-source.test.ts`, in turn with the others | 4,647 passed, 1 skipped, each time. 41, 64 and 45 seconds |
+| `hide-json.test.ts` alone, five times | 226 passed, each time |
+
+- **The failure** is in `hide-json.test.ts`, which this branch does not change. It compares processor times: 410 ms where at most 320 ms were allowed. It did not come back in the other runs. The likely cause is other work on the laptop, but that is not proven.
+- **The new test makes `npm test` about 40 to 60 seconds longer on four processors.** The limit is seven minutes.
+
 ## System diagram
 
 Not applicable: this instance drew no `architecture-diagram.md`.
