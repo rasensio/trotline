@@ -356,3 +356,10 @@ Drafted by the agent from the record; not reviewed by a person.
 - While a correction of wrong names was being prepared, another item was merged that worked around the same wrong names, and its tests expected one of them. The requirements did not list that file, because it did not exist on `main` when they were written. Reading the new `main` at the start of the design found it, and the workaround was removed with its cause. Its tests now expect the right name. [test: tools/src/__tests__/sigma-suggest.test.ts] — from 20261229-correct-aws-event-names, 2027-01-01
   repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
 - 130 names were judged by a written rule for what counts as evidence. Rows that rested on the same sentence of a page got different results without a reason, and an exception that the design had made was missing from the rule. The test compared counts and links, so it passed. Comparing rows that rest on the same kind of evidence found both. [observation] — from 20261229-correct-aws-event-names, 2027-01-01
+
+## 20270101-specs-in-change-guidance — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A criterion said that the description of a page stays as it is, and the records named an existing test as its proof. The test read only the second of two sentences, so a change to the first would have passed. Comparing what the test's pattern matches with every part of the criterion showed it. The records now say what the test reads, and the first sentence was checked in the diff. [check: aidlc-code-review] — from 20270101-specs-in-change-guidance, 2027-01-01
+  repeats: "A design said that an existing test already covered one criterion, and the task that named the criterion was closed without a test for it." — from 20261227-read-only-and-injection-tests, 2026-12-29
