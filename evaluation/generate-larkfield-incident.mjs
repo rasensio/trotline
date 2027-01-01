@@ -46,7 +46,8 @@ const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
 const chrome = (system, version) => `${system} Chrome/${version}.0 Safari/537.36`;
 const firefox = (version) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:${version}.0) Gecko/20100101 Firefox/${version}.0`;
-const MAIL = "Mailwright", WIKI = "Larkfield Wiki", FILES = "Fileharbor", CRM = "Orchard CRM", DESK = "Deskbell Tickets", ROOMS = "Roomkeeper", PAYROLL = "Ledgerline Payroll";
+// A web search on 2027-01-01 found no product with one of these names, apart from an empty project named Fileharbor.
+const MAIL = "Larkfield Mail", WIKI = "Larkfield Wiki", FILES = "Fileharbor", CRM = "Larkfield CRM", DESK = "Deskbell Tickets", ROOMS = "Roomkeeper", PAYROLL = "Ledgerline Payroll";
 
 const appIds = Object.fromEntries([MAIL, WIKI, FILES, CRM, DESK, ROOMS, PAYROLL, "Okta Admin Console"].map((name) => [name, `app-larkfield-${hex(8)}`]));
 const person = (login, agent, apps, athome) => ({

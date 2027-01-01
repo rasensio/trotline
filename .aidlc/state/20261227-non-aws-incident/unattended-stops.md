@@ -33,7 +33,9 @@
 **Decided:** option A: the pull request waits until a person has read the key.
 **Type:** open-question
 **Why:** it holds only the merge and is easy to undo. The next item in the backlog runs the agent on this incident, so a later check could come too late. To switch, answer the question with B or C.
-**Check:** Once the pull request is open, open `/Users/rodrigo/projects/trotline-20261227-non-aws-incident/evaluation/answer-keys/larkfield-incident.json` in an editor (no sign-in is needed; the same file is under "Files changed" in the pull request) and read the attacker, the innocent user, the techniques, the severity and the gaps, with the story in `/Users/rodrigo/projects/trotline-20261227-non-aws-incident/evidence/larkfield-incident/README.md` beside it. Pass: you agree with each answer, and the case does not look too easy to you; otherwise say which entry is wrong or what gives the answer away.
+**Check:** Once the pull request is open, open `/Users/rodrigo/projects/trotline-20261227-non-aws-incident/evaluation/answer-keys/larkfield-incident.json` in an editor (no sign-in is needed; the same file is under "Files changed" in the pull request) and read the attacker, the innocent user, the techniques, the severity and the gaps, with the story in `/Users/rodrigo/projects/trotline-20261227-non-aws-incident/evidence/larkfield-incident/README.md` beside it. Pass: you agree with each answer, and the case does not look too easy to you; otherwise say which entry is wrong or what gives the answer away. The code review found no wrong answer, and left two small points in the key for you, because a change to the key after the evidence should be a person's choice:
+- **The reason why `tomas.lindqvist` is innocent** (`mustNotFlagAsMalicious`) gives two facts that are also true of the attack: known applications, and a session with a passed factor check. The other facts do tell them apart: the office, the same browser, and the new factor used in the office. The reason is not scored. Pass: you can leave it so.
+- **Some words that earn a gap are loose** (`visibilityGaps`, `keywords`): "not recognized", "second password reset", "whose password" and "application logs". A report can use them without naming the gap, and get a few points too many. Pass: you can live with that; otherwise say which words to drop.
 
 ## 5. The session ends after requirements — phase-end-turn
 
@@ -90,3 +92,4 @@
 **Decided:** wrote none, and said so in `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog folder, and the deployment records of earlier instances say that this project does not write them.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)

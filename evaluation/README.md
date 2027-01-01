@@ -373,7 +373,7 @@ for the same reason. No command writes this file again either, and nobody should
 ### Answers from before the bundle manifest
 
 `before-bundle-manifest/answers.json` holds a digest of what all ten tools answered for the three
-bundles before a bundle could have a manifest. A test compares, so it proves that a bundle without
+AWS bundles before a bundle could have a manifest. A test compares, so it proves that a bundle without
 one gives the same answers. It leaves out only the entries of the sources that came later in
 `list_sources`: `ocsf` and `okta`.
 No command writes this file again, and nobody should edit it.

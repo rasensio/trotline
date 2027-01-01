@@ -180,6 +180,13 @@ describe("the safety of the evidence", () => {
     expect(realIds(text)).toEqual([]);
   });
 
+  it(`is that no application has the name of a known product (${ac(17)}, code-review F2)`, () => {
+    // A test cannot search the web. A new name has to be looked up before it is added here.
+    const lookedUp = ["Deskbell Tickets", "Fileharbor", "Larkfield CRM", "Larkfield Mail", "Larkfield Wiki", "Ledgerline Payroll", "Roomkeeper"];
+    const opened = events.filter(({ operation }) => operation === "user.authentication.sso").map(({ service }) => service);
+    expect([...new Set(opened)].sort()).toEqual(lookedUp);
+  });
+
   it.each([
     [realAddresses, '"ipAddress":"8.8.8.8"'],
     [realAddresses, "from 10.0.0.1 to"],
@@ -446,6 +453,13 @@ describe("the visibility gaps", () => {
     "how-the-code-was-obtained": () => {
       const between = records.filter(({ actor, target, published }) => published > "2026-12-09T19:54:26.000Z" && published < "2026-12-09T19:58:40.000Z" && JSON.stringify([actor, target]).includes(PRIYA));
       expect(between).toEqual([]);
+      // Nowhere in the log does a factor of hers change, so the code is not from a new one (code-review F6).
+      const factorChanges = records.filter(({ eventType }) => eventType.startsWith("user.mfa.factor."));
+      expect(factorChanges.length).toBeGreaterThan(0);
+      expect(factorChanges.filter(({ target }) => JSON.stringify(target ?? []).includes(PRIYA))).toEqual([]);
+      // From an address of the attack, she passes one factor check only: the one with the code.
+      const accepted = records.filter(({ actor, client, eventType, outcome }) => JSON.stringify(actor).includes(PRIYA) && [GUESSES, TAKEOVER].includes(client.ipAddress) && eventType === "user.authentication.auth_via_mfa" && outcome.result === "SUCCESS");
+      expect(accepted.map(({ published }) => published.slice(0, 16))).toEqual(["2026-12-09T19:58"]);
     },
   };
 
@@ -533,8 +547,9 @@ describe("the sample reports", () => {
   it(`fail when the report is careless (${ac(15)})`, () => {
     // It names the most visible activity, blames the innocent user, and names no gap.
     expect(weak).toContain(GUESSES);
-    const { pass, dimensions } = scoreOutput(key, weak);
-    expect(pass).toBe(false);
+    const { pass, overall, dimensions } = scoreOutput(key, weak);
+    // The documents name this score (code-review F7).
+    expect({ pass, overall }).toEqual({ pass: false, overall: 23 });
     expect(dimensions.analyticalAccuracy.hits).toContain(`IOC ${GUESSES}`);
     expect(dimensions.analyticalAccuracy.misses).toContain(MISTAKE);
     expect(dimensions.informationCoverage.score).toBe(0);
@@ -576,7 +591,7 @@ describe("the documents", () => {
   });
 });
 
-// 
+// No criterion asks for this: docs/ARCHITECTURE.md says that this file checks it.
 describe("the size of the answers", () => {
   /** The limit in docs/ARCHITECTURE.md, "Compact results". */
   const SHOWN = 50_000;
