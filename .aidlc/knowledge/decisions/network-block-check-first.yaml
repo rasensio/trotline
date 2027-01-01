@@ -1,0 +1,11 @@
+id: network-block-check-first
+type: decision
+name: The network block is checked before the checks run
+description: "AGENTS.md gives one code block for macOS: it tries a connection to an address under
+  the sandbox-exec rules, and runs the build and the tests only when the result is EPERM. Any other
+  result stops it, so an open network cannot give a run that counts."
+confidence: 0.9
+source: AGENTS.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:06:13.176Z
