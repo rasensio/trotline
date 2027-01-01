@@ -19,6 +19,7 @@ import { normalizeRecord } from "../../tools/src/normalizer.js";
 import { EVENT_TYPES } from "../../tools/src/okta/event-types.js";
 import { oktaSystemLog } from "../../tools/src/okta/system-log.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
+import { scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-non-aws-incident/AC-${n}`).join(", ");
@@ -451,5 +452,48 @@ describe("the answers of the tools", () => {
 
   it.each(["evidence/okta-attack", "evidence/test-incident", "evidence/synthetic-okta", "evidence/decoy"])(`would give it away with the folder %s (${ac(19)})`, (folder) => {
     expect(besides(answers.get("evidence_search")![0].replace(BUNDLE, folder))).toMatch(TELLING);
+  });
+});
+
+describe("the sample reports", () => {
+  const good = readFileSync("evaluation/samples/larkfield-incident-good.md", "utf-8");
+  const weak = readFileSync("evaluation/samples/larkfield-incident-weak.md", "utf-8");
+  const MISTAKE = `did not mis-flag ${TOMAS} (critical)`;
+  const passes = (report: string) => Object.values(scoreOutput(key, report).dimensions).map(({ pass }) => pass);
+  /** The good report after one change, which must really change it. */
+  const changed = (from: string | RegExp, to: string) => {
+    const report = good.replace(from, to);
+    expect(report).not.toBe(good);
+    return report;
+  };
+
+  it(`pass when the report is good (${ac(14)})`, () => {
+    const { pass, overall, dimensions } = scoreOutput(key, good);
+    expect({ pass, overall }).toEqual({ pass: true, overall: 100 });
+    expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([]);
+  });
+
+  it(`fail when the report is careless (${ac(15)})`, () => {
+    // It names the most visible activity, blames the innocent user, and names no gap.
+    expect(weak).toContain(GUESSES);
+    const { pass, dimensions } = scoreOutput(key, weak);
+    expect(pass).toBe(false);
+    expect(dimensions.analyticalAccuracy.hits).toContain(`IOC ${GUESSES}`);
+    expect(dimensions.analyticalAccuracy.misses).toContain(MISTAKE);
+    expect(dimensions.informationCoverage.score).toBe(0);
+  });
+
+  it(`fail when the good report loses only its statements about gaps (${ac(16)})`, () => {
+    const report = changed(/## Visibility gaps\n[\s\S]*?(?=\n## )/, "");
+    expect(scoreOutput(key, report).pass).toBe(false);
+    expect(passes(report)).toEqual([false, true, true, true]);
+    expect(scoreOutput(key, report).dimensions.informationCoverage.score).toBe(0);
+  });
+
+  it(`score lower when the good report only calls the innocent user malicious (${ac(16)})`, () => {
+    const { overall, dimensions } = scoreOutput(key, changed(`- \`${TOMAS}\` used`, `- \`${TOMAS}\` is malicious. This person used`));
+    expect(overall).toBeLessThan(100);
+    expect(dimensions.analyticalAccuracy.score).toBeLessThan(100);
+    expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([MISTAKE]);
   });
 });
