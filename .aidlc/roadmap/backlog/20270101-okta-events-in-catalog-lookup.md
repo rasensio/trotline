@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-01 }
 requirements: []
 milestone: stage-4
+run: autopilot
+priority: 34
 ---
 # Find the techniques of an Okta event in the form the tool asks for
 
