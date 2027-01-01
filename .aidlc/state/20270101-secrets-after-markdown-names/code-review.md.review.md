@@ -46,13 +46,13 @@ Third pass: git diff main...HEAD again from the merge base 2021d83, head 0a86b66
 - **Suggestion:** Add arrangements that end in a name, such as `piece.repeat(n) + "password: x"` and `"**a ".repeat(n) + "**password:** x"`, so that a million marks are read by `closingMarks`. Cite the new AC-6 only on the `MARKDOWN_PIECES` rows.
 - **Status:** resolved (e5e74a5)
 
-## F5: The required check may fail more often on Linux, and the release plan answers with a second run [minor] [open]
+## F5: The required check may fail more often on Linux, and the release plan answers with a second run [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** test-results.md "Linux timing tests fail now and then"; deployment-record.md "Steps, in order", step 3
 - **Issue:** Unconfirmed: no Linux result exists for this phase, and `npm test` exit 0 on 54a43d4 is macOS with Node 24. The command that settles it is `npm test` on Linux with Node 22, run a dozen times on the branch with `main` merged and on `main`. `test-results.md` reports a failed run in 4 of 11 on the branch against 1 of 12 on `main`, each a limit of `expectSteadySearch`. It says the branch adds "about 60 searches". The diff adds 85: 17 pieces in three arrangements in `hide-text.test.ts` and in two in `hide-json.test.ts`, each searched at three lengths. The plan is to run the job again when only such a limit fails. That makes a failing required check normal, and a real slow search would look the same on its first failure.
 - **Suggestion:** Keep the count of new searches low: drop pieces that never reach the new code (F4) and those that repeat the same path, or run the two timing files on their own so that other test files do not take the processor. Correct "about 60" in `test-results.md`. Then record the Linux runs for the final code in `code-review.md`.
-- **Status:** open — set back in the re-review. e5e74a5 does two of the three things: the count is 72 (12 pieces in five arrangements, 6 signs in two), and `test-results.md` gives 85 and 72. The third is missing: the brief has no Linux result for e5e74a5 ("running now, no result yet"), so how often the required check fails is as unconfirmed as in the first pass, and step 3 of the release plan is unchanged. The new F4 tests read a million marks each, so 72 against 85 does not show fewer failures. Settle it with the Linux runs: then `resolved` with the figures in `code-review.md`, or `accepted-risk` with them as the reason
+- **Status:** resolved (e5e74a5) — 72 new searches in place of 85, and the count is corrected. Linux, Node 22, final code: 0 of 10 runs fail on the branch with `main` merged, and 1 of 10 on `main` alone. The figures are in `code-review.md`. No test can show this
 
 ## F6: Every hunk traces to a task, and one file to the design phase only [info] [open]
 - **Lens:** adversarial
@@ -170,7 +170,7 @@ Third pass: git diff main...HEAD again from the merge base 2021d83, head 0a86b66
 - **Suggestion:** None.
 - **Status:** open
 
-## F16: Two records say the limit of 200 characters is on the ARN, but it is on all the text in the quotes [minor] [open]
+## F16: Two records say the limit of 200 characters is on the ARN, but it is on all the text in the quotes [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** test-results.md "Gaps", last item; deployment-record.md "Known after the release"; tools/src/secrets/hide.ts:290 (`end - start <= MOST_READ_AGAIN`)
@@ -180,7 +180,7 @@ Third pass: git diff main...HEAD again from the merge base 2021d83, head 0a86b66
   - **No test fixes the limit.** The F11 test uses a text of about 60 characters. Nothing fails if the limit or what it measures changes.
   - The form is as unlikely as that of F11, a long value such as a web token is still found by its own kind, and no criterion names it. It is rated minor for that reason.
 - **Suggestion:** Correct both sentences to say that the text in the quotes or backticks, the ARN and what is joined to it together, has more than 200 characters. Add two expectations to the F11 test that cite `code-review F16`: a text in quotes of just under 200 characters hides `V`, and one of more than 200 leaves it, so that the recorded gap is what the code does. Or accept the risk with the corrected wording.
-- **Status:** open
+- **Status:** resolved (b86ff52) — both records corrected. Checked by hand: with a `V` of 204 characters it is readable on 81390e4 and hidden on 2021d83, and with 144 it is hidden on both. No test was added: the error was in the records, and the code did not change
 
 ## F17: What the third pass confirmed — adversarial [info] [open]
 - **Lens:** adversarial
