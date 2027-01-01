@@ -3,11 +3,13 @@ id: item-20261229-stray-files-in-tests
 title: "Keep three tests from failing on a stray .DS_Store"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-stray-files-in-tests
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
   - { status: backlog, at: 2027-01-01 }
+  - { status: in-progress, at: 2027-01-01 }
+  - { status: done, at: 2027-01-01 }
 requirements: []
 milestone: none
 run: autopilot
