@@ -21,10 +21,10 @@ The GitHub repository `rasensio/trotline`. People get the change when they pull 
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main` by a merge, never by a rebase: a rebase gives the commits new ids, and the text below names two of them. `main` has moved on since the branch began. Then run `npm ci`, `npm run build`, `npm test` and `npm audit` again.
+1. Bring the branch up to date with `main` by a merge, never by a rebase: a rebase gives the commits new ids, and the text below names two of them. `main` has moved on since the branch began. In the review, a copy of the branch merged with `main` at `988fa5d` had no conflict and passed the build and all tests. Then run `npm ci`, `npm run build`, `npm test` and `npm audit` again.
 2. Open the pull request from `feat/20261227-non-aws-incident` to `main`, with the text below.
 3. Wait for "Build and test" on the pull request. It must pass.
-4. Wait until a person has read the answer key and agrees with it. This is the one open question (`unattended-stops.md`, entry 4, which says what to read and what counts as a pass). If the key has to change, the change is a commit of its own that says what was wrong, and the text below lists it.
+4. Wait until a person has read the answer key and agrees with it. This is the one open question (`unattended-stops.md`, entry 4, which says what to read and what counts as a pass). It also gives three points that the code review found in the key. If the key has to change, the change is a commit of its own that says what was wrong, and the text below lists it.
 5. **Merge with a merge commit, not a squash and not a rebase.** Afterwards, `git merge-base --is-ancestor b77e085 041f080` and `git merge-base --is-ancestor 041f080 main` must both succeed.
 6. At the close-out, run `aidlc spec fold 20261227-non-aws-incident` and commit the result on `main`. It adds one requirement to `evaluation`. A dry run passed when this plan was written.
 
