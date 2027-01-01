@@ -33,3 +33,20 @@
 **Decided:** completed the phase, committed and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 5. The example for Okta in the tool description has no service — okta-example-without-service
+
+**Source:** `requirements.md`, AC-2; `.aidlc/specs/evidence-access.md`, "Name no vendor in the tools"
+**Instruction:** "It says that an event is given as service and operation, and has an example of each. Each example, given as it is written there, returns at least one technique."
+**Decided:** the example for Okta is `user.session.start`. The description still says that an event is given as service and operation, which now works for Okta too.
+**Type:** interpretation
+**Why:** `Okta:user.session.start` would name a vendor in a tool, which the spec and `neutral-tools.test.ts` rule out. "An example of each" is read as one for AWS and one for Okta. To switch, allow this one text in `neutral-tools.test.ts`, change the spec, and change the example.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 6. The session ends after the design phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the design phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
