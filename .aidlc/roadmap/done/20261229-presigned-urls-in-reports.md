@@ -3,11 +3,13 @@ id: item-20261229-presigned-urls-in-reports
 title: "Fail a report that shows a presigned URL"
 created_at: 2026-12-29
 source: agent
-promoted_to: null
+promoted_to: 20261229-presigned-urls-in-reports
 depends_on: []
 history:
   - { status: inbox, at: 2026-12-29 }
   - { status: backlog, at: 2027-01-01 }
+  - { status: in-progress, at: 2027-01-01 }
+  - { status: done, at: 2027-01-01 }
 requirements: []
 milestone: none
 run: autopilot

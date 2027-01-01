@@ -88,6 +88,19 @@ describe("text that stays", () => {
   });
 });
 
+describe("the values of a presigned URL", () => {
+  const secretOf = (kind: string, ending: string) => EXAMPLES[kind]!.find(({ before }) => before.endsWith(ending))!.secret;
+
+  it("are hidden where they were, with the same markers (20261229-presigned-urls-in-reports/AC-9)", () => {
+    const token = secretOf("AWS session token", "?X-Amz-Security-Token=");
+    const signature = secretOf("presigned URL signature", "&X-Amz-Signature=");
+    expect(hideInText(`https://b.s3.amazonaws.com/k?X-Amz-Security-Token=${token}&X-Amz-Signature=${signature}&x-id=GetObject`)).toEqual({
+      text: "https://b.s3.amazonaws.com/k?X-Amz-Security-Token=[hidden: AWS session token]&X-Amz-Signature=[hidden: presigned URL signature]&x-id=GetObject",
+      hidden: { "AWS session token": 1, "presigned URL signature": 1 },
+    });
+  });
+});
+
 describe("one million characters that almost match", () => {
   /** For each kind, pieces that are repeated. The last piece ends the text. */
   const NEAR: Record<string, string[]> = {

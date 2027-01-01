@@ -18,9 +18,6 @@ const DESCRIPTION = "Suggestions from Sigma rules for AWS CloudTrail events. Eac
 const SOURCE = "cloudTrail";
 const NOT_STATED = "not stated";
 
-/** The services that the AWS pack names differently than CloudTrail: `cloudwatch:DeleteLogGroup` is recorded by logs.amazonaws.com. */
-const OTHER_NAMES = new Map([["logs", "cloudwatch"], ["cognito-idp", "cognito"]]);
-
 /** The largest file that is written. README.md names it. Each link repeats the texts of its rule, so few rules can give very much. */
 export const MAX_OUTPUT_MB = 20;
 /** What one link adds to the file beside the texts of its rule and its event: the names of the fields, and the notes. */
@@ -80,10 +77,10 @@ function knownLinks(): Known {
   return { events, links };
 }
 
-/** The name of an event as the packs write it, or else with the service that CloudTrail records. */
+/** The name of an event as the packs write it, or else as the rule does. */
 function eventName({ service, name }: SelectedEvent, events: Known["events"]): string {
-  const names = [service, OTHER_NAMES.get(service) ?? service].map((prefix) => `${prefix}:${name}`);
-  return names.map((candidate) => events.get(eventKey(candidate))).find((known) => known !== undefined) ?? names[0];
+  const recorded = `${service}:${name}`;
+  return events.get(eventKey(recorded)) ?? recorded;
 }
 
 // --- One rule ---------------------------------------------------------------

@@ -4,11 +4,14 @@ title: "Let a new source be added without failing tests about older changes"
 created_at: 2027-01-01
 source: agent
 promoted_to: null
-depends_on: []
+depends_on: [item-20261227-okta-source]
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-01 }
 requirements: [SRC-002]
 milestone: stage-4
+run: autopilot
+priority: 1
 ---
 # Let a new source be added without failing tests about older changes
 

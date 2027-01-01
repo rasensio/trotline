@@ -1,0 +1,12 @@
+branch: feat/20261229-correct-aws-event-names
+claim: null
+completed_at: 2027-01-01T19:41:37.118Z
+created_at: 2027-01-01T18:05:53.304Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261229-correct-aws-event-names
+review_after_testing: true
+scope: standard
+scope_history: []
+status: complete
+template: quick-feature
