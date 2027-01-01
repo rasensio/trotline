@@ -45,6 +45,8 @@ None changes a criterion.
 - A name also counts as wrong when the service has no such call. `sts:SwitchRole` and `rds:CopySnapshot` need this.
 - A list of recorded calls confirms a name. A sentence that gives a call as an example does not.
 
+- The `description` of the pack and the comment in `corrected-events.ts` also say that AWS does not fully confirm three of the new names (code-review F2).
+
 ## Cross-check
 
 `aidlc cross-check` printed one gap: `tasks.md T1 → requirements.md: cites no criterion`. T1 only prepares the branch, so nothing was changed.
