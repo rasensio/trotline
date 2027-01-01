@@ -95,7 +95,7 @@ The page again has no free line and 2 free words, so the next addition has to sh
 | AC-1 | The list of paths that the page names gets `.aidlc/specs/` as its second entry. The existing check that each path exists covers it. |
 | AC-3 | The size check keeps its limits. |
 | AC-4 | The checks of today's phrases stay as they are. |
-| AC-5 | The checks of the `name`, the description and the index entry stay as they are. |
+| AC-5 | The checks of the `name`, the "Read when" sentence of the description and the index entry stay as they are. No test reads the first sentence of the description; the diff shows that it is unchanged. |
 
 The new test is tagged `20270101-specs-in-change-guidance/AC-<n>`. An existing test that also covers a criterion here keeps its tags and gets the new one beside them.
 

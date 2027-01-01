@@ -12,7 +12,7 @@ The tests are in `tools/src/__tests__/guidance.test.ts`, written during implemen
 | AC-2 | The first of those two, which reads only the list of step 1. Also shown by the wrong pages below. |
 | AC-3 | "fits on one page" |
 | AC-4 | The checks of the phrases that were there before |
-| AC-5 | "keeps its file and name in the index"; "says in its front matter when to read it" |
+| AC-5 | "keeps its file and name in the index"; "says in its front matter when to read it". The second reads only the sentence that starts with "Read when". That the first sentence of the description is unchanged was checked by reading the diff. |
 
 ## Results
 

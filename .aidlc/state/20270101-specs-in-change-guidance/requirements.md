@@ -9,7 +9,7 @@ Source: `roadmap-item.md`.
 Read in this branch at `cb85042`, which is also `main`:
 
 - **Step 1 of the page does not name the specs.** Its list has guides, web pages, prompts, help text, error messages, tool descriptions, settings, scripts, package descriptions, tests, examples and the knowledge entries (`.aidlc/guidance/removing-a-feature.md:18-21`). Nothing else on the page names the specs or the spec delta.
-- **The page already says when and how to read.** It is to be read while the requirements are written (lines 7-8), and step 2 says to read every listed file from start to end (line 39). A file that is added to the list is covered by both.
+- **The page already says when and how to read.** It is to be read while the requirements are written (lines 7-8), and step 2 says to read every listed file from start to end (line 38). A file that is added to the list is covered by both.
 - **The miss happened as the item says.** In `20261227-bundle-manifest`, the review found three statements of the specs that the change made untrue and the spec delta did not cover (F15). The next pass found two more (F25).
 - **The earlier item corrected three sentences, not one.** The roadmap item says that `20261229-spec-text-for-list-sources` was for one such sentence. Its own title and text say three. The problem is the same.
 - **The page is full.** It has 50 lines and 448 words. `tools/src/__tests__/guidance.test.ts` allows 50 lines and 450 words. The same test expects the exact list of paths that the page names.
