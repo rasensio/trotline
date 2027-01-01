@@ -99,3 +99,11 @@
 **Decided:** completed testing, ran the transition to review, committed and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 13. No blog post files were written — release-blog-post
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote the release plan and no blog post.
+**Type:** default
+**Why:** the repository has no blog and no release post, and earlier instances recorded the same.
