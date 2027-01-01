@@ -399,3 +399,12 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "Its text never reached the one place where the result quotes the report, so it passed whatever the code did." — from 20261229-presigned-urls-in-reports, 2027-01-01
 - Timing tests that count processor time, and compare two times, still failed now and then in full runs on Linux, on correct code. The shorter texts are measured three times and the longest only once, so one slow measurement is enough to fail. Measuring again before failing is queued as `20270101-repeat-slow-timings`. [test: tools/src/__tests__/search-growth.test.ts] — from 20270101-secrets-after-markdown-names, 2027-01-01
   repeats: "Tests with a limit of a few seconds failed on correct code while other work used the processor." — from 20261227-list-sources, 2026-12-29
+
+## 20270101-new-source-fails-tests — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A new test imported a settings file that the Docker image does not have, so the image could no longer be built. The build and all tests passed, because the file is there outside the image, and CI does not build the image. Another test already had a comment about this trap. Comparing the import with what the `Dockerfile` copies found it. A test now finds such an import, but no other cause. Building the image in CI is queued as `20270101-docker-image-in-ci`. [test: tools/src/__tests__/docker-build.test.ts] — from 20270101-new-source-fails-tests, 2027-01-01
+- A new test started two more test runs beside the others. One full run on Linux then failed in a timing test that the change had not touched, and the release plan said to try again. Repeated full runs with and without the new test showed that it was probably the cause: two of five failed with it, and none of four without. It now does less at a time. Letting timing tests measure again is queued as `20270101-repeat-slow-timings`. [test: tools/src/__tests__/search-growth.test.ts] — from 20270101-new-source-fails-tests, 2027-01-01
+  repeats: "Tests with a limit of a few seconds failed on correct code while other work used the processor. Runs were repeated until they passed" — from 20261227-list-sources, 2026-12-29
+- A test checks in a copy which tests fail when something new is added. It has to leave itself out of that run, and its first version failed in exactly that case. Nothing in the normal test run could show it. Adding something new by hand and running every test, this one included, did. [observation] — from 20270101-new-source-fails-tests, 2027-01-01
