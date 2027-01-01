@@ -17,12 +17,15 @@
  */
 
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { AttackData, AttackTechniqueAnswer, Catalog, EventAnswer, TacticAnswer, Technique, TechniqueAnswer } from "../../../catalog/types.js";
 import { connect } from "../../../evaluation/reference-results.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { withServer } from "./ask.js";
 import { read } from "./imports.js";
+
+// The stored events are those of the AWS pack. Another pack may link more (code-review F5).
+vi.mock("../../../catalog/packs.js", () => ({ PACKS: ["aws.json"] }));
 
 const SAMPLE = fileURLToPath(new URL("../../../evidence/sample-incident", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-attack-catalog/AC-${n}`).join(", ");

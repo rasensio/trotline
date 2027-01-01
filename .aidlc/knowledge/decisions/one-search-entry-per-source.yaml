@@ -1,11 +1,12 @@
 id: one-search-entry-per-source
 type: decision
-name: One table entry per source says how it is searched
-description: "evidence_search and evidence_aggregate run over one entry per source, with its
-  classes, the filters they have, and the comparison of its own tool. Rejected: filtering OCSF
-  events directly, because they are not kept in memory."
+name: One table entry per kind of event says how it is searched
+description: "Replaced in part by sources-by-kind-of-event: the entries with classes, filters and
+  comparisons are listed by kind of event, and each source says which kinds it holds. Still
+  rejected: filtering OCSF events directly, because they are not kept in memory."
 confidence: 0.9
 source: agent-inferred
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-29T00:18:18.951Z
+lastVerified: 2026-12-30T00:12:02.915Z
+metadata: {}

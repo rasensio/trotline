@@ -290,7 +290,7 @@ function filesIn(folder: string): Record<string, string> {
 
 describe("comparison", () => {
   // 20261227-aws-reference-results/AC-6, 20261227-aws-reference-results/AC-7
-  it("finds no difference between today's answers and the stored results (20261227-normalizer-interface/AC-15, 20261227-typed-scopes/AC-21)", async () => {
+  it("finds no difference between today's answers and the stored results (20261227-normalizer-interface/AC-15, 20261227-typed-scopes/AC-21, 20261227-sigma-import/AC-26)", async () => {
     const differences = compare(await runQueries());
     if (differences.length) expect.fail(describeDifferences(differences));
   });

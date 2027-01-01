@@ -11,7 +11,7 @@ history:
 requirements: []
 milestone: none
 run: autopilot
-priority: 37
+priority: 35
 ---
 # Write down a tested way to run the checks without a network
 

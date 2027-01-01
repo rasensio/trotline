@@ -12,7 +12,7 @@ history:
 requirements: [NTF-004, NTF-005]
 milestone: stage-6
 run: autopilot
-priority: 23
+priority: 21
 ---
 # Page a person at once for critical alerts
 

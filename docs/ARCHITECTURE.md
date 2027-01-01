@@ -41,11 +41,13 @@ not the foundation.
   folder of exported evidence, set in the environment.
 - **Catalog** (`catalog/`) holds the techniques of MITRE ATT&CK Enterprise 20.2 in `attack.json`,
   and the AWS guidance in `ttc.json`. The links from events to techniques are in mapping packs in
-  `catalog/packs/`, one per source, and `catalog/packs.ts` lists the packs to load. A new source needs
+  `catalog/packs/`, and `catalog/packs.ts` lists the packs to load. A source has one pack, and can have a
+  second one for its links from Sigma rules. `npm run catalog:suggest` suggests such links from local rule
+  files, and `catalog/load.ts` leaves each one out until a person marked it as reviewed. A new source needs
   its pack and one line there. `npm test` checks every pack. `catalog/load.ts` joins all of this by
   technique ID, and `catalog/lookup.ts` answers from it and turns a replaced ID into the current one.
-  `npm run catalog:update` rebuilds `attack.json`. A maintainer runs it by hand, and the server cannot
-  start it.
+  `npm run catalog:update` rebuilds `attack.json`. A person runs these two commands by hand, and the server
+  cannot start them.
 - **Adapter** (`adapters/claude-code/`) wires the tool server and the workflow prompt into
   Claude Code.
 
@@ -81,14 +83,28 @@ The tool server reads its backend from the environment (see `tools/`):
 Without a bundle, the server stops with an error that names the first two settings. A wrong entry in
 the last two stops it too.
 
+The folder has files with fixed names, or a `bundle-manifest.json` that lists them:
+
+- `tools/src/bundle-manifest.ts` reads the manifest when the server starts, before any
+  evidence. Any mistake in it stops the start, and so does a path that leads out of the folder.
+- `tools/src/backends/sources.ts` has one entry for each source: its fixed files, and how to read them.
+  A source can have several files.
+- A file that is listed and not there, or there and not listed, does not stop the start. `list_sources`
+  names it.
+
+[bundle-manifest.md](./bundle-manifest.md) gives the rules.
+
 ## Evidence scope
 
 A scope is a type (`account`, `subscription`, `project`, `tenant` or `domain`) and an ID, or
 unknown. It keeps evidence of another customer out of a case.
 
-1. **The record says it.** A normalizer reads the scope from the record. Nothing else fills it in:
-   not the caller, not another record, not another log. S3 access logs and `account-state.json`
-   name no account, so their scope is always unknown.
+1. **The record says it.** A normalizer reads the scope from the record. When the record names
+   none, the scope that the manifest states for its file is used. Nothing else fills it in: not the
+   caller, not another record, not another log. S3 access logs and `account-state.json` name no
+   account, so without a manifest their scope is always unknown. A record that names a scope which
+   cannot be read stays unknown too, because it can be from somewhere else. `list_sources` names the files
+   with a stated scope in `scopeFromManifest`.
 2. **The backend counts it.** `scopes()` gives every scope in a whole source, so that a filter
    cannot hide one of a source that was read. `evidence_search` and `evidence_aggregate` read
    several sources, and `classes` or another filter can leave a whole source out. Its scopes are
@@ -119,7 +135,7 @@ events, but still answer in the AWS shape:
 
 1. A **normalizer** in `tools/src/aws/` converts the records of one log source. There is one
    for each of CloudTrail, GuardDuty, Route 53 Resolver DNS, VPC Flow Logs and S3 access logs.
-2. `tools/src/backends/aws-records.ts` loads a file through its normalizer. It gives each
+2. `tools/src/backends/records.ts` loads a file through its normalizer. It gives each
    record an ID, and counts the records that cannot be used. An event is large, so it keeps only
    the text of the record and the values that filters use, and makes the event again when it is
    returned.
@@ -130,8 +146,13 @@ events, but still answer in the AWS shape:
 5. `tools/src/backends/aws-shape.ts` writes the events to return back in the AWS shape. It is
    temporary: Stage 2 removes it, when the tools return OCSF events.
 
+A file that already holds OCSF events takes the same way, with two differences.
+`tools/src/ocsf/events.ts` takes each event as it is, and refuses a file with an event of another OCSF
+version. `tools/src/backends/ocsf-shape.ts` writes the returned fields: one table says from which places
+of the event each field comes. It reaches no code for AWS, and a test checks that.
+
 `evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
-`tools/src/backends/searched-sources.ts` has one entry for each source: its classes of event, the
+`tools/src/backends/searched-sources.ts` has one entry for each kind of record in a source: its classes of event, the
 filters that these have, and how each filter compares. When a filter does not exist for a class, the
 class is left out and the answer names it. `tools/src/event-classes.ts` lists the classes. Events of
 all sources are in the order of the moment they happened.
@@ -148,7 +169,7 @@ An analyst has to be able to tell "nothing happened" from "we could not see". So
 say four things:
 
 - **Where a claim comes from.** Every returned event has `original.id`, and `get_original` returns
-  the record for it, as the source wrote it except for hidden secrets. The ID comes from the file name and the content of the record, so
+  the record for it, as the source wrote it except for hidden secrets. The ID comes from the path of the file in the bundle and the content of the record, so
   it stays the same when the evidence is loaded again.
 - **What the source did not supply.** Such a value is `not provided by source`, and the list
   `notProvided` names the field. A value that cannot be read is in `notReadable`. A log can hold
@@ -156,6 +177,9 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
+  When an OCSF file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
+  other files still answer. An AWS file that is there and cannot be loaded makes the tools that need
+  it fail.
   `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
 - **What evidence there is.** `list_sources` has an entry for each source: every log, the findings
   and the snapshot of resources. It tells four states apart: `available`, `empty`, `absent` and
@@ -375,6 +399,20 @@ target for searches: loading took 56.7 seconds and the slowest search 5.7 second
 the processor then, and the code from before `list_sources` loaded just as slowly at that time. One run
 with both changes together followed on the same day: loading took 9.6 seconds, the slowest of the 71
 searches 0.81 seconds and the slowest later part 0.14 seconds, and memory reached 1.0 GB.
+
+Two more runs followed on 2026-12-29, after the bundle manifest was added, on the same machine and while
+other work was running on it. `npm run benchmark -- --ocsf` puts the same number of events into one file
+with OCSF events, which a manifest lists. It has the eight classes in turn, and every fifth event holds
+the invented secrets:
+
+| What | Fixed files, no manifest | One OCSF file with a manifest |
+|---|---|---|
+| Bundle | 500,000 events, 751 MB | 500,000 events, 773 MB |
+| Loading, until every source was read | 8.9 seconds | 11.4 seconds |
+| Searches, each part counted | 71 | 32 |
+| Slowest search | 0.50 seconds, `evidence_aggregate` by source address | 0.29 seconds, `evidence_search` with `limit` 1000 |
+| Slowest later part of a cut result | 0.23 seconds | 0.14 seconds |
+| Peak memory of the server | 1.2 GB | 1.3 GB |
 
 An MCP client can have a limit of its own for the length of an answer. The one in the MCP SDK for
 TypeScript closes the connection at 10 MB. `evidence_aggregate` can exceed it when there are very

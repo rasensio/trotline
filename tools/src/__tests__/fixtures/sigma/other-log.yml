@@ -1,0 +1,12 @@
+title: Made-up rule for another log
+id: 00000000-0000-4000-8000-000000000009
+author: A. Author
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    eventType: made.up
+  condition: selection
+tags:
+  - attack.t1078

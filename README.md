@@ -111,8 +111,10 @@ and prioritized remediation.
   [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
   agent or makes it stop.
 - **Technique catalog** (`catalog/`): all active techniques of MITRE ATT&CK Enterprise 20.2, with
-  replaced and deprecated IDs. Mapping packs in `catalog/packs/`, one per source, link events
-  to techniques. The AWS detection and mitigation guidance is in `catalog/ttc.json`. The AWS links and
+  replaced and deprecated IDs. Mapping packs in `catalog/packs/` link events to techniques. A source has
+  one, and can have a second one for links from Sigma rules. `npm run catalog:suggest` suggests such links
+  from rule files that you have, and none is used before a person
+  [reviewed it](./catalog/README.md#suggestions-from-sigma-rules). The AWS detection and mitigation guidance is in `catalog/ttc.json`. The AWS links and
   most of the guidance are from the public (TLP:CLEAR) Threat Technique Catalog for AWS.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
@@ -191,13 +193,23 @@ you leave out, the tools return no records rather than an error, and the agent t
 that as a visibility gap. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
+**Other file names, several files for one source, or events in OCSF?** Put a `bundle-manifest.json` in
+the folder. It lists your files, what is in each one, and which account or tenant it comes from. Then
+no file name is fixed, and `cloudtrail-mgmt.jsonl` is not required. This is also how evidence of a
+product outside AWS gets in, when it is exported as OCSF 1.10.0 events.
+[docs/bundle-manifest.md](./docs/bundle-manifest.md) has an example and every rule.
+
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
 without a usable time (`noUsableTime`), which a time filter cannot find. In `evidence_search` and
 `evidence_aggregate`, `coverage` is a list with an entry for each source that has such records.
-Without `coverage`, every record in the files was read. Four tools never have `coverage`:
-`list_sources` gives these counts in the entry of each source instead, and `get_original`,
-`inventory_search` and `catalog_lookup` do not give them. If `findings.json` as a whole is not a
+Without `coverage`, every record in the files was read. Four tools never give these
+counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
+`get_original`, `inventory_search` and `catalog_lookup` do not give them.
+When a manifest lists OCSF files, `coverage` also names those that could not be loaded (`notLoaded`),
+and `get_original` names them when it does not find a record. An AWS file that is there and cannot be
+loaded makes the tools that need it return an error instead. The tools for one kind of record then have a
+list too, when they search several sources. If `findings.json` as a whole is not a
 valid JSON list, `list_findings` returns an error.
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
@@ -327,9 +339,10 @@ it, a group cannot tell them apart, and the agent does not use the groups while 
 
 **Some sources never name their account.** S3 server access logs have no field for it, and neither
 has `account-state.json`. So you meet this stop with real exports too. Accept a source only when
-you know where the file came from. One step is enough: reply "I accept the S3 access logs and the
+you know where the file came from. A [manifest](./docs/bundle-manifest.md#the-scope-of-a-file) can
+instead state the account or tenant of such a file. One step is enough: reply "I accept the S3 access logs and the
 account state snapshot", or put them in the configuration. The names in the configuration are
-`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access` and `accountState`.
+`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access`, `accountState` and `ocsf`.
 
 | Bundle | Scope | Sources to accept |
 |---|---|---|
@@ -398,7 +411,7 @@ demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer keys and scorer
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
-docs/           Architecture, manual, product plan, OCSF mapping, list of safeguards
+docs/           Architecture, manual, product plan, bundle manifest, OCSF mapping, list of safeguards
 third_party/    OCSF schema copy that the tests use, with its own licence
 ```
 
@@ -412,6 +425,7 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/product/prd.md](./docs/product/prd.md): the product plan both are based on
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, the
   limits of each evidence source, and the size of evidence that was measured
+- [docs/bundle-manifest.md](./docs/bundle-manifest.md): how to list your own files, and load OCSF events
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [workflow/README.md](./workflow/README.md): the investigation workflow

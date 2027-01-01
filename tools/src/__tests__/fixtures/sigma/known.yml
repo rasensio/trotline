@@ -1,0 +1,16 @@
+title: Made-up known links
+id: 00000000-0000-4000-8000-000000000004
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  trail:
+    eventSource: cloudtrail.amazonaws.com
+    eventName: stoplogging
+  group:
+    eventSource: logs.amazonaws.com
+    eventName: DeleteLogGroup
+  condition: 1 of them
+tags:
+  - attack.t1685.002

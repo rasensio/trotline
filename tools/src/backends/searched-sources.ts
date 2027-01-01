@@ -1,18 +1,17 @@
 /**
- * How the records of each source are searched together: which classes of event a source holds,
- * which filters these classes have, and what each filter compares.
+ * How records are searched together: which classes of event each kind has, which filters these
+ * classes have, and what each filter compares. A source holds one kind or several.
  *
  * A filter that a class does not have leaves the class out. To return its events would answer a
  * question that they say nothing about, and to leave them out silently would look like a quiet log.
  */
 
 import { NOT_PROVIDED } from "../gap-words.js";
-import { EVENT_CLASSES, type EventClass } from "../event-classes.js";
+import { EVENT_CLASSES, KINDS, type EventClass, type Kind } from "../event-classes.js";
 import { inWindow, type TimeWindow } from "../time-window.js";
-import type { ActivityEvent, AggregationMode, ClassSelection, EventQuery } from "../types.js";
-import type { LoadedRecord, StoredRecord } from "./aws-records.js";
-import { toCallEvent, toConnectionEvent, toDataAccessEvent, toDnsLookupEvent } from "./aws-shape.js";
-import type { CloudTrailValues, DnsValues, FlowValues, S3Values, Shown } from "./filter-values.js";
+import type { AggregationMode, ClassSelection, EventQuery, EvidenceSource } from "../types.js";
+import type { CallValues, ConnectionValues, DataAccessValues, DnsLookupValues, KindValues } from "./filter-values.js";
+import type { StoredRecord } from "./records.js";
 
 /**
  * Whether a filter with the words for a gap finds this record, because the source did not
@@ -23,42 +22,45 @@ export const lacks = (wanted: string, isNotProvided: boolean): boolean => wanted
 
 // --- What a filter compares, where the tool for one class compares the same ---
 
-export const isDnsSource = (v: DnsValues, wanted: string): boolean =>
+export const isDnsSource = (v: DnsLookupValues, wanted: string): boolean =>
   v.source === wanted || v.instance === wanted || lacks(wanted, v.sourceNotProvided);
 
 /** Either end of the connection. */
-export const isFlowEnd = (v: FlowValues, wanted: string): boolean =>
+export const isFlowEnd = (v: ConnectionValues, wanted: string): boolean =>
   v.source === wanted || v.target === wanted || lacks(wanted, v.addressNotProvided);
 
 /** A missing port is searched as the text "null". */
-export const flowText = (v: FlowValues): string => `${v.source} ${v.target} ${v.targetPort}`;
+export const flowText = (v: ConnectionValues): string => `${v.source} ${v.target} ${v.targetPort}`;
 
-export const isS3Source = (v: S3Values, wanted: string): boolean => v.source === wanted || lacks(wanted, v.sourceNotProvided);
+export const isS3Source = (v: DataAccessValues, wanted: string): boolean => v.source === wanted || lacks(wanted, v.sourceNotProvided);
 
-// --- The sources ---
+// --- The kinds ---
 
 /** What a class can be missing: a filter, or the field to group by. */
 type Limited = "actor" | "operation" | "service" | "region" | "mutatingOnly" | "errorsOnly";
+/** Findings are not in a search over the classes of events. */
+type SearchedKind = Exclude<Kind, "findings">;
 
-/** The groups that a record is in, for each field that its class has. */
-interface Grouped {
-  groups: Partial<Record<AggregationMode, Shown>>;
-}
-
-export interface SearchedSource<V extends Grouped> {
+interface SearchedClasses {
   classes: readonly EventClass[];
-  /** Which of these its classes have. The others leave the source out. */
-  has: ReadonlySet<Limited>;
-  classOf(values: V): EventClass;
-  /** The filters that the source has, without the times and the class. */
-  matches(values: V, query: EventQuery): boolean;
-  toEvent(record: LoadedRecord): ActivityEvent;
+  /** Which of these the classes have. The others leave the kind out. */
+  has: readonly Limited[];
 }
+
+const SEARCHED: Record<SearchedKind, SearchedClasses> = {
+  calls: {
+    classes: ["sign-in", "api-activity", "user-change", "role-change"],
+    has: ["actor", "operation", "service", "region", "mutatingOnly", "errorsOnly"],
+  },
+  dataAccess: { classes: ["data-access"], has: ["actor", "operation", "mutatingOnly", "errorsOnly"] },
+  dnsLookups: { classes: ["dns-lookup"], has: ["region"] },
+  connections: { classes: ["network-connection"], has: [] },
+};
 
 const holds = (text: string, part: string): boolean => text.toLowerCase().includes(part.toLowerCase());
 
-/** The filters on who did what, for the sources that say it. */
-function matchesAction(v: CloudTrailValues | S3Values, q: EventQuery): boolean {
+/** The filters on who did what, for the kinds that say it. */
+function matchesAction(v: CallValues | DataAccessValues, q: EventQuery): boolean {
   const lacksField = (wanted: string, mode: "actor" | "operation") => lacks(wanted, v.groups[mode].gap === "notProvided");
   if (q.operation && v.operation !== q.operation && !lacksField(q.operation, "operation")) return false;
   if (q.actor && !holds(v.actor, q.actor) && !lacksField(q.actor, "actor")) return false;
@@ -68,58 +70,56 @@ function matchesAction(v: CloudTrailValues | S3Values, q: EventQuery): boolean {
   return !q.errorsOnly || v.failed;
 }
 
-const CALLS: SearchedSource<CloudTrailValues> = {
-  classes: ["sign-in", "api-activity", "user-change", "role-change"],
-  has: new Set(["actor", "operation", "service", "region", "mutatingOnly", "errorsOnly"]),
-  classOf: (v) => v.class,
-  matches(v, q) {
-    const lacksField = (wanted: string, mode: AggregationMode) => lacks(wanted, v.groups[mode].gap === "notProvided");
-    if (!matchesAction(v, q)) return false;
-    if (q.service && v.service !== q.service && !lacksField(q.service, "service")) return false;
-    if (q.region && v.region !== q.region && !lacksField(q.region, "region")) return false;
-    if (q.sourceIP && v.sourceIP !== q.sourceIP && !lacksField(q.sourceIP, "sourceIP")) return false;
-    return !q.contains || holds(`${v.operation} ${v.actor} ${v.userAgent} ${v.sourceIP}`, q.contains);
-  },
-  toEvent: toCallEvent,
-};
+function matchesCall(v: CallValues, q: EventQuery): boolean {
+  const lacksField = (wanted: string, mode: AggregationMode) => lacks(wanted, v.groups[mode].gap === "notProvided");
+  if (!matchesAction(v, q)) return false;
+  if (q.service && v.service !== q.service && !lacksField(q.service, "service")) return false;
+  if (q.region && v.region !== q.region && !lacksField(q.region, "region")) return false;
+  if (q.sourceIP && v.sourceIP !== q.sourceIP && !lacksField(q.sourceIP, "sourceIP")) return false;
+  return !q.contains || holds(`${v.operation} ${v.actor} ${v.userAgent} ${v.sourceIP}`, q.contains);
+}
 
-const DATA_ACCESS: SearchedSource<S3Values> = {
-  classes: ["data-access"],
-  has: new Set(["actor", "operation", "mutatingOnly", "errorsOnly"]),
-  classOf: () => "data-access",
-  matches: (v, q) =>
-    matchesAction(v, q) &&
-    (!q.sourceIP || isS3Source(v, q.sourceIP)) &&
-    (!q.contains || holds(`${v.actor} ${v.operation} ${v.userAgent} ${v.source} ${v.bucket} ${v.key}`, q.contains)),
-  toEvent: toDataAccessEvent,
-};
+const matchesDataAccess = (v: DataAccessValues, q: EventQuery): boolean =>
+  matchesAction(v, q) &&
+  (!q.sourceIP || isS3Source(v, q.sourceIP)) &&
+  (!q.contains || holds(`${v.actor} ${v.operation} ${v.userAgent} ${v.source} ${v.bucket} ${v.key}`, q.contains));
 
-const DNS_LOOKUPS: SearchedSource<DnsValues> = {
-  classes: ["dns-lookup"],
-  has: new Set(["region"]),
-  classOf: () => "dns-lookup",
-  matches: (v, q) =>
-    (!q.region || v.region === q.region || lacks(q.region, v.groups.region.gap === "notProvided")) &&
-    (!q.sourceIP || isDnsSource(v, q.sourceIP)) &&
-    (!q.contains || holds(`${v.queryName} ${v.source} ${v.instance ?? ""}`, q.contains)),
-  toEvent: toDnsLookupEvent,
-};
+const matchesDnsLookup = (v: DnsLookupValues, q: EventQuery): boolean =>
+  (!q.region || v.region === q.region || lacks(q.region, v.groups.region.gap === "notProvided")) &&
+  (!q.sourceIP || isDnsSource(v, q.sourceIP)) &&
+  (!q.contains || holds(`${v.queryName} ${v.source} ${v.instance ?? ""}`, q.contains));
 
-const CONNECTIONS: SearchedSource<FlowValues> = {
-  classes: ["network-connection"],
-  has: new Set(),
-  classOf: () => "network-connection",
-  matches: (v, q) => (!q.sourceIP || isFlowEnd(v, q.sourceIP)) && (!q.contains || holds(flowText(v), q.contains)),
-  toEvent: toConnectionEvent,
-};
+const matchesConnection = (v: ConnectionValues, q: EventQuery): boolean =>
+  (!q.sourceIP || isFlowEnd(v, q.sourceIP)) && (!q.contains || holds(flowText(v), q.contains));
 
-/** In the order in which events of the same moment are returned. */
-export const SEARCHED = { cloudTrail: CALLS, s3Access: DATA_ACCESS, dns: DNS_LOOKUPS, flowLogs: CONNECTIONS };
-export type SearchedName = keyof typeof SEARCHED;
-const NAMES = Object.keys(SEARCHED) as SearchedName[];
+/** The class of an event. A finding has none. */
+export function classOf(v: Exclude<KindValues, { kind: "findings" }>): EventClass {
+  return v.kind === "calls" ? v.class : SEARCHED[v.kind].classes[0];
+}
 
-export const isMatch = <V extends Grouped>(source: SearchedSource<V>, { time, values }: StoredRecord<V>, q: EventQuery, w: TimeWindow): boolean =>
-  inWindow(time, w) && (!q.classes || q.classes.includes(source.classOf(values))) && source.matches(values, q);
+/** The filters that the kind has, without the times, the class and the kind. */
+function matches(v: KindValues, q: EventQuery): boolean {
+  switch (v.kind) {
+    case "calls":
+      return matchesCall(v, q);
+    case "dataAccess":
+      return matchesDataAccess(v, q);
+    case "dnsLookups":
+      return matchesDnsLookup(v, q);
+    case "connections":
+      return matchesConnection(v, q);
+    case "findings":
+      return false;
+  }
+}
+
+/** `kinds` are those that the query covers. A source can hold others too. */
+export const isMatch = ({ time, values }: StoredRecord, q: EventQuery, w: TimeWindow, kinds: ReadonlySet<Kind>): boolean =>
+  kinds.has(values.kind) &&
+  values.kind !== "findings" &&
+  inWindow(time, w) &&
+  (!q.classes || q.classes.includes(classOf(values))) &&
+  matches(values, q);
 
 /** What a query needs, except what every class has. A filter that changes nothing is not needed. */
 function neededBy(q: EventQuery, mode?: AggregationMode): Set<Limited> {
@@ -127,19 +127,26 @@ function neededBy(q: EventQuery, mode?: AggregationMode): Set<Limited> {
   return new Set<Limited>([...texts, ...(q.mutatingOnly !== undefined ? ["mutatingOnly" as const] : []), ...(q.errorsOnly ? ["errorsOnly" as const] : [])]);
 }
 
-/** Which sources a query searches, and which of the classes it asks for are left out. */
-export function selectClasses(q: EventQuery, mode?: AggregationMode): Omit<ClassSelection, "sources"> & { sources: SearchedName[] } {
+/** A source, with the kinds of event that it can hold. */
+export interface Holder {
+  name: EvidenceSource;
+  kinds: readonly Kind[];
+}
+
+/** Which of these sources a query searches, in their order, for which kinds, and which of the classes it asks for are left out. */
+export function selectClasses(holders: readonly Holder[], q: EventQuery, mode?: AggregationMode): ClassSelection & { kinds: ReadonlySet<Kind> } {
   const wanted: readonly EventClass[] = q.classes ?? EVENT_CLASSES;
   const needed = [...neededBy(q, mode)];
-  const sources: SearchedName[] = [];
+  const kinds = new Set<Kind>();
   const notSearched: ClassSelection["notSearched"] = [];
-  for (const name of NAMES) {
-    const { classes, has: supported } = SEARCHED[name];
+  for (const kind of KINDS) {
+    if (kind === "findings" || !holders.some((holder) => holder.kinds.includes(kind))) continue;
+    const { classes, has } = SEARCHED[kind];
     const asked = classes.filter((known) => wanted.includes(known));
     if (asked.length === 0) continue;
-    const missing = needed.filter((need) => !(supported as ReadonlySet<Limited>).has(need));
-    if (missing.length === 0) sources.push(name);
+    const missing = needed.filter((need) => !has.includes(need));
+    if (missing.length === 0) kinds.add(kind);
     else notSearched.push(...asked.map((left) => ({ class: left, lacks: missing })));
   }
-  return { sources, notSearched };
+  return { sources: holders.filter((holder) => holder.kinds.some((kind) => kinds.has(kind))).map(({ name }) => name), notSearched, kinds };
 }

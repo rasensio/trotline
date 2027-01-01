@@ -7,7 +7,7 @@
  * All backends are READ-ONLY. No method changes the evidence or its source.
  */
 
-import type { EventClass } from "./event-classes.js";
+import type { EventClass, Kind } from "./event-classes.js";
 import type { GapWords } from "./gap-words.js";
 import type { EvidenceScope, ScopeCount } from "./scope.js";
 import type { ScopeStatus } from "./scope-policy.js";
@@ -15,12 +15,12 @@ import type { SeverityFilter, SeverityName } from "./severity.js";
 
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
-/** The logs and findings that evidence can hold. */
-export type EvidenceSource = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access";
-
 /** What scopes are counted for, and what an analyst can accept: the logs, the findings and the resource snapshot. */
-export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"] as const;
+export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf"] as const;
 export type ScopedSource = (typeof SCOPED_SOURCES)[number];
+
+/** The logs and findings that evidence can hold. "ocsf" has events of any product and any class. */
+export type EvidenceSource = Exclude<ScopedSource, "accountState">;
 
 /** Why a value cannot be shown: the source did not supply it, or it cannot be read. */
 export type Gap = "notProvided" | "notReadable";
@@ -39,7 +39,7 @@ export interface MissingField {
  * exception: null is an answer there, such as a call without an error.
  */
 export interface ReturnedEvent {
-  /** Where the record itself says it comes from, or "unknown". */
+  /** Where the record itself says it comes from, else what the manifest states for its file, else "unknown". */
   scope: EvidenceScope;
   /** `getOriginal` returns the record for this ID, as the source wrote it. */
   original: { id: string };
@@ -240,7 +240,7 @@ export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
-  /** Where the record itself says it comes from, or "unknown". */
+  /** Where the record itself says it comes from, else what the manifest states for its file, else "unknown". */
   scope: EvidenceScope;
   type: ResourceType;
   /** The name that the source uses for this kind of resource, such as "iam-users". */
@@ -277,6 +277,9 @@ export interface Found<T> {
   records: T[];
 }
 
+/** A record in the answer of a tool that covers one kind of record, with the source that it is from. */
+export type FromSource<T> = T & { source: EvidenceSource };
+
 /** What a query over the classes of events covers. */
 export interface ClassSelection {
   /** In a fixed order, also those that hold no record. */
@@ -299,9 +302,16 @@ export interface EvidenceCoverage {
   unknownKind?: number;
   /** Records of the source without a usable time. No time filter finds them. */
   noUsableTime?: number;
+  /** The files that could not be loaded, with the reasons. None of their records is in any answer. */
+  notLoaded?: string;
   /** When incomplete: plain-language explanation for the agent. */
   note?: string;
 }
+
+/** The note for `notLoaded`. Fixed text, so that it never quotes a record. */
+export const NOT_LOADED_NOTE =
+  "`notLoaded` names files that could not be loaded. None of their records is in any answer, so an answer " +
+  "without events does not mean that nothing happened. Treat them as a visibility gap.";
 
 /** The backend cannot say. Never zero, and never an empty list. */
 export const NOT_KNOWN = "not known";
@@ -330,8 +340,12 @@ export interface SnapshotDescribed {
 
 /** What a backend has of a source. It never says "empty": the tool works that out. */
 export type SourceDescription = {
-  /** Names, without the folder, of the files of the source that are not there. */
+  /** The files of the source that are not there, without the folder of the bundle. */
   absentFiles?: string[];
+  /** Files that would be loaded without a manifest. They are there, and the manifest of the bundle does not list them. */
+  notListedFiles?: string[];
+  /** The files whose scope the manifest states. A record of them that names its own scope has that one. */
+  scopeFromManifest?: string[];
 } & (
   | { state: "absent" }
   | { state: "failed"; reason: string }
@@ -352,8 +366,9 @@ export interface EvidenceBackend {
 
   /**
    * Every scope in the whole source, whatever the filters, with its number of records. Equal
-   * scopes are one entry. A record that does not name its scope counts as "unknown": it is never
-   * taken from another record. Empty when the source is missing.
+   * scopes are one entry. A record that does not name its scope has the one that the manifest states
+   * for its file, or counts as "unknown": it is never taken from another record. Empty when the
+   * source is missing.
    */
   scopes(source: ScopedSource): Promise<ScopeCount[]>;
 
@@ -368,6 +383,9 @@ export interface EvidenceBackend {
 
   /** The source record behind an event, exactly as it was written, or undefined when no record has this ID. */
   getOriginal(id: string): Promise<{ source: EvidenceSource; scope: EvidenceScope; file: string; original: string } | undefined>;
+
+  /** The sources that can hold this kind of record, in a fixed order. Reads no evidence. */
+  sourcesOf(kind: Exclude<Kind, "calls">): EvidenceSource[];
 
   /** Which sources a query searches, and which classes it leaves out. Reads no evidence. */
   selectClasses(query: EventQuery, mode?: AggregationMode): ClassSelection;
@@ -392,18 +410,20 @@ export interface EvidenceBackend {
    * List security findings, highest level first, and within a level the highest score first.
    * Empty if unavailable. `total` counts the findings of the region, before the other filters.
    * `unknownSeverityLeftOut` counts the findings that only `minSeverity` left out, because their
-   * severity is unknown. `matched` counts the findings that pass every filter.
+   * severity is unknown. `matched` counts the findings that pass every filter. It covers every
+   * source of `sourcesOf("findings")`.
    */
-  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: SecurityFinding[] }>;
+  listFindings(query?: FindingQuery): Promise<{ total: number; unknownSeverityLeftOut: number; matched: number; findings: FromSource<SecurityFinding>[] }>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
    * omits these, and the tools report the source as a visibility gap rather than
-   * erroring.
+   * erroring. Each covers every source of `sourcesOf` for its kind, in the order of time when
+   * there are several.
    */
-  searchDnsQueries?(query: LogQuery): Promise<Found<DnsQuery>>;
-  searchFlowLogs?(query: LogQuery): Promise<Found<FlowLog>>;
-  searchS3AccessLogs?(query: LogQuery): Promise<Found<S3AccessLog>>;
+  searchDnsQueries?(query: LogQuery): Promise<Found<FromSource<DnsQuery>>>;
+  searchFlowLogs?(query: LogQuery): Promise<Found<FromSource<FlowLog>>>;
+  searchS3AccessLogs?(query: LogQuery): Promise<Found<FromSource<S3AccessLog>>>;
 
   /**
    * Query resource/identity state. `selector` is an optional id/name.

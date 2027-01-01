@@ -97,7 +97,7 @@ export const vpcFlowLogs: Normalizer = {
     const read = readLine(original);
     if ("problem" in read) return read.problem;
     const { record, line } = read;
-    const scope = accountScope(logText(get(record, "account-id")), context);
+    const scope = accountScope(logText(get(record, "account-id")), record, ["account-id"], context);
     const start = get(record, "start");
     const time = readTime(start);
     if (time === undefined) return { ...NO_USABLE_TIME, scope };

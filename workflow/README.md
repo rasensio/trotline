@@ -47,7 +47,8 @@ compares them.
         evidence (evidence/)              catalog (catalog/)
    CloudTrail mgmt + data events        MITRE ATT&CK 20.2 + AWS links
    account state, findings,                      |
-   DNS / flow / S3-access logs                   |
+   DNS / flow / S3-access logs,                  |
+   OCSF events of any product                    |
               |                                   |
               v                                   v
         tool server (tools/)  ── evidence_search / aggregate / inventory_search
@@ -62,7 +63,8 @@ compares them.
 ```
 
 - **Evidence** comes from a bundle: a folder of exported files, read by the tool server's
-  backend. The workflow does not depend on where the files are; it just calls the tools.
+  backend. The files have fixed names, or a
+  [manifest](../docs/bundle-manifest.md) lists them. The workflow does not depend on where the files are; it just calls the tools.
 - **The catalog** (`catalog_lookup`) resolves observed CloudTrail events to techniques of MITRE
   ATT&CK 20.2 and the TTC, feeding Phases 3-5. The event links are in the mapping
   packs in `catalog/packs/`, and the AWS detection and mitigation guidance is in `catalog/ttc.json`. A
@@ -96,9 +98,11 @@ as proof of a clean environment. Known limits the agent should surface:
   not proof that nothing happened.
 - Automated findings (`list_findings`) may be empty if no detector is enabled.
 - Records that could not be read are counted in `coverage`, in every answer from their
-  source. Without `coverage`, every record in the files was read. Four tools never have
-  `coverage`: `list_sources` gives these counts in the entry of each source instead, and
+  source. Without `coverage`, every record in the files was read. Four tools never give
+  these counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
   `get_original`, `inventory_search` and `catalog_lookup` do not give them.
+- OCSF files that a manifest lists and that could not be loaded are named in `notLoaded`. An AWS
+  file that is there and cannot be loaded makes the tools that need it fail. Files with a fixed name that it does not list are in `notListedFiles` of `list_sources`.
 - A value that the log did not supply is `not provided by source`, and `notProvided` names
   the field.
 - Known kinds of secret are hidden, also in original records, and `hiddenSecrets` counts them.

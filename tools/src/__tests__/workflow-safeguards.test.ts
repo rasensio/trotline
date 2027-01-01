@@ -148,9 +148,9 @@ describe(`the list of safeguards (${ac(5, 6, 7)})`, () => {
     expect(problems(entries.map((entry, i) => (i === at ? { ...entry, ...change } : entry))).join("\n")).toContain(message);
   });
 
-  it("has an entry for each safeguard that came with the coverage report and the guidance (code-review F3)", () => {
+  it("has an entry for each safeguard that came with the coverage report, the guidance and the manifest (code-review F3)", () => {
     const added = entries.filter(({ words }) => words === "new").map(({ now }) => now!.heading);
-    expect(new Set(added)).toEqual(new Set([...NEW_SECTIONS, "Phase 1 — Case Intake", "Phase 2 — Environment Baseline", "Phase 3 — Indicator Analysis", "Phase 5 — Triage Assessment"]));
+    expect(new Set(added)).toEqual(new Set([...NEW_SECTIONS, "Tools", "Core assumptions", "Format", "Phase 1 — Case Intake", "Phase 2 — Environment Baseline", "Phase 3 — Indicator Analysis", "Phase 5 — Triage Assessment"]));
     for (const heading of NEW_SECTIONS) {
       const without = entries.filter(({ now }) => now?.heading !== heading);
       expect(problems(without).join("\n")).toContain(`no entry: ${heading}: `);
