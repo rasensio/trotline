@@ -199,7 +199,7 @@ describe("a lookup by event", () => {
   });
 
   // signin:SwitchRole is left out, because a corrected link joins it. The test below has both of its techniques.
-  it("gives for each event whose name was not corrected the techniques it gave before (20261229-correct-aws-event-names/AC-8)", async () => {
+  it("gives for each event whose name was not corrected the techniques it gave before (20261229-correct-aws-event-names/AC-8, 20270101-okta-events-in-catalog-lookup/AC-10)", async () => {
     const skipped = new Set([...Object.keys(CORRECTED), ...Object.values(CORRECTED)]);
     const events = [...new Set(Object.values(eventsBefore).flat())].filter((event) => !skipped.has(event));
     expect(events).toHaveLength(120);
@@ -233,7 +233,7 @@ describe("a lookup by event", () => {
   });
 
   // The second is in the sample incident, and the third is only a part of a linked name.
-  it.each(["example:Nothing", "iam:AttachUserPolicy", "CreateUser", " "])(`says that "%s" has no mapping, which does not mean harmless (${packs(7)})`, async (event) => {
+  it.each(["example:Nothing", "iam:AttachUserPolicy", "CreateUser", " "])(`says that "%s" has no mapping, which does not mean harmless (${packs(7)}, 20270101-okta-events-in-catalog-lookup/AC-10)`, async (event) => {
     expect(await lookUp<EventAnswer>([{ event }])).toEqual([{ query: { event }, techniques: [], noMapping: NO_MAPPING }]);
   });
 
