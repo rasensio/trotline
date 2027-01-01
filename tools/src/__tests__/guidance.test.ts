@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
-const FILE = "removing-a-feature.md";
+const FILE = "changing-or-removing-a-feature.md";
 
 const read = (name: string) => readFileSync(join(ROOT, ".aidlc/guidance", name), "utf8");
 const oneLine = (text: string) => text.replace(/\s+/g, " ");
@@ -75,6 +75,15 @@ describe("the guidance for removing or changing a feature", () => {
     expect(oneLine(opening)).toContain("Read it also when a statement about a feature is corrected.");
   });
 
+  // Holds before and after the rename: only `name` may differ.
+  it("keeps its description and heading (20261229-name-for-change-guidance/AC-4)", () => {
+    const lines = read(FILE).split("\n");
+    expect(lines).toContain(
+      "description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected.",
+    );
+    expect(lines).toContain("# Removing or changing a feature");
+  });
+
   it("names only repository files that exist (20261228-feature-removal-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-1, 20270101-specs-in-change-guidance/AC-1)", () => {
     const paths = [...read(FILE).matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((match) => match[1]);
     // The whole list, so that a file named without its folder is noticed (code-review F3).
@@ -90,19 +99,32 @@ describe("the guidance for removing or changing a feature", () => {
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 
-  // Holds before and after the page became always-read: only `on_demand` may differ.
-  it("keeps its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20270101-specs-in-change-guidance/AC-5)", () => {
+  // Leaves out `on_demand` of the page, which the next test checks. The file and name are those
+  // since 20261229-name-for-change-guidance.
+  it("has its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5, 20270101-specs-in-change-guidance/AC-5)", () => {
     expect(entriesFor(FILE).map((entry) => entry.filter((line) => !line.startsWith("on_demand:")))).toEqual([
-      [`file: ${FILE}`, "name: removing-a-feature"],
+      [`file: ${FILE}`, "name: changing-or-removing-a-feature"],
     ]);
     expect(entriesFor("mermaid-diagrams.md")).toEqual([
       ["file: mermaid-diagrams.md", "name: mermaid-diagrams", "on_demand: true"],
     ]);
   });
 
-  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2)", () => {
+  it("is in the index once, as a layer that every phase reads (20261229-read-change-guidance-early/AC-1, 20261229-read-change-guidance-early/AC-2, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
     // Without `on_demand`, the always-read rule covers the page.
-    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: removing-a-feature"]]);
+    expect(entriesFor(FILE)).toEqual([[`file: ${FILE}`, "name: changing-or-removing-a-feature"]]);
+  });
+
+  it("has its old name nowhere in use (20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3)", () => {
+    // The new name contains the old one.
+    const oldName = /(?<!changing-or-)removing-a-feature/;
+    const knowledge = join(ROOT, ".aidlc/knowledge");
+    const entries = readdirSync(knowledge, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".yaml"));
+    // Fails when the folder moves and the search would find nothing for that reason.
+    expect(entries).toContain(join("modules", "feature-removal-guidance.yaml"));
+    expect(entries.filter((file) => oldName.test(readFileSync(join(knowledge, file), "utf8")))).toEqual([]);
+    expect(read("index.yaml")).not.toMatch(oldName);
+    expect(existsSync(join(ROOT, ".aidlc/guidance/removing-a-feature.md"))).toBe(false);
   });
 
   it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5, 20270101-specs-in-change-guidance/AC-3)", () => {
@@ -112,9 +134,9 @@ describe("the guidance for removing or changing a feature", () => {
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(450);
   });
 
-  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-5)", () => {
+  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20270101-specs-in-change-guidance/AC-5)", () => {
     const frontMatter = read(FILE).match(/^---\n([\s\S]*?)\n---\n/)?.[1].split("\n");
-    expect(frontMatter).toContain("name: removing-a-feature");
+    expect(frontMatter).toContain("name: changing-or-removing-a-feature");
     expect(frontMatter).toContainEqual(
       expect.stringMatching(/^description: .*\bRead when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected\.$/),
     );

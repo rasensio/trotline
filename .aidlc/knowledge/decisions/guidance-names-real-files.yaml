@@ -1,7 +1,7 @@
 id: guidance-names-real-files
 type: decision
 name: The feature-removal guidance names real files as examples
-description: "removing-a-feature.md points to real files in this repository as examples of generated
+description: "changing-or-removing-a-feature.md points to real files in this repository as examples of generated
   files and of each kind of check. General advice only was rejected: it is easier to agree with than
   to follow."
 confidence: 0.9
