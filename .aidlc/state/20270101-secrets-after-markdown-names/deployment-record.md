@@ -23,7 +23,7 @@ Whatever runs this instance does these, not the review session.
 2. Open the pull request from `feat/20270101-secrets-after-markdown-names` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass. Timing tests fail now and then on a busy Linux machine, on `main` too (`test-results.md`). If only a limit of `expectSteadySearch` fails, run the job again. If the same test fails again, look into it.
 4. Merge. No question to a person is open.
-5. At the close-out, run `aidlc spec fold 20270101-secrets-after-markdown-names` and commit the result on `main`. It changes one requirement in `evidence-access`. `main` has changed that file since this branch began, so check that the requirement keeps what `main` added.
+5. At the close-out, run `aidlc spec fold 20270101-secrets-after-markdown-names` and commit the result on `main`. It changes one requirement in `evidence-access`. Since this branch began, `main` has added another requirement to that file, and has not changed this one.
 
 ### Known after the release
 
