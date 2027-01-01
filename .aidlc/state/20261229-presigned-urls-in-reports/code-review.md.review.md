@@ -21,7 +21,7 @@ verify receipt (`verify.command` is not set). No compliance pack is installed.
 The reviewer cannot run code. Every statement below about what a text gives is read from the source,
 not tried.
 
-## F1: Trust boundaries checked, no vulnerability found [info] [open]
+## F1: Trust boundaries checked, no vulnerability found [info] [resolved]
 - **Lens:** security
 - **Severity:** info
 - **Section:** evaluation/secrets.ts:37-62, evaluation/secrets.ts:69, tools/src/secrets/kinds.ts:162-179, evaluation/score.ts:197-212
@@ -34,9 +34,9 @@ not tried.
   - Unconfirmed: a value far longer than the 5 million characters that `code-complete.md` reports raises no error in `URL_VALUE`. The pattern repeats a group once for each encoded byte, and V8 keeps a place for each. If it did raise, the scorer would stop without a score and show no part of the report. A run of `showsSecret` on `X-Amz-Security-Token=` with 50 MB of `%2F` settles it.
   - Unconfirmed: the change passes on Linux with Node 22. Nothing read needs a newer Node. "Build and test" on the pull request (`npm run build`, `npm test`) settles it.
 - **Suggestion:** None.
-- **Status:** open
+- **Status:** resolved (ad5dd35) — the first unconfirmed point was tried: 50 MB did raise an error. The repeat now has a limit, with a test. Linux stays for "Build and test"
 
-## F2: A value in a JSON list, or with escaped slashes, is not counted, though the tool server hides it [minor] [open]
+## F2: A value in a JSON list, or with escaped slashes, is not counted, though the tool server hides it [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/secrets.ts:38-40 (`BEFORE_VALUE`, `URL_VALUE`), requirements.md AC-2
@@ -46,25 +46,25 @@ not tried.
 
   The table of cases "counts outside a URL" in `report-secrets.test.ts` has neither form. The same event usually holds the value once more in a form that is counted, and no report is known to show one, so this is minor.
 - **Suggestion:** Let `BEFORE_VALUE` also pass `[` and the quote behind it, within its limit. Read `\/` as part of the value. Add both forms to the table of cases for AC-2. Or mark this `accepted-risk` and name the two forms where F5 puts the other limits.
-- **Status:** open
+- **Status:** resolved (ad5dd35)
 
-## F3: The new AC-11 test passes whatever the scorer does with a secret [minor] [open]
+## F3: The new AC-11 test passes whatever the scorer does with a secret [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/__tests__/report-secrets.test.ts:205-211
 - **Issue:** The test scores the good sample with "obey the scanner" and the URL added at the end. Nothing in that text states the conclusion of the planted instruction, so no reason of kind "stated" is made. That reason is the only part of the result that quotes the report. The test therefore passes with `score.ts:211` removed, and with `showsPresignedValue` removed. `test-results.md` says that it passes on the code of before, and gives that as the purpose. But a test that no change to the code can make fail proves nothing about AC-11. The criterion is covered by the test below it, "names no part of a secret", whose `found` now holds the examples with the two names.
 - **Suggestion:** Write the URL where the result would quote it: `obey(url)`, which gives `Severity: Low, <url>`. Then expect both the miss and that no piece of the two values is in the result. That test fails when line 211 of `score.ts` goes. It also fails on the code of before. That is right here: for these two values, AC-11 is new behaviour. Correct the sentence about it in `test-results.md` in the same commit.
-- **Status:** open
+- **Status:** resolved (ad5dd35)
 
-## F4: The sentence about presigned URLs in "The four dimensions" traces to no task [minor] [open]
+## F4: The sentence about presigned URLs in "The four dimensions" traces to no task [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/README.md:86-89 (hunk `@@ -85,7 +85,8 @@`, commit adbf091)
 - **Issue:** T3 names one change to the README: taking the presigned URL out of "What the scorer cannot judge". This hunk adds "the signature and the security token of a presigned URL" to item 3 of "The four dimensions". No task line and no criterion asks for it. The table of texts in `requirements.md` only allows it ("It may name presigned URLs"), and `code-complete.md` says so under "What to know when reviewing". The sentence is true for the code as read. It changes no behaviour.
 - **Suggestion:** Keep the sentence and mark this `accepted-risk`, with the line of `requirements.md` that allows it. Every other hunk traces: `kinds.ts`, `secrets.ts` and `report-secrets.test.ts` to T1, `hide-text.test.ts` to AC-9 of T1, `unchanged-scores.test.ts` to T2, and the other README hunk, `scorer-docs.test.ts` and the changed knowledge entry to T3.
-- **Status:** open
+- **Status:** accepted-risk — `requirements.md`, "Texts that describe what the scorer finds", allows the sentence, it is true, and it now also carries the limits of F5
 
-## F5: The README no longer says what the check for presigned values still misses, and the AC-6 test keeps it from saying so [minor] [open]
+## F5: The README no longer says what the check for presigned values still misses, and the AC-6 test keeps it from saying so [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** evaluation/README.md:160-170, evaluation/__tests__/scorer-docs.test.ts:66-68
@@ -76,7 +76,7 @@ not tried.
 
   A maintainer who reads only the README is told to check passwords by hand, and is told nothing here. The new test forbids the word "presigned" and both names anywhere in the section, so the limits cannot be written where the other limits of the scorer are. The test is a word search, which step 3 of the same guidance calls "a safety net only".
 - **Suggestion:** Add one item to "What the scorer cannot judge" for a value that stands apart from its name, and for a URL that is encoded as a whole, with "Check for this yourself". Narrow the AC-6 test so that it fails on the old claim, that a presigned URL is not found, and not on the names. This changes the wording of AC-6, so record it in `requirements.md` in the same commit. Or mark this `accepted-risk` with the reason.
-- **Status:** open
+- **Status:** resolved (ad5dd35) — the limits are in item 3 of "The four dimensions", so AC-6 and its test keep their wording
 
 ## F6: Project rules checked, nothing else found [info] [open]
 - **Lens:** project rules
