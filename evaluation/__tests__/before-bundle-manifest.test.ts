@@ -42,7 +42,7 @@ describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-2
     }
   });
 
-  it.each(bundles)("are the answers of today on %s", async (bundle) => {
+  it.each(bundles)("are the answers of today on %s (20270101-new-source-fails-tests/AC-1, 20270101-new-source-fails-tests/AC-8)", async (bundle) => {
     await withServer(new LocalBundleBackend(`evidence/${bundle}`), async (ask) => {
       const changed: string[] = [];
       for (const { tool, arguments: args, digest: before } of frozen.filter((q) => q.bundle === bundle)) {
