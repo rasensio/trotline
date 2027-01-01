@@ -14,3 +14,13 @@ _Last changed by 20261227-read-only-and-injection-tests, 2026-12-29._
 Every technique in an answer key is active in ATT&CK or a labelled AWS-only technique, and has a tactic that the catalog gives for it. `npm test` fails when one is revoked, deprecated or unknown. The good sample reports use the same IDs and pass, and the weak one fails.
 
 _Last changed by 20261227-current-tactics, 2026-12-29._
+
+### Requirement: Score techniques by ID and evidence
+The scorer gives the points of an expected technique only when one passage of the report, which is a table row, a list item or a paragraph, names the technique by ID and has one of the evidence words that the answer key lists for it. In a paragraph with several technique IDs, each sentence is a passage. A technique that the key expects as ruled out also needs wording that rules it out in the same passage. A tactic name alone earns nothing. A revoked ID that the catalog replaces counts as its replacement, and a sub-technique counts for its expected parent.
+
+_Last changed by 20261227-neutral-scorer, 2026-12-29._
+
+### Requirement: Score any vendor from the answer key
+Techniques, evidence words, thresholds and expected gaps come only from the answer key, and `evaluation/score.ts` names no vendor, so a new incident needs only a new key. A key that lacks evidence words for a technique, or a threshold, is refused with a message that names what is missing. A report that shows a credential, of AWS or of another vendor, loses the points for keeping secrets out.
+
+_Last changed by 20261227-neutral-scorer, 2026-12-29._

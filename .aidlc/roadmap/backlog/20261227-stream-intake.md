@@ -13,7 +13,7 @@ requirements: [STR-001, STR-002, STR-003, STR-004]
 milestone: stage-7
 decide: ask
 run: attended
-priority: 32
+priority: 27
 ---
 # Decide on Stage 7 and receive continuous events
 

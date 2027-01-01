@@ -32,7 +32,8 @@ const LEVELS = 6;
 // --- What is never hidden ----------------------------------------------------
 
 const markerOf = (kind: SecretKind): string => `[hidden: ${kind.name}]`;
-const MARKER = `\\[hidden: (?:${SECRET_KINDS.map((kind) => kind.name).join("|")})\\]`;
+/** Matches the marker of any kind, as the source of a pattern. */
+export const MARKER = `\\[hidden: (?:${SECRET_KINDS.map((kind) => kind.name).join("|")})\\]`;
 const NOT_A_SECRET = new RegExp(
   // CloudTrail and other services write the first two in place of a secret. An ARN only names one.
   `^(?:HIDDEN_DUE_TO_SECURITY_REASONS|\\*+|${MARKER}|arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:\\d*:\\S+)?$`,

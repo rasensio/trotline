@@ -1,0 +1,12 @@
+branch: feat/20261227-neutral-scorer
+claim: null
+completed_at: 2026-12-29T23:33:26.263Z
+created_at: 2026-12-29T22:25:16.544Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261227-neutral-scorer
+review_after_testing: true
+scope: standard
+scope_history: []
+status: complete
+template: quick-feature

@@ -12,7 +12,7 @@ history:
 requirements: [RES-001, RES-002, RES-003]
 milestone: stage-6
 run: autopilot
-priority: 21
+priority: 16
 ---
 # Produce checked, labelled findings
 

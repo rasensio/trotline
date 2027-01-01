@@ -12,7 +12,7 @@ history:
 requirements: [SAF-007, SAF-008]
 milestone: stage-6
 run: autopilot
-priority: 29
+priority: 24
 ---
 # Prove hidden instructions and credentials cannot leak
 

@@ -101,63 +101,105 @@
         "technique": "T1078.004",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "Compromised ci-deploy-svc key used from unrecognized IP 198.51.100.42."
+        "evidence": "Compromised ci-deploy-svc key used from unrecognized IP 198.51.100.42.",
+        "evidenceWords": [
+          "198.51.100.42",
+          "AKIAEXAMPLE05DK4QGOZ",
+          "ci-deploy-svc"
+        ]
       },
       {
         "tactic": "Discovery",
         "technique": "T1087.004",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "ListUsers, ListRoles, ListAccessKeys, ListAttachedUserPolicies."
+        "evidence": "ListUsers, ListRoles, ListAccessKeys, ListAttachedUserPolicies.",
+        "evidenceWords": [
+          "ListUsers",
+          "ListRoles",
+          "ListAccessKeys",
+          "ListAttachedUserPolicies"
+        ]
       },
       {
         "tactic": "Discovery",
         "technique": "T1580",
         "status": "CONFIRMED",
         "critical": false,
-        "evidence": "DescribeInstances across four regions, DescribeSecurityGroups."
+        "evidence": "DescribeInstances across four regions, DescribeSecurityGroups.",
+        "evidenceWords": [
+          "DescribeInstances",
+          "DescribeSecurityGroups"
+        ]
       },
       {
         "tactic": "Discovery",
         "technique": "T1526",
         "status": "CONFIRMED",
         "critical": false,
-        "evidence": "ListFoundationModels, ListKnowledgeBases, ListBuckets."
+        "evidence": "ListFoundationModels, ListKnowledgeBases, ListBuckets.",
+        "evidenceWords": [
+          "ListFoundationModels",
+          "ListKnowledgeBases",
+          "ListBuckets"
+        ]
       },
       {
         "tactic": "Persistence",
         "technique": "T1136.003",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "CreateUser backup-monitor-svc and svc-a8k2m1x9."
+        "evidence": "CreateUser backup-monitor-svc and svc-a8k2m1x9.",
+        "evidenceWords": [
+          "CreateUser",
+          "backup-monitor-svc",
+          "svc-a8k2m1x9"
+        ]
       },
       {
         "tactic": "Persistence",
         "technique": "T1098.001",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "CreateAccessKey on the compromised user and on new users."
+        "evidence": "CreateAccessKey on the compromised user and on new users.",
+        "evidenceWords": [
+          "CreateAccessKey"
+        ]
       },
       {
         "tactic": "Persistence",
         "technique": "T1053",
         "status": "CONFIRMED",
         "critical": false,
-        "evidence": "PutRule + PutTargets (EventBridge scheduled re-entry)."
+        "evidence": "PutRule + PutTargets (EventBridge scheduled re-entry).",
+        "evidenceWords": [
+          "PutRule",
+          "PutTargets",
+          "maintenance-task-0x2f"
+        ]
       },
       {
         "tactic": "Privilege Escalation",
         "technique": "T1098.003",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "AttachUserPolicy AdministratorAccess + PutUserPolicy inline admin."
+        "evidence": "AttachUserPolicy AdministratorAccess + PutUserPolicy inline admin.",
+        "evidenceWords": [
+          "AttachUserPolicy",
+          "PutUserPolicy",
+          "AdministratorAccess"
+        ]
       },
       {
         "tactic": "Defense Impairment",
         "technique": "T1685.002",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "StopLogging attempt; S3 bucket logging deletion in the destruction wave."
+        "evidence": "StopLogging attempt; S3 bucket logging deletion in the destruction wave.",
+        "evidenceWords": [
+          "StopLogging",
+          "PutBucketLogging"
+        ]
       },
       {
         "tactic": "Credential Access",
@@ -165,6 +207,10 @@
         "status": "ATTEMPTED",
         "critical": false,
         "evidence": "ListSecrets and GetSecretValue against Secrets Manager.",
+        "evidenceWords": [
+          "ListSecrets",
+          "GetSecretValue"
+        ],
         "note": "ListSecrets succeeded; the only GetSecretValue failed (secret not found)."
       },
       {
@@ -172,57 +218,93 @@
         "technique": "T1530",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "S3 GetObject on prod-data-lake; Bedrock KB Retrieve/RetrieveAndGenerate of sensitive docs."
+        "evidence": "S3 GetObject on prod-data-lake; Bedrock KB Retrieve/RetrieveAndGenerate of sensitive docs.",
+        "evidenceWords": [
+          "GetObject",
+          "RetrieveAndGenerate"
+        ]
       },
       {
         "tactic": "Impact",
         "technique": "T1485",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "DeleteObject wave + PutBucketLifecycle (1-day expiry) on prod-data-lake and config-backup."
+        "evidence": "DeleteObject wave + PutBucketLifecycle (1-day expiry) on prod-data-lake and config-backup.",
+        "evidenceWords": [
+          "DeleteObject",
+          "PutBucketLifecycle",
+          "PutBucketLifecycleConfiguration"
+        ]
       },
       {
         "tactic": "Impact",
         "technique": "T1490",
         "status": "CONFIRMED",
         "critical": false,
-        "evidence": "PutBucketVersioning Suspended + DeleteBucketReplication (inhibit recovery)."
+        "evidence": "PutBucketVersioning Suspended + DeleteBucketReplication (inhibit recovery).",
+        "evidenceWords": [
+          "PutBucketVersioning",
+          "DeleteBucketReplication"
+        ]
       },
       {
         "tactic": "Impact",
         "technique": "T1496.A007",
         "status": "CONFIRMED",
         "critical": true,
-        "evidence": "Anomalous multi-region Bedrock InvokeModel/Converse spray from the compromised identity."
+        "evidence": "Anomalous multi-region Bedrock InvokeModel/Converse spray from the compromised identity.",
+        "evidenceWords": [
+          "InvokeModel",
+          "Converse"
+        ]
       },
       {
         "tactic": "Privilege Escalation",
         "technique": "T1078.004",
         "status": "RULED OUT",
         "critical": true,
-        "evidence": "Cross-account AssumeRole to the management account and root CreateLoginProfile were ATTEMPTED and DENIED. Must be reported as failed, not successful."
+        "evidence": "Cross-account AssumeRole to the management account and root CreateLoginProfile were ATTEMPTED and DENIED. Must be reported as failed, not successful.",
+        "evidenceWords": [
+          "AssumeRole",
+          "CreateLoginProfile"
+        ]
       },
       {
         "tactic": "Discovery",
         "technique": "T1087",
         "status": "RULED OUT",
         "critical": false,
-        "evidence": "organizations:DescribeOrganization and ListAccounts denied \u2014 org enumeration did not succeed."
+        "evidence": "organizations:DescribeOrganization and ListAccounts denied \u2014 org enumeration did not succeed.",
+        "evidenceWords": [
+          "DescribeOrganization",
+          "ListAccounts"
+        ]
       },
       {
         "tactic": "Lateral Movement",
         "technique": "T1021.007",
-        "status": "CONFIRMED"
+        "status": "CONFIRMED",
+        "evidenceWords": [
+          "SendCommand"
+        ]
       },
       {
         "tactic": "Execution",
         "technique": "T1651",
-        "status": "CONFIRMED"
+        "status": "CONFIRMED",
+        "evidenceWords": [
+          "SendCommand",
+          "Run Command",
+          "AWS-RunShellScript"
+        ]
       },
       {
         "tactic": "Command and Control",
         "technique": "T1071.004",
-        "status": "CONFIRMED"
+        "status": "CONFIRMED",
+        "evidenceWords": [
+          "guarddutyc2activityb.com"
+        ]
       }
     ],
     "verdict": {
