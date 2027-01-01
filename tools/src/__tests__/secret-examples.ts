@@ -107,6 +107,12 @@ export const EXAMPLES: Record<string, Example[]> = {
   ],
 };
 
+/** Pieces of hostile text: names in bold or in backticks, and the signs alone. They are repeated. */
+export const MARKDOWN_PIECES = [
+  "**password:** ", "**password**: ", "`password`: ", "`password`= ", "`password:` ", "__password:__ ", "**`password:`** ",
+  "**", "***", "__", "`", "**a ", "**password:** `", "**password:** `a`{", "**password:**password:",
+];
+
 /** Text that must stay as it is, also next to a secret. */
 export const HARMLESS = [
   ACCESS_KEY_ID,
@@ -161,10 +167,19 @@ export const HARMLESS = [
   "exports/2026/08/abcdefghijklmnopqrstuvwxyz0123456789ABCD.csv",
   "password=HIDDEN_DUE_TO_SECURITY_REASONS",
   "password=****",
+  // Asterisks can be a masked value, and then the words after them stay.
+  "password=**** user=bob",
+  "password: **** next",
+  "password=** next",
+  "**note** password=** next",
+  "**password=**** user=bob",
   'password=""',
   "password=&user=bob",
   "Basic understanding of bearer bonds",
   "the password policy",
+  "the **password** policy",
+  "the `password` policy and the __password__ policy",
+  "| **password** | `password` | text |",
   "the secret access key and the session token of bob",
   "eyJ.a.b",
 ] as const;
