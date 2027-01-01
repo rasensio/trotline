@@ -62,6 +62,7 @@ The page asks for this list.
 | `.aidlc/knowledge/modules/feature-removal-guidance.yaml` | Changes: its description and `source`. Its ID stays, because two relationships point to it. |
 | `.aidlc/knowledge/decisions/`: `guidance-change-in-same-steps.yaml`, `guidance-corrected-statement-in-step-one.yaml`, `guidance-index-entry-test.yaml`, `guidance-names-real-files.yaml`, `guidance-prompt-example-in-words.yaml`, `guidance-read-on-entry.yaml` | Change: the file name in each description. |
 | `.aidlc/roadmap/backlog/20270101-specs-in-change-guidance.md` | Stays: that item is being built on its own branch. See "Risks". |
+| `.aidlc/roadmap/backlog/20261229-name-for-change-guidance.md` | Stays: it is the roadmap item of this rename. |
 | `.aidlc/guidance/lessons.md`, finished instances and finished roadmap items | Stay: they record the old name. |
 | `CLAUDE.md`, `AGENTS.md`, `.aidlc/resources/`, the skills, `.aidlc/specs/` | Stay: a search finds no mention of the page. |
 

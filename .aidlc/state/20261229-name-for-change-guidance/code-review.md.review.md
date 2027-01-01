@@ -6,6 +6,8 @@ reviewer: aidlc-reviewer
 
 First pass. Reviewed `git diff main...HEAD` at `1c21540` (7 commits, 26 files). `main` has no commit that the branch lacks.
 
+Re-review. Read `git diff main...HEAD` again in full at `d5f0550` (9 commits, 27 files). `main` still has no commit that the branch lacks. F2 and F3 are confirmed against `417bf21`. New blocks start at F7.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -65,6 +67,45 @@ First pass. Reviewed `git diff main...HEAD` at `1c21540` (7 commits, 26 files). 
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** whole change
+- **Issue:** The brief reports that `aidlc compliance list` shows no pack installed, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F7: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `main...d5f0550`
+- **Issue:** Read the whole diff again against `.aidlc/guidance/secure-defaults.md`. The fix commit `417bf21` changes one test title, one comment and two lines of records. No trust boundary is touched: no user input, subprocess, query, secret, authentication or deserialization. The test still reads only fixed paths under the repository root (`tools/src/__tests__/guidance.test.ts:108-118`). The new line in `requirements.md` names a folder pattern on the maintainer's computer and a sentence from the page; it has no secret. No package file is in the diff, and the brief reports `npm audit` with 0 vulnerabilities on `d5f0550`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F8: No findings — adversarial, re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `main...d5f0550`
+- **Issue:** What was checked:
+  - **F2 stays resolved.** `417bf21` adds "To repeat the check" to `requirements.md` with the place of the transcripts and the sentence to search for, and corrects the copy of the claim in `test-results.md` in the same commit. The sentence is on one line of the page (`.aidlc/guidance/changing-or-removing-a-feature.md:11`), so the search can find it. The reason for no test holds: the transcripts are not in the repository. The start times fit the records: the instance was created at 19:48 UTC (`instance.yaml`), after the latest session start given, 19:46.
+  - **Unconfirmed:** that the search was repeated with the same six results. This reviewer cannot read the transcripts. Following "To repeat the check" in `requirements.md` settles it. Stop 3 in `unattended-stops.md` is still an interpretation for the owner.
+  - **F3 stays resolved.** `417bf21` changes the title to "has its file and name in the index…" and the comment to say what the test leaves out and since when the name holds. The assertions are unchanged. The reason for no test holds. No instance record quotes the old title.
+  - **Criteria:** AC-2 to AC-5 hold as F4 says. A search of the tree at `d5f0550` finds the old name, outside the new one, only in `lessons.md`, roadmap items, instance records and the test's own pattern and path. `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`, the skills, `.aidlc/resources/` and `.aidlc/specs/` do not have it.
+  - **Tracing:** each hunk of `417bf21` traces to F2 or F3; the rest traces as F4 says.
+  - **Records:** `test-results.md` (18 tests in the file, 4,444 in all) agrees with the test file and with the brief: `npm run build`, `npx tsc --noEmit` and `npm test` exit 0 on `d5f0550`, 4444 of 4444 pass. In `deployment-record.md`, "Build and test" is the job name in `.github/workflows/ci.yml`, which runs Node 22 on Linux, and the docs claim matches the search above.
+  - **Not confirmed here:** Linux with Node 22, which the pull request's CI runs, and the trial merges with `20270101-specs-in-change-guidance`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: The list of files with the name leaves out this item's own roadmap file [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20261229-name-for-change-guidance/requirements.md, "Files that have the name"
+- **Issue:** Step 1 of `.aidlc/guidance/changing-or-removing-a-feature.md` says: "In the requirements, list every file that describes the feature". `.aidlc/roadmap/backlog/20261229-name-for-change-guidance.md` has the old name and is in no row of the table: it is not a finished roadmap item, and the only backlog row names `20270101-specs-in-change-guidance.md`. `code-complete.md` does name it as kept on purpose, so nothing was missed in the change itself. The rest of this lens held: the decision register (ADR-0001 is not touched, and no decision here is project-wide), the style guide (2-space indentation, camelCase), and the always-read layers; there is no constitution.
+- **Suggestion:** Add the file to the row for the other backlog item, with "Stays: it describes the rename". Or mark this `accepted-risk`: the file stays either way.
+- **Status:** open
+
+## F10: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change, `main...d5f0550`
 - **Issue:** The brief reports that `aidlc compliance list` shows no pack installed, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
