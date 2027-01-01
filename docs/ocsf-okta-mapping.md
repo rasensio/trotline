@@ -250,6 +250,45 @@ type, the event is still valid, and its list of missing fields has the path:
 **An answer does not show what was changed.** No source has a returned field for it. `target` is named in
 `notShown`, and `get_original` returns it.
 
+## Techniques
+
+`catalog_lookup` takes the event type as it is, such as `user.mfa.factor.reset_all`, and returns the
+ATT&CK techniques that it suggests. The links are in `catalog/packs/okta.json`. A link does not say that
+an event is malicious.
+
+**Two links use a general technique.** `user.lifecycle.create` is linked to T1136 (Create Account) and
+not to T1136.003 (Cloud Account), and `system.api_token.create` to T1098 (Account Manipulation) and not
+to T1098.001 (Additional Cloud Credentials). An answer about a technique names the events of every
+source, and the answers about AWS events with these two were not to change.
+
+These event types have no link. That does not mean that they are harmless:
+
+| Event type without a link | Reason |
+|---|---|
+| `user.session.end` | Ends a session, and gives no access |
+| `user.authentication.auth` | Okta's description does not say what was checked. `user.session.start` records the sign-in |
+| `user.authentication.sso` | Follows a sign-in, which is linked. It is normal use of an application |
+| `user.mfa.attempt_bypass` | Okta's description does not say what happened, so no technique can be chosen |
+| `user.mfa.factor.update` | Okta's description does not say what changed in the factor |
+| `user.lifecycle.activate` | Follows `user.lifecycle.create`, which is linked |
+| `user.lifecycle.unsuspend` | Gives back access that the user had before |
+| `user.lifecycle.delete.initiated` | Comes before `user.lifecycle.delete.completed`, which is linked |
+| `user.account.unlock` | Okta gives back access by itself |
+| `user.account.unlock_by_admin` | Gives back access that the user had before |
+| `user.account.update_profile` | Most changes of a profile give no access, and the event type does not say what changed |
+| `group.user_membership.remove` | Takes access away from one user, who can still sign in |
+| `system.api_token.revoke` | Takes a credential away |
+| `user.account.privilege.revoke` | Takes admin rights away from a user, who can still sign in |
+| `group.privilege.revoke` | Takes admin rights away from a group |
+| `iam.role.create` | A new role gives nobody rights until it is assigned. `iam.resourceset.bindings.add` is linked |
+| `iam.role.delete` | Takes a role away |
+| `iam.resourceset.bindings.delete` | Takes a role away from a user or a group |
+| `application.lifecycle.create` | Adds an application of any kind, also a plain bookmark. `app.oauth2.client.lifecycle.create` is linked |
+| `application.lifecycle.update` | The event type does not say what changed |
+| `application.lifecycle.deactivate` | Stops an application for everyone, and no technique for a single account fits |
+| `application.user_membership.add` | Gives a user one application, which is daily work in most organizations |
+| `application.user_membership.remove` | Takes one application away from a user |
+
 ## Limits
 
 - **A refused push can look like another failure.** `user.mfa.okta_verify.deny_push` is from Okta's older
