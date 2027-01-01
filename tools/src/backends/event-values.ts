@@ -13,7 +13,7 @@ import type { EventClass } from "../event-classes.js";
 import type { NetworkEndpoint, OcsfEvent, User } from "../ocsf/types.js";
 import { SEVERITY_NAMES, type SeverityLevel } from "../severity.js";
 import type { SignInResult } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 
 const LIST = 5;
 const READ = 2;

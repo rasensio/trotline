@@ -6,10 +6,11 @@
  * can choose them, so they must not make an answer long.
  */
 
-import { isFields } from "../aws/fields.js";
+import { FIRST, isFields } from "../fields.js";
+import { repeatedIn } from "../json-text.js";
 import { hideInJson } from "../secrets/hide.js";
 import type { ReturnedEvent } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 import type { ReturnedField } from "./gaps.js";
 
 export type NotShown = Pick<ReturnedEvent, "notShown" | "notShownMore" | "secretsNotShown">;
@@ -92,38 +93,6 @@ function listNames(names: string[], documented: ReadonlySet<string>): Pick<NotSh
   return { ...(listed.length > 0 && { notShown: listed }), ...(more > 0 && { notShownMore: more }) };
 }
 
-/**
- * The top-level fields in which an object has the same name twice. Parsing keeps only the last
- * value of such a name, so the others can be seen only in the text. The text must be valid JSON.
- */
-function repeatedIn(json: string): Set<string> {
-  const repeated = new Set<string>();
-  /** The names so far of each object that is open. A list has none. */
-  const open: (Set<string> | undefined)[] = [];
-  let field = "";
-  let nameIsNext = false;
-  for (let i = 0; i < json.length; i++) {
-    const c = json[i];
-    if (c === "{" || c === "[") {
-      nameIsNext = c === "{";
-      open.push(nameIsNext ? new Set() : undefined);
-    } else if (c === "}" || c === "]") open.pop();
-    else if (c === ",") nameIsNext = open.at(-1) !== undefined;
-    else if (c === '"') {
-      const start = i;
-      for (i++; json[i] !== '"'; i++) if (json[i] === "\\") i++;
-      if (!nameIsNext) continue;
-      nameIsNext = false;
-      const name = JSON.parse(json.slice(start, i + 1)) as string;
-      if (open.length === 1) field = name;
-      const names = open.at(-1)!;
-      if (names.has(name)) repeated.add(field);
-      names.add(name);
-    }
-  }
-  return repeated;
-}
-
 /** The kinds of secret in these fields. When a name is repeated, parsing lost a value, so the whole text is searched. */
 function secretsIn(record: LoadedRecord, names: string[], isRepeated: boolean): string[] {
   if (isRepeated) return Object.keys(hideInJson(record.original).hidden);
@@ -162,7 +131,7 @@ export function notShownBy(fields: Record<string, ShownField>, documentedNames: 
       for (let next = open.pop(); next; next = open.pop()) {
         const { value, place } = next;
         if (value === null || value === "" || (dashIsGap && value === "-")) continue;
-        if (Array.isArray(value)) for (const item of value) open.push({ value: item, place: undefined });
+        if (Array.isArray(value)) value.forEach((item, i) => open.push({ value: item, place: i === 0 ? place?.inner.get(FIRST) : undefined }));
         else if (isFields(value)) for (const name of Object.keys(value)) open.push({ value: value[name], place: place?.inner.get(name) });
         else if (!place?.fields.some((field) => isShown(field, String(value)))) return true;
       }

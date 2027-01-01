@@ -54,8 +54,11 @@ fi
 export SEC_TOOLS_LAUNCHER="${REPO_ROOT}/bin/sec-tools-server.sh"
 export SEC_BACKEND="local"
 BUNDLE="${BUNDLE:-${REPO_ROOT}/evidence/sample-incident}"
-if [[ ! -f "${BUNDLE}/cloudtrail-mgmt.jsonl" ]]; then
-  echo "No cloudtrail-mgmt.jsonl in ${BUNDLE}." >&2
+# A link to nothing is a manifest too: the server says what is wrong with it.
+MANIFEST=""
+if [[ -e "${BUNDLE}/bundle-manifest.json" || -L "${BUNDLE}/bundle-manifest.json" ]]; then MANIFEST="yes"; fi
+if [[ -z "$MANIFEST" && ! -f "${BUNDLE}/cloudtrail-mgmt.jsonl" ]]; then
+  echo "No bundle-manifest.json and no cloudtrail-mgmt.jsonl in ${BUNDLE}." >&2
   exit 1
 fi
 SEC_BUNDLE="$(cd "$BUNDLE" && pwd)"
@@ -66,9 +69,9 @@ echo "Backend: offline bundle (${SEC_BUNDLE})" >&2
 if [[ -n "$SCOPES" ]]; then export SEC_SCOPES="$SCOPES"; fi
 if [[ -n "$ACCEPTED" ]]; then export SEC_ACCEPT_UNKNOWN_SCOPE="$ACCEPTED"; fi
 
-# Let the server read these settings once, without a client, so that a typing error shows here
-# and not only as a tool server that failed to connect.
-if [[ -n "${SEC_SCOPES:-}${SEC_ACCEPT_UNKNOWN_SCOPE:-}" ]]; then
+# Let the server read these settings and the manifest once, without a client, so that a typing
+# error shows here and not only as a tool server that failed to connect.
+if [[ -n "${MANIFEST}${SEC_SCOPES:-}${SEC_ACCEPT_UNKNOWN_SCOPE:-}" ]]; then
   if ! PROBLEM="$("$SEC_TOOLS_LAUNCHER" </dev/null 2>&1)"; then
     echo "$PROBLEM" >&2
     exit 1

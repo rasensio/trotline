@@ -50,6 +50,9 @@ Start a new session for each investigation, using one of these:
   --accept-unknown-scope s3Access --accept-unknown-scope accountState
 ```
 
+The folder needs a `bundle-manifest.json` that lists your files, or a `cloudtrail-mgmt.jsonl`. See
+[Describe your files with a manifest](../../docs/bundle-manifest.md).
+
 To pass options to Claude Code itself, put them after `--`, for example
 `./adapters/claude-code/start.sh -- --model opus`.
 

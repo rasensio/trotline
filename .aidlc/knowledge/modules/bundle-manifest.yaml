@@ -1,0 +1,12 @@
+id: bundle-manifest
+type: module
+name: Bundle manifest
+description: "Reads and checks bundle-manifest.json: files, sources and scopes. A mistake stops the
+  start. Follows links one by one, and refuses a path whose final place is outside the bundle
+  folder. Rules and examples are in docs/bundle-manifest.md, which a test compares with the code."
+confidence: 0.9
+source: tools/src/bundle-manifest.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-30T00:12:03.445Z
+metadata: {}

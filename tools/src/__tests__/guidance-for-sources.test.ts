@@ -25,6 +25,8 @@ import { vendorsIn } from "./vendor-names.js";
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-workflow/AC-${n}`).join(", ");
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const AWS = read("workflow/guidance/aws.md");
+/** An OCSF file can come from any product. */
+const AWS_SOURCES = SCOPED_SOURCES.filter((source) => source !== "ocsf");
 const EVERY_FILE = ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl", "dns-queries.jsonl", "flow-logs.jsonl", "s3-access.jsonl"];
 
 const folders: string[] = [];
@@ -46,7 +48,7 @@ describe(`the AWS guidance is in the answer (${ac(14)})`, () => {
   it.each(["sample-incident", "demo-incident"])("once, whole and unchanged, for %s", async (name) => {
     const text = await textOf(new LocalBundleBackend(join(ROOT, "evidence", name)));
     const { guidance, hiddenSecrets } = JSON.parse(text);
-    expect(guidance).toEqual([{ vendor: "AWS", sources: [...SCOPED_SOURCES], text: AWS }]);
+    expect(guidance).toEqual([{ vendor: "AWS", sources: AWS_SOURCES, text: AWS }]);
     expect(hiddenSecrets).toBeUndefined();
     expect(text.split("Advice for AWS sources")).toHaveLength(2);
   });
@@ -57,7 +59,7 @@ describe(`the AWS guidance is in the answer (${ac(14)})`, () => {
   ])("for a bundle with %s, and names that source", async (_name, files, source) => {
     const { guidance, sources } = await list(bundle(files));
     expect(guidance).toEqual([{ vendor: "AWS", sources: [source], text: AWS }]);
-    expect(sources).toHaveLength(6);
+    expect(sources).toHaveLength(7);
   });
 });
 
@@ -154,7 +156,7 @@ describe(`the file with the AWS guidance (${ac(13, 19)})`, () => {
     expect(read("workflow/system-prompt.md").replace(/\s+/g, " ")).toContain(inWorkflow);
   });
 
-  it.each([...SCOPED_SOURCES])("says what %s records and does not record", (source) => {
+  it.each(AWS_SOURCES)("says what %s records and does not record", (source) => {
     const row = AWS.split("\n").find((line) => line.startsWith(`| \`${source}\` |`));
     expect(row?.split("|").slice(2, 5).every((cell) => cell.trim().length > 10)).toBe(true);
   });
@@ -182,6 +184,8 @@ describe(`the rest of the answer (${ac(23)})`, () => {
   it.each(Object.entries(BEFORE))("is the same as before for %s", (name, digest) => {
     // The mark for log values came later. Its tests are in untrusted-mark.test.ts.
     const { guidance, logValues, ...rest } = JSON.parse(read(`evaluation/reference-results/${name}/list_sources/all.json`));
+    // So did this source (20261227-bundle-manifest/AC-23). These bundles do not have it.
+    expect(rest.sources.pop()).toEqual({ source: "ocsf", state: "absent" });
     expect(logValues).toContain("untrusted data");
     expect(guidance).toHaveLength(1);
     expect(createHash("sha256").update(`${JSON.stringify(rest, null, 2)}\n`).digest("hex")).toBe(digest);

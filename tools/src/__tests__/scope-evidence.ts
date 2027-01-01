@@ -3,7 +3,8 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LocalBundleBackend, SOURCES } from "../backends/local-bundle.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { SOURCES } from "../backends/sources.js";
 import type { Normalizer } from "../normalizer.js";
 import type { EvidenceSource, ScopeType } from "../types.js";
 import type { Json } from "./aws-convert.js";
@@ -34,7 +35,7 @@ export function writeEvidence(files: Record<string, string>): string {
  * A record with `"odd": true` is of an unknown kind.
  */
 export function withScopesFrom(source: EvidenceSource): typeof SOURCES {
-  const { normalizer } = SOURCES[source].source;
+  const { normalizer } = SOURCES[source].format;
   const standIn: Normalizer = {
     convert(original, context) {
       const { scope, odd } = (typeof original === "string" ? JSON.parse(original) : original) as { scope?: [ScopeType, string]; odd?: boolean };
@@ -43,7 +44,7 @@ export function withScopesFrom(source: EvidenceSource): typeof SOURCES {
       return { ...normalizer.convert(original, context), ...named };
     },
   };
-  return { ...SOURCES, [source]: { ...SOURCES[source], source: { ...SOURCES[source].source, normalizer: standIn } } };
+  return { ...SOURCES, [source]: { ...SOURCES[source], format: { ...SOURCES[source].format, normalizer: standIn } } };
 }
 
 export const backendFor = (folder: string, source?: EvidenceSource): LocalBundleBackend =>

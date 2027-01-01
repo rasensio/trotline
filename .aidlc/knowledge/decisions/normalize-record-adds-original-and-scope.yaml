@@ -1,10 +1,13 @@
 id: normalize-record-adds-original-and-scope
 type: decision
 name: normalizeRecord adds the original and the scope
-description: A shared function, not each normalizer, attaches the untouched original and the scope
-  (record first, then given, else unknown), and turns a crash into unparsed.
+description: "A shared function, not each normalizer, attaches the untouched original and the scope,
+  and turns a crash into unparsed. The scope is that of the record first, then the given one, else
+  unknown. A normalizer says unreadable when the record names a scope that cannot be read: the scope
+  is then unknown, and never the given one (20261227-bundle-manifest)."
 confidence: 0.9
 source: .aidlc/state/20261227-normalizer-interface/design.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-28T16:01:37.701Z
+lastVerified: 2026-12-30T02:59:42.044Z
+metadata: {}

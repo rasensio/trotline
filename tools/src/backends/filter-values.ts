@@ -5,10 +5,10 @@
  * each value is; nothing is decided here.
  */
 
-import type { EventClass } from "../event-classes.js";
+import type { EventClass, Kind } from "../event-classes.js";
 import type { GapWords } from "../gap-words.js";
 import type { AggregationMode, Gap } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 import {
   bucketOf,
   callClassOf,
@@ -68,7 +68,8 @@ export function once(): Once {
 const isNotProvided = (record: LoadedRecord, ...fields: ReturnedField[]): boolean =>
   fields.some((field) => readField(record, field).gap === "notProvided");
 
-export interface CloudTrailValues {
+export interface CallValues {
+  kind: "calls";
   class: EventClass;
   operation: string;
   service: string;
@@ -82,7 +83,8 @@ export interface CloudTrailValues {
   groups: Record<AggregationMode, Shown>;
 }
 
-export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): CloudTrailValues => ({
+export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): CallValues => ({
+  kind: "calls",
   class: callClassOf(record),
   operation: text(operationOf(record)),
   service: text(serviceOf(record)),
@@ -101,7 +103,8 @@ export const cloudTrailValues = (record: LoadedRecord, { text, shown }: Once): C
   },
 });
 
-export interface DnsValues {
+export interface DnsLookupValues {
+  kind: "dnsLookups";
   queryName: string;
   source: string;
   instance: string | null;
@@ -110,7 +113,8 @@ export interface DnsValues {
   groups: Record<"sourceIP" | "region", Shown>;
 }
 
-export const dnsValues = (record: LoadedRecord, { text, shown }: Once): DnsValues => ({
+export const dnsValues = (record: LoadedRecord, { text, shown }: Once): DnsLookupValues => ({
+  kind: "dnsLookups",
   queryName: text(queryNameOf(record)),
   source: text(sourceAddressOf(record)),
   instance: text(instanceOf(record)),
@@ -122,7 +126,8 @@ export const dnsValues = (record: LoadedRecord, { text, shown }: Once): DnsValue
   },
 });
 
-export interface FlowValues {
+export interface ConnectionValues {
+  kind: "connections";
   source: string;
   target: string;
   targetPort: number | null;
@@ -133,7 +138,8 @@ export interface FlowValues {
   groups: Record<"sourceIP", Shown>;
 }
 
-export const flowValues = (record: LoadedRecord, { text, shown }: Once): FlowValues => ({
+export const flowValues = (record: LoadedRecord, { text, shown }: Once): ConnectionValues => ({
+  kind: "connections",
   source: text(flowSourceOf(record)),
   target: text(flowTargetOf(record)),
   targetPort: flowTargetPortOf(record),
@@ -142,7 +148,8 @@ export const flowValues = (record: LoadedRecord, { text, shown }: Once): FlowVal
   groups: { sourceIP: shown(readField<string>(record, FLOW_FIELDS.srcAddr)) },
 });
 
-export interface S3Values {
+export interface DataAccessValues {
+  kind: "dataAccess";
   bucket: string;
   key: string;
   operation: string;
@@ -155,7 +162,8 @@ export interface S3Values {
   groups: Record<"operation" | "actor" | "sourceIP", Shown>;
 }
 
-export const s3Values = (record: LoadedRecord, { text, shown }: Once): S3Values => ({
+export const s3Values = (record: LoadedRecord, { text, shown }: Once): DataAccessValues => ({
+  kind: "dataAccess",
   bucket: text(bucketOf(record)),
   key: text(keyOf(record)),
   operation: text(s3OperationOf(record)),
@@ -173,6 +181,7 @@ export const s3Values = (record: LoadedRecord, { text, shown }: Once): S3Values 
 });
 
 export interface FindingValues {
+  kind: "findings";
   region: string;
   regionNotProvided: boolean;
   type: string;
@@ -185,6 +194,7 @@ export interface FindingValues {
 }
 
 export const findingValues = (record: LoadedRecord, { text }: Once): FindingValues => ({
+  kind: "findings",
   region: text(regionOf(record)),
   regionNotProvided: isNotProvided(record, FINDING_FIELDS.region),
   type: text(findingTypeOf(record)),
@@ -194,3 +204,7 @@ export const findingValues = (record: LoadedRecord, { text }: Once): FindingValu
   level: severityLevelOf(record),
   score: scoreOf(record),
 });
+
+/** The values of a record of any kind. `kind` says which filters can read them. */
+export type KindValues = CallValues | DataAccessValues | DnsLookupValues | ConnectionValues | FindingValues;
+export type ValuesOf<K extends Kind> = Extract<KindValues, { kind: K }>;

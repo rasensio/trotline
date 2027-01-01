@@ -1,0 +1,11 @@
+id: bundle-manifest-refused-file
+type: decision
+name: A refused file of a manifest-only source does not stop the tools
+description: ocsf is in every search, so a file that is refused gives no record, list_sources says
+  failed, and coverage.notLoaded gives the reason in each answer. AWS sources with fixed names still
+  fail as before.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T23:12:29.909Z
