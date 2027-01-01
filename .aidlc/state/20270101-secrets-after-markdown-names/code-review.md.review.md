@@ -109,7 +109,7 @@ Re-review: `git diff main...HEAD` again from the merge base 2021d83, head 1cc88c
 - **Suggestion:** None.
 - **Status:** open
 
-## F11: The same regression as F2 remains for a value in quotes, and for a value of more than 200 characters [minor] [open]
+## F11: The same regression as F2 remains for a value in quotes, and for a value of more than 200 characters [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/secrets/hide.ts:289 (`isReadAgain`, `!quoted`) and :86 (`MOST_READ_AGAIN`); code-complete.md "What to know when reviewing"; test-results.md "Left as it is"
@@ -119,7 +119,7 @@ Re-review: `git diff main...HEAD` again from the merge base 2021d83, head 1cc88c
   - **The records.** After a plain name in quotes, `V` stays readable on `main` too, so the sentence in `test-results.md`, "stays after a plain name too", is true for this form. The sentence that e5e74a5 wrote in `code-complete.md`, that a setting behind a comma or `&` "is hidden, in backticks too", is not true in quotes or beyond 200 characters. `test-results.md` says of the 78 texts that "those looked at are of the kinds above" and does not say how many were looked at. The first pass found F2 in such a rest.
   - The form is as unlikely as that of F2, and no criterion names it. It is rated minor for that reason.
 - **Suggestion:** Read a value in quotes again too when it was not hidden and a marked name stands before it: `isMarked && (quoted ? !isHidden : !code || code.isJoined || !isHidden)`, with the same limit. Add the quoted form to the F2 test. Or accept the risk, and then say in `code-complete.md` and `test-results.md` that a value in quotes and a value of more than 200 characters are not read again, and how many of the 78 texts were looked at.
-- **Status:** open
+- **Status:** resolved (81390e4) — for a value in quotes. The limit of 200 characters stays, to keep the time of a search steady, and is named in `code-complete.md`, `test-results.md` ("Gaps") and `deployment-record.md` ("Known after the release")
 
 ## F12: What the re-review confirmed — adversarial [info] [open]
 - **Lens:** adversarial
