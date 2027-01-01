@@ -1,0 +1,44 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and measured today's behaviour again, because Okta was merged after the item was written.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. Tests no longer leave out later sources by name — sources-by-name-replaced
+
+**Source:** `roadmap-item.md`, acceptance criterion 1; `docs/ocsf-okta-mapping.md`, "Design faults"
+**Instruction:** "With a made-up source registered as above, `before-bundle-manifest.test.ts` passes."
+**Decided:** the sentence "Each test leaves out a source by its name. So the next source makes them fail again, and somebody looks at them" no longer holds and is corrected (AC-7).
+**Type:** interpretation
+**Why:** the two cannot both hold, and the item asks for this one. AC-9 keeps the tests able to find their faults. To switch, drop this item: the tests then stay as Okta left them.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 3. Only documents and stored answers are left to the author — what-the-author-updates
+
+**Source:** `roadmap-item.md`, "What success looks like"
+**Instruction:** "Registering a source fails only the tests that name something its author has to write or update."
+**Decided:** three test files may still fail: those for the stored answers, `docs/bundle-manifest.md` and `README.md`. A test that would need an edit to itself has to pass. So `manifest-loading.test.ts`, which wants a sample file of every source, no longer fails for a new one.
+**Type:** interpretation
+**Why:** the item's customer value is that a source needs "its own files and registration". A new source shows in its own tests that its files load, as `okta-source.test.ts` does. To switch, add `manifest-loading.test.ts` to AC-4 and to the document, and let AC-6 allow that one edit.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 4. The type check and a later failure are included — type-check-and-second-failure
+
+**Source:** `roadmap-item.md`, "Problem" and "What success looks like"
+**Instruction:** "`npx tsc --noEmit` also failed, in `filter-values.test.ts` and `list-sources.test.ts`."
+**Decided:** AC-5 covers the type check. AC-6 covers two tests that fail only after the stored answers are updated, which the item does not mention.
+**Type:** interpretation
+**Why:** both stop the author in the same way, and both are in test files that this item is about. To switch, retire AC-5 or limit AC-6.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 5. The session ends after the requirements phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the requirements phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
