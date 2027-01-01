@@ -12,7 +12,7 @@ history:
 requirements: [DET-003]
 milestone: stage-7
 run: autopilot
-priority: 30
+priority: 31
 ---
 # Support rules that count and link events
 
