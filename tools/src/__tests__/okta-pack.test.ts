@@ -20,7 +20,7 @@ const pack = JSON.parse(read("catalog/packs/okta.json")) as MappingPack;
 const linked = new Set(pack.entries.map(({ event }) => event));
 const lookUp = (args: Json): Promise<Json> => withServer(new LocalBundleBackend("no-such-folder"), async (send) => JSON.parse(await send("catalog_lookup", args)));
 
-/** Written by hand from AC-12 and the design. */
+/** Written by hand from 20261227-okta-source/AC-12 and the design. */
 const REQUIRED: [event: string, techniques: string[]][] = [
   ["user.session.start", ["T1078.004", "T1110"]],
   ["user.account.lock", ["T1110"]],
