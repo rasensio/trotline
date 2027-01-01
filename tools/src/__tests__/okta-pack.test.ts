@@ -5,7 +5,8 @@
  * 20261227-okta-source/AC-20, 20270101-okta-events-in-catalog-lookup/AC-1,
  * 20270101-okta-events-in-catalog-lookup/AC-2, 20270101-okta-events-in-catalog-lookup/AC-3,
  * 20270101-okta-events-in-catalog-lookup/AC-4, 20270101-okta-events-in-catalog-lookup/AC-6,
- * 20270101-okta-events-in-catalog-lookup/AC-8, 20270101-okta-events-in-catalog-lookup/AC-12,
+ * 20270101-okta-events-in-catalog-lookup/AC-7, 20270101-okta-events-in-catalog-lookup/AC-8,
+ * 20270101-okta-events-in-catalog-lookup/AC-9, 20270101-okta-events-in-catalog-lookup/AC-12,
  * 20270101-okta-events-in-catalog-lookup/AC-13, 20270101-okta-events-in-catalog-lookup/AC-14
  */
 
@@ -84,6 +85,15 @@ describe("the Okta pack", () => {
     const readme = read("catalog/README.md");
     expect(readme).toContain("[`packs/okta.json`](./packs/okta.json)");
     expect(readme).toContain(`${pack.entries.length} links from ${linked.size} events of the Okta System Log`);
+  });
+
+  it(`is in the documents that say which events a lookup finds (${forms(7, 9)})`, () => {
+    const workflow = read("workflow/README.md").replace(/\s+/g, " ");
+    expect(workflow).toContain("resolves observed events of AWS CloudTrail and the Okta System Log to techniques");
+    expect(workflow).not.toContain("observed CloudTrail events");
+    const readme = read("catalog/README.md");
+    expect(readme).toContain("a lookup also finds it with `Okta:` before it");
+    expect(readme).toContain("| Event, such as `iam:CreateAccessKey`, `user.session.start` or `Okta:user.session.start` |");
   });
 
   it(`links no technique that a stored or frozen answer about AWS holds (${ac(20)})`, () => {

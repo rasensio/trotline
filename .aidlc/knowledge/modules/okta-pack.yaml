@@ -1,10 +1,14 @@
 id: okta-pack
 type: module
 name: Okta mapping pack
-description: 22 links from 21 Okta event types to ATT&CK techniques. okta-pack.test.ts checks that
-  every other converted type has a reason in docs/ocsf-okta-mapping.md.
+description: 22 links from 21 Okta event types to ATT&CK techniques. The pack has each event type
+  alone. load.ts indexes each link also with the service that evidence_search returns before it
+  (SERVICES), so Okta:user.session.start is found too, and no other service is accepted.
+  okta-pack.test.ts compares the two, and checks that every other converted type has a reason in
+  docs/ocsf-okta-mapping.md.
 confidence: 0.9
 source: catalog/packs/okta.json
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2027-01-01T19:08:33.427Z
+lastVerified: 2027-01-01T23:48:35.876Z
+metadata: {}

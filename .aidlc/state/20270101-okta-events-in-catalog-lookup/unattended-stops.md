@@ -58,3 +58,19 @@
 **Decided:** one session, recorded in `implementation-questions.md`.
 **Type:** default
 **Why:** `task_agents` is not set in `.aidlc/config.yaml`.
+
+## 8. Two more sentences were corrected than the design names — more-sentences-corrected
+
+**Source:** `design.md`, "Texts"; `requirements.md`, AC-7 and AC-9
+**Instruction:** "No file in 'Files that describe the lookup' says something about the form of an event that is no longer true."
+**Decided:** `catalog/README.md`, "Adding a pack", says when a new pack also needs an entry in `SERVICES`. The diagram in `workflow/README.md` says "event links" in place of "AWS links".
+**Type:** deviation
+**Why:** both files are on the list of the requirements, and both sentences were no longer true. Only text changes.
+
+## 9. The session ends after the implementation phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
