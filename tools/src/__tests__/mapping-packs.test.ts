@@ -133,6 +133,9 @@ describe("the documents", () => {
     }
     expect(Object.keys(CORRECTED)).toHaveLength(9);
     expect(aws.description).toContain("Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records.");
+    // Neither may claim more than the record shows (code-review F2).
+    expect(aws.description).toContain("For three of these nine events, AWS does not fully confirm the new name: see catalog/aws-event-names.md.");
+    expect(readme).toContain("For three of the nine events, AWS does not fully confirm the new name either: `cognito-idp:SignUp`, `rds:CopyDBSnapshot` and `signin:SwitchRole`.");
   });
 
   it(`describe each field, how an event is matched, and how to add a pack (${ac(1)})`, () => {

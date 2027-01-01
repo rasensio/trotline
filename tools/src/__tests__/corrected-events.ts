@@ -1,4 +1,7 @@
-/** The names of the TTC that CloudTrail does not use, and what it records instead. Written by hand, from catalog/aws-event-names.md. */
+/**
+ * The wrong names of the TTC, and the names that the pack has instead. Written by hand, from
+ * catalog/aws-event-names.md, which says for three of the new names that AWS does not fully confirm them.
+ */
 export const CORRECTED: Record<string, string> = {
   "cloudwatch:DeleteLogGroup": "logs:DeleteLogGroup",
   "cloudwatch:DeleteLogStream": "logs:DeleteLogStream",

@@ -1,5 +1,5 @@
 {
-  "description": "Links CloudTrail events to techniques. The links come from the Threat Technique Catalog for AWS (TTC). Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records. The reasons were written for this project. See catalog/README.md.",
+  "description": "Links CloudTrail events to techniques. The links come from the Threat Technique Catalog for AWS (TTC). Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records. For three of these nine events, AWS does not fully confirm the new name: see catalog/aws-event-names.md. The reasons were written for this project. See catalog/README.md.",
   "license": "MIT-0",
   "entries": [
     {

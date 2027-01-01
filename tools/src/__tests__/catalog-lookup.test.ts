@@ -14,7 +14,8 @@
  *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24,
  *   20261227-mapping-packs/AC-7, 20261227-mapping-packs/AC-8, 20261227-mapping-packs/AC-9,
  *   20261227-mapping-packs/AC-10, 20261227-mapping-packs/AC-11, 20261227-mapping-packs/AC-17, 20261227-mapping-packs/AC-18,
- *   20261229-correct-aws-event-names/AC-2, 20261229-correct-aws-event-names/AC-8
+ *   20261229-correct-aws-event-names/AC-2, 20261229-correct-aws-event-names/AC-8,
+ *   20261229-correct-aws-event-names/AC-9
  */
 
 import { fileURLToPath } from "node:url";

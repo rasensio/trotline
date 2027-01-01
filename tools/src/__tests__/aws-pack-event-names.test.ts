@@ -100,6 +100,14 @@ describe("the record of the comparison", () => {
     }
   });
 
+  it(`says which corrected names AWS does not fully confirm (code-review F2, ${ac(1)})`, () => {
+    const unsure = rows.filter((row) => row[1] === "wrong" && row[3].includes("Not confirmed:")).map((row) => row[2]);
+    expect(unsure).toEqual(["cognito-idp:SignUp", "rds:CopyDBSnapshot", "signin:SwitchRole"]);
+    const text = read("catalog/aws-event-names.md").replace(/\s+/g, " ");
+    expect(text).toContain("it holds the corrected name that the pack has now. For three of these, that is the probable name");
+    expect(text).toContain("`cognito-idp:SignUp`, `rds:CopyDBSnapshot` and `signin:SwitchRole`. Their rows say what is missing.");
+  });
+
   it(`has the same wrong names and services as the tests and the pack (${ac(1, 3)})`, () => {
     expect(Object.fromEntries(rows.filter((row) => row[1] === "wrong").map(([event, , recorded]) => [event, recorded]))).toEqual(CORRECTED);
     const services = rowsUnder("Services");

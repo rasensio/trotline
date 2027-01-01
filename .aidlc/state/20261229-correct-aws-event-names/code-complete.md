@@ -1,6 +1,6 @@
 # Code complete: give the AWS links the event names that CloudTrail records
 
-Nine AWS links have a corrected event name, so `catalog_lookup` finds their techniques: `logs:DeleteLogGroup` gives `T1685.002`. All 130 names were compared with AWS pages. **58 are right, 9 were wrong, and 63 could not be confirmed.** Those 63 stay as they were.
+Nine AWS links have a corrected event name, so `catalog_lookup` finds their techniques: `logs:DeleteLogGroup` gives `T1685.002`. All 130 names were compared with AWS pages. **60 are right, 9 were wrong, and 61 could not be confirmed.** Those 61 stay as they were.
 
 ## What was built
 
@@ -28,7 +28,8 @@ On 2027-01-01, on macOS.
 - **Unchanged parts (T7):** compared with `7d8614c`, there is no difference in `catalog/load.ts`, `catalog/lookup.ts`, `tools/src/` outside the tests, `catalog/ttc.json`, `ttc-events.json` and `evaluation/`. `npm run reference:update` changed nothing.
 - **The pack:** 138 links before and after, in the same order, with the same technique, `formerTechnique` and `reference`. Nine events and two reasons differ.
 - **Spec delta:** `aidlc spec fold --dry-run` reports no conflict.
-- **Documents read in full:** `NOTICE`, `README.md`, `docs/ARCHITECTURE.md` and `workflow/README.md`. Of `docs/ocsf-aws-mapping.md`, only the introduction and the part about `catalog_lookup` were read, and the rest was searched. The knowledge entries were searched, and the ones about the catalog were read. Nothing in them became untrue.
+- **Documents read in full:** `NOTICE`, `README.md`, `docs/ARCHITECTURE.md` and `workflow/README.md`. In the review phase, `docs/ocsf-aws-mapping.md` was read in full too, and so was each knowledge entry that mentions events, the catalog or CloudTrail. Nothing in them became untrue.
+- **Changed in the review:** `sts:GetFederationToken` and `sts:GetSessionToken` went from not confirmed to right, because AWS lists both in a table of how CloudTrail records these calls. The numbers above include this.
 
 ## What to know when reviewing
 

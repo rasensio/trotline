@@ -7,7 +7,7 @@ CloudTrail is the AWS log of calls. The **pack** is `catalog/packs/aws.json`, wh
 ### What is released
 
 - **Nine links have a corrected event name.** `catalog_lookup` now finds their techniques: `logs:DeleteLogGroup` gives `T1685.002`, where it gave no technique before. Two reasons that explained a wrong name are new.
-- **A new page, `catalog/aws-event-names.md`,** compares all 130 names of the TTC with AWS pages: 58 are right, 9 were wrong, and 63 could not be confirmed. Those 63 stay as they were.
+- **A new page, `catalog/aws-event-names.md`,** compares all 130 names of the TTC with AWS pages: 60 are right, 9 were wrong, and 61 could not be confirmed. Those 61 stay as they were.
 - **`npm test` refuses** an unknown service in the pack, and each of the nine wrong names.
 - **`npm run catalog:suggest` writes the recorded names.** It no longer turns `logs` into `cloudwatch`, or `cognito-idp` into `cognito`.
 

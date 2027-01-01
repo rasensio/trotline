@@ -256,7 +256,8 @@ the reasons were written for this project.
 a lookup compares whole names. The name of the API call can differ too: the call
 `PutBucketLifecycleConfiguration` is recorded as `s3:PutBucketLifecycle`. So look up the name in the
 CloudTrail record. [`aws-event-names.md`](./aws-event-names.md) lists every name with its source, which
-ones were wrong, and which could not be confirmed.
+ones were wrong, and which could not be confirmed. For three of the nine events, AWS does not fully
+confirm the new name either: `cognito-idp:SignUp`, `rds:CopyDBSnapshot` and `signin:SwitchRole`.
 
 To take links from a later snapshot of the TTC, first compare each new name with the AWS documentation
 and add it to that list. `npm test` refuses the names that are known to be wrong, and services that are

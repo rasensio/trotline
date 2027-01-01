@@ -7,9 +7,9 @@ pack. A name that is not confirmed stays as it is.
 
 | Result | Names |
 |---|---|
-| right | 58 |
+| right | 60 |
 | wrong | 9 |
-| not confirmed | 63 |
+| not confirmed | 61 |
 
 ## How they were compared
 
@@ -17,9 +17,9 @@ An event name is the service and the call, such as `logs:DeleteLogGroup`. The se
 `eventSource` in a CloudTrail record, and the call is its `eventName`.
 
 - **Right:** an AWS page shows the name as CloudTrail records it: in a record, in a filter or query for
-  events, as the name of an event, or in a list of the events or calls that are recorded. Where that page
-  does not show the service, the page under [Services](#services) does. Letter case does not matter, because
-  a lookup ignores it.
+  events, as the name of an event, or in a list of the events or calls that are recorded. Such a list does
+  not count for a call when AWS gives another name for its event. Where the page does not show the service,
+  the page under [Services](#services) does. Letter case does not matter, because a lookup ignores it.
 - **Wrong:** AWS uses another name for the event, or the service has no such call, and no AWS page shows or
   describes the name in the TTC as recorded.
 - **Not confirmed:** no page shows the name. That does not mean that it is wrong.
@@ -39,7 +39,8 @@ changed since then.
 
 ## Names
 
-"CloudTrail records" is empty where no page shows it.
+"CloudTrail records" is empty for a name that is not confirmed. For a wrong name, it holds the corrected
+name that the pack has now. For three of these, that is the probable name: their rows say "Not confirmed".
 
 | Event in the TTC | Result | CloudTrail records | Source, or what was looked for |
 |---|---|---|---|
@@ -59,9 +60,9 @@ changed since then.
 | `cloudtrail:PutEventSelectors` | not confirmed |  | [CloudTrail, management events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html) names the call, but not the event |
 | `cloudtrail:StopLogging` | right | `cloudtrail:StopLogging` | [Security Hub, CloudWatch controls](https://docs.aws.amazon.com/securityhub/latest/userguide/cloudwatch-controls.html) has a filter on this `eventName` |
 | `cloudtrail:UpdateTrail` | right | `cloudtrail:UpdateTrail` | [CloudTrail, log file examples](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-examples.html) has a record with this `eventName` |
-| `cloudwatch:DeleteLogGroup` | wrong | `logs:DeleteLogGroup` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record has the source `logs.amazonaws.com` |
-| `cloudwatch:DeleteLogStream` | wrong | `logs:DeleteLogStream` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record has the source `logs.amazonaws.com` |
-| `cloudwatch:PutRetentionPolicy` | wrong | `logs:PutRetentionPolicy` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record has the source `logs.amazonaws.com` |
+| `cloudwatch:DeleteLogGroup` | wrong | `logs:DeleteLogGroup` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record of `CreateExportTask` has the source `logs.amazonaws.com` |
+| `cloudwatch:DeleteLogStream` | wrong | `logs:DeleteLogStream` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record of `CreateExportTask` has the source `logs.amazonaws.com` |
+| `cloudwatch:PutRetentionPolicy` | wrong | `logs:PutRetentionPolicy` | [CloudWatch Logs in CloudTrail](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html) lists the call, and its example record of `CreateExportTask` has the source `logs.amazonaws.com` |
 | `cognito-idp:GetTokensFromRefreshToken` | not confirmed |  | [Cognito in CloudTrail](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-info-in-cloudtrail.html) says that all actions of user pools are recorded, but does not show this name |
 | `cognito:ForgotPassword` | wrong | `cognito-idp:ForgotPassword` | [Cognito in CloudTrail](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-info-in-cloudtrail.html) has a query for this source and `eventName` |
 | `cognito:SignUp` | wrong | `cognito-idp:SignUp` | [Cognito, example events](https://docs.aws.amazon.com/cognito/latest/developerguide/understanding-amazon-cognito-entries.html) has records of user pools with the source `cognito-idp.amazonaws.com`. Not confirmed: that a direct call is recorded as `SignUp`. The page shows only `Signup_GET` and `Signup_POST`, of the hosted page |
@@ -123,7 +124,7 @@ changed since then.
 | `lambda:Invoke` | right | `lambda:Invoke` | [Lambda in CloudTrail](https://docs.aws.amazon.com/lambda/latest/dg/logging-using-cloudtrail.html) lists it as the call that is recorded as a data event |
 | `organizations:CreateAccount` | right | `organizations:CreateAccount` | [Organizations in CloudTrail](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html) has a record with this `eventName` |
 | `organizations:InviteAccountToOrganization` | right | `organizations:InviteAccountToOrganization` | [Organizations in CloudTrail](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html) has a record with this `eventName` |
-| `organizations:LeaveOrganization` | not confirmed |  | [Organizations in CloudTrail](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html) says that all actions of the service are recorded, but does not show this name. [Organizations API, LeaveOrganization](https://docs.aws.amazon.com/organizations/latest/APIReference/API_LeaveOrganization.html) says that the management account gets the event `AccountDepartedOrganization`, and not whether the call is recorded too |
+| `organizations:LeaveOrganization` | not confirmed |  | [Organizations in CloudTrail](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html) says that an account that leaves is recorded in the trail of that account, but not under which name. [Organizations API, LeaveOrganization](https://docs.aws.amazon.com/organizations/latest/APIReference/API_LeaveOrganization.html) says that the management account gets the event `AccountDepartedOrganization`, and does not name the event in the account that leaves |
 | `rds:CopySnapshot` | wrong | `rds:CopyDBSnapshot` | [RDS API, actions](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_Operations.html) has no `CopySnapshot`, and [RDS API, CopyDBSnapshot](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_CopyDBSnapshot.html) is the call that copies a snapshot. Not confirmed: no page read shows it in a CloudTrail record |
 | `rds:DeleteDBCluster` | not confirmed |  | [RDS in CloudTrail](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/logging-using-cloudtrail.html) says that all actions of the service are recorded, but does not show this name |
 | `rds:DeleteDBClusterSnapshot` | not confirmed |  | [RDS in CloudTrail](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/logging-using-cloudtrail.html) says that all actions of the service are recorded, but does not show this name |
@@ -159,7 +160,7 @@ changed since then.
 | `ssm:StartSession` | right | `ssm:StartSession` | [AMS Accelerate, change record](https://docs.aws.amazon.com/managedservices/latest/accelerate-guide/acc-change-record.html) has a query for Session Manager sessions with this `eventname` |
 | `sso-directory:AddMemberToGroup` | not confirmed |  | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) says that the console can record events with the source `sso-directory.amazonaws.com`, but does not list them. It lists `CreateGroupMembership` of the public API under `identitystore.amazonaws.com` |
 | `sso-directory:CreateGroup` | not confirmed |  | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) says that the console can record events with the source `sso-directory.amazonaws.com`, but does not list them. It lists `CreateGroup` of the public API under `identitystore.amazonaws.com`. [Identity Center, SCIM in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/scim-logging-using-cloudtrail.html) has a record with this `eventName` from another source, `identitystore-scim.amazonaws.com` |
-| `sso-directory:CreatePermissionSet` | wrong | `sso:CreatePermissionSet` | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) lists it among the events with the source `sso.amazonaws.com` |
+| `sso-directory:CreatePermissionSet` | wrong | `sso:CreatePermissionSet` | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) lists it among the events with the source `sso.amazonaws.com`. It names `sso-directory.amazonaws.com` only for console operations of the Identity Store, which holds users and groups, and this call is not one of the Identity Store |
 | `sso-directory:CreateUser` | not confirmed |  | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) says that the console can record events with the source `sso-directory.amazonaws.com`, but does not list them. It lists `CreateUser` of the public API under `identitystore.amazonaws.com`. [Identity Center, SCIM in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/scim-logging-using-cloudtrail.html) has a record with this `eventName` from another source, `identitystore-scim.amazonaws.com` |
 | `sso:AttachManagedPolicyToPermissionSet` | right | `sso:AttachManagedPolicyToPermissionSet` | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) lists it among the events with the source `sso.amazonaws.com` |
 | `sso:CreateAccountAssignment` | right | `sso:CreateAccountAssignment` | [Identity Center in CloudTrail](https://docs.aws.amazon.com/singlesignon/latest/userguide/sso-info-in-cloudtrail.html) lists it among the events with the source `sso.amazonaws.com` |
@@ -169,8 +170,8 @@ changed since then.
 | `sts:AssumeRole` | right | `sts:AssumeRole` | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) has a record with this `eventName` |
 | `sts:AssumeRoleWithSAML` | right | `sts:AssumeRoleWithSAML` | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) has a record with this `eventName` |
 | `sts:AssumeRoleWithWebIdentity` | right | `sts:AssumeRoleWithWebIdentity` | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) has a record with this `eventName` |
-| `sts:GetFederationToken` | not confirmed |  | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) says how the call is recorded, but shows no record with this `eventName` |
-| `sts:GetSessionToken` | not confirmed |  | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) says how the call is recorded, but shows no record with this `eventName` |
+| `sts:GetFederationToken` | right | `sts:GetFederationToken` | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) lists it in a table of how CloudTrail records each call that gives temporary credentials |
+| `sts:GetSessionToken` | right | `sts:GetSessionToken` | [IAM and STS in CloudTrail](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html) lists it in a table of how CloudTrail records each call that gives temporary credentials |
 | `sts:SwitchRole` | wrong | `signin:SwitchRole` | [STS API, actions](https://docs.aws.amazon.com/STS/latest/APIReference/API_Operations.html) has no such call, so the service is wrong. `signin:SwitchRole` is the probable name: the TTC itself uses it for `T1538`, and [CloudTrail, record contents](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html) counts `SwitchRole` as a kind of sign-in to the console. Not confirmed: no page read shows it as an `eventName` |
 | `support:ResolveCase` | not confirmed |  | [Support in CloudTrail](https://docs.aws.amazon.com/awssupport/latest/user/logging-using-cloudtrail.html) says that calls to it are recorded, but shows no record with this `eventName` |
 

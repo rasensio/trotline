@@ -140,3 +140,11 @@
 **Decided:** none was written, and `deployment-record.md` says so. To switch, write one from `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog post files, and no earlier release wrote one.
+
+## 18. Two names of STS count as right — sts-table
+
+**Source:** `catalog/aws-event-names.md`, "How they were compared", and a second check of the AWS pages in the review
+**Instruction:** "in a list of the events or calls that are recorded"
+**Decided:** `sts:GetFederationToken` and `sts:GetSessionToken` went from not confirmed to right. To switch, change these two rows and the numbers in the record.
+**Type:** interpretation
+**Why:** AWS has a table of how CloudTrail records each of these calls. That is a list of recorded calls, and entry 13 says that such a list confirms a name. The names in the pack do not change, so every lookup stays the same.
