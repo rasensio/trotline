@@ -29,7 +29,7 @@ AC-5 says that an expected field which is absent, null, blank or of the wrong ty
 | The same two with no network except this computer's own (`sandbox-exec`, macOS) | 4,221 passed, 0 failed |
 | `npm audit` | 0 vulnerabilities. No package was added or changed. |
 | `git diff 0d43caa` over the paths that must not change (`evidence/`, packages, tools, answer fields, OCSF types, `Normalizer`, prompts, frozen answers) | Empty |
-| Files changed outside `.aidlc/`, against the list of design faults | The 14 files listed then, the files of Okta and the three registrations. The review added `catalog/README.md` to both (code-review F5) |
+| Files changed outside `.aidlc/`, against the list of design faults | The 14 files listed then, the files of Okta and the three registrations. The review added `catalog/README.md` and `evaluation/README.md` to both (code-review F5, F14) |
 
 With all network use denied, including this computer's own, one test failed: `offline.test.ts`, "reports an attempt over tcp server". It opens a server itself to check that the attempt is reported, so the block stops the test's own setup.
 

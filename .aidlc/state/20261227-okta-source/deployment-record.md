@@ -34,6 +34,7 @@ Whatever runs this instance does these, not the review session.
 - **Tokens in a format of Okta's own are not recognised as secrets,** so they are not hidden.
 - **Okta's CSV export cannot be loaded.** A JSON list has to be turned into lines first; the document has the command.
 - **`catalog_lookup` knows an Okta event by its type alone.** Its description asks for the service and the operation. An agent that asks for `Okta:user.session.start` gets no technique. The description was not to change here, so a later item has to settle it (code-review F9).
+- **The product manual and the architecture page in `docs/product/` still describe evidence from AWS only.** They follow the stages of the product plan, and Stage 4 is not finished (code-review F15).
 - **Two events are linked to a parent technique,** which is right but less exact (`unattended-stops.md`, entry 7).
 
 ## Rollback
@@ -62,7 +63,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 ## Docs
 
 - Updated during implementation: `docs/ocsf-okta-mapping.md` (new), `docs/ARCHITECTURE.md`, `docs/bundle-manifest.md` and `README.md`.
-- Updated in review: `catalog/README.md`, and again `README.md`, `docs/ARCHITECTURE.md` and `docs/ocsf-okta-mapping.md`.
+- Updated in review: `catalog/README.md`, `evaluation/README.md`, and again `README.md`, `docs/ARCHITECTURE.md` and `docs/ocsf-okta-mapping.md`.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 

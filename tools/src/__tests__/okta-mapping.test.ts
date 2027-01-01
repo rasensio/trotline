@@ -194,6 +194,7 @@ describe("the design faults", () => {
     "catalog/README.md",
     "docs/ARCHITECTURE.md",
     "docs/bundle-manifest.md",
+    "evaluation/README.md",
     "evaluation/__tests__/before-bundle-manifest.test.ts",
     "evaluation/reference-results/demo-incident/list_sources/all.json",
     "evaluation/reference-results/sample-incident/list_sources/all.json",

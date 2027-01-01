@@ -52,4 +52,9 @@ describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-2
       expect(changed).toEqual([]);
     });
   });
+
+  it("are described in the README with the sources that are left out (20261227-okta-source, code-review F14)", () => {
+    const text = readFileSync("evaluation/README.md", "utf-8").replace(/\s+/g, " ");
+    expect(text).toContain(`the sources that came later in \`list_sources\`: ${NEW_SOURCES.map((name) => `\`${name}\``).join(" and ")}.`);
+  });
 });

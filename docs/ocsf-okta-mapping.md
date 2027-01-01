@@ -309,6 +309,7 @@ Okta was the first one that tested this. These other files had to change too:
 
 | File | Why it had to change | What changed |
 |---|---|---|
+| `evaluation/README.md` | It said that the next test in this list leaves out only the entry of `ocsf` | It names `okta` too |
 | `evaluation/__tests__/before-bundle-manifest.test.ts` | It left out only the entry of `ocsf` from the list of sources | It leaves out `okta` too, by name |
 | `evaluation/reference-results/demo-incident/list_sources/all.json` | The stored answer names every source | One more entry, `okta` with the state `absent` |
 | `evaluation/reference-results/sample-incident/list_sources/all.json` | The stored answer names every source | One more entry, `okta` with the state `absent` |
