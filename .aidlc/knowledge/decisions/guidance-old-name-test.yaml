@@ -1,0 +1,11 @@
+id: guidance-old-name-test
+type: decision
+name: A test keeps the old name of the change guidance out of use
+description: "guidance.test.ts fails when the name that the page changing-or-removing-a-feature.md
+  had before is in the guidance index, in a knowledge entry or on a file. One search by hand during
+  the rename was rejected: it cannot see an entry that another branch adds later."
+confidence: 0.9
+source: .aidlc/state/20261229-name-for-change-guidance/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:52:50.406Z

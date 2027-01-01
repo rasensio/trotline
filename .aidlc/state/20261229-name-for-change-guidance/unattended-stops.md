@@ -39,3 +39,27 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 6. The main branch of the primary checkout is not updated, at design — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of `origin/main`.
+
+## 7. The test also searches the knowledge entries — old-name-test
+
+**Source:** `requirements.md`, AC-3
+**Instruction:** "The test fails when the old name is in the front matter or in the index."
+**Decided:** the test also fails when a knowledge entry has the old name.
+**Type:** interpretation
+**Why:** AC-3 also says that the knowledge entries use the new name, and the open branch of `20270101-specs-in-change-guidance` adds one with the old name. To switch, remove the lines about `.aidlc/knowledge` from the new test.
+
+## 8. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
