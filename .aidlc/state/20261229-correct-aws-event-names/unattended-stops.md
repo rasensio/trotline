@@ -148,3 +148,11 @@
 **Decided:** `sts:GetFederationToken` and `sts:GetSessionToken` went from not confirmed to right. To switch, change these two rows and the numbers in the record.
 **Type:** interpretation
 **Why:** AWS has a table of how CloudTrail records each of these calls. That is a list of recorded calls, and entry 13 says that such a list confirms a name. The names in the pack do not change, so every lookup stays the same.
+
+## 19. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "Do not push, open a pull request, merge or release"
+**Decided:** ended the session once the review was complete and the release plan was committed.
+**Type:** default
+**Why:** this is the normal end of an unattended run. Autopilot does the release.

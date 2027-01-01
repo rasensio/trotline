@@ -116,13 +116,13 @@ rows and the 29 services before `bcb34eb` and found no wrong correction.
 - **Suggestion:** None.
 - **Status:** open
 
-## F12: Two Bedrock names are "right" on a sentence with examples, which the record says does not count [minor] [open]
+## F12: Two Bedrock names are "right" on a sentence with examples, which the record says does not count [minor] [rejected]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** catalog/aws-event-names.md, rows `bedrock:Converse` and `bedrock:InvokeModelWithResponseStream`, and "How they were compared"; .aidlc/state/20261229-correct-aws-event-names/code-complete.md "Differences from the design"
 - **Issue:** Both rows say that the Bedrock page "lists it among the calls that are recorded as management events". The page has no list. It has one sentence: "Amazon Bedrock logs some Amazon Bedrock Runtime API operations (such as `InvokeModel`, `InvokeModelWithResponseStream`, `Converse`, `ConverseStream`, and `ListAsyncInvokes`) as management events." `code-complete.md` says: "A sentence that gives a call as an example does not" confirm a name. The record refuses the same kind of sentence elsewhere: the IAM page says "calls to the IAM `CreateUser`, `DeleteRole`, `ListGroups`, and other API operations are all logged", and the Organizations page has a like sentence; neither counts. So the rule gives two results for one kind of evidence. F4 named these rows, but the page was not read then. The count of 60 right names depends on it. No name in the pack and no lookup does.
 - **Suggestion:** Either move the two rows to "not confirmed" and change the counts to 58 and 63 in the record, `code-complete.md` and `deployment-record.md`, or keep them and say in the rows that the source is a sentence with examples, and in the rule why this one counts (it says as which kind of event the calls are logged). Docs only; the test that reads the counts from the rows covers the numbers.
-- **Status:** open
+- **Status:** rejected — the same page has a complete list further down, under "Amazon Bedrock management events in CloudTrail": "Amazon Bedrock logs Amazon Bedrock Runtime API operations (`InvokeModel`, `InvokeModelWithResponseStream`, `Converse`, and `ConverseStream`) as management events". It is not introduced by "such as", so the two rows are true as written. The reviewer read only the first part of this page
 
 ## F13: Hunks of the fix traced, and the deployment record checked against the code [info] [open]
 - **Lens:** adversarial
@@ -132,13 +132,13 @@ rows and the 29 services before `bcb34eb` and found no wrong correction.
 - **Suggestion:** None.
 - **Status:** open
 
-## F14: The spec delta still states the corrected claim without the three names that are not confirmed [minor] [open]
+## F14: The spec delta still states the corrected claim without the three names that are not confirmed [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-correct-aws-event-names/requirements.md "Spec delta", "Link events to techniques in mapping packs"; code-complete.md "Differences from the design"
 - **Issue:** `.aidlc/skills/aidlc-code-review.md` step 4 says: "A fix that corrects a claim first searches this instance's records under `.aidlc/state/<instance>/` ... for the same claim, and corrects every copy in the same commit." `removing-a-feature.md` step 1 says: "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it." F2 corrected the sentence "Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records" in the pack. The spec delta has the same sentence: "Where that catalog names an event differently from CloudTrail, the pack has the name that CloudTrail records. Names that could not be confirmed are listed as such." `bcb34eb` did not change it. The second sentence can be read to cover the three names, but it reads as being about the names that stay. The close-out folds this text into `.aidlc/specs/technique-catalog.md` (`deployment-record.md`, step 5), where it becomes what the system is said to do. Also, `code-complete.md` "Differences from the design" does not say that the `description` and the comment in `corrected-events.ts` now differ from the texts in `design.md` sections 2 and 4.
 - **Suggestion:** Add to the delta, after that sentence: "For three corrected names, AWS does not fully confirm the new name, and the list says so." Run `aidlc spec fold 20261229-correct-aws-event-names --dry-run` again. Add one line to "Differences from the design". Accepted-risk is reasonable if the second sentence of the delta is judged to cover it; say so on the status line. No test can show it: these are instance records.
-- **Status:** open
+- **Status:** resolved (30b945a) — the delta and `code-complete.md` have the added sentences, and `aidlc spec fold --dry-run` reports no conflict. Instance records only, so no test shows it
 
 ## F15: No other rule is broken, second pass [info] [open]
 - **Lens:** project rules
