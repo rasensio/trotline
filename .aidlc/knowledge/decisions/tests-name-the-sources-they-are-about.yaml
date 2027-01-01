@@ -1,0 +1,10 @@
+id: tests-name-the-sources-they-are-about
+type: decision
+name: Tests about older changes name the sources they are about
+description: A test about an older change lists the sources it covers, never those it leaves out, so
+  a later source does not fail it. Tests about every source read SCOPED_SOURCES.
+confidence: 0.9
+source: tools/src/__tests__/guidance-for-sources.test.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T22:03:04.554Z

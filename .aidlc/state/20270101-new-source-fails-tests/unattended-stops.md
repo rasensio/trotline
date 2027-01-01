@@ -42,3 +42,27 @@
 **Decided:** completed the phase, committed and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 6. The check of the list runs part of the tests again — new-source-check-in-npm-test
+
+**Source:** `requirements.md`, "Running time" and "Risks"
+**Instruction:** "A check that needs a whole second test run is not part of it." and "The design chooses a check that compares the list with the tests that really fail."
+**Decided:** `npm test` runs the 40 test files that name the list of sources twice more, in temporary copies. All test files are run there only once, by hand, in T5.
+**Type:** interpretation
+**Why:** the requirements rule out a whole second run and leave the choice of the check open. It about doubles the processor time of `npm test`, which took 21 seconds without it. To switch, delete `new-source.test.ts`: the document and the changed tests work without it.
+
+## 7. A new AWS source is brought up by the document, not by a failing test — aws-source-reminder
+
+**Source:** `tools/src/__tests__/guidance-for-sources.test.ts:28`
+**Instruction:** "Each one is left out by name, so that a new source is looked at here."
+**Decided:** the test names the six sources of AWS. `docs/adding-a-source.md` says that a new source of AWS also belongs in the AWS guidance.
+**Type:** interpretation
+**Why:** AC-4 requires this test to pass for a new source, and a test cannot know its vendor. To switch, retire AC-4 for this test file.
+
+## 8. The session ends after the design phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the design phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.

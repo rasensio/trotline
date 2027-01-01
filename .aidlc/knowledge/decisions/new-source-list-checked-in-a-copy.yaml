@@ -1,0 +1,11 @@
+id: new-source-list-checked-in-a-copy
+type: decision
+name: The list of tests a new source fails is checked in a temporary copy
+description: docs/adding-a-source.md lists the test files that ask the author of a source for work.
+  A test registers a made-up source in a temporary copy and compares. Designed in
+  20270101-new-source-fails-tests.
+confidence: 0.9
+source: .aidlc/state/20270101-new-source-fails-tests/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T22:03:04.786Z
