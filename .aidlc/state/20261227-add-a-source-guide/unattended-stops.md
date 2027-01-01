@@ -1,0 +1,53 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and checked what it says about today in the code.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. The example source is registered only in a copy — example-not-registered
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "A small test source under `tools/src/__tests__/fixtures/` was built by following only the guide"
+**Decided:** the example is not a source of the real server. A test registers it in a temporary copy of the project, in the way that the guide says (AC-10, AC-13).
+**Type:** interpretation
+**Why:** the item calls it a test source and puts it with the test data. Registered for real, every user would see an invented product in `list_sources`, and stored answers would change. To switch, register it in the three files and update the stored answers, which a person has to approve.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 3. An agent with a fresh context does the first trial — agent-trial
+
+**Source:** `roadmap-item.md`, acceptance criterion 2 and "Challenge"
+**Instruction:** "The agent's trial finds missing steps, and the check by hand completes the requirement."
+**Decided:** the trial is done by an agent that did not write the guide and gets only the guide and a description of the log. It reports each gap and each guess (AC-9).
+**Type:** interpretation
+**Why:** whoever wrote the guide knows the missing steps and cannot find them. To switch, let the session that writes the guide build the example, and change AC-9.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 4. The guide covers three parts that the item does not name — guide-coverage
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "covers the normalizer, mapping pack, field mapping, manifest, test data and checks"
+**Decided:** it also covers the returned fields and filters, the registration, and the shared tests and documents that have to change (AC-1, AC-4).
+**Type:** interpretation
+**Why:** without them the source does not load or `npm test` fails, so nobody could follow the guide to the end, which is what success means in the item. To switch, take them out of AC-1 and retire AC-4.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 5. A person's trial comes before the merge — person-trial
+
+**Source:** aidlc-requirements, Exit criteria; `requirements-questions.md`, question 1
+**Instruction:** "When it is something the person must do by hand before the merge, and not a choice, the entry also has a `**Check:** <what to do>. Pass: <what a pass looks like>` line"
+**Decided:** option A: the pull request waits until a person who did not build the project has followed the guide.
+**Type:** open-question
+**Why:** the product plan accepts SRC-005 only after this trial, and a pull request that waits can still be merged later. To switch, answer the question with B.
+**Check:** This shows whether someone new to the project can add a log source with the guide alone. Do it once the pull request for `feat/20261227-add-a-source-guide` is open. You need a person who did not build Trotline and can write TypeScript, on a Mac or Linux computer with Git and Node.js 22 or later. Send them these steps. (1) In a terminal, run `cd "$(mktemp -d)" && git clone --branch feat/20261227-add-a-source-guide https://github.com/rasensio/trotline.git && cd trotline && pwd`. If GitHub asks for a sign-in or says that the repository is not found, the person needs access to it first: run `gh auth login`, then the same command with `gh repo clone rasensio/trotline -- --branch feat/20261227-add-a-source-guide` in place of the `git clone` part. (2) Open `docs/adding-a-source.md` in the folder that was printed. (3) Make up a small product with two kinds of event, such as a door lock with "door opened" and "access refused", and add it as a source by following the guide from the start to its last check. Use invented data only. Open other files only when the guide sends you there, and ask nobody for help. (4) Write down each place where you were stuck, had to guess or had to look elsewhere. (5) Do not push anything. Send back that list and the last 20 lines that `npm test` printed, without any password or token. If a step fails and the guide does not say what to do, stop there and send the step and its message. Pass: the person reached the end with the guide alone, the events of their product are in an answer of `evidence_search`, and `npm test` passes in their copy
+
+## 6. The session ends after the requirements phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the requirements phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed on this branch and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
