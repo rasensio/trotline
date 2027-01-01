@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { hideInJson } from "../secrets/hide.js";
 import { expectSteadySearch } from "./search-growth.js";
-import { ACCESS_KEY_ID, EXAMPLES, HARMLESS, PASSWORD, PRIVATE_KEY, SECRET_KEY, SESSION_TOKEN, WEB_TOKEN } from "./secret-examples.js";
+import { ACCESS_KEY_ID, EXAMPLES, HARMLESS, MARKDOWN_PIECES, PASSWORD, PRIVATE_KEY, SECRET_KEY, SESSION_TOKEN, WEB_TOKEN } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const ALL = Object.entries(EXAMPLES).flatMap(([kind, examples]) => examples.map((example) => ({ kind, ...example })));
@@ -152,6 +152,11 @@ describe("hostile JSON", () => {
     ["tokens", (length) => JSON.stringify({ a: `${WEB_TOKEN} `.repeat(length * 0.015) })],
   ])(`with very many %s is searched within two seconds (${ac(8)})`, (_what, jsonOf) => {
     within(jsonOf);
+  });
+
+  it.each(MARKDOWN_PIECES)("with very many %j in a field is searched within two seconds (20270101-secrets-after-markdown-names/AC-6)", (piece) => {
+    within((length) => JSON.stringify({ a: piece.repeat(length / piece.length) }));
+    within((length) => JSON.stringify({ a: piece + "a".repeat(length) }));
   });
 
   it(`with JSON inside JSON many times over is searched within two seconds (${ac(8)})`, () => {
