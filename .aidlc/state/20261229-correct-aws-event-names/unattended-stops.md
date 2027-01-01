@@ -124,3 +124,19 @@
 **Decided:** ended the session once testing was complete and the instance moved to review; review starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only.
+
+## 16. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. Local `main` is at `0d43caa`, the same as `origin/main`.
+
+## 17. No blog post is written for the release — no-blog-post
+
+**Source:** aidlc-code-review, Instructions, step 1, and the launch prompt
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** none was written, and `deployment-record.md` says so. To switch, write one from `deployment-record.md`.
+**Type:** interpretation
+**Why:** the repository has no blog post files, and no earlier release wrote one.
