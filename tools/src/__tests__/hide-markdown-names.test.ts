@@ -3,13 +3,15 @@
  *
  * Verifies: 20270101-secrets-after-markdown-names/AC-1, 20270101-secrets-after-markdown-names/AC-2,
  * 20270101-secrets-after-markdown-names/AC-3, 20270101-secrets-after-markdown-names/AC-4,
- * 20270101-secrets-after-markdown-names/AC-5, 20270101-secrets-after-markdown-names/AC-9
+ * 20270101-secrets-after-markdown-names/AC-5, 20270101-secrets-after-markdown-names/AC-7,
+ * 20270101-secrets-after-markdown-names/AC-8, 20270101-secrets-after-markdown-names/AC-9,
+ * 20270101-secrets-after-markdown-names/AC-10
  */
 
 import { describe, expect, it } from "vitest";
 import { hideInJson, hideInText } from "../secrets/hide.js";
 import { SECRET_KINDS } from "../secrets/kinds.js";
-import { PASSWORD } from "./secret-examples.js";
+import { EXAMPLES, HARMLESS, PASSWORD } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20270101-secrets-after-markdown-names/AC-${n}`).join(", ");
 
@@ -71,6 +73,16 @@ describe("a secret after a name in bold or in backticks", () => {
     }
   });
 
+  it(`leaves no word when something is joined to the closing backtick (${ac(4)})`, () => {
+    for (const joined of ["|note|", "<br>", "/next", "—then", ".Next"]) {
+      const { text } = hideInText(`**password:** \`two words ${PASSWORD}\`${joined}`);
+      expect(text, joined).toMatch(/^\*\*password:\*\* \[hidden: password or secret\]/);
+      expect(text, joined).not.toContain(PASSWORD);
+      expect(text, joined).not.toContain("words");
+    }
+    expect(hideInText(`**password:** \`a b\`password: ${PASSWORD} next`).text).not.toContain(PASSWORD);
+  });
+
   it.each([
     ["JSON escapes", (text: string) => JSON.stringify(text).slice(1, -1)],
     ["percent-encoding", encodeURIComponent],
@@ -110,5 +122,31 @@ describe("a value that is no secret after such a name", () => {
 
   it(`is a masked value behind a sign that closed already (${ac(8)})`, () => {
     for (const text of ["**password:**[hidden: password or secret] password=** next", "**Note**\npassword=** next"]) expectKept(text);
+  });
+});
+
+describe("what was so before stays so", () => {
+  it(`hides every example with the same marker (${ac(7)})`, () => {
+    for (const [kind, examples] of Object.entries(EXAMPLES)) {
+      for (const { before, secret, after } of examples) {
+        const text = before + secret + after;
+        const hidden = hideInText(text);
+        expect(hidden.text, text).toContain(`[hidden: ${kind}]`);
+        expect(hidden.text, text).not.toContain(secret);
+        expect(JSON.parse(hideInJson(JSON.stringify({ note: text })).text).note, text).toBe(hidden.text);
+      }
+    }
+  });
+
+  it(`keeps every harmless text (${ac(7)})`, () => {
+    for (const text of HARMLESS) expectKept(text);
+  });
+
+  it(`keeps a masked value and the words after it (${ac(8)})`, () => {
+    for (const text of ["password=**** user=bob", "password: **** next", "password=** next"]) expectKept(text);
+  });
+
+  it(`keeps a name in bold or in backticks without = or : (${ac(10)})`, () => {
+    for (const text of ["the **password** policy", "the `password` policy", "| **password** | `password` | text |"]) expectKept(text);
   });
 });

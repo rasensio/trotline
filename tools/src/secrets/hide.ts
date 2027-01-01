@@ -78,8 +78,10 @@ const MARKS = /\n|\*+|`+|_{2,}/g;
 const OPENING = /^(?:\*{2,3}|__|`{1,3})$/;
 /** Before a run, these say that it closes something. */
 const BEFORE_CLOSING = /[\p{L}\p{N}_.!?)\]}%]/u;
-/** A value in backticks. When more of a word follows, also behind other signs, the backtick is a part of the value. */
-const CODE = /`{1,3}([^`\n]+)`{1,3}(?![^\sA-Za-z0-9`,;&"']{0,20}[A-Za-z0-9`])/y;
+/** A value in backticks. */
+const CODE = /`{1,3}([^`\n]+)`{1,3}/y;
+/** More of a word behind the closing backtick, also behind other signs. Then the value goes on. */
+const JOINED = /[^\sA-Za-z0-9`,;&"']{0,20}[A-Za-z0-9`]/y;
 /** A longer value after a name in bold or in backticks is not searched for names, so that the time has a limit. */
 const MOST_READ_AGAIN = 200;
 /** What follows a comma that ends a value. */
@@ -137,13 +139,18 @@ function quotedAt(text: string, from: number, canDecode: boolean): Quoted | "lat
   return { start, end, next: end };
 }
 
-/** The text in backticks that starts here. */
-function codeAt(text: string, from: number): Quoted | undefined {
+/**
+ * The value in backticks that starts here, without them. When a word goes on behind the closing
+ * backtick, the value is all of it, with the backticks, so that no part of it stays.
+ */
+function codeAt(text: string, from: number): (Span & { isJoined: boolean }) | undefined {
   CODE.lastIndex = from;
   const code = CODE.exec(text);
   if (!code) return undefined;
+  const after = CODE.lastIndex;
+  if (endOf(JOINED, text, after) !== undefined) return { start: from, end: wordAt(text, after - 1).end, isJoined: true };
   const start = from + code[0].indexOf(code[1]);
-  return { start, end: start + code[1].length, next: CODE.lastIndex };
+  return { start, end: start + code[1].length, isJoined: false };
 }
 
 /**
@@ -277,7 +284,7 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
     const isNoText = !quoted && (NO_TEXT.test(value) || (isJson && NUMBERS.test(value)));
     if (!isNoText && !NOT_A_SECRET.test(value)) yield { start, end, kind };
     // In `**Login password:** password: …`, the first value is the name of the second.
-    const isReadAgain = isMarked && !quoted && !code && end - start <= MOST_READ_AGAIN;
+    const isReadAgain = isMarked && !quoted && (!code || code.isJoined) && end - start <= MOST_READ_AGAIN;
     words.lastIndex = isReadAgain ? start : Math.max(end, afterName);
   }
 }

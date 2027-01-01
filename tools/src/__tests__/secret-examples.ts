@@ -110,7 +110,7 @@ export const EXAMPLES: Record<string, Example[]> = {
 /** Pieces of hostile text: names in bold or in backticks, and the signs alone. They are repeated. */
 export const MARKDOWN_PIECES = [
   "**password:** ", "**password**: ", "`password`: ", "`password`= ", "`password:` ", "__password:__ ", "**`password:`** ",
-  "**", "***", "__", "`", "**a ", "**password:** `", "**password:** `a`{", "**password:**password:",
+  "**", "***", "__", "`", "**a ", "**password:** `", "**password:** `a`{", "**password:** `a b`|", "**password:** `a`password:", "**password:**password:",
 ];
 
 /** Text that must stay as it is, also next to a secret. */
