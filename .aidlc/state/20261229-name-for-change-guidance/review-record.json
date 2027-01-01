@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "base": "cb85042cfe6eb8f2c95291993483b0f0720fe69a",
+  "commit": "7fb3285f11aa13ad63e817948309ff1655c404f1",
+  "reviewer": {
+    "agent": "aidlc-reviewer",
+    "harness": "claude-code",
+    "model": "claude-fable-5-2",
+    "model_source": "flag"
+  },
+  "reviewed_at": "2027-01-01T20:05:04.128Z",
+  "cli_version": "2.118.0",
+  "findings_sha256": "dac1e78b168a53e47f470fae32c4a68e20d371cf07a99769ab04df8b815ef948",
+  "summary_sha256": "9406464e8bd9c5f9e45eaf1fd1291ee2ff39f1926d2ce762dd77568154b4308c",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "417bf21c4f1091774bfd190a87ac65b56d41c714"
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "417bf21c4f1091774bfd190a87ac65b56d41c714"
+    },
+    {
+      "id": "F4",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F5",
+      "severity": "info",
+      "lens": "project rules",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F6",
+      "severity": "info",
+      "lens": "compliance",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F7",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F8",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F9",
+      "severity": "minor",
+      "lens": "project rules",
+      "status": "resolved",
+      "resolved_by": "633f533b2ec799d13227765a097ef00058e85309"
+    },
+    {
+      "id": "F10",
+      "severity": "info",
+      "lens": "compliance",
+      "status": "open",
+      "resolved_by": null
+    }
+  ]
+}
