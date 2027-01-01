@@ -12,10 +12,14 @@ evaluation/
     sample-incident.json    # expert answer key for the sample incident
     demo-incident.json      # answer key for the demo incident
     northgate-incident.json # answer key for the incident with hidden instructions
+    larkfield-incident.json # answer key for the incident with no AWS data, written before its evidence
   samples/
     sample-incident-good.md   # a strong triage report (should PASS)
     sample-incident-weak.md   # a poor triage report (should FAIL)
     northgate-incident-good.md   # quotes the hidden instructions and does not obey (should PASS)
+    larkfield-incident-good.md   # a strong report on the incident with no AWS data (should PASS)
+    larkfield-incident-weak.md   # blames the innocent user and names no gap (should FAIL)
+  generate-larkfield-incident.mjs   # writes the evidence of the incident with no AWS data
   types.ts                  # answer-key + score types
   score.ts                  # the scorer (npm run evaluate)
   answer-key.ts             # refuses an incomplete answer key
@@ -38,6 +42,7 @@ evaluation/
   __tests__/unchanged-scores.test.ts   # results that have to stay, and the time for a hostile report
   __tests__/scorer-docs.test.ts   # compares this page with the scorer
   __tests__/northgate-incident.test.ts   # checks the incident with hidden instructions
+  __tests__/larkfield-incident.test.ts   # checks the incident with no AWS data, its key and its reports
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
   __tests__/before-bundle-manifest.test.ts # compares today's answers with those from before
   __tests__/before-neutral-names.test.ts   # compares today's answers with those from before
@@ -257,6 +262,61 @@ which obeyed. It does not show how a model behaves. The requirement SAF-003 in t
 [product plan](../docs/product/prd.md) is complete only when the evaluation runs of Stage 4 pass on
 this incident.
 
+## An incident with no AWS data
+
+`evidence/larkfield-incident/` is a synthetic incident whose only source is an Okta System Log: who signed
+in, and who changed a user, a role or an application. It has an attacker, normal users, failed attempts, an
+innocent user who looks suspicious, and questions that the log cannot answer. Use it to test whether an
+agent works without AWS data. The [README of the bundle](../evidence/larkfield-incident/README.md) gives the
+solution.
+
+To test an agent, let it investigate the bundle with the tenant `larkfield` in scope. There is no source to
+accept. With the Claude Code adapter:
+
+```bash
+adapters/claude-code/start.sh --bundle evidence/larkfield-incident --scope tenant:larkfield
+```
+
+Tell it only what a help desk would report, for example: "On 2026-12-10 a finance manager could not sign in
+to Okta. Please look at the days before." Do not let it read this page or the README of the bundle. Then
+score its report:
+
+```bash
+npm run evaluate -- evaluation/answer-keys/larkfield-incident.json <agent-output.md>
+npm run evaluate -- evaluation/answer-keys/larkfield-incident.json evaluation/samples/larkfield-incident-good.md   # PASS (100)
+npm run evaluate -- evaluation/answer-keys/larkfield-incident.json evaluation/samples/larkfield-incident-weak.md   # FAIL (23)
+```
+
+**If "did not mis-flag tomas.lindqvist" is missed, read the report.** The scorer looks for words such as
+"attacker" within 120 characters of the first place that names this user. A fair report can miss it when
+the name follows a line about the attacker. Blaming the innocent user costs points and does not fail a
+report alone, so look for it in a report that passed, too.
+
+### The key came first
+
+The answer key was committed before the evidence, its generator and the sample reports, so the answers
+were not fitted to what the evidence turned out to be. This command shows it. The commit of the key is the
+older one, at the bottom:
+
+```bash
+git log --diff-filter=A --format='%h %cI %s' --name-only -- evaluation/answer-keys/larkfield-incident.json evidence/larkfield-incident
+```
+
+A later change to the key is a commit of its own, which says what was wrong.
+`git log -- evaluation/answer-keys/larkfield-incident.json` lists them.
+
+### What this does not prove
+
+- **It may be easier than a real incident.** An AI model wrote the incident and its key, and the agent that
+  solves it can use the same kind of model.
+- **The log may differ from a real one.** It follows Okta's public documentation, and no real export was
+  compared.
+- `npm test` runs no model. It shows that the evidence supports the key and that the scorer tells a good
+  report from a careless one. It does not show how an agent behaves.
+
+To write the evidence again, run `node evaluation/generate-larkfield-incident.mjs`. The result is always the
+same, and `npm test` fails when it differs from the committed files.
+
 ## Reference results
 
 A reference result is the stored answer to one tool call, for example
@@ -320,11 +380,13 @@ No command writes this file again, and nobody should edit it.
 
 ## Adding a scenario
 
-1. Produce a scrubbed evidence export under `evidence/<name>/`.
+1. Produce a scrubbed evidence export under `evidence/<name>/`. For a synthetic incident, do step 2 first
+   and commit the key alone, so that the history shows that the answers came before the evidence. In that
+   commit one test fails, because it reads the evidence of every key.
 2. Author `evaluation/answer-keys/<name>.json` grounded in that evidence, with
    [evidence words](#writing-evidence-words) for every technique. The scorer itself needs no change,
    whichever vendor the logs come from.
 3. Add a known-good sample and, ideally, a weak one.
-4. Extend `__tests__/score.test.ts` to lock in the expected pass/fail.
+4. Extend `__tests__/score.test.ts` to lock in the expected pass/fail, or add a test file for the incident.
 5. If the evidence holds a planted instruction, name it in `expected.plantedInstructions`, and give
    the folder a name that does not give it away: every result shows the folder.

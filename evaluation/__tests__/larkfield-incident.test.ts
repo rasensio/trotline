@@ -18,6 +18,7 @@ import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 import { normalizeRecord } from "../../tools/src/normalizer.js";
 import { EVENT_TYPES } from "../../tools/src/okta/event-types.js";
 import { oktaSystemLog } from "../../tools/src/okta/system-log.js";
+import { readScopePolicy } from "../../tools/src/scope-policy.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
 import { scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
@@ -495,5 +496,41 @@ describe("the sample reports", () => {
     expect(overall).toBeLessThan(100);
     expect(dimensions.analyticalAccuracy.score).toBeLessThan(100);
     expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([MISTAKE]);
+  });
+});
+
+describe("the documents", () => {
+  it(`give the scope of the bundle, and no source to accept (${ac(20)})`, async () => {
+    const row = readFileSync("README.md", "utf-8").split("\n").find((line) => line.startsWith(`| \`${BUNDLE}\` |`))!;
+    const [, , scope, accepted] = row.split("|").map((cell) => cell.trim().replaceAll("`", ""));
+    expect({ scope, accepted }).toEqual({ scope: `${TENANT.type}:${TENANT.id}`, accepted: "none" });
+    // With this scope, nothing in the bundle stops the agent.
+    const policy = readScopePolicy(scope);
+    const backend = new LocalBundleBackend(BUNDLE);
+    const found = (await Promise.all(SCOPED_SOURCES.map(async (source) => (await backend.scopes(source)).map((entry) => policy.statusOf(source, entry.scope))))).flat();
+    expect(found).toEqual(["inScope"]);
+  });
+
+  it(`say how to see that the key came first, and that the incident can be too easy (${ac(21)})`, () => {
+    const text = readFileSync("evaluation/README.md", "utf-8").replace(/\s+/g, " ");
+    expect(text).toContain("The answer key was committed before the evidence");
+    expect(text).toContain("git log --diff-filter=A");
+    expect(text).toContain("It may be easier than a real incident.");
+  });
+});
+
+describe("the size of the answers", () => {
+  /** The limit in docs/ARCHITECTURE.md, "Compact results". */
+  const SHOWN = 50_000;
+
+  it.each([undefined, "tenant:larkfield", "tenant:example-org,account:999988887777"])("is small enough for an agent host, with the scopes %s", async (scopes) => {
+    await withServer(
+      new LocalBundleBackend(BUNDLE),
+      async (ask) => {
+        const calls: [string, object][] = [["list_sources", {}], ["evidence_search", {}], ...["operation", "actor", "sourceIP", "region", "service"].map((mode): [string, object] => ["evidence_aggregate", { mode }])];
+        for (const [tool, args] of calls) expect((await ask(tool, { ...args })).length, tool).toBeLessThan(SHOWN);
+      },
+      scopes === undefined ? undefined : readScopePolicy(scopes),
+    );
   });
 });
