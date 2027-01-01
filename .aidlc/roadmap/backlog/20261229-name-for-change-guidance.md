@@ -11,7 +11,7 @@ history:
 requirements: []
 milestone: none
 run: autopilot
-priority: 37
+priority: 36
 ---
 # Give the guidance on changing a feature a name that fits
 
