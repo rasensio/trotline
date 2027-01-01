@@ -31,9 +31,9 @@ MITRE's copyright notice, licence and disclaimers are in `catalog/`, next to the
 _Last changed by 20261227-attack-catalog, 2026-12-29._
 
 ### Requirement: Link events to techniques in mapping packs
-The links from events to techniques are in mapping packs in `catalog/`, one per source. Each entry has a source, an event match, a technique, a reason and a reference. An event is matched by its whole name, without regard to letter case. A new source needs its own pack and at most one line that registers it. The AWS pack holds the links of the Threat Technique Catalog for AWS, with current technique IDs.
+The links from events to techniques are in mapping packs in `catalog/`. A source has one pack, and can have a second one for its links from Sigma rules. Each entry has a source, an event match, a technique, a reason and a reference. An event is matched by its whole name, without regard to letter case. A new pack needs at most one line that registers it. The AWS pack holds the links of the Threat Technique Catalog for AWS, with current technique IDs. An entry from a Sigma rule also has the rule's ID, title, author and licence, and no lookup uses it until it is marked as reviewed.
 
-_Last changed by 20261227-mapping-packs, 2026-12-29._
+_Last changed by 20261227-sigma-import, 2027-01-01._
 
 ### Requirement: Say when an event has no mapping
 When no pack links an event, `catalog_lookup` and `npm run catalog:list` say that there is no mapping, that this does not mean that the event is harmless, and that it has to be judged by the evidence.
@@ -41,11 +41,16 @@ When no pack links an event, `catalog_lookup` and `npm run catalog:list` say tha
 _Last changed by 20261227-mapping-packs, 2026-12-29._
 
 ### Requirement: Check every mapping pack
-`npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link. It names the pack, the entry and the problem.
+`npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link of its own or another pack. Only an entry from a Sigma rule that is not reviewed may lack its reason. The tests also fail when an entry from a Sigma rule states no licence, or `NOTICE` does not name its pack under the Detection Rule License 1.1. They name the pack, the entry and the problem.
 
-_Last changed by 20261227-mapping-packs, 2026-12-29._
+_Last changed by 20261227-sigma-import, 2027-01-01._
 
 ### Requirement: Use one list of current tactics
 The system prompt, the report formats, the AWS entries of the catalog and the answer keys name only the 15 tactics of ATT&CK Enterprise 20.2, with Stealth and Defense Impairment in place of Defense Evasion. The system prompt and the technique coverage format list all 15. An AWS-only technique has the one of these two that ATT&CK gives its current parent. `npm test` fails when one of these files names another tactic.
 
 _Last changed by 20261227-current-tactics, 2026-12-29._
+
+### Requirement: Suggest links from Sigma rules
+A documented command reads local Sigma rule files and writes suggested pack entries for AWS CloudTrail events to a new file, each with its rule, author and licence and marked as not reviewed. It lists every rule, technique or link that it skipped, with the reason. It never overwrites a file, makes no network connection, and cannot be started by the server. The repository holds no Sigma rules.
+
+_Last changed by 20261227-sigma-import, 2027-01-01._

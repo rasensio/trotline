@@ -4,11 +4,13 @@ title: "Import technique links from Sigma rules"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-sigma-import
 depends_on: [item-20261227-mapping-packs]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2026-12-29 }
+  - { status: done, at: 2027-01-01 }
 requirements: [CAT-010]
 milestone: stage-3
 run: autopilot
