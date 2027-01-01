@@ -108,7 +108,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F8: The test changed in review has not been run on Linux [minor] [open]
+## F8: The test changed in review has not been run on Linux [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/__tests__/reference-results.test.ts:415; test-results.md:3 and :21; deployment-record.md:40
@@ -118,7 +118,7 @@ reviewer: aidlc-reviewer
 
   From reading, nothing in the new line depends on the system: it writes two empty files with `writeFileSync` and `join` into a temporary folder, and `basename` splits on the same separator that `readdirSync` returns. The risk is small, and step 3 of the release plan waits for "Build and test" before the merge.
 - **Suggestion:** Either run `npm test` in the Linux container on the current commit and add the result to `test-results.md`, or mark this `accepted-risk` with the reason that "Build and test" runs on Linux before the merge. In both cases, say in `test-results.md:21` that the Linux run was before the review's change to the test.
-- **Status:** open
+- **Status:** resolved (a7068c7) — `npm test` passed in a Linux container on the code of bbc6324, and the records say so. No test can show this: only records changed.
 
 ## F9: No findings — project rules, re-review [info] [open]
 - **Lens:** project rules
