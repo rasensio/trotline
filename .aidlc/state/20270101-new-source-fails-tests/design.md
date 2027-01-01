@@ -130,7 +130,7 @@ None is project-wide: no dependency or service is added, and one commit undoes t
 |---|---|
 | A changed test misses a fault that it found before. | Each one is tried with its fault (T5), and four compare more than before. |
 | A later test depends on the list of sources without naming it, so the check does not run it. | T5 runs every test in both copies once. After that, the next author would meet it, and the document says what to do then. |
-| The extra work disturbs tests that measure time on a busy machine. | One worker and a low priority for each inner run (two workers before code-review F11, which made such tests fail). T4 runs `npm test` three times and records the times. |
+| The extra work disturbs tests that measure time on a busy machine. | One worker and a low priority for each inner run (two workers before code-review F11, which probably made such tests fail). T4 runs `npm test` three times and records the times. |
 | Somebody updates the stored answers only to make the test pass. | The document says which difference is allowed, and that it has to be approved. |
 
 ## Acceptance criteria
