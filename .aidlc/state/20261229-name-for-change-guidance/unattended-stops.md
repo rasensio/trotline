@@ -1,0 +1,41 @@
+# Unattended stops
+
+## 1. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of `origin/main`.
+
+## 2. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 3. Adding a source counts as changing a feature — rename-goes-ahead
+
+**Source:** `roadmap-item.md`, AC-1
+**Instruction:** "the requirements sessions of at least three items that started after 2026-12-29 and change a feature are checked. If all of them read the page, nothing is renamed"
+**Decided:** `20261227-okta-source` counts as an item that changes a feature. Its requirements session did not read the page, so the rename goes ahead.
+**Type:** interpretation
+**Why:** the page applies when a feature "changes what it covers". With Okta, evidence and catalog cover more than AWS, and the review of that item applied the page for this reason. Without this item only two counted items are left, which is fewer than the three that the criterion asks for. To switch, close the item without a rename.
+
+## 4. The new name — new-name
+
+**Source:** `roadmap-item.md`, AC-2
+**Instruction:** "have a name that covers changing and removing"
+**Decided:** `changing-or-removing-a-feature`.
+**Type:** interpretation
+**Why:** it says both words, as "What success looks like" asks. `changing-a-feature` is shorter but leaves removing to be guessed. To switch, change the same places again.
+
+## 5. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
