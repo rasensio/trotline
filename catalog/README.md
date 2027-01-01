@@ -8,7 +8,7 @@ suggest them. Two data files hold the techniques and are joined by technique ID 
 |---|---|---|
 | [`attack.json`](./attack.json) | All 706 active techniques of MITRE ATT&CK Enterprise 20.2, its 15 tactics, 149 revoked IDs with their replacements, and 12 deprecated IDs | `npm run catalog:update`, never a person |
 | [`ttc.json`](./ttc.json) | The AWS part: detection and mitigation guidance, and 32 techniques that are not in ATT&CK, such as `T1496.A007` | A snapshot. No command rebuilds it |
-| [`packs/aws.json`](./packs/aws.json) | The mapping pack for AWS: 138 links from 130 CloudTrail events to techniques | A person |
+| [`packs/aws.json`](./packs/aws.json) | The mapping pack for AWS: 138 links from 129 CloudTrail events to techniques | A person |
 
 Some IDs in `ttc.json` were revoked later, such as `T1562.008`. The file keeps them as they are, and
 the lookup returns the current technique with that guidance. `metadata.counts.withCloudtrailEvents` in
@@ -247,9 +247,20 @@ Each entry of `ttc.json` has a `source`:
 
 `metadata` in the file says when the snapshot was made.
 
-The links in `packs/aws.json` are those of the snapshot, with current technique IDs. `reference` is the
-page of the TTC that lists the event. The TTC gives no reason for a single event, so the reasons were
-written for this project.
+The links in `packs/aws.json` are those of the snapshot, with two changes: they have current technique
+IDs, and nine events have another name than in the TTC. `reference` is the page of the TTC that the link
+comes from, and it may show the event under its old name. The TTC gives no reason for a single event, so
+the reasons were written for this project.
+
+**Some event names differ from the TTC**, because CloudTrail records these events under another name, and
+a lookup compares whole names. The name of the API call can differ too: the call
+`PutBucketLifecycleConfiguration` is recorded as `s3:PutBucketLifecycle`. So look up the name in the
+CloudTrail record. [`aws-event-names.md`](./aws-event-names.md) lists every name with its source, which
+ones were wrong, and which could not be confirmed.
+
+To take links from a later snapshot of the TTC, first compare each new name with the AWS documentation
+and add it to that list. `npm test` refuses the names that are known to be wrong, and services that are
+not in its list.
 
 ## Licences
 
@@ -269,6 +280,7 @@ catalog/
   attack.json            # official techniques, generated
   ttc.json               # AWS guidance, and the techniques that are not in ATT&CK
   packs/aws.json         # which CloudTrail events suggest which technique
+  aws-event-names.md     # the event names of the AWS pack, compared with what CloudTrail records
   packs.ts               # the list of packs that are loaded
   ATTACK-LICENSE.txt     # MITRE's copyright notice, licence and disclaimers
   attack-source.ts       # version, address and checksum of the ATT&CK data

@@ -26,7 +26,7 @@ import { MAX_FILE_KB } from "../../../catalog/sigma-files.js";
 import { MAX_OUTPUT_MB, readArguments } from "../../../catalog/suggest.js";
 import type { Catalog, MappingEntry, MappingPack, SigmaSource } from "../../../catalog/types.js";
 import { noticeProblems, packProblems, repeatedLinks } from "./check-packs.js";
-import { correctedName } from "./corrected-events.js";
+import { CORRECTED, correctedName } from "./corrected-events.js";
 import { read } from "./imports.js";
 
 const CATALOG = fileURLToPath(new URL("../../../catalog", import.meta.url));
@@ -111,6 +111,20 @@ describe("the documents", () => {
     expect(packProblems("README.md", pack, loadCatalog())).toEqual([]);
     expect(pack.entries).toHaveLength(1);
     expect(aws.entries).toContainEqual(pack.entries[0]);
+  });
+
+  it(`give the numbers of the AWS pack, and say where and why its names differ from the TTC (${names(5)})`, () => {
+    const readme = flat("catalog/README.md");
+    const events = new Set(aws.entries.map(({ event }) => event)).size;
+    expect(readme).toContain(`${aws.entries.length} links from ${events} CloudTrail events to techniques`);
+    for (const part of [
+      "nine events have another name than in the TTC", "because CloudTrail records these events under another name",
+      "[`aws-event-names.md`](./aws-event-names.md)", "the page of the TTC that the link comes from, and it may show the event under its old name",
+    ]) {
+      expect(readme).toContain(part);
+    }
+    expect(Object.keys(CORRECTED)).toHaveLength(9);
+    expect(aws.description).toContain("Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records.");
   });
 
   it(`describe each field, how an event is matched, and how to add a pack (${ac(1)})`, () => {
