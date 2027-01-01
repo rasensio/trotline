@@ -49,6 +49,10 @@ CONNECTED: the network is open
 
 The design had a comment line inside the code block. An interactive `zsh` does not accept comments by default and printed `zsh: command not found: #`, so `EPERM` was not on the first line as the text says. The comment is now a sentence above the block. See entry 9 in `unattended-stops.md`.
 
+## Changed in review
+
+The text around the code block now also says what a shell inside a sandbox prints, and that a local proxy can still be reached. The code block is the same. See F1 and F2 in `code-review.md.review.md`.
+
 ## Waiting for a person
 
 Question 1 in `requirements-questions.md`: should the block also stop name lookups? The four rules of the roadmap item were built, and they do not. The question says how to switch.

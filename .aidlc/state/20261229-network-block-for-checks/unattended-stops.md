@@ -111,3 +111,11 @@
 **Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
 **Type:** default
 **Why:** the rule says that this is information, not a stop. After a fetch, this branch has every commit of `origin/main`.
+
+## 15. AC-5 also names local proxies — local-proxy-limit
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F1
+**Instruction:** "A fix that corrects a claim first searches this instance's records"
+**Decided:** `AGENTS.md` and AC-5 now also say that a local program that passes traffic on, such as a proxy, can still be reached. The rules stay as the roadmap item gives them.
+**Type:** interpretation
+**Why:** AC-5 exists so that a record does not claim too much, and a trial through a local forwarder reached `1.1.1.1` under the rules. The tests need connections to this computer, so the rules cannot stop this. To switch, delete that point in `AGENTS.md` and in AC-5.

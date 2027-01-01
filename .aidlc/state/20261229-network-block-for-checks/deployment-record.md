@@ -40,7 +40,7 @@ There is nothing else to monitor. The code block checks the rules each time it i
 
 | Check | State when this plan was written |
 |---|---|
-| The code block as written in `AGENTS.md`, macOS 27.2.1, Node 24.15.0 | `EPERM`, then the build and 4,027 tests in 114 files pass, on `19f2fa8` |
+| The code block as written in `AGENTS.md`, macOS 27.2.1, Node 24.15.0 | `EPERM`, then the build and 4,027 tests in 114 files pass, in `bash` and pasted into `zsh`, on `2d24289` |
 | The same with the rules known to be open | `CONNECTED`, and the checks do not start |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |

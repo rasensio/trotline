@@ -30,6 +30,19 @@ Probes under the four rules of `AGENTS.md`:
 | `dns.resolve4("example.org")`, which asks a DNS server itself | `ECONNREFUSED` |
 | `dns.lookup("example.org")`, which asks macOS | resolved, the limit that `AGENTS.md` states |
 
+### Run again in review, on `2d24289`
+
+The review changed the text around the code block, not the block itself. These runs use the block of the final `AGENTS.md` (`code-review.md.review.md`, F1 to F3).
+
+| Run | Output | Exit code |
+|---|---|---|
+| The block as written, in a file run by `bash` 3.2 | `EPERM`, the build, 114 files and 4,027 tests pass | 0 |
+| The block as written, pasted into an interactive `zsh` by a script, as a terminal pastes | the same, with `EPERM` as the first line | 0 |
+| The block inside another `sandbox-exec` | `sandbox-exec: sandbox_apply: Operation not permitted`, checks did not start | 71 |
+| Rules of the first row, in `zsh` and in `bash` | `CONNECTED: the network is open`, checks did not start | 1 each |
+| `curl` to `https://1.1.1.1` under the four rules | could not connect | 7 |
+| The same through a small forwarder on `127.0.0.1` that runs outside the rules | HTTP 301 from `1.1.1.1`, the second limit that `AGENTS.md` states | 0 |
+
 Dependency audit: `npm audit` found 0 vulnerabilities. No dependency changed.
 
 ## Coverage
