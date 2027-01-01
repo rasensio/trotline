@@ -59,13 +59,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F8: Three sentences in the records were not brought in line with the fixes [minor] [open]
+## F8: Three sentences in the records were not brought in line with the fixes [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-network-block-for-checks/test-results.md, "Run again in review, on `2d24289`"; design.md, the table under "The new section", row AC-3; requirements.md, second paragraph
 - **Issue:** Step 4 of the review skill asks that a fix which corrects a claim corrects every copy in the instance's records. Three places are left. (1) `test-results.md` puts the two `curl` rows under the heading "on `2d24289`" and the sentence "These runs use the block of the final `AGENTS.md`". The brief gives these two runs as "run on 19f2fa8's identical rules", and a `curl` run does not use the block, only its rules. The result stands, because `git diff 0506e34 2d24289 -- AGENTS.md` changes only the text around the block; the commit named for the two rows is wrong. (2) `design.md` says AC-3 is met by "the first `sandbox-exec` command, and the three results". 2d24289 added a fourth result to the same file, so the section it quotes now has four. (3) `requirements.md` defines the block as one that "stops connections to other computers and allows connections to this one". After F1, `AGENTS.md` and AC-5 say that it stops only direct connections. None of the three changes what ships or what a criterion asks for.
 - **Suggestion:** In `test-results.md`, say that the two `curl` rows ran on `19f2fa8` with the same four rules. In `design.md`, write "the four results". In `requirements.md`, write "stops direct connections to other computers". Records only: no test can show it. Or mark it `accepted-risk`, since `AGENTS.md` and the criteria are right.
-- **Status:** open
+- **Status:** resolved (3a2b126) — records only, so no test can show it; the two `curl` rows ran on `5326181`, not on `19f2fa8` as the brief said
 
 ## F9: No findings — adversarial, re-review of criteria, fixes and hunk tracing [info] [open]
 - **Lens:** adversarial
