@@ -1,0 +1,11 @@
+id: okta-own-format-file
+type: decision
+name: Okta has its own format file
+description: "tools/src/backends/okta-shape.ts writes the answers for Okta. ocsf-shape.ts is not
+  reused: it names its source in fixed text and reads gaps from an OCSF line, and opening it up
+  would change the core."
+confidence: 0.9
+source: .aidlc/state/20261227-okta-source/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:47:05.118Z

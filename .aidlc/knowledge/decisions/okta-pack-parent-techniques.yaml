@@ -1,0 +1,11 @@
+id: okta-pack-parent-techniques
+type: decision
+name: The Okta pack avoids techniques that stored answers hold
+description: catalog_lookup shows the events of every pack with a technique, so a link to T1098.001,
+  T1136.003, T1078 or T1496.A007 would change a stored or frozen answer. Creating a user is linked
+  to T1136 and creating an API token to T1098.
+confidence: 0.9
+source: .aidlc/state/20261227-okta-source/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:47:05.546Z
