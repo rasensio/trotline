@@ -30,35 +30,44 @@ describe("the guidance for removing or changing a feature", () => {
     "Read every listed file from start to end",
     "Compare with an expected or allowed list where one is possible",
     "Otherwise, treat a word search as a safety net only.",
-  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7)", (instruction) => {
+  ])("says: %s (20261228-feature-removal-guidance/AC-1, 20261229-changed-feature-guidance/AC-7, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-4)", (instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
   });
 
   it.each([
-    ["20261229-changed-feature-guidance/AC-2, 20261229-knowledge-entries-in-guidance/AC-7", "must cover what they say, not only the names in them"],
-    ["20261229-changed-feature-guidance/AC-3, 20261229-knowledge-entries-in-guidance/AC-7", "When only some features change, check the text they share with others"],
+    ["20261229-changed-feature-guidance/AC-2, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-4", "must cover what they say, not only the names in them"],
+    ["20261229-changed-feature-guidance/AC-3, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-4", "When only some features change, check the text they share with others"],
   ])("covers a feature that changes (%s): %s", (_criterion, instruction) => {
     expect(oneLine(read(FILE))).toContain(instruction);
   });
 
-  it("says in step 2 to look for how the feature worked before (20261229-changed-feature-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-7)", () => {
+  it("says in step 2 to look for how the feature worked before (20261229-changed-feature-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-4)", () => {
     expect(oneLine(step(2))).toContain(
       "Look for text about how the feature worked before, and steps, choices or warnings that make sense only if it exists.",
     );
   });
 
-  it("names the knowledge entries in the list of step 1 (20261229-knowledge-entries-in-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-3)", () => {
+  it("names the knowledge entries in the list of step 1 (20261229-knowledge-entries-in-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-3, 20270101-specs-in-change-guidance/AC-4)", () => {
     const list = step(1).split("\n").filter((line) => line.startsWith("- "));
     expect(list).toContainEqual(expect.stringContaining("the knowledge entries in `.aidlc/knowledge/`"));
   });
 
-  it("says in step 1 to look for other copies of a corrected statement (20261229-knowledge-entries-in-guidance/AC-2, 20261229-knowledge-entries-in-guidance/AC-3)", () => {
+  it("says in the list of step 1 what belongs in the spec delta (20270101-specs-in-change-guidance/AC-1, 20270101-specs-in-change-guidance/AC-2)", () => {
+    const list = step(1).split("\n").filter((line) => line.startsWith("- "));
+    expect(list).toContainEqual(
+      expect.stringContaining(
+        "the specs in `.aidlc/specs/`: each requirement the change makes untrue belongs in the spec delta",
+      ),
+    );
+  });
+
+  it("says in step 1 to look for other copies of a corrected statement (20261229-knowledge-entries-in-guidance/AC-2, 20261229-knowledge-entries-in-guidance/AC-3, 20270101-specs-in-change-guidance/AC-4)", () => {
     expect(oneLine(step(1))).toContain(
       "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it.",
     );
   });
 
-  it("says in its opening when to read it (20261229-changed-feature-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-7)", () => {
+  it("says in its opening when to read it (20261229-changed-feature-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-7, 20270101-specs-in-change-guidance/AC-4)", () => {
     const opening = read(FILE).match(/^# .+\n\n([\s\S]*?)\n\n/m)?.[1] ?? "";
     expect(oneLine(opening)).toContain(
       "Read this when a feature is removed, renamed, replaced, or changes what it covers",
@@ -75,11 +84,12 @@ describe("the guidance for removing or changing a feature", () => {
     expect(lines).toContain("# Removing or changing a feature");
   });
 
-  it("names only repository files that exist (20261228-feature-removal-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-1)", () => {
+  it("names only repository files that exist (20261228-feature-removal-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-1, 20270101-specs-in-change-guidance/AC-1)", () => {
     const paths = [...read(FILE).matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((match) => match[1]);
     // The whole list, so that a file named without its folder is noticed (code-review F3).
     expect(paths).toEqual([
       ".aidlc/knowledge/",
+      ".aidlc/specs/",
       "adapters/claude-code/compose-prompt.sh",
       "adapters/claude-code/prompt.md",
       "workflow/system-prompt.md",
@@ -91,7 +101,7 @@ describe("the guidance for removing or changing a feature", () => {
 
   // Leaves out `on_demand` of the page, which the next test checks. The file and name are those
   // since 20261229-name-for-change-guidance.
-  it("has its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
+  it("has its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5, 20270101-specs-in-change-guidance/AC-5)", () => {
     expect(entriesFor(FILE).map((entry) => entry.filter((line) => !line.startsWith("on_demand:")))).toEqual([
       [`file: ${FILE}`, "name: changing-or-removing-a-feature"],
     ]);
@@ -117,14 +127,14 @@ describe("the guidance for removing or changing a feature", () => {
     expect(existsSync(join(ROOT, ".aidlc/guidance/removing-a-feature.md"))).toBe(false);
   });
 
-  it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5)", () => {
+  it("fits on one page (20261228-feature-removal-guidance/AC-3, 20261229-changed-feature-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-5, 20270101-specs-in-change-guidance/AC-3)", () => {
     const text = read(FILE);
     // Counted as `wc` counts them.
     expect(text.split("\n").length - 1).toBeLessThanOrEqual(50);
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(450);
   });
 
-  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3)", () => {
+  it("says in its front matter when to read it (20261228-feature-removal-guidance/AC-4, 20261229-changed-feature-guidance/AC-1, 20261229-changed-feature-guidance/AC-5, 20261229-knowledge-entries-in-guidance/AC-4, 20261229-knowledge-entries-in-guidance/AC-6, 20261229-knowledge-entries-in-guidance/AC-7, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20270101-specs-in-change-guidance/AC-5)", () => {
     const frontMatter = read(FILE).match(/^---\n([\s\S]*?)\n---\n/)?.[1].split("\n");
     expect(frontMatter).toContain("name: changing-or-removing-a-feature");
     expect(frontMatter).toContainEqual(
