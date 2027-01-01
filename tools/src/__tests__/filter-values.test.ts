@@ -22,7 +22,7 @@ const BUNDLES = [
 const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((field) => readField(r, field).gap === "notProvided");
 
 /** The values as the filters read them from the full record before. */
-const EXPECTED: Record<Exclude<EvidenceSource, "ocsf">, (r: LoadedRecord) => unknown> = {
+const EXPECTED: Record<Exclude<EvidenceSource, "ocsf" | "okta">, (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
     kind: "calls",
     class: read.callClassOf(r),

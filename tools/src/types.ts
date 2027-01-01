@@ -16,7 +16,7 @@ import type { SeverityFilter, SeverityName } from "./severity.js";
 export { SCOPE_TYPES, scopeKey, type EvidenceScope, type ScopeCount, type ScopeType } from "./scope.js";
 
 /** What scopes are counted for, and what an analyst can accept: the logs, the findings and the resource snapshot. */
-export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf"] as const;
+export const SCOPED_SOURCES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf", "okta"] as const;
 export type ScopedSource = (typeof SCOPED_SOURCES)[number];
 
 /** The logs and findings that evidence can hold. "ocsf" has events of any product and any class. */

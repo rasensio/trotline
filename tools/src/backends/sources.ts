@@ -7,6 +7,7 @@ import { KINDS, type Kind } from "../event-classes.js";
 import type { EvidenceSource } from "../types.js";
 import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS } from "./aws-records.js";
 import { OCSF } from "./ocsf-shape.js";
+import { OKTA } from "./okta-shape.js";
 import { loadLines, loadList, type SourceFormat } from "./records.js";
 
 export interface SourceEntry {
@@ -24,6 +25,7 @@ export const SOURCES: Sources = {
   flowLogs: { fixedFiles: ["flow-logs.jsonl"], load: loadLines, format: FLOW_LOGS },
   s3Access: { fixedFiles: ["s3-access.jsonl"], load: loadLines, format: S3_ACCESS },
   ocsf: { fixedFiles: [], load: loadLines, format: OCSF },
+  okta: { fixedFiles: [], load: loadLines, format: OKTA },
   findings: { fixedFiles: ["findings.json"], load: loadList, format: GUARDDUTY },
 };
 
