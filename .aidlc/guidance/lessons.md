@@ -370,3 +370,11 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - Three tests got the same small filter, and only the filter itself had a test. Taking it out of all three would have failed nothing in CI. The design gave one reason for all of them: a check would have to copy the project. That was true for two. The third already wrote to a temporary folder, where two empty files were enough. Asking for each test what fails when its filter is gone found it. [test: evaluation/__tests__/reference-results.test.ts] — from 20261229-stray-files-in-tests, 2027-01-01
 - The test suite was run in a Linux container on a copy of the code without a git repository, and two tests failed although the code was right. They ask git which files it tracks or ignores. In a copy with a repository of its own, all tests passed. [observation] — from 20261229-stray-files-in-tests, 2027-01-01
+
+## 20261229-name-for-change-guidance — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A page was renamed while another branch added a new file that named it by its old name. Git merged that file without a conflict, because only one side had it. A test that searches the whole folder for the old name, and not only the files known at the time, failed and named the file. [test: tools/src/__tests__/guidance.test.ts] — from 20261229-name-for-change-guidance, 2027-01-01
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- Whether to make a change was decided by a check of files that are not in the repository. The requirements gave the result for each file, but not where the files are or what was searched for, so the reviewer could not confirm it. Adding both made it possible to repeat the check, with the same result. [observation] — from 20261229-name-for-change-guidance, 2027-01-01
