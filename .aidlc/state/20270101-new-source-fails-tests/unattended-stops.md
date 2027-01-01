@@ -50,6 +50,7 @@
 **Decided:** `npm test` runs the 40 test files that name the list of sources twice more, in temporary copies. All test files are run there only once, by hand, in T5.
 **Type:** interpretation
 **Why:** the requirements rule out a whole second run and leave the choice of the check open. It about doubles the processor time of `npm test`, which took 21 seconds without it. To switch, delete `new-source.test.ts`: the document and the changed tests work without it.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 7. A new AWS source is brought up by the document, not by a failing test — aws-source-reminder
 
@@ -58,6 +59,7 @@
 **Decided:** the test names the six sources of AWS. `docs/adding-a-source.md` says that a new source of AWS also belongs in the AWS guidance.
 **Type:** interpretation
 **Why:** AC-4 requires this test to pass for a new source, and a test cannot know its vendor. To switch, retire AC-4 for this test file.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 8. The session ends after the design phase — phase-end-turn
 
