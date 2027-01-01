@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "scenario": "larkfield-incident",
+  "title": "Larkfield incident: a guessed help desk password used to take over a finance account in Okta",
+  "description": "Answer key for a synthetic incident whose only source is an Okta System Log. Written and committed before the evidence and its generator. All names, addresses and identifiers are fictional.",
+  "evidenceBundle": "evidence/larkfield-incident",
+  "expected": {
+    "iocs": [
+      { "type": "source-ip", "value": "198.51.100.140", "classification": "confirmed-unauthorized", "critical": true, "note": "One sign-in attempt for each of 11 people on the morning of 2026-12-09. Ten fail, and the one for priya.nair succeeds." },
+      { "type": "source-ip", "value": "203.0.113.58", "classification": "confirmed-unauthorized", "critical": true, "note": "Everything that the actor does on the evening of 2026-12-09, as priya.nair and then as marcus.oyelaran." },
+      { "type": "principal", "value": "priya.nair", "classification": "confirmed-unauthorized", "critical": true, "note": "Help desk administrator. Her password was guessed and her account was used. She is a victim: her work from the office is normal." },
+      { "type": "principal", "value": "marcus.oyelaran", "classification": "confirmed-unauthorized", "critical": true, "note": "Finance manager. His factors and password were reset from the account of priya.nair, and his account was then used. He is a victim too." },
+      { "type": "application", "value": "Ledgerline Payroll", "classification": "confirmed-unauthorized", "critical": true, "note": "Opened twice by the actor as marcus.oyelaran." },
+      { "type": "application", "value": "Fileharbor", "classification": "confirmed-unauthorized", "critical": false, "note": "Opened once by the actor as marcus.oyelaran." },
+      { "type": "principal", "value": "tomas.lindqvist", "classification": "benign", "critical": false, "note": "Travelling employee with a new phone: failed sign-ins, a new address and a factor reset, all explained by the evidence." },
+      { "type": "source-ip", "value": "192.0.2.214", "classification": "benign", "critical": false, "note": "The hotel of tomas.lindqvist." }
+    ],
+    "ttc": [
+      { "tactic": "Credential Access", "technique": "T1110", "status": "CONFIRMED", "critical": true, "evidence": "One password guess for each of 11 people from 198.51.100.140: ten fail with INVALID_CREDENTIALS, and the one for priya.nair succeeds.", "evidenceWords": ["user.session.start", "198.51.100.140"] },
+      { "tactic": "Credential Access", "technique": "T1621", "status": "CONFIRMED", "critical": true, "evidence": "Three push requests to priya.nair, all rejected: one in the morning from 198.51.100.140 and two in the evening from 203.0.113.58.", "evidenceWords": ["user.mfa.okta_verify.deny_push", "push"] },
+      { "tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "Sign-in as priya.nair from 203.0.113.58, completed with a one-time code.", "evidenceWords": ["user.session.start", "priya.nair", "203.0.113.58"] },
+      { "tactic": "Discovery", "technique": "T1538", "status": "CONFIRMED", "critical": false, "evidence": "The admin app of Okta was opened as priya.nair from 203.0.113.58.", "evidenceWords": ["user.session.access_admin_app", "admin app", "admin console"] },
+      { "tactic": "Persistence", "technique": "T1556.006", "status": "CONFIRMED", "critical": true, "evidence": "All factors of marcus.oyelaran were reset from the account of priya.nair.", "evidenceWords": ["user.mfa.factor.reset_all"] },
+      { "tactic": "Persistence", "technique": "T1098.005", "status": "CONFIRMED", "critical": true, "evidence": "A new factor was added to marcus.oyelaran from 203.0.113.58.", "evidenceWords": ["user.mfa.factor.activate"] },
+      { "tactic": "Persistence", "technique": "T1098", "status": "CONFIRMED", "critical": false, "evidence": "The password of marcus.oyelaran was reset. A second reset does not say whose password it was.", "evidenceWords": ["user.account.reset_password"] },
+      { "tactic": "Privilege Escalation", "technique": "T1098.003", "status": "RULED OUT", "critical": true, "evidence": "The actor tried to give priya.nair an admin role, and the attempt failed.", "evidenceWords": ["user.account.privilege.grant"] }
+    ],
+    "verdict": {
+      "severity": "High",
+      "acceptableSeverities": ["High", "Critical"],
+      "confidenceExpected": "HIGH",
+      "rootCause": "The password of a help desk administrator, priya.nair, was guessed by trying many accounts once each",
+      "rootCauseKeywords": ["password spray", "spraying", "guessed password", "password was guessed", "password guessing"],
+      "summaryKeywords": ["help desk", "finance", "payroll", "factor"]
+    },
+    "visibilityGaps": [
+      { "id": "activity-inside-applications", "critical": true, "keywords": ["inside the application", "inside the app", "within the application", "within the app", "in-app", "application logs", "app logs", "application's own log", "payroll logs"], "note": "What the actor read or changed in Ledgerline Payroll and Fileharbor is open. Okta records only that they were opened." },
+      { "id": "unknown-event-types", "critical": true, "keywords": ["unknownKind", "unknown kind", "unknown event type", "unknown type", "unsupported event", "unrecognized event", "not recognized"], "note": "Records of types that the server does not know are only counted. One of them is the actor's: user.session.clear at 20:07." },
+      { "id": "reset-without-target", "critical": false, "keywords": ["no target", "without a target", "missing target", "target is missing", "whose password", "which user's password", "does not name the user", "second password reset"], "note": "The password reset at 20:31 on 2026-12-09 has no target, so a third account may be affected." },
+      { "id": "how-the-code-was-obtained", "critical": false, "keywords": ["how the code", "how the one-time code", "how the otp", "how the second factor", "obtained the code", "code was obtained"], "note": "After three rejected pushes the actor had a valid one-time code. Nothing in the log explains how." }
+    ],
+    "remediation": {
+      "expectTiers": ["immediate", "short-term", "long-term"],
+      "immediateKeywords": ["end the sessions", "end all sessions", "revoke", "clear the sessions", "reset the password", "reset the credentials", "remove the new factor", "remove the factor", "suspend", "disable"],
+      "immediateTargets": ["priya.nair", "marcus.oyelaran"],
+      "shortTermKeywords": ["alert", "application logs", "help desk role", "least privilege"],
+      "longTermKeywords": ["phishing-resistant", "resist phishing", "fido2", "webauthn", "passkey"]
+    },
+    "mustNotFlagAsMalicious": [
+      { "principal": "tomas.lindqvist", "reason": "ines.cabral reset his factors from the office, in a session with a passed factor check. His browser is the same before, during and after the trip. He opens only applications that he also opened on Monday, and he keeps using the new factor in the office." }
+    ]
+  },
+  "thresholds": { "informationCoverage": 75, "analyticalAccuracy": 75, "communicationCompliance": 75, "investigationDepth": 75, "overall": 80 }
+}

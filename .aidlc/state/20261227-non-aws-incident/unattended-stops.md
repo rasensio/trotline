@@ -50,3 +50,11 @@
 **Decided:** completed the design phase, committed, and ended the session. The design adds no open decision: the one in entry 4 stays open.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 7. All tasks run in one session — task-agents-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Recommend per `task_agents` in `.aidlc/config.yaml`: **One agent per task** if `per-task`, else **One session**."
+**Decided:** one session. `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+**Type:** default
+**Why:** it is the recommendation of the rule, and it changes only how the work is done.
