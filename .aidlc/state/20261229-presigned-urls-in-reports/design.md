@@ -52,8 +52,8 @@ function showsPresignedValue(text: string): boolean;
 ## How a value is found
 
 1. Go through the words of the text (`/[\w.-]+/g`). A word counts when `plainName(word)` ends with one of `PRESIGNED_URL_FIELDS`. So capital letters do not matter.
-2. Directly behind it must stand `=` or `:`. Quotes, backticks, asterisks and backslashes may stand around the sign, and blanks and tabs, but no line break. This reads `**X-Amz-Signature:** `, `` `X-Amz-Signature`: `` and JSON. Each of these repeats has an upper limit.
-3. The value is the run of letters, digits, `+`, `/`, `=` and percent-encoded bytes that starts there. A signature is hexadecimal and a token is base64, so neither holds `-`, `_` or a dot.
+2. Directly behind it must stand `=` or `:`. Quotes, backticks, asterisks and backslashes may stand around the sign, and blanks and tabs, but no line break. Behind the sign, `[` may stand too, for a list in JSON (added in review, F2). This reads `**X-Amz-Signature:** `, `` `X-Amz-Signature`: `` and JSON. Each of these repeats has an upper limit.
+3. The value is the run of letters, digits, `+`, `/`, `=` and percent-encoded bytes that starts there. A slash may be written as `\/`, as JSON can do (added in review, F2). The run has an upper limit, far above the length of a token (added in review, F1). A signature is hexadecimal and a token is base64, so neither holds `-`, `_` or a dot.
 4. The run counts when it has **at least 32 characters without its percent-encoded bytes, and a digit among them**.
 
 What follows from step 3 and 4:
@@ -91,7 +91,7 @@ The report goes as text into `showsSecret`, which returns true or false. No valu
 - **AC-6:** `"presigned URL"` leaves the list of expected words. A new check expects that the section has neither "presigned" nor either of the two names, in any letter case.
 - **AC-7:** the repeated name with `=`, with `: `, with a short value, with a long value without a digit, and `xamzsignature=` without hyphens.
 - **AC-8 to AC-10:** the existing tests of sample results, hidden places, stored answers and "Password: guessed" stay as they are and must pass.
-- **AC-11:** the existing test "names no part of a secret" runs over `found`, so it covers the new values.
+- **AC-11:** the existing test "names no part of a secret" runs over `found`, so it covers the new values. In review, a second test was made to put both values where the result would quote the report (F3).
 
 New tests cite `20261229-presigned-urls-in-reports/AC-n`.
 

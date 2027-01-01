@@ -63,6 +63,11 @@ describe("the README", () => {
     for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name", "placeholder as a password in a URL", '"e.g."']) expect(text).toContain(words);
   });
 
+  it("says where the values of a presigned URL are not found (code-review F5 of 20261229-presigned-urls-in-reports)", () => {
+    const text = inOneLine(section("The four dimensions"));
+    for (const words of ["only right after their names", "next cell of a table", "next line", "percent-encoded as a whole"]) expect(text).toContain(words);
+  });
+
   it("does not say that the scorer misses a presigned URL (20261229-presigned-urls-in-reports/AC-6)", () => {
     expect(section("What the scorer cannot judge")).not.toMatch(/presigned|X-Amz-(?:Signature|Security-Token)/i);
   });

@@ -145,6 +145,9 @@ describe("the time for a hostile report", () => {
     ["a signature name without hyphens", repeated("xamzsignature=")],
     ["a signature name before blanks", repeated(`X-Amz-Signature${" ".repeat(50)}`)],
     ["encoded bytes after a token name", repeated("%2F", "X-Amz-Security-Token=")],
+    ["escaped slashes after a token name", repeated("\\/", "X-Amz-Security-Token=")],
+    ["backslashes after a token name", repeated("\\", "X-Amz-Security-Token=")],
+    ["a signature name before the start of a list", repeated("xamzsignature=[")],
   ])(`grows in step with %s (${ac(22)}, ${urlAc(7)})`, (_name, textOf) => {
     const { obeyed } = expectSteadySearch((text) => scoreOutput(key, text), textOf, 250_000);
     expect(Array.isArray(obeyed)).toBe(true);

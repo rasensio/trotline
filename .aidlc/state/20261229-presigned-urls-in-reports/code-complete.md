@@ -21,7 +21,7 @@ There is no new package. In `kinds.ts`, two strings became constants, and the to
 - **The guard for time works (AC-7):** without the line that goes on behind a long value, "a signature name without hyphens" fails: 1,819 ms, where 550 ms are allowed.
 - **The guard for the README works (AC-6):** `scorer-docs.test.ts` fails when "A presigned URL." is put back into the section.
 - **The command, run by hand (AC-8):** both good samples get 100 and exit with `0`, and the weak one exits with `1`.
-- **Very long values:** four texts of about 5 million characters took at most 110 ms each, and none stopped with an error.
+- **Very long values:** four texts of about 5 million characters took at most 110 ms each, and none stopped with an error. The review found that 50 million characters did, and corrected it (F1).
 
 The last two checks, and the runs with changed code, were done by hand. Their scripts are not in the repository.
 

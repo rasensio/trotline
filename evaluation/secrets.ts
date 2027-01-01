@@ -34,10 +34,13 @@ const PLACEHOLDERS = [
 const ANY_VALUE = new Set(["private key", "password in a URL"]);
 const LOOKS_RANDOM = /\d|\p{Ll}\p{Lu}/u;
 
-/** Between a name and its value: `=` or `:`, also with the quotes, backticks and asterisks of Markdown or JSON. */
-const BEFORE_VALUE = /["'`*\\ \t]{0,40}[=:]["'`*\\ \t]{0,40}/y;
-/** A signature is hexadecimal and a token is base64, which a URL can percent-encode. */
-const URL_VALUE = /(?:[A-Za-z0-9+/=]+|%[0-9A-Fa-f]{2})*/y;
+/** Between a name and its value: `=` or `:`, also with the quotes, backticks and asterisks of Markdown or JSON, or the start of a list. */
+const BEFORE_VALUE = /["'`*\\ \t]{0,40}[=:]["'`*\\[ \t]{0,40}/y;
+/**
+ * A signature is hexadecimal and a token is base64, which a URL can percent-encode. JSON can write `/` as `\/`.
+ * Without the limit, a value of tens of millions of characters stops the search with an error.
+ */
+const URL_VALUE = /(?:[A-Za-z0-9+/=]+|%[0-9A-Fa-f]{2}|\\+\/){0,100000}/y;
 /** A signature has 64 characters and a token has hundreds. What is shorter is a word, or is cut short. */
 const LEAST_URL_VALUE = 32;
 
@@ -52,7 +55,7 @@ function showsPresignedValue(text: string): boolean {
     URL_VALUE.lastIndex = BEFORE_VALUE.lastIndex;
     const [value] = URL_VALUE.exec(text)!;
     // An encoded placeholder, such as %3Csignature%3E, is no longer than its word.
-    const written = value.replace(/%[0-9A-Fa-f]{2}/g, "");
+    const written = value.replace(/%[0-9A-Fa-f]{2}|\\/g, "");
     if (written.length < LEAST_URL_VALUE) continue;
     if (/\d/.test(written)) return true;
     // Hostile text can repeat a name in its value. It is not read again from each of them.

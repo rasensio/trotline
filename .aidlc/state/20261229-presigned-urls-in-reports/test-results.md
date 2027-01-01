@@ -19,14 +19,14 @@ All criteria are covered, and the build and all 3,891 tests in 101 files pass on
 ## Added in this phase
 
 - **AC-9:** no test cited it. The new one names the places and markers for a URL with both values.
-- **AC-11:** the test that cited it fails on the code of before, because its inputs now include the new values. A criterion of unchanged behaviour needs a test that passes before and after, so a second one was added.
+- **AC-11:** the test that cited it fails on the code of before, because its inputs now include the new values. A criterion of unchanged behaviour needs a test that passes before and after, so a second one was added. The review found that this one could not fail (F3). It now puts both values where the result would quote the report, so it fails without the line of `score.ts` that holds the quote back. It also fails on the code of before, as it should: for these two values the criterion is new behaviour.
 
 ## Results against the code of before
 
 `evaluation/secrets.ts` and `tools/src/secrets/kinds.ts` of `2a99dfa` were put in place for these runs, and put back afterwards.
 
 - **New behaviour:** 90 of the 475 tests in `report-secrets.test.ts` failed (AC-5). This run was before the second AC-11 test.
-- **Unchanged behaviour:** the tests that cite AC-8 to AC-11 passed, except the older AC-11 test named above.
+- **Unchanged behaviour:** the tests that cite AC-8 to AC-11 passed, except the older AC-11 test named above. Since the review, both AC-11 tests fail there.
 
 `verify.command` and `verify.baseline` are not set, so there is no receipt.
 
@@ -44,6 +44,13 @@ Made-up values, in a build of this branch. The script is not in the repository.
 | a URL that is percent-encoded as a whole | no |
 
 The last two rows are outside the requirements. The time for three more hostile forms, with encoded bytes after the names, grew in step with their length up to 1.6 million repeats or less (at most 226 ms).
+
+## Changed in review
+
+- **Two more forms count (F2):** a value in a JSON list, and a token whose slashes JSON writes as `\/`.
+- **A value of 50 million characters no longer stops the scorer with an error (F1).**
+- **Results on older code:** with `evaluation/secrets.ts` of `57636eb`, the 14 tests for these two points fail and the other 476 of `report-secrets.test.ts` pass. With that of `2a99dfa`, 105 of the 490 fail.
+- The results for the final code are in `code-review.md`.
 
 ## Found, not changed
 
