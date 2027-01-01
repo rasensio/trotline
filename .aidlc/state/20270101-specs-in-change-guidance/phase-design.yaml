@@ -1,0 +1,16 @@
+artifacts:
+  - name: design.md
+    status: complete
+  - name: tasks.md
+    status: complete
+  - name: architecture-diagram.md
+    status: not-started
+completed_at: 2027-01-01T19:50:08.880Z
+completed_by: c9b9124f-c94c-4da7-9c02-01ea9d99ebd5
+entered_at: 2027-01-01T19:47:06.076Z
+metrics:
+  elapsed_seconds: 183
+owner: null
+phase: design
+skip_reason: null
+status: complete

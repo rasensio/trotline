@@ -1,0 +1,12 @@
+id: guidance-specs-in-step-one
+type: decision
+name: The guidance on changing a feature says in the list of step 1 what belongs in the spec delta
+description: "removing-a-feature.md names .aidlc/specs/ in the list of step 1, and the same line
+  says that each requirement the change makes untrue belongs in the spec delta. A sentence of its
+  own further down was rejected: the page is at its size limit, and a reader could list the specs
+  without learning what to do with them."
+confidence: 0.9
+source: .aidlc/state/20270101-specs-in-change-guidance/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:49:36.515Z

@@ -15,20 +15,20 @@ search passed while the agent's prompt still told people to reconnect to an acco
 
 In the requirements, list every file that describes the feature or tells someone to use it:
 
-- guides, web pages and prompts
-- help text, error messages and tool descriptions
+- guides, web pages, prompts, help text, error messages and tool descriptions
 - settings, scripts, package descriptions, tests and examples
 - the knowledge entries in `.aidlc/knowledge/`
+- the specs in `.aidlc/specs/`: each requirement the change makes untrue belongs in the spec delta
 
 For each generated file, also list every source it is built from. Open the script that writes it to
 find them. Example: `adapters/claude-code/compose-prompt.sh` builds `adapters/claude-code/prompt.md`
-from several files. The list for live AWS named only one of them, and the leftover text was in
-another, `workflow/system-prompt.md`.
+from several files. The list for live AWS missed the one with the leftover text,
+`workflow/system-prompt.md`.
 
-A search for the feature's name is a good start for the list, but not the end of it. Also look for
-files that describe the feature without naming it. When only some features change, check the text
-they share with others: it may no longer be true for all of them. When a statement about a feature
-is corrected, also after a review finding, look for every other file that repeats it.
+A search for the feature's name only starts the list. Also look for files that describe the feature
+without naming it. When only some features change, check the text they share with others: it may no
+longer be true for all of them. When a statement about a feature is corrected, also after a review
+finding, look for every other file that repeats it.
 
 The criterion for these files must cover what they say, not only the names in them. When a search
 grew from one log to several, its criterion allowed only new names, so the prompt stayed wrong.
