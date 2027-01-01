@@ -1,0 +1,12 @@
+id: closing-signs-need-an-opening-one
+type: decision
+name: "A sign of Markdown behind = or : is skipped only when it was opened before the name"
+description: "tools/src/secrets/hide.ts hides the value after a name in bold or in backticks.
+  Asterisks behind = or : can also be a masked value, as in password=**** user=bob, so a sign there
+  is skipped only when the same sign was opened before the name on the same line. Skipping every
+  asterisk, as the scorer does, would hide the words after a masked value."
+confidence: 0.9
+source: .aidlc/state/20270101-secrets-after-markdown-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T21:55:52.768Z
