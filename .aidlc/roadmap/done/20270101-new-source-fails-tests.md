@@ -3,11 +3,13 @@ id: item-20270101-new-source-fails-tests
 title: "Let a new source be added without failing tests about older changes"
 created_at: 2027-01-01
 source: agent
-promoted_to: null
+promoted_to: 20270101-new-source-fails-tests
 depends_on: [item-20261227-okta-source]
 history:
   - { status: inbox, at: 2027-01-01 }
   - { status: backlog, at: 2027-01-01 }
+  - { status: in-progress, at: 2027-01-01 }
+  - { status: done, at: 2027-01-01 }
 requirements: [SRC-002]
 milestone: stage-4
 run: autopilot

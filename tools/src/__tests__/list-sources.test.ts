@@ -75,6 +75,8 @@ const expectNoNumber = (entry: Json) => {
 // --- The table of the requirements ------------------------------------------------------------
 
 const account = (id: string) => ({ type: "account", id });
+/** The sources that the bundles below hold. */
+type Held = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access" | "accountState";
 const TABLE: Record<string, { known: Json; sources: [ScopedSource, number, string | null, string | null, "known" | "unknown"][] }> = {
   "sample-incident": {
     known: account("111122223333"),
@@ -130,14 +132,14 @@ describe.each(Object.keys(TABLE))("the list for %s", (bundle) => {
   });
 
   it(`has the scopes and the statuses of the other tools (${ac(3)})`, async () => {
-    const asked: Record<Exclude<ScopedSource, "ocsf" | "okta">, [string, Json]> = {
+    const asked: Record<Held, [string, Json]> = {
       cloudTrail: ["evidence_search", { classes: ["api-activity"], limit: 1 }], findings: ["list_findings", {}], dns: ["dns_search", { limit: 1 }],
       flowLogs: ["network_search", { limit: 1 }], s3Access: ["data_access_search", { limit: 1 }], accountState: ["inventory_search", { type: "user" }],
     };
     for (const policy of [undefined, readScopePolicy("account:111122223333", "s3Access,accountState"), readScopePolicy("tenant:example-org")]) {
       const answer = await list(backend, policy);
-      for (const source of ["ocsf", "okta"] as const) expect(entryOf(answer, source)).toEqual({ source, state: "absent" });
-      for (const source of Object.keys(asked) as (keyof typeof asked)[]) {
+      for (const source of SCOPED_SOURCES) if (!(source in asked)) expect(entryOf(answer, source)).toEqual({ source, state: "absent" });
+      for (const source of Object.keys(asked) as Held[]) {
         const { found, ...declared } = (await call(backend, ...asked[source], policy)).scopes;
         expect(entryOf(answer, source).scopes.found.map((entry: Json) => ({ source, ...entry })), source).toEqual(found);
         expect(answer.scopes).toEqual(declared);
@@ -182,7 +184,8 @@ describe.each(SOURCES)("the state of %s", (source, file, empty, one, absentFiles
     const entry = entryOf(answer, source);
     expect(entry).toMatchObject({ source, state: "failed", reason: `${file} could not be opened or read (EISDIR).` });
     expectNoNumber(entry);
-    expect(answer.sources.map((e: Json) => e.state).sort()).toEqual(["absent", "absent", ...Array(5).fill("available"), "failed"]);
+    const stateOf = (name: ScopedSource) => (name === source ? "failed" : SOURCES.some(([held]) => held === name) ? "available" : "absent");
+    expect(answer.sources.map((e: Json) => [e.source, e.state])).toEqual(SCOPED_SOURCES.map((name) => [name, stateOf(name)]));
     expect(JSON.stringify(answer.sources)).not.toContain(folder);
   });
 
@@ -266,8 +269,9 @@ describe("a backend that cannot say everything", () => {
       { searchDnsQueries: undefined, searchFlowLogs: undefined, searchS3AccessLogs: undefined },
     );
     const answer = await list(backend);
-    for (const source of ["dns", "flowLogs", "s3Access", "findings"] as const) expect(entryOf(answer, source)).toEqual({ source, state: "absent" });
-    expect(asked).toEqual(["cloudTrail", "findings", "accountState", "ocsf", "okta"]);
+    const notProvided: ScopedSource[] = ["dns", "flowLogs", "s3Access"];
+    for (const source of [...notProvided, "findings"] as const) expect(entryOf(answer, source)).toEqual({ source, state: "absent" });
+    expect(asked).toEqual(SCOPED_SOURCES.filter((source) => !notProvided.includes(source)));
     for (const tool of ["dns_search", "network_search", "data_access_search"]) expect((await call(backend, tool)).available).toBe(false);
   });
 });

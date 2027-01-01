@@ -1,6 +1,7 @@
 /**
  * The one place where the sources of a bundle are registered. To add one, add its name to
  * `SCOPED_SOURCES` in types.ts and its entry here. No tool has to change.
+ * docs/adding-a-source.md lists the tests that then fail, and what to do for each.
  */
 
 import { KINDS, type Kind } from "../event-classes.js";

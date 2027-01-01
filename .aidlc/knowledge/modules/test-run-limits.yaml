@@ -3,7 +3,8 @@ type: module
 name: Limits of the tests
 description: npm test starts Vitest through tools/run-tests.mjs in its own process group. After 7
   minutes (tools/run-limit.mjs) it stops every process of the run and fails, also for a test that
-  loops without waiting. One test or setup may take 2 minutes, set only in vitest.config.ts.
+  loops without waiting. One test or setup may take 2 minutes, set in vitest.config.ts. It may
+  have a longer limit of its own, as the setup of new-source.test.ts has (5 minutes), but no shorter one.
   run-tests.test.ts runs the script on tests that never end.
 confidence: 0.9
 source: tools/run-tests.mjs
