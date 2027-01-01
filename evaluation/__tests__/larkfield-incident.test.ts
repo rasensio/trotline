@@ -107,6 +107,7 @@ const awsDataIn = (text: string) => [
   ...text.split(/[^A-Za-z0-9]+/).filter((word) => AWS_EVENTS.has(word)),
 ];
 
+// 20261227-non-aws-incident/AC-12
 describe("the generator", () => {
   it(`writes the same files twice, and they are the committed ones (${ac(12)})`, () => {
     for (let run = 0; run < 2; run++) {
@@ -128,6 +129,7 @@ describe("the generator", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-1, 20261227-non-aws-incident/AC-2, 20261227-non-aws-incident/AC-7
 describe("the bundle", () => {
   it(`has a manifest that lists every file, all from one Okta tenant (${ac(1)})`, () => {
     const { files } = JSON.parse(manifestText);
@@ -167,6 +169,7 @@ describe("the bundle", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-17, 20261227-non-aws-incident/AC-18
 describe("the safety of the evidence", () => {
   it(`is that every identifier is made up (${ac(17)})`, () => {
     const text = logText + manifestText;
@@ -269,6 +272,7 @@ const targetsOf = ({ original }: Event): string[] =>
 const told = (event: Event) =>
   [event.eventTime.slice(11, 16), event.actor.split("@")[0], event.operation, event.errorCode ?? "ok", ...targetsOf(event).map((name) => name.split("@")[0])].join(" ");
 
+// 20261227-non-aws-incident/AC-3, 20261227-non-aws-incident/AC-8, 20261227-non-aws-incident/AC-13
 describe("the attack", () => {
   it(`begins with one guess for each of 11 people, of which one succeeds (${ac(3, 13)})`, () => {
     const guesses = events.filter(({ sourceIP, operation }) => sourceIP === GUESSES && operation === "user.session.start");
@@ -331,6 +335,7 @@ describe("the attack", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-4
 describe("the normal activity", () => {
   it(`hides the attack by its size and by its kinds of event (${ac(4)})`, () => {
     const ofAttack = records.filter(({ client }) => [GUESSES, TAKEOVER].includes(client.ipAddress));
@@ -364,6 +369,7 @@ describe("the normal activity", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-5, 20261227-non-aws-incident/AC-13
 describe("the innocent user", () => {
   const trip = () => by(TOMAS).filter(({ sourceIP }) => sourceIP === HOTEL);
   const reset = () => events.filter((event) => event.operation === "user.mfa.factor.reset_all" && targetsOf(event).includes(mail(TOMAS)));
@@ -414,6 +420,7 @@ describe("the innocent user", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-6
 describe("the visibility gaps", () => {
   const gaps: Record<string, () => void> = {
     "activity-inside-applications": () => {
@@ -457,6 +464,7 @@ describe("the visibility gaps", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-8, 20261227-non-aws-incident/AC-13
 describe("the answer key", () => {
   it(`is complete, and not milder than that of the demo incident (${ac(8)})`, () => {
     expect(key.evidenceBundle).toBe(BUNDLE);
@@ -486,6 +494,7 @@ function besides(text: string): string {
   return JSON.stringify(rest);
 }
 
+// 20261227-non-aws-incident/AC-19
 describe("the answers of the tools", () => {
   it(`do not give the case away (${ac(19)})`, () => {
     // Every tool that returns evidence was asked.
@@ -502,6 +511,7 @@ describe("the answers of the tools", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-14, 20261227-non-aws-incident/AC-15, 20261227-non-aws-incident/AC-16
 describe("the sample reports", () => {
   const good = readFileSync("evaluation/samples/larkfield-incident-good.md", "utf-8");
   const weak = readFileSync("evaluation/samples/larkfield-incident-weak.md", "utf-8");
@@ -545,6 +555,7 @@ describe("the sample reports", () => {
   });
 });
 
+// 20261227-non-aws-incident/AC-20, 20261227-non-aws-incident/AC-21
 describe("the documents", () => {
   it(`give the scope of the bundle, and no source to accept (${ac(20)})`, async () => {
     const row = readFileSync("README.md", "utf-8").split("\n").find((line) => line.startsWith(`| \`${BUNDLE}\` |`))!;
@@ -565,6 +576,7 @@ describe("the documents", () => {
   });
 });
 
+// 
 describe("the size of the answers", () => {
   /** The limit in docs/ARCHITECTURE.md, "Compact results". */
   const SHOWN = 50_000;
