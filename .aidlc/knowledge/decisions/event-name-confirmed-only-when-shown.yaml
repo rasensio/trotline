@@ -1,0 +1,12 @@
+id: event-name-confirmed-only-when-shown
+type: decision
+name: Only an AWS page that shows the recorded name confirms an event name
+description: "An event name in the AWS pack counts as right only when an AWS page shows it in a
+  CloudTrail record, a filter on eventName or a list of recorded events. That all calls of a service
+  are logged, or that the API has the call, is not enough: s3:PutBucketLifecycleConfiguration would
+  pass both, and CloudTrail records PutBucketLifecycle."
+confidence: 0.9
+source: .aidlc/state/20261229-correct-aws-event-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:13:33.710Z

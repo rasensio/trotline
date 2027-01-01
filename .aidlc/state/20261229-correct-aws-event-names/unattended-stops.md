@@ -39,3 +39,43 @@
 **Decided:** ended the session once requirements were complete; design starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only.
+
+## 6. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. Local `main` has every commit of `origin/main`, `2cc371a`. This branch lacks 28 of them, which entry 7 is about.
+
+## 7. The implementation brings main into this branch — main-into-branch
+
+**Source:** the launch prompt, and `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "Do not push, open a pull request, merge or release"
+**Decided:** the first task merges `origin/main` into this branch, locally. The design phase did not do it. To switch, leave T1 out and do the work on `catalog/suggest.ts` and the spec delta once autopilot has brought the branch up to date.
+**Type:** interpretation
+**Why:** the rule keeps the release of this branch for autopilot, and a local commit on the instance branch releases nothing. Autopilot's own prompt for conflicts asks an agent to merge `origin/main` and also says "Do not push, merge or release". Without this step, two tests of the merged Sigma import fail later, and the spec delta cannot be folded.
+
+## 8. The workaround for the wrong names in catalog:suggest is removed — sigma-workaround
+
+**Source:** `roadmap-item.md`, "What success looks like", and `.aidlc/guidance/removing-a-feature.md`
+**Instruction:** "Every event in the AWS pack has the name that CloudTrail records"
+**Decided:** `OTHER_NAMES` in `catalog/suggest.ts` goes, and two expectations in `sigma-suggest.test.ts` get the corrected name. To switch, keep the table and change only the two expectations.
+**Type:** interpretation
+**Why:** the requirements do not name this file, because it was merged after them. It exists only because of the wrong names, and its tests expect one of them. The command and its arguments stay as they are.
+
+## 9. What confirms a name, and what makes it wrong — name-evidence
+
+**Source:** `requirements.md`, AC-1
+**Instruction:** "A name counts as right only when a source shows it as CloudTrail records it. That the API has such a call is not enough"
+**Decided:** a statement that all calls of a service are recorded does not confirm a name. A name that AWS describes as recorded is not wrong because the public API is recorded under another one, so the `sso-directory` events of the console stay. To switch, change the results in the record and the list of corrected names.
+**Type:** interpretation
+**Why:** this is the strict reading of the criterion. Names that are not confirmed stay in the pack, so no lookup loses its answer.
+
+## 10. Session ends after design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once the design was complete; implementation starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only.
