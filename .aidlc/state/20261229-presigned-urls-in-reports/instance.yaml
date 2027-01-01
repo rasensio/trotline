@@ -1,0 +1,10 @@
+branch: feat/20261229-presigned-urls-in-reports
+claim: null
+created_at: 2027-01-01T18:05:54.053Z
+created_by: rodrigo
+current_phase: design
+name: 20261229-presigned-urls-in-reports
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

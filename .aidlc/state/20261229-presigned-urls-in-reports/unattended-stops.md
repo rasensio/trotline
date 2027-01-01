@@ -1,0 +1,33 @@
+# Unattended stops
+
+## 1. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of `origin/main`.
+
+## 2. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 3. A value outside a URL counts too — value-outside-url
+
+**Source:** `roadmap-item.md`, AC-1 and AC-3
+**Instruction:** "A report with a value for `X-Amz-Signature` or `X-Amz-Security-Token` in a URL fails" and "`report-secrets.test.ts` no longer leaves out these two forms"
+**Decided:** AC-2 of `requirements.md` also counts a value after `X-Amz-Signature=` or `X-Amz-Signature:` outside a URL, and the same for the token.
+**Type:** interpretation
+**Why:** AC-1 of the item names only URLs, but its table lists the form with `:` as a miss, and the examples that its AC-3 brings back include the form with `=` outside a URL. A placeholder or an ordinary word there still does not count.
+
+## 4. Session ends after requirements — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once requirements were complete; design starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only.
