@@ -113,3 +113,11 @@
 **Decided:** wrote none, and said so in `deployment-record.md`.
 **Type:** default
 **Why:** the repository has no blog folder, and earlier instances recorded the same.
+
+## 15. Session ends after review — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** ended the session once the review was complete. The release plan is in `deployment-record.md`. Nothing was pushed, and no pull request was opened.
+**Type:** default
+**Why:** the normal end of an unattended run. Whatever runs the agent does the release.
