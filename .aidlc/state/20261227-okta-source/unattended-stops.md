@@ -110,3 +110,11 @@
 **Decided:** wrote the release plan and no blog post.
 **Type:** default
 **Why:** the repository has no blog and no release post, and earlier instances recorded the same.
+
+## 14. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** completed the review, committed on the instance branch and ended the session. Nothing was pushed, and no pull request was opened.
+**Type:** default
+**Why:** whatever runs the agent owns the push, the pull request, the merge and the release.

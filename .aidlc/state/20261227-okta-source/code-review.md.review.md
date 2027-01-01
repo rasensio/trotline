@@ -3,17 +3,22 @@ artifact: code-review.md
 reviewer: aidlc-reviewer
 ---
 
-Whole-change review of `20261227-okta-source`, third pass. Range: `git diff main...HEAD`, `main` at 0d43caa, HEAD b867518. F1 to F6 are the blocks of the first pass (HEAD 5fcdcdd then) and F7 to F11 those of the second (HEAD 81edea6 then), kept as they were. F12 to F16 are new.
+Whole-change review of `20261227-okta-source`, fourth pass. Range: `git diff main...HEAD`, `main` at 0d43caa, HEAD 64b8337. F1 to F6 are the blocks of the first pass (HEAD 5fcdcdd then), F7 to F11 those of the second (HEAD 81edea6 then) and F12 to F16 those of the third (HEAD b867518 then), kept as they were. F17 to F20 are new.
 
 What this pass found for the earlier blocks:
 
-- **F2, F3, F5, F8, F9 and F10 hold as `resolved`.**
-  - Commit 96822d7 makes the changes of F2, F3 and F5. F3 has its test in `okta-source.test.ts` and F5 in `okta-pack.test.ts`, each citing the finding.
-  - Commit 073419d makes the changes of F8, F9 and F10. The test in `okta-mapping.test.ts` cites F2 and F8 and compares the sentence with every file under `tools/src/aws/` that `okta-shape.ts` reaches. The test in `okta-pack.test.ts` cites F9 and fixes what both forms answer. F10 is wording and has its one line in place of a test.
-  - `git log --stat 81edea6..HEAD` shows that 073419d touches only the two documents, `README.md`, the two test files and `deployment-record.md`, and that b867518 touches only this findings file.
-- **The `accepted-risk` of F4 is sound.** I repeated the comparison on b867518 from `git diff --stat main...HEAD`: 30 files outside `.aidlc/`, which are the 15 listed, 12 of Okta and the 3 registrations.
-- **Check results.** `npm run build` and `npm test` exit 0 on b867518 (macOS, Node 24.15.0: 4,225 of 4,225 tests; Linux arm64, Node 22: 4,224 pass, 1 skipped). `npx tsc --noEmit` exit 0 was run on the same code just before the fix commit, not on b867518 itself. No finding below rests on a failing check.
-- **New in this pass:** two `minor` findings under project rules, F14 and F15. Both are statements in user documents that the branch does not touch and that this change makes false or out of date. Nothing new under security or adversarial.
+- **F2, F3, F5, F8, F9, F10 and F14 hold as `resolved`.**
+  - Commit 96822d7 makes the changes of F2, F3 and F5. F3 has its test in `okta-source.test.ts` and F5 in `okta-pack.test.ts`, each citing the finding. The test for F2 came with F8.
+  - Commit 073419d makes the changes of F8, F9 and F10. The test in `okta-mapping.test.ts` cites F2 and F8, and the one in `okta-pack.test.ts` cites F9. F10 is wording and has its one line in place of a test.
+  - Commit 9091892 makes the change of F14. Its test in `before-bundle-manifest.test.ts` cites the finding and builds the expected sentence from `NEW_SOURCES`, so it fails on the sentence from before the fix. The same commit lists `evaluation/README.md` as a design fault and corrects the count in `code-complete.md`, `test-results.md` and `deployment-record.md`.
+- **The `accepted-risk` of F4 is sound.** I counted the files of `git diff --stat main...HEAD` on 64b8337: 31 outside `.aidlc/`, which are the 16 listed, 12 of Okta and the 3 registrations.
+- **The `accepted-risk` of F15 is sound for a `minor` finding.** The manual's own table of stages says that Stage 4 is finished only when an incident without AWS data passes, and `README.md` and `docs/bundle-manifest.md` say today how an Okta export loads. For `docs/product/architecture.html` I confirmed only that the words "AWS tool" are in the page (`git log -S`, added in 2ed79f7 and never removed). I did not read the sentence: the page is too long to read in one part.
+- **Check results.** `npm run build` and `npm test` exit 0 on 64b8337 (macOS, Node 24.15.0: 4,226 of 4,226 tests; Linux arm64, Node 22: 4,225 pass, 1 skipped). `npx tsc --noEmit` exit 0 was run on the same content just before it was committed. No finding below rests on a failing check.
+- **New in this pass:** one `minor` finding under adversarial, F18, about a line in `unattended-stops.md`. Nothing new under security or project rules.
+- **Looked at and not counted:**
+  - `code-complete.md` and `test-results.md` give the test counts of their own phases (4,206 and 4,221) and say that Linux was not used. They are records of those phases.
+  - The manual says that `cloudtrail-mgmt.jsonl` is required. That was already untrue for a bundle with a manifest before this change.
+  - The citations `code-review F4` and `code-review F13` in `okta-normalizer.test.ts` are from an earlier instance (commits 325050d and d21cdb6), not from this review.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security
@@ -166,6 +171,53 @@ What this pass found for the earlier blocks:
 - **Status:** accepted-risk. The manual and `docs/product/architecture.html` describe the product by the stages of the plan, and the second says that Trotline is still an AWS tool until an incident without AWS data passes. That is a later item (`20261227-non-aws-incident`). `README.md` and `docs/bundle-manifest.md` say today how an Okta export loads. The release plan names it as known.
 
 ## F16: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief reports that no compliance pack is installed, so no compliance check was run, no control was applied, and no compliance file is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — security, fourth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/okta/system-log.ts; tools/src/okta/event-types.ts; tools/src/backends/okta-shape.ts; tools/src/backends/records.ts, gaps.ts, event-values.ts and not-shown.ts; tools/src/fields.ts; catalog/packs/okta.json; the diff of 9091892
+- **Issue:** No vulnerability found, and no secret in the diff. The input is untrusted log content, so the three Okta files and the shared code that their values pass through were read again in full. `tools/src/tools.ts` and `tools/src/secrets/` were not read again: the range changes neither (`git diff --stat main...HEAD` over those paths is empty), so I rest on F7 and on `okta-source.test.ts`, "what protects the evidence", in `npm test` (64b8337, exit 0).
+  - **No record makes the normalizer throw.** I walked each path again with hostile values: an event type such as `constructor`, a time with a valid form and an invalid date, a target that is no list or holds values that are no objects, and a scope of the wrong type. None throws. `okta-shape.ts` reads `raw.published` without `get`, which is safe because `raw` comes from `JSON.parse`, where `__proto__` is an own name.
+  - **A number as the time is returned as text.** `timeTextOf` uses the `text` of `tools/src/fields.ts`, which turns a number into text. Such a record is counted in `noUsableTime`, and `eventTime` is named in `notReadable`. No invented time leaves the server.
+  - **The scope** is still written only from the manifest, and the reasons are still fixed text.
+  - **The fix commit 9091892** changes one sentence in `evaluation/README.md`, one row of the document, one entry of `FILES`, and adds a test that reads a file of this repository. It adds no input, path, subprocess or package.
+  - **Trust boundaries not touched:** file paths, subprocesses, queries, authentication and credentials. `npm audit` reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: A line in unattended-stops.md says that a person kept the open question, and three records still call it open [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-okta-source/unattended-stops.md:54 (entry 6, added by 64b8337); deployment-record.md:27 and :60; test-results.md:57; requirements-questions.md:23
+- **Issue:** Commit 64b8337 adds three `**Review:**` lines to `unattended-stops.md`. Entries 7 and 10 say "kept by the autopilot watcher, not a person". Entry 6, the two changed stored answers of `list_sources`, says "kept 2027-01-01 (by Rodrigo Asensio in the autopilot watcher)". The other records of the instance say the opposite:
+  - `deployment-record.md` has "Before the merge, a person approves the two changed stored answers" as step 4, and "one open" in its checklist.
+  - `test-results.md` lists the approval under "Still open".
+  - `requirements-questions.md` still has the answer "A. Accept the new entry (unattended default)".
+
+  The brief for this pass also calls it an open question that a person answers on the pull request. I cannot tell from the repository who wrote the line. The commit message says only that it records the third review pass, and its trailers name an AI session. Two readings are possible, and each leaves a record wrong. If a person kept the decision, the three other records are out of date. If no person did, the line claims an approval that was not given, and a reader of the pull request can take it for the approval that step 4 asks for. No code depends on it, and `aidlc spec fold --dry-run` exits 0.
+- **Suggestion:** Ask the person named. Until they confirm on the pull request, do not treat the line as the approval of the stored answers. Then make the records agree in one commit: either word entry 6 so that it says what was kept and that the approval on the pull request is still wanted, or record the answer in `requirements-questions.md`, `deployment-record.md` and `test-results.md`. No test can show this; say so on the status.
+- **Status:** resolved (28ce87b). The line is right: the answer log of autopilot has the option `keep` by Rodrigo Asensio at 2027-01-01T19:37:15Z, and names the watcher for entries 7 and 10. `aidlc autopilot` wrote the lines while the review ran, and 64b8337 took them in. The other records now say that the question is answered. No test: these are records.
+
+## F19: No findings — project rules, fourth pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/secure-defaults.md, accessibility.md, api-conventions.md, lessons-digest.md and removing-a-feature.md; .aidlc/context/style-guide.md; README.md, catalog/README.md, docs/ARCHITECTURE.md, docs/bundle-manifest.md, docs/ocsf-okta-mapping.md, evaluation/README.md; .aidlc/knowledge/
+- **Issue:** Nothing new. What was checked:
+  - **`removing-a-feature.md`.** I read `docs/ARCHITECTURE.md`, `docs/bundle-manifest.md` and `docs/ocsf-okta-mapping.md` from start to end, and the changed parts of `README.md`, `catalog/README.md` and `evaluation/README.md`. I found no further sentence that this change makes false. The brief reports the same from a search of all documents, prompts and non-test code. The knowledge entry `normalizer-interface.yaml` no longer calls the Okta converter test code, and the nine new entries agree with the code.
+  - **The fix for F14** corrected the same claim in the instance records, as step 4 of the review skill asks: `code-complete.md` says 16 files, and `test-results.md` and `deployment-record.md` name `evaluation/README.md`.
+  - **Style guide.** The new code has 2-space indentation and camelCase names of its own. Names with an underscore are OCSF field names, as in the AWS normalizers.
+  - **`api-conventions.md` and `accessibility.md`** do not apply: the change adds no REST endpoint and no user interface. `lessons-digest.md` has no entries. `.aidlc/context/constitution.md` does not exist.
+  - **F15 stays `accepted-risk`,** as the opening of this file says.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — compliance, fourth pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** whole change
