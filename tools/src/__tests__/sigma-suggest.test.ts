@@ -157,10 +157,9 @@ describe("the lists that are printed", () => {
       `${old}: T1496.A007 is not in ATT&CK`,
       "only-revoked.yml (Made-up revoked technique): T1562.008 is revoked. ATT&CK replaced it by T1685.002, which is not suggested",
     ]);
-    // The second event is logs:DeleteLogGroup in CloudTrail. The pack has it under another name.
     expect(listed(lines, "Links that were already there")).toEqual([
       "cloudtrail:StopLogging to T1685.002 is in aws.json: known.yml (Made-up known links)",
-      "cloudwatch:DeleteLogGroup to T1685.002 is in aws.json: known.yml (Made-up known links)",
+      "logs:DeleteLogGroup to T1685.002 is in aws.json: known.yml (Made-up known links)",
     ]);
   });
 
@@ -181,7 +180,7 @@ describe("the lists that are printed", () => {
   it(`use the name of the pack for a known event with a new technique (${ac(4, 11)})`, () => {
     rule("a.yml", { detection: "{a: {eventSource: logs.amazonaws.com, eventName: [deleteloggroup, MadeUpGroup]}, condition: a}" });
     run({ paths: [join(folder, "rules")] });
-    expect(written().entries.map(({ event }) => event)).toEqual(["cloudwatch:DeleteLogGroup", "logs:MadeUpGroup"]);
+    expect(written().entries.map(({ event }) => event)).toEqual(["logs:DeleteLogGroup", "logs:MadeUpGroup"]);
   });
 
   it(`write no file when there is nothing to suggest (${ac(12)})`, () => {

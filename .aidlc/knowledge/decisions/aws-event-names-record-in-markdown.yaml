@@ -1,0 +1,11 @@
+id: aws-event-names-record-in-markdown
+type: decision
+name: The comparison of AWS event names is a Markdown table that a test reads
+description: catalog/aws-event-names.md holds the result and source for each name of the TTC. A JSON
+  file in catalog/ would be taken for a pack by the tests, and a field in each entry would change
+  the format of all packs.
+confidence: 0.9
+source: .aidlc/state/20261229-correct-aws-event-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:13:34.529Z
