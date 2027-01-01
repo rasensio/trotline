@@ -12,7 +12,7 @@ history:
 requirements: [TRG-006]
 milestone: stage-6
 run: autopilot
-priority: 14
+priority: 13
 ---
 # Poll sources that cannot send alerts
 

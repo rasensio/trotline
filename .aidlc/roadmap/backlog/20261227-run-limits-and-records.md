@@ -12,7 +12,7 @@ history:
 requirements: [RUN-004, RUN-005, RUN-006, RUN-007]
 milestone: stage-6
 run: autopilot
-priority: 17
+priority: 16
 ---
 # Limit, queue and record unattended runs
 

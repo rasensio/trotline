@@ -48,7 +48,7 @@ After such a merge, `npm test` fails and names the requirement that has to be wr
 
 ## Acceptance criteria
 
-- AC-1: For each instance that is not complete, a test compares the `Base:` of every MODIFIED and REMOVED entry in its spec delta with the current text of that requirement.
+- AC-1: For each instance that is not complete, a test in `tools/src/__tests__/spec-deltas.test.ts` compares the `Base:` of every MODIFIED and REMOVED entry in its spec delta with the current text of that requirement.
 - AC-2: When they differ, the test names the instance, the requirement and both revisions.
 - AC-3: Put into a copy of `fbb720f`, the test fails for "Link events to techniques in mapping packs". It passes on `main`.
 - AC-4: The test needs no `aidlc` command, because CI does not install it.
