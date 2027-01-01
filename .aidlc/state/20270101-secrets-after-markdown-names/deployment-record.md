@@ -28,7 +28,7 @@ Whatever runs this instance does these, not the review session.
 ### Known after the release
 
 - **Some words that are no secret are hidden too.** `**Password:** guessed` loses "guessed", as `Password: guessed` did before.
-- **These stay readable:** a value after `**Admin password (old):**`, where the name is not the last word, a value after `_**Admin password:**_`, in bold and italic together, or after `1.**Admin password:**`, a value on the line after its name, and a value after `` `--password` `` without `=` or `:`.
+- **These stay readable:** a value after `**Admin password (old):**`, where the name is not the last word, a value after `_**Admin password:**_`, in bold and italic together, or after `1.**Admin password:**`, a secret behind an ARN of more than about 200 characters in the same quotes or backticks, a value on the line after its name, and a value after `` `--password` `` without `=` or `:`.
 
 ## Rollback
 

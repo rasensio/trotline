@@ -285,8 +285,9 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
     const isHidden = !isNoText && !NOT_A_SECRET.test(value);
     if (isHidden) yield { start, end, kind };
     // In `**Login password:** password: …`, the first value is the name of the second. A value in
-    // backticks that stays, such as an ARN, can have a setting behind it.
-    const isReadAgain = isMarked && !quoted && (!code || code.isJoined || !isHidden) && end - start <= MOST_READ_AGAIN;
+    // quotes or backticks is read again only when it stays: an ARN can have a setting behind it.
+    const isWhole = quoted !== undefined || (code !== undefined && !code.isJoined);
+    const isReadAgain = isMarked && !(isWhole && isHidden) && end - start <= MOST_READ_AGAIN;
     words.lastIndex = isReadAgain ? start : Math.max(end, afterName);
   }
 }

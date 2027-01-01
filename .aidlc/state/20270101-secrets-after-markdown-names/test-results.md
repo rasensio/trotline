@@ -25,7 +25,7 @@ All 12 criteria have tests that pass. Testing found one leak against AC-4, which
 
 ### Left as it is: a few random texts show a value that the old code hid
 
-Random texts against `a35fd59` still give a few where a value was hidden before and is readable now, as `code-complete.md` says. Those looked at are scrambled text: an ARN with a value joined to it, which stays after a plain name too (AC-9), a value in backticks with a comma and more text behind it, or `--password` inside or behind the value of a marked name, which the search then takes as that value. No form as people write it did this. The review found one more, an ARN and a setting in the same backticks, and fixed it (code-review F2). It compared another 30 million texts with the code of `2021d83`: 78 show a value that was hidden before, and those looked at are of the kinds above.
+Random texts against `a35fd59` still give a few where a value was hidden before and is readable now, as `code-complete.md` says. Those looked at are scrambled text: an ARN with a value joined to it, which stays after a plain name too (AC-9), a value in backticks with a comma and more text behind it, or `--password` inside or behind the value of a marked name, which the search then takes as that value. No form as people write it did this. The review found one more, an ARN and a setting in the same backticks or quotes, and fixed it (code-review F2, F11). It then compared another 22 million texts, now with values in quotes, with the code of `2021d83`. In 53 a value that was hidden before is readable. The 18 of them that were looked at are scrambled: an ARN with more text joined to it, more text behind a comma, a semicolon or a quote that ends the value, or a name inside the value of another.
 
 ### Linux timing tests fail now and then
 
@@ -56,5 +56,6 @@ AC-11: reference-results.test.ts passes, and git diff shows no change in evaluat
 - `**Admin password (old):** V` stays readable: the name is not the last word of the phrase, so AC-3 does not ask for it.
 - A value on the line after its name stays readable, as after a plain name.
 - `_**Admin password:**_ V`, in bold and italic together, and `1.**Admin password:** V`, without a blank behind the full stop, stay readable, as before this change (code-review F3). Italic is out of scope.
+- An ARN of more than about 200 characters in quotes or backticks after a marked name, with `,password=V` behind it in the same quotes, leaves `V` readable. The code before hid it. The limit keeps the time of a search in step with the length (code-review F11).
 
 No system diagram applies.
