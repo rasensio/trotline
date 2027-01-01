@@ -24,7 +24,7 @@ not the foundation.
         +-----------+-----------+
         v                       v
   Evidence backend         Technique catalog  (catalog/)
-  local-bundle              MITRE ATT&CK 20.2 + AWS links
+  local-bundle              MITRE ATT&CK 20.2 + mapping packs
         |                       ^
         v                       |
   Evidence sources -------------+

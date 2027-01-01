@@ -86,10 +86,10 @@ and prioritized remediation.
   - `data_access_search`: search requests to stored files, such as those in Amazon S3 server access logs
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
-  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques, and look up a
-    technique or tactic. A replaced ATT&CK ID gives the current one. An event can have no mapping, and
-    the answer then says that this does not mean harmless. Techniques that are not in ATT&CK are
-    labelled as an extension
+  - `catalog_lookup`: map recorded events, such as those of CloudTrail and the Okta System Log, to TTC
+    and MITRE ATT&CK techniques, and look up a technique or tactic. A replaced ATT&CK ID gives the
+    current one. An event can have no mapping, and the answer then says that this does not mean
+    harmless. Techniques that are not in ATT&CK are labelled as an extension
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. For a source the bundle leaves out, a tool returns no records rather

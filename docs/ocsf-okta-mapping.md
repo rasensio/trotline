@@ -322,8 +322,8 @@ Okta was the first one that tested this. These other files had to change too:
 | `tools/src/__tests__/start-server.test.ts` | `okta` was its example of an unknown source | The example is `noSuchSource` |
 | `catalog/README.md` | It names every mapping pack, and said that there is only the one for AWS | It names the pack for Okta |
 | `docs/bundle-manifest.md` | It names every source, and said that only an OCSF file can fail without stopping the others | It names `okta`, and says so for both |
-| `README.md` | It names every source that can be accepted, and said that other products get in only as OCSF | It names `okta`, and links this page |
-| `docs/ARCHITECTURE.md` | It said that the code for Okta is only a test | It says that Okta is a source |
+| `README.md` | It names every source that can be accepted, and said that other products get in only as OCSF | It names `okta`, also for `catalog_lookup`, and links this page |
+| `docs/ARCHITECTURE.md` | It said that the code for Okta is only a test | It says that Okta is a source, and its diagram names the mapping packs and not only the links for AWS |
 
 Each test leaves out a source by its name. So the next source makes them fail again, and somebody looks
 at them.
@@ -336,5 +336,9 @@ at them.
 - The description of the tool `list_sources` names only `ocsf` as a source whose other files still load
   when one fails. That holds for `okta` too. A description of a tool was not to change here.
 - Two files that all sources share, `event-values.ts` and `gaps.ts` in `tools/src/backends/`, import code
-  from `tools/src/aws/`: `cloudtrail.ts`, `dns.ts`, `fields.ts`, `flow-logs.ts` and `s3-access.ts`. So the
-  code for Okta loads these AWS files too, although no Okta record is converted by them.
+  from `tools/src/aws/`: `cloudtrail.ts`, `dns.ts`, `fields.ts`, `flow-logs.ts` and `s3-access.ts`.
+  The first of them imports `iam-calls.ts`. So the code for Okta loads these six AWS files too, although
+  none of them converts an Okta record.
+- The description of the tool `catalog_lookup` asks for the service and the operation of an event, such as
+  `signin:ConsoleLogin`. For Okta only the event type gives the techniques. `Okta:user.session.start`
+  gives `noMapping`, so an agent that asks in this form misses the link.

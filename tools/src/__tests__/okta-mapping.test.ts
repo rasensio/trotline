@@ -14,7 +14,7 @@ import { EVENT_TYPES } from "../okta/event-types.js";
 import { oktaSystemLog } from "../okta/system-log.js";
 import { withServer } from "./ask.js";
 import type { Json } from "./aws-convert.js";
-import { ROOT, read } from "./imports.js";
+import { ROOT, reachedFrom, read } from "./imports.js";
 import { writeBundle } from "./manifest-evidence.js";
 import { storedSchema } from "./ocsf/validate.js";
 
@@ -214,5 +214,12 @@ describe("the design faults", () => {
       expect(existsSync(join(ROOT, codes(file)[0])), file).toBe(true);
       expect(Math.min(why.length, what.length), file).toBeGreaterThan(10);
     }
+  });
+
+  it("are followed by the AWS files that the code for Okta loads (code-review F2, F8)", () => {
+    const ties = text.split("### Ties that needed no change")[1].split("\n- ").find((tie) => tie.includes("`gaps.ts`"))!;
+    const loaded = reachedFrom("tools/src/backends/okta-shape.ts").files.filter((file) => file.startsWith("tools/src/aws/"));
+    const named = codes(ties).filter((name) => name.endsWith(".ts") && !["event-values.ts", "gaps.ts"].includes(name));
+    expect(named.map((name) => `tools/src/aws/${name}`).sort()).toEqual(loaded);
   });
 });

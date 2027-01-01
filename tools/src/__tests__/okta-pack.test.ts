@@ -84,6 +84,12 @@ describe("catalog_lookup", () => {
     }
   });
 
+  it("knows an event by its type alone, not with a service before it, as the document says (code-review F9)", async () => {
+    expect((await lookUp({ event: "user.session.start" })).techniques).not.toEqual([]);
+    expect(await lookUp({ event: "Okta:user.session.start" })).toMatchObject({ techniques: [], noMapping: expect.any(String) });
+    expect(read("docs/ocsf-okta-mapping.md")).toContain("`Okta:user.session.start`\n  gives `noMapping`");
+  });
+
   it(`names the events of Okta beside those of AWS for a technique (${ac(14)})`, async () => {
     const answer = JSON.stringify(await lookUp({ techniqueId: "T1098.003" }));
     expect(answer).toContain("user.account.privilege.grant");
