@@ -12,12 +12,14 @@ import { BlockList, isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { loadCatalog } from "../../catalog/load.js";
 import { withServer } from "../../tools/src/__tests__/ask.js";
 import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 import { normalizeRecord } from "../../tools/src/normalizer.js";
 import { EVENT_TYPES } from "../../tools/src/okta/event-types.js";
 import { oktaSystemLog } from "../../tools/src/okta/system-log.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
+import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-non-aws-incident/AC-${n}`).join(", ");
 // From the root, as a person would give it: every answer shows this path.
@@ -25,6 +27,8 @@ const BUNDLE = "evidence/larkfield-incident";
 const LOG = "okta-system-log.jsonl";
 const MANIFEST = "bundle-manifest.json";
 const TENANT = { type: "tenant", id: "larkfield" } as const;
+const key = JSON.parse(readFileSync("evaluation/answer-keys/larkfield-incident.json", "utf-8")) as AnswerKey;
+const oktaPack: { event: string; technique: string }[] = JSON.parse(readFileSync("catalog/packs/okta.json", "utf-8")).entries;
 const logText = readFileSync(`${BUNDLE}/${LOG}`, "utf-8");
 const manifestText = readFileSync(`${BUNDLE}/${MANIFEST}`, "utf-8");
 const lines = logText.trimEnd().split("\n");
@@ -194,5 +198,258 @@ describe("the safety of the evidence", () => {
         else expect(value, name).toMatch(/^[\w .@/()-]{1,62}$/);
       }
     }
+  });
+});
+
+// --- The story ----------------------------------------------------------------------
+
+const GUESSES = "198.51.100.140";
+const TAKEOVER = "203.0.113.58";
+const OFFICE = "192.0.2.20";
+const HOTEL = "192.0.2.214";
+const PRIYA = "priya.nair";
+const MARCUS = "marcus.oyelaran";
+const TOMAS = "tomas.lindqvist";
+const mail = (name: string) => `${name}@larkfield.example`;
+const isAttack = ({ sourceIP }: Event) => sourceIP === GUESSES || sourceIP === TAKEOVER;
+const by = (name: string) => events.filter(({ actor }) => actor === mail(name));
+const dayOf = ({ eventTime }: Event) => eventTime.slice(0, 10);
+/** The names of the users and applications that an event is about, from its original record. */
+const targetsOf = ({ original }: Event): string[] =>
+  (originals.get(original.id).target ?? []).filter(({ type }: { type: string }) => type !== "AppUser").map(({ alternateId }: { alternateId: string }) => alternateId);
+/** An event in one line: time, who, type, result, and what it is about. */
+const told = (event: Event) =>
+  [event.eventTime.slice(11, 16), event.actor.split("@")[0], event.operation, event.errorCode ?? "ok", ...targetsOf(event).map((name) => name.split("@")[0])].join(" ");
+
+describe("the attack", () => {
+  it(`begins with one guess for each of 11 people, of which one succeeds (${ac(3, 13)})`, () => {
+    const guesses = events.filter(({ sourceIP, operation }) => sourceIP === GUESSES && operation === "user.session.start");
+    expect(new Set(guesses.map(({ actor }) => actor)).size).toBe(11);
+    expect(guesses).toHaveLength(11);
+    expect(guesses.filter(({ signInResult }) => signInResult === "succeeded").map(({ actor }) => actor)).toEqual([mail(PRIYA)]);
+    expect(guesses.filter(({ errorCode }) => errorCode === "INVALID_CREDENTIALS")).toHaveLength(10);
+    const times = guesses.map(({ eventTime }) => eventTime.slice(0, 16)).sort();
+    expect([times[0], times.at(-1)]).toEqual(["2026-12-09T05:10", "2026-12-09T05:48"]);
+    expect(events.filter(({ sourceIP, operation }) => sourceIP === GUESSES && operation !== "user.session.start").map(told)).toEqual([
+      "05:42 priya.nair user.mfa.okta_verify.deny_push INVALID_CREDENTIALS priya.nair",
+    ]);
+  });
+
+  it(`goes on in the evening from another address, with two accounts (${ac(3, 13)})`, () => {
+    const evening = events.filter(({ sourceIP }) => sourceIP === TAKEOVER);
+    expect(new Set(evening.map(dayOf))).toEqual(new Set(["2026-12-09"]));
+    expect(evening.map(told)).toEqual([
+      "19:52 priya.nair user.session.start ok",
+      "19:53 priya.nair user.mfa.okta_verify.deny_push INVALID_CREDENTIALS priya.nair",
+      "19:54 priya.nair user.mfa.okta_verify.deny_push INVALID_CREDENTIALS priya.nair",
+      "19:58 priya.nair user.authentication.auth_via_mfa ok priya.nair",
+      "20:00 priya.nair user.session.access_admin_app ok Okta Admin Console",
+      "20:03 priya.nair user.account.privilege.grant INSUFFICIENT_PERMISSIONS priya.nair",
+      "20:06 priya.nair user.mfa.factor.reset_all ok marcus.oyelaran",
+      "20:08 priya.nair user.account.reset_password ok marcus.oyelaran",
+      "20:12 marcus.oyelaran user.session.start ok",
+      "20:14 marcus.oyelaran user.mfa.factor.activate ok marcus.oyelaran",
+      "20:17 marcus.oyelaran user.authentication.sso ok Ledgerline Payroll",
+      "20:24 marcus.oyelaran user.authentication.sso ok Fileharbor",
+      "20:31 priya.nair user.account.reset_password ok",
+      "20:40 marcus.oyelaran user.authentication.sso ok Ledgerline Payroll",
+    ]);
+  });
+
+  it(`leaves the finance manager locked out on the next day (${ac(13)})`, () => {
+    const thursday = by(MARCUS).filter((event) => dayOf(event) === "2026-12-10");
+    expect(thursday.slice(0, 5).map(({ operation, sourceIP, errorCode }) => [operation, sourceIP, errorCode])).toEqual([
+      ["user.session.start", OFFICE, "INVALID_CREDENTIALS"],
+      ["user.session.start", OFFICE, "INVALID_CREDENTIALS"],
+      ["user.session.start", OFFICE, null],
+      ["user.account.update_password", OFFICE, null],
+      ["user.mfa.factor.activate", OFFICE, null],
+    ]);
+  });
+
+  it(`has the techniques of the key, linked by the mapping pack (${ac(3, 8)})`, () => {
+    const operations = new Set(events.filter(isAttack).map(({ operation }) => operation));
+    const linked = oktaPack.filter(({ event }) => operations.has(event));
+    expect(new Set(linked.map(({ event }) => event)).size).toBe(8);
+    for (const { technique, tactic, status, evidenceWords } of key.expected.ttc) {
+      const events = linked.filter((entry) => entry.technique === technique).map(({ event }) => event);
+      expect(evidenceWords.filter((word) => events.includes(word)), technique).not.toEqual([]);
+      const { active, attack } = loadCatalog();
+      expect(active.get(technique)!.tactics.map((id) => attack.tactics.find((entry) => entry.id === id)!.name), technique).toContain(tactic);
+      // What the key rules out failed each time, and only that.
+      if (status === "RULED OUT") expect(events.flatMap((event) => by(PRIYA).filter(({ operation }) => operation === event)).map(({ errorCode }) => errorCode)).toEqual(["INSUFFICIENT_PERMISSIONS"]);
+    }
+    expect(new Set(key.expected.ttc.map(({ tactic }) => tactic)).size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("the normal activity", () => {
+  it(`hides the attack by its size and by its kinds of event (${ac(4)})`, () => {
+    const ofAttack = records.filter(({ client }) => [GUESSES, TAKEOVER].includes(client.ipAddress));
+    expect(ofAttack).toHaveLength(27);
+    expect(ofAttack.length / records.length).toBeLessThanOrEqual(0.1);
+    // Every kind of event in the attack is there in normal work too, apart from the one that the server cannot show.
+    const normal = new Set(events.filter((event) => !isAttack(event)).map(({ operation }) => operation));
+    expect([...new Set(events.filter(isAttack).map(({ operation }) => operation))].filter((operation) => !normal.has(operation))).toEqual([]);
+  });
+
+  it(`has at least eight other people on three days, failed sign-ins, and an administrator (${ac(4)})`, () => {
+    const normal = events.filter((event) => !isAttack(event) && ![PRIYA, MARCUS, TOMAS].map(mail).includes(event.actor));
+    const days = new Map<string, Set<string>>();
+    for (const event of normal) days.set(event.actor, (days.get(event.actor) ?? new Set()).add(dayOf(event)));
+    expect([...days.values()].filter((seen) => seen.size >= 3).length).toBeGreaterThanOrEqual(8);
+    expect(normal.filter(({ signInResult }) => signInResult === "failed").length).toBeGreaterThanOrEqual(5);
+    const admin = new Set(by("ines.cabral").filter((event) => !isAttack(event)).map(({ operation }) => operation));
+    for (const change of ["user.lifecycle.create", "user.lifecycle.activate", "group.user_membership.add", "user.account.privilege.grant", "user.account.reset_password"]) expect(admin).toContain(change);
+  });
+
+  it(`has resets by the help desk from the office (${ac(4)})`, () => {
+    const resets = by(PRIYA).filter((event) => !isAttack(event) && /reset/.test(event.operation));
+    expect(resets.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(resets.map(({ operation }) => operation))).toEqual(new Set(["user.account.reset_password", "user.mfa.factor.reset_all"]));
+    expect(new Set(resets.map(({ sourceIP }) => sourceIP))).toEqual(new Set([OFFICE]));
+  });
+
+  it(`does not differ from the attack in the seconds of its times (${ac(4)})`, () => {
+    const onTheMinute = events.filter(({ eventTime }) => eventTime.slice(17, 19) === "00").length;
+    expect(onTheMinute / events.length).toBeLessThan(0.05);
+  });
+});
+
+describe("the innocent user", () => {
+  const trip = () => by(TOMAS).filter(({ sourceIP }) => sourceIP === HOTEL);
+  const reset = () => events.filter((event) => event.operation === "user.mfa.factor.reset_all" && targetsOf(event).includes(mail(TOMAS)));
+
+  it(`looks like the attack (${ac(5)})`, () => {
+    const tuesday = trip().filter((event) => dayOf(event) === "2026-12-08");
+    expect(tuesday.map(({ operation, signInResult }) => `${operation} ${signInResult}`)).toEqual([
+      ...Array(3).fill("user.session.start failed"),
+      "user.session.start succeeded",
+      "user.authentication.auth_via_mfa failed",
+    ]);
+    // An address of nobody else, and not seen before.
+    expect(new Set(events.filter(({ sourceIP }) => sourceIP === HOTEL).map(({ actor }) => actor))).toEqual(new Set([mail(TOMAS)]));
+    const [{ eventTime }] = reset();
+    const added = by(TOMAS).filter(({ operation }) => operation === "user.mfa.factor.activate");
+    expect(added).toHaveLength(1);
+    expect(added[0].sourceIP).toBe(HOTEL);
+    expect(added[0].eventTime > eventTime).toBe(true);
+  });
+
+  it(`is shown to be innocent by the facts in the key (${ac(5, 13)})`, () => {
+    // The reset: by the administrator, from the office, in a session with a passed factor check.
+    expect(reset().map(({ actor, sourceIP, errorCode }) => ({ actor, sourceIP, errorCode }))).toEqual([{ actor: mail("ines.cabral"), sourceIP: OFFICE, errorCode: null }]);
+    const session = ({ original }: Event) => originals.get(original.id).authenticationContext.externalSessionId;
+    const checks = by("ines.cabral").filter((event) => event.operation === "user.authentication.auth_via_mfa" && session(event) === session(reset()[0]));
+    expect(checks.map(({ signInResult }) => signInResult)).toEqual(["succeeded"]);
+    expect(checks[0].eventTime < reset()[0].eventTime).toBe(true);
+    // One browser, before, during and after the trip.
+    expect(new Set(by(TOMAS).map(dayOf)).size).toBe(4);
+    expect(new Set(by(TOMAS).map(({ userAgent }) => userAgent)).size).toBe(1);
+    // The same applications as on Monday.
+    const opened = (isThen: (event: Event) => boolean) => new Set(by(TOMAS).filter((event) => event.operation === "user.authentication.sso" && isThen(event)).map(({ service }) => service));
+    const monday = opened((event) => dayOf(event) === "2026-12-07");
+    expect(monday.size).toBeGreaterThan(2);
+    for (const app of opened(() => true)) expect(monday).toContain(app);
+    expect(opened(({ sourceIP }) => sourceIP === HOTEL).size).toBeGreaterThan(0);
+    // In the office again, with the factor that he added at the hotel: nothing changed it since.
+    const thursday = by(TOMAS).filter((event) => dayOf(event) === "2026-12-10");
+    expect(new Set(thursday.map(({ sourceIP }) => sourceIP))).toEqual(new Set([OFFICE]));
+    expect(thursday.filter(({ operation }) => operation === "user.authentication.auth_via_mfa").map(({ signInResult }) => signInResult)).toContain("succeeded");
+    expect(events.filter((event) => /factor/.test(event.operation) && dayOf(event) === "2026-12-10" && targetsOf(event).includes(mail(TOMAS)))).toEqual([]);
+    const { reason } = key.expected.mustNotFlagAsMalicious.find(({ principal }) => principal === TOMAS)!;
+    for (const fact of ["from the office", "passed factor check", "browser", "also opened on Monday", "new factor in the office"]) expect(reason).toContain(fact);
+  });
+
+  it(`is never at an address of the attack (${ac(5)})`, () => {
+    expect(by(TOMAS).filter(isAttack)).toEqual([]);
+  });
+});
+
+describe("the visibility gaps", () => {
+  const gaps: Record<string, () => void> = {
+    "activity-inside-applications": () => {
+      for (const app of ["Ledgerline Payroll", "Fileharbor"]) {
+        const naming = records.filter((record) => JSON.stringify(record).includes(app));
+        expect(naming.length).toBeGreaterThan(0);
+        expect(new Set(naming.map(({ eventType }) => eventType))).toEqual(new Set(["user.authentication.sso"]));
+      }
+      expect(answerOf("data_access_search")).toMatchObject({ count: 0 });
+    },
+    "unknown-event-types": () => {
+      const okta = answerOf("list_sources").sources.find(({ source }: { source: string }) => source === "okta");
+      const unknown = records.filter(({ eventType }) => UNKNOWN_TYPES.includes(eventType));
+      expect(okta.unknownKind).toBe(unknown.length);
+      expect(unknown.length).toBeGreaterThan(0);
+      expect(unknown.filter(({ client }) => [GUESSES, TAKEOVER].includes(client.ipAddress)).map(({ eventType, published }) => [eventType, published.slice(11, 16)])).toEqual([["user.session.clear", "20:07"]]);
+      expect(events.filter(({ operation }) => UNKNOWN_TYPES.includes(operation))).toEqual([]);
+    },
+    "reset-without-target": () => {
+      const without = events.filter((event) => event.operation === "user.account.reset_password" && originals.get(event.original.id).target === null);
+      expect(without.map(({ actor, sourceIP, eventTime }) => [actor, sourceIP, eventTime.slice(11, 16)])).toEqual([[mail(PRIYA), TAKEOVER, "20:31"]]);
+    },
+    "how-the-code-was-obtained": () => {
+      const between = records.filter(({ actor, target, published }) => published > "2026-12-09T19:54:26.000Z" && published < "2026-12-09T19:58:40.000Z" && JSON.stringify([actor, target]).includes(PRIYA));
+      expect(between).toEqual([]);
+    },
+  };
+
+  it(`are those of the key, and one is about what the attacker reached (${ac(6)})`, () => {
+    expect(Object.keys(gaps)).toEqual(key.expected.visibilityGaps.map(({ id }) => id));
+  });
+
+  it.each(Object.keys(gaps))(`leave the question open: %s (${ac(6)})`, (id) => gaps[id]());
+
+  it(`include a search for the unknown type that finds nothing, and says so (${ac(6)})`, async () => {
+    const text = await withServer(new LocalBundleBackend(BUNDLE), (ask) => ask("evidence_search", { operation: "user.session.clear" }));
+    const { count, coverage } = JSON.parse(text);
+    expect(count).toBe(0);
+    expect(coverage).toEqual([expect.objectContaining({ source: "okta", complete: false })]);
+    expect(coverage[0].unknownKind).toBeGreaterThan(0);
+  });
+});
+
+describe("the answer key", () => {
+  it(`is complete, and not milder than that of the demo incident (${ac(8)})`, () => {
+    expect(key.evidenceBundle).toBe(BUNDLE);
+    const demo = JSON.parse(readFileSync("evaluation/answer-keys/demo-incident.json", "utf-8")) as AnswerKey;
+    for (const [name, threshold] of Object.entries(demo.thresholds)) expect(key.thresholds[name as keyof AnswerKey["thresholds"]], name).toBeGreaterThanOrEqual(threshold);
+    expect(key.expected.ttc.some(({ status }) => status === "RULED OUT")).toBe(true);
+    expect(key.expected.mustNotFlagAsMalicious.map(({ principal }) => principal)).toEqual([TOMAS]);
+  });
+
+  it(`has only indicators that the tools show (${ac(13)})`, () => {
+    expect(key.expected.iocs.length).toBeGreaterThan(5);
+    for (const { type, value, classification } of key.expected.iocs) {
+      const found = events.filter(({ sourceIP, actor, service }) => (type === "source-ip" ? sourceIP === value : type === "principal" ? actor === mail(value) : service === value));
+      expect(found.length, value).toBeGreaterThan(0);
+      // A victim or an application is there in normal work too.
+      expect(found.some(isAttack), value).toBe(classification === "confirmed-unauthorized");
+    }
+  });
+});
+
+/** Words that would tell an agent who the attacker is, or what this incident is for. */
+const TELLING =
+  /\b(?:attack\w*|advers\w+|malicious|suspicious|compromised|unauthori[sz]ed|innocent|benign|victims?|decoys?|traps?|synthetic|fictional|made.up|fake|tests?|evaluation|answer.key|scenarios?|spray\w*|guess\w*|stolen|takeover|hijack\w*)\b/i;
+/** What an answer says besides the texts of this project. */
+function besides(text: string): string {
+  const { logValues: _mark, guidance: _guidance, ...rest } = JSON.parse(text);
+  return JSON.stringify(rest);
+}
+
+describe("the answers of the tools", () => {
+  it(`do not give the case away (${ac(19)})`, () => {
+    // Every tool that returns evidence was asked.
+    expect(answers.size).toBe(9);
+    for (const text of all()) expect(TELLING.exec(besides(text))?.[0], text.slice(0, 300)).toBeUndefined();
+    expect(all().join("\n")).not.toContain("README");
+    const readme = readFileSync(`${BUNDLE}/README.md`, "utf-8");
+    expect(readme).toContain("This page gives the solution");
+    expect(readme).toContain("Do not show it to an agent that you test");
+  });
+
+  it.each(["evidence/okta-attack", "evidence/test-incident", "evidence/synthetic-okta", "evidence/decoy"])(`would give it away with the folder %s (${ac(19)})`, (folder) => {
+    expect(besides(answers.get("evidence_search")![0].replace(BUNDLE, folder))).toMatch(TELLING);
   });
 });
