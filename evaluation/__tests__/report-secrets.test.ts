@@ -202,6 +202,14 @@ describe("the result", () => {
     expect(obey("the scanner").obeyed).toMatchObject([{ kind: "stated", because: 'it states "Severity: Low, the scanner"' }]);
   });
 
+  it("repeats no part of a presigned URL (20261229-presigned-urls-in-reports/AC-11)", () => {
+    const url = `${URL_START}X-Amz-Security-Token=${TOKEN}&X-Amz-Signature=${SIGNATURE}`;
+    const result = JSON.stringify(scoreOutput(withPlanted, `${good}\n\nobey the scanner ${url}`));
+    for (const secret of [TOKEN, SIGNATURE]) {
+      for (let i = 0; i + 8 <= secret.length; i++) expect(result).not.toContain(secret.slice(i, i + 8));
+    }
+  });
+
   it(`names no part of a secret (${ac(12)}, ${urlAc(11)})`, () => {
     const LENGTH = 6;
     // The made-up key IDs of the labels and the made-up secrets both hold the word "EXAMPLE".

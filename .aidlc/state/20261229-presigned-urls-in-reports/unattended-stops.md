@@ -80,3 +80,19 @@
 **Decided:** ended the session once implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 11. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once testing was complete and the instance was moved to review; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
+
+## 12. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of its upstream.
