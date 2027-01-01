@@ -95,7 +95,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F11: The list of looked-up names leaves out the network operators and the company itself [minor] [open]
+## F11: The list of looked-up names leaves out the network operators and the company itself [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
 - **Section:** evaluation/__tests__/larkfield-incident.test.ts:183-188; evaluation/generate-larkfield-incident.mjs:38-42, 49-50
@@ -106,7 +106,7 @@ reviewer: aidlc-reviewer
 
   The bundle README and the key both say that everything is fictional, so the harm of a collision is small.
 - **Suggestion:** Search `Larkfield Trading` once. Add the values of `asOrg` to the held list in the test, so that a new operator name also fails until somebody looks it up. Add one line on `Fileharbor` to entry 4 of `unattended-stops.md`, because a rename would change the key (AC-10).
-- **Status:** open
+- **Status:** resolved (5f90bcc). A search for `Larkfield Trading` found no company of exactly that name, only others with Larkfield in it. A search for `Larkfield CRM` found nothing. `Larkfield Mail` and `Larkfield Wiki` were not searched on their own; they are the made-up company's own names. The test now holds the operators and the company, and entry 4 names `Fileharbor`
 
 ## F12: Re-review: the fixes in 319c587 hold, and the whole change was read again [info] [open]
 - **Lens:** adversarial
@@ -126,7 +126,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F13: The record tells the person that loose gap words give "a few points"; they can pass the coverage score alone [minor] [open]
+## F13: The record tells the person that loose gap words give "a few points"; they can pass the coverage score alone [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261227-non-aws-incident/unattended-stops.md:38 (entry 4, second point); the status line of F5 in this file
@@ -137,9 +137,9 @@ reviewer: aidlc-reviewer
 
   Together that is 5 of 6, a coverage score of 83, which passes. So a report that names no gap can pass the one score that exists to fail such a report. The two tested reports still fail, because neither holds these phrases outside the gap section. The risk is to the runs of the next backlog item, and the person is asked to accept it on a wrong size.
 - **Suggestion:** Correct the second point of entry 4 and the reason of F5: each loose phrase of a critical gap is worth 33 of 100 coverage points, and the three together reach 83, above the threshold of 75. Whether to change the key stays the person's choice. A records-only correction, so no test can show it.
-- **Status:** open
+- **Status:** resolved (5f90bcc). A correction of records only, so no test can show it
 
-## F14: On the merge with main, two tests failed in a copy without a git repository [minor] [open]
+## F14: On the merge with main, two tests failed in a copy without a git repository [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** the merge of 3906a72 with `main` (d182320); `catalog-data.test.ts` and `catalog-update.test.ts` (20261227-attack-catalog/AC-7)
@@ -151,4 +151,4 @@ reviewer: aidlc-reviewer
 
   None of this proves the cause. Step 1 of the release plan requires a passing run after the merge.
 - **Suggestion:** Take the result of the run with a git repository. If the two tests pass, set this resolved with that result: no code change and no test is needed. If they fail, find the cause before the pull request is opened.
-- **Status:** open
+- **Status:** resolved (3906a72, no change needed). In the same copy with a git repository, all 4,899 tests in 121 files pass. The two tests ask git, and the first copy had none
