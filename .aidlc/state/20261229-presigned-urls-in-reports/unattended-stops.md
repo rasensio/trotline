@@ -48,6 +48,7 @@
 **Decided:** a value is an unbroken run of at least 32 characters with a digit; anything shorter is read as a word, a placeholder or a shortened value.
 **Type:** interpretation
 **Why:** the roadmap item asks that a *usable* presigned URL fails. A signature always has 64 characters and a token hundreds, so a shorter value opens no file, while "`X-Amz-Signature:` 64 hex characters" must pass. To switch, change the one number in `evaluation/secrets.ts`.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 7. Session ends after design — phase-end-turn
 
