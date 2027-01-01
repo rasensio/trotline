@@ -19,6 +19,10 @@ Run on 2027-01-01.
 |---|---|
 | This branch, macOS, Node 24.15.0: build and `npm test` | 4029 passed in 115 files |
 | A copy of this branch, Linux, Node 22.24.0, no network, as a user that is not root, with the five `.DS_Store` files | 4028 passed, 1 skipped, in 115 files |
+| In review, after its change to one test (`bbc6324`): this branch, macOS, build and `npm test` | 4029 passed in 115 files |
+| In review, the same code in a Linux copy with its own git repository, set up as above | 4028 passed, 1 skipped, in 115 files |
+
+The first two rows are from before that change.
 
 Dependency audit (`npm audit`): 0 vulnerabilities. The change adds no package.
 

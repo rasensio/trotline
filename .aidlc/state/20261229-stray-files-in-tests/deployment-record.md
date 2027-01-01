@@ -37,7 +37,7 @@ Revert the merge commit through a pull request. The three tests then fail again 
 | Check | State when this plan was written |
 |---|---|
 | Build and tests, macOS, Node 24.15.0 | pass, 4029 tests, `test-results.md`; run again in review |
-| Tests in a Linux container, Node 22.24.0 | pass, 4028 tests and 1 skipped, `test-results.md` |
+| Tests in a Linux container, Node 22.24.0 | pass, 4028 tests and 1 skipped, `test-results.md`; run again in review |
 | Trials with real `.DS_Store` and other files | as the criteria ask, `test-results.md` |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
