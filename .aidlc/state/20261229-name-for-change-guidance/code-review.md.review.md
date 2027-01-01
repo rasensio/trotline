@@ -94,13 +94,13 @@ Re-review. Read `git diff main...HEAD` again in full at `d5f0550` (9 commits, 27
 - **Suggestion:** None.
 - **Status:** open
 
-## F9: The list of files with the name leaves out this item's own roadmap file [minor] [open]
+## F9: The list of files with the name leaves out this item's own roadmap file [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-name-for-change-guidance/requirements.md, "Files that have the name"
 - **Issue:** Step 1 of `.aidlc/guidance/changing-or-removing-a-feature.md` says: "In the requirements, list every file that describes the feature". `.aidlc/roadmap/backlog/20261229-name-for-change-guidance.md` has the old name and is in no row of the table: it is not a finished roadmap item, and the only backlog row names `20270101-specs-in-change-guidance.md`. `code-complete.md` does name it as kept on purpose, so nothing was missed in the change itself. The rest of this lens held: the decision register (ADR-0001 is not touched, and no decision here is project-wide), the style guide (2-space indentation, camelCase), and the always-read layers; there is no constitution.
 - **Suggestion:** Add the file to the row for the other backlog item, with "Stays: it describes the rename". Or mark this `accepted-risk`: the file stays either way.
-- **Status:** open
+- **Status:** resolved (633f533). The table in `requirements.md` has the file. No test can show it: only a record changed.
 
 ## F10: No findings — compliance, re-review [info] [open]
 - **Lens:** compliance
