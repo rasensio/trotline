@@ -3,8 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS, loadLines, loadList, sumMissing, type AwsSource } from "../backends/aws-records.js";
-import { LocalBundleBackend, SOURCES } from "../backends/local-bundle.js";
+import { LocalBundleBackend } from "../backends/local-bundle.js";
+import { sumMissing } from "../backends/records.js";
+import { SOURCES } from "../backends/sources.js";
 import type { EvidenceSource, MissingField, ReturnedEvent } from "../types.js";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -14,16 +15,12 @@ const BUNDLES = {
   "broken-bundle": at("fixtures/broken-bundle"),
   "incomplete-bundle": at("fixtures/incomplete-bundle"),
 };
-const AWS: Record<EvidenceSource, AwsSource<never>> = {
-  cloudTrail: CLOUDTRAIL, findings: GUARDDUTY, dns: RESOLVER_DNS, flowLogs: FLOW_LOGS, s3Access: S3_ACCESS,
-} as never;
-const SOURCE_NAMES = Object.keys(AWS) as EvidenceSource[];
+const SOURCE_NAMES = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access"] satisfies EvidenceSource[];
 
 /** Counted in the files of the bundle, as the backend loads them. */
 function counted(bundle: string, name: EvidenceSource): MissingField[] {
-  const load = name === "findings" ? loadList : loadLines;
-  const parts = SOURCES[name].files.flatMap((file) => load(join(bundle, file), AWS[name]).missingFields);
-  return sumMissing(AWS[name].gapFields, parts);
+  const { fixedFiles, load, format } = SOURCES[name];
+  return sumMissing(format, fixedFiles.flatMap((file) => load(join(bundle, file), format).missingFields));
 }
 
 /** Counted in the lists of the returned events. */

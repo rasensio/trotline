@@ -216,7 +216,7 @@ export const cloudTrail: Normalizer = {
     const read = readLine(original);
     if ("problem" in read) return read.problem;
     const { record, line } = read;
-    const scope = accountScope(text(get(record, "recipientAccountId")), context);
+    const scope = accountScope(text(get(record, "recipientAccountId")), record, ["recipientAccountId"], context);
     const written = get(record, "eventTime");
     // Only text is a time here: a number such as 2026 would be read as a year.
     const original_time = typeof written === "string" ? text(written) : undefined;

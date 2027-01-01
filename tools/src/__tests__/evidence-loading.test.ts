@@ -11,11 +11,9 @@ import {
   GUARDDUTY,
   RESOLVER_DNS,
   S3_ACCESS,
-  itemTexts,
-  loadLines,
-  loadList,
-  type AwsSource,
 } from "../backends/aws-records.js";
+import { loadLines, loadList, type SourceFormat } from "../backends/records.js";
+import { itemTexts } from "../json-text.js";
 
 const BROKEN = fileURLToPath(new URL("fixtures/broken-bundle", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-evidence-honesty/AC-${n}`).join(", ");
@@ -29,7 +27,7 @@ function newFolder(): string {
 }
 
 /** Load a file with this content. */
-function load(content: string, source: AwsSource = CLOUDTRAIL, file = "cloudtrail-mgmt.jsonl", folder = newFolder()) {
+function load(content: string, source: SourceFormat = CLOUDTRAIL, file = "cloudtrail-mgmt.jsonl", folder = newFolder()) {
   writeFileSync(join(folder, file), content);
   return (file === "findings.json" ? loadList : loadLines)(join(folder, file), source);
 }
@@ -38,7 +36,7 @@ const event = (name: string) => `{"eventTime":"2026-08-28T12:00:00Z","eventName"
 const idsOf = ({ records }: ReturnType<typeof loadLines>) => records.map((r) => r.id);
 
 // Counted by hand in the files.
-const FILES: [string, AwsSource, { notParsed: number; unknownKind: number; noUsableTime: number }, number][] = [
+const FILES: [string, SourceFormat, { notParsed: number; unknownKind: number; noUsableTime: number }, number][] = [
   ["cloudtrail-mgmt.jsonl", CLOUDTRAIL, { notParsed: 2, unknownKind: 0, noUsableTime: 1 }, 3],
   ["cloudtrail-data.jsonl", CLOUDTRAIL, { notParsed: 1, unknownKind: 0, noUsableTime: 1 }, 2],
   ["dns-queries.jsonl", RESOLVER_DNS, { notParsed: 4, unknownKind: 0, noUsableTime: 2 }, 3],
@@ -67,7 +65,7 @@ describe("counts of records that cannot be used", () => {
   it.each(["with a time", "without a time"])(`count a record of an unknown kind once, and keep the others: %s (${ac(13)})`, (kind) => {
     // This normalizer looks at the time first, so the kind shows only once there is a time.
     const timeFirst = kind === "without a time";
-    const source: AwsSource = {
+    const source: SourceFormat = {
       ...CLOUDTRAIL,
       normalizer: {
         convert: (original, context) => {
@@ -84,7 +82,7 @@ describe("counts of records that cannot be used", () => {
   });
 
   it(`do not hide a normalizer that gives no event (${ac(19)})`, () => {
-    const source: AwsSource = { ...CLOUDTRAIL, normalizer: { convert: () => ({ outcome: "no-event", reason: "hunter2" }) } };
+    const source: SourceFormat = { ...CLOUDTRAIL, normalizer: { convert: () => ({ outcome: "no-event", reason: "hunter2" }) } };
     expect(() => load(event("hunter2"), source)).toThrow(
       new Error("cloudtrail-mgmt.jsonl, line 1: the record could not be converted. This is a fault in the tool server."),
     );

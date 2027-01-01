@@ -12,7 +12,6 @@ import { vpcFlowLogs } from "../aws/flow-logs.js";
 import { guardDuty } from "../aws/guardduty.js";
 import { s3Access } from "../aws/s3-access.js";
 import { KIND_OF, LocalBundleBackend } from "../backends/local-bundle.js";
-import { selectClasses } from "../backends/searched-sources.js";
 import type { Normalizer } from "../normalizer.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
 import { SEVERITY_FILTER, SEVERITY_NAMES } from "../severity.js";
@@ -37,6 +36,9 @@ import { GITHUB_TOKEN, PASSWORD } from "./secret-examples.js";
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const schema = storedSchema();
 const ALL_CLASSES = Object.keys(schema.classes);
+/** Reads no evidence. */
+const noEvidence = new LocalBundleBackend("no-such-folder");
+const selectClasses = noEvidence.selectClasses.bind(noEvidence);
 
 // --- Reading the document ---------------------------------------------------
 
@@ -176,6 +178,7 @@ const standIn: EvidenceBackend = {
   scopes: async () => [],
   describeSource: async () => ({ state: "absent" }),
   selectClasses,
+  sourcesOf: (kind) => [({ findings: "findings", dnsLookups: "dns", connections: "flowLogs", dataAccess: "s3Access" } as const)[kind]],
   getOriginal: async () => undefined,
   searchEvents: async () => ({ matched: 0, records: [] }),
   fingerprint: async () => "",

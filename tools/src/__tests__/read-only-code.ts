@@ -11,7 +11,7 @@ import ts from "typescript";
 /** What code of the server may import from outside this project. */
 export const APPROVED: Record<string, readonly string[]> = {
   "node:crypto": ["createHash"],
-  "node:fs": ["accessSync", "closeSync", "existsSync", "lstatSync", "openSync", "readFileSync", "readSync", "realpathSync"],
+  "node:fs": ["accessSync", "closeSync", "existsSync", "lstatSync", "openSync", "readFileSync", "readSync", "readlinkSync", "realpathSync", "statSync"],
   "node:net": ["isIP"],
   "node:path": ["basename", "dirname", "join"],
   "node:url": ["fileURLToPath"],

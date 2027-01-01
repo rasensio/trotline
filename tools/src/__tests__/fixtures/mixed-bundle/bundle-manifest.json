@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "aws/trail.jsonl",
+      "source": "cloudTrail",
+      "scope": {
+        "type": "account",
+        "id": "111122223333"
+      }
+    },
+    {
+      "path": "sso/events.jsonl",
+      "source": "ocsf",
+      "scope": {
+        "type": "tenant",
+        "id": "example-org"
+      }
+    }
+  ]
+}

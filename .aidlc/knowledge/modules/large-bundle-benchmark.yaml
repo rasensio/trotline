@@ -2,14 +2,14 @@ id: large-bundle-benchmark
 type: module
 name: Large bundle benchmark
 description: npm run benchmark generates 500,000 events from the sample records, measures the real
-  server and fails on a missed target or a wrong count. It also reads later parts of cut results.
-  Not part of npm test, which checks the generator with a small bundle. Results are in
-  docs/ARCHITECTURE.md, Large bundles.
+  server and fails on a missed target or a wrong count. With -- --ocsf it writes one OCSF file and a
+  manifest instead. Not part of npm test, which checks both generators with a small bundle. Results
+  are in docs/ARCHITECTURE.md, Large bundles.
 confidence: 0.95
 source: evaluation/large-bundle.ts
 author: Rodrigo Asensio
 tags:
   - performance
   - evaluation
-lastVerified: 2026-12-29T14:29:44.634Z
+lastVerified: 2026-12-29T23:50:35.857Z
 metadata: {}

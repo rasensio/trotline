@@ -1,0 +1,11 @@
+id: evidence-records
+type: module
+name: Evidence loader
+description: records.ts reads log files in blocks and loads each record through the format of its
+  source. It knows no vendor. It keeps the bytes, the scope and the filter values, gives the ID and
+  counts records that cannot be used. sources.ts registers each source with its fixed files.
+confidence: 0.9
+source: tools/src/backends/records.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T23:50:35.027Z

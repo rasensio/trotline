@@ -3,7 +3,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS, loadLines, loadList } from "../backends/aws-records.js";
+import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS } from "../backends/aws-records.js";
+import { loadLines, loadList } from "../backends/records.js";
 import { SCOPED_SOURCES, type EvidenceScope } from "../types.js";
 import { backendFor, event, finding, flow, lines, query, request, writeEvidence } from "./scope-evidence.js";
 

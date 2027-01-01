@@ -6,9 +6,10 @@ import { read } from "./imports.js";
 const AC = "20261227-list-sources/AC-20";
 const oneLine = (path: string) => read(path).replace(/\s+/g, " ");
 
-/** The guides also say that no `coverage` means that all was read, which these four do not prove. */
+/** The guides also say that no `coverage` means that all was read, which these four do not prove.
+ * `get_original` can have `coverage`, for files that were not loaded (20261227-bundle-manifest). */
 const FOUR_WITHOUT =
-  "Four tools never have `coverage`: `list_sources` gives these counts in the entry of each source instead, " +
+  "Four tools never give these counts in `coverage`: `list_sources` gives them in the entry of each source instead, " +
   "and `get_original`, `inventory_search` and `catalog_lookup` do not give them.";
 
 describe("the documents and prompts", () => {

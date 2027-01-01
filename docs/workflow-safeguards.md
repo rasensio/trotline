@@ -2113,3 +2113,69 @@ A place is a file and the heading right above the words.
 
 > The caller chooses this text, so it can be forged: a match alone does
 >   not prove that the activity is legitimate.
+
+### SG-190: Files that could not be loaded
+
+- Kind: visibility gap
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/system-prompt.md`, "Tools"
+- Words: new
+
+> - `notLoaded` in `coverage` names files of a source that could not be loaded, with the reason.
+>   None of their records is in the answer. Never write "nothing found" for that source without
+>   saying so, and list these files as a visibility gap. `list_sources` shows the source as
+>   `failed`, although its other files still answer.
+
+### SG-191: Several sources in the tools for one kind of record
+
+- Kind: visibility gap
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/system-prompt.md`, "Tools"
+- Words: new
+
+> - `list_findings`, `dns_search`, `network_search` and `data_access_search` can read several
+>   sources too. Then `searched` names them, each record has its `source`, and `coverage` is a
+>   list with an entry for each searched source that has a gap.
+
+### SG-192: Files that the manifest does not list
+
+- Kind: visibility gap
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/system-prompt.md`, "Tools"
+- Words: new
+
+> - `notListedFiles` in `list_sources` names files that are with the evidence and were not
+>   loaded, because its manifest does not list them. List them as a visibility gap in the
+>   coverage report.
+
+### SG-193: A scope that a person stated
+
+- Kind: evidence scope
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/system-prompt.md`, "Tools"
+- Words: new
+
+> - `scopeFromManifest` in `list_sources` names files for which the person who prepared the
+>   evidence stated a scope. A record there that names no scope of its own has this one. It is a
+>   statement and not a proof: say so when a conclusion depends on it.
+
+### SG-194: An error code that the record does not give
+
+- Kind: failed call
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/system-prompt.md`, "Core assumptions"
+- Words: new
+
+> - An `errorCode` that is in `notProvided` or `notReadable` is no error code. The record gives
+>   no code for a failure, or does not say whether the call failed: look at the original record.
+>   A search with errors-only finds only the calls that are known to have failed.
+
+### SG-195: Result of a call whose record gives no error code
+
+- Kind: failed call
+- Before: none, added by `20261227-bundle-manifest`
+- Now: `workflow/schemas/timeline.md`, "Format"
+- Words: new
+
+> The exception is an `errorCode` that is in `notProvided` or `notReadable`: write
+>   `unknown`, unless the original record shows the result.

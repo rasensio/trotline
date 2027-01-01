@@ -10,7 +10,7 @@ import { get, wholeNumber } from "../aws/fields.js";
 import { SEVERITY_NAMES } from "../severity.js";
 import type { EventClass } from "../event-classes.js";
 import type { ActivityEvent, DnsQuery, EvidenceSource, FlowLog, S3AccessLog, SecurityFinding } from "../types.js";
-import type { LoadedRecord } from "./aws-records.js";
+import type { LoadedRecord } from "./records.js";
 import { accessKeyOf, callClassOf, errorCodeOf, instanceOf, keyOf, severityLevelOf, signInResultOf } from "./event-values.js";
 import {
   CLOUDTRAIL_FIELDS,

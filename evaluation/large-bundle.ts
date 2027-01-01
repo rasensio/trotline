@@ -3,9 +3,11 @@
  * (npm run benchmark). It ends with an error when a target is missed or a count is wrong.
  *
  *   npm run benchmark               # the bundle is removed at the end
+ *   npm run benchmark -- --ocsf     # one file with OCSF events and a manifest, in place of the AWS files
  *   npm run benchmark -- --keep     # the bundle stays, and its path is printed
  *
- * The events are copies of those in evidence/sample-incident/, as large as the originals. Their
+ * The events are copies of those in evidence/sample-incident/, as large as the originals. The OCSF
+ * events are copies of those in a test bundle, with more text, so that they are as large. Their
  * IDs, times, addresses and names are worked out from their position, so the same plan always
  * gives the same bytes. See "Large bundles" in docs/ARCHITECTURE.md for the last results.
  */
@@ -16,6 +18,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { MANIFEST_FILE } from "../tools/src/bundle-manifest.js";
 import { DEFAULT_LIMIT } from "../tools/src/paging.js";
 
 export interface BundlePlan {
@@ -49,7 +52,7 @@ const LOADING_LIMIT_MS = 60_000;
 const SEARCH_LIMIT_MS = 2_000;
 /** So that a missed target is reported with its time, and not as a lost connection. */
 const REQUEST_TIMEOUT_MS = 5 * 60_000;
-/** A CloudTrail file up to this size could be read as one text, which would prove less. */
+/** A log file up to this size could be read as one text, which would prove less. */
 const LARGEST_TEXT = 537_000_000;
 /** The client closes the connection at a longer answer. Its own limit is 10 MB, and very many groups can be more. */
 const LARGEST_ANSWER = 100_000_000;
@@ -248,6 +251,57 @@ export function generateBundle(folder: string, plan: BundlePlan): Expected {
   ];
 }
 
+/** The file that `generateOcsfBundle` writes. */
+export const OCSF_FILE = "events.jsonl";
+const OCSF_SAMPLE = "tools/src/__tests__/fixtures/mixed-bundle/sso/events.jsonl";
+/** What products add to an event that OCSF has no field for. It makes an event about as large as one of CloudTrail. */
+const MORE_TEXT = "An invented detail of the product. ".repeat(25);
+
+/** Writes a bundle with a manifest and one file, with OCSF events of all eight classes in turn. Returns what each query must find. */
+export function generateOcsfBundle(folder: string, count: number): Expected {
+  if (!existsSync(OCSF_SAMPLE)) throw new Error(`${OCSF_SAMPLE} not found. Run this from the repository root.`);
+  const samples: Template[] = readFileSync(OCSF_SAMPLE, "utf8").trim().split("\n").map((line) => ({ record: JSON.parse(line) as Fields, parts: [] }));
+  const personIn = ({ class_uid, user, actor }: Fields) => (class_uid === 3002 ? user : (actor as Fields | undefined)?.user) as Fields | undefined;
+  writeLines(join(folder, OCSF_FILE), count, (i) => {
+    const event = structuredClone(samples[i % samples.length].record);
+    event.time = timeOf(i);
+    if (event.end_time !== undefined) event.end_time = timeOf(i) + 30_000;
+    if (event.src_endpoint) (event.src_endpoint as Fields).ip = VALUES.address(i);
+    const person = personIn(event);
+    if (person) person.name = String(person.name).replace("@", `-${VALUES.user(i)}@`);
+    const finding = event.finding_info as Fields | undefined;
+    if (finding) Object.assign(finding, { uid: VALUES.uuid(i), created_time: timeOf(i) });
+    (event.metadata as Fields).uid = VALUES.uuid(i);
+    const line = JSON.stringify({ ...event, unmapped: { detail: MORE_TEXT } });
+    return i % SECRET_EVERY < 2 ? line.slice(0, -1) + WITH_SECRET : line;
+  });
+  const scope = { type: "tenant", id: "example-org" };
+  writeFileSync(join(folder, MANIFEST_FILE), `${JSON.stringify({ version: 1, files: [{ path: OCSF_FILE, source: "ocsf", scope }] }, null, 2)}\n`);
+
+  const of = (...classes: number[]) => countOf(count, samples, ({ class_uid }) => classes.includes(class_uid as number));
+  const [calls, requests, lookups, connections, findings] = [of(3002, 3007, 3008, 6003), of(6005), of(4003), of(4001), of(2004)];
+  const all = calls + requests + lookups + connections;
+  const ofActor = countOf(count, samples, (record) => String(personIn(record)?.name).startsWith("alex"));
+  const inGroups = { operation: calls + requests, actor: calls + requests, sourceIP: all, region: calls + lookups, service: calls };
+  /** No match, one filter, the largest answer, and the second part of a cut result. */
+  const searched = (tool: string, filter: Fields, matching: number, total: number): Expected => [
+    { tool, arguments: { contains: "no-record-holds-this" }, count: 0, matched: 0 },
+    { tool, arguments: filter, count: Math.min(matching, DEFAULT_LIMIT), matched: matching },
+    { tool, arguments: { limit: HIGHEST_LIMIT }, count: Math.min(total, HIGHEST_LIMIT), matched: total, hides: tool === "evidence_search" },
+    { tool, arguments: {}, count: Math.min(total, DEFAULT_LIMIT), matched: total, parts: 2 },
+  ];
+  return [
+    { tool: "list_sources", arguments: {}, count },
+    ...searched("evidence_search", { actor: "alex" }, ofActor, all),
+    ...Object.entries(inGroups).map(([mode, total]) => ({ tool: "evidence_aggregate", arguments: { mode }, count: total })),
+    { tool: "evidence_aggregate", arguments: { mode: "sourceIP", actor: "alex" }, count: ofActor },
+    ...searched("dns_search", { contains: "example.net" }, lookups, lookups),
+    ...searched("network_search", { action: "REJECT" }, connections, connections),
+    ...searched("data_access_search", { errorsOnly: true }, requests / 2, requests),
+    ...searched("list_findings", { minSeverity: "High" }, findings, findings),
+  ];
+}
+
 // --- Measuring ---------------------------------------------------------------
 
 export interface Measured {
@@ -375,18 +429,24 @@ export function failuresOf({ loadingMs, searches, problems }: Measured): string[
 const inGigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 const inMegabytes = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
 
+/** What was generated, and how. */
+interface Generated {
+  command: string;
+  events: number;
+  largest: { name: string; file: string; events: number };
+}
+
 /** A Markdown table for docs/ARCHITECTURE.md. */
-function report(folder: string, plan: BundlePlan, { loadingMs, searches, peakBytes }: Measured): string {
+function report(folder: string, { command, events, largest }: Generated, { loadingMs, searches, peakBytes }: Measured): string {
   const size = readdirSync(folder).filter((file) => /\.jsonl?$/.test(file)).reduce((sum, file) => sum + statSync(join(folder, file)).size, 0);
-  const events = Object.values(plan).reduce((sum, count) => sum + count, 0);
   const slowest = searches.reduce((a, b) => (b.ms > a.ms ? b : a));
   const rows = [
     ["Machine", `${cpus()[0].model}, ${inGigabytes(totalmem())} of memory, ${type()} ${release()}`],
     ["Node.js", process.version],
     ["Date", new Date().toISOString().slice(0, 10)],
-    ["Command", "`npm run benchmark`"],
+    ["Command", `\`${command}\``],
     ["Bundle", `${events.toLocaleString("en-US")} events, ${inMegabytes(size)}`],
-    ["CloudTrail file", `${plan.cloudTrail.toLocaleString("en-US")} events, ${inMegabytes(statSync(join(folder, "cloudtrail-mgmt.jsonl")).size)}`],
+    [`${largest.name} file`, `${largest.events.toLocaleString("en-US")} events, ${inMegabytes(statSync(join(folder, largest.file)).size)}`],
     ["Loading", `${(loadingMs / 1000).toFixed(1)} seconds`],
     ["Slowest search", `${(slowest.ms / 1000).toFixed(2)} seconds, \`${slowest.search.tool}\` with \`${JSON.stringify(slowest.search.arguments)}\`, part ${slowest.part ?? 1}`],
     ["Slowest later part", `${(Math.max(0, ...searches.filter(({ part = 1 }) => part > 1).map(({ ms }) => ms)) / 1000).toFixed(2)} seconds`],
@@ -400,13 +460,18 @@ async function main(): Promise<void> {
   const folder = mkdtempSync(join(tmpdir(), "large-bundle-"));
   try {
     console.log(`Generating the bundle in ${folder}`);
-    const expected = generateBundle(folder, FULL_PLAN);
-    if (statSync(join(folder, "cloudtrail-mgmt.jsonl")).size <= LARGEST_TEXT) {
-      throw new Error("The CloudTrail file is too small to prove that a file can be longer than the longest text.");
+    const events = Object.values(FULL_PLAN).reduce((sum, count) => sum + count, 0);
+    const isOcsf = process.argv.includes("--ocsf");
+    const expected = isOcsf ? generateOcsfBundle(folder, events) : generateBundle(folder, FULL_PLAN);
+    const generated: Generated = isOcsf
+      ? { command: "npm run benchmark -- --ocsf", events, largest: { name: "OCSF", file: OCSF_FILE, events } }
+      : { command: "npm run benchmark", events, largest: { name: "CloudTrail", file: "cloudtrail-mgmt.jsonl", events: FULL_PLAN.cloudTrail } };
+    if (statSync(join(folder, generated.largest.file)).size <= LARGEST_TEXT) {
+      throw new Error("The largest file is too small to prove that a file can be longer than the longest text.");
     }
     console.log("Measuring the server");
     const measured = await measure(folder, expected);
-    console.log(`\n${report(folder, FULL_PLAN, measured)}\n`);
+    console.log(`\n${report(folder, generated, measured)}\n`);
     const failures = failuresOf(measured);
     for (const failure of failures) console.error(failure);
     if (failures.length > 0) process.exitCode = 1;

@@ -170,6 +170,7 @@ describe("how the agent's instructions tell a failed call", () => {
         "A call failed when it has an `errorCode` (e.g. AccessDenied), or when its `signInResult` is `failed`.",
         "A missing `errorCode` alone does not prove that a sign-in succeeded: it succeeded only when `signInResult` is `succeeded`.",
         "When it is `unclear`, the record shows neither; say so.",
+        "An `errorCode` that is in `notProvided` or `notReadable` is no error code.",
       ],
     },
     {
@@ -178,6 +179,7 @@ describe("how the agent's instructions tell a failed call", () => {
         "**Result** — `denied` for a failed call: one with an `errorCode`, or one whose `signInResult` is `failed`, even without an `errorCode`.",
         "`unknown` for a sign-in whose `signInResult` is `unclear`.",
         "`success` for every other call.",
+        "The exception is an `errorCode` that is in `notProvided` or `notReadable`: write `unknown`, unless the original record shows the result.",
         "Include denied calls.",
       ],
     },
