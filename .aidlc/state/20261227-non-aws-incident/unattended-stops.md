@@ -42,3 +42,11 @@
 **Decided:** completed the requirements phase, committed, and ended the session.
 **Type:** default
 **Why:** autopilot starts a fresh agent for the design phase.
+
+## 6. The session ends after the design — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the design phase only, commit on this branch, and stop."
+**Decided:** completed the design phase, committed, and ended the session. The design adds no open decision: the one in entry 4 stays open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.

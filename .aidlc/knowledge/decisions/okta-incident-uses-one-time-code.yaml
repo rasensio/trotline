@@ -1,0 +1,10 @@
+id: okta-incident-uses-one-time-code
+type: decision
+name: The attacker in the Okta incident passes with a one-time code
+description: "From 20261227-non-aws-incident: Okta's schema has no word for a push in
+  credentialType, so the larkfield incident uses OTP. How the code was obtained is one of its gaps."
+confidence: 0.9
+source: .aidlc/state/20261227-non-aws-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:03:22.083Z
