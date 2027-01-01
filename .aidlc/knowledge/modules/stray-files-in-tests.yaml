@@ -1,0 +1,11 @@
+id: stray-files-in-tests
+type: module
+name: Stray files in tests
+description: withoutStrayFiles leaves out .DS_Store, by its exact name, from a list of paths. Tests
+  that list a real folder use it, so that they still report every other unexpected file, hidden ones
+  too.
+confidence: 0.9
+source: tools/src/__tests__/stray-files.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:28:40.108Z
