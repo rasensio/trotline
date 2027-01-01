@@ -103,3 +103,37 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The brief says `aidlc compliance list` shows no pack, so no compliance check was run and no control applies to this change.
 - **Suggestion:** None.
 - **Status:** open
+
+## F8: Re-review — earlier findings confirmed and the whole change read again, nothing new [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` (9 commits up to e5fb7bd, 19 files); fix commit 144eb4e
+- **Issue:** This is the last pass. The whole change was read again from the merge base cb85042, through all four lenses, and nothing new was found.
+  - **Security, again.** The two commits after the first pass change only files under `.aidlc/state/20270101-specs-in-change-guidance/`. The change still touches no trust boundary, holds no secret and changes no dependency. `npm audit` on e5fb7bd exits 0 with 0 vulnerabilities.
+  - **F2, accepted-risk.** The reason holds for a `minor` finding.
+    - The line asks for requirements "the change makes untrue", which is a statement about what the system does today.
+    - The files in `.aidlc/specs/archive/` carry a date and the name of a finished instance in their file names.
+    - `requirements.md` already lets the records of finished instances stay.
+  - **F3, resolved (144eb4e).** Confirmed against the commit.
+    - The AC-5 row of `test-results.md` and of the table in `design.md` now say that the test reads only the "Read when" sentence, and that the first sentence of the description was checked by reading the diff.
+    - The test is unchanged, so it still would not notice a change to the first sentence. The records no longer claim that it would, which is the second option the finding offered.
+    - The line on the status says why no test can show the fix. No other record of the instance repeats the old claim.
+    - I compared line 3 of the page with `main` through the diff: the description is unchanged.
+  - **F4, resolved (144eb4e).** Confirmed. `requirements.md` now cites line 38, where the page has "Read every listed file from start to end". No other record cites line 39.
+  - **What the fix commits touch.** 144eb4e changes one line each in `design.md`, `requirements.md` and `test-results.md`. e5fb7bd changes only the statuses in this file. Nothing outside the instance directory changed after 7b70a1c, so the page, the test and the knowledge entry are the ones the first pass read.
+  - **Criteria.** AC-1 to AC-5 are met, as F5 says.
+    - I counted the words of the page as `wc` does: 448, in 50 lines, which is the figure in `design.md`, `code-complete.md` and `test-results.md`.
+    - `guidance.test.ts` has 17 tests.
+    - The new test fails on the page as on `main`, because no list line of step 1 has the phrase. So does the list of paths, which lacks `.aidlc/specs/`. This was read, not run.
+  - **Hunks.** Every hunk of the page and the test traces to T1. The knowledge entry traces to decision 1 in `design.md`, as F5 says.
+  - **Record claims.**
+    - `deployment-record.md`: `git log -S` shows that `README.md`, `AGENTS.md`, `docs/` and `.aidlc/specs/` never named the page. "Build and test" in `.github/workflows/ci.yml` runs on pull requests with Node 22 on Linux, as the record says.
+    - The checklist of `deployment-record.md` points to `code-review.md`, which does not exist at e5fb7bd. Step 8 of the review phase writes it after this pass.
+    - The rows for the wrong pages in `design.md` name fewer failing tests than those in `test-results.md`, but they do not contradict them: `design.md` names only the new test.
+  - **Project rules.** As F6.
+    - There is no constitution, and ADR-0001 is not touched.
+    - The lessons digest has no entries.
+    - `git diff main...HEAD --check` reports nothing.
+  - **Check results.** On e5fb7bd, `npm run build` exits 0 and `npm test` exits 0 with 4443 of 4443 tests in 115 files. Lint was not run, because the project has none. Linux with Node 22 was not run; CI runs it on the pull request.
+- **Suggestion:** None.
+- **Status:** open

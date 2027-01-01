@@ -96,3 +96,11 @@
 **Decided:** wrote none, and said so in `deployment-record.md`.
 **Type:** default
 **Why:** the launch prompt asks for these files, but the project has no blog or release posts, and earlier deployment records say the same.
+
+## 13. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** wrote the release plan, completed the review, committed and ended the session.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase. Whatever runs this instance opens the pull request and merges.
