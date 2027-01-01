@@ -66,6 +66,15 @@ describe("the guidance for removing or changing a feature", () => {
     expect(oneLine(opening)).toContain("Read it also when a statement about a feature is corrected.");
   });
 
+  // Holds before and after the rename: only `name` may differ.
+  it("keeps its description and heading (20261229-name-for-change-guidance/AC-4)", () => {
+    const lines = read(FILE).split("\n");
+    expect(lines).toContain(
+      "description: How to remove or change a feature without leaving outdated text about it behind. Read when a feature is removed, renamed, replaced, or changes what it covers, or when a statement about a feature is corrected.",
+    );
+    expect(lines).toContain("# Removing or changing a feature");
+  });
+
   it("names only repository files that exist (20261228-feature-removal-guidance/AC-1, 20261229-knowledge-entries-in-guidance/AC-1)", () => {
     const paths = [...read(FILE).matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map((match) => match[1]);
     // The whole list, so that a file named without its folder is noticed (code-review F3).
