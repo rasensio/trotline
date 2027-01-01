@@ -1,0 +1,10 @@
+id: sigma-rules-list-in-entry
+type: decision
+name: An entry keeps its Sigma rules as a list
+description: Two rules can suggest the same link. One entry with a list keeps the ID, author and
+  licence of both; an entry per rule would be a repeated link, which npm test refuses.
+confidence: 0.9
+source: .aidlc/state/20261227-sigma-import/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T21:59:44.896Z

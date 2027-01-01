@@ -1,0 +1,14 @@
+title: Made-up rule with a tactic only
+id: 00000000-0000-4000-8000-000000000006
+author: A. Author
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: iam.amazonaws.com
+    eventName: MadeUpList
+  condition: selection
+tags:
+  - attack.discovery
+  - attack.ta0007
