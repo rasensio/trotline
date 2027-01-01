@@ -2,9 +2,14 @@
  * The mapping pack of Okta, and the answers of `catalog_lookup` about its events.
  *
  * Verifies: 20261227-okta-source/AC-12, 20261227-okta-source/AC-13, 20261227-okta-source/AC-14,
- * 20261227-okta-source/AC-20
+ * 20261227-okta-source/AC-20, 20270101-okta-events-in-catalog-lookup/AC-1,
+ * 20270101-okta-events-in-catalog-lookup/AC-3, 20270101-okta-events-in-catalog-lookup/AC-4,
+ * 20270101-okta-events-in-catalog-lookup/AC-6, 20270101-okta-events-in-catalog-lookup/AC-8,
+ * 20270101-okta-events-in-catalog-lookup/AC-12, 20270101-okta-events-in-catalog-lookup/AC-13,
+ * 20270101-okta-events-in-catalog-lookup/AC-14
  */
 
+import { rmSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
 import type { MappingPack } from "../../../catalog/types.js";
@@ -14,11 +19,25 @@ import type { Json } from "./aws-convert.js";
 import { withServer } from "./ask.js";
 import { packProblems } from "./check-packs.js";
 import { read } from "./imports.js";
+import { listed, manifestOf, writeBundle } from "./manifest-evidence.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-okta-source/AC-${n}`).join(", ");
+const forms = (...numbers: number[]) => numbers.map((n) => `20270101-okta-events-in-catalog-lookup/AC-${n}`).join(", ");
 const pack = JSON.parse(read("catalog/packs/okta.json")) as MappingPack;
 const linked = new Set(pack.entries.map(({ event }) => event));
 const lookUp = (args: Json): Promise<Json> => withServer(new LocalBundleBackend("no-such-folder"), async (send) => JSON.parse(await send("catalog_lookup", args)));
+/** The answers about these events, in their order, without the event that each one repeats. */
+const answersFor = (events: string[]): Promise<Json[]> =>
+  withServer(new LocalBundleBackend("no-such-folder"), (send) =>
+    Promise.all(
+      events.map(async (event) => {
+        const { query, ...answer } = JSON.parse(await send("catalog_lookup", { event }));
+        expect(query).toEqual({ event });
+        return answer;
+      }),
+    ),
+  );
+const NO_MAPPING = { techniques: [], noMapping: expect.any(String) };
 
 /** Written by hand from 20261227-okta-source/AC-12 and the design. */
 const REQUIRED: [event: string, techniques: string[]][] = [
@@ -84,15 +103,76 @@ describe("catalog_lookup", () => {
     }
   });
 
-  it("knows an event by its type alone, not with a service before it, as the document says (code-review F9)", async () => {
-    expect((await lookUp({ event: "user.session.start" })).techniques).not.toEqual([]);
-    expect(await lookUp({ event: "Okta:user.session.start" })).toMatchObject({ techniques: [], noMapping: expect.any(String) });
-    expect(read("docs/ocsf-okta-mapping.md")).toContain("`Okta:user.session.start`\n  gives `noMapping`");
+  it(`gives the techniques of an event with its service before it too, as the document says (code-review F9, ${forms(6, 8)})`, async () => {
+    const { techniques } = await lookUp({ event: "Okta:user.session.start" });
+    expect(techniques.map(({ id }: Json) => id)).toEqual(["T1078.004", "T1110"]);
+    const text = read("docs/ocsf-okta-mapping.md");
+    const section = text.split("\n## Techniques\n")[1].split("\n## ")[0];
+    expect(section).toContain("`Okta:user.mfa.factor.reset_all`. Both give the same techniques.");
+    expect(section).toContain("Look up `user.authentication.sso` by its type alone");
+    expect(text).not.toMatch(/gives\s+`noMapping`/);
   });
 
   it(`names the events of Okta beside those of AWS for a technique (${ac(14)})`, async () => {
     const answer = JSON.stringify(await lookUp({ techniqueId: "T1098.003" }));
     expect(answer).toContain("user.account.privilege.grant");
     expect(answer).toContain("iam:AttachRolePolicy");
+  });
+});
+
+describe("an Okta event with a service before it", () => {
+  const types = [...linked];
+  const upper = (text: string) => text.toUpperCase();
+
+  it(`gives the answer of the event type alone, in any letter case and with blanks around it (${forms(1, 13)})`, async () => {
+    const alone = await answersFor(types);
+    for (const answer of alone) expect(answer).not.toHaveProperty("noMapping");
+    const withService = types.map((type) => `Okta:${type}`);
+    for (const asked of [withService, withService.map(upper), withService.map((event) => `  ${event.toLowerCase()}\n`), types.map((type) => ` ${upper(type)} `)]) {
+      expect(await answersFor(asked)).toEqual(alone);
+    }
+  });
+
+  it(`is found with the service and the operation that evidence_search returns (${forms(1)})`, async () => {
+    const file = "sso/system-log.jsonl";
+    const records = read("tools/src/__tests__/fixtures/okta-system-log/events.jsonl");
+    const folder = writeBundle({ [file]: records }, manifestOf(listed(file, "okta", { type: "tenant", id: "example-org" })));
+    try {
+      const { events } = await withServer(new LocalBundleBackend(folder), async (send) => JSON.parse(await send("evidence_search", { limit: 1000 })));
+      const shown = (events as Json[]).filter(({ operation }) => linked.has(operation));
+      expect(new Set(shown.map(({ operation }) => operation))).toEqual(linked);
+      expect(await answersFor(shown.map(({ service, operation }) => `${service}:${operation}`))).toEqual(await answersFor(shown.map(({ operation }) => operation)));
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it(`has no mapping when no pack links its type (${forms(3)})`, async () => {
+    const others = [...EVENT_TYPES.keys()].filter((type) => !linked.has(type));
+    const alone = await answersFor(others);
+    for (const answer of alone) expect(answer).toEqual(NO_MAPPING);
+    expect(await answersFor(others.map((type) => `Okta:${type}`))).toEqual(alone);
+  });
+
+  it(`has no mapping with the service of another source (${forms(4)})`, async () => {
+    const aws = loadCatalog().packs.get("aws.json")!.entries.map(({ event }) => event);
+    const wrong = [...aws.map((event) => `Okta:${event}`), ...aws.map((event) => `Okta:${event.split(":")[1]}`), ...types.map((type) => `iam:${type}`)];
+    for (const [i, answer] of (await answersFor(wrong)).entries()) expect(answer, wrong[i]).toEqual(NO_MAPPING);
+  });
+
+  it(`has no mapping when the text is hostile or malformed (${forms(14)})`, async () => {
+    const hostile = [
+      "Okta:", "Okta", ":user.session.start", "Okta: user.session.start", "Okta:Okta:user.session.start", "Okta:__proto__", "Okta:constructor",
+      "Okta:user.*", "Okta:user.session.start;iam:CreateUser", `Okta:${"user.session.start".repeat(10_000)}`,
+    ];
+    for (const [i, answer] of (await answersFor(hostile)).entries()) expect(answer, hostile[i].slice(0, 50)).toEqual(NO_MAPPING);
+  });
+
+  it(`is named once and by its type alone in the answer about a technique (${forms(12)})`, async () => {
+    for (const technique of new Set(pack.entries.map(({ technique }) => technique))) {
+      const { otherEvents } = (await lookUp({ techniqueId: technique })).technique;
+      const events = pack.entries.filter((entry) => entry.technique === technique).map(({ event }) => event);
+      expect(otherEvents, technique).toEqual([{ source: "okta", events }]);
+    }
   });
 });

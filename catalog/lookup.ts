@@ -105,7 +105,10 @@ export function lookUpTechnique(id: string): TechniqueAnswer {
   };
 }
 
-/** Look up the techniques that are linked to a recorded event ("service:ApiCall"). */
+/**
+ * Look up the techniques that are linked to a recorded event: "iam:CreateUser" for CloudTrail, and
+ * "user.session.start" or "Okta:user.session.start" for Okta.
+ */
 export function lookUpEvent(event: string): EventAnswer {
   const { active, linksByEvent } = loadCatalog();
   const links = linksByEvent.get(eventKey(event)) ?? [];

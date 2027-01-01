@@ -68,7 +68,10 @@ export interface Catalog {
 export interface MappingEntry {
   /** The log that records the event, e.g. "cloudTrail". */
   source: string;
-  /** The whole name of the event. Letter case and blanks around it do not matter. */
+  /**
+   * The whole name of the event. Letter case and blanks around it do not matter. For Okta it is the
+   * event type alone, and a lookup also finds it with "Okta:" before it.
+   */
   event: string;
   /** An active ATT&CK technique, or one of the 32 extensions. */
   technique: string;

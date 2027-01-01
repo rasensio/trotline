@@ -252,9 +252,13 @@ type, the event is still valid, and its list of missing fields has the path:
 
 ## Techniques
 
-`catalog_lookup` takes the event type as it is, such as `user.mfa.factor.reset_all`, and returns the
-ATT&CK techniques that it suggests. The links are in `catalog/packs/okta.json`. A link does not say that
-an event is malicious.
+`catalog_lookup` returns the ATT&CK techniques that an event suggests. It takes the event type as it is,
+such as `user.mfa.factor.reset_all`, or with the service before it, such as
+`Okta:user.mfa.factor.reset_all`. Both give the same techniques. The links are in
+`catalog/packs/okta.json`. A link does not say that an event is malicious.
+
+Look up `user.authentication.sso` by its type alone, because its service is the name of the application.
+It has no link today.
 
 **Two links use a general technique.** `user.lifecycle.create` is linked to T1136 (Create Account) and
 not to T1136.003 (Cloud Account), and `system.api_token.create` to T1098 (Account Manipulation) and not
@@ -340,6 +344,3 @@ The tests no longer leave out a source by its name, so the next source does not 
   from `tools/src/aws/`: `cloudtrail.ts`, `dns.ts`, `fields.ts`, `flow-logs.ts` and `s3-access.ts`.
   The first of them imports `iam-calls.ts`. So the code for Okta loads these six AWS files too, although
   none of them converts an Okta record.
-- The description of the tool `catalog_lookup` asks for the service and the operation of an event, such as
-  `signin:ConsoleLogin`. For Okta only the event type gives the techniques. `Okta:user.session.start`
-  gives `noMapping`, so an agent that asks in this form misses the link.
