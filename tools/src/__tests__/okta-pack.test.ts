@@ -3,18 +3,22 @@
  *
  * Verifies: 20261227-okta-source/AC-12, 20261227-okta-source/AC-13, 20261227-okta-source/AC-14,
  * 20261227-okta-source/AC-20, 20270101-okta-events-in-catalog-lookup/AC-1,
- * 20270101-okta-events-in-catalog-lookup/AC-3, 20270101-okta-events-in-catalog-lookup/AC-4,
- * 20270101-okta-events-in-catalog-lookup/AC-6, 20270101-okta-events-in-catalog-lookup/AC-8,
- * 20270101-okta-events-in-catalog-lookup/AC-12, 20270101-okta-events-in-catalog-lookup/AC-13,
- * 20270101-okta-events-in-catalog-lookup/AC-14
+ * 20270101-okta-events-in-catalog-lookup/AC-2, 20270101-okta-events-in-catalog-lookup/AC-3,
+ * 20270101-okta-events-in-catalog-lookup/AC-4, 20270101-okta-events-in-catalog-lookup/AC-6,
+ * 20270101-okta-events-in-catalog-lookup/AC-8, 20270101-okta-events-in-catalog-lookup/AC-12,
+ * 20270101-okta-events-in-catalog-lookup/AC-13, 20270101-okta-events-in-catalog-lookup/AC-14
  */
 
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { rmSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadCatalog } from "../../../catalog/load.js";
 import type { MappingPack } from "../../../catalog/types.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { EVENT_TYPES } from "../okta/event-types.js";
+import { registerTools } from "../tools.js";
 import type { Json } from "./aws-convert.js";
 import { withServer } from "./ask.js";
 import { packProblems } from "./check-packs.js";
@@ -174,5 +178,24 @@ describe("an Okta event with a service before it", () => {
       const events = pack.entries.filter((entry) => entry.technique === technique).map(({ event }) => event);
       expect(otherEvents, technique).toEqual([{ source: "okta", events }]);
     }
+  });
+});
+
+describe("the description of the argument event", () => {
+  it(`asks for service and operation, and each example in it has a technique (${forms(2)})`, async () => {
+    const server = new McpServer({ name: "test", version: "1.0.0" });
+    registerTools(server, new LocalBundleBackend("no-such-folder"));
+    const client = new Client({ name: "test", version: "1.0.0" });
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverSide);
+    await client.connect(clientSide);
+    const { tools } = await client.listTools();
+    await client.close();
+
+    const { description } = tools.find(({ name }) => name === "catalog_lookup")!.inputSchema.properties!.event as { description: string };
+    expect(description).toMatch(/^Service and operation of a recorded event, /);
+    const examples = [...description.matchAll(/e\.g\. (\S+?)(?=\.?(?:\s|$))/g)].map(([, example]) => example);
+    expect(examples).toEqual(["signin:ConsoleLogin", "user.session.start"]);
+    for (const answer of await answersFor(examples)) expect(answer.techniques).not.toEqual([]);
   });
 });

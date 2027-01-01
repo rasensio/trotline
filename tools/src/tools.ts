@@ -614,7 +614,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
         "An event can have no mapping, and noMapping says so: that does not mean that it is harmless. " +
         "A technique with extension is not an official ATT&CK technique.",
       inputSchema: {
-        event: z.string().optional().describe("Service and operation of a recorded API call, e.g. signin:ConsoleLogin"),
+        event: z.string().optional().describe("Service and operation of a recorded event, e.g. signin:ConsoleLogin. An event type with dots also works alone, e.g. user.session.start"),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
         tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
       },
