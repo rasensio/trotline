@@ -1,0 +1,64 @@
+# Deployment record: let a new source be added without failing tests about older changes
+
+## Release plan
+
+### What is released
+
+- **Tests:** six test files no longer fail only because one more source is registered. They name the sources they are about, or take the list from `SCOPED_SOURCES`.
+- **New test:** `tools/src/__tests__/new-source.test.ts` registers a made-up source in two temporary copies of the repository. It compares the tests that fail there with the list in the document, then does the steps and expects the tests to pass.
+- **New document:** `docs/adding-a-source.md` lists the three test files that still fail for a new source, with what to do for each.
+- **Corrected text:** `README.md`, `docs/ocsf-okta-mapping.md`, `evaluation/README.md` and one comment in `tools/src/backends/sources.ts`.
+- **Knowledge entries:** two new ones record why the tests name their sources and why the list is checked in a copy.
+
+The tool does not change. No stored or frozen answer changes, so no answer needs approval. There is no new dependency, version number, package or published image, so nothing is deployed.
+
+### Where it takes effect
+
+The GitHub repository `rasensio/trotline`. Whoever adds a source gets the new behaviour when their branch has this change from `main`. People who only use the tool have nothing to do.
+
+### Steps, in order
+
+Whatever runs this instance does these, not the review session.
+
+1. Bring the branch up to date with `main`.
+2. Open the pull request from `feat/20270101-new-source-fails-tests` to `main`.
+3. Wait for "Build and test" on the pull request. It must pass.
+4. Merge. No question to a person is open.
+
+### Known after the release
+
+- **`npm test` takes longer.** The new test runs about 40 test files twice more. The last full run took 36 seconds on macOS and 41 seconds on Linux in Docker. The limit is seven minutes.
+- **A new source of AWS is no longer brought up by a failing test.** The document says what to add to the AWS guidance. See entry 7 in `unattended-stops.md`.
+- **A stopped test run can leave copies** in the temporary folder of the system. They hold no `.env` file.
+
+## Rollback
+
+Revert the merge commit through a pull request. Tests, documents and the comment go back together. No data, setting or published artifact needs undoing. If only the new test causes trouble, delete `new-source.test.ts` and the sentence about it in `docs/adding-a-source.md`; the other changes work without it. Neither has been rehearsed.
+
+## Post-deployment verification
+
+- The merge commit on `main` shows "Build and test", and it passes.
+- In the log of that run, `new-source.test.ts` passes, and the run stays far below seven minutes.
+
+There is nothing else to monitor.
+
+## Checklist
+
+| Check | State when this plan was written |
+|---|---|
+| Build, type check and tests, macOS, Node.js 24 | pass, 4,651 tests, `test-results.md` |
+| Type check and tests, Linux, Node.js 22 | pass in Docker, 4,650 tests and 1 skipped (macOS only), `test-results.md` |
+| Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports no known vulnerabilities, `test-results.md` |
+| Code review, security included | see `code-review.md` |
+| Deferred tasks | none in `tasks.md` |
+
+## Docs
+
+- **Touched by the tasks:** `docs/adding-a-source.md` (new), `docs/ocsf-okta-mapping.md`, `README.md` and `evaluation/README.md`.
+- **Touched in review:** `evaluation/README.md` now also names a change to the list of sources as a reason to run `npm run reference:update`. Before, it contradicted the new document.
+- **Release blog post:** none. This project does not write them.
+- **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
+
+## Outcome
+
+Nothing deployed — the change alters tests, documents and one comment; it ships no package, image or service.

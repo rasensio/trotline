@@ -100,3 +100,19 @@
 **Decided:** completed the phase, moved the instance to review, committed and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 13. No release blog post is written — release-post
+
+**Source:** aidlc-code-review, Instructions, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** wrote none, and said so in `deployment-record.md`.
+**Type:** default
+**Why:** the launch prompt asks for these files, but the project has no blog or release posts, and earlier deployment records say the same.
+
+## 14. A sentence about updating the stored answers is corrected — when-to-update-answers
+
+**Source:** aidlc-code-review, Instructions, step 1
+**Instruction:** "make the docs update step 4 of the deployment skill describes"
+**Decided:** `evaluation/README.md` also names a change to the list of sources as a reason to run `npm run reference:update`.
+**Type:** interpretation
+**Why:** the sentence said "only after" four other changes, which contradicted the step in `docs/adding-a-source.md`. To switch, remove the added words.

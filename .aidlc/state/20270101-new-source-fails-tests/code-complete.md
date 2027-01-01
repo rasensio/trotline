@@ -105,4 +105,4 @@ All are far below the limit of seven minutes. They are longer than in the design
 
 ## Noticed and not changed
 
-`evaluation/README.md` says to run `npm run reference:update` only after a change to a tool's behaviour, the evidence, the catalog or the query list. It does not name a new source, for which `docs/adding-a-source.md` asks for that command. No criterion covers this sentence.
+`evaluation/README.md` says to run `npm run reference:update` only after a change to a tool's behaviour, the evidence, the catalog or the query list. It does not name a new source, for which `docs/adding-a-source.md` asks for that command. No criterion covers this sentence. The review phase corrected it.

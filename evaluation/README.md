@@ -277,7 +277,8 @@ npm run reference:update
 ```
 
 - **When to run it:** only after an intended change to a tool's behavior, the
-  evidence, the catalog or the query list.
+  evidence, the catalog, the query list or the list of sources
+  ([adding a source](../docs/adding-a-source.md)).
 - **When not to:** never just to make a failing test pass. If you did not mean to
   change an answer, the failure has found a bug in your change.
 - **Afterwards:** look at `git diff evaluation/reference-results`. Every difference
