@@ -274,8 +274,9 @@ its kind.
 | `password or secret` | The value of a name that ends like `password`, `passwd`, `clientSecret`, `secretString` or `privateKey` |
 | `GitHub or Slack token` | The published prefixes, such as `ghp_`, `github_pat_` and `xoxb-` |
 
-Names count in any letter case, with or without `_`, `-` and dots. Secrets are also found in JSON
-inside a text, behind JSON escapes, and percent-encoded.
+Names count in any letter case, with or without `_`, `-` and dots, and also in bold or in backticks,
+as Markdown writes them. Secrets are also found in JSON inside a text, behind JSON escapes, and
+percent-encoded.
 
 - **Other secrets are not found.** This includes a 40-character text without a name, because it
   looks like a checksum, and anything in base64 or compressed. In text that is no
