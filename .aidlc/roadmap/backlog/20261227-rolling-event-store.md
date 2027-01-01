@@ -12,7 +12,7 @@ history:
 requirements: [STO-001, STO-002, STO-003]
 milestone: stage-7
 run: attended
-priority: 29
+priority: 27
 ---
 # Keep recent events in a protected rolling store
 
