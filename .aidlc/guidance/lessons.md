@@ -370,3 +370,32 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - Three tests got the same small filter, and only the filter itself had a test. Taking it out of all three would have failed nothing in CI. The design gave one reason for all of them: a check would have to copy the project. That was true for two. The third already wrote to a temporary folder, where two empty files were enough. Asking for each test what fails when its filter is gone found it. [test: evaluation/__tests__/reference-results.test.ts] — from 20261229-stray-files-in-tests, 2027-01-01
 - The test suite was run in a Linux container on a copy of the code without a git repository, and two tests failed although the code was right. They ask git which files it tracks or ignores. In a copy with a repository of its own, all tests passed. [observation] — from 20261229-stray-files-in-tests, 2027-01-01
+
+## 20261229-name-for-change-guidance — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A page was renamed while another branch added a new file that named it by its old name. Git merged that file without a conflict, because only one side had it. A test that searches the whole folder for the old name, and not only the files known at the time, failed and named the file. [test: tools/src/__tests__/guidance.test.ts] — from 20261229-name-for-change-guidance, 2027-01-01
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- Whether to make a change was decided by a check of files that are not in the repository. The requirements gave the result for each file, but not where the files are or what was searched for, so the reviewer could not confirm it. Adding both made it possible to repeat the check, with the same result. [observation] — from 20261229-name-for-change-guidance, 2027-01-01
+
+## 20261227-okta-source — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Two items changed the same requirement of a spec, and the second could not be closed after its merge. Its spec delta had been tried before the first item was closed. `main` was merged into the branch later, without a conflict in the spec, because the delta is in another file. The build and the tests passed, and nobody tried the delta again. A test for this is queued as `20270101-outdated-spec-deltas`. [test: tools/src/__tests__/spec-deltas.test.ts] — from 20261227-okta-source, 2027-01-01
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- A lookup was extended to a second source, and its tests asked for an event in the form that the new data has. The description of the tool tells the agent to ask in another form, which is right for the first source and finds nothing for the second. The answer then looks like a real "no". Asking in the form of the description showed it. Making both forms work is queued as `20270101-okta-events-in-catalog-lookup`. [test: tools/src/__tests__/okta-pack.test.ts] — from 20261227-okta-source, 2027-01-01
+- A second source and a second data file made several documents incomplete, and one sentence untrue. Three review passes in a row each found another one, and a further one was found only after the merge. The requirements and the design do not mention the guidance that asks for a full list of such files. [guidance: .aidlc/guidance/changing-or-removing-a-feature.md] — from 20261227-okta-source, 2027-01-01
+  repeats: "The guidance that asks for a full list of such files existed, but the requirements and the design do not mention it." — from 20261227-attack-catalog, 2026-12-29
+
+## 20270101-secrets-after-markdown-names — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Random texts were compared before and after a change, and a few showed a secret that had been hidden before. They were set aside as scrambled text, or as something that the old rule leaves readable too. The review found a form among them that people could write, and the old rule hides it. The first fix covered a value in backticks, and the same leak remained for one in quotes. Trying the old rule on each leftover form, and each kind of value, showed both. [test: tools/src/__tests__/hide-markdown-names.test.ts] — from 20270101-secrets-after-markdown-names, 2027-01-01
+  repeats: "The first fix listed one exact name and left a possible sibling wrong." — from 20261227-aws-normalizers, 2026-12-28
+- Ten new timing tests were meant to show that a search stays fast on hostile text. Their texts held no name, so the search ended before it reached the new code, and they would have passed without it. Making the new code slow in a copy shows which tests reach it. The corrected texts end in a name, and the tests also expect one hidden value. [test: tools/src/__tests__/hide-text.test.ts] — from 20270101-secrets-after-markdown-names, 2027-01-01
+  repeats: "Its text never reached the one place where the result quotes the report, so it passed whatever the code did." — from 20261229-presigned-urls-in-reports, 2027-01-01
+- Timing tests that count processor time, and compare two times, still failed now and then in full runs on Linux, on correct code. The shorter texts are measured three times and the longest only once, so one slow measurement is enough to fail. Measuring again before failing is queued as `20270101-repeat-slow-timings`. [test: tools/src/__tests__/search-growth.test.ts] — from 20270101-secrets-after-markdown-names, 2027-01-01
+  repeats: "Tests with a limit of a few seconds failed on correct code while other work used the processor." — from 20261227-list-sources, 2026-12-29

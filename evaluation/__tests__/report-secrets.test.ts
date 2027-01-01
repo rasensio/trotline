@@ -5,7 +5,7 @@
  * Verifies: 20261227-neutral-scorer/AC-12, 20261227-neutral-scorer/AC-13, 20261227-neutral-scorer/AC-19,
  * 20261229-presigned-urls-in-reports/AC-1, 20261229-presigned-urls-in-reports/AC-2, 20261229-presigned-urls-in-reports/AC-3,
  * 20261229-presigned-urls-in-reports/AC-4, 20261229-presigned-urls-in-reports/AC-5, 20261229-presigned-urls-in-reports/AC-10,
- * 20261229-presigned-urls-in-reports/AC-11
+ * 20261229-presigned-urls-in-reports/AC-11, 20270101-secrets-after-markdown-names/AC-12
  */
 
 import { readFileSync } from "node:fs";
@@ -201,8 +201,8 @@ describe("words about a presigned URL", () => {
     expect(showsSecret(text)).toBe(false);
   });
 
-  it(`do not make a password after its name count (${urlAc(10)})`, () => {
-    for (const text of ["Password: guessed", `password=${PASSWORD}`]) expect(showsSecret(text), text).toBe(false);
+  it(`do not make a password after its name count (${urlAc(10)}, 20270101-secrets-after-markdown-names/AC-12)`, () => {
+    for (const text of ["Password: guessed", `password=${PASSWORD}`, `**password:** ${PASSWORD}`, `\`password\`: ${PASSWORD}`]) expect(showsSecret(text), text).toBe(false);
   });
 });
 

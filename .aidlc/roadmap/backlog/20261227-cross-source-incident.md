@@ -12,7 +12,7 @@ history:
 requirements: [EVL-006]
 milestone: stage-4
 run: autopilot
-priority: 4
+priority: 3
 ---
 # Create an incident that crosses two sources
 

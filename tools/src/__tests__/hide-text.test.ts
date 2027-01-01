@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { hideInText } from "../secrets/hide.js";
 import { SECRET_KINDS } from "../secrets/kinds.js";
 import { expectSteadySearch } from "./search-growth.js";
-import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
+import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, MARKDOWN_PIECES, MARKDOWN_SIGNS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const ALL = Object.entries(EXAMPLES).flatMap(([kind, examples]) => examples.map((example) => ({ kind, ...example })));
@@ -127,4 +127,16 @@ describe("one million characters that almost match", () => {
       expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
     },
   );
+
+  it.each(MARKDOWN_PIECES)("are searched within two seconds for a name in Markdown: %j (20270101-secrets-after-markdown-names/AC-6)", (piece) => {
+    expectSteadySearch(hideInText, (length) => piece.repeat(length / piece.length));
+    expectSteadySearch(hideInText, (length) => piece + "a".repeat(length));
+    expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
+  });
+
+  it.each(MARKDOWN_SIGNS)("are searched within two seconds for signs before a name: %j (code-review F4, 20270101-secrets-after-markdown-names/AC-6)", (sign) => {
+    const { text, hidden } = expectSteadySearch(hideInText, (length) => `${sign.repeat(length / sign.length)} password: ${PASSWORD}`);
+    expect(hidden).toEqual({ "password or secret": 1 });
+    expect(text.endsWith(" password: [hidden: password or secret]")).toBe(true);
+  });
 });
