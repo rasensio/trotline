@@ -7,6 +7,8 @@ Reviewed: `git diff main...HEAD` (merge base 2021d83, head 2bd8d31), first pass.
 
 Re-review: `git diff main...HEAD` again from the merge base 2021d83, head 1cc88cd. The code is that of e5e74a5; 1cc88cd changes only this file. F10 to F14 are new. F5 is set back to `open`. F11 comes from tracing `hide.ts` by hand, on this branch and on `main`.
 
+Third pass: git diff main...HEAD again from the merge base 2021d83, head 0a86b66. The code is that of 81390e4; 0a86b66 changes only this file. F15 to F19 are new. F16 comes from tracing hide.ts by hand, on this branch and on main.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -149,6 +151,67 @@ Re-review: `git diff main...HEAD` again from the merge base 2021d83, head 1cc88c
 - **Status:** open
 
 ## F14: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack installed, as the brief says. There is no control to apply and no compliance file.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/secrets/hide.ts:287-291 (81390e4), and the whole diff again
+- **Issue:** Nothing to report as a vulnerability. The trust boundaries are those of F1: untrusted log text, and secrets. Checked for 81390e4 and for the whole change:
+  - **Time on hostile text.** 81390e4 adds one case of reading again: a value in quotes that stays. It has the same limit of 200 characters, and the search still moves forward, because `start` lies behind the opening quote, which lies behind the name. A value in quotes that is hidden, or longer than the limit, is passed once, as before. The limit is needed for a value without quotes: without it, `**password:**arn:…,` repeated with no blank would be scanned once per name. `npm test` exit 0 on 81390e4, 4,623 of 4,623, includes the timing tests.
+  - **Secrets in the diff.** None. The changed test builds its value from `PASSWORD` in `secret-examples.ts` and uses the documentation account in its ARN.
+  - **Logging, errors, dependencies.** The fix logs nothing and throws nothing. No package file changes; `npm audit` reports 0 vulnerabilities on 81390e4.
+  - F16 is about how two records word a known miss of the filter. An attacker gains nothing from it, so it is under the adversarial lens.
+- **Suggestion:** None.
+- **Status:** open
+
+## F16: Two records say the limit of 200 characters is on the ARN, but it is on all the text in the quotes [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** test-results.md "Gaps", last item; deployment-record.md "Known after the release"; tools/src/secrets/hide.ts:290 (`end - start <= MOST_READ_AGAIN`)
+- **Issue:** Unconfirmed: no test or run shows it. The command that settles it is `hideInText` on `**password:** "arn:aws:iam::111122223333:user/bob,password=V" next` with a `V` of 200 characters, on 81390e4 and on 2021d83. The brief's hand check used an ARN of more than 200 characters only.
+  - **What the code does.** `start` and `end` are the whole text in the quotes or backticks: the ARN, the comma or `&`, the second name and `V` together. So an ARN of 35 characters with a long `V` behind it is not read again, and `V` stays readable. Traced on `main`: the first value is `**`, the search goes on word by word, and `V` is hidden. The regression that F11 accepted is therefore wider than the two records say.
+  - **What the records say.** `test-results.md` and `deployment-record.md` speak of "an ARN of more than about 200 characters". `code-complete.md` has it right: "when the text in them has at most 200 characters". The three copies of one statement disagree, which `.aidlc/guidance/removing-a-feature.md` asks a correction to prevent.
+  - **No test fixes the limit.** The F11 test uses a text of about 60 characters. Nothing fails if the limit or what it measures changes.
+  - The form is as unlikely as that of F11, a long value such as a web token is still found by its own kind, and no criterion names it. It is rated minor for that reason.
+- **Suggestion:** Correct both sentences to say that the text in the quotes or backticks, the ARN and what is joined to it together, has more than 200 characters. Add two expectations to the F11 test that cite `code-review F16`: a text in quotes of just under 200 characters hides `V`, and one of more than 200 leaves it, so that the recorded gap is what the code does. Or accept the risk with the corrected wording.
+- **Status:** open
+
+## F17: What the third pass confirmed — adversarial [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits e5e74a5 and 81390e4; whole diff from 2021d83
+- **Issue:** Read the whole change again, and checked each earlier finding against its commit:
+  - **F11, resolved: confirmed for a value in quotes.** `isWhole` holds for a value in quotes and for one in backticks with nothing joined. `isReadAgain` is now false only when such a value was hidden, or when the value has more than 200 characters. Traced for `**N:** "arn…,password=V" next` with `,` and `&`: the ARN stays, the second name is read, `V` is hidden up to the closing quote, and the text ends in ` next`. With a blank in the quotes the value is no ARN and all of it is hidden. The test "in backticks or in quotes does not keep a secret after it readable" cites `code-review F2` and `code-review F11` and covers three quotes, four separators and four forms. The brief says it failed before the change to `hide.ts` and passes after it.
+  - **F11 hides nothing that AC-9 keeps.** The values in quotes that stay (empty, `****`, a marker, `HIDDEN_DUE_TO_SECURITY_REASONS`, an ARN) hold no name with `=` or `:`, so reading them again changes nothing. The AC-9 test tries the values bare and in backticks, not in quotes; this rests on the trace.
+  - **F11, the limit of 200 characters: rightly accepted.** The finding is minor, the limit has a real reason (F15), a setting behind a long ARN without quotes is still hidden because `wordAt` ends the value at the comma or `&`, and the gap is named in three records. How two of them word it is F16.
+  - **F2 and F4, resolved (e5e74a5): still confirmed.** 81390e4 keeps the case of F2 (`isWhole` and not hidden) and touches no timing test.
+  - **F3, accepted-risk: rightly accepted.** Traced again on this code and on `main`: `_**Admin password:**_ V` and `1.**Admin password:** V` are readable on both, with the same marker. Both are under "Gaps" and "Known after the release".
+  - **F5: stays open.** Linux with Node 22, when the logs were read: 3 of 10 runs finished on the branch with `main` merged, 4 of 10 on `main`, all seven with exit 0 (4,815 and 4,635 tests passed). That is too few to compare with 4 of 11 and 1 of 12. Step 3 of the release plan is unchanged.
+  - **Hunks of 81390e4.** The hunk in `hide.ts` and the one in `hide-markdown-names.test.ts` trace to F11; the hunks in `code-complete.md`, `test-results.md` and `deployment-record.md` to F11. No new option, export or abstraction. 0a86b66 changes only this file. The rest is as F6 and F12 traced it.
+  - **Counts.** 81390e4 changes one test in place, so 4,623 is right, and the 72 timing searches are unchanged.
+  - **Records.** `docs/ARCHITECTURE.md` matches the code. `code-complete.md` matches it. In `test-results.md`, 22 million texts, 53 and 18 match the brief. `test-results.md` and `deployment-record.md` match the code but for F16. `design.md`, step 5, says "a value without quotes" is read again; it is the record of its phase, as F12 says of steps 3 and 5.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: What the third pass confirmed — project rules [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** commit 81390e4; whole diff
+- **Issue:** Apart from the rule cited in F16, nothing new to report.
+  - **F7, resolved (e5e74a5): still confirmed for the record.** The table in `requirements.md` is unchanged since the second pass, and 81390e4 changes no text that describes hiding outside the instance's records. The listed files were not read again in this pass.
+  - **`removing-a-feature`, "when a statement is corrected":** 81390e4 corrected the ARN sentence in `code-complete.md`, `test-results.md` and `deployment-record.md` in one commit. The copies do not say the same thing: F16. The project writes no blog post.
+  - **Style guide:** the fix keeps 2-space indentation, camelCase (`isWhole`, `isReadAgain`) and the file's way of writing constants.
+  - **`secure-defaults`:** F15. **`accessibility`, `api-conventions`:** no user interface and no REST API. **`lessons-digest`:** not changed by the diff. `.aidlc/context/constitution.md` does not exist, and the diff changes no file of a decision register.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** none

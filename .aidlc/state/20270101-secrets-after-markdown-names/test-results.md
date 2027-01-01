@@ -56,6 +56,6 @@ AC-11: reference-results.test.ts passes, and git diff shows no change in evaluat
 - `**Admin password (old):** V` stays readable: the name is not the last word of the phrase, so AC-3 does not ask for it.
 - A value on the line after its name stays readable, as after a plain name.
 - `_**Admin password:**_ V`, in bold and italic together, and `1.**Admin password:** V`, without a blank behind the full stop, stay readable, as before this change (code-review F3). Italic is out of scope.
-- An ARN of more than about 200 characters in quotes or backticks after a marked name, with `,password=V` behind it in the same quotes, leaves `V` readable. The code before hid it. The limit keeps the time of a search in step with the length (code-review F11).
+- After a marked name, `V` stays readable in `"<ARN>,password=V"`, also in backticks, when all the text in the quotes, the ARN and `V` together, has more than 200 characters. The code before hid it. The limit keeps the time of a search in step with the length (code-review F11, F16).
 
 No system diagram applies.

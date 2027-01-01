@@ -140,3 +140,11 @@
 **Type:** interpretation
 **Why:** the repository has no blog folder, and the deployment records of earlier instances say that this project does not write them.
 **Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
+
+## 18. A long text in quotes that begins with an ARN is not searched for a second secret — limit-of-200-characters
+
+**Source:** `roadmap-item.md`, AC-2, and `design.md`, "How a value is found", step 5
+**Instruction:** "What is hidden today stays hidden with the same marker"
+**Decided:** kept the design's limit of 200 characters. In `**password:** "<ARN>,password=V"`, also in backticks, `V` is hidden up to that length. In a longer text it stays readable, although the code on `main` hides it.
+**Type:** interpretation
+**Why:** the review fixed the form itself (code-review F2, F11). The limit keeps the time of a search in step with the length (AC-6), and the form is unlikely. To switch, raise `MOST_READ_AGAIN` in `tools/src/secrets/hide.ts` and run the timing tests. The gap is named in `test-results.md` and `deployment-record.md`.

@@ -28,7 +28,7 @@ Whatever runs this instance does these, not the review session.
 ### Known after the release
 
 - **Some words that are no secret are hidden too.** `**Password:** guessed` loses "guessed", as `Password: guessed` did before.
-- **These stay readable:** a value after `**Admin password (old):**`, where the name is not the last word, a value after `_**Admin password:**_`, in bold and italic together, or after `1.**Admin password:**`, a secret behind an ARN of more than about 200 characters in the same quotes or backticks, a value on the line after its name, and a value after `` `--password` `` without `=` or `:`.
+- **These stay readable:** a value after `**Admin password (old):**`, where the name is not the last word, a value after `_**Admin password:**_`, in bold and italic together, or after `1.**Admin password:**`, a secret behind an ARN in the same quotes or backticks, when the text in them has more than 200 characters in all, a value on the line after its name, and a value after `` `--password` `` without `=` or `:`.
 
 ## Rollback
 
@@ -45,7 +45,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 | Check | State when this plan was written |
 |---|---|
 | Build and tests, macOS, Node 24 | pass, `test-results.md`; see `code-review.md` for the final code |
-| Build and tests, Linux, Node 22 | run in a copy with `main` merged; timing tests failed in 4 of 11 runs, and in 1 of 12 on `main` (`test-results.md`) |
+| Build and tests, Linux, Node 22 | the final code with `main` merged passes in 10 of 10 runs; `main` alone failed in 1 of 10 (`code-review.md`) |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | Deferred tasks | none in `tasks.md` |
