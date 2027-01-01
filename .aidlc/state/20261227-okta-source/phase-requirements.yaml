@@ -1,0 +1,12 @@
+artifacts:
+  - name: requirements.md
+    status: complete
+completed_at: 2027-01-01T18:39:09.019Z
+completed_by: 241a9ac1-4dbd-4974-8848-680990655f9b
+entered_at: 2027-01-01T18:35:59.752Z
+metrics:
+  elapsed_seconds: 189
+owner: null
+phase: requirements
+skip_reason: null
+status: complete
