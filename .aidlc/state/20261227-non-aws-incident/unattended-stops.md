@@ -58,3 +58,11 @@
 **Decided:** one session. `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
 **Type:** default
 **Why:** it is the recommendation of the rule, and it changes only how the work is done.
+
+## 8. The session ends after the implementation — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the implementation phase, committed, and ended the session. The implementation adds no open decision: the one in entry 4 stays open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
