@@ -1,0 +1,10 @@
+id: okta-pack
+type: module
+name: Okta mapping pack
+description: 22 links from 21 Okta event types to ATT&CK techniques. okta-pack.test.ts checks that
+  every other converted type has a reason in docs/ocsf-okta-mapping.md.
+confidence: 0.9
+source: catalog/packs/okta.json
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:08:33.427Z

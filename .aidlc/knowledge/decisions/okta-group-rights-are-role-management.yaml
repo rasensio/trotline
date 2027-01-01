@@ -1,0 +1,11 @@
+id: okta-group-rights-are-role-management
+type: decision
+name: Admin rights of an Okta group are Role Management
+description: group.privilege.grant and .revoke become OCSF class 3008 with the role reported as
+  missing. The project has no types for group management (3006), and as API Activity a search for
+  role changes would not find them.
+confidence: 0.9
+source: .aidlc/state/20261227-okta-source/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:47:05.325Z

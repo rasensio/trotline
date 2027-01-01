@@ -1,0 +1,4 @@
+from: okta-normalizer
+to: normalizer-interface
+type: depends-on
+lastVerified: 2027-01-01T19:08:33.783Z

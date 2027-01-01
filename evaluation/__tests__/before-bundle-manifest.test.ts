@@ -25,11 +25,12 @@ const frozen = JSON.parse(readFileSync("evaluation/before-bundle-manifest/answer
 const bundles = [...new Set(frozen.map(({ bundle }) => bundle))];
 const digest = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 32);
 
-/** The source that came with the manifest has an entry in every list of sources. Nothing else may differ. */
-function withoutNewSource(tool: string, text: string): string {
+/** The sources that came since then. Each has an entry in every list of sources. Nothing else may differ. */
+const NEW_SOURCES = ["ocsf", "okta"];
+function withoutNewSources(tool: string, text: string): string {
   if (tool !== "list_sources") return text;
   const answer = JSON.parse(text) as { sources: { source: string }[] };
-  return JSON.stringify({ ...answer, sources: answer.sources.filter(({ source }) => source !== "ocsf") }, null, 2);
+  return JSON.stringify({ ...answer, sources: answer.sources.filter(({ source }) => !NEW_SOURCES.includes(source)) }, null, 2);
 }
 
 describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-23)", () => {
@@ -45,10 +46,15 @@ describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-2
     await withServer(new LocalBundleBackend(`evidence/${bundle}`), async (ask) => {
       const changed: string[] = [];
       for (const { tool, arguments: args, digest: before } of frozen.filter((q) => q.bundle === bundle)) {
-        const now = digest(withoutNewSource(tool, await ask(tool, args)));
+        const now = digest(withoutNewSources(tool, await ask(tool, args)));
         if (now !== before) changed.push(`${tool} ${JSON.stringify(args)}`);
       }
       expect(changed).toEqual([]);
     });
+  });
+
+  it("are described in the README with the sources that are left out (20261227-okta-source, code-review F14)", () => {
+    const text = readFileSync("evaluation/README.md", "utf-8").replace(/\s+/g, " ");
+    expect(text).toContain(`the sources that came later in \`list_sources\`: ${NEW_SOURCES.map((name) => `\`${name}\``).join(" and ")}.`);
   });
 });

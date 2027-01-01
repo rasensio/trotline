@@ -169,6 +169,10 @@
     {
       "source": "ocsf",
       "state": "absent"
+    },
+    {
+      "source": "okta",
+      "state": "absent"
     }
   ],
   "guidance": [

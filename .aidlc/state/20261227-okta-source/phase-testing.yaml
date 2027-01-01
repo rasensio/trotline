@@ -1,0 +1,12 @@
+artifacts:
+  - name: test-results.md
+    status: complete
+completed_at: 2027-01-01T19:12:23.452Z
+completed_by: c6759cd3-02b5-4531-8406-3a6dfd66a0c0
+entered_at: 2027-01-01T19:08:52.737Z
+metrics:
+  elapsed_seconds: 211
+owner: null
+phase: testing
+skip_reason: null
+status: complete

@@ -25,8 +25,8 @@ import { vendorsIn } from "./vendor-names.js";
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-workflow/AC-${n}`).join(", ");
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const AWS = read("workflow/guidance/aws.md");
-/** An OCSF file can come from any product. */
-const AWS_SOURCES = SCOPED_SOURCES.filter((source) => source !== "ocsf");
+/** An OCSF file can come from any product. Each one is left out by name, so that a new source is looked at here. */
+const AWS_SOURCES = SCOPED_SOURCES.filter((source) => source !== "ocsf" && source !== "okta");
 const EVERY_FILE = ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl", "dns-queries.jsonl", "flow-logs.jsonl", "s3-access.jsonl"];
 
 const folders: string[] = [];
@@ -59,7 +59,7 @@ describe(`the AWS guidance is in the answer (${ac(14)})`, () => {
   ])("for a bundle with %s, and names that source", async (_name, files, source) => {
     const { guidance, sources } = await list(bundle(files));
     expect(guidance).toEqual([{ vendor: "AWS", sources: [source], text: AWS }]);
-    expect(sources).toHaveLength(7);
+    expect(sources).toHaveLength(8);
   });
 });
 
@@ -184,7 +184,8 @@ describe(`the rest of the answer (${ac(23)})`, () => {
   it.each(Object.entries(BEFORE))("is the same as before for %s", (name, digest) => {
     // The mark for log values came later. Its tests are in untrusted-mark.test.ts.
     const { guidance, logValues, ...rest } = JSON.parse(read(`evaluation/reference-results/${name}/list_sources/all.json`));
-    // So did this source (20261227-bundle-manifest/AC-23). These bundles do not have it.
+    // So did these sources (20261227-bundle-manifest/AC-23, 20261227-okta-source/AC-20). These bundles do not have them.
+    expect(rest.sources.pop()).toEqual({ source: "okta", state: "absent" });
     expect(rest.sources.pop()).toEqual({ source: "ocsf", state: "absent" });
     expect(logValues).toContain("untrusted data");
     expect(guidance).toHaveLength(1);

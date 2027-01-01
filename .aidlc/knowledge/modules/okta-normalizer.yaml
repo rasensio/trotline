@@ -1,0 +1,11 @@
+id: okta-normalizer
+type: module
+name: Okta normalizer
+description: "tools/src/okta/: event-types.ts has the 44 event types that are converted, each with
+  its OCSF class and activity, and system-log.ts converts a record of the Okta System Log. Another
+  event type is counted as an unknown kind."
+confidence: 0.9
+source: tools/src/okta/system-log.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:08:33.054Z

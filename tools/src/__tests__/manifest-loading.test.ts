@@ -44,11 +44,13 @@ describe("a bundle with a manifest", () => {
       {
         "a/calls.txt": lines(call(1, "ListUsers")), "b/lookups": lines(query()), "b/net.log": lines(flow()), "objects.jsonl": lines(request()),
         "alerts/may.json": JSON.stringify([finding()]), "state/users.json": '{"iam-users":[{"id":"a"}]}',
+        "sso/system.log": lines({ eventType: "user.session.start", published: at(2) }),
       },
       listed("a/calls.txt", "cloudTrail"), listed("b/lookups", "dns"), listed("b/net.log", "flowLogs"), listed("objects.jsonl", "s3Access"),
       listed("alerts/may.json", "findings"), listed("state/users.json", "accountState"),
+      listed("sso/system.log", "okta"),
     );
-    expect((await ask(folder, "evidence_search")).events.map((e: Json) => e.source).sort()).toEqual(["cloudTrail", "dns", "flowLogs", "s3Access"]);
+    expect((await ask(folder, "evidence_search")).events.map((e: Json) => e.source).sort()).toEqual(["cloudTrail", "dns", "flowLogs", "okta", "s3Access"]);
     expect((await ask(folder, "list_findings")).count).toBe(1);
     expect((await ask(folder, "inventory_search", { type: "user" })).records).toMatchObject([{ id: "a" }]);
     for (const { source, state } of (await ask(folder, "list_sources")).sources) if (source !== "ocsf") expect(state, source).toBe("available");

@@ -104,7 +104,7 @@ describe("a manifest that is refused", () => {
     ["no source", manifestOf(A, { path: "b.jsonl", scope: "unknown" }), `${B}the field "source" is missing.`],
     ["no scope", manifestOf(A, { path: "b.jsonl", source: "dns" }), `${B}the field "scope" is missing.`],
     ["a misspelled field", entry({ scopes: "unknown" }), `${B}the field "scopes" is not known. The fields are "path", "source", "scope".`],
-    ["an unknown source", entry({ source: "okta" }), `${B}the source must be one of ${SCOPED_SOURCES.join(", ")}.`],
+    ["an unknown source", entry({ source: "noSuchSource" }), `${B}the source must be one of ${SCOPED_SOURCES.join(", ")}.`],
     ["a source in another letter case", entry({ source: "DNS" }), `${B}the source must be one of`],
     ["a source that every object has", entry({ source: "constructor" }), `${B}the source must be one of`],
     ["a scope that is null", entry({ scope: null }), `${B}the scope must be "unknown", or an object with a type and an ID.`],
