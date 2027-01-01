@@ -108,6 +108,7 @@
 **Decided:** a list of recorded calls confirms a name, as for `bedrock:Converse`. A sentence such as "calls to DeleteCluster generate entries" does not, so `route53domains:RegisterDomain` and four others are not confirmed. To switch, change these rows and the numbers in `catalog/aws-event-names.md`.
 **Type:** interpretation
 **Why:** the line between the two is thin, and the check in T3 asked for one rule. No name in the pack depends on it, so every lookup stays the same.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 14. Session ends after implementation — phase-end-turn
 
@@ -140,6 +141,7 @@
 **Decided:** none was written, and `deployment-record.md` says so. To switch, write one from `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog post files, and no earlier release wrote one.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 18. Two names of STS count as right — sts-table
 
@@ -148,6 +150,7 @@
 **Decided:** `sts:GetFederationToken` and `sts:GetSessionToken` went from not confirmed to right. To switch, change these two rows and the numbers in the record.
 **Type:** interpretation
 **Why:** AWS has a table of how CloudTrail records each of these calls. That is a list of recorded calls, and entry 13 says that such a list confirms a name. The names in the pack do not change, so every lookup stays the same.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 19. Session ends at the release boundary — release-boundary
 
