@@ -1,0 +1,11 @@
+id: event-name-wrong-only-when-not-described
+type: decision
+name: An event name is wrong only when no AWS page describes it as recorded
+description: Identity Center records the public API under identitystore and the console under
+  sso-directory, and AWS documents both. So a name is not replaced because the public API has
+  another one.
+confidence: 0.9
+source: .aidlc/state/20261229-correct-aws-event-names/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:13:34.074Z

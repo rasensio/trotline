@@ -2,7 +2,7 @@
  * What `catalog_lookup` answers. An MCP client asks.
  *
  * The expected answers come from ttc.json and attack.json, from the stored copy of the events that
- * ttc.json had before they moved to the AWS pack, and from a table written by hand. None comes from
+ * ttc.json had before they moved to the AWS pack, and from tables written by hand. None comes from
  * the code that makes the answers, or from the pack.
  *
  * The last group gives it input that is hostile or malformed.
@@ -13,7 +13,9 @@
  *   20261227-attack-catalog/AC-14, 20261227-attack-catalog/AC-15, 20261227-attack-catalog/AC-16,
  *   20261227-attack-catalog/AC-17, 20261227-attack-catalog/AC-24,
  *   20261227-mapping-packs/AC-7, 20261227-mapping-packs/AC-8, 20261227-mapping-packs/AC-9,
- *   20261227-mapping-packs/AC-10, 20261227-mapping-packs/AC-11, 20261227-mapping-packs/AC-17, 20261227-mapping-packs/AC-18
+ *   20261227-mapping-packs/AC-10, 20261227-mapping-packs/AC-11, 20261227-mapping-packs/AC-17, 20261227-mapping-packs/AC-18,
+ *   20261229-correct-aws-event-names/AC-2, 20261229-correct-aws-event-names/AC-8,
+ *   20261229-correct-aws-event-names/AC-9
  */
 
 import { fileURLToPath } from "node:url";
@@ -22,6 +24,7 @@ import type { AttackData, AttackTechniqueAnswer, Catalog, EventAnswer, TacticAns
 import { connect } from "../../../evaluation/reference-results.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { withServer } from "./ask.js";
+import { CORRECTED, correctedName } from "./corrected-events.js";
 import { read } from "./imports.js";
 
 // The stored events are those of the AWS pack. Another pack may link more (code-review F5).
@@ -32,9 +35,11 @@ const ac = (...numbers: number[]) => numbers.map((n) => `20261227-attack-catalog
 
 const packs = (...numbers: number[]) => numbers.map((n) => `20261227-mapping-packs/AC-${n}`).join(", ");
 
+const names = (...numbers: number[]) => numbers.map((n) => `20261229-correct-aws-event-names/AC-${n}`).join(", ");
+
 type Entry = Technique & { cloudtrailEvents: string[] };
 const eventsBefore = JSON.parse(read("tools/src/__tests__/fixtures/ttc-events.json")) as Record<string, string[]>;
-const aws: Entry[] = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques.map((t) => ({ ...t, cloudtrailEvents: eventsBefore[t.id] }));
+const aws: Entry[] = (JSON.parse(read("catalog/ttc.json")) as Catalog).techniques.map((t) => ({ ...t, cloudtrailEvents: eventsBefore[t.id].map(correctedName) }));
 const attack = JSON.parse(read("catalog/attack.json")) as AttackData;
 
 /** The AWS entries whose ID ATT&CK replaced. Written by hand, from the replacements in the official data. */
@@ -181,9 +186,9 @@ describe("a lookup by technique ID", () => {
 });
 
 describe("a lookup by event", () => {
-  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)}, ${packs(8, 10, 17)})`, async () => {
+  it(`gives the linked techniques in their order, and no revoked ID (${ac(15, 24)}, ${packs(8, 10, 17)}, ${names(2, 8)})`, async () => {
     const events = [...new Set(aws.flatMap(({ cloudtrailEvents }) => cloudtrailEvents))];
-    expect(events).toHaveLength(130);
+    expect(events).toHaveLength(129);
     const answers = await lookUp<EventAnswer>(events.map((event) => ({ event })));
     answers.forEach(({ techniques, ...rest }, i) => {
       expect(rest, events[i]).toEqual({ query: { event: events[i] } });
@@ -193,7 +198,36 @@ describe("a lookup by event", () => {
     });
   });
 
-  it("does not depend on letter case or blanks", async () => {
+  // signin:SwitchRole is left out, because a corrected link joins it. The test below has both of its techniques.
+  it("gives for each event whose name was not corrected the techniques it gave before (20261229-correct-aws-event-names/AC-8)", async () => {
+    const skipped = new Set([...Object.keys(CORRECTED), ...Object.values(CORRECTED)]);
+    const events = [...new Set(Object.values(eventsBefore).flat())].filter((event) => !skipped.has(event));
+    expect(events).toHaveLength(120);
+    const answers = await lookUp<EventAnswer>(events.map((event) => ({ event })));
+    answers.forEach(({ techniques }, i) => {
+      const ids = Object.keys(eventsBefore).filter((id) => eventsBefore[id].includes(events[i]));
+      expect(techniques.map(({ id }) => id), events[i]).toEqual(ids.map((id) => REPLACED[id] ?? id));
+    });
+  });
+
+  it.each(Object.entries(CORRECTED))(`gives for the corrected name of %s what the old one gave, and nothing for the old one (${names(2)})`, async (old, event) => {
+    const [now, before] = await lookUp<EventAnswer>([{ event }, { event: old }]);
+    const ids = Object.keys(eventsBefore).filter((id) => eventsBefore[id].includes(old));
+    expect(ids).not.toEqual([]);
+    for (const id of ids) {
+      const technique = now.techniques.find((one) => one.id === (REPLACED[id] ?? id));
+      expectEntry(technique, aws.find((entry) => entry.id === id)!);
+    }
+    expect(before).toEqual({ query: { event: old }, techniques: [], noMapping: NO_MAPPING });
+  });
+
+  it(`gives the expected techniques for a deleted log group and for a change of role (${names(2, 8)})`, async () => {
+    const [logGroup, role] = await lookUp<EventAnswer>([{ event: "logs:DeleteLogGroup" }, { event: "signin:SwitchRole" }]);
+    expect(logGroup.techniques).toMatchObject([{ id: "T1685.002", idChanged: expect.stringContaining("T1562.008 was revoked") }]);
+    expect(role.techniques.map(({ id }) => id)).toEqual(["T1199.A002", "T1538"]);
+  });
+
+  it("does not depend on letter case or blanks (20261229-correct-aws-event-names/AC-9)", async () => {
     const [exact, written] = await lookUp<EventAnswer>([{ event: "cloudtrail:StopLogging" }, { event: " CloudTrail:stoplogging " }]);
     expect(written.techniques).toEqual(exact.techniques);
   });

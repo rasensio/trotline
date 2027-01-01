@@ -159,6 +159,11 @@ function* prefixedTokens(text: string): Iterable<Span> {
   for (const span of lastGroup(text, token)) yield withoutLastDots(text, span);
 }
 
+const URL_SIGNATURE = "xamzsignature";
+const URL_SECURITY_TOKEN = "amzsecuritytoken";
+/** The fields of a presigned URL that give access, as `fields` writes them. */
+export const PRESIGNED_URL_FIELDS: readonly string[] = [URL_SIGNATURE, URL_SECURITY_TOKEN];
+
 export const SECRET_KINDS: readonly SecretKind[] = [
   { name: "private key", find: privateKeys },
   {
@@ -168,10 +173,10 @@ export const SECRET_KINDS: readonly SecretKind[] = [
   },
   {
     name: "AWS session token",
-    fields: ["sessiontoken", "amzsecuritytoken"],
+    fields: ["sessiontoken", URL_SECURITY_TOKEN],
     find: (text) => lastGroup(text, /session[_-]?token[^\w/+[]{1,10}([\w/+=-]{40,})/gi),
   },
-  { name: "presigned URL signature", fields: ["xamzsignature"], find: oldUrlSignatures },
+  { name: "presigned URL signature", fields: [URL_SIGNATURE], find: oldUrlSignatures },
   { name: "authorization", find: authorizations },
   { name: "password in a URL", find: urlPasswords },
   { name: "password or secret", fields: ["password", "passwd", "clientsecret", "secretstring", "privatekey"] },

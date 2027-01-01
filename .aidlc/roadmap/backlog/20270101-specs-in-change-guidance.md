@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-01 }
 requirements: []
 milestone: none
+run: autopilot
+priority: 35
 ---
 # Name the specs in the guidance on changing a feature
 
