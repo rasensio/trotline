@@ -1,12 +1,12 @@
 artifacts:
   - name: code-complete.md
-    status: not-started
-completed_at: null
-completed_by: null
+    status: complete
+completed_at: 2027-01-01T19:56:04.310Z
+completed_by: c59d64b9-550c-496f-b0ab-069f39912d37
 entered_at: 2027-01-01T19:53:21.323Z
 metrics:
-  elapsed_seconds: 0
+  elapsed_seconds: 163
 owner: null
 phase: implementation
 skip_reason: null
-status: in-progress
+status: complete
