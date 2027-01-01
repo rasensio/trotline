@@ -108,12 +108,12 @@ See `code-review.md` for the findings.
 
 ## Checks
 
-- **Full suite:** 4,651 tests passed in 120 files, on macOS with Node.js 24.
+- **Full suite:** 4,651 tests passed in 120 files, on macOS with Node.js 24, before the review. After it, 4,652 in 121 files.
 - **Build and type check:** pass.
 
 ## Not checked
 
-- **Linux and Node.js 22.** "Build and test" on the pull request will show both, and how long the new test takes there.
+- **The runner of GitHub.** Linux with Node.js 22 was run in Docker later, see `test-results.md`. "Build and test" on the pull request will show how long the new test takes on GitHub.
 
 ## Noticed and not changed
 

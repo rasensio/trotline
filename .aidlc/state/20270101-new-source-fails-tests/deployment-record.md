@@ -9,7 +9,7 @@
 - **Test of the Docker build:** `tools/src/__tests__/docker-build.test.ts` fails when a compiled file imports one that the build stage of the `Dockerfile` does not copy.
 - **New document:** `docs/adding-a-source.md` lists the three test files that still fail for a new source, with what to do for each.
 - **Corrected text:** `README.md`, `docs/ocsf-okta-mapping.md`, `evaluation/README.md`, `AGENTS.md`, the comment in `vitest.config.ts` and one comment in `tools/src/backends/sources.ts`.
-- **Knowledge entries:** two new ones record why the tests name their sources and why the list is checked in a copy.
+- **Knowledge entries:** two new ones record why the tests name their sources and why the list is checked in a copy. Two existing ones, `test-run-limits` and `whole-run-test-limit`, now allow a test a longer limit of its own.
 
 The tool does not change. No stored or frozen answer changes, so no answer needs approval. There is no new dependency, version number, package or published image, so nothing is deployed.
 
@@ -30,6 +30,7 @@ Whatever runs this instance does these, not the review session.
 
 - **`npm test` takes longer.** The new test runs 44 test files twice more. On Linux with four processors, three runs took 68 to 113 seconds, and 41 to 64 without it. The limit is seven minutes.
 - **Tests that compare processor times can be disturbed.** An earlier version of the new test probably made one fail in two of five runs. With less work at a time, 11 of 11 runs pass, see `test-results.md`. If "Build and test" fails only with "processor time in ms", look at this first.
+- **The new test has a limit of its own.** Its programs run with a low priority and have four minutes together. The longest whole run so far took 113 seconds, so they needed less than half of that. If "Build and test" fails with "Stopped at the time limit", either the machine was very busy or a program hangs; the output in the message shows which program it was.
 - **A new source of AWS is no longer brought up by a failing test.** The document says what to add to the AWS guidance. See entry 7 in `unattended-stops.md`.
 - **A stopped test run can leave copies** in the temporary folder of the system. They hold the files that git has and new ones that it does not ignore, but no `.env` file and no new file under `evidence/`.
 
@@ -58,7 +59,7 @@ There is nothing else to monitor.
 ## Docs
 
 - **Touched by the tasks:** `docs/adding-a-source.md` (new), `docs/ocsf-okta-mapping.md`, `README.md` and `evaluation/README.md`.
-- **Touched in review:** `docs/adding-a-source.md` says what else a source of AWS needs and which test files the check runs. `AGENTS.md` says that a test may have a longer limit. `evaluation/README.md` now also names a change to the list of sources as a reason to run `npm run reference:update`. Before, it contradicted the new document.
+- **Touched in review:** `docs/adding-a-source.md` says what else a source of AWS needs which test files the check runs, and that new files under `evidence/` have to be added to git first. `AGENTS.md` says that a test may have a longer limit. `evaluation/README.md` now also names a change to the list of sources as a reason to run `npm run reference:update`. Before, it contradicted the new document.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

@@ -121,7 +121,7 @@ None is project-wide: no dependency or service is added, and one commit undoes t
 
 - **Security:** no product code, sign-in, credential, connection or infrastructure changes, so no security confirmation is needed. The copies leave out `.env` files. The programs are started with a list of arguments and no shell.
 - **Data safety:** the source is registered only in temporary copies.
-- **Compatibility:** only Node.js functions copy and edit files, so macOS and Linux give the same result.
+- **Compatibility:** only Node.js functions copy and edit files. The list of files comes from `git`, and the programs start through `nice`; macOS and Linux have both. So both give the same result.
 - **Accessibility:** the document is text and a table with headings. Nothing depends on colour or an image.
 
 ## Risks
