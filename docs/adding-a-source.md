@@ -18,8 +18,11 @@ No test file has to change.
 If a test in another file fails, it has found a fault in the source, or it depends on the list of sources.
 In the second case, correct the test, or add its file to this table.
 `tools/src/__tests__/new-source.test.ts` registers a made-up source in a copy and compares the tests that
-fail there with this table.
+fail there with this table. It runs only the test files that name the list of sources or import
+`sources.ts`.
 
 **No test asks for this:** a source of AWS also belongs in `GUIDES` in
 [guidance.ts](../tools/src/guidance.ts), and in the table of
 [the AWS guidance](../workflow/guidance/aws.md). Without that, the agent gets no advice for it.
+Once it is in `GUIDES`, `tools/src/__tests__/guidance-for-sources.test.ts` fails until `AWS_SOURCES` in that
+test has the name too. After changing `aws.md`, run `npm run reference:update` again.

@@ -2,28 +2,29 @@
  * Registers a made-up source in a copy of the repository. The tests that fail there have to be those that
  * docs/adding-a-source.md lists, and they have to pass once the steps of that document are done.
  *
- * Only the test files that name the list of sources are run. A whole second test run would take too long.
+ * Only the test files that name the list of sources, or import their registration, are run. A whole second test run would take too long.
  *
  * Verifies:
  * 20270101-new-source-fails-tests/AC-3, 20270101-new-source-fails-tests/AC-4
  * 20270101-new-source-fails-tests/AC-5, 20270101-new-source-fails-tests/AC-6
  */
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { cpSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import config from "../../../vitest.config.js";
 import { SCOPED_SOURCES } from "../types.js";
 import { ROOT, read } from "./imports.js";
+import { testFiles } from "./time-limits.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20270101-new-source-fails-tests/AC-${n}`).join(", ");
 const DOCUMENT = "docs/adding-a-source.md";
 const SETUP_LIMIT_MS = 5 * 60_000;
-/** Shorter than the limit of the setup, so that a program that hangs is stopped and its output is shown. */
-const PROGRAM_LIMIT_MS = 4 * 60_000;
+/** For all programs together. Shorter than the limit of the setup, so that one that hangs is stopped and its output is shown. */
+const PROGRAMS_LIMIT_MS = 4 * 60_000;
 
 /** Random, so that no file of the repository can name it. */
 const NAME = `madeUp${randomUUID().slice(0, 8)}`;
@@ -35,23 +36,30 @@ const listed = read(DOCUMENT)
   .split("\n")
   .slice(2)
   .map((row) => /^\| `([^`]+)` \|/.exec(row)?.[1]);
-const chosen = globSync(config.test!.include!, { cwd: ROOT })
-  .filter((file) => basename(file) !== "new-source.test.ts" && /SCOPED_SOURCES|list_sources|reference-results/.test(read(file)))
-  .sort();
+// Loaded by path: the Docker build compiles this file without the Vitest configuration.
+const { default: config } = await import(pathToFileURL(join(ROOT, "vitest.config.ts")).href);
+const chosen = testFiles(config.test.include)
+  .filter((file) => basename(file) !== "new-source.test.ts" && /SCOPED_SOURCES|list_sources|reference-results|backends\/sources\.js/.test(read(file)));
 
 const temporary = realpathSync(mkdtempSync(join(tmpdir(), "new-source-")));
 afterAll(() => rmSync(temporary, { recursive: true, force: true }));
 
 // --- The copies ---------------------------------------------------------------------------------------
 
-const NOT_COPIED = [".git", ".claude", "node_modules", "dist", "coverage"];
+const NOT_COPIED = [".claude", "node_modules", "dist", "coverage"];
+const git = (...args: string[]) => execFileSync("git", ["ls-files", "-z", ...args], { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
+/**
+ * The files that git has, and new ones that it does not ignore: a source that somebody is adding needs its
+ * own. Under evidence/ only those that git has, because a folder there can be a real case.
+ */
+const filesToCopy = () =>
+  [...new Set([...git("--cached"), ...git("--others", "--exclude-standard", "--", ".", ":!evidence")])].filter(
+    (path) => !NOT_COPIED.includes(path.split("/")[0]) && !/^\.env(\.|$)/.test(basename(path)) && existsSync(join(ROOT, path)),
+  );
 function copyRepository(name: string): string {
   const copy = join(temporary, name);
   mkdirSync(copy);
-  for (const entry of readdirSync(ROOT)) {
-    if (NOT_COPIED.includes(entry)) continue;
-    cpSync(join(ROOT, entry), join(copy, entry), { recursive: true, filter: (path) => !/^\.env(\.|$)/.test(basename(path)) });
-  }
+  for (const path of filesToCopy()) cpSync(join(ROOT, path), join(copy, path), { recursive: true });
   symlinkSync(join(ROOT, "node_modules"), join(copy, "node_modules"));
   return copy;
 }
@@ -100,16 +108,25 @@ interface Finished {
   output: string;
 }
 
+/** When the programs have to be finished. The setup sets it. */
+let stopAt = 0;
+
 /** Does not block, so that both copies are tested at the same time. */
 function run(copy: string, program: string, ...args: string[]): Promise<Finished> {
   // Vitest tells its own processes apart by these. An inner run has to start without them.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("VITEST")));
   return new Promise((resolve, reject) => {
-    const child = spawn(program, args, { cwd: copy, env, stdio: ["ignore", "pipe", "pipe"], timeout: PROGRAM_LIMIT_MS });
+    const child = spawn(program, args, { cwd: copy, env, stdio: ["ignore", "pipe", "pipe"], timeout: Math.max(1, Math.round(stopAt - performance.now())) });
     let output = "";
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text: string) => (output += text));
     child.on("error", reject);
-    child.on("close", (status) => resolve({ status, output }));
+    // A program that it started can keep the output open. tools/run-tests.mjs stops that one at the end of the run.
+    child.on("exit", () => {
+      if (child.killed) setTimeout(() => [child.stdout, child.stderr].forEach((stream) => stream.destroy()), 1_000);
+    });
+    child.on("close", (status) =>
+      child.killed ? reject(new Error(`Stopped at the time limit: ${[program, ...args].join(" ")}\n${output}`)) : resolve({ status, output }),
+    );
   });
 }
 
@@ -145,6 +162,7 @@ describe("a made-up source that is registered and has nothing else", () => {
   let done: Tested;
 
   beforeAll(async () => {
+    stopAt = performance.now() + PROGRAMS_LIMIT_MS;
     const [first, second] = ["registered", "done"].map(copyRepository);
     for (const copy of [first, second]) register(copy);
     [types, steps] = await Promise.all([run(first, process.execPath, "node_modules/typescript/bin/tsc", "--noEmit"), doTheSteps(second)]);

@@ -77,7 +77,7 @@ const expectNoNumber = (entry: Json) => {
 const account = (id: string) => ({ type: "account", id });
 /** The sources that the bundles below hold. */
 type Held = "cloudTrail" | "findings" | "dns" | "flowLogs" | "s3Access" | "accountState";
-const TABLE: Record<string, { known: Json; sources: [Held, number, string | null, string | null, "known" | "unknown"][] }> = {
+const TABLE: Record<string, { known: Json; sources: [ScopedSource, number, string | null, string | null, "known" | "unknown"][] }> = {
   "sample-incident": {
     known: account("111122223333"),
     sources: [

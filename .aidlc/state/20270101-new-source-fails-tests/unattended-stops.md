@@ -47,7 +47,7 @@
 
 **Source:** `requirements.md`, "Running time" and "Risks"
 **Instruction:** "A check that needs a whole second test run is not part of it." and "The design chooses a check that compares the list with the tests that really fail."
-**Decided:** `npm test` runs the 40 test files that name the list of sources twice more, in temporary copies. All test files are run there only once, by hand, in T5.
+**Decided:** `npm test` runs the test files that name the list of sources (40, and 44 since code-review F4) twice more, in temporary copies. All test files are run there only once, by hand, in T5.
 **Type:** interpretation
 **Why:** the requirements rule out a whole second run and leave the choice of the check open. It about doubles the processor time of `npm test`, which took 21 seconds without it. To switch, delete `new-source.test.ts`: the document and the changed tests work without it.
 **Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
@@ -116,3 +116,4 @@
 **Decided:** `evaluation/README.md` also names a change to the list of sources as a reason to run `npm run reference:update`.
 **Type:** interpretation
 **Why:** the sentence said "only after" four other changes, which contradicted the step in `docs/adding-a-source.md`. To switch, remove the added words.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)

@@ -57,7 +57,7 @@ AC-10: git diff from 9e0a5c2 is empty for evidence/, evaluation/reference-result
 
 ## Noted, not changed
 
-- If `npm test` is stopped at its limit or by hand, `new-source.test.ts` cannot remove its copies. They stay in the temporary folder of the system. They hold no `.env` file.
+- If `npm test` is stopped at its limit or by hand, `new-source.test.ts` cannot remove its copies. They stay in the temporary folder of the system. They hold the files that git has and new ones that it does not ignore, but no `.env` file and no new file under `evidence/`. (Corrected in review. When this was tested, the copies also held files that git ignores.)
 - The sentence in `evaluation/README.md` about when to run `npm run reference:update` did not name a new source. No criterion covers it. The review phase corrected it.
 
 ## System diagram

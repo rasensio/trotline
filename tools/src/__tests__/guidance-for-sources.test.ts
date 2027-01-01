@@ -27,6 +27,8 @@ const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const AWS = read("workflow/guidance/aws.md");
 /** The sources that only AWS writes, in the order of the answer. An OCSF file can come from any product. */
 const AWS_SOURCES: ScopedSource[] = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"];
+/** The sources that the two bundles of the repository hold. A source of AWS that is added later is not one of them. */
+const HELD_SOURCES: ScopedSource[] = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"];
 const EVERY_FILE = ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl", "dns-queries.jsonl", "flow-logs.jsonl", "s3-access.jsonl"];
 
 const folders: string[] = [];
@@ -52,7 +54,7 @@ describe(`the AWS guidance is in the answer (${ac(14)})`, () => {
   it.each(["sample-incident", "demo-incident"])("once, whole and unchanged, for %s", async (name) => {
     const text = await textOf(new LocalBundleBackend(join(ROOT, "evidence", name)));
     const { guidance, hiddenSecrets } = JSON.parse(text);
-    expect(guidance).toEqual([{ vendor: "AWS", sources: AWS_SOURCES, text: AWS }]);
+    expect(guidance).toEqual([{ vendor: "AWS", sources: HELD_SOURCES, text: AWS }]);
     expect(hiddenSecrets).toBeUndefined();
     expect(text.split("Advice for AWS sources")).toHaveLength(2);
   });
@@ -188,10 +190,10 @@ describe(`the rest of the answer (${ac(23)})`, () => {
   it.each(Object.entries(BEFORE))("is the same as before for %s", (name, digest) => {
     // The mark for log values came later. Its tests are in untrusted-mark.test.ts.
     const { guidance, logValues, ...rest } = JSON.parse(read(`evaluation/reference-results/${name}/list_sources/all.json`));
-    // So did every source that is not of AWS (20261227-bundle-manifest/AC-23, 20261227-okta-source/AC-20). These bundles have none of them.
-    const isOfAws = ({ source }: Json) => AWS_SOURCES.includes(source);
-    for (const entry of rest.sources.filter((entry: Json) => !isOfAws(entry))) expect(entry).toEqual({ source: entry.source, state: "absent" });
-    rest.sources = rest.sources.filter(isOfAws);
+    // So did every source that these bundles do not hold (20261227-bundle-manifest/AC-23, 20261227-okta-source/AC-20).
+    const isHeld = ({ source }: Json) => HELD_SOURCES.includes(source);
+    for (const entry of rest.sources.filter((entry: Json) => !isHeld(entry))) expect(entry).toEqual({ source: entry.source, state: "absent" });
+    rest.sources = rest.sources.filter(isHeld);
     expect(logValues).toContain("untrusted data");
     expect(guidance).toHaveLength(1);
     expect(createHash("sha256").update(`${JSON.stringify(rest, null, 2)}\n`).digest("hex")).toBe(digest);

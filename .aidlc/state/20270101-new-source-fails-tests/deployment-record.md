@@ -6,8 +6,9 @@
 
 - **Tests:** six test files no longer fail only because one more source is registered. They name the sources they are about, or take the list from `SCOPED_SOURCES`.
 - **New test:** `tools/src/__tests__/new-source.test.ts` registers a made-up source in two temporary copies of the repository. It compares the tests that fail there with the list in the document, then does the steps and expects the tests to pass.
+- **Test of the Docker build:** `tools/src/__tests__/docker-build.test.ts` fails when a compiled file imports one that the build stage of the `Dockerfile` does not copy.
 - **New document:** `docs/adding-a-source.md` lists the three test files that still fail for a new source, with what to do for each.
-- **Corrected text:** `README.md`, `docs/ocsf-okta-mapping.md`, `evaluation/README.md` and one comment in `tools/src/backends/sources.ts`.
+- **Corrected text:** `README.md`, `docs/ocsf-okta-mapping.md`, `evaluation/README.md`, `AGENTS.md`, the comment in `vitest.config.ts` and one comment in `tools/src/backends/sources.ts`.
 - **Knowledge entries:** two new ones record why the tests name their sources and why the list is checked in a copy.
 
 The tool does not change. No stored or frozen answer changes, so no answer needs approval. There is no new dependency, version number, package or published image, so nothing is deployed.
@@ -27,9 +28,9 @@ Whatever runs this instance does these, not the review session.
 
 ### Known after the release
 
-- **`npm test` takes longer.** The new test runs about 40 test files twice more. The last full run took 36 seconds on macOS and 41 seconds on Linux in Docker. The limit is seven minutes.
+- **`npm test` takes longer.** The new test runs 44 test files twice more. The last full run took 36 seconds on macOS and 41 seconds on Linux in Docker. The limit is seven minutes.
 - **A new source of AWS is no longer brought up by a failing test.** The document says what to add to the AWS guidance. See entry 7 in `unattended-stops.md`.
-- **A stopped test run can leave copies** in the temporary folder of the system. They hold no `.env` file.
+- **A stopped test run can leave copies** in the temporary folder of the system. They hold the files that git has and new ones that it does not ignore, but no `.env` file and no new file under `evidence/`.
 
 ## Rollback
 
@@ -48,6 +49,7 @@ There is nothing else to monitor.
 |---|---|
 | Build, type check and tests, macOS, Node.js 24 | pass, 4,651 tests, `test-results.md` |
 | Type check and tests, Linux, Node.js 22 | pass in Docker, 4,650 tests and 1 skipped (macOS only), `test-results.md` |
+| Docker image | the build stage builds on macOS with Docker, after code-review F2. "Build and test" does not build it |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports no known vulnerabilities, `test-results.md` |
 | Code review, security included | see `code-review.md` |
 | Deferred tasks | none in `tasks.md` |
@@ -55,7 +57,7 @@ There is nothing else to monitor.
 ## Docs
 
 - **Touched by the tasks:** `docs/adding-a-source.md` (new), `docs/ocsf-okta-mapping.md`, `README.md` and `evaluation/README.md`.
-- **Touched in review:** `evaluation/README.md` now also names a change to the list of sources as a reason to run `npm run reference:update`. Before, it contradicted the new document.
+- **Touched in review:** `docs/adding-a-source.md` says what else a source of AWS needs and which test files the check runs. `AGENTS.md` says that a test may have a longer limit. `evaluation/README.md` now also names a change to the list of sources as a reason to run `npm run reference:update`. Before, it contradicted the new document.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

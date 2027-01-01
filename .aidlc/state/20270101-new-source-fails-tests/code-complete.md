@@ -1,6 +1,6 @@
 # Code complete: let a new source be added without failing tests about older changes
 
-Registering a made-up source now fails nine tests in three files, and each asks for something its author has to update. Before, 27 tests in eight files failed. `docs/adding-a-source.md` lists the three files, and a new test keeps that list correct.
+Registering a made-up source now fails nine tests in three files, and each asks for something its author has to update. Before, 27 tests in eight files failed. `docs/adding-a-source.md` lists the three files, and a new test compares that list with the test files that name the list of sources or import its registration.
 
 ## What was built
 
@@ -93,6 +93,16 @@ All are far below the limit of seven minutes. They are longer than in the design
 
 - **The steps are done for every source that lacks them**, not only for the made-up one. See entry 9 in `unattended-stops.md`.
 - **A program in the new test may take four minutes.** The design names only the five minutes for the whole setup.
+
+## Changed in review
+
+See `code-review.md` for the findings.
+
+- **Docker image (F2):** the new test stopped the image from building. It now loads `vitest.config.ts` by its path, and `docker-build.test.ts` finds such an import.
+- **Copies (F1):** only files that git has, or new ones that it does not ignore. Under `evidence/`, only those that git has.
+- **Sources of AWS (F3):** the sources that the bundles hold have a list of their own, so adding a source of AWS does not change the old digest.
+- **Chosen test files (F4):** 44 in place of 40.
+- **Programs that hang (F5):** all programs share one limit of four minutes, and the output of a stopped one is shown.
 
 ## Checks
 

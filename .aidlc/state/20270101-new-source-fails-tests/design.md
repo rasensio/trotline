@@ -65,7 +65,7 @@ It is linked from `docs/ocsf-okta-mapping.md`, from the list of documents in `RE
 
 `tools/src/__tests__/new-source.test.ts` is new.
 
-1. **Copy.** It copies the repository into two temporary folders. It leaves out `.git`, `.claude`, `node_modules`, `dist`, `coverage` and every `.env` file, and links `node_modules`. `.github` and `.aidlc` are needed: two tests read them.
+1. **Copy.** It copies the repository into two temporary folders. It takes the files that git has and new ones that it does not ignore, but under `evidence/` only those that git has. It leaves out `.claude` and every `.env` file, and links `node_modules`. (Changed in review, code-review F1.) `.github` and `.aidlc` are needed: two tests read them.
 2. **Register.** It adds the made-up source to `types.ts` and `sources.ts` in both copies, with no fixed files and the format of `ocsf`. The name gets a random ending when the test runs, so it is in no file. If the place for it is not found, the test fails.
 3. **Steps.** In the second copy it also adds the name to the two documents and runs `npm run reference:update`.
 4. **Run.** It runs the chosen test files in both copies at the same time, each with two workers and `--cache=false`, so that nothing is written through the link. In the first copy it also runs the type check.
@@ -76,7 +76,7 @@ It is linked from `docs/ocsf-okta-mapping.md`, from the list of documents in `RE
 | Registered only | The files that fail are exactly those of the table in the document. The type check passes |
 | Registered, and the steps done | Every chosen test passes. The steps changed only the two documents and the two stored answers |
 
-**Which test files are chosen:** those whose text has `SCOPED_SOURCES`, `list_sources` or `reference-results`, without the new test itself. That was 40 of them on 2027-01-01. The test also expects each file of the table to be among them, so a wrong entry cannot be missed.
+**Which test files are chosen:** those whose text has `SCOPED_SOURCES`, `list_sources`, `reference-results` or `backends/sources.js`, without the new test itself. That was 44 of them on 2027-01-01, and 40 before code-review F4 added the last one. The test also expects each file of the table to be among them, so a wrong entry cannot be missed.
 
 The programs are started without blocking, and their output is shown when a result is not as expected. The setup gets a limit of five minutes: a test may have a longer limit than the common two minutes, but no shorter one. Both folders are removed at the end.
 
