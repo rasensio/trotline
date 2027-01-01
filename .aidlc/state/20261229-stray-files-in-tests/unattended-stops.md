@@ -15,6 +15,7 @@
 **Decided:** AC-3 covers `evaluation/reference-results/` and the folders inside it.
 **Type:** interpretation
 **Why:** the test lists subfolders, and a trial showed that it fails with the file there too. The same filter covers both, so the scope does not grow. To switch, limit AC-3 to the top folder.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 3. The phase ends here — phase-end-turn
 

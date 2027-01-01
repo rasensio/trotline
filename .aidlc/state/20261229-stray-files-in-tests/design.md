@@ -60,13 +60,13 @@ On 2027-01-01, in a copy of this branch outside the repository, with the functio
 | also `.hidden` there instead | the same three fail |
 | also `other.md` there instead | the same three fail |
 
-Implementation repeats this in a copy, because the new test checks the function and not that each of the three tests uses it.
+Implementation repeats this in a copy, because the new test checks the function and not that each of the three tests uses it. Since the review, the test of the reference results checks that itself (decision 3).
 
 ## Decisions
 
 1. **Skip one exact name.** Skipping all hidden files, or keeping only known endings, is as short. Both would hide files that the tests must report (AC-4).
 2. **One shared function, not the same condition three times.** Three conditions would need no new file, but nothing could test them without putting files into the real folders, which the requirements rule out.
-3. **The trial with real files stays a manual check.** An automatic one would have to copy the project and start the three test files again inside a test. That is slow for a fault that only costs a maintainer a moment.
+3. **For two of the tests, the trial with real files stays a manual check.** `workflow-safeguards.test.ts` and `generated-prompts.test.ts` list fixed folders of the repository, so an automatic check would have to copy the project and start them again inside a test. That is slow for a fault that only costs a maintainer a moment. The test of the reference results already compares a temporary folder, so it puts a `.DS_Store` there itself (changed in review, F2).
 
 None is project-wide: no dependency or service is added, and one commit undoes them.
 

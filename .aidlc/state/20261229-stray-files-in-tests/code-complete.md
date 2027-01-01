@@ -26,7 +26,7 @@ Run on 2027-01-01 in a copy of this branch outside the repository, with the fini
 ## What to know when reviewing
 
 - **Three existing tests were changed.** Each only filters the list it makes. What they expect is the same.
-- **No automatic test shows that the three tests use the filter.** The design chose this; the trial above shows it.
+- **Two of the three tests have no automatic check that they use the filter.** They list fixed folders of the repository, and no test may put a file there; the trial above shows it. The test of the reference results checks it itself since the review (`code-review.md.review.md`, F2).
 
 ## Differences from the design
 

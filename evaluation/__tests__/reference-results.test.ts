@@ -405,12 +405,14 @@ describe("answers", () => {
 });
 
 describe("update command", () => {
-  // 20261227-aws-reference-results/AC-11
-  it("writes the same files again and removes leftover ones", async () => {
+  // 20261227-aws-reference-results/AC-11, code-review F2 of 20261229-stray-files-in-tests
+  it("writes the same files again and removes leftover ones (20261229-stray-files-in-tests/AC-3)", async () => {
     const folder = mkdtempSync(join(tmpdir(), "trotline-reference-"));
     try {
       await updateReferenceResults(folder);
       writeFileSync(join(folder, "demo-incident/dns_search/leftover.json"), "{}\n");
+      // The Mac file browser can leave this file. The comparison below must skip it.
+      for (const stray of [".DS_Store", "demo-incident/.DS_Store"]) writeFileSync(join(folder, stray), "");
       await updateReferenceResults(folder);
       expect(filesIn(folder)).toEqual(filesIn(RESULTS_DIR));
     } finally {

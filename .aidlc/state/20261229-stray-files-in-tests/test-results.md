@@ -6,10 +6,10 @@ The criteria are tested, on macOS and Linux, and no bug was found. No code chang
 
 | Criteria | What checks them |
 |---|---|
-| AC-1, AC-2, AC-3 | `stray-files.test.ts` for the function; the trials with real files below for the three tests that use it |
+| AC-1, AC-2, AC-3 | `stray-files.test.ts` for the function; the trials with real files below for the three tests that use it; for AC-3 also "writes the same files again and removes leftover ones", since the review |
 | AC-4 | `stray-files.test.ts` for the names that must stay; the trials with other files |
 
-No test was added in this phase. Implementation added the two in `stray-files.test.ts`.
+No test was added in this phase. The review later extended one for AC-3. Implementation added the two in `stray-files.test.ts`.
 
 ## Results
 
@@ -39,6 +39,6 @@ One more run, of the four test files concerned only, added a second adapter (`ad
 
 ## Gaps and limits
 
-- No automatic test shows that the three tests use the filter. The design chose this; the trials show it.
+- Two of the three tests have no automatic check that they use the filter. They are `workflow-safeguards.test.ts` and `generated-prompts.test.ts`; the trials show it. The test of the reference results checks it itself since the review (`code-review.md.review.md`, F2).
 - `.DS_Store` was made by the test, not by the Mac file browser. The tests look only at the name.
 - No `architecture-diagram.md` was drawn, and deployment is a later phase.
