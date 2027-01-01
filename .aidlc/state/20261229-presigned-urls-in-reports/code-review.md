@@ -52,5 +52,5 @@ Run on `ad5dd35`, on macOS with Node 24.15. Only records of this instance change
 | F9 | Re-review: F2 and F3 are confirmed, F4 is rightly accepted, and every fix hunk traces | adversarial | info |
 | F10 | A token whose `+`, `/` or `=` JSON wrote as `\u002B`, `\u002F` or `\u003D` is not counted | adversarial | accepted-risk: rare in a report, and the tool server hides the value before the agent reads it |
 | F11 | Re-review: F5 is confirmed, and the project rules hold for the fixes | project rules | info |
-| F12 | Two records send the reader to `code-review.md` for the final results, and two sentences in the records are out of date | project rules | open |
+| F12 | Two records send the reader to `code-review.md` for the final results, and two sentences in the records are out of date | project rules | resolved (6c90f37) |
 | F13 | No findings — compliance, second pass | compliance | info |

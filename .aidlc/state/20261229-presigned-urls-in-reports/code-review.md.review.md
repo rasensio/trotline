@@ -142,13 +142,13 @@ pack is installed. Blocks F1 to F7 are the first pass, in place with their statu
 - **Suggestion:** None.
 - **Status:** open
 
-## F10: A token whose `+`, `/` or `=` JSON wrote as `\u002B`, `\u002F` or `\u003D` is not counted [minor] [open]
+## F10: A token whose `+`, `/` or `=` JSON wrote as `\u002B`, `\u002F` or `\u003D` is not counted [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/secrets.ts:43 (`URL_VALUE`), requirements.md AC-2
 - **Issue:** The fix of F2 reads `\/`, but no other escape. Read from the code: in `URL_VALUE` a backslash must be followed by `/`, so the value ends at `\u002B`. When that stands before character 32 of the token, nothing is counted, and the rest of the token is not tried. The JSON writer of .NET (`System.Text.Json`) writes `+` this way by default, and a token is base64, so it often holds a `+` early. A signature is hexadecimal and is not affected. `hideInText` hides the token, because it decodes `\u` escapes (`hide.ts:208`). No report is known to show this form, and the README says only "found only right after their names", so this is minor. It is the same kind of gap as F2, in a form that F2 did not name.
 - **Suggestion:** Mark this `accepted-risk`, with the reason that a report rarely copies JSON with these escapes and that the tool server hides the value before the agent reads it. Or add `\\+u00(?:2[BbFf]|3[Dd])` as a fourth part of the group, take it out in `written` as the backslashes are, and add one case to the escaped-slash test and one growth test.
-- **Status:** open
+- **Status:** accepted-risk — a report rarely copies JSON with these escapes, no report is known to, and the tool server hides the value before the agent reads it
 
 ## F11: Re-review — F5 is confirmed, and the project rules hold for the fixes [info] [open]
 - **Lens:** project rules
@@ -165,7 +165,7 @@ pack is installed. Blocks F1 to F7 are the first pass, in place with their statu
 - **Suggestion:** None.
 - **Status:** open
 
-## F12: Two records send the reader to `code-review.md` for the final results, and two sentences in the records are out of date [minor] [open]
+## F12: Two records send the reader to `code-review.md` for the final results, and two sentences in the records are out of date [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** test-results.md:3 and :53, deployment-record.md:41, design.md:108
@@ -174,7 +174,7 @@ pack is installed. Blocks F1 to F7 are the first pass, in place with their statu
   - `test-results.md:3` still opens with "all 3,891 tests in 101 files pass". That was true at the end of testing. The count on ad5dd35 is 3,909.
   - `design.md:108` says of its decisions "none goes to the decision register". The change adds `.aidlc/knowledge/decisions/presigned-values-found-by-form.yaml`, whose source is this design. The first pass read both and did not name the difference.
 - **Suggestion:** When `code-review.md` is written, put the check results of this pass in it: each command, the commit ad5dd35, the exit code, 101 files and 3,909 tests, `npm audit`, and what was not run. In the same commit, which touches only the state directory, add "at the end of testing" to `test-results.md:3` and correct the sentence of `design.md:108`. Then set this to `resolved` with that commit; it is a change to records only, so no test can show it. Or mark the last two points `accepted-risk`.
-- **Status:** open
+- **Status:** resolved (6c90f37) — a change to records only, so no test can show it
 
 ## F13: No findings — compliance, second pass [info] [open]
 - **Lens:** compliance
