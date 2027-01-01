@@ -2,7 +2,7 @@ branch: feat/20270101-new-source-fails-tests
 claim: null
 created_at: 2027-01-01T21:53:08.922Z
 created_by: rodrigo
-current_phase: implementation
+current_phase: testing
 name: 20270101-new-source-fails-tests
 review_after_testing: true
 scope: standard

@@ -69,7 +69,7 @@ Each fault was put into the code in a copy, and the six changed test files were 
 
 - All but the last two were repeated with `examplelog` registered, with the same numbers.
 - `filter-values.test.ts` changed only in a type. It fails (1 test) when the caller of an S3 request is lost.
-- Two of these faults were not found by the changed files before: the AWS guidance that names `okta`, and a secret in the reason of a source other than the first. The second was only counted.
+- The design found that no changed file noticed when the AWS guidance named `okta`. `guidance-for-sources.test.ts` now does.
 
 ## What did not change (AC-10)
 
