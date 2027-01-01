@@ -19,7 +19,8 @@ If a test in another file fails, it has found a fault in the source, or it depen
 In the second case, correct the test, or add its file to this table.
 `tools/src/__tests__/new-source.test.ts` registers a made-up source in a copy and compares the tests that
 fail there with this table. It runs only the test files that name the list of sources or import
-`sources.ts`.
+`sources.ts`. New files under `evidence/` have to be added with `git add` first: the copy takes only those
+that git has, because a folder there can be a real case.
 
 **No test asks for this:** a source of AWS also belongs in `GUIDES` in
 [guidance.ts](../tools/src/guidance.ts), and in the table of

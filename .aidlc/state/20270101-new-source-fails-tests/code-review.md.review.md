@@ -7,6 +7,8 @@ reviewer: aidlc-reviewer
 
 First pass over `git diff main...HEAD` at a23cb66 (tests, documents and instance records included), read against `requirements.md`, `design.md`, `tasks.md`, the always-read guidance layers, the decision register and the style guide; the reviewer's session reports the model id `claude-fable-5-2`.
 
+Re-review over the whole of `git diff main...HEAD` at 00fefe2, with the fixes read as `git diff a23cb66 e63d90b` and the records read against the code; the reviewer's session reports the model id `claude-fable-5-2`. F1 to F7 are confirmed as fixed in e63d90b and keep their status; F9 to F15 are new.
+
 ## F1: The copies take every file of the working folder but a short list, also untracked evidence [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -68,5 +70,66 @@ First pass over `git diff main...HEAD` at a23cb66 (tests, documents and instance
 - **Severity:** info
 - **Section:** whole change
 - **Issue:** The brief reports that `aidlc compliance list` shows no pack installed. No compliance check was run, no control applies, and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change; tools/src/__tests__/new-source.test.ts:49-65, 110-127; tools/src/__tests__/docker-build.test.ts
+- **Issue:** The trust boundaries of the whole diff were named again, with the fixes. Subprocess: `git ls-files` is started with `execFileSync` and a fixed argument list, and `tsc`, `npm` and Vitest with `spawn` and an argument list; none goes through a shell, and no argument comes from outside the repository except the made-up name, which is eight hexadecimal characters. File paths: the copied paths come from git's own list, are joined under a folder from `mkdtempSync`, and cannot leave it. `docker-build.test.ts` only reads `Dockerfile`, `tsconfig.json` and source text. The diff holds no secret, and no product code, sign-in, connection or dependency changes (`npm audit` on e63d90b: 0 vulnerabilities). F1 is confirmed in e63d90b: ignored files and new files under `evidence/` no longer reach the copies. What is left is stated in the records and is not a finding: a new file outside `evidence/` that git does not ignore is still copied, whatever it holds, into a folder that only the same user can read.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: Since the fix for F1, a new file under `evidence/` that is not yet in git is missing from the copies, and the document does not say so [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/new-source.test.ts:50-58; docs/adding-a-source.md:18-22
+- **Issue:** `filesToCopy` takes new files with `git ls-files --others --exclude-standard -- . :!evidence`, so under `evidence/` only files in git's index are copied. Before e63d90b the whole folder was copied. Somebody who adds a source with a sample bundle under `evidence/` and a test that reads it now gets a different result from `npm test` before and after `git add`. Before it, the test passes in the repository and fails in both copies, if it names `list_sources` or the list of sources and so is among the chosen files. `new-source.test.ts` then reports a failing file that is not in the table. The document gives only two causes for that, "a fault in the source, or it depends on the list of sources", and neither is true here. The same holds for a copy made by hand with a new `git init` and nothing added: it has no evidence at all in its inner copies. The comment in the test explains the choice; the document and `test-results.md` ("A copy needs a git repository") do not.
+- **Suggestion:** Add one sentence to `docs/adding-a-source.md`: new files under `evidence/` have to be added to git before `npm test`, because the check copies only those. Or name that cause in the message of the failing comparison.
+- **Status:** open
+
+## F11: The one failing Linux run is not shown to be independent of the new test, and the release plan answers it with a second try [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-new-source-fails-tests/test-results.md:63-75; deployment-record.md:31; tools/src/__tests__/search-growth.ts:22-25
+- **Issue:** `npm test` in Docker `node:22-bookworm` at b79ec69 (the code of e63d90b), 12 processors, as root: exit 1. `hide-json.test.ts` failed with "expected 409.895 to be less than or equal to 320" after 0.551 ms for the shorter text. The shorter time was below `LEAST_MS`, so the allowed value was the fixed 64 × 5 ms: in that case the test compares a processor time with a fixed number. The three later full runs passed (exit 0 each), but with 4 processors and not as root. No run without `new-source.test.ts` was made under the conditions of the failing one. So the records cannot say whether the extra work of the new test (two inner runs with two workers each, a type check and a build, beside the outer run) had a part in it. `test-results.md` says honestly that the cause is not proven. `.aidlc/specs/continuous-checks.md`, "Fail for the code, not for the load", asks that `npm test` gives the same result on a busy computer, and the design names this risk ("The extra work disturbs tests that measure time on a busy machine"). The release plan's answer is "run it again once". The branch does not change `hide-json.test.ts` or `search-growth.ts`.
+- **Suggestion:** Run `npm test` several times under the conditions of the failing run, with and without `new-source.test.ts`, and record both. If it fails only with the new test, give the inner runs one worker each. If it also fails without it, mark this accepted-risk and name the fixed floor in `search-growth.ts` as the cause, which is outside this change.
+- **Status:** open
+
+## F12: Three sentences in the records no longer match the code after the fixes [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-new-source-fails-tests/code-complete.md:95; deployment-record.md:37; unattended-stops.md:52
+- **Issue:** The three sentences are:
+  - **`code-complete.md:95`** still says, under "Differences from the design", "A program in the new test may take four minutes." Since the fix for F5, all programs together have four minutes, as line 105 of the same file says.
+  - **`deployment-record.md:37`** ("Rollback") says to "delete `new-source.test.ts` and the sentence about it in `docs/adding-a-source.md`; the other changes work without it".
+  - **`unattended-stops.md:52`** (entry 6) says "To switch, delete `new-source.test.ts`".
+
+  Since the fix for F7, `AGENTS.md:25` and the comment in `vitest.config.ts:8-9` also name that test, so the last two sentences would leave two texts that point to a file that is gone. Step 4 of the review skill asks a fix that corrects a claim to correct every copy in the instance's records in the same commit. The other claims of the records were checked against the code and the check results and hold: 44 chosen files (counted again), 121 files and 4,652 tests on e63d90b, the Linux numbers, what the copies hold, and the image result. Every hunk of e63d90b traces to one of F1 to F7, and the hunks before it trace as F6 says.
+- **Suggestion:** Correct line 95 of `code-complete.md`. In the rollback and in entry 6, add that the sentence in `AGENTS.md` and the comment in `vitest.config.ts` go back too. This is a change of text only, so say so on the status line in place of a test.
+- **Status:** open
+
+## F13: Two knowledge entries still say that the two-minute limit is the only one [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/knowledge/modules/test-run-limits.yaml:6; .aidlc/knowledge/decisions/whole-run-test-limit.yaml:6
+- **Issue:** The fix for F7 corrected `AGENTS.md` and the comment in `vitest.config.ts`. `test-run-limits.yaml` still says "One test or setup may take 2 minutes, set only in vitest.config.ts", and `whole-run-test-limit.yaml` says "One test may take 2 minutes, set in vitest.config.ts". The setup of `new-source.test.ts` sets five minutes of its own. `.aidlc/guidance/changing-or-removing-a-feature.md`, section 1, lists "the knowledge entries in `.aidlc/knowledge/`" among the files to check, and says: "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it." A search of the repository outside the instance records found no third copy. `.aidlc/specs/continuous-checks.md` speaks only of a shorter limit and stays true. The rest of this lens gave no finding on the whole change: two-space indentation and camelCase names in the new and changed files, `docker-build.test.ts` cites its finding, no new dependency (it uses `typescript`, as `time-limits.ts` does; ADR-0001 is not touched), the document is text and a table, and the API conventions do not apply.
+- **Suggestion:** Say in `test-run-limits.yaml` that a test may set a longer limit of its own and that `new-source.test.ts` does. `whole-run-test-limit.yaml` records an older decision; correct it in the same way, or leave it and say why on the status line. Only text changes, so no test can show it.
+- **Status:** open
+
+## F14: Three resolved minor findings have neither a test that cites them nor a line that says why none can show the fix [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** this file, status lines of F3, F4 and F5; tools/src/__tests__/new-source.test.ts:110-127
+- **Issue:** Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a fix adds a test citing the finding, or says in one line on its status why no test can show it. F1, F6 and F7 give that line, and F2 has its test. F3 and F5 say only "Shown by hand", and F4 gives neither. I read each fix in e63d90b and it is there: `HELD_SOURCES` for F3, the pattern with 44 files for F4, and the common `stopAt` with the rejected promise for F5. So the three keep their status, and the phase gate asks for the test only for critical and major findings. But the hand check of F5 cannot be repeated from the records, and it is the only one of the three that changes how the test behaves: a program stopped at the limit now fails the setup.
+- **Suggestion:** Add to each of the three status lines why no test shows it. For F5, either add a small test of `run` with a program that never ends and a short `stopAt`, or say what such a test would cost.
+- **Status:** open
+
+## F15: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** The brief for this pass reports again that `aidlc compliance list` shows no pack installed. No compliance check was run, no control applies, and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open

@@ -111,12 +111,16 @@ interface Finished {
 /** When the programs have to be finished. The setup sets it. */
 let stopAt = 0;
 
-/** Does not block, so that both copies are tested at the same time. */
+/**
+ * Does not block, so that both copies are tested at the same time. The programs get a low priority, and the
+ * test runs one worker each: more work beside them made tests fail that compare processor times.
+ * Found by code-review F11 of 20270101-new-source-fails-tests.
+ */
 function run(copy: string, program: string, ...args: string[]): Promise<Finished> {
   // Vitest tells its own processes apart by these. An inner run has to start without them.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("VITEST")));
   return new Promise((resolve, reject) => {
-    const child = spawn(program, args, { cwd: copy, env, stdio: ["ignore", "pipe", "pipe"], timeout: Math.max(1, Math.round(stopAt - performance.now())) });
+    const child = spawn("nice", ["-n", "10", program, ...args], { cwd: copy, env, stdio: ["ignore", "pipe", "pipe"], timeout: Math.max(1, Math.round(stopAt - performance.now())) });
     let output = "";
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text: string) => (output += text));
     child.on("error", reject);
@@ -140,7 +144,7 @@ async function runTests(copy: string): Promise<Tested> {
   const report = `${copy}.json`;
   const { output } = await run(
     copy, process.execPath, "node_modules/vitest/vitest.mjs", "run", ...chosen,
-    "--maxWorkers=2", "--cache=false", "--reporter=default", "--reporter=json", `--outputFile.json=${report}`,
+    "--maxWorkers=1", "--cache=false", "--reporter=default", "--reporter=json", `--outputFile.json=${report}`,
   );
   let results: { name: string; status: string }[];
   try {

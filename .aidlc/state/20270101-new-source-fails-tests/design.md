@@ -68,7 +68,7 @@ It is linked from `docs/ocsf-okta-mapping.md`, from the list of documents in `RE
 1. **Copy.** It copies the repository into two temporary folders. It takes the files that git has and new ones that it does not ignore, but under `evidence/` only those that git has. It leaves out `.claude` and every `.env` file, and links `node_modules`. (Changed in review, code-review F1.) `.github` and `.aidlc` are needed: two tests read them.
 2. **Register.** It adds the made-up source to `types.ts` and `sources.ts` in both copies, with no fixed files and the format of `ocsf`. The name gets a random ending when the test runs, so it is in no file. If the place for it is not found, the test fails.
 3. **Steps.** In the second copy it also adds the name to the two documents and runs `npm run reference:update`.
-4. **Run.** It runs the chosen test files in both copies at the same time, each with two workers and `--cache=false`, so that nothing is written through the link. In the first copy it also runs the type check.
+4. **Run.** It runs the chosen test files in both copies at the same time, each with one worker, a low priority and `--cache=false`, so that nothing is written through the link. In the first copy it also runs the type check.
 5. **Compare.**
 
 | Copy | Expected |
@@ -130,7 +130,7 @@ None is project-wide: no dependency or service is added, and one commit undoes t
 |---|---|
 | A changed test misses a fault that it found before. | Each one is tried with its fault (T5), and four compare more than before. |
 | A later test depends on the list of sources without naming it, so the check does not run it. | T5 runs every test in both copies once. After that, the next author would meet it, and the document says what to do then. |
-| The extra work disturbs tests that measure time on a busy machine. | Two workers for each inner run. T4 runs `npm test` three times and records the times. |
+| The extra work disturbs tests that measure time on a busy machine. | One worker and a low priority for each inner run (two workers before code-review F11, which made such tests fail). T4 runs `npm test` three times and records the times. |
 | Somebody updates the stored answers only to make the test pass. | The document says which difference is allowed, and that it has to be approved. |
 
 ## Acceptance criteria

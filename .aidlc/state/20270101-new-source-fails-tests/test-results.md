@@ -27,7 +27,7 @@ All acceptance criteria are met. No fault in the implementation was found. Measu
 | One source already registered, then `new-source.test.ts` | 4 of 4 pass |
 | Two sources already registered, then `new-source.test.ts` | 4 of 4 pass |
 
-A copy needs a git repository. Without one, a test in `catalog-data` and one in `catalog-update` fail, with or without a new source.
+A copy needs a git repository, and since the review its files have to be added to it, because `new-source.test.ts` copies only files under `evidence/` that git has. Without a repository, a test in `catalog-data` and one in `catalog-update` fail, with or without a new source.
 
 ## Faults
 
@@ -62,17 +62,18 @@ AC-10: git diff from 9e0a5c2 is empty for evidence/, evaluation/reference-result
 
 ## Linux after the review fixes
 
-Run in review, in the Docker image `node:22-bookworm`. The code is that of `e63d90b`.
+Full runs of `npm test` in review, in the Docker image `node:22-bookworm`, one after another. Load averages of the laptop were between 13 and 47.
 
-| Run | Result |
-|---|---|
-| 12 processors, as root, load average of the laptop about 47 | **1 failed**, 4,640 passed, 11 skipped (10 of them because of root), 75 seconds. The type check passes |
-| 4 processors, three full runs | 4,651 passed, 1 skipped, each time. 84, 92 and 107 seconds |
-| The same without `new-source.test.ts`, in turn with the others | 4,647 passed, 1 skipped, each time. 41, 64 and 45 seconds |
-| `hide-json.test.ts` alone, five times | 226 passed, each time |
+| Code | 12 processors, as root | 4 processors, not root |
+|---|---|---|
+| `e63d90b`: two workers for each inner run | **2 of 5 runs failed**, 38 to 75 seconds | 3 of 3 pass, 84 to 107 seconds |
+| `e63d90b` without `new-source.test.ts` | 4 of 4 pass, 16 seconds | 3 of 3 pass, 41 to 64 seconds |
+| After code-review F11: one worker each, low priority | 8 of 8 pass, 59 to 84 seconds | 3 of 3 pass, 68 to 113 seconds |
 
-- **The failure** is in `hide-json.test.ts`, which this branch does not change. It compares processor times: 410 ms where at most 320 ms were allowed. It did not come back in the other runs. The likely cause is other work on the laptop, but that is not proven.
-- **The new test makes `npm test` about 40 to 60 seconds longer on four processors.** The limit is seven minutes.
+- **The two failures** were one test each, in `hide-json.test.ts` and `unchanged-scores.test.ts`. Both compare processor times: 410 and 330 ms where at most 320 ms were allowed. This branch changes neither file.
+- **The new test probably caused them**, by the work it does beside the other tests. So its programs now run with a low priority and its test runs with one worker each.
+- **This is not proof.** If two in five runs still failed, eight runs without a failure would be seen about once in 60 times.
+- **Cost:** `npm test` takes about 50 seconds longer on 12 processors, and about 40 on four. The limit is seven minutes.
 
 ## System diagram
 

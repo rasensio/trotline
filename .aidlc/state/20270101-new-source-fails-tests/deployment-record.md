@@ -28,13 +28,14 @@ Whatever runs this instance does these, not the review session.
 
 ### Known after the release
 
-- **`npm test` takes longer.** The new test runs 44 test files twice more. The last full run took 44 seconds on macOS. On Linux with four processors, three runs took 84 to 107 seconds, and 41 to 64 without the new test. The limit is seven minutes. If "Build and test" fails only in `hide-json.test.ts` with "processor time in ms", run it again once; if it fails again, stop and look for the cause.
+- **`npm test` takes longer.** The new test runs 44 test files twice more. On Linux with four processors, three runs took 68 to 113 seconds, and 41 to 64 without it. The limit is seven minutes.
+- **Tests that compare processor times can be disturbed.** An earlier version of the new test probably made one fail in two of five runs. With less work at a time, 11 of 11 runs pass, see `test-results.md`. If "Build and test" fails only with "processor time in ms", look at this first.
 - **A new source of AWS is no longer brought up by a failing test.** The document says what to add to the AWS guidance. See entry 7 in `unattended-stops.md`.
 - **A stopped test run can leave copies** in the temporary folder of the system. They hold the files that git has and new ones that it does not ignore, but no `.env` file and no new file under `evidence/`.
 
 ## Rollback
 
-Revert the merge commit through a pull request. Tests, documents and the comment go back together. No data, setting or published artifact needs undoing. If only the new test causes trouble, delete `new-source.test.ts` and the sentence about it in `docs/adding-a-source.md`; the other changes work without it. Neither has been rehearsed.
+Revert the merge commit through a pull request. Tests, documents and the comment go back together. No data, setting or published artifact needs undoing. If only the new test causes trouble, delete `new-source.test.ts` and the text about it in `docs/adding-a-source.md`, `AGENTS.md`, the comment in `vitest.config.ts` and two knowledge entries (`test-run-limits` and `new-source-list-checked-in-a-copy`); the other changes work without it. Neither has been rehearsed.
 
 ## Post-deployment verification
 
@@ -47,8 +48,8 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build, type check and tests, macOS, Node.js 24 | pass, 4,652 tests on `e63d90b` |
-| Type check and tests, Linux, Node.js 22 | pass in Docker three times, 4,651 tests and 1 skipped (macOS only). One earlier run on a busy laptop had one failure in a test that measures processor time; see `test-results.md` |
+| Build, type check and tests, macOS, Node.js 24 | pass, 4,652 tests, see `code-review.md` |
+| Type check and tests, Linux, Node.js 22 | pass in Docker, 11 runs of the final code, `test-results.md` |
 | Docker image | the build stage builds on macOS with Docker, after code-review F2. "Build and test" does not build it |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports no known vulnerabilities, `test-results.md` |
 | Code review, security included | see `code-review.md` |

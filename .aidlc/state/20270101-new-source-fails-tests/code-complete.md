@@ -92,7 +92,7 @@ All are far below the limit of seven minutes. They are longer than in the design
 ## Differences from the design
 
 - **The steps are done for every source that lacks them**, not only for the made-up one. See entry 9 in `unattended-stops.md`.
-- **A program in the new test may take four minutes.** The design names only the five minutes for the whole setup.
+- **All programs in the new test together may take four minutes.** The design names only the five minutes for the whole setup.
 
 ## Changed in review
 
@@ -103,6 +103,8 @@ See `code-review.md` for the findings.
 - **Sources of AWS (F3):** the sources that the bundles hold have a list of their own, so adding a source of AWS does not change the old digest.
 - **Chosen test files (F4):** 44 in place of 40.
 - **Programs that hang (F5):** all programs share one limit of four minutes, and the output of a stopped one is shown.
+- **Less work at a time (F11):** the inner test runs have one worker each and a low priority, because two workers probably made tests of processor time fail. `test-results.md` has the runs.
+- **Text (F10, F12, F13):** the document says that new files under `evidence/` have to be added to git, and two knowledge entries allow a longer limit.
 
 ## Checks
 
