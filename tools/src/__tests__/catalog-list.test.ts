@@ -67,7 +67,7 @@ describe("npm run catalog:list (20261227-attack-catalog/AC-18, 20261227-mapping-
     const all = printed();
     for (const part of [
       "MITRE ATT&CK Enterprise 20.2", "706 active, 149 revoked, 12 deprecated", "catalog/ATTACK-LICENSE.txt", "© 2026 The MITRE Corporation",
-      "aws.json: 138 links for 130 events", "85 (32 not in ATT&CK)", "== Stealth (TA0005, ", "== Defense Impairment (TA0112, ", "T1014  Rootkit",
+      "aws.json: 138 links for 129 events", "85 (32 not in ATT&CK)", "== Stealth (TA0005, ", "== Defense Impairment (TA0112, ", "T1014  Rootkit",
     ]) {
       expect(all).toContain(part);
     }

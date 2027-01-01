@@ -1,5 +1,5 @@
 {
-  "description": "Links CloudTrail events to techniques. The links come from the Threat Technique Catalog for AWS (TTC). The reasons were written for this project. See catalog/README.md.",
+  "description": "Links CloudTrail events to techniques. The links come from the Threat Technique Catalog for AWS (TTC). Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records. The reasons were written for this project. See catalog/README.md.",
   "license": "MIT-0",
   "entries": [
     {
@@ -242,7 +242,7 @@
     },
     {
       "source": "cloudTrail",
-      "event": "sso-directory:CreatePermissionSet",
+      "event": "sso:CreatePermissionSet",
       "technique": "T1098.003",
       "reason": "Creates a permission set, which defines access that can then be assigned to users and groups.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html"
@@ -305,9 +305,9 @@
     },
     {
       "source": "cloudTrail",
-      "event": "sts:SwitchRole",
+      "event": "signin:SwitchRole",
       "technique": "T1199.A002",
-      "reason": "By its name, a change to a role and its permissions. STS documents no call with this name.",
+      "reason": "Records a change to a role in the Management Console, and the role can be in another account.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html"
     },
     {
@@ -347,7 +347,7 @@
     },
     {
       "source": "cloudTrail",
-      "event": "s3:PutBucketLifecycleConfiguration",
+      "event": "s3:PutBucketLifecycle",
       "technique": "T1485.001",
       "reason": "Sets the lifecycle rules of a bucket, which can delete its objects after a set time.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1485.001.html"
@@ -445,9 +445,9 @@
     },
     {
       "source": "cloudTrail",
-      "event": "rds:CopySnapshot",
+      "event": "rds:CopyDBSnapshot",
       "technique": "T1486.A003",
-      "reason": "By its name, a copy of a database snapshot, which can be encrypted with another key. RDS documents this call as CopyDBSnapshot.",
+      "reason": "Copies a database snapshot, and can encrypt the copy with another key.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1486.A003.html"
     },
     {
@@ -459,14 +459,14 @@
     },
     {
       "source": "cloudTrail",
-      "event": "cognito:SignUp",
+      "event": "cognito-idp:SignUp",
       "technique": "T1496.003",
       "reason": "Registers a user in a Cognito user pool, which can send a verification code by SMS.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.003.html"
     },
     {
       "source": "cloudTrail",
-      "event": "cognito:ForgotPassword",
+      "event": "cognito-idp:ForgotPassword",
       "technique": "T1496.003",
       "reason": "Starts a password reset in Cognito, which can send a code by SMS.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.003.html"
@@ -716,7 +716,7 @@
     },
     {
       "source": "cloudTrail",
-      "event": "cloudwatch:DeleteLogGroup",
+      "event": "logs:DeleteLogGroup",
       "technique": "T1685.002",
       "reason": "Deletes a log group with all log events stored in it.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
@@ -724,7 +724,7 @@
     },
     {
       "source": "cloudTrail",
-      "event": "cloudwatch:DeleteLogStream",
+      "event": "logs:DeleteLogStream",
       "technique": "T1685.002",
       "reason": "Deletes a log stream with all log events stored in it.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
@@ -732,7 +732,7 @@
     },
     {
       "source": "cloudTrail",
-      "event": "cloudwatch:PutRetentionPolicy",
+      "event": "logs:PutRetentionPolicy",
       "technique": "T1685.002",
       "reason": "Sets how long the events of a log group are kept, so that a shorter time removes older ones.",
       "reference": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1562.008.html",
