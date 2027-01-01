@@ -68,3 +68,27 @@
 **Decided:** completed the phase, committed and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 9. The new test does the steps for every source that lacks them — steps-for-every-source
+
+**Source:** `design.md`, "The check of the list", step 3
+**Instruction:** "In the second copy it also adds the name to the two documents and runs `npm run reference:update`."
+**Decided:** the second copy gets the name of every registered source that the two documents lack, and not only of the made-up one.
+**Type:** deviation
+**Why:** otherwise `new-source.test.ts` fails as soon as somebody registers a real source, which AC-4 rules out. No criterion and no chosen option changes. To switch, do the steps for the made-up name only, and add the test to `docs/adding-a-source.md`.
+
+## 10. The tasks were done in one session — task-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session, recorded in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`.
+
+## 11. The session ends after the implementation phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.

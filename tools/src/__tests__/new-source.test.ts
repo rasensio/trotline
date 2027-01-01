@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import config from "../../../vitest.config.js";
+import { SCOPED_SOURCES } from "../types.js";
 import { ROOT, read } from "./imports.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20270101-new-source-fails-tests/AC-${n}`).join(", ");
@@ -68,10 +69,17 @@ function register(copy: string): void {
   change(copy, "tools/src/backends/sources.ts", /(export const SOURCES: Sources = \{\n[\s\S]*?)(\n  findings:)/, `$1\n  ${NAME}: { fixedFiles: [], load: loadLines, format: OCSF },$2`);
 }
 
-/** What the document says to do for each test file. */
+/**
+ * What the document says to do for each test file. It is done for every source that lacks it: somebody who
+ * has just registered a real one has these steps still to do, and this test must not fail for that.
+ */
 async function doTheSteps(copy: string): Promise<Finished> {
-  change(copy, "docs/bundle-manifest.md", /(\n\| Source \|[^\n]*(?:\n\|[^\n]*)+)/, `$1\n| \`${NAME}\` | A made-up source |`);
-  change(copy, "README.md", /(The names in the configuration are\s+)/, `$1\`${NAME}\`, `);
+  for (const name of [...SCOPED_SOURCES, NAME]) {
+    if (!read("docs/bundle-manifest.md").includes(`\n| \`${name}\` |`)) {
+      change(copy, "docs/bundle-manifest.md", /(\n\| Source \|[^\n]*(?:\n\|[^\n]*)+)/, `$1\n| \`${name}\` | A new source |`);
+    }
+    if (!read("README.md").includes(`\`${name}\``)) change(copy, "README.md", /(The names in the configuration are\s+)/, `$1\`${name}\`, `);
+  }
   return run(copy, "npm", "run", "reference:update");
 }
 
