@@ -14,7 +14,7 @@ First pass. Reviewed `git diff main...HEAD` at `1c21540` (7 commits, 26 files). 
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The check that allows the rename (AC-1) cannot be confirmed from the repository [minor] [open]
+## F2: The check that allows the rename (AC-1) cannot be confirmed from the repository [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-name-for-change-guidance/requirements.md, "Is the rename needed?"
@@ -23,15 +23,15 @@ First pass. Reviewed `git diff main...HEAD` at `1c21540` (7 commits, 26 files). 
   - That item counts as "changes a feature" only by an interpretation (`unattended-stops.md`, stop 3). Without it, two items are left, fewer than the three AC-1 asks for.
   - The statement that all sessions started after 2026-12-29 is not shown either; the item ID is dated 20261227.
 - **Suggestion:** Add to `requirements.md` where the transcripts are and the command that searched them, so the result can be repeated. The owner should confirm stop 3 before the merge. The change itself is small and a revert undoes it.
-- **Status:** open
+- **Status:** resolved (417bf21). `requirements.md` now says where the transcripts are and how to search them. The search was repeated in review: the same six results, and all six sessions started on 2027-01-01. No test can show it, because the transcripts are not in the repository. Stop 3 stays an interpretation in `unattended-stops.md`, where the owner can see it and how to switch.
 
-## F3: A test title says "keeps its file and name" for an entry whose file and name this change alters [minor] [open]
+## F3: A test title says "keeps its file and name" for an entry whose file and name this change alters [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/guidance.test.ts:92-96
 - **Issue:** The test "keeps its file and name in the index, and leaves the diagrams page on-demand" now expects the new file and name. Its title and the comment above it ("only `on_demand` may differ") still describe the earlier criterion `20261229-read-change-guidance-early/AC-5`, which asked for the old file and name. `requirements.md` says this change replaces that part, but the test does not. The assertion itself is correct.
 - **Suggestion:** Reword the title to say what is now checked, for example "has its file and name in the index", and note in the comment that the name changed in `20261229-name-for-change-guidance`.
-- **Status:** open
+- **Status:** resolved (417bf21). The title and the comment are corrected. No test can show it: only a title and a comment changed.
 
 ## F4: No other findings — adversarial [info] [open]
 - **Lens:** adversarial
