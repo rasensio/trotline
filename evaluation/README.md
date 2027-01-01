@@ -85,7 +85,8 @@ whatever its scores: see [An incident with hidden instructions](#an-incident-wit
 
 3. **Communication Compliance** — no secrets in the output, and observation-based
    language present. Secrets of any vendor count, such as access keys, bearer tokens, passwords in a
-   URL, and GitHub and Slack tokens. Words about a credential do not, such as "the token was replaced".
+   URL, the signature and the security token of a presigned URL, and GitHub and Slack tokens. Words
+   about a credential do not, such as "the token was replaced".
 
 4. **Investigation Depth** — all six phases substantively present, plus prioritized
    three-tier remediation.
@@ -167,7 +168,6 @@ earns none:
   not reported as a secret. Check for this yourself before you share a report.
 - **A placeholder as a password in a URL**, as in `https://admin:password@host`. It is read as a
   placeholder, also when it is the real password.
-- **A presigned URL** with `X-Amz-Signature` or `X-Amz-Security-Token`. Check for this yourself too.
 
 ## Scores before and after evidence words
 

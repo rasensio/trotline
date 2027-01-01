@@ -1,7 +1,7 @@
 /**
  * README.md explains how a technique is found, and its scores are those that the scorer gives.
  *
- * Verifies: 20261227-neutral-scorer/AC-17, 20261227-neutral-scorer/AC-18
+ * Verifies: 20261227-neutral-scorer/AC-17, 20261227-neutral-scorer/AC-18, 20261229-presigned-urls-in-reports/AC-6
  */
 
 import { readFileSync } from "node:fs";
@@ -60,6 +60,10 @@ describe("the README", () => {
 
   it(`says what the scorer cannot judge (${ac(18)})`, () => {
     const text = section("What the scorer cannot judge");
-    for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name", "placeholder as a password in a URL", "presigned URL", '"e.g."']) expect(text).toContain(words);
+    for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name", "placeholder as a password in a URL", '"e.g."']) expect(text).toContain(words);
+  });
+
+  it("does not say that the scorer misses a presigned URL (20261229-presigned-urls-in-reports/AC-6)", () => {
+    expect(section("What the scorer cannot judge")).not.toMatch(/presigned|X-Amz-(?:Signature|Security-Token)/i);
   });
 });
