@@ -124,7 +124,7 @@ Re-review over the whole of `git diff main...HEAD` at 00fefe2, with the fixes re
 - **Section:** this file, status lines of F3, F4 and F5; tools/src/__tests__/new-source.test.ts:110-127
 - **Issue:** Step 4 of `.aidlc/skills/aidlc-code-review.md` asks that a fix adds a test citing the finding, or says in one line on its status why no test can show it. F1, F6 and F7 give that line, and F2 has its test. F3 and F5 say only "Shown by hand", and F4 gives neither. I read each fix in e63d90b and it is there: `HELD_SOURCES` for F3, the pattern with 44 files for F4, and the common `stopAt` with the rejected promise for F5. So the three keep their status, and the phase gate asks for the test only for critical and major findings. But the hand check of F5 cannot be repeated from the records, and it is the only one of the three that changes how the test behaves: a program stopped at the limit now fails the setup.
 - **Suggestion:** Add to each of the three status lines why no test shows it. For F5, either add a small test of `run` with a program that never ends and a short `stopAt`, or say what such a test would cost.
-- **Status:** resolved (b484f2e). The status lines of F3, F4 and F5 say why no test shows the fix. This file is the only one that changed for it.
+- **Status:** resolved (bfa155a). The status lines of F3, F4 and F5 say why no test shows the fix. This file is the only one that changed for it.
 
 ## F15: No findings — compliance, re-review [info] [open]
 - **Lens:** compliance
