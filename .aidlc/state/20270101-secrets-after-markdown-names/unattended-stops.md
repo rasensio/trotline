@@ -57,3 +57,36 @@
 **Decided:** ended the session once design was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+
+## 8. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 9. All tasks in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session. The question is in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode.
+
+## 10. A value in backticks ends later than the design says — end-of-a-value-in-backticks
+
+**Source:** `design.md`, "How a value is found", step 3, and "Interfaces"
+**Instruction:** "The closing backtick must not be followed by a letter, a digit or a backtick; otherwise the value is read as a word, so that no part of it stays."
+**Decided:** the value is also read as a word when up to 20 other signs stand between that backtick and a letter, a digit or a backtick. Blanks, commas, semicolons, `&` and quotes still end it. Also, a sign that closed behind a name opens nothing for the next name on the line.
+**Type:** deviation
+**Why:** random texts showed that a value such as `` `ab`{cd `` kept its last part readable, which AC-4 rules out. The purpose of the step stays the same. The price is that a word joined to the closing backtick by such a sign is hidden too, as in `` `V`/next ``.
+
+## 11. Session ends after implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
