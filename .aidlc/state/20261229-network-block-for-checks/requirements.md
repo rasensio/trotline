@@ -28,12 +28,14 @@ Read in this branch at `0d43caa`, and tried on macOS 27.2.1 with Node 24.15.0 on
 
 ## Acceptance criteria
 
-- AC-1: `AGENTS.md` gives the rules of the second row of the table in the roadmap item: `(allow default)`, `(deny network-outbound)`, `(allow network-outbound (remote ip "localhost:*"))` and `(allow network-outbound (remote unix-socket))`.
+- AC-1 (retired 2027-01-01, superseded by AC-8): `AGENTS.md` gives four rules, which still let names be looked up.
 - AC-2: `AGENTS.md` gives a command that can be copied and that runs `npm run build` and `npm test` under these rules. It says that `npm ci` comes first, outside the block, because it downloads packages.
 - AC-3: `AGENTS.md` gives a command that tries a connection to an address, not to a name, under the same rules. It says to run it before the checks, what a refusal by the block looks like, and that the run does not count when the connection succeeds.
 - AC-4: `AGENTS.md` says that a failed connection to a name does not show that the network is blocked.
-- AC-5: `AGENTS.md` says that the block is for macOS only, that names can still be looked up under it, and that a program on this computer that passes traffic on can still be reached.
+- AC-5 (retired 2027-01-01, superseded by AC-9): `AGENTS.md` states the limits of the block, and that names can still be looked up under it.
 - AC-6: The commands were run on macOS exactly as `AGENTS.md` gives them, and the record of the implementation phase gives their output. The record also shows that the command of AC-3 reports a connection when it runs under the first row of the item.
+- AC-8: `AGENTS.md` gives these three rules, and no rule that allows local sockets: `(allow default)`, `(deny network-outbound)` and `(allow network-outbound (remote ip "localhost:*"))`. Under them, looking up a name fails.
+- AC-9: `AGENTS.md` says that the block is for macOS only, that looking up a name fails under it, that a test which uses a local socket file fails under it too, and that a program on this computer that passes traffic on can still be reached.
 
 ### Unchanged behaviour
 
@@ -71,3 +73,9 @@ No spec delta: the product behaves as before. Only instructions for the people a
 ## Open decisions
 
 One, in `requirements-questions.md`: whether the block should also stop name lookups. This document follows the roadmap item until a person answers.
+
+## Amendment 1 — 2027-01-01, after the owner answered question 1
+- **Retires:** AC-1, AC-5
+- **Issues:** AC-8, AC-9
+- **Reopens:** design
+- **Reason:** Rodrigo decided on 2027-01-01 that the block must also stop name lookups. The rule `(allow network-outbound (remote unix-socket))` is left out. The commands in `AGENTS.md` have to be run again as AC-6 asks. Sections above that describe four rules record what was true before this amendment.

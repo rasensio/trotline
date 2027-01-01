@@ -23,6 +23,7 @@
 **Decided:** kept the four rules that the roadmap item asks for, and required `AGENTS.md` to say that names can still be looked up (AC-5).
 **Type:** open-question
 **Why:** the item asks for these rules, and an unattended run builds what was agreed. But its author did not know about the lookups, and the stricter block passes all tests too, so a person should choose. To switch, delete the rule `(allow network-outbound (remote unix-socket))` and the point about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
+**Review:** rejected 2027-01-01 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 4. Session ends after requirements — phase-end-turn
 
@@ -95,6 +96,7 @@
 **Decided:** added none; `test-results.md` claims AC-1 to AC-7 in its `ac-coverage` block.
 **Type:** interpretation
 **Why:** the design rejects a new test. The change is instructions, which were run as written.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 13. Session ends after testing — phase-end-turn
 
@@ -119,6 +121,7 @@
 **Decided:** `AGENTS.md` and AC-5 now also say that a local program that passes traffic on, such as a proxy, can still be reached. The rules stay as the roadmap item gives them.
 **Type:** interpretation
 **Why:** AC-5 exists so that a record does not claim too much, and a trial through a local forwarder reached `1.1.1.1` under the rules. The tests need connections to this computer, so the rules cannot stop this. To switch, delete that point in `AGENTS.md` and in AC-5.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 16. The session ends at the release boundary — release-boundary
 

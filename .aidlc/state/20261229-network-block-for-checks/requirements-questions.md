@@ -21,4 +21,4 @@
 
 **If you say nothing:** option 1 is built, and the pull request waits for your answer. To switch, delete the fourth rule and the point about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
 
-[Answer]: Keep the four rules and state the limit (unattended default)
+[Answer]: 2. Leave out the fourth rule (Rodrigo, 2027-01-01; replaces the unattended default)
