@@ -11,13 +11,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: No automatic test fails when one of the three tests loses the filter, and the design's reason does not hold for AC-3 [minor] [open]
+## F2: No automatic test fails when one of the three tests loses the filter, and the design's reason does not hold for AC-3 [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/stray-files.test.ts:6; evaluation/__tests__/reference-results.test.ts:283-290 and :409-419; design.md, "Decisions", 3
 - **Issue:** The test at `stray-files.test.ts:6` cites AC-1, AC-2 and AC-3, but it checks only the function. With the three `withoutStrayFiles(...)` calls taken out again, it still passes, and so does the whole suite on a clean checkout and in CI: `npm test` on bd88321, exit code 0, 4029 of 4029, ran with no `.DS_Store` in the folders. So AC-1 to AC-3 rest only on the manual trials in `code-complete.md` and `test-results.md`, which no check result in the brief repeats. From reading the code, the three calls are right. The records name this gap, and `design.md` Decision 3 gives the reason: an automatic check "would have to copy the project and start the three test files again inside a test". That is not so for AC-3. "writes the same files again and removes leftover ones" already writes into a temporary folder (`:410-413`), and `updateReferenceResults` removes only what `compare` calls unexpected, which are `.json` files (`evaluation/update-reference-results.ts:28-30`, `evaluation/reference-results.ts:113`). A `.DS_Store` written into that temporary folder and into its `demo-incident/` would stay there, and the comparison at `:415` would fail without the filter in `filesIn`. That writes nothing to the three real folders, so the data-safety requirement allows it. The effect of the gap is small: a lost filter makes the test fail again on a Mac, and hides nothing.
 - **Suggestion:** In that test, write an empty `.DS_Store` into `folder` and into `folder/demo-incident/` before the comparison, and cite `20261229-stray-files-in-tests/AC-3` there. For AC-1 and AC-2, either accept the risk with the reason that `design.md` gives, or correct the citation at `stray-files.test.ts:6` to say that it covers the function. If the test is added, correct Decision 3 in `design.md` and the sentence "No automatic test shows that the three tests use the filter" in `code-complete.md` and `test-results.md` in the same commit.
-- **Status:** open
+- **Status:** resolved (bbc6324) — the reference results test now puts a `.DS_Store` into its temporary folder. For AC-1 and AC-2 the gap is accepted: those tests list fixed folders of the repository, as `design.md` decision 3 says, and a lost filter hides nothing.
 
 ## F3: Hunks traced and record claims checked [info] [open]
 - **Lens:** adversarial
