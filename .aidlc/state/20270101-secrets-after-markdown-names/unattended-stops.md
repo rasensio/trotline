@@ -148,3 +148,11 @@
 **Decided:** kept the design's limit of 200 characters. In `**password:** "<ARN>,password=V"`, also in backticks, `V` is hidden up to that length. In a longer text it stays readable, although the code on `main` hides it.
 **Type:** interpretation
 **Why:** the review fixed the form itself (code-review F2, F11). The limit keeps the time of a search in step with the length (AC-6), and the form is unlikely. To switch, raise `MOST_READ_AGAIN` in `tools/src/secrets/hide.ts` and run the timing tests. The gap is named in `test-results.md` and `deployment-record.md`.
+
+## 19. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** ended the session once review was complete. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** whatever runs the agent owns the pull request and the release.
