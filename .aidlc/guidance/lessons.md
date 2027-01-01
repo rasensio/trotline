@@ -363,3 +363,10 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A criterion said that the description of a page stays as it is, and the records named an existing test as its proof. The test read only the second of two sentences, so a change to the first would have passed. Comparing what the test's pattern matches with every part of the criterion showed it. The records now say what the test reads, and the first sentence was checked in the diff. [check: aidlc-code-review] — from 20270101-specs-in-change-guidance, 2027-01-01
   repeats: "A design said that an existing test already covered one criterion, and the task that named the criterion was closed without a test for it." — from 20261227-read-only-and-injection-tests, 2026-12-29
+
+## 20261229-stray-files-in-tests — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Three tests got the same small filter, and only the filter itself had a test. Taking it out of all three would have failed nothing in CI. The design gave one reason for all of them: a check would have to copy the project. That was true for two. The third already wrote to a temporary folder, where two empty files were enough. Asking for each test what fails when its filter is gone found it. [test: evaluation/__tests__/reference-results.test.ts] — from 20261229-stray-files-in-tests, 2027-01-01
+- The test suite was run in a Linux container on a copy of the code without a git repository, and two tests failed although the code was right. They ask git which files it tracks or ignores. In a copy with a repository of its own, all tests passed. [observation] — from 20261229-stray-files-in-tests, 2027-01-01
