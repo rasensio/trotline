@@ -53,7 +53,7 @@ reviewer: aidlc-reviewer
 
   A careless report still needs both critical gaps to pass, so the weak sample and the cut-down good report fail as tested. The risk is a wrong pass on a real run, not a failing criterion.
 - **Suggestion:** The person who reads the key decides whether to drop "not recognized" and "second password reset", or to accept them. A change is a commit of its own with the reason (AC-10), with a test that a report holding only these phrases earns no gap.
-- **Status:** accepted-risk: a careless report still fails, as tested, and loose words can give a few points at most. A change to the key after the evidence should be a person's choice, and entry 4 of `unattended-stops.md` now puts it to the person who reads the key
+- **Status:** accepted-risk: the careless sample and the good report without its gaps still fail, as tested. A report that holds all the loose phrases by chance could reach 83 in the coverage score, above the threshold of 75 (F13). A change to the key after the evidence should be a person's choice, and entry 4 of `unattended-stops.md` now puts it to the person who reads the key
 
 ## F6: The test for the gap "how the code was obtained" looks at four minutes only [minor] [resolved]
 - **Lens:** adversarial
@@ -93,4 +93,62 @@ reviewer: aidlc-reviewer
 - **Section:** compliance
 - **Issue:** No pack installed. The brief says that no compliance pack is installed, so there is no compliance check result to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
+- **Status:** open
+
+## F11: The list of looked-up names leaves out the network operators and the company itself [minor] [open]
+- **Lens:** security
+- **Severity:** minor
+- **Section:** evaluation/__tests__/larkfield-incident.test.ts:183-188; evaluation/generate-larkfield-incident.mjs:38-42, 49-50
+- **Issue:** The test added for F2 holds the seven application names only. Three things stay outside it.
+  - **Network operators.** `Meadow Broadband`, `Harbour Guest Networks`, `Osterby Hosting` and `Veldhaven Telecom` were among the ten names of F2. No test holds them: the check of plain texts limits only their form and their number. A changed or new operator name passes without a lookup.
+  - **The company.** `Larkfield Trading` is the network owner in every record from the office. It was not among the ten names that the status of F2 says were searched. Neither were `Larkfield Mail` and `Larkfield CRM`, which the fix introduced; only the comment at generator line 49 says that they were looked up. Larkfield is also the name of real places, so a real company of that name is possible. I could not check this: I have no web access.
+  - **`Fileharbor` stays, although the search found a project of that name.** The key names it as `confirmed-unauthorized`. The decision is recorded only in the status of F2 and in a comment of the generator. The person who reads the key is not told.
+
+  The bundle README and the key both say that everything is fictional, so the harm of a collision is small.
+- **Suggestion:** Search `Larkfield Trading` once. Add the values of `asOrg` to the held list in the test, so that a new operator name also fails until somebody looks it up. Add one line on `Fileharbor` to entry 4 of `unattended-stops.md`, because a rename would change the key (AC-10).
+- **Status:** open
+
+## F12: Re-review: the fixes in 319c587 hold, and the whole change was read again [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** `git diff main...HEAD` (9d7403f to 3906a72); commit 319c587
+- **Issue:** The whole change was read again from the merge base. The build and `npm test` exit 0 on 3906a72, with 120 files and 4,719 tests, and `npm audit` reports 0 vulnerabilities (brief).
+  - **F2, confirmed.** The generator now writes `Larkfield Mail` and `Larkfield CRM`. `git diff main HEAD -S` finds `Mailwright` and `Orchard` in no file but this one. The test at line 183 cites `code-review F2`, and the brief says that it fails on the log from before the fix. See F11 for what it leaves out.
+  - **The log changed in names only.** The fix changes one line of the generator, the names do not feed the random numbers, and the AC-12 test ties the committed log to the generator. The brief says that the log is otherwise equal record for record. I did not compare the 147 changed lines myself.
+  - **The key is untouched.** `git log -- evaluation/answer-keys/larkfield-incident.json` still has only `b77e085`, so AC-9 and AC-10 hold and "Changes to the key: none" stays true.
+  - **F6, confirmed.** Lines 456 to 462 assert that no `user.mfa.factor.*` record anywhere targets `priya.nair`, and that she passes exactly one factor check from an address of the attack, at 19:58. The test cites `code-review F6`. It passes before the fix too, as the finding said: it closes a hole in a test.
+  - **F7, confirmed.** Line 552 asserts `overall: 23` and cites `code-review F7`.
+  - **F8 and F9, confirmed.** The comment at line 594 now says why the group exists. `evaluation/README.md` says "the three AWS bundles". Neither can have a test, as their statuses say.
+  - **F4, the reason holds.** The statement is true, the reason is not scored, and entry 4 of `unattended-stops.md` describes the point correctly.
+  - **F5, the reason holds in part.** The choice belongs to a person and entry 4 names the four phrases. The size of the effect is understated: see F13.
+  - **Tracing.** The hunks of 319c587 trace to F2 and F6 to F9. The line added to entry 11 of `unattended-stops.md` is a lifecycle record.
+  - **Project rules.** Nothing new: no dependency, no register entry needed, and the style guide is followed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The record tells the person that loose gap words give "a few points"; they can pass the coverage score alone [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-non-aws-incident/unattended-stops.md:38 (entry 4, second point); the status line of F5 in this file
+- **Issue:** The status of F5 says that "loose words can give a few points at most". Entry 4 tells the person who decides that a report can "get a few points too many". Both understate what `evaluation/score.ts:35-68` does with this key. The four gaps weigh 2, 2, 1 and 1, and the coverage score needs 75.
+  - "application logs" earns `activity-inside-applications`: 2 of 6, which is 33 points. It is also a short-term remediation keyword of the same key, so a report that gives the expected remediation earns this gap.
+  - "not recognized" earns `unknown-event-types`: 2 of 6, another 33 points.
+  - "second password reset" or "whose password" earns `reset-without-target`: 1 of 6.
+
+  Together that is 5 of 6, a coverage score of 83, which passes. So a report that names no gap can pass the one score that exists to fail such a report. The two tested reports still fail, because neither holds these phrases outside the gap section. The risk is to the runs of the next backlog item, and the person is asked to accept it on a wrong size.
+- **Suggestion:** Correct the second point of entry 4 and the reason of F5: each loose phrase of a critical gap is worth 33 of 100 coverage points, and the three together reach 83, above the threshold of 75. Whether to change the key stays the person's choice. A records-only correction, so no test can show it.
+- **Status:** open
+
+## F14: On the merge with main, two tests failed in a copy without a git repository [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** the merge of 3906a72 with `main` (d182320); `catalog-data.test.ts` and `catalog-update.test.ts` (20261227-attack-catalog/AC-7)
+- **Issue:** Unconfirmed: `npm test` on a copy of the merge, without a git repository, had 2 failed and 4,897 passed tests; the build passed (brief). `npm test` in a checkout of the merge that has its git repository settles it; the brief says that this run is not finished. What points to the copy and not to the change:
+  - Both files belong to another instance, and this change touches neither.
+  - `git diff HEAD...main` shows no catalog file changed on `main`.
+  - `npm test` exits 0 on 3906a72, with a repository.
+  - The Larkfield tests are among those that passed on the merge. They import `secret-examples.ts` and rely on the hiding of secrets, both of which `main` changed.
+
+  None of this proves the cause. Step 1 of the release plan requires a passing run after the merge.
+- **Suggestion:** Take the result of the run with a git repository. If the two tests pass, set this resolved with that result: no code change and no test is needed. If they fail, find the cause before the pull request is opened.
 - **Status:** open

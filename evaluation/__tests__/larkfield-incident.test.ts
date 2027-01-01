@@ -180,11 +180,14 @@ describe("the safety of the evidence", () => {
     expect(realIds(text)).toEqual([]);
   });
 
-  it(`is that no application has the name of a known product (${ac(17)}, code-review F2)`, () => {
+  it(`is that no application or company has the name of a known one (${ac(17)}, code-review F2)`, () => {
     // A test cannot search the web. A new name has to be looked up before it is added here.
     const lookedUp = ["Deskbell Tickets", "Fileharbor", "Larkfield CRM", "Larkfield Mail", "Larkfield Wiki", "Ledgerline Payroll", "Roomkeeper"];
     const opened = events.filter(({ operation }) => operation === "user.authentication.sso").map(({ service }) => service);
     expect([...new Set(opened)].sort()).toEqual(lookedUp);
+    // The companies behind the addresses (code-review F11).
+    const companies = ["Harbour Guest Networks", "Larkfield Trading", "Meadow Broadband", "Osterby Hosting", "Veldhaven Telecom"];
+    expect([...new Set([...logText.matchAll(/"asOrg":"([^"]*)"/g)].map(([, name]) => name))].sort()).toEqual(companies);
   });
 
   it.each([

@@ -46,7 +46,8 @@ const WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
 const chrome = (system, version) => `${system} Chrome/${version}.0 Safari/537.36`;
 const firefox = (version) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:${version}.0) Gecko/20100101 Firefox/${version}.0`;
-// A web search on 2027-01-01 found no product with one of these names, apart from an empty project named Fileharbor.
+// Look up a new name before you add it. Web searches on 2027-01-01 found no product in use with one of these
+// names, and an empty project named Fileharbor. The names with Larkfield are the company's own.
 const MAIL = "Larkfield Mail", WIKI = "Larkfield Wiki", FILES = "Fileharbor", CRM = "Larkfield CRM", DESK = "Deskbell Tickets", ROOMS = "Roomkeeper", PAYROLL = "Ledgerline Payroll";
 
 const appIds = Object.fromEntries([MAIL, WIKI, FILES, CRM, DESK, ROOMS, PAYROLL, "Okta Admin Console"].map((name) => [name, `app-larkfield-${hex(8)}`]));
