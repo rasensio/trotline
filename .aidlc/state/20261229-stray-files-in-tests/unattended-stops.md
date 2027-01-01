@@ -23,3 +23,19 @@
 **Decided:** ended the session after the requirements phase.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only. Autopilot starts a new agent for the design.
+
+## 4. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. `main` had no new commits.
+
+## 5. The phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the design phase.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only. Autopilot starts a new agent for the implementation.
