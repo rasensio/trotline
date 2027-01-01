@@ -4,11 +4,13 @@ title: "Support Okta System Log exports"
 created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
-promoted_to: null
+promoted_to: 20261227-okta-source
 depends_on: [item-20261227-bundle-manifest]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
+  - { status: in-progress, at: 2027-01-01 }
+  - { status: done, at: 2027-01-01 }
 requirements: [SRC-001, SRC-002]
 milestone: stage-4
 run: autopilot

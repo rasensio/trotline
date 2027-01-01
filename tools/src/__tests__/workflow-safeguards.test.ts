@@ -10,6 +10,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { read } from "./imports.js";
+import { withoutStrayFiles } from "./stray-files.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-workflow/AC-${n}`).join(", ");
 
@@ -21,7 +22,7 @@ const FILES = [
   SYSTEM,
   "workflow/communication-guidelines.md",
   "adapters/claude-code/prompt-preamble.md",
-  ...readdirSync(fileURLToPath(new URL("../../../workflow/schemas", import.meta.url))).sort().map((name) => `workflow/schemas/${name}`),
+  ...withoutStrayFiles(readdirSync(fileURLToPath(new URL("../../../workflow/schemas", import.meta.url)))).sort().map((name) => `workflow/schemas/${name}`),
 ];
 const KINDS = [
   "phase", "stop point", "loop-back rule", "draft-only rule", "read-only work", "allowed tools", "evidence scope", "secrets",

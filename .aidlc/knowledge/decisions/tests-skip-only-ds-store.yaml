@@ -1,0 +1,11 @@
+id: tests-skip-only-ds-store
+type: decision
+name: Tests that list a folder skip only .DS_Store
+description: Three tests that list a folder leave out the exact name .DS_Store through one shared
+  function, withoutStrayFiles. Skipping all hidden files, or keeping only known endings, would hide
+  files that these tests must report.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:25:38.520Z

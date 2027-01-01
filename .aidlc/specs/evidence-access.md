@@ -124,3 +124,8 @@ _Last changed by 20261227-bundle-manifest, 2027-01-01._
 A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per line, and loads without a normalizer for its product. Every tool that covers the class of an event finds it. Such an event counts as failed when its `status_id` is Failure (2), or when it has no status and its HTTP response code is 400 or more. A file with an event of another OCSF version is refused as a whole, with a message that names both versions, and the other sources still load. Events of a class that the code does not define are counted as of an unknown kind. The server does not check events against the full schema.
 
 _Last changed by 20261227-bundle-manifest, 2027-01-01._
+
+### Requirement: Load Okta System Log files
+A file that the manifest gives the source `okta` holds one Okta System Log record per line. `evidence_search` and `evidence_aggregate` find its events, with the Okta event type as the operation. Records of unknown types, unreadable lines and records without a usable time are counted. The records have the scope that the manifest states for the file. Without a manifest, no Okta file is loaded.
+
+_Last changed by 20261227-okta-source, 2027-01-01._

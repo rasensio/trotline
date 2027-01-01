@@ -9,6 +9,7 @@ files there are, what is in them, and where they come from:
 - a source can have several files;
 - files with events in OCSF (Open Cybersecurity Schema Framework) can be loaded, whichever product
   wrote them;
+- exports of the Okta System Log can be loaded;
 - a file whose records do not name their account or tenant can get one.
 
 The manifest is a plain file that you write. The server only reads it.
@@ -56,6 +57,7 @@ Every field is required, and no other field is allowed.
 | `s3Access` | Amazon S3 server access logs, one JSON record per line |
 | `accountState` | A snapshot of AWS resources, as in the bundled sample |
 | `ocsf` | OCSF events of any product, one JSON event per line |
+| `okta` | Okta System Log records, one JSON record per line |
 
 ## The scope of a file
 
@@ -97,7 +99,7 @@ is not:
 | A listed file is not there | `absentFiles` of its source |
 | A file with one of the fixed names is there and is not listed | `notListedFiles` of its source. It is not loaded |
 | An AWS file cannot be opened or read | The source is `failed`, with the reason. The tools that need it return an error |
-| An OCSF file is refused or cannot be opened | The source is `failed`. The other files and sources still answer, and `coverage` has `notLoaded` with the reason. The number and the scopes of the events in the other files are only in those answers |
+| An OCSF file is refused, or an OCSF or Okta file cannot be opened | The source is `failed`. The other files and sources still answer, and `coverage` has `notLoaded` with the reason. The number and the scopes of the events in the other files are only in those answers |
 | A line cannot be used | `notParsed`, `unknownKind` or `noUsableTime` in `coverage` and in `list_sources` |
 
 Other files that are not listed are not named.

@@ -1,7 +1,7 @@
 id: guidance-change-in-same-steps
 type: decision
 name: The removal guidance covers changed features in its existing steps
-description: "removing-a-feature.md adds replaced and changed features to its three steps. A section
+description: "changing-or-removing-a-feature.md adds replaced and changed features to its three steps. A section
   of its own was rejected: it would repeat the steps, and could be read without them."
 confidence: 0.9
 source: .aidlc/state/20261229-changed-feature-guidance/design.md

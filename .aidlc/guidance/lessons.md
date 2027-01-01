@@ -363,3 +363,28 @@ Drafted by the agent from the record; not reviewed by a person.
 
 - A criterion said that the description of a page stays as it is, and the records named an existing test as its proof. The test read only the second of two sentences, so a change to the first would have passed. Comparing what the test's pattern matches with every part of the criterion showed it. The records now say what the test reads, and the first sentence was checked in the diff. [check: aidlc-code-review] — from 20270101-specs-in-change-guidance, 2027-01-01
   repeats: "A design said that an existing test already covered one criterion, and the task that named the criterion was closed without a test for it." — from 20261227-read-only-and-injection-tests, 2026-12-29
+
+## 20261229-stray-files-in-tests — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Three tests got the same small filter, and only the filter itself had a test. Taking it out of all three would have failed nothing in CI. The design gave one reason for all of them: a check would have to copy the project. That was true for two. The third already wrote to a temporary folder, where two empty files were enough. Asking for each test what fails when its filter is gone found it. [test: evaluation/__tests__/reference-results.test.ts] — from 20261229-stray-files-in-tests, 2027-01-01
+- The test suite was run in a Linux container on a copy of the code without a git repository, and two tests failed although the code was right. They ask git which files it tracks or ignores. In a copy with a repository of its own, all tests passed. [observation] — from 20261229-stray-files-in-tests, 2027-01-01
+
+## 20261229-name-for-change-guidance — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A page was renamed while another branch added a new file that named it by its old name. Git merged that file without a conflict, because only one side had it. A test that searches the whole folder for the old name, and not only the files known at the time, failed and named the file. [test: tools/src/__tests__/guidance.test.ts] — from 20261229-name-for-change-guidance, 2027-01-01
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- Whether to make a change was decided by a check of files that are not in the repository. The requirements gave the result for each file, but not where the files are or what was searched for, so the reviewer could not confirm it. Adding both made it possible to repeat the check, with the same result. [observation] — from 20261229-name-for-change-guidance, 2027-01-01
+
+## 20261227-okta-source — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Two items changed the same requirement of a spec, and the second could not be closed after its merge. Its spec delta had been tried before the first item was closed. `main` was merged into the branch later, without a conflict in the spec, because the delta is in another file. The build and the tests passed, and nobody tried the delta again. A test for this is queued as `20270101-outdated-spec-deltas`. [test: tools/src/__tests__/spec-deltas.test.ts] — from 20261227-okta-source, 2027-01-01
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- A lookup was extended to a second source, and its tests asked for an event in the form that the new data has. The description of the tool tells the agent to ask in another form, which is right for the first source and finds nothing for the second. The answer then looks like a real "no". Asking in the form of the description showed it. Making both forms work is queued as `20270101-okta-events-in-catalog-lookup`. [test: tools/src/__tests__/okta-pack.test.ts] — from 20261227-okta-source, 2027-01-01
+- A second source and a second data file made several documents incomplete, and one sentence untrue. Three review passes in a row each found another one, and a further one was found only after the merge. The requirements and the design do not mention the guidance that asks for a full list of such files. [guidance: .aidlc/guidance/changing-or-removing-a-feature.md] — from 20261227-okta-source, 2027-01-01
+  repeats: "The guidance that asks for a full list of such files existed, but the requirements and the design do not mention it." — from 20261227-attack-catalog, 2026-12-29

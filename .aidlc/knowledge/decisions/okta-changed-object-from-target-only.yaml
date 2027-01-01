@@ -1,0 +1,10 @@
+id: okta-changed-object-from-target-only
+type: decision
+name: What an Okta event changed is read only from its targets
+description: The actor is never used for the changed user, role or application. What the targets do
+  not name is listed as missing. Okta gives targets no fixed order, so they are found by type.
+confidence: 0.9
+source: .aidlc/state/20261227-okta-source/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:47:05.735Z

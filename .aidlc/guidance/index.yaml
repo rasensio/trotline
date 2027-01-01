@@ -11,5 +11,5 @@ layers:
   - file: mermaid-diagrams.md
     name: mermaid-diagrams
     on_demand: true
-  - file: removing-a-feature.md
-    name: removing-a-feature
+  - file: changing-or-removing-a-feature.md
+    name: changing-or-removing-a-feature

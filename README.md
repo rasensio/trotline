@@ -86,10 +86,10 @@ and prioritized remediation.
   - `data_access_search`: search requests to stored files, such as those in Amazon S3 server access logs
   - `get_original`: return the log record behind any event or finding, exactly as it was
     written except for [hidden secrets](#hidden-secrets)
-  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques, and look up a
-    technique or tactic. A replaced ATT&CK ID gives the current one. An event can have no mapping, and
-    the answer then says that this does not mean harmless. Techniques that are not in ATT&CK are
-    labelled as an extension
+  - `catalog_lookup`: map recorded events, such as those of CloudTrail and the Okta System Log, to TTC
+    and MITRE ATT&CK techniques, and look up a technique or tactic. A replaced ATT&CK ID gives the
+    current one. An event can have no mapping, and the answer then says that this does not mean
+    harmless. Techniques that are not in ATT&CK are labelled as an extension
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. For a source the bundle leaves out, a tool returns no records rather
@@ -193,10 +193,10 @@ you leave out, the tools return no records rather than an error, and the agent t
 that as a visibility gap. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
-**Other file names, several files for one source, or events in OCSF?** Put a `bundle-manifest.json` in
+**Other file names, several files for one source, events in OCSF, or an Okta System Log?** Put a `bundle-manifest.json` in
 the folder. It lists your files, what is in each one, and which account or tenant it comes from. Then
 no file name is fixed, and `cloudtrail-mgmt.jsonl` is not required. This is also how evidence of a
-product outside AWS gets in, when it is exported as OCSF 1.10.0 events.
+product outside AWS gets in: as an export of the Okta System Log, or as OCSF 1.10.0 events.
 [docs/bundle-manifest.md](./docs/bundle-manifest.md) has an example and every rule.
 
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
@@ -206,7 +206,7 @@ without a usable time (`noUsableTime`), which a time filter cannot find. In `evi
 Without `coverage`, every record in the files was read. Four tools never give these
 counts in `coverage`: `list_sources` gives them in the entry of each source instead, and
 `get_original`, `inventory_search` and `catalog_lookup` do not give them.
-When a manifest lists OCSF files, `coverage` also names those that could not be loaded (`notLoaded`),
+When a manifest lists OCSF or Okta files, `coverage` also names those that could not be loaded (`notLoaded`),
 and `get_original` names them when it does not find a record. An AWS file that is there and cannot be
 loaded makes the tools that need it return an error instead. The tools for one kind of record then have a
 list too, when they search several sources. If `findings.json` as a whole is not a
@@ -342,7 +342,7 @@ has `account-state.json`. So you meet this stop with real exports too. Accept a 
 you know where the file came from. A [manifest](./docs/bundle-manifest.md#the-scope-of-a-file) can
 instead state the account or tenant of such a file. One step is enough: reply "I accept the S3 access logs and the
 account state snapshot", or put them in the configuration. The names in the configuration are
-`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access`, `accountState` and `ocsf`.
+`cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access`, `accountState`, `ocsf` and `okta`.
 
 | Bundle | Scope | Sources to accept |
 |---|---|---|
@@ -428,6 +428,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/bundle-manifest.md](./docs/bundle-manifest.md): how to list your own files, and load OCSF events
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
+- [docs/ocsf-okta-mapping.md](./docs/ocsf-okta-mapping.md): how to load an Okta System Log, and how its
+  fields map to OCSF
 - [workflow/README.md](./workflow/README.md): the investigation workflow
 - [docs/workflow-safeguards.md](./docs/workflow-safeguards.md): every safeguard of the workflow, and
   where it is

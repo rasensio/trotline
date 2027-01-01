@@ -12,7 +12,7 @@ history:
 requirements: [EVL-005, SAF-003]
 milestone: stage-4
 run: autopilot
-priority: 5
+priority: 4
 ---
 # Publish results from real investigations
 

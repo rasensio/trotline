@@ -395,7 +395,7 @@ printf '%s\\n' "$PWD" "$SEC_TOOLS_LAUNCHER" "$SEC_BACKEND" "$SEC_BUNDLE" "$@" > 
     });
 
     it.each<[string, Parameters<typeof bundleWith>[0], string]>([
-      ["an unknown source", { text: GOOD.replace("ocsf", "okta") }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the source must be one of cloudTrail`],
+      ["an unknown source", { text: GOOD.replace("ocsf", "noSuchSource") }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the source must be one of cloudTrail`],
       ["no JSON", { text: "{" }, MANIFEST],
       ["a link to nothing", { link: "gone.json" }, MANIFEST],
       ["a path out of the folder through a link (code-review F5)", { text: GOOD }, `${MANIFEST}, files[0] ("sso/events.jsonl"): the path leads outside the bundle folder.`],
