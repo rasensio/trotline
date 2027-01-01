@@ -3,13 +3,17 @@ artifact: code-review.md
 reviewer: aidlc-reviewer
 ---
 
-Whole-change review of `20261227-okta-source`, second pass. Range: `git diff main...HEAD`, `main` at 0d43caa, HEAD 81edea6. F1 to F6 are the blocks of the first pass (HEAD 5fcdcdd then), kept as they were. F7 to F11 are new.
+Whole-change review of `20261227-okta-source`, third pass. Range: `git diff main...HEAD`, `main` at 0d43caa, HEAD b867518. F1 to F6 are the blocks of the first pass (HEAD 5fcdcdd then) and F7 to F11 those of the second (HEAD 81edea6 then), kept as they were. F12 to F16 are new.
 
 What this pass found for the earlier blocks:
 
-- **F2, F3 and F5 hold as `resolved`.** Commit 96822d7 makes each change. F3 and F5 each have a test that cites the finding. F2 has its one line in place of a test; F8 says what that line and the new sentence leave out.
-- **The `accepted-risk` of F4 is sound.** It is a `minor` finding with its reason. I repeated the comparison on 81edea6 with `git diff --stat main...HEAD`: 30 files outside `.aidlc/`, which are the 15 listed, 12 of Okta and the 3 registrations. `git diff --stat 96822d7 81edea6` shows only this findings file.
-- **Check results.** `npm run build`, `npx tsc --noEmit` and `npm test` all exit 0 on 81edea6 (macOS, Node 24.15.0: 4,223 of 4,223 tests; Linux arm64, Node 22: 4,222 pass, 1 skipped). No finding below rests on a failing check. The one earlier Linux failure, in `hide-json.test.ts`, is a time limit in a test and code that this range does not change.
+- **F2, F3, F5, F8, F9 and F10 hold as `resolved`.**
+  - Commit 96822d7 makes the changes of F2, F3 and F5. F3 has its test in `okta-source.test.ts` and F5 in `okta-pack.test.ts`, each citing the finding.
+  - Commit 073419d makes the changes of F8, F9 and F10. The test in `okta-mapping.test.ts` cites F2 and F8 and compares the sentence with every file under `tools/src/aws/` that `okta-shape.ts` reaches. The test in `okta-pack.test.ts` cites F9 and fixes what both forms answer. F10 is wording and has its one line in place of a test.
+  - `git log --stat 81edea6..HEAD` shows that 073419d touches only the two documents, `README.md`, the two test files and `deployment-record.md`, and that b867518 touches only this findings file.
+- **The `accepted-risk` of F4 is sound.** I repeated the comparison on b867518 from `git diff --stat main...HEAD`: 30 files outside `.aidlc/`, which are the 15 listed, 12 of Okta and the 3 registrations.
+- **Check results.** `npm run build` and `npm test` exit 0 on b867518 (macOS, Node 24.15.0: 4,225 of 4,225 tests; Linux arm64, Node 22: 4,224 pass, 1 skipped). `npx tsc --noEmit` exit 0 was run on the same code just before the fix commit, not on b867518 itself. No finding below rests on a failing check.
+- **New in this pass:** two `minor` findings under project rules, F14 and F15. Both are statements in user documents that the branch does not touch and that this change makes false or out of date. Nothing new under security or adversarial.
 
 ## F1: No findings — security [info] [open]
 - **Lens:** security
@@ -49,7 +53,7 @@ What this pass found for the earlier blocks:
 - **Section:** tools/src/__tests__/okta-mapping.test.ts:190-216; requirements.md AC-17
 - **Issue:** AC-17 says "The list is compared with the files of the pull request." The test compares the table in the document with the constant `FILES` in the same test. The comparison with the branch was made by hand in the testing phase. I repeated it with `git diff --stat main...HEAD`: the 14 listed files, the Okta files and the three registrations are exactly what the branch changes outside `.aidlc/`. A fix commit made in this phase that touches another shared file would pass `npm test` unlisted.
 - **Suggestion:** After the last fix of this phase, repeat the comparison against `git diff --name-only main...HEAD` and record it in `code-review.md`. Or mark this `accepted-risk`, with the reason that the check is by hand by design.
-- **Status:** accepted-risk. The comparison is by hand by design: a test cannot know the base of a branch. Repeated on 96822d7 with `git diff --name-only main...HEAD`: 30 files outside `.aidlc/`, which are the 15 listed, 12 of Okta and the 3 registrations.
+- **Status:** accepted-risk. The comparison is by hand by design: a test cannot know the base of a branch. Repeated on 96822d7 with `git diff --name-only main...HEAD`: 30 files outside `.aidlc/`, which are the 15 listed, 12 of Okta and the 3 registrations. Again on 9091892: 31 files, with 16 listed.
 
 ## F5: catalog/README.md still describes a catalog with one pack [minor] [resolved]
 - **Lens:** project rules
@@ -108,6 +112,60 @@ What this pass found for the earlier blocks:
 - **Status:** resolved (073419d). No test: it is wording, and both old texts were true but incomplete.
 
 ## F11: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The brief reports that no compliance pack is installed, so no compliance check was run, no control was applied, and no compliance file is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/okta/system-log.ts; tools/src/okta/event-types.ts; tools/src/backends/okta-shape.ts; tools/src/backends/records.ts, gaps.ts, event-values.ts and not-shown.ts; tools/src/fields.ts; tools/src/guidance.ts; tools/src/scope-policy.ts; the diff of 073419d
+- **Issue:** No vulnerability found, and no secret in the diff. The input is untrusted log content, so the three Okta files were read again in full, with the shared code that their values pass through. `tools/src/tools.ts` and `tools/src/secrets/hide.ts` were not read again: for them I rest on F7, on `git diff --stat main...HEAD`, which lists neither, and on `okta-source.test.ts`, "what protects the evidence", in `npm test` (b867518, exit 0).
+  - **No record makes the normalizer throw.** This matters because `records.ts` stops the whole search on a fault of a normalizer. `readTime` checks for an invalid date before `toISOString`, which would throw on one. `JSON.parse` is caught. The lookups by a value of the record (`EVENT_TYPES`, `STATUS`, `FACTOR_TYPES`) are maps, so `constructor` or `__proto__` as an event type finds nothing. `get` reads own names only, and returns nothing for a value that is no object. A record nested too deep to be written again is given as an object, and the normalizer takes it.
+  - **The stand-in time does not leave.** A record without a usable time is converted with `1970-01-01T00:00:00Z`, and `eventTime` is read from the record, not from that event (`okta-source.test.ts`, "without a usable time are returned as written").
+  - **No text of an Okta file is followed.** `GUIDES` in `guidance.ts` names the AWS sources one by one, and `okta` is not among them. An Okta-only bundle returns no `guidance`, and a test asserts it.
+  - **Scope.** The policy reads the accepted sources from `SCOPED_SOURCES`, so an Okta file with an unknown scope is `blocked` until `okta` is accepted. Nothing in the record reaches the scope.
+  - **Filters.** The value for the filter `actor` holds the name and the ID, not the display name that a user can choose. This is the form that `ocsf-shape.ts` already uses.
+  - **The fix commit 073419d** adds wording in three documents and two tests that read files of this repository. It adds no input, path, subprocess or package. The test records stay synthetic: `okta-fixtures.test.ts` checks the addresses, domains and IDs, also the ID of an API token.
+  - **The rest of F1 and F7 holds:** fixed reasons, linear regular expressions, who acted kept apart from what was changed, and gaps decided from the original record. `npm audit` reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — adversarial, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** the whole range, read again from 0d43caa; requirements.md AC-1 to AC-22; tasks.md T1 to T7
+- **Issue:** Nothing new. What was checked:
+  - **The criteria.** Each of AC-1 to AC-17, AC-19 and AC-20 has a test that I read, and `npm test` exits 0 on b867518. AC-18, AC-21 and AC-22 are checks by hand, recorded in `code-complete.md` and `test-results.md`. `git diff --stat main...HEAD` lists no file under `evidence/`, no package file, and none of `tools/src/tools.ts`, `tools/src/list-sources.ts`, `tools/src/normalizer.ts`, `tools/src/ocsf/`, `workflow/` and `adapters/`.
+  - **The code against the document.** The table of event types, the results, the expected fields and the returned fields in `docs/ocsf-okta-mapping.md` agree with `event-types.ts`, `system-log.ts` and `okta-shape.ts`. The pack has 22 links from 21 event types, and the document has a reason for each of the other 23.
+  - **Edge cases.** These were read for: a target that is no list, a result or an ID of the wrong type, planted gap words, an unknown type without a time, a time with an offset, and a record that is one JSON list. The code handles each as the document says, and each has a test.
+  - **Tests that would pass without the code.** None found. The test for F8 fails when the bullet is removed or when no AWS file is reached. The test for F9 fixes both answers of `catalog_lookup`.
+  - **Every hunk traces.** The 30 files outside `.aidlc/` trace to T1 to T6. The hunks of 96822d7 trace to F2, F3 and F5, and those of 073419d to F8, F9 and F10.
+  - **Two things were looked at and are not counted.** The third assertion of the test for F9 expects a line break at one place of the Markdown, so rewrapping that paragraph fails a test about behaviour. `signInResult` is given for every Authentication event but a sign-out, also for a factor check. That is the rule that `ocsf-shape.ts` already has, and the document states it.
+  - **The open question stays with a person:** the two changed stored answers of `list_sources` (`unattended-stops.md`, entry 6). Entry 7, the parent techniques, is recorded the same way.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: evaluation/README.md still says that the frozen-answer test leaves out only the entry of `ocsf` [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** evaluation/README.md:315 (not changed by the branch); evaluation/__tests__/before-bundle-manifest.test.ts:28-34; docs/ocsf-okta-mapping.md:312
+- **Issue:** `.aidlc/guidance/removing-a-feature.md` asks for every file that describes a changed feature to be listed and read. The branch changed `before-bundle-manifest.test.ts` so that it leaves out the entries of `ocsf` and `okta` (`NEW_SOURCES`). `evaluation/README.md:315` describes this test: "It leaves out only the entry of `ocsf` in `list_sources`, which is new." After this change the sentence is false. The design-fault row for the test in `docs/ocsf-okta-mapping.md` even quotes the old rule ("It left out only the entry of `ocsf`"). A search over the tree finds the sentence in no test, so `npm test` passes with it. AC-18 does not protect the file, and AC-17 allows the change when the file is listed as a design fault.
+- **Suggestion:** Change the sentence to name both entries, for example "It leaves out only the entries of `ocsf` and `okta` in `list_sources`, which came later." Add `evaluation/README.md` to "Design faults" in the document and to `FILES` in `okta-mapping.test.ts`. In the same commit, correct the count of 15 listed files in `code-complete.md` and wherever else the instance records repeat it. No test can show wording; say so on the status. Or mark this `accepted-risk` with the reason.
+- **Status:** resolved (9091892), with a test in `before-bundle-manifest.test.ts`. `evaluation/README.md` is now a listed design fault, the 16th.
+
+## F15: The product manual still gives AWS logs as the only evidence today, and a non-AWS sign-in service as planned [minor] [accepted-risk]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/product/manual.html:29, the table under "What it is, and what it is not", row "Evidence" (not changed by the branch)
+- **Issue:** `.aidlc/guidance/removing-a-feature.md` lists "guides, web pages and prompts" among the files to list when a feature changes what it covers. The requirements list no such files. The manual says, under "Today (0.1.0)", that the evidence is "AWS logs, from exported files", and under "Planned": "Any source, starting with one non-AWS sign-in service". With this change an export of the Okta System Log loads today. The manual is kept current in other places: its table of tools has the neutral names, and `README.md` and four test files refer to it (`guides.test.ts`, `evidence-honesty-docs.test.ts`, `list-sources-docs.test.ts`, `scope-docs.test.ts`). I did not read what those tests check in it. One reading speaks against this finding: the manual follows the stages of the product plan, and Stage 4 is finished only when the incident without AWS data passes, which is a later item. AC-18 does not protect the file.
+- **Suggestion:** Say in the row that exports of the Okta System Log load today when a manifest names them, and keep "any source" as planned. Then add the file to "Design faults" and to `FILES`, and run `npm test`, because tests read this file. Or mark this `accepted-risk`, with the reason that the manual changes with a stage and not with an item.
+- **Status:** accepted-risk. The manual and `docs/product/architecture.html` describe the product by the stages of the plan, and the second says that Trotline is still an AWS tool until an incident without AWS data passes. That is a later item (`20261227-non-aws-incident`). `README.md` and `docs/bundle-manifest.md` say today how an Okta export loads. The release plan names it as known.
+
+## F16: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** whole change

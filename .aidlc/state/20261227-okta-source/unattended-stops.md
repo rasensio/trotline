@@ -51,6 +51,7 @@
 **Decided:** option A: the stored answers get one more entry, `okta` with the state `absent`, and no other stored answer changes.
 **Type:** open-question
 **Why:** it follows the current spec and changes no tool, and it is undone by removing the registration. A person approves changed stored answers before the merge. To switch, answer the question with B.
+**Review:** kept 2027-01-01 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 7. The pack uses a parent technique for two events — okta-pack-parent-techniques
 
@@ -59,6 +60,7 @@
 **Decided:** `user.lifecycle.create` is linked to T1136 (Create Account) and not to T1136.003 (Cloud Account), and `system.api_token.create` to T1098 (Account Manipulation) and not to T1098.001 (Additional Cloud Credentials). No Okta event is linked to a technique that a stored or frozen answer of `catalog_lookup` holds. Answers about other techniques get the Okta events beside those of CloudTrail.
 **Type:** interpretation
 **Why:** `catalog_lookup` shows the events of every pack with a technique. A link to T1136.003 was tried in a copy, and the frozen answer for `iam:CreateUser` changed, which AC-20 does not allow. The parent techniques are right, but less exact. To switch, allow that change in AC-20 through an amendment, change the two entries in `catalog/packs/okta.json`, and correct the stored and frozen answers.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 8. All tasks were done in one session — task-agents-mode
 
@@ -83,6 +85,7 @@
 **Decided:** the list in the design was followed, and `is_mfa` is not reported.
 **Type:** interpretation
 **Why:** no tool returns this field, so no answer changes. To switch, add it to the expected fields in `tools/src/okta/system-log.ts` and to the document.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 11. The session ends after the implementation phase — phase-end-turn
 
