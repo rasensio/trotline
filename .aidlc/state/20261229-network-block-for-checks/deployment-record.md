@@ -4,7 +4,7 @@
 
 ### What is released
 
-**`AGENTS.md` has a new section, "Run the checks without a network".** Its code block, for macOS, first tries a connection to an address. Only if the rules refuse it does the block run `npm run build` and `npm test` under the same rules. The section says how to read the result and what the rules do not stop: names can still be looked up.
+**`AGENTS.md` has a new section, "Run the checks without a network".** Its code block, for macOS, first tries a connection to an address. Only if the rules refuse it does the block run `npm run build` and `npm test` under the same rules. The section says how to read the result and what the rules do not stop: names can still be looked up, and a local program that passes traffic on, such as a proxy, can still be reached.
 
 Nothing else changes outside `.aidlc/`. There is no new dependency, version number, package or published image, so nothing is deployed.
 
@@ -16,13 +16,12 @@ The GitHub repository `rasensio/trotline`, for maintainers and agents who have p
 
 Whatever runs this instance does these, not the review session.
 
-1. **Get a person's answer to question 1 in `requirements-questions.md`:** should the block also stop name lookups? The four rules of the roadmap item were built, and they do not. Autopilot does not merge before the answer.
-2. Bring the branch up to date with `main`. When this plan was written, the branch had every commit of `origin/main`.
-3. Open the pull request from `feat/20261229-network-block-for-checks` to `main`.
-4. Wait for "Build and test" on the pull request. It must pass. It runs on Linux, so it does not run the new code block.
-5. Merge, once question 1 is answered.
+1. Bring the branch up to date with `main`. When this plan was written, the branch had every commit of `origin/main`.
+2. Open the pull request from `feat/20261229-network-block-for-checks` to `main`.
+3. Wait for "Build and test" on the pull request. It must pass. It runs on Linux, so it does not run the new code block.
+4. Merge, once a person has answered question 1 in `requirements-questions.md`: should the block also stop name lookups? The four rules of the roadmap item were built, and they do not. Autopilot does not merge before the answer.
 
-If the answer is to block lookups too, the last rule and the last paragraph of the section go, AC-1 and AC-5 are amended, and testing and review run again before the merge.
+If the answer is to block lookups too, the last rule and the point about lookups go, AC-1 and AC-5 are amended, and testing and review run again before the merge.
 
 There is no spec change to fold.
 

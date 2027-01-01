@@ -39,7 +39,7 @@ AC-1: AGENTS.md "Run the checks without a network" has the four rules; run as wr
 AC-2: the same block runs npm run build and npm test under the rules and passed; the text puts npm ci first, outside the block
 AC-3: the block tries 1.1.1.1:443 first; EPERM started the checks and CONNECTED stopped them, and the text says such a run does not count
 AC-4: AGENTS.md says not to use a name; curl to a name failed under the first row, as the text describes
-AC-5: AGENTS.md says macOS only and that names can be looked up; dns.lookup resolved under the rules
+AC-5: AGENTS.md says macOS only, that names can be looked up, and that a local proxy can be reached; both were seen under the rules
 AC-6: code-complete.md "Checks" records both runs; repeated here with the same results
 AC-7: git diff --stat main...HEAD shows only AGENTS.md (additions only) and files under .aidlc/; the existing AGENTS.md tests are among the 4,027 that pass
 ```

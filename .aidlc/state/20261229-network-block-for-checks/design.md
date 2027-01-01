@@ -44,13 +44,19 @@ sandbox-exec -p "$rules" node -e '
 - `EPERM` on the first line means that the rules refused the connection, and the checks start.
 - `CONNECTED` means that the network is open. The checks do not start, and a run under these
   rules does not count.
+- `sandbox_apply: Operation not permitted` means that this shell is already inside a sandbox.
+  The checks do not start. Run the block from a shell outside it.
 - Any other result, such as `ENETUNREACH` or `ETIMEDOUT`, does not show that the rules work.
   The checks do not start.
 
 Do not use a name such as `example.com` for this check. A connection to a name can fail only
 because the name was not found, while connections to addresses still work.
 
-Names can still be looked up under these rules, so a test that only looks up a name passes.
+These rules stop only direct connections to other computers:
+
+- Names can still be looked up, so a test that only looks up a name passes.
+- A program on this computer that passes traffic on, such as a proxy, can still be reached. A
+  test that goes through one reaches other computers, although the first line says `EPERM`.
 ````
 
 | Criterion | Where |
@@ -59,7 +65,7 @@ Names can still be looked up under these rules, so a test that only looks up a n
 | AC-2 | The last command, and the sentence about `npm ci` |
 | AC-3 | The first `sandbox-exec` command, and the three results |
 | AC-4 | The paragraph about names such as `example.com` |
-| AC-5 | The first and the last sentence |
+| AC-5 | The first sentence, and the two limits at the end |
 
 ## Tried on 2027-01-01
 
@@ -108,4 +114,4 @@ None is project-wide. The only entry in the decision register, about reading YAM
 
 ## Open decisions
 
-Design adds none. Question 1 in `requirements-questions.md`, whether to block name lookups too, still waits for a person. If the answer is to block them, the last rule and the last paragraph of the section go, and AC-1 and AC-5 are amended.
+Design adds none. Question 1 in `requirements-questions.md`, whether to block name lookups too, still waits for a person. If the answer is to block them, the last rule and the point about lookups go, and AC-1 and AC-5 are amended.

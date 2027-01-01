@@ -19,6 +19,6 @@
 
 **Recommendation:** option 1, only because the item asks for these rules and an unattended run may not change that. On the evidence, option 2 is the stricter block and costs nothing today.
 
-**If you say nothing:** option 1 is built, and the pull request waits for your answer. To switch, delete the fourth rule and the sentence about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
+**If you say nothing:** option 1 is built, and the pull request waits for your answer. To switch, delete the fourth rule and the point about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
 
 [Answer]: Keep the four rules and state the limit (unattended default)

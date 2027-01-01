@@ -22,7 +22,7 @@
 **Instruction:** "When a decision would change what `requirements.md` says, ask it through the **Question Protocol**"
 **Decided:** kept the four rules that the roadmap item asks for, and required `AGENTS.md` to say that names can still be looked up (AC-5).
 **Type:** open-question
-**Why:** the item asks for these rules, and an unattended run builds what was agreed. But its author did not know about the lookups, and the stricter block passes all tests too, so a person should choose. To switch, delete the rule `(allow network-outbound (remote unix-socket))` and the sentence about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
+**Why:** the item asks for these rules, and an unattended run builds what was agreed. But its author did not know about the lookups, and the stricter block passes all tests too, so a person should choose. To switch, delete the rule `(allow network-outbound (remote unix-socket))` and the point about lookups in `AGENTS.md`, run its commands again, and amend AC-1 and AC-5.
 
 ## 4. Session ends after requirements — phase-end-turn
 

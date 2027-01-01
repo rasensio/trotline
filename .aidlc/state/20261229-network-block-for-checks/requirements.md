@@ -32,7 +32,7 @@ Read in this branch at `0d43caa`, and tried on macOS 27.2.1 with Node 24.15.0 on
 - AC-2: `AGENTS.md` gives a command that can be copied and that runs `npm run build` and `npm test` under these rules. It says that `npm ci` comes first, outside the block, because it downloads packages.
 - AC-3: `AGENTS.md` gives a command that tries a connection to an address, not to a name, under the same rules. It says to run it before the checks, what a refusal by the block looks like, and that the run does not count when the connection succeeds.
 - AC-4: `AGENTS.md` says that a failed connection to a name does not show that the network is blocked.
-- AC-5: `AGENTS.md` says that the block is for macOS only, and that names can still be looked up under it.
+- AC-5: `AGENTS.md` says that the block is for macOS only, that names can still be looked up under it, and that a program on this computer that passes traffic on can still be reached.
 - AC-6: The commands were run on macOS exactly as `AGENTS.md` gives them, and the record of the implementation phase gives their output. The record also shows that the command of AC-3 reports a connection when it runs under the first row of the item.
 
 ### Unchanged behaviour
@@ -64,6 +64,7 @@ AC-5 states limits of the block, so that a record does not claim too much. AC-7 
 
 - **A later macOS could read the rules in another way.** The check of AC-3 runs before every such run and would show a connection.
 - **A test that only looks up a name would pass under the block.** AC-5 says so. Question 1 could close this gap.
+- **A test that goes through a local proxy would reach other computers under the block.** Found in review (`code-review.md.review.md`, F1). No test is known to do this. AC-5 says so, because the tests need connections to this computer.
 
 No spec delta: the product behaves as before. Only instructions for the people and agents who build it change.
 
