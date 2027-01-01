@@ -90,3 +90,35 @@
 **Decided:** ended the session once implementation was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 12. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 13. A value in backticks with a word joined to it is hidden whole — joined-backtick-value
+
+**Source:** `design.md`, "How a value is found", step 3
+**Instruction:** "otherwise the value is read as a word, so that no part of it stays."
+**Decided:** the value now runs from the opening backtick to the end of the word behind the closing one, and is still read again for names when short.
+**Type:** deviation
+**Why:** reading one word left the later words of a value readable, which breaks AC-4. The purpose of the step stays. The price: with an unpaired backtick, more of the line can be hidden.
+
+## 14. Random texts where a value becomes readable are left as they are — random-text-differences
+
+**Source:** `roadmap-item.md`, AC-2
+**Instruction:** "What is hidden today stays hidden with the same marker"
+**Decided:** read as AC-7 of `requirements.md` does, for secrets as logs and people write them. Scrambled texts with an ARN or `--password` are not handled.
+**Type:** interpretation
+**Why:** an ARN stays by AC-9, as after a plain name, and no written form showed the difference. Details in `test-results.md`.
+
+## 15. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once testing was complete; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.

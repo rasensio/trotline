@@ -2,7 +2,7 @@ branch: feat/20270101-secrets-after-markdown-names
 claim: null
 created_at: 2027-01-01T21:48:22.104Z
 created_by: rodrigo
-current_phase: testing
+current_phase: review
 name: 20270101-secrets-after-markdown-names
 review_after_testing: true
 scope: standard
