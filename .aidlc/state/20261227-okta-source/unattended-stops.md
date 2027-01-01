@@ -59,3 +59,35 @@
 **Decided:** `user.lifecycle.create` is linked to T1136 (Create Account) and not to T1136.003 (Cloud Account), and `system.api_token.create` to T1098 (Account Manipulation) and not to T1098.001 (Additional Cloud Credentials). No Okta event is linked to a technique that a stored or frozen answer of `catalog_lookup` holds. Answers about other techniques get the Okta events beside those of CloudTrail.
 **Type:** interpretation
 **Why:** `catalog_lookup` shows the events of every pack with a technique. A link to T1136.003 was tried in a copy, and the frozen answer for `iam:CreateUser` changed, which AC-20 does not allow. The parent techniques are right, but less exact. To switch, allow that change in AC-20 through an amendment, change the two entries in `catalog/packs/okta.json`, and correct the stored and frozen answers.
+
+## 8. All tasks were done in one session — task-agents-mode
+
+**Source:** aidlc-implementation, Instructions, step 4; `.aidlc/resources/rules/task-agents.md`
+**Instruction:** "offer it before the first task — or take the mode `task_agents`, the prompt, the roadmap item or a recorded answer already names"
+**Decided:** one session did every task.
+**Type:** default
+**Why:** nothing names a mode, and one session is the default of an unattended run. The review phase still reads the whole change.
+
+## 9. The table of event types has another form than in the design — event-type-rows
+
+**Source:** `design.md`, "Conversion"
+**Instruction:** "type Kind = | { class: 3002; activity: number; name?: string; factor?: number }"
+**Decided:** each row of `EVENT_TYPES` holds the OCSF numbers and the name as they go into the event, instead of a class and an activity from which they are worked out.
+**Type:** deviation
+**Why:** with the form in the design, the types of OCSF need a cast, and a test of this repository allows none in a normalizer. The values are the same, and a test has the expected ones written by hand. Only code in `tools/src/okta/` reads the table.
+
+## 10. `is_mfa` is not named as missing — is-mfa-not-expected
+
+**Source:** `design.md`, the expected fields
+**Instruction:** the list of expected fields does not name `is_mfa`, which the trial converter always reported as missing
+**Decided:** the list in the design was followed, and `is_mfa` is not reported.
+**Type:** interpretation
+**Why:** no tool returns this field, so no answer changes. To switch, add it to the expected fields in `tools/src/okta/system-log.ts` and to the document.
+
+## 11. The session ends after the implementation phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** committed each task on this branch, completed the phase and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
