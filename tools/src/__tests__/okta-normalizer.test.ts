@@ -746,6 +746,51 @@ describe("records with other content than the fixtures", () => {
   });
 });
 
+describe("an expected field that Okta did not supply (20261227-okta-source/AC-5)", () => {
+  const ABSENT = Symbol("absent");
+  const UNUSABLE_VALUES: [string, unknown][] = [["absent", ABSENT], ["null", null], ["blank", "  "], ["a number", 7], ["an object", { planted: "x" }]];
+
+  /** The fixture of an event type, with these values in these places. A number in a path is a place in a list. */
+  function without(eventType: string, places: string[], value: unknown): string {
+    const record = JSON.parse(events.find((line) => JSON.parse(line).eventType === eventType)!);
+    for (const place of places) {
+      const parts = place.split(".");
+      const name = parts.pop()!;
+      const parent = parts.reduce((inner, part) => inner[part], record);
+      expect(parent, `${eventType}: ${place}`).toHaveProperty(name);
+      if (value === ABSENT) delete parent[name];
+      else parent[name] = value;
+    }
+    return JSON.stringify(record);
+  }
+
+  it.each<[string, string[], string]>([
+    ["user.session.start", ["uuid"], "metadata.original_event_uid"],
+    ["user.session.start", ["client.ipAddress"], "src_endpoint.ip"],
+    ["user.session.start", ["outcome.result"], "status_id"],
+    ["user.session.start", ["severity"], "severity_id"],
+    ["user.session.start", ["actor.id"], "user.uid"],
+    ["user.session.start", ["actor.alternateId"], "user.name"],
+    ["user.session.start", ["authenticationContext.externalSessionId"], "session.uid"],
+    ["user.authentication.auth_via_mfa", ["authenticationContext.credentialType"], "auth_factors[].factor_type_id"],
+    ["user.authentication.sso", ["target.1.displayName"], "service.name"],
+    ["user.lifecycle.create", ["actor.id"], "actor.user.uid"],
+    ["user.lifecycle.create", ["actor.alternateId"], "actor.user.name"],
+    ["user.lifecycle.create", ["target.0.id"], "user.uid"],
+    ["user.lifecycle.create", ["target.0.alternateId"], "user.name"],
+    ["iam.role.create", ["target.0.displayName", "target.0.alternateId"], "iam_role.name"],
+    ["application.lifecycle.create", ["target.0.id", "target.0.displayName", "target.0.alternateId"], "resources[].name"],
+  ])("is listed for %s without %j, and the event stays valid", (eventType, places, path) => {
+    // Otherwise the path could be missing whatever the record says.
+    expect(single(convert(without(eventType, [], null))).missing).not.toContain(path);
+    for (const [kind, value] of UNUSABLE_VALUES) {
+      const { event, missing } = single(convert(without(eventType, places, value)));
+      expect(missing, kind).toContain(path);
+      expect(validateEvent(event), kind).toEqual([]);
+    }
+  });
+});
+
 describe("the converter uses the interface as it is (20261227-normalizer-interface/AC-13)", () => {
   /** Ways around the type checker: casts, non-null assertions, `any`, and compiler overrides. */
   function workarounds(source: string): string[] {
