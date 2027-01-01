@@ -121,7 +121,7 @@ function convertFinding(record: Fields, { created, original_time, ...when }: Whe
 export const guardDuty: Normalizer = {
   convert(original, context) {
     if (!isFields(original)) return NOT_AN_OBJECT;
-    const scope = accountScope(readAccount(original), context);
+    const scope = accountScope(readAccount(original), original, ["accountId", "AccountId"], context);
     const when = readWhen(original);
     if (!when) return { ...NO_USABLE_TIME, scope };
     return { outcome: "converted", scope, events: [convertFinding(original, when)] };

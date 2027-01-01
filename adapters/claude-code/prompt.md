@@ -119,6 +119,19 @@ Tool results say what the evidence lacks. Read these signs before you conclude a
   and has a usable time. It does not mean that the files hold everything that happened.
   In `evidence_search` and `evidence_aggregate`, the same holds for each source in
   `searched` that has no entry in `coverage`.
+- `notLoaded` in `coverage` names files of a source that could not be loaded, with the reason.
+  None of their records is in the answer. Never write "nothing found" for that source without
+  saying so, and list these files as a visibility gap. `list_sources` shows the source as
+  `failed`, although its other files still answer.
+- `list_findings`, `dns_search`, `network_search` and `data_access_search` can read several
+  sources too. Then `searched` names them, each record has its `source`, and `coverage` is a
+  list with an entry for each searched source that has a gap.
+- `notListedFiles` in `list_sources` names files that are with the evidence and were not
+  loaded, because its manifest does not list them. List them as a visibility gap in the
+  coverage report.
+- `scopeFromManifest` in `list_sources` names files for which the person who prepared the
+  evidence stated a scope. A record there that names no scope of its own has this one. It is a
+  statement and not a proof: say so when a conclusion depends on it.
 - `not provided by source` means that the log did not supply the value, and
   `notProvided` names the field. Never report it as an address, a name or another real
   value. `not readable` and `notReadable` mean that the log holds something there that
@@ -183,6 +196,9 @@ are known.
   AccessDenied), or when its `signInResult` is `failed`. A missing `errorCode` alone
   does not prove that a sign-in succeeded: it succeeded only when `signInResult` is
   `succeeded`. When it is `unclear`, the record shows neither; say so.
+- An `errorCode` that is in `notProvided` or `notReadable` is no error code. The record gives
+  no code for a failure, or does not say whether the call failed: look at the original record.
+  A search with errors-only finds only the calls that are known to have failed.
 - Absence of a log source is a visibility gap to surface, never silent proof that
   nothing happened.
 - Determine tool availability by calling the tool, not by memory of a past failure.
@@ -735,6 +751,8 @@ from where.
 - **Result** — `denied` for a failed call: one with an `errorCode`, or one whose
   `signInResult` is `failed`, even without an `errorCode`. `unknown` for a sign-in
   whose `signInResult` is `unclear`. `success` for every other call.
+  The exception is an `errorCode` that is in `notProvided` or `notReadable`: write
+  `unknown`, unless the original record shows the result.
 - **Tactic** — the MITRE ATT&CK tactic this event maps to, if any.
 - **Notes** — what this step means in the narrative.
 

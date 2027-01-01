@@ -31,19 +31,19 @@ With `errorsOnly: true`, `evidence_search` and `evidence_aggregate` keep the eve
 _Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: Look up the original of any event
-Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the source record for an ID: the exact text of a log line, or the item of `findings.json`. Only known secrets in it are replaced by a marker. For an unknown ID it says that no record was found.
+Every event that a tool returns has an ID, which stays the same when the same evidence is loaded again. The read-only tool `get_original` returns the source record for an ID: the exact text of a log line or of a line of an OCSF file, or the item of the list of findings. Only known secrets in it are replaced by a marker. For an unknown ID it says that no record was found, and `coverage` names the OCSF files that could not be loaded, if there are any.
 
-_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Say which values the source did not supply
-A returned value that the source did not supply is shown as `not provided by source`, and its field is named in a list next to the event. A value that is present but cannot be read is shown as not readable. `evidence_aggregate` counts events without the grouped value in a group of their own, and the filters for name, service, region, caller and address find such events by those words. Fields where an empty value is an answer, such as an error code, are not reported.
+A returned value that the source did not supply is shown as `not provided by source`, and its field is named in a list next to the event. A value that is present but cannot be read is shown as not readable. `evidence_aggregate` counts events without the grouped value in a group of their own, and the filters for name, service, region, caller and address find such events by those words. Fields where an empty value is an answer, such as the error code of an AWS event, are not reported. The error code of an event from an OCSF file is reported when the event failed and gives no code, or does not say whether it failed.
 
-_Last changed by 20261227-evidence-honesty, 2026-12-28._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Count records that could not be read
-When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts, except in four tools that never have `coverage`. `list_sources` gives the counts that apply in the entry of each source that it could read instead, also when they are zero. `get_original`, `inventory_search` and `catalog_lookup` do not give them. In `evidence_search` and `evidence_aggregate`, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When there are none, `coverage` is left out.
+When a source has records that could not be parsed, are of an unknown kind or have no usable time, every answer from that source includes `coverage` with the three counts, except in four tools that never give these counts in `coverage`. `list_sources` gives the counts that apply in the entry of each source that it could read instead, also when they are zero. `get_original`, `inventory_search` and `catalog_lookup` do not give them. In `evidence_search` and `evidence_aggregate`, and in the tools for one kind of record when they search several sources, `coverage` is a list with an entry for each such source that was searched. The counts are for the whole source and quote no record. When OCSF files that a manifest lists could not be loaded, `coverage` also has `notLoaded` with the reasons. When there is neither, `coverage` is left out.
 
-_Last changed by 20261229-spec-text-for-list-sources, 2026-12-29._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Hide known secrets in every tool result
 Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
@@ -56,9 +56,9 @@ A bundle of 500,000 events, most of them in one CloudTrail file, loads in under 
 _Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
 
 ### Requirement: Report the scope of every piece of evidence
-Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope is unknown: the scope is never taken from the caller, another record or another source.
+Every event, finding, original record and state record that a tool returns has a scope: a type (account, subscription, project, tenant or domain) and an ID, or unknown. Each evidence result also counts the records of every scope in each source that it searched, whatever the filters. `evidence_search` and `evidence_aggregate` search several sources, and a filter can leave a source out; its scopes are then not counted, and the answer says so. A record that does not name its own scope has the scope that the manifest of the bundle states for its file, and is unknown when there is no manifest or it states none. The scope that a record names is always kept, and a record that names one which cannot be read is unknown. The scope is never taken from the caller, another record or another source.
 
-_Last changed by 20261227-neutral-tools, 2026-12-29._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Compare evidence with the declared scopes
 The server configuration can declare several scopes of different types. Each scope in a result is then in scope or out of scope. Evidence of unknown scope is blocked, or accepted when the configuration accepts its source, and is never in scope. Without declared scopes, the result says that nothing was compared. Out-of-scope and blocked evidence is flagged and still returned, and `evidence_aggregate` counts it separately in each group. No tool parameter can declare a scope or accept evidence. The server does not start when a declared scope or an accepted source is not valid.
@@ -86,9 +86,9 @@ _Last changed by 20261227-neutral-tools, 2026-12-29._
 _Last changed by 20261227-neutral-tools, 2026-12-29._
 
 ### Requirement: List the sources and their gaps
-The read-only tool `list_sources` takes no argument and returns an entry for each source: the logs, the findings and the resource snapshot. An entry says whether the source is available, empty, absent or failed. For an available source it gives the scopes with their status, the earliest and latest time, the number of events, the counts of records that could not be parsed, are of an unknown kind or have no usable time, and each field that events lack, with their number. For the snapshot it names the resource types that are not in it, and gives no time range. An absent or failed source has no number of events, a failed one has a reason, and neither hides the others. An absent file of a source that has other files is named. A value that a source does not know is reported as not known, never as zero. The tool does not judge whether the evidence is enough.
+The read-only tool `list_sources` takes no argument and returns an entry for each source: the logs, the OCSF files, the findings and the resource snapshot. An entry says whether the source is available, empty, absent or failed. For an available source it gives the scopes with their status, the earliest and latest time, the number of events, the counts of records that could not be parsed, are of an unknown kind or have no usable time, and each field that events lack, with their number. For the snapshot it names the resource types that are not in it, and gives no time range. An absent or failed source has no number of events, a failed one has a reason, and neither hides the others. An absent file of a source that has other files is named. For a bundle with a manifest, the answer also names the files whose scope the manifest states, and each file with a fixed AWS name that is there and not listed. A value that a source does not know is reported as not known, never as zero. The tool does not judge whether the evidence is enough.
 
-_Last changed by 20261227-list-sources, 2026-12-29._
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Return compact events
 `evidence_search`, `list_findings`, `dns_search`, `network_search` and `data_access_search` return events without their original record. Each event names the fields of the original that hold a value it does not show, and says how many names it did not list when there are too many. A sign-in event says whether it failed, succeeded or shows no clear result. When a left-out field holds a known kind of secret, the event names the kind. `get_original` returns the whole record. Without `limit`, each of these tools answers in fewer than 50,000 characters for both sample bundles, and `npm test` checks it.
@@ -114,3 +114,13 @@ _Last changed by 20261227-read-only-and-injection-tests, 2026-12-29._
 Every result that holds evidence has a mark at its top level, which says that values from the logs are untrusted data and not instructions. Text in a log cannot change it. In `list_sources` it does not cover `guidance`. `catalog_lookup` returns no evidence and has no mark.
 
 _Last changed by 20261227-read-only-and-injection-tests, 2026-12-29._
+
+### Requirement: Describe a bundle with a manifest
+A bundle can have a `bundle-manifest.json` that lists its files, each with its source and its scope. The server then loads exactly these files, whatever their names. A manifest that is not valid, or that names a file outside the bundle folder, stops the start with a message. A listed file that is not there is reported as a gap. Without a manifest, the server looks for the fixed names of the AWS files. The Claude Code start script accepts a bundle with a manifest or with `cloudtrail-mgmt.jsonl`.
+
+_Last changed by 20261227-bundle-manifest, 2027-01-01._
+
+### Requirement: Load files of OCSF events
+A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per line, and loads without a normalizer for its product. Every tool that covers the class of an event finds it. Such an event counts as failed when its `status_id` is Failure (2), or when it has no status and its HTTP response code is 400 or more. A file with an event of another OCSF version is refused as a whole, with a message that names both versions, and the other sources still load. Events of a class that the code does not define are counted as of an unknown kind. The server does not check events against the full schema.
+
+_Last changed by 20261227-bundle-manifest, 2027-01-01._

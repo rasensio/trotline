@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { reachedFrom, read } from "./imports.js";
 import { storedSchema } from "./ocsf/validate.js";
 
-describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227-normalizer-interface/AC-16)", () => {
+describe("the running server (20261227-ocsf-types-and-validation/AC-18, 20261227-normalizer-interface/AC-16, 20261227-bundle-manifest/AC-25)", () => {
   it("loads neither the validator nor the schema copy", () => {
     const { files } = reachedFrom("tools/src/index.ts");
     // Guards against passing because no import was followed.
-    expect(files).toEqual(expect.arrayContaining(["tools/src/tools.ts", "tools/src/backends/local-bundle.ts", "catalog/load.ts"]));
+    expect(files).toEqual(expect.arrayContaining(["tools/src/tools.ts", "tools/src/backends/local-bundle.ts", "tools/src/ocsf/events.ts", "tools/src/backends/ocsf-shape.ts", "catalog/load.ts"]));
     expect(files.filter((file) => /__tests__|third_party/.test(file))).toEqual([]);
     // The generated types name the schema copy in their first comment, which loads nothing.
     const code = (file: string) => (file === "tools/src/ocsf/types.ts" ? read(file).replace(/^\/\*[\s\S]*?\*\//, "") : read(file));

@@ -17,6 +17,8 @@ from where.
 - **Result** — `denied` for a failed call: one with an `errorCode`, or one whose
   `signInResult` is `failed`, even without an `errorCode`. `unknown` for a sign-in
   whose `signInResult` is `unclear`. `success` for every other call.
+  The exception is an `errorCode` that is in `notProvided` or `notReadable`: write
+  `unknown`, unless the original record shows the result.
 - **Tactic** — the MITRE ATT&CK tactic this event maps to, if any.
 - **Notes** — what this step means in the narrative.
 

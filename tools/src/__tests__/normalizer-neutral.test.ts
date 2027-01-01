@@ -58,6 +58,14 @@ describe("the normalizer interface names no vendor (20261227-normalizer-interfac
   });
 });
 
+describe("the reader of OCSF files and of the manifest", () => {
+  it.each(["tools/src/ocsf/events.ts", "tools/src/bundle-manifest.ts", "tools/src/fields.ts"])("names no vendor or product, and imports nothing that does: %s (20261227-bundle-manifest/AC-12)", (path) => {
+    const { files } = reachedFrom(path);
+    expect(files.filter((file) => file.startsWith("tools/src/aws/"))).toEqual([]);
+    expect(listedNames(read(path))).toEqual([]);
+  });
+});
+
 describe("the checks for vendor names", () => {
   it.each([
     "// Okta only", "oktaId", "OKTA_ID", "isOktaRecord", "myokta", "awsAccount", "AWSAccount", "AWS_REGION", "an AWS record",

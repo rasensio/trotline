@@ -96,7 +96,7 @@ export const resolverDns: Normalizer = {
     const read = readLine(original);
     if ("problem" in read) return read.problem;
     const { record, line } = read;
-    const scope = accountScope(text(get(record, "account_id")), context);
+    const scope = accountScope(text(get(record, "account_id")), record, ["account_id"], context);
     const original_time = text(get(record, "query_timestamp"));
     const time = readDate(original_time);
     if (time === undefined) return { ...NO_USABLE_TIME, scope };

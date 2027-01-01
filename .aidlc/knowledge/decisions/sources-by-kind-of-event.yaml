@@ -1,0 +1,10 @@
+id: sources-by-kind-of-event
+type: decision
+name: Filters are listed by kind of event, not by source
+description: One source, such as an OCSF file, can hold several kinds. Each source registers its
+  kinds in one place, and no tool changes for a new source.
+confidence: 0.9
+source: agent-inferred
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2026-12-29T23:12:31.405Z

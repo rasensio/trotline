@@ -180,7 +180,7 @@ describe("a secret in the evidence", () => {
     const backend = new Proxy(real as EvidenceBackend, { get: (target, key) => (key === "describeSource" ? describeSource : Reflect.get(target, key)) });
     const failed = await answer(backend, "list_sources");
     expect(failed.sources[0]).toEqual({ source: "cloudTrail", state: "failed", reason: "password=[hidden: password or secret]", absentFiles: [TOKEN] });
-    expect(failed.hiddenSecrets).toEqual({ "password or secret": 6, "GitHub or Slack token": 6 });
+    expect(failed.hiddenSecrets).toEqual({ "password or secret": 7, "GitHub or Slack token": 7 });
   });
 
   it(`is hidden in the original record, and named by its kind in the event that leaves it out (${ac(2, 5)}, 20261227-compact-results/AC-5)`, async () => {
@@ -252,8 +252,8 @@ describe("an error", () => {
     const fail = async () => {
       throw new Error(`could not read password=${PASSWORD} here`);
     };
-    // Only this one reads no evidence.
-    const working = { name: "failing", selectClasses: () => ({ sources: ["cloudTrail"], notSearched: [] }) };
+    // Only these read no evidence.
+    const working = { name: "failing", selectClasses: () => ({ sources: ["cloudTrail"], notSearched: [] }), sourcesOf: () => ["dns"] };
     const backend = new Proxy(working as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
     const args = { evidence_aggregate: { mode: "region" }, get_original: { id: "x" }, inventory_search: { type: "user" } }[tool] ?? {};
     expect(await ask(backend, tool, args)).toEqual({
@@ -269,7 +269,7 @@ describe("an error", () => {
     const backend = new Proxy({ name: "failing" } as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
     const { sources } = await answer(backend, "list_sources");
     expect(sources).toEqual(
-      ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"].map((source) => ({ source, state: "failed", reason: "The source could not be described." })),
+      ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf"].map((source) => ({ source, state: "failed", reason: "The source could not be described." })),
     );
   });
 

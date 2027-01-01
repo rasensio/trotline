@@ -11,7 +11,7 @@ history:
 requirements: []
 milestone: none
 run: autopilot
-priority: 38
+priority: 36
 ---
 # Keep three tests from failing on a stray .DS_Store
 
