@@ -63,7 +63,7 @@ These rules stop only direct connections to other computers:
 |---|---|
 | AC-1 | The four rules in `rules`. `(version 1)` is the header that `sandbox-exec` requires. |
 | AC-2 | The last command, and the sentence about `npm ci` |
-| AC-3 | The first `sandbox-exec` command, and the three results |
+| AC-3 | The first `sandbox-exec` command, and the four results |
 | AC-4 | The paragraph about names such as `example.com` |
 | AC-5 | The first sentence, and the two limits at the end |
 

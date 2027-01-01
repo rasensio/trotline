@@ -32,7 +32,7 @@ Probes under the four rules of `AGENTS.md`:
 
 ### Run again in review, on `2d24289`
 
-The review changed the text around the code block, not the block itself. These runs use the block of the final `AGENTS.md` (`code-review.md.review.md`, F1 to F3).
+The review changed the text around the code block, not the block itself. These runs use the block of the final `AGENTS.md` (`code-review.md.review.md`, F1 to F3). The two `curl` rows do not use the block: they ran just before, on `5326181`, with the same four rules.
 
 | Run | Output | Exit code |
 |---|---|---|

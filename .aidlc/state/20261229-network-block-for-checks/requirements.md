@@ -2,7 +2,7 @@
 
 Source: `roadmap-item.md`.
 
-"The checks" are `npm run build` and `npm test`. "The block" is a set of rules for `sandbox-exec`, the macOS program that runs a command with fewer rights. The block stops connections to other computers and allows connections to this one, which the tests need.
+"The checks" are `npm run build` and `npm test`. "The block" is a set of rules for `sandbox-exec`, the macOS program that runs a command with fewer rights. The block stops direct connections to other computers and allows connections to this one, which the tests need.
 
 ## What happens today
 
