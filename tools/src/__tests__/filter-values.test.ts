@@ -10,7 +10,6 @@ import * as read from "../backends/event-values.js";
 import { CLOUDTRAIL_FIELDS, DNS_FIELDS, FINDING_FIELDS, FLOW_FIELDS, S3_FIELDS, readField, type ReturnedField } from "../backends/gaps.js";
 import { loadLines, type LoadedRecord, type StoredRecord } from "../backends/records.js";
 import { SOURCES } from "../backends/sources.js";
-import type { EvidenceSource } from "../types.js";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
@@ -21,8 +20,8 @@ const BUNDLES = [
 
 const lacks = (r: LoadedRecord, ...fields: ReturnedField[]) => fields.some((field) => readField(r, field).gap === "notProvided");
 
-/** The values as the filters read them from the full record before. */
-const EXPECTED: Record<Exclude<EvidenceSource, "ocsf" | "okta">, (r: LoadedRecord) => unknown> = {
+/** The logs and findings of AWS, with the values as the filters read them from the full record before. */
+const EXPECTED: Record<"cloudTrail" | "dns" | "flowLogs" | "s3Access" | "findings", (r: LoadedRecord) => unknown> = {
   cloudTrail: (r) => ({
     kind: "calls",
     class: read.callClassOf(r),
