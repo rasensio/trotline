@@ -10,7 +10,7 @@ Tested on 2027-01-01 with Node 24.15.0.
 
 | Criterion | How it was checked |
 |---|---|
-| AC-1 | The check and its result are in `requirements.md`, "Is the rename needed?". The session transcripts were not read again. |
+| AC-1 | The check and its result are in `requirements.md`, "Is the rename needed?". The session transcripts were not read again in testing; review did, with the same result. |
 | AC-2 | The front matter test, the two index tests and "has its old name nowhere in use" |
 | AC-3 | The same four tests, and the broken states below |
 | AC-4 (unchanged) | "keeps its description and heading", added in this phase, the existing wording tests, and a comparison of the whole page with `main` |

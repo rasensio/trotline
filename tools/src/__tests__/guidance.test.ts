@@ -89,8 +89,9 @@ describe("the guidance for removing or changing a feature", () => {
     expect(paths.filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
   });
 
-  // Holds before and after the page became always-read: only `on_demand` may differ.
-  it("keeps its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
+  // Leaves out `on_demand` of the page, which the next test checks. The file and name are those
+  // since 20261229-name-for-change-guidance.
+  it("has its file and name in the index, and leaves the diagrams page on-demand (20261229-read-change-guidance-early/AC-5, 20261229-name-for-change-guidance/AC-2, 20261229-name-for-change-guidance/AC-3, 20261229-name-for-change-guidance/AC-5)", () => {
     expect(entriesFor(FILE).map((entry) => entry.filter((line) => !line.startsWith("on_demand:")))).toEqual([
       [`file: ${FILE}`, "name: changing-or-removing-a-feature"],
     ]);

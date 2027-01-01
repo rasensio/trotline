@@ -19,6 +19,7 @@ A session counts as having read the page when a sentence from its body is in the
 | `20261229-stray-files-in-tests` | No: changes three tests | `a284206a` | Yes |
 | `20270101-specs-in-change-guidance` | Not counted: it is about the page | `a9fc9527` | Yes |
 
+- **To repeat the check:** the transcripts are on the maintainer's computer, not in the repository, in `~/.claude/projects/<folder of the item's worktree>/<session>*.jsonl`. Search the command results (`tool_result`) in each file for "A word search finds only the wording someone thought of", a sentence from the page. This was done again in review on 2027-01-01, with the same six results. All six sessions started that day, between 18:05 and 19:46 UTC.
 - **The miss had a cost.** The requirements of `20261227-okta-source` have no list of the texts about the feature. Its review phase read the page and found such texts, among them `catalog/README.md` and a sentence in `evaluation/README.md` that had become false (`code-review.md.review.md` of that item, on its branch).
 - **The result does not show that the name is the cause.** Five of six sessions opened the page under its present name, and the session that did not gives no reason. The new name may not help.
 
