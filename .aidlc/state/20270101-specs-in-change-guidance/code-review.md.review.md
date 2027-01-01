@@ -16,7 +16,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F2: The new line names the whole specs folder, which also holds the applied deltas [minor] [open]
+## F2: The new line names the whole specs folder, which also holds the applied deltas [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/guidance/removing-a-feature.md:21
@@ -26,9 +26,9 @@ reviewer: aidlc-reviewer
   - **What could go wrong.** A requirement in an archived delta that the change makes untrue could be put in the new spec delta or corrected in place. The archive records what was true at the time.
   - **What the records say.** `requirements.md` defines the specs as the files "which say what the system does today" and lets finished instances stay, but the page itself does not say so. The row for `.aidlc/specs/` in "Texts that describe the page" does not mention the archive.
 - **Suggestion:** Write "the current specs in `.aidlc/specs/`". That is one word more, 449 of 450, and the test's phrase changes with it. Or mark this `accepted-risk`, because an archived delta names its instance and date and is unlikely to be mistaken for a current spec.
-- **Status:** open
+- **Status:** accepted-risk — the line asks for requirements the change makes untrue, and a delta in `archive/` is dated, names its finished instance and does not say what the system does today
 
-## F3: The tests tagged for AC-5 do not check the whole description [minor] [open]
+## F3: The tests tagged for AC-5 do not check the whole description [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** tools/src/__tests__/guidance.test.ts:115-120; .aidlc/state/20270101-specs-in-change-guidance/test-results.md, "Test plan", row AC-5
@@ -36,15 +36,15 @@ reviewer: aidlc-reviewer
   - **What the test checks.** The front matter test, which now carries the tag `20270101-specs-in-change-guidance/AC-5`, matches `^description: .*\bRead when … corrected\.$`. The first sentence, "How to remove or change a feature without leaving outdated text about it behind.", can be changed or removed and the test still passes.
   - **What the records claim.** `test-results.md` gives this test and the index test as the tests for AC-5, and `design.md` says "The checks of the `name`, the description and the index entry stay as they are". Neither says that the check covers only the second sentence.
 - **Suggestion:** Compare the whole description line in the test. Or mark this `accepted-risk` and add to the AC-5 row of `test-results.md` that the first sentence was checked by reading the diff.
-- **Status:** open
+- **Status:** resolved (144eb4e) — the records now say what the test reads; no test can show a correction to a record
 
-## F4: requirements.md cites line 39 for a sentence on line 38 [minor] [open]
+## F4: requirements.md cites line 39 for a sentence on line 38 [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20270101-specs-in-change-guidance/requirements.md, "What happens today", second bullet
 - **Issue:** The bullet says "step 2 says to read every listed file from start to end (line 39)". On `main` at cb85042, "Read every listed file from start to end" is on line 38 of the page, and it is on line 38 after the change too. Line 39 holds the sentence on how the feature worked before. The other two citations in the bullets, lines 18-21 and lines 7-8, are right.
 - **Suggestion:** Change "line 39" to "line 38". No test can show it: it is a record.
-- **Status:** open
+- **Status:** resolved (144eb4e) — no test can show a correction to a record
 
 ## F5: Criteria, tests, hunks and record claims checked [info] [open]
 - **Lens:** adversarial
