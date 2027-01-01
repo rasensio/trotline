@@ -107,11 +107,14 @@ export const EXAMPLES: Record<string, Example[]> = {
   ],
 };
 
-/** Pieces of hostile text: names in bold or in backticks, and the signs alone. They are repeated. */
+/** Pieces of hostile text with a name in bold or in backticks. They are repeated. */
 export const MARKDOWN_PIECES = [
   "**password:** ", "**password**: ", "`password`: ", "`password`= ", "`password:` ", "__password:__ ", "**`password:`** ",
-  "**", "***", "__", "`", "**a ", "**password:** `", "**password:** `a`{", "**password:** `a b`|", "**password:** `a`password:", "**password:**password:",
+  "**password:** `", "**password:** `a`{", "**password:** `a b`|", "**password:** `a`password:", "**password:**password:",
 ];
+
+/** The signs alone. They are repeated before one name, because without a name nothing reads them. */
+export const MARKDOWN_SIGNS = ["**", "***", "__", "`", "**a ", "`a "];
 
 /** Text that must stay as it is, also next to a secret. */
 export const HARMLESS = [

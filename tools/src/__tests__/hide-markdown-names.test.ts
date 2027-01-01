@@ -123,6 +123,18 @@ describe("a value that is no secret after such a name", () => {
   it(`is a masked value behind a sign that closed already (${ac(8)})`, () => {
     for (const text of ["**password:**[hidden: password or secret] password=** next", "**Note**\npassword=** next"]) expectKept(text);
   });
+
+  it(`in backticks does not keep a secret after it readable (code-review F2, ${ac(7)})`, () => {
+    for (const between of [",", "&", ", ", " "]) {
+      for (const form of TABLE) {
+        const { text } = hideInText(`${form.replace("N", "password")}\`arn:aws:iam::111122223333:user/bob${between}password=${PASSWORD}\` next`);
+        // With a blank in it, the value is no ARN, and all of it is hidden.
+        if (!between.includes(" ")) expect(text, form + between).toContain("arn:aws:iam::111122223333:user/bob");
+        expect(text, form + between).not.toContain(PASSWORD);
+        expect(text, form + between).toMatch(/ next$/);
+      }
+    }
+  });
 });
 
 describe("what was so before stays so", () => {

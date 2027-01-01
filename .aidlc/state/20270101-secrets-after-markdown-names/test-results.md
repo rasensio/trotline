@@ -25,7 +25,7 @@ All 12 criteria have tests that pass. Testing found one leak against AC-4, which
 
 ### Left as it is: a few random texts show a value that the old code hid
 
-Random texts against `a35fd59` still give a few where a value was hidden before and is readable now, as `code-complete.md` says. Those looked at are scrambled text: an ARN with a value joined to it, which stays after a plain name too (AC-9), or `--password` inside or behind the value of a marked name, which the search then takes as that value. No form as people write it did this.
+Random texts against `a35fd59` still give a few where a value was hidden before and is readable now, as `code-complete.md` says. Those looked at are scrambled text: an ARN with a value joined to it, which stays after a plain name too (AC-9), a value in backticks with a comma and more text behind it, or `--password` inside or behind the value of a marked name, which the search then takes as that value. No form as people write it did this. The review found one more, an ARN and a setting in the same backticks, and fixed it (code-review F2). It compared another 30 million texts with the code of `2021d83`: 78 show a value that was hidden before, and those looked at are of the kinds above.
 
 ### Linux timing tests fail now and then
 
@@ -35,7 +35,7 @@ Random texts against `a35fd59` still give a few where a value was hidden before 
 | Branch with `main` merged | 4 of 11 |
 | `hide-text` and `hide-json` alone, branch with `main` | 0 of 6 |
 
-Each failure is a limit of `expectSteadySearch`, in a different test each time, also in tests that were there before (backslashes, JSON inside JSON). Timed alone on Linux, old and new code take 75 and 71 ms for one million characters of `password=a,`, which is one of the pieces that failed. So the searches grow in step with length, and the failures come from a busy machine. The runs are few, and the branch adds about 60 searches to these two files, which may make failures more frequent. The limits were not changed. No workflow in the repository was run.
+Each failure is a limit of `expectSteadySearch`, in a different test each time, also in tests that were there before (backslashes, JSON inside JSON). Timed alone on Linux, old and new code take 75 and 71 ms for one million characters of `password=a,`, which is one of the pieces that failed. So the searches grow in step with length, and the failures come from a busy machine. The runs are few, and the branch added 85 searches to these two files when these runs were made, and adds 72 since the review, which may make failures more frequent. The limits were not changed. No workflow in the repository was run.
 
 ## Coverage
 
@@ -55,5 +55,6 @@ AC-11: reference-results.test.ts passes, and git diff shows no change in evaluat
 
 - `**Admin password (old):** V` stays readable: the name is not the last word of the phrase, so AC-3 does not ask for it.
 - A value on the line after its name stays readable, as after a plain name.
+- `_**Admin password:**_ V`, in bold and italic together, and `1.**Admin password:** V`, without a blank behind the full stop, stay readable, as before this change (code-review F3). Italic is out of scope.
 
 No system diagram applies.

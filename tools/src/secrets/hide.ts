@@ -282,9 +282,11 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
     const { start, end } = quoted ?? code ?? wordAt(text, from);
     const value = text.slice(start, end);
     const isNoText = !quoted && (NO_TEXT.test(value) || (isJson && NUMBERS.test(value)));
-    if (!isNoText && !NOT_A_SECRET.test(value)) yield { start, end, kind };
-    // In `**Login password:** password: …`, the first value is the name of the second.
-    const isReadAgain = isMarked && !quoted && (!code || code.isJoined) && end - start <= MOST_READ_AGAIN;
+    const isHidden = !isNoText && !NOT_A_SECRET.test(value);
+    if (isHidden) yield { start, end, kind };
+    // In `**Login password:** password: …`, the first value is the name of the second. A value in
+    // backticks that stays, such as an ARN, can have a setting behind it.
+    const isReadAgain = isMarked && !quoted && (!code || code.isJoined || !isHidden) && end - start <= MOST_READ_AGAIN;
     words.lastIndex = isReadAgain ? start : Math.max(end, afterName);
   }
 }

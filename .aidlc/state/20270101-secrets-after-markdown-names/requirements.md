@@ -52,6 +52,8 @@ AC-1 and AC-5 are AC-1 of the roadmap item. AC-2 to AC-4 follow from its "What s
 | `tools/src/secrets/hide.ts` and `kinds.ts`, comments | Change where they say what may stand between a name and its value. |
 | `.aidlc/knowledge/modules/hidden-secrets.yaml` | Stays: it names no form. |
 | `.aidlc/specs/evidence-access.md` | Changes through the spec delta below. |
+| `workflow/system-prompt.md`, `adapters/claude-code/prompt.md` (built from it), `docs/workflow-safeguards.md`, `docs/ocsf-aws-mapping.md`, `workflow/README.md`, `adapters/claude-code/README.md` and the descriptions in `tools/src/tools.ts` | Stay: they speak of known kinds of secret and name no form. Added in review (code-review F7). |
+| `docs/product/` | Stays: `prd.md` and `architecture.html` name no form, and `manual.html` does not speak of secrets. Added in review. |
 | `evaluation/secrets.ts` and `evaluation/README.md` | Stay: they describe the scorer (AC-12). |
 | Finished instances, `.aidlc/specs/archive/` and `.aidlc/guidance/lessons.md` | Stay: they record what was true at the time. |
 

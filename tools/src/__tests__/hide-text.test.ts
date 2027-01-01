@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { hideInText } from "../secrets/hide.js";
 import { SECRET_KINDS } from "../secrets/kinds.js";
 import { expectSteadySearch } from "./search-growth.js";
-import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, MARKDOWN_PIECES, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
+import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, MARKDOWN_PIECES, MARKDOWN_SIGNS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const ALL = Object.entries(EXAMPLES).flatMap(([kind, examples]) => examples.map((example) => ({ kind, ...example })));
@@ -110,7 +110,7 @@ describe("one million characters that almost match", () => {
     "presigned URL signature": ["AWSAccessKeyId=", "?AWSAccessKeyId=&Signature=", "Signature= ", "&Signature"],
     authorization: ["authorization: ", "Bearer ", "Bearer a", "Basic ", "eyJ", "-eyJ", "eyJ.", "-eyJaaaaaaa", "authorization:Bearer "],
     "password in a URL": ["a://", "a://:", "://a:b", "@", "a:", "http://a:a@", "a://a:b/", "a://a:b/ ", "a://a:b/@", "a://a:1,", "a://a:b.", "://a:1.)"],
-    "password or secret": ["password", "password=,", "password:", "--password ", "password='", "password=\\\"", "password=a,", "pass_", "password=\\'", "password=[", "password=[\"", "password=[[ ", '"name":"', '"value":"', '"name":"password","value":"', "value=\\'", ...MARKDOWN_PIECES],
+    "password or secret": ["password", "password=,", "password:", "--password ", "password='", "password=\\\"", "password=a,", "pass_", "password=\\'", "password=[", "password=[\"", "password=[[ ", '"name":"', '"value":"', '"name":"password","value":"', "value=\\'"],
     "GitHub or Slack token": ["ghp_", "xoxb-", "-ghp_", "github_pat_ "],
   };
   const SHARED = ["\\", "%25", "\\u005c", "[hidden: ", "[hidden: authorization]", "a", " ", "-", "arn:aws:", '"', "%5Cu0025"];
@@ -120,11 +120,23 @@ describe("one million characters that almost match", () => {
   });
 
   it.each([...Object.entries(NEAR).flatMap(([kind, pieces]) => pieces.map((piece) => [kind, piece])), ...SHARED.map((piece) => ["any kind", piece])])(
-    `are searched within two seconds for %s: %j (${ac(8)}, 20270101-secrets-after-markdown-names/AC-6)`,
+    `are searched within two seconds for %s: %j (${ac(8)})`,
     (_kind, piece) => {
       expectSteadySearch(hideInText, (length) => piece.repeat(length / piece.length));
       expectSteadySearch(hideInText, (length) => piece + "a".repeat(length));
       expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
     },
   );
+
+  it.each(MARKDOWN_PIECES)("are searched within two seconds for a name in Markdown: %j (20270101-secrets-after-markdown-names/AC-6)", (piece) => {
+    expectSteadySearch(hideInText, (length) => piece.repeat(length / piece.length));
+    expectSteadySearch(hideInText, (length) => piece + "a".repeat(length));
+    expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
+  });
+
+  it.each(MARKDOWN_SIGNS)("are searched within two seconds for signs before a name: %j (code-review F4, 20270101-secrets-after-markdown-names/AC-6)", (sign) => {
+    const { text, hidden } = expectSteadySearch(hideInText, (length) => `${sign.repeat(length / sign.length)} password: ${PASSWORD}`);
+    expect(hidden).toEqual({ "password or secret": 1 });
+    expect(text.endsWith(" password: [hidden: password or secret]")).toBe(true);
+  });
 });

@@ -28,7 +28,7 @@ Two details, in entry 10 of `unattended-stops.md`: where a value in backticks en
 
 ## What to know when reviewing
 
-- **After a marked name, an ARN stays readable with all that is joined to it.** This is the rule for a plain name. Before, the signs in front of the ARN made it look like a secret.
+- **After a marked name, an ARN stays readable with what is joined to it.** This is the rule for a plain name. A setting behind a comma or `&`, such as `password=V`, is hidden, in backticks too since the review (code-review F2). Before, the signs in front of the ARN made it look like a secret.
 - **More words that are no secret are hidden,** as the requirements accept: `**Password:** guessed` loses "guessed".
 - **`**password: ** V` stays readable,** with a blank before the closing signs. That is no bold in Markdown, and no criterion names it.
 
