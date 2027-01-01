@@ -326,8 +326,8 @@ Okta was the first one that tested this. These other files had to change too:
 | `README.md` | It names every source that can be accepted, and said that other products get in only as OCSF | It names `okta`, also for `catalog_lookup`, and links this page |
 | `docs/ARCHITECTURE.md` | It said that the code for Okta is only a test | It says that Okta is a source, and its diagram names the mapping packs and not only the links for AWS |
 
-Each test leaves out a source by its name. So the next source makes them fail again, and somebody looks
-at them.
+The tests no longer leave out a source by its name, so the next source does not make them fail.
+[adding-a-source.md](./adding-a-source.md) lists the tests that still ask for something.
 
 ### Ties that needed no change
 

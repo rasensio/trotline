@@ -5,8 +5,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["tools/src/**/*.test.ts", "evaluation/**/*.test.ts"],
-    // The one limit for tests and their setup. Long enough for a machine that is busy with
-    // other work. A test that loops without waiting is stopped by tools/run-tests.mjs.
+    // The common limit for tests and their setup. A test may have a longer one of its own, as the
+    // setup of new-source.test.ts has, but no shorter one. Long enough for a machine that is busy
+    // with other work. A test that loops without waiting is stopped by tools/run-tests.mjs.
     testTimeout: 120_000,
     hookTimeout: 120_000,
     // One process for each test file, so search-growth.ts can measure its processor time.

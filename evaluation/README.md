@@ -277,7 +277,8 @@ npm run reference:update
 ```
 
 - **When to run it:** only after an intended change to a tool's behavior, the
-  evidence, the catalog or the query list.
+  evidence, the catalog, the query list or the list of sources
+  ([adding a source](../docs/adding-a-source.md)).
 - **When not to:** never just to make a failing test pass. If you did not mean to
   change an answer, the failure has found a bug in your change.
 - **Afterwards:** look at `git diff evaluation/reference-results`. Every difference
@@ -314,8 +315,8 @@ for the same reason. No command writes this file again either, and nobody should
 
 `before-bundle-manifest/answers.json` holds a digest of what all ten tools answered for the three
 bundles before a bundle could have a manifest. A test compares, so it proves that a bundle without
-one gives the same answers. It leaves out only the entries of the sources that came later in
-`list_sources`: `ocsf` and `okta`.
+one gives the same answers. In `list_sources` it compares only the entries of the sources of that
+time: `cloudTrail`, `findings`, `dns`, `flowLogs`, `s3Access` and `accountState`.
 No command writes this file again, and nobody should edit it.
 
 ## Adding a scenario
