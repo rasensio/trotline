@@ -60,3 +60,28 @@
 **Decided:** completed the phase, committed on this branch and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+
+## 8. Every task is done in this session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default — so autopilot follows the repo."
+**Decided:** one session. `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the item names a mode.
+**Type:** default
+**Why:** it is the recommendation for a repository without that setting. The trial of T2 still goes to agents with a fresh context, because the criteria ask for it.
+
+## 9. Main was merged into this branch before the first task — merge-main
+
+**Source:** the launch prompt; `docs/adding-a-source.md` on `main`
+**Instruction:** "Do not push, open a pull request, merge or release."
+**Decided:** merged `origin/main` at `710c12d` into this branch, locally. Nothing was merged into `main`.
+**Type:** interpretation
+**Why:** `20270101-new-source-fails-tests` was merged after this branch started. It created `docs/adding-a-source.md`, the file that this item writes, and changed which tests fail for a new source. A guide written without it would be wrong on the day of its merge. Entry 7 of `20261229-correct-aws-event-names` read the same instruction in the same way. To switch, revert the merge commit and write the guide again for the older tests.
+
+## 10. The list of shared files is the one of today, not the one in the design — shared-files
+
+**Source:** `design.md`, "The shared files of step 9"
+**Instruction:** "This list comes from the measurement. Implementation compares it again with the example."
+**Decided:** the guide lists the three test files that fail since the merge of entry 9, in the table that `new-source.test.ts` reads, and four documents that no test asks for. Step 5 needs no edit in a test, because the type check passes now. The decision register and the criteria are not touched.
+**Type:** deviation
+**Why:** AC-4 asks for what really has to change. In a copy with a ninth source, tests failed in exactly these three files, and passed when the steps were done. To switch, nothing: the older list is wrong now.
