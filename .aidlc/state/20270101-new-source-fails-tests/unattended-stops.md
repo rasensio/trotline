@@ -125,3 +125,11 @@
 **Decided:** one worker each, and all programs of the new test start through `nice -n 10`.
 **Type:** deviation
 **Why:** with two workers, two of five full runs failed in a test that compares processor times, and none of four without the new test. With the change, 11 of 11 pass. No criterion and no chosen option changes. To switch, set `--maxWorkers=2` and start the programs without `nice`.
+
+## 16. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** wrote the release plan, completed the review, committed and ended the session.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase. Whatever runs this instance opens the pull request and merges.

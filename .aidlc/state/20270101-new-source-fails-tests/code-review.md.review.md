@@ -133,3 +133,65 @@ Re-review over the whole of `git diff main...HEAD` at 00fefe2, with the fixes re
 - **Issue:** The brief for this pass reports again that `aidlc compliance list` shows no pack installed. No compliance check was run, no control applies, and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
+
+Third and last pass over the whole of `git diff main...HEAD` at e4fe5d1 (code as checked on b484f2e; only the instance's records changed since), with the second round of fixes read as `git diff e63d90b b484f2e`; the reviewer's session reports the model id `claude-fable-5-2`. F1 to F7 and F10 to F14 are confirmed as resolved against e63d90b, b484f2e and bfa155a, each with its test (F2) or its stated reason for none; F8, F9 and F15 stay as they are; no status must change; F16 to F20 are new.
+
+## F16: No findings — security, last pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change; tools/src/__tests__/new-source.test.ts:49-65, 117-133
+- **Issue:** The trust boundaries of the whole diff were named again, with the fix for F11.
+  - **Subprocess:** the programs now start as `spawn("nice", ["-n", "10", program, ...args])`, still an argument list without a shell. `nice` is found through `PATH`, as `npm` and `git` already were. The only argument that is not fixed text or a path under the `mkdtempSync` folder is the made-up name, which is eight hexadecimal characters.
+  - **Environment:** the child gets the environment of the test run without the `VITEST` variables, as before the fix; it goes only to the repository's own programs.
+  - **File paths:** the copied paths come from `git ls-files` and are joined under the temporary folder. F1 still holds: no ignored file, no `.env` file and no new file under `evidence/` is copied.
+  - **Rest:** the diff holds no secret. No product code, sign-in, connection or dependency changes (`npm audit` on b484f2e: 0 vulnerabilities). `docker-build.test.ts` only reads files.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: The low priority from the fix for F11 makes the new test's own four-minute limit depend on the load, and the records do not name that way of failing [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/new-source.test.ts:26, 117-133, 144-148; .aidlc/state/20270101-new-source-fails-tests/deployment-record.md:31-32; test-results.md:63-76
+- **Issue:** Unconfirmed: no check result shows it. Running `npm test` while work of normal priority takes every processor for some minutes would settle it.
+  - **What changed:** since b484f2e every program of the new test starts through `nice -n 10`, and each inner run has one worker. So the 44 files run one after another, twice, beside the type check and `npm run reference:update`, all inside `PROGRAMS_LIMIT_MS` of four minutes.
+  - **Why it matters:** on Linux a process at this priority gets roughly a tenth of the share of a normal one on the same processor. When other work keeps the processors busy, the programs are starved and the setup fails with "Stopped at the time limit". That is a failure for the load, which `.aidlc/specs/continuous-checks.md` ("Fail for the code, not for the load") asks `npm test` not to have.
+  - **What the results show:** the fix moved the risk from the tests of processor time to the new test. All 11 Linux runs pass, the longest whole run taking 113 seconds at load averages of 13 to 47, and macOS passes in 94 seconds (`npm test` on b484f2e, exit 0). That leaves about twice the time needed, so this is minor.
+  - **What the records lack:** they give only whole-run times after the fix, not how long `new-source.test.ts` itself took. "Known after the release" names the failure "processor time in ms" but not this one.
+- **Suggestion:** Record how long `new-source.test.ts` took in the runs after the fix. Add to "Known after the release" that a "Build and test" failing with "Stopped at the time limit" in this test is the load, not the code. This can be `accepted-risk` with the measured room as the reason; only text changes, so no test can show it.
+- **Status:** accepted-risk. The longest of the whole runs took 113 seconds, so the programs needed less than half of their four minutes. The time of this test alone was not measured: the report of Vitest leaves out its setup. The release plan names this way of failing (5b8206f).
+
+## F18: Four sentences in the records were not brought up to date with b484f2e [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-new-source-fails-tests/deployment-record.md:11-12, 61; code-complete.md:114-116; design.md:124
+- **Issue:** Step 4 of the review skill asks a fix to correct every copy of a claim in the records in the same commit. Four places were missed:
+  - **`deployment-record.md:11-12`** ("What is released") lists the corrected text and "two new" knowledge entries. It does not name the two existing entries that b484f2e changed for F13, `test-run-limits.yaml` and `whole-run-test-limit.yaml`. The rollback in the same file does name the first.
+  - **`deployment-record.md:61`** ("Touched in review") does not have the sentence about `git add` for new files under `evidence/`, which b484f2e added to `docs/adding-a-source.md` for F10.
+  - **`code-complete.md:114-116`** still says under "Not checked" that Linux and Node.js 22 will be shown by the pull request. `test-results.md` and the "Changed in review" section of the same file record 11 Linux runs.
+  - **`design.md:124`** says "only Node.js functions copy and edit files, so macOS and Linux give the same result". Since F1 the list of files comes from `git`, and since F11 every program starts through `nice`. Both exist on macOS and Linux, so the result holds, but the reason given no longer does.
+
+  The other claims were checked against the code and the brief's results and hold: the Linux table (2 of 5, 4 of 4, 8 of 8, 3 of 3, and the times), "about once in 60 times" (0.6 to the power of 8), 410 and 330 against 320 ms, one worker and low priority in both places of `design.md`, entry 15 of `unattended-stops.md`, both ways back, and 4,652 tests. Every hunk of b484f2e traces to one of F10 to F13, and the earlier hunks trace as F6 and F12 say.
+- **Suggestion:** Correct the four places in one commit that touches only the instance's records. Only text changes, so no test can show it.
+- **Status:** resolved (5b8206f). The four places are corrected. No test can show it: only text changed.
+
+## F19: No findings — project rules, last pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change; AGENTS.md:22-27; vitest.config.ts:8-10; .aidlc/knowledge/modules/test-run-limits.yaml; .aidlc/knowledge/decisions/whole-run-test-limit.yaml
+- **Issue:** Nothing in the whole change breaks a rule of the layers read: `secure-defaults`, `accessibility`, `api-conventions`, `lessons-digest` (no entries), `changing-or-removing-a-feature`, the decision register and the style guide. There is no constitution.
+  - **Limits:** `AGENTS.md`, the comment in `vitest.config.ts` and both knowledge entries now agree: two minutes in common, a longer limit allowed, five for the setup of `new-source.test.ts`, none shorter. `.aidlc/specs/continuous-checks.md` stays true.
+  - **Time in tests:** the new test compares no passed time with a fixed number, as `AGENTS.md` asks; its numbers are limits, and both are above the common one.
+  - **Style:** two-space indentation and camelCase names in the new and changed files. The new tests cite their criteria, or the finding they come from (`docker-build.test.ts` for F2, the comment of `run` for F11).
+  - **Decisions:** no dependency or service is added, so ADR-0001 is not touched. `nice` is a program of the system, not a package.
+  - **Documents:** `docs/adding-a-source.md` is text and one table with headings. The API conventions do not apply.
+  - **Review records:** every resolved finding names its commit.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — compliance, last pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** The brief for this pass reports that `aidlc compliance list` shows no pack installed. No compliance check was run, no control applies, and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
