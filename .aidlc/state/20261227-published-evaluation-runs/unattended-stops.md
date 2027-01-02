@@ -1,0 +1,65 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and checked what it says about today in the repository.
+**Type:** default
+**Why:** the item exists and states its success, criteria, scope and decisions.
+
+## 2. The AWS incident is the sample incident — which-aws-incident
+
+**Source:** `roadmap-item.md`, "What it is"
+**Instruction:** "Run the agent at least three times on the AWS and the non-AWS incident"
+**Decided:** `evidence/sample-incident`, not `evidence/demo-incident`.
+**Type:** interpretation
+**Why:** the PRD measures success on "the current AWS sample" (`docs/product/prd.md`, section 1), and only seven runs are approved. To switch, name the other folder in AC-1 before the runs start.
+
+## 3. One opening message, without pauses — run-straight-through
+
+**Source:** `roadmap-item.md`, acceptance criterion 5; `adapters/claude-code/prompt.md`, "Phase pacing and handoff"
+**Instruction:** "If — and only if — the analyst explicitly tells you to run without stopping"
+**Decided:** the opening message tells the agent to run straight through. It gets no second message (AC-3).
+**Type:** interpretation
+**Why:** nobody is there to review each phase, and a reply between phases could steer the result. The prompt allows this. To switch, send a fixed "continue" after each phase, and change AC-3.
+
+## 4. The report is all the text of the session — what-is-the-report
+
+**Source:** `roadmap-item.md`, acceptance criterion 2
+**Instruction:** "stored under `evaluation/` with their full reports and scores"
+**Decided:** the report is everything that the agent wrote to the analyst, in order, and the scorer reads all of it.
+**Type:** interpretation
+**Why:** the prompt asks for outputs in every phase, so the last message alone can lack most of them. The rule is fixed before the first run, so nobody can choose the better text afterwards. A longer text can match more words, and the publication says what was scored. To switch, score only the final assessment: it is a part of the stored text, so no new run is needed.
+
+## 5. An agent that stops early has failed — what-is-a-broken-run
+
+**Source:** `roadmap-item.md`, `## Decisions`
+**Instruction:** "Repeat a run only when it broke before producing a report, and say so"
+**Decided:** only a technical fault counts as broken. When the agent itself stops, asks a question or writes a poor report, the run counts and is not repeated (AC-6).
+**Type:** interpretation
+**Why:** repeating those runs would hide failures. To switch, change AC-6 before the runs start.
+
+## 6. The runs do not wait for stricter answer keys — loose-gap-words
+
+**Source:** the Question Protocol; `requirements-questions.md`, question 1
+**Instruction:** "Do now, before `20261227-published-evaluation-runs`" (`.aidlc/roadmap/inbox/20270101-gap-words-in-older-keys.md`)
+**Decided:** option A: run now with the keys as they are, publish how loose the words for gaps are, and name each gap that earned points without being named in the report (AC-13, AC-14).
+**Type:** open-question
+**Why:** the order of work is a person's choice. This option is the easiest to undo: the reports are stored, so stricter keys need a new score and no new run. To switch, answer the question with B or C.
+
+## 7. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of its upstream.
+
+## 8. The session ends after requirements — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the requirements phase only, commit on this branch, and stop."
+**Decided:** completed the requirements phase, committed, and ended the session. The decision in entry 6 stays open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
