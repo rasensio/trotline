@@ -27,8 +27,21 @@ interface Approved {
   text: string;
   reason: string;
 }
-/** At most 10. Empty is best: a neutral example does not send the agent to look for what a case cannot have. */
-const APPROVED: Approved[] = [];
+const SCHEMA = "workflow/schemas";
+/**
+ * At most 10. Each can send the agent to look for what a case cannot have, so these stand only in examples. The list
+ * is no longer empty because an example in plain words led to reports in plain words, which nobody can search for.
+ */
+const APPROVED: Approved[] = [
+  ...["indicator-matrix", "technique-coverage", "timeline"].map((name) => ({
+    file: `${SCHEMA}/${name}.md`, text: "`UpdateAssumeRolePolicy`", reason: "An example: changes who can use a role.",
+  })),
+  ...["technique-coverage", "timeline"].map((name) => ({
+    file: `${SCHEMA}/${name}.md`, text: "`DeleteLogGroup`", reason: "An example: removes logging.",
+  })),
+  { file: `${SCHEMA}/technique-coverage.md`, text: "`RequestServiceQuotaIncrease`", reason: "An example: a search that found nothing." },
+  { file: `${SCHEMA}/timeline.md`, text: "`UpdateService`", reason: "An example: harmless activity." },
+];
 
 /** The vendor wording in a file and in its path, without the approved texts. */
 function wordingIn(file: string, content: string, approved: Approved[] = APPROVED): string[] {

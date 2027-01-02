@@ -666,14 +666,16 @@ re-evaluated as new evidence emerges.
   its activity.
 - Prefer specific evidence over assertion. "Unrecognized external IP; no match to
   the identity's baseline IPs (Phase 2)" is better than "suspicious IP."
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
 | Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |
 |-----------|------|-------------------------|----------------|----------------|----------|
-| Source IP | source-ip | CI/CD runners in 10.0.1.0/24 | 198.51.100.42 (external hosting) | confirmed-unauthorized | Phase 2 baseline; no legitimate use of external IPs by this identity |
-| User agent | user-agent | The vendor's command line tool on Linux (CI runner) | A script library on Linux, non-CI | suspicious | Phase 2 baseline; different tooling than the identity's norm |
-| API pattern | api-pattern | Upload files, deploy actions | Create user, attach a policy to a user | confirmed-unauthorized | CI/CD identity performing administration of users and permissions |
+| Source IP | source-ip | Office network 203.0.113.192/28 | 192.0.2.77 (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
+| User agent | user-agent | A browser on macOS | A script library on Linux | suspicious | Phase 2 baseline; different tooling than the identity's norm |
+| API pattern | api-pattern | Edits pages of the web shop | `UpdateAssumeRolePolicy` on the role shop-notices | confirmed-unauthorized | No change of a role by greta.olsen in the 90 days before |
 
 </reference_file>
 
@@ -715,18 +717,18 @@ For each tactic observed or considered:
   the source, in window: 0 results" is valid, with those names written out; "Persistence
   RULED OUT" alone is not.
 - Use `catalog_lookup` to resolve events to techniques rather than mapping from memory.
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
-The operations are in plain words here. A real report gives each one as the source names it.
-
 | Tactic | Technique (MITRE id) | Status | Evidence |
 |--------|----------------------|--------|----------|
-| Discovery | T1087.004 | CONFIRMED | List users, list roles from 198.51.100.42 at 03:13 |
-| Persistence | T1136.003 | CONFIRMED | Create user backup-monitor-svc at 03:23 |
-| Privilege Escalation | T1098.003 | CONFIRMED | Attach administrator policy to backup-monitor-svc at 03:24 |
-| Lateral Movement | T1021 | RULED OUT | Searched the use of roles of other accounts across regions: only denied attempts, 0 successful |
-| Collection | T1530 | VISIBILITY GAP | Logging of data access not turned on for 3 of 5 data stores; object-level access there cannot be confirmed |
+| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 192.0.2.77 at 11:09 |
+| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 192.0.2.77 at 11:14 |
+| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 192.0.2.77, 2,140 text messages from 11:20 to 11:52 |
+| Defense Impairment | T1578.005 | RULED OUT | Searched `RequestServiceQuotaIncrease` in all regions from 10:00 to 14:00: 0 results |
+| Collection | T1114.002 | VISIBILITY GAP | The source for access to mailboxes is absent; whether the mail of greta.olsen was read cannot be determined |
 
 </reference_file>
 
@@ -767,18 +769,18 @@ from where.
   stopped) so gaps in the narrative are explicit rather than silent.
 - Keep the timeline in the analyst-facing assessment. It is internal working
   detail, not customer-facing content.
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
-The operations are in plain words here. A real report gives each one as the source names it.
-
 | Time (UTC) | Principal | Source IP | Event | Region | Result | Tactic | Notes |
 |------------|-----------|-----------|-------|--------|--------|--------|-------|
-| 03:12 | ci-deploy-svc | 198.51.100.42 | Ask for own identity | region-1 | success | — | First activity from unrecognized IP |
-| 03:13 | ci-deploy-svc | 198.51.100.42 | List users | region-1 | success | Discovery | Enumeration begins |
-| 03:19 | ci-deploy-svc | 198.51.100.44 | List accounts | region-1 | denied | Discovery | Org enumeration probe — no permission |
-| 03:23 | ci-deploy-svc | 198.51.100.42 | Create user | region-1 | success | Persistence | Creates backup-monitor-svc |
-| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Impairment | Logging coverage may be incomplete after this point |
+| 11:02 | greta.olsen | 192.0.2.77 | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
+| 11:05 | site-release | 10.60.8.15 | `UpdateService` | region-1 | success | — | Planned release, as on other days |
+| 11:09 | greta.olsen | 192.0.2.77 | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
+| 11:14 | greta.olsen | 192.0.2.77 | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
+| 11:20 | shop-notices | 192.0.2.77 | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
 
 </reference_file>
 

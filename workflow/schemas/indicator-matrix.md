@@ -27,11 +27,13 @@ re-evaluated as new evidence emerges.
   its activity.
 - Prefer specific evidence over assertion. "Unrecognized external IP; no match to
   the identity's baseline IPs (Phase 2)" is better than "suspicious IP."
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
 | Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |
 |-----------|------|-------------------------|----------------|----------------|----------|
-| Source IP | source-ip | CI/CD runners in 10.0.1.0/24 | 198.51.100.42 (external hosting) | confirmed-unauthorized | Phase 2 baseline; no legitimate use of external IPs by this identity |
-| User agent | user-agent | The vendor's command line tool on Linux (CI runner) | A script library on Linux, non-CI | suspicious | Phase 2 baseline; different tooling than the identity's norm |
-| API pattern | api-pattern | Upload files, deploy actions | Create user, attach a policy to a user | confirmed-unauthorized | CI/CD identity performing administration of users and permissions |
+| Source IP | source-ip | Office network 203.0.113.192/28 | 192.0.2.77 (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
+| User agent | user-agent | A browser on macOS | A script library on Linux | suspicious | Phase 2 baseline; different tooling than the identity's norm |
+| API pattern | api-pattern | Edits pages of the web shop | `UpdateAssumeRolePolicy` on the role shop-notices | confirmed-unauthorized | No change of a role by greta.olsen in the 90 days before |
