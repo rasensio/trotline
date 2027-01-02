@@ -1,0 +1,35 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and checked what it says about today in the code, in `aidlc` and at `fbb720f`.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. A delta that is already in the specs counts as finished — folded-is-finished
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "For each instance that is not complete"
+**Decided:** the test also leaves out an instance whose delta has a file in `.aidlc/specs/archive/`, even when its status is not yet `complete`.
+**Type:** interpretation
+**Why:** writing the delta into the specs changes the requirement, so its base always differs afterwards. `aidlc` skips such a delta too. The item names a failure for finished items as its main risk. To switch, remove the second condition from AC-1.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 3. A missing requirement or base also fails — gone-or-no-base
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "compares the `Base:` of every MODIFIED and REMOVED entry in its spec delta with the current text of that requirement"
+**Decided:** the test fails when there is nothing to compare: the requirement is gone, or the entry has no readable base (AC-3).
+**Type:** interpretation
+**Why:** `aidlc` refuses both when the item is closed, and skipping them would hide the problem this item is about. To switch, retire AC-3.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 4. The session ends after the requirements phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the requirements phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
