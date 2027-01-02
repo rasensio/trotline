@@ -1,0 +1,11 @@
+id: published-runs-prompt-stored
+type: decision
+name: The prompt of the published runs is stored as a file
+description: "From 20270101-practice-answers-in-the-prompt: evaluation/runs/prompt-f6a7ce7.md is the
+  prompt of commit f6a7ce7, and a test checks its Git ID. Reading it with git show was rejected: a
+  copy without history has none."
+confidence: 0.9
+source: .aidlc/state/20270101-practice-answers-in-the-prompt/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:32:21.525Z

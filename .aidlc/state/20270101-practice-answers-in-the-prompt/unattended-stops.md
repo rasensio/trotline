@@ -50,3 +50,19 @@
 **Decided:** option A of question 1 in `requirements-questions.md`: `workflow/guidance/aws.md` stays as it is, and the page about the runs says that the agent gets this hint.
 **Type:** open-question
 **Why:** the item covers only the prompt, and a change here changes two stored answers, which Rodrigo approves. To switch: reword `workflow/guidance/aws.md:19` without "3 of 5 buckets", and update the two stored answers of `list_sources`. This should be answered before `20270102-second-evaluation-runs` starts.
+
+## 7. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Run these exactly, in order, from wherever the session is, in one shell."
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on. The fetch worked, and both local `main` and this branch have every commit of `origin/main`.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 8. Design ends the session — phase-end-turn
+
+**Source:** aidlc-design, "Completion"
+**Instruction:** "Then end the turn as **The next-steps rule** says."
+**Decided:** ended after the design phase, because the launch prompt names this phase only.
+**Type:** default
+**Why:** the launch prompt says that autopilot starts a fresh agent for the next phase.

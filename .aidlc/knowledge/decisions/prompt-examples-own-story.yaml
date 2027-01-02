@@ -1,0 +1,11 @@
+id: prompt-examples-own-story
+type: decision
+name: The examples in the agent's prompt tell a story of their own
+description: "From 20270101-practice-answers-in-the-prompt: the report formats use a made-up web
+  shop (greta.olsen, shop-notices) that is in no practice incident, with real names of operations.
+  Placeholders were rejected, because the agent seems to copy the style of an example."
+confidence: 0.9
+source: .aidlc/state/20270101-practice-answers-in-the-prompt/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:32:21.316Z
