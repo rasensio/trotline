@@ -1,7 +1,8 @@
 /**
  * README.md explains how a technique is found, and its scores are those that the scorer gives.
  *
- * Verifies: 20261227-neutral-scorer/AC-17, 20261227-neutral-scorer/AC-18, 20261229-presigned-urls-in-reports/AC-6
+ * Verifies: 20261227-neutral-scorer/AC-17, 20261227-neutral-scorer/AC-18, 20261229-presigned-urls-in-reports/AC-6,
+ * 20270101-gap-words-in-older-keys/AC-7
  */
 
 import { readFileSync } from "node:fs";
@@ -56,6 +57,23 @@ describe("the README", () => {
     for (const words of ["Take them from the evidence", "Do not use", "in the key twice"]) expect(text).toContain(words);
     expect(section("Adding a scenario")).toContain("(#writing-evidence-words)");
     expect(section("Answer-key format")).toContain("`evidenceWords` is required");
+  });
+
+  it("says how to write gap words (20270101-gap-words-in-older-keys/AC-7)", () => {
+    const text = inOneLine(section("Writing gap words"));
+    for (const words of [
+      "Choose wording that states what is missing",
+      "Do not use the name of a resource, an operation or a log source alone",
+      "Do not use wording of the expected remediation",
+      "Give several forms of each gap",
+      "`__tests__/gap-words.test.ts`",
+      "A new key needs such a report",
+      "Read the gaps that are listed as missed before you trust a failure",
+    ]) expect(text).toContain(words);
+    const steps = section("Adding a scenario");
+    expect(steps).toContain("(#writing-gap-words)");
+    expect(steps).toContain("`__tests__/gap-words.test.ts`");
+    expect(section("What the scorer cannot judge")).toContain("(#writing-gap-words)");
   });
 
   it(`says what the scorer cannot judge (${ac(18)})`, () => {
