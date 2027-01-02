@@ -99,6 +99,7 @@
 **Decided:** accepted. "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta" counts as stated. It was missing before this change.
 **Type:** interpretation
 **Why:** no criterion covers it, `main` has the same kind with "is", and a rule against every possessive would fail fair sentences such as "`wx20417` corresponds to `imogen.tarrant`'s AWS session". The release plan and the pull request text say so. To switch, take the two "corresponds to" words and the two "maps to" words out of the key, which retires those forms of AC-1 and AC-2, or refuse a link word that "'s address" and the like follow.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 13. The review ends at the release boundary — release-boundary
 
