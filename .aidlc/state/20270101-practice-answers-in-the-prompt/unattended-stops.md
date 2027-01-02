@@ -90,3 +90,19 @@
 **Decided:** ended after the implementation phase, because the launch prompt names this phase only.
 **Type:** default
 **Why:** the launch prompt says that autopilot starts a fresh agent for the next phase.
+
+## 12. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on. The fetch worked. This branch lacks the newer commits of `origin/main`; a trial merge in a temporary worktree had no conflict and passed all tests.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 13. Testing ends the session — phase-end-turn
+
+**Source:** aidlc-testing, "Completion"
+**Instruction:** "Run the transition to review, commit, and end the session."
+**Decided:** moved to review and ended, because the launch prompt names this phase only.
+**Type:** default
+**Why:** review follows testing here, and the launch prompt says that autopilot starts a fresh agent for it.
