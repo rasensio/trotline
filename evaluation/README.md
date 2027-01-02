@@ -36,16 +36,17 @@ incidents.
 **This part of the gate is not met.** The gate has a second part: the Okta source had to be added without a
 change to the core (SRC-002). These runs do not measure that.
 
-### Why the runs failed, and where the score is unfair
+### Why the runs failed, and where score and report disagree
 
 An AI model of the same kind as the agent read all reports after the last run.
 [What it found](runs/README.md#what-reading-the-reports-showed), with quotations, never changes a score:
 
-- **All six reports lost most points for techniques, mostly by wording.** The agent names a technique and
-  describes the evidence, such as "2 users, 3 keys". The scorer looks for the name of the operation in
-  the same table row.
-- **In the Okta reports, every item that the scorer calls missed is there in other words.** They still
-  failed.
+- **All six reports lost most points because the technique table does not name the operations.** It says
+  "2 users, 3 keys", for example, where the scorer looks for `CreateUser`. This is not only a matter of the
+  scorer: the agent's [report format](../workflow/schemas/technique-coverage.md) asks for the specific events, as
+  the source names them.
+- **In the Okta reports, every item that the scorer calls missed is there in other words.** A reader gets
+  the right facts, and the reports still failed.
 - **All three AWS reports missed a critical gap:** object access is logged for some buckets only. They would fail
   the score for gaps with any wording of the rest.
 - **The AWS reports also earned gaps that they do not name,** because the words for gaps in that answer key

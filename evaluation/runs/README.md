@@ -90,8 +90,10 @@ a second message.
 
 ### In short
 
-- **The Okta reports lost their points by wording.** Every item that the scorer calls missed in these three
-  reports is in the report, in other words. They failed all the same, because the rules count words.
+- **The Okta reports have the facts, but not in the words and places that count.** Every item that the
+  scorer calls missed in these three reports is in the report, in other words.
+- **The agent did not follow its own report format.** The format asks for the specific events in the technique
+  table, as the source names them. Six of the seven reports mostly describe them there in plain words.
 - **The AWS reports also missed things.** None names the critical gap that object access is logged for some
   buckets only. Without it, all three fail the score for gaps, whatever happens to their techniques.
 - **All three AWS reports prefer another root cause than the answer key**, and it cost them nothing.
@@ -100,8 +102,12 @@ a second message.
 ### Why techniques earned nothing
 
 A technique earns its points when its ID and a word of its evidence, mostly the name of an operation, stand
-in the same table row. The agent's technique tables describe the evidence instead, and the operations are
-in the timeline. Examples:
+in the same table row. The agent's technique tables mostly describe the evidence in plain words instead.
+
+The [report format](../../workflow/schemas/technique-coverage.md), which is a part of the agent's prompt, asks
+for "the specific events (with times/principals)". Its example uses plain words, and says above it that a real
+report names each operation as the source does. The agent may have copied the style of the example. The
+reports do not show why. Examples:
 
 | Run | Row in the report | What the scorer looks for beside the ID |
 |---|---|---|

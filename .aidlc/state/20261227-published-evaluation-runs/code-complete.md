@@ -35,7 +35,7 @@ The agent ran seven times with `claude-opus-5-6`, and everything is published. *
 ## Found on the way, and not changed
 
 - **The scorer cannot notice that the Okta user Tomas Lindqvist is blamed** when a report writes the full name. It looks for `tomas.lindqvist`.
-- **The agent's technique table asks for evidence, and not for the operation.** The scorer needs the operation in the same row.
+- **The agent does not follow its format for the technique table.** `workflow/schemas/technique-coverage.md` asks for the specific events, as the source names them. Its example shows plain words, which the agent may have copied. Changing the prompt between runs is out of scope.
 - **In `manual.html`, other rows of "Decisions still open" are outdated,** such as D-3, which the PRD calls decided. Only D-5 was corrected, because the runs made it untrue.
 - **`.aidlc/knowledge/modules/source-guide.yaml` cannot be read.** `aidlc knowledge` skips it, because its description has a colon and no quotation marks.
 

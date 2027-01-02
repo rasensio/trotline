@@ -138,12 +138,12 @@ The agent investigated two practice incidents three times each, and a program co
 
 Reading the reports shows two different causes:
 
-- **Okta:** every point that the program calls missed is in the reports, in other words. This looks like a problem of the scoring, or of the format that the agent is told to use.
+- **Okta:** every point that the program calls missed is in the reports, in other words. But its table of techniques does not name the operations, although the agent's report format asks for them. So the facts are right, and the report does not follow its format.
 - **AWS:** the same, and also a real miss. No report says that object access is logged for some buckets only, and that alone fails them.
 
 The options:
 
-- **A. Later stages wait (recommended).** First decide whether the agent's technique table has to name the operations, or the scorer has to accept other words. Then make new runs. Seven runs cost about 20 USD at list price. The stored reports can be scored again for nothing, but they were known when the change was made, so they prove less than new runs.
+- **A. Later stages wait (recommended).** First make the agent name the operations in its table of techniques, for example by correcting the example in `workflow/schemas/technique-coverage.md`, and find out why it misses the gap on AWS. Then make new runs. Seven runs cost about 20 USD at list price. The stored reports can be scored again for nothing, but they were known when the change was made, so they prove less than new runs.
 - **B. Later stages start now,** and this is repaired beside them. They would build on an agent that has not passed.
 - **C. Merge only these results,** and decide about later stages afterwards. Two items in the backlog depend on this one, `20261227-connector-interface` and `20261227-reasoning-review`, so they must be put on hold before the merge. Otherwise they can start by themselves.
 
