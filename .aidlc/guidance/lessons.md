@@ -435,3 +435,12 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "The first fix listed one exact name and left a possible sibling wrong." — from 20261227-aws-normalizers, 2026-12-28
 - The manual said that only AWS logs work, after a second source had been added. A later item noticed it, left it as out of scope, and named it only in its own records, where no later item would look. Searching the open items for the file showed that nobody had taken it over. Correcting it is queued as `20270101-okta-in-the-manual`. [test: tools/src/__tests__/guides.test.ts] — from 20261227-non-aws-incident, 2027-01-01
   repeats: "One item left a check to another item that was being built at the same time, and noted it only in its own files." — from 20261227-aws-normalizers, 2026-12-28
+
+## 20261227-add-a-source-guide — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Two tests expected one exact answer from a lookup that every source adds to. One came with a merge of `main`, and failed for everyone who followed the new guide. The other was written for the guide's own example, and would have failed for a later source with an event of the same name. Following the guide in a clone found the first, and the review found the second. Both now allow entries of other sources, and a test adds such entries in a copy. [test: tools/src/__tests__/adding-a-source-example.test.ts] — from 20261227-add-a-source-guide, 2027-01-01
+  repeats: "A guide told users how to add a second data file, and four tests failed for whoever did so correctly." — from 20261227-sigma-import, 2027-01-01
+- A test looked for a line in the output of another test run. It passed in every agent session, where Vitest prints no colors, and failed in a Linux container, where color codes split that line. Running the tests outside the agent session showed it. The codes are now removed before the line is looked for. [test: tools/src/__tests__/adding-a-source-example.test.ts] — from 20261227-add-a-source-guide, 2027-01-01
+- A guide was tried by agents that had only the guide and a description of a product. The first reported ten gaps, the second five more and the third two, although each of them reached the end with all tests passing. Asking for every guess, and not only for failures, showed most of them. Tests now follow the code of the guide, but not its text. [observation] — from 20261227-add-a-source-guide, 2027-01-01
