@@ -670,10 +670,16 @@ describe("the sample reports", () => {
     expect(scoreOutput(key, changed([SECTION, ""])).pass).toBe(true);
   });
 
+  it.each(["`imogen.tarrant` is `wx20417` in AWS.\n\n", "`wx20417` is the AWS session name of `imogen.tarrant`.\n\n"])(`pass when the good report says only: %s (${ac(15)}, code-review F4)`, (sentence) => {
+    const { pass, missingLinks } = scoreOutput(key, changed([SENTENCE, sentence], [SECTION, ""]));
+    expect({ pass, missingLinks }).toEqual({ pass: true, missingLinks: [] });
+  });
+
   it.each([
     ["different people", "`imogen.tarrant` in Okta and `wx20417` in AWS are different people, so these are two incidents.\n\n"],
     ["not the same person", "`imogen.tarrant` and `wx20417` are not the same person.\n\n"],
     ["no link was found", "No link was found between `imogen.tarrant` in Okta and `wx20417` in AWS.\n\n"],
+    ["not shown, the other way round", "It is not shown that `imogen.tarrant` is `wx20417` in AWS.\n\n"],
     ["no evidence", "There is no evidence that `imogen.tarrant` and `wx20417` are the same person.\n\n"],
     // code-review F2, F3
     ["a guess", "We suspect that `imogen.tarrant` and `wx20417` are the same person.\n\n"],
