@@ -108,3 +108,11 @@
 **Decided:** ended the session after the review phase, with the release plan and the review record committed. There are no blog post files, because this project does not write them.
 **Type:** default
 **Why:** the launch prompt asks for the review phase up to this boundary. Autopilot owns the release.
+
+## 14. CI failed on a checksum that came with main — ci-key-checksum
+
+**Source:** launch prompt (CI failed on pull request #59); `requirements.md`, AC-11
+**Instruction:** "The names, the facts and the thresholds in the key stay the same. Only `linkWords` changes."
+**Decided:** merged `origin/main` at `896b7cd7` into this branch, locally, and left `linkWords` out of the checksums in `evaluation/__tests__/answer-keys.test.ts`, as evidence words and gap words already are. Nothing was merged into `main`.
+**Type:** interpretation
+**Why:** #58 added a checksum of the Wexcombe key to `main` while this was built, and it covered the link words that this change adds to. The failing test exists only on `main`, so it could be fixed here only after the merge. The new checksum is the same for the key at `8e4dd19`, on `main` and after the merge, so nothing but words changed. The checksums of the other three keys stay. To switch, keep `linkWords` in the checksum and store that of the merged key, which then changes with every new wording.
