@@ -82,3 +82,58 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed: the brief reports that `aidlc compliance list` shows none, and no compliance check was run. There is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F11: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 3128612; the fix commit fe7c5ce
+- **Issue:** Nothing to report. The whole change was read again from the merge base. The fix commit adds text to the manual, one relative link (`../ocsf-okta-mapping.md`, a file that exists and whose heading is the link text), and changes the test. The test still reads one committed file by a fixed path and the registered `SOURCES`, takes no outside input, starts no process and writes nothing; the new pattern `MARKED` is a lazy match inside one table cell. No trust boundary is touched at run time and no secret is in the diff. The new sentences do not weaken a safety statement: they add that the Okta rules were not tried with a real export (`docs/ocsf-okta-mapping.md:11-16`) and that a manifest loads only the files it lists (`docs/bundle-manifest.md:100`). The point F1 left unconfirmed is now confirmed by the brief: `npm audit`, 0 vulnerabilities, on 3128612; no package file is in the diff.
+- **Suggestion:** None.
+- **Status:** open
+
+## F12: Re-review: F2 to F7 are fixed by fe7c5ce, and every hunk traces [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** fe7c5ce; tools/src/__tests__/manual-docs.test.ts; docs/product/manual.html
+- **Issue:** Each `resolved` finding was checked against fe7c5ce, and none is set back to `open`.
+  - F2: `missing` now takes only the text of each `<span class="now">` in the cell. The case cites `code-review F2` and removes only the first "OCSF", which is the marked one, while the sentence about the manifest keeps the word. The brief shows that it fails with the old check put back (1 of 8). `npm test`, exit 0 on 3128612, shows that it passes now.
+  - F3: the sections and the menu are compared with a written list of the eleven IDs, and the test cites `code-review F3`. The brief shows that it fails when `decide` and its link are renamed (1 of 8). `test-results.md` and `design.md`, "Decisions" 2, now say that this test goes beyond the design.
+  - F4: "Use your own evidence" links `../ocsf-okta-mapping.md` and says that the rules were not tried with a real export. This agrees with that page.
+  - F5: the sentence "With a manifest, only the files it lists are loaded, also for AWS logs" is there, and agrees with `docs/bundle-manifest.md:100`.
+  - F6: D-2 and D-4 keep "Decided", which AC-4 asks for, and say that the PRD still lists them as proposals. `docs/product/prd.md:383` and `:385` confirm this.
+  - F7: the rows "Manifest" and "Tenant" are in the list of words, in alphabetical order, with their `data-l` labels, and "Scope" names tenants.
+  - F4 to F7 have a one-line reason in place of a test. They are `minor` and change only text, which the skill allows.
+  - The fix was copied to the records of the instance: `design.md`, `test-results.md`, `code-complete.md` and `deployment-record.md` agree with the manual and the test. The one copy outside the instance directory is F13.
+  - Criteria: AC-1 to AC-8 were read again in the manual and hold. The message in "If something goes wrong" is the one that `adapters/claude-code/start.sh:61` prints. The count in `test-results.md` for the manual of `main`, 5 of 8 failing, agrees with the brief and with the test file.
+  - Trace: every hunk of `manual.html` traces to T1 or to F4 to F7, the hunk in the `<head>` to `design.md`, "Decisions", and the test file to T2, F2 and F3. No existing test and no product code changed.
+  - One limit of the browser result: the brief says that the picture at 375 pixels ended inside the list of words, so the new row "Tenant" may not be in it. `test-results.md` says that the three sections "were looked at again". The scroll width in the brief (360 of 375) is for the whole page, and the row has the same form as its neighbours, so this is no finding.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The decision register entry still describes the check as it was before F2 [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/knowledge/decisions/manual-test-reads-today-cell.yaml:3-6
+- **Issue:** The entry says that the test "looks for Okta and OCSF in the row Evidence, column Today". Since fe7c5ce it counts only a name inside `<span class="now">` in that cell: the words of the cell are no longer enough. The fix corrected this statement in `design.md` and in `deployment-record.md`, "Known after the release", but not here. The skill's step 4 names only the instance directory for this search, and `.aidlc/guidance/changing-or-removing-a-feature.md`, section 1, asks for "every other file that repeats it" and lists the knowledge entries. A maintainer who rewords the cell and reads this entry does not learn why the test fails while both names are still in the cell. `lastVerified` is from before the fix.
+- **Suggestion:** Reword the description: "manual-docs.test.ts takes the names marked as working today (class `now`) in the row Evidence, column Today, and expects Okta System Log and OCSF among them. Other words of the cell and of the page name them too, so a search would pass with outdated text."
+- **Status:** resolved (b1a9cb5). No test can show it: only the text of a knowledge entry changed.
+
+## F14: Re-review: the reasons for accepting F8 and F9 hold [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** deployment-record.md, "Known after the release"; unattended-stops.md, stop 11; docs/adding-a-source.md:758-770
+- **Issue:** Both are `minor`, and each has its reason, so `accepted-risk` is allowed.
+  - F8: the roadmap item leaves `docs/product/architecture.html` out by name and covers only the manual. The places in the release plan were read and are right: `README.md:3`, `:52-54`, `:184` and `:193`, `package.json:5`, `adapters/claude-code/README.md:3`, and `docs/product/prd.md:383` and `:385`. The plan says openly that no roadmap item exists yet, and stop 11 puts the choice before the owner.
+  - F9: the reason holds, with one thing for the owner to know. `docs/adding-a-source.md:769` tells the author of a new source to "Leave every other place that names Okta as it is". The manual is not in the table above that line, so the guide now sends that author away from the row "Evidence". The release plan names the missing row for the new item.
+  - Neither follow-up has an owner until that item is captured. Nothing in this instance does it: the release plan passes it to the retrospective.
+  - Other rules: the accessibility layer holds (header cells with `scope`, `data-l` labels on the new rows, "Decided" as a word, link text that names the target; no style changed, so the dark theme that was not viewed does not matter here). The style guide holds for the test file (2 spaces, camelCase). The API conventions do not apply. There is no constitution, and the lessons digest has no entries.
+- **Suggestion:** None for this change. Capture the roadmap item from the list in `deployment-record.md` when the primary checkout is at hand.
+- **Status:** open
+
+## F15: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed: the brief reports again that `aidlc compliance list` shows none, and that no compliance check was run. There is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open

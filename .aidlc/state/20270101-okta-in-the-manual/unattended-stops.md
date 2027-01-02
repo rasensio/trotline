@@ -91,3 +91,4 @@
 **Decided:** accepted both. `README.md`, `package.json`, `adapters/claude-code/README.md`, `docs/product/architecture.html`, `docs/product/prd.md` and `docs/adding-a-source.md` are not changed. `deployment-record.md`, "Known after the release", lists the places.
 **Type:** interpretation
 **Why:** the roadmap item covers only the manual, so changing them would grow its scope. No roadmap item was written, because it belongs in the primary checkout and this session works only in its worktree. To switch, capture an item from that list.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
