@@ -3,8 +3,10 @@
  * Whether a reader's judgement is right cannot be tested. What can be counted or quoted is.
  *
  * Verifies: 20261227-published-evaluation-runs/AC-4, 20261227-published-evaluation-runs/AC-13, 20261227-published-evaluation-runs/AC-14, 20261227-published-evaluation-runs/AC-17, 20261227-published-evaluation-runs/AC-19
+ * 20270101-practice-answers-in-the-prompt/AC-3
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { withoutPersonalData } from "../runs.js";
@@ -101,11 +103,19 @@ describe(`what reading the reports showed (${ac(13)})`, () => {
 });
 
 describe(`what the agent's prompt gives away (${ac(4)}, code-review F4)`, () => {
-  const prompt = read("adapters/claude-code/prompt.md");
+  /** The prompt that the runs had. Today's prompt can differ. */
+  const STORED = "evaluation/runs/prompt-f6a7ce7.md";
+  const prompt = read(STORED);
   const rows = rowsOf(under(read("evaluation/runs/README.md"), "## What the agent can see"));
   /** Whole values only: T1087 is not in T1087.004. */
   const has = (text: string, value: string) =>
     new RegExp(`(?<![\\w.-])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\d)`, "i").test(text);
+
+  it("is read from the prompt of commit f6a7ce7, by the ID that Git gives to its content (20270101-practice-answers-in-the-prompt/AC-3)", () => {
+    const content = readFileSync(STORED);
+    const id = createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
+    expect(id).toBe("c7ee11406f9c094cd8a9463afe1ad24988e94d18");
+  });
 
   it.each(["sample-incident", "larkfield-incident", "northgate-incident"])("is named for %s, as far as it is an indicator or a technique", (incident) => {
     const { iocs, ttc } = JSON.parse(read(`evaluation/answer-keys/${incident}.json`)).expected;
