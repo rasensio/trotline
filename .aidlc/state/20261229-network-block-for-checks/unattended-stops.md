@@ -162,3 +162,27 @@
 **Decided:** ended the session once implementation of amendment 1 was complete; testing starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 21. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. The release plan brings the branch up to date before the pull request.
+
+## 22. No new test file after the amendment — no-new-test-amendment
+
+**Source:** aidlc-testing, Instructions, step 2; `design.md`, decision 4
+**Instruction:** "Write automated tests."
+**Decided:** added none; `test-results.md` claims the active criteria, AC-2 to AC-4 and AC-6 to AC-9, in its `ac-coverage` block.
+**Type:** interpretation
+**Why:** the design rejects a new test. The change is instructions, which were run as written.
+
+## 23. Session ends after the second testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ran the transition to review, and ended the session; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only.
