@@ -74,3 +74,11 @@
 **Decided:** ended the session after the implementation phase.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only. Autopilot starts a new agent for the testing.
+
+## 10. The testing phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the testing phase. The instance moved to review, which was not started.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only. Autopilot starts a new agent for the review.
