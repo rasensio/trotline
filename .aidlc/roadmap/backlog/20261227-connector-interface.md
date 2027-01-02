@@ -5,14 +5,14 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-published-evaluation-runs]
+depends_on: [item-20261227-published-evaluation-runs, item-20270102-second-evaluation-runs]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
 requirements: [CON-001, CON-004, CON-005]
 milestone: stage-5
 run: autopilot
-priority: 6
+priority: 4
 ---
 # Define the live connector interface
 

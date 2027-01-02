@@ -21,6 +21,8 @@ The GitHub repository `rasensio/trotline`. People get the change when they pull 
 
 The pull request waits for both. Each is explained where it is asked.
 
+**Both were answered by Rodrigo Asensio on 2027-01-02.** Question 1: option A, later stages wait until the agent is improved and tested again. Question 2: no, fix the grading first. The stricter words were built in `20270101-gap-words-in-older-keys`, and the stored reports were scored again. In the roadmap, `20261227-connector-interface` and `20261227-reasoning-review` now depend on the second test, `20270102-second-evaluation-runs`, so this merge does not start them.
+
 1. **May later stages start although the agent did not pass?** (`unattended-stops.md`, entry 17.) The recommendation is that they wait.
 2. **Is it right that the runs did not wait for stricter answer keys?** (`requirements-questions.md`, question 1, and `unattended-stops.md`, entry 6.) The recommendation is yes: the reports are stored and can be scored again for nothing.
 
@@ -52,10 +54,10 @@ Whatever runs this instance does these, not the review session.
 - **The results hold for one model and one version of the prompt.** A change to either needs new runs. Seven runs cost about 20 USD at list price.
 - **A change to the scorer or to an answer key makes a test fail on purpose,** until the stored reports are scored again and the page is corrected.
 - **No person has checked what the AI reader wrote about the reports.** The page says so, and quotes the reports.
-- **The examples in the agent's prompt use values of the AWS incident** (code-review F4). The page lists them. They have to change before new runs, and `.aidlc/roadmap/inbox/20270101-practice-answers-in-the-prompt.md` proposes it.
+- **The examples in the agent's prompt use values of the AWS incident** (code-review F4). The page lists them. They have to change before new runs, and `.aidlc/roadmap/backlog/20270101-practice-answers-in-the-prompt.md` does it.
 - **The answer key of the AWS incident names another access key than the logs** (code-review F7). The page says so, and the key was not changed.
 - **Nobody has confirmed that one public address in the AWS evidence is made up** (code-review F2). It was in the repository before, and the three AWS reports repeat it.
-- **The words for gaps in the AWS keys are loose.** The page names each gap that earned points without being named.
+- **The three AWS reports were scored again after the runs,** with the stricter words for gaps of `20270101-gap-words-in-older-keys`. Rodrigo Asensio chose this on 2027-01-02 ("Fix it first"). No new run was made and no report was changed or left out. Coverage went from 50, 67 and 67 to 0, 17 and 0; all three failed before and after. The page shows both.
 
 ## Rollback
 

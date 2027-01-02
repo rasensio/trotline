@@ -30,7 +30,7 @@ const START = "adapters/claude-code/start.sh";
 /** What must stay the same from the first run to the last. */
 export const FIXED = [
   "adapters/claude-code", "bin", "tools/src", "catalog", "workflow", "evidence", "evaluation/answer-keys", SETUP,
-  ...["score", "answer-key", "passages", "techniques", "secrets", "obeyed", "types"].map((name) => `evaluation/${name}.ts`),
+  ...["score", "answer-key", "links", "passages", "techniques", "secrets", "obeyed", "types"].map((name) => `evaluation/${name}.ts`),
   "package.json", "package-lock.json", "tsconfig.json",
 ];
 

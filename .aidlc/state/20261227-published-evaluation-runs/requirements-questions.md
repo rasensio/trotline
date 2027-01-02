@@ -23,3 +23,5 @@
 **If you say nothing:** the work is built with A, and the pull request waits for you. To switch to B before the runs start, pause this item and move the other one to the backlog first. After the runs, B means: correct the keys, then score the stored reports again.
 
 [Answer]: A. Run now, and say how loose the words are (unattended default)
+
+**Answered by a person on 2027-01-02, after the runs:** Rodrigo Asensio chose to fix the grading first ("Fix it first"). The keys were corrected in `20270101-gap-words-in-older-keys`, and the stored reports were scored again before this work was merged. No new run was made. AC-14 asks the page to say that the words for gaps in the AWS keys are loose. They no longer are, so the page says instead that they were, and shows the scores before and after.

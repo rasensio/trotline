@@ -1,0 +1,12 @@
+artifacts:
+  - name: deployment-record.md
+    status: complete
+completed_at: 2027-01-02T13:24:23.037Z
+completed_by: rodrigo
+entered_at: 2027-01-02T13:11:31.612Z
+metrics:
+  elapsed_seconds: 771
+owner: null
+phase: deployment
+skip_reason: null
+status: complete

@@ -3,12 +3,16 @@ id: item-20270101-gap-words-in-older-keys
 title: "Stop reports from earning gaps they do not name"
 created_at: 2027-01-01
 source: agent
-promoted_to: null
+promoted_to: 20270101-gap-words-in-older-keys
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-02 }
+  - { status: in-progress, at: 2027-01-02 }
 requirements: [EVL-005]
 milestone: stage-4
+run: autopilot
+priority: 4
 ---
 # Stop reports from earning gaps they do not name
 

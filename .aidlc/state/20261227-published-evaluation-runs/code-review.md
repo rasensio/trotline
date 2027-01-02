@@ -77,3 +77,12 @@ The new tests for F4, F5, F6 and F7 failed on the files before the fix. The test
 | F23 | No findings — compliance, second re-review | compliance | info | open |
 
 An `info` block says what was checked. Its "open" asks for nothing.
+
+## After the review: brought up to date on 2027-01-02
+
+Work that was merged later changed what this change has to say. These edits were made by the session that watches the autopilot run, and no reviewer has read them:
+
+- **The three AWS reports were scored again** with the stricter words for gaps of `20270101-gap-words-in-older-keys`. Rodrigo Asensio decided this ("Fix it first"). The scores, the table of gaps and the texts around them changed. No report changed, no new run was made, and every run passes or fails as before. Runs 2 and 3 name the gap on DNS in words that the key does not list; the pages say so.
+- **`evaluation/links.ts` joined the files that must stay the same between runs** (`FIXED` in `evaluation/record-run.ts`). The scorer began to use it in `20261227-cross-source-incident`. An existing test failed without it.
+- **The manual** says that the results are published and that the agent did not pass. This is the work of the roadmap item `20270102-manual-and-published-runs`.
+- **Both questions to a person are answered,** see `deployment-record.md`.

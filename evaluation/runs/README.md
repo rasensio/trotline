@@ -9,7 +9,7 @@ the first run.
 | File | Content |
 |---|---|
 | `report.md` | Everything that the agent wrote to the analyst in the session, in order. The scorer reads all of it |
-| `score.txt` | The complete output of the scorer |
+| `score.txt` | The complete output of the scorer. For `sample-incident` it is from [the second scoring](../README.md#the-aws-reports-were-scored-again), with stricter words for gaps |
 | `run.json` | Model, version, date, tools, cost and outcome, read from the session's own output |
 | `partial.md` | In place of the first two, when a run broke after the agent had written something |
 
@@ -155,14 +155,15 @@ reports do not show why. Examples:
 | Gap in the key | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
 | Object access is logged for some buckets only (critical) | not earned, not named | not earned, not named | not earned, not named |
-| One subnet has no flow logs | **earned, not named** | **earned, not named** | **earned, not named** |
-| DNS logs do not show what a query carried | **earned, not named** | earned, named: "whether the DNS names carried data is unknown" | earned, named: "later use and DNS content not known" |
-| What was asked of the Bedrock models is not logged | not earned, not named | **earned, not named** | **earned, not named** |
-| Logging has to be confirmed after the attempt to stop it | **earned, named in part** | **earned, named in part** | **earned, named in part** |
+| One subnet has no flow logs | not earned, not named | **earned, not named** | not earned, not named |
+| DNS logs do not show what a query carried | not earned, not named | **not earned, named:** "whether the DNS names carried data is unknown" | **not earned, named:** "later use and DNS content not known" |
+| What was asked of the Bedrock models is not logged | not earned, not named | not earned, not named | not earned, not named |
+| Logging has to be confirmed after the attempt to stop it | not earned, named in part | not earned, named in part | not earned, named in part |
 
 - **Flow logs:** the reports say that they end early, as in "Flow logs end 16:16:30". That is another gap.
-- **Bedrock:** the word "content" earned the points. Run 2 wrote of a deleted file "I did not see its
-  content", and run 3 that the buckets were set "to expire all their contents".
+  Run 2 earned the points with "No flow record starts between 16:14:56 and 16:16:30", which is about a time and not
+  about a subnet.
+- **DNS:** runs 2 and 3 name this gap in words that the answer key does not list.
 - **Logging:** each report says that `StopLogging` failed. None says that somebody must confirm that logging
   stayed on.
 

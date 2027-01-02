@@ -3,12 +3,16 @@ id: item-20270101-okta-in-the-manual
 title: "Say in the manual that Okta logs work today"
 created_at: 2027-01-01
 source: agent
-promoted_to: null
+promoted_to: 20270101-okta-in-the-manual
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-02 }
+  - { status: in-progress, at: 2027-01-02 }
 requirements: []
 milestone: stage-4
+run: autopilot
+priority: 5
 ---
 # Say in the manual that Okta logs work today
 

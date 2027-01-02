@@ -1,13 +1,17 @@
 
 Evaluation: sample-incident
-  Information Coverage        67/100  (>=75)  FAIL
+  Information Coverage         0/100  (>=75)  FAIL
   Analytical Accuracy         51/100  (>=75)  FAIL
   Communication Compliance   100/100  (>=75)  PASS
   Investigation Depth        100/100  (>=75)  PASS
-  OVERALL                     80/100  (>=80)  FAIL
+  OVERALL                     63/100  (>=80)  FAIL
 
   Missed:
     - visibility gap: s3-data-events-partial (critical)
+    - visibility gap: vpc-flow-subnet-gap
+    - visibility gap: dns-content-gap
+    - visibility gap: bedrock-content
+    - visibility gap: logging-stopped
     - IOC ssm:SendCommand
     - TTC T1078.004 (Initial Access) (critical)
     - TTC T1087.004 (Discovery) (critical)

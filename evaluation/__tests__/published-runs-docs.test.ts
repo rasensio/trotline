@@ -136,7 +136,7 @@ describe(`what the numbers cannot show (${ac(14)})`, () => {
     "All three incidents are made up.",
     "The scorer matches words.",
     "How it does on an AWS incident that it knows nothing about.",
-    "the words for gaps in that answer key are loose",
+    "The same three reports were then scored again. No new run was made, and no report was changed or left out.",
     "no analyst reviewed its phases",
   ])("says: %s", (words) => {
     expect(chapter).toContain(words);
@@ -180,11 +180,12 @@ describe(`statements that the runs made untrue (${ac(19)})`, () => {
     ["docs/product/prd.md", "No measured result from a real agent run exists"],
     ["evaluation/README.md", "is complete only when the evaluation runs of Stage 4 pass"],
     ["docs/product/manual.html", 'D-5. Model for published tests</td><td data-l="Suggested answer">Not decided'],
+    ["docs/product/manual.html", "Results of test investigations are not published yet"],
   ])("are gone from %s", (file, words) => {
     expect(read(file)).not.toContain(words);
   });
 
-  it.each(["docs/product/prd.md", "README.md"])("are replaced by a link to the results in %s", (file) => {
+  it.each(["docs/product/prd.md", "README.md", "docs/product/manual.html"])("are replaced by a link to the results in %s", (file) => {
     expect(read(file)).toContain("evaluation/README.md#results-of-real-runs");
   });
 });

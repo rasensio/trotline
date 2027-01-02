@@ -1,0 +1,16 @@
+id: wexcombe-incident
+type: module
+name: Incident that crosses two sources
+description: evidence/wexcombe-incident/ is a synthetic incident in Okta and AWS.
+  evaluation/generate-wexcombe-incident.mjs writes both logs and the manifest, always the same. The
+  stolen identity is imogen.tarrant in Okta and wx20417 in AWS, and its answer key, committed first,
+  requires that link. wexcombe-incident.test.ts compares the logs, the key, the documents and two
+  sample reports.
+confidence: 0.95
+source: evaluation/generate-wexcombe-incident.mjs
+author: Rodrigo Asensio
+tags:
+  - evaluation
+  - okta
+  - aws
+lastVerified: 2027-01-02T01:57:07.695Z
