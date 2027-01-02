@@ -15,6 +15,7 @@
 **Decided:** an answer key can name a required link, and the scorer fails a report without it, whatever its scores. The check is optional in a key and names no vendor.
 **Type:** interpretation
 **Why:** the item does not name the scorer, but its success cannot be reached without this: today a missing finding only lowers one of four scores. Results for the other incidents do not change (AC-25). To switch, drop AC-13 and AC-14, and raise the threshold for analytical accuracy in the key until a report without the link fails. Then other small mistakes fail a report too.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 3. The names differ, and a second search is needed — two-names-two-searches
 
@@ -23,6 +24,7 @@
 **Decided:** the second half. The AWS name does not contain the Okta sign-in name, the documentation explains the second search, and the missing join is recorded as a product gap.
 **Type:** interpretation
 **Why:** the item says that the gap is no reason to make the names match, and that a link which is too obvious is the main risk. Some real connections do put the mail address into the AWS name, and then one search is enough. To switch, give the AWS session the mail address as its name, and change AC-6, AC-8 and AC-9.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 4. Numbers for a realistic incident — realistic-incident-numbers
 
@@ -31,6 +33,7 @@
 **Decided:** three linked event types of the attacker in each log, eight other users in Okta and four other identities in AWS on three days, nine of ten records not the attacker's, two other people who are normally in both sources, one innocent person who shares two traits with the attack, and two facts that prove the link.
 **Type:** interpretation
 **Why:** without numbers nobody can test whether the attack and the link are hidden in normal activity. To switch, change the numbers in AC-2 to AC-5 and AC-7.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 5. A person reads the answer key before the merge — person-reads-key
 
@@ -48,3 +51,35 @@
 **Decided:** completed the requirements phase, committed, and ended the session.
 **Type:** default
 **Why:** autopilot starts a fresh agent for the design phase.
+
+## 7. What counts as stating the link — link-stated-plainly
+
+**Source:** `requirements.md`, AC-13 and AC-17
+**Instruction:** "fail a report in which no single passage names both and says that they are the same person"
+**Decided:** a passage that doubts the link ("may be the same person") or speaks only of one attacker ("the same attacker used both") does not state it, so the report fails.
+**Type:** interpretation
+**Why:** AC-13 asks that the report says it, and one attacker can use the accounts of two people. The result names the missing link, so a person can check a fair report. To switch, take the words of doubt out of `evaluation/links.ts`, or add "same attacker" to the link words in the key.
+
+## 8. The AWS name is an employee number, and the sign-in step is not in the export — employee-number-one-region
+
+**Source:** `requirements.md`, AC-5 to AC-8 and AC-22
+**Instruction:** "The names have a form that a real connection of Okta to AWS can give"
+**Decided:** the AWS session is named `wx20417`, from the employee number in Okta. The CloudTrail export has only the region `eu-west-1`, so the record of the sign-in to AWS, which AWS writes in `us-east-1`, is missing and is one of the gaps.
+**Type:** interpretation
+**Why:** the documents of AWS and Okta allow both, and the record that is missing could hold both names, which AC-8 and AC-22 rule out. To switch, use a short name such as `itarrant`, before the key is committed.
+
+## 9. Names of AWS services are not made up — aws-service-names
+
+**Source:** `requirements.md`, AC-20
+**Instruction:** "Mail addresses and domains use `example.com`, `example.org`, `example.net` or names that end in `.example`."
+**Decided:** the field `eventSource` of CloudTrail holds the real names of AWS services, such as `rds.amazonaws.com`. The test allows exactly the ones that are used.
+**Type:** interpretation
+**Why:** without them the records are not CloudTrail records, and AC-1 asks for a CloudTrail log. They identify no person or customer, and the other bundles have them too.
+
+## 10. The session ends after the design — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** completed the design phase, committed, and ended the session.
+**Type:** default
+**Why:** autopilot starts a fresh agent for the implementation phase.

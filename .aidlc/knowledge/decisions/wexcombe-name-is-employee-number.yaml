@@ -1,0 +1,10 @@
+id: wexcombe-name-is-employee-number
+type: decision
+name: The AWS name in the cross-source incident is an employee number
+description: "From 20261227-cross-source-incident: The SAML attribute RoleSessionName holds the
+  employee number, so only evidence can join it with the Okta name."
+confidence: 0.9
+source: .aidlc/state/20261227-cross-source-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:39:18.583Z

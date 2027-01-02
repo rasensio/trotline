@@ -1,0 +1,10 @@
+id: wexcombe-export-has-one-region
+type: decision
+name: The CloudTrail export of the cross-source incident has one region
+description: "From 20261227-cross-source-incident: AWS records IAM and global STS calls in
+  us-east-1, so an export of eu-west-1 lacks the step from Okta to AWS. That is one of the gaps."
+confidence: 0.9
+source: .aidlc/state/20261227-cross-source-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:39:18.876Z
