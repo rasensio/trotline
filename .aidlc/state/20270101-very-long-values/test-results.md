@@ -39,6 +39,6 @@ Every answer was shorter than 50,000 characters, and no text in the first event 
 
 - All criteria, AC-1 to AC-14, have automated tests that name them. None needs a check by hand.
 - **Linux with Node 22 was not run here.** `.github/workflows/ci.yml` runs on Ubuntu with Node 22.
-- **Speed** (non-functional) has no test of its own for shortening. Implementation timed it once: about one second for seven values of 200,000 characters and 7,000 of 3,000 characters.
+- **Speed** (non-functional) got tests in the review phase: `shorten.test.ts` checks that the time of shortening grows in step with the text (code-review F4). Implementation had timed it once: about one second for seven values of 200,000 characters and 7,000 of 3,000 characters.
 - `verify.baseline.command` is not set, so no check ran that the new tests fail on the old code.
 - **System diagram:** none applies. The instance has a deployment phase and drew no diagram.

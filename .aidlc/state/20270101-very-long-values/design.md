@@ -56,7 +56,7 @@ export function leftOutId(length: number): string;
 export function shortenEvent(event: Record<string, unknown>): { event: Record<string, unknown>; hidden: HiddenCounts };
 ```
 
-`json` adds the counts of all events to those of `hideInJson`. A value with at most 170 characters is never looked at: six times that is less than the limit, and the shortest secrets grow by less than that.
+`json` adds the counts of all events to those of `hideInJson`. A value with at most 31 characters is never looked at: the longest marker has 33 characters, so it stays within the limit even when each character is a secret of its own.
 
 ## Data flow
 

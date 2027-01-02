@@ -7,7 +7,7 @@
 - **The five search tools shorten a very long value.** These are `evidence_search`, `list_findings`, `dns_search`, `network_search` and `data_access_search`. A value of up to 1,024 characters, as written in the answer, stays whole. A longer one starts with `[shortened] ` and shows its beginning.
 - **The event says so.** Its new list `shortened` names the field and the full length. A scope ID that is too long is left out whole.
 - **Secrets are searched for in the whole value** before it is cut. `secretsNotShown` also names the kinds in the part left out.
-- **The tool descriptions, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md` and `README.md`** describe this.
+- **The tool descriptions, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md`, `README.md` and `adapters/claude-code/README.md`** describe this.
 - **Two knowledge entries and two links between entries** in `.aidlc/knowledge/`.
 
 There is no new dependency, version number, package or published image, so nothing is deployed. The stored answers in `evaluation/reference-results/` do not change, so no answer needs approval.
@@ -30,6 +30,7 @@ Whatever runs this instance does these, not the review session.
 
 - **`get_original` has no limit.** For a very long record, its answer can still be too long for the agent to see. The search result then still shows the beginning and the length.
 - **`evidence_aggregate` and `inventory_search` have no limit for a value either.** One long value still makes their answers long (`requirements.md`, "Out of scope").
+- **`recipientAccountId` can show the beginning of an ID** that the scope of the same event leaves out whole. `docs/ocsf-aws-mapping.md` says that this part is not an account ID.
 - **Many events that are each a little long** can still make a long answer. A lower `limit` helps there.
 - **A program that reads the answers** and compares a value of more than 1,024 characters now gets only its beginning. The list `shortened` shows when that is so.
 
@@ -56,7 +57,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 ## Docs
 
-- Updated during implementation: `docs/ARCHITECTURE.md` ("Compact results", "Hiding secrets"), `docs/ocsf-aws-mapping.md` and `README.md`.
+- Updated during implementation: `docs/ARCHITECTURE.md` ("Compact results", "Hiding secrets"), `docs/ocsf-aws-mapping.md` and `README.md`. The review added `adapters/claude-code/README.md`, "Large results", and a sentence in `docs/ocsf-aws-mapping.md`.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 

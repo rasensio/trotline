@@ -6,8 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { readScopePolicy, type ScopePolicy } from "../scope-policy.js";
+import { hideInJson } from "../secrets/hide.js";
 import { leftOutId, MAX_VALUE, shortenEvent } from "../shorten.js";
 import { withServer } from "./ask.js";
+import { expectSteadySearch } from "./search-growth.js";
 import type { Json } from "./aws-convert.js";
 
 // 20270101-very-long-values/AC-4, 20270101-very-long-values/AC-5, 20270101-very-long-values/AC-6, 20270101-very-long-values/AC-11
@@ -120,5 +122,39 @@ describe("a log that holds the same words", () => {
     const { event } = await search({ userAgent });
     expect(event.userAgent.startsWith(MARK + MARK)).toBe(true);
     expect(event.shortened).toEqual([{ field: "userAgent", length: 2012 }]);
+  });
+});
+
+describe("a short value with many secrets (code-review F2)", () => {
+  // Each secret of one character becomes a marker of 28, so these texts are short only in the log.
+  it.each([["with commas", "'a',"], ["without commas", "'a'"]])(`is shortened when its markers make it too long, %s (${ac(11)})`, (_, piece) => {
+    for (let count = 1; count <= 50; count++) {
+      const userAgent = `passwd=[${piece.repeat(count)}]`;
+      const whole = hideInJson(JSON.stringify({ userAgent })).text.length - '{"userAgent":""}'.length;
+      const { event } = shortenEvent({ userAgent });
+      const answer = JSON.parse(hideInJson(JSON.stringify(event)).text);
+      expect(written(answer.userAgent)).toBeLessThanOrEqual(MAX_VALUE);
+      expect("shortened" in event).toBe(whole > MAX_VALUE);
+    }
+  });
+});
+
+describe("the time to shorten hostile values (code-review F4)", () => {
+  const TEXTS: [string, string][] = [
+    ["settings", "password="], ["settings with a value", "password=x "], ["an open list", "passwd=['a',"], ["a list", "'a',"],
+    ["options", "--password "], ["sign-ins", "Bearer "], ["URLs", "a://b:c@"], ["JSON", '{"password":"'], ["escapes", '\\"'], ["marks", MARK],
+  ];
+
+  it.each(TEXTS)("grows in step with the length of one value: %s", (_, piece) => {
+    expectSteadySearch((userAgent) => shortenEvent({ userAgent }), (length) => piece.repeat(length / piece.length));
+  });
+
+  // Here the shown parts are most of the text, so searching them again counts.
+  it.each(TEXTS)("grows in step with the number of values: %s", (_, piece) => {
+    const size = 1100;
+    const shortenAll = (text: string) => {
+      for (let at = 0; at < text.length; at += size) shortenEvent({ userAgent: text.slice(at, at + size) });
+    };
+    expectSteadySearch(shortenAll, (length) => piece.repeat(length / piece.length));
   });
 });

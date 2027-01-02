@@ -116,6 +116,16 @@ describe("the documents about a shortened value (20270101-very-long-values/AC-10
     expect(section("docs/ocsf-aws-mapping.md", "### Answers that changed to be compact")).toContain(`A value of more than ${limit} characters`);
   });
 
+  it("say the same in the README of the adapter (code-review F6)", () => {
+    const large = read("adapters/claude-code/README.md").replace(/\s+/g, " ");
+    expect(large).toContain("A very long value is shortened, but many events that are each a little long may still not fit");
+    expect(large).not.toContain("Longer events may not.");
+  });
+
+  it("say that the shown part of `recipientAccountId` is no ID (code-review F3)", () => {
+    expect(folded("docs/ocsf-aws-mapping.md", "## What an event leaves out")).toContain("so its shown part is not an account ID");
+  });
+
   it("say that `secretsNotShown` covers the left-out part", () => {
     expect(folded("docs/ARCHITECTURE.md", "## Hiding secrets")).toContain("the same for the part of a shortened value that is left out");
     expect(folded("README.md", "### Hidden secrets")).toContain("or the part of a very long value that holds it, `secretsNotShown` names its kind");

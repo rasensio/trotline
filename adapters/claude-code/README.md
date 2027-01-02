@@ -101,9 +101,10 @@ For a starting report on the bundled sample, see the scenario description in
   under `~/.claude/projects/`. Handle them as case data.
 - **Large results.** Claude Code saves a tool result longer than about 50,000 characters
   to a file, which this agent can't open. Search results are compact and come in parts of
-  40 events, which fit for the sample bundles. Longer events may not. The prompt tells the
-  agent to ask again with a lower `limit`, to read a cut result to its end or narrow it, and
-  to list what it did not read. If it reports a result it couldn't read, ask it to narrow
+  40 events, which fit for the sample bundles. A very long value is shortened, but many events
+  that are each a little long may still not fit. The prompt tells the agent to ask again with
+  a lower `limit`, to read a cut result to its end or narrow it, and to list what it did not
+  read. The whole record of one event has no limit, so a very long one may not fit either. If it reports a result it couldn't read, ask it to narrow
   the time window.
 
 ## For maintainers: keeping prompt.md in sync

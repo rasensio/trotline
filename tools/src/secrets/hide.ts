@@ -32,6 +32,8 @@ const LEVELS = 6;
 // --- What is never hidden ----------------------------------------------------
 
 const markerOf = (kind: SecretKind): string => `[hidden: ${kind.name}]`;
+/** The length of the longest marker. */
+export const LONGEST_MARKER = Math.max(...SECRET_KINDS.map((kind) => markerOf(kind).length));
 /** Matches the marker of any kind, as the source of a pattern. */
 export const MARKER = `\\[hidden: (?:${SECRET_KINDS.map((kind) => kind.name).join("|")})\\]`;
 const NOT_A_SECRET = new RegExp(

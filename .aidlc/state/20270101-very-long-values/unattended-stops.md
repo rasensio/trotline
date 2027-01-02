@@ -91,3 +91,4 @@
 **Decided:** wrote none, and said so in `deployment-record.md`.
 **Type:** interpretation
 **Why:** the repository has no blog folder, and the deployment records of earlier instances say that this project does not write them.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)

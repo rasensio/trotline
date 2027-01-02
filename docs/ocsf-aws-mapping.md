@@ -907,7 +907,8 @@ record for the `original.id` of an event.
   beginning, together at most 1,024 characters. No character and no marker is cut in two. When the
   end of the shown part looks like a secret only because it is cut, it is left out too.
 - **A scope ID that is longer** is left out whole. `[not listed: an ID of <n> characters]` stands in its
-  place, and `scopeStatus` still comes from the whole ID.
+  place, and `scopeStatus` still comes from the whole ID. `recipientAccountId` can hold the same text. It is
+  shortened like any other value, so its shown part is not an account ID.
 - **`shortened`** has an entry for each such value, with its `field` and the `length` of the whole value
   as the event held it. For a scope ID, `field` is `scope.id`. Only this list proves that a value was
   shortened: a log can hold the same words.

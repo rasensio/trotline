@@ -6,13 +6,13 @@
  * of a secret is not recognized. Only the event changes: filters, order and groups used the whole value.
  */
 
-import { secretsInJson, type HiddenCounts, type HiddenPlace } from "./secrets/hide.js";
+import { LONGEST_MARKER, secretsInJson, type HiddenCounts, type HiddenPlace } from "./secrets/hide.js";
 import { SECRET_KINDS } from "./secrets/kinds.js";
 
 /** The length up to which a value is whole, as the answer writes it: one character can take six, and a marker replaces a secret. */
 export const MAX_VALUE = 1024;
-/** No value of this length can be too long in the answer, so it is not looked at. */
-const ALWAYS_WHOLE = Math.floor(MAX_VALUE / 6);
+/** No value of this length can be too long in the answer, also when each character is a secret of its own. It is not looked at. */
+const ALWAYS_WHOLE = Math.floor(MAX_VALUE / LONGEST_MARKER);
 /** At the front, because at the end it could become a part of what looks like a secret, as in `password=`. */
 const MARK = "[shortened] ";
 
