@@ -6,7 +6,7 @@
  * Verifies:
  *   20270101-practice-answers-in-the-prompt/AC-1, 20270101-practice-answers-in-the-prompt/AC-2,
  *   20270101-practice-answers-in-the-prompt/AC-4, 20270101-practice-answers-in-the-prompt/AC-5,
- *   20270101-practice-answers-in-the-prompt/AC-8
+ *   20270101-practice-answers-in-the-prompt/AC-6, 20270101-practice-answers-in-the-prompt/AC-8
  */
 
 import { readdirSync } from "node:fs";
@@ -214,5 +214,27 @@ describe(`names as the source writes them (${ac(5)})`, () => {
     const rulesOf = (prompt: string) => flat(formatIn(prompt, name).split("\n## Rules\n")[1].split("\n## ")[0]);
     expect(rulesOf(PROMPT)).toContain(NAMES_RULE);
     expect(rulesOf(OLD_PROMPT)).not.toContain(NAMES_RULE);
+  });
+});
+
+describe(`what each log does not cover (${ac(6)})`, () => {
+  /** The step of Phase 4 that asks for it, or nothing. */
+  const stepIn = (text: string) =>
+    flat(text.split("\n### Phase 4 — Scope Determination\n")[1].split("\n### ")[0]).split("- [ ] ").find((step) => step.startsWith("For each kind of log,")) ?? "";
+
+  it.each([["workflow/system-prompt.md", read("workflow/system-prompt.md")], ["the prompt", PROMPT]])("is asked for in Phase 4 of %s", (_name, text) => {
+    expect(stepIn(text)).toContain("say which resources it covers and which it does not.");
+    expect(stepIn(text)).toContain("Write each one that is not covered as a visibility gap, with what cannot be determined.");
+  });
+
+  it("is asked for in general, without a name or a gap of a practice incident", () => {
+    for (const { name, visibilityGaps } of KEYS) {
+      const words = visibilityGaps.flatMap(({ keywords }) => keywords).filter((word) => stepIn(PROMPT).toLowerCase().includes(word.toLowerCase()));
+      expect(words, name).toEqual([]);
+    }
+  });
+
+  it("was not asked for in the published runs", () => {
+    expect(stepIn(OLD_PROMPT)).toBe("");
   });
 });
