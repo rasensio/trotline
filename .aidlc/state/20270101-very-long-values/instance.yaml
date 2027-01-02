@@ -2,7 +2,7 @@ branch: feat/20270101-very-long-values
 claim: null
 created_at: 2027-01-02T13:59:06.235Z
 created_by: rodrigo
-current_phase: implementation
+current_phase: testing
 name: 20270101-very-long-values
 review_after_testing: true
 scope: standard

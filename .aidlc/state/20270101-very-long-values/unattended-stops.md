@@ -7,6 +7,7 @@
 **Decided:** A value of at most 1,024 characters, as written in the answer, is always whole. The design sets the exact limit, which can be higher.
 **Type:** interpretation
 **Why:** The item gives no number. The longest real value in the five bundles has 1,003 characters, and the item says that no stored answer may change. CloudTrail cuts its own user agents at 1 KB.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 2. Two tools with the same fault stay as they are — other-tools
 
@@ -15,6 +16,7 @@
 **Decided:** `evidence_aggregate` and `inventory_search` are out of scope and recorded in `requirements.md`.
 **Type:** interpretation
 **Why:** The item's criteria name the five search tools. Adding two more would make the scope larger than the item.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 3. The scope ID of an event is left out whole — scope-id
 
@@ -23,6 +25,7 @@
 **Decided:** A scope ID that is too long is not cut. It is left out whole with its length, as `scopes.found` already does.
 **Type:** interpretation
 **Why:** The item says "any returned text field", and the scope ID is one. A part of an ID could look like the ID of another customer. The rule exists already in `tools/src/tools.ts`.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 4. End after the requirements phase — phase-end-turn
 
@@ -39,6 +42,7 @@
 **Decided:** A value, also a scope ID, is whole up to 1,024 characters as written in the answer. A longer text starts with `[shortened] `.
 **Type:** interpretation
 **Why:** The requirements left the exact limit to the design and rule out a lower one. At the end of a value, the mark could be taken for a part of a secret and be hidden itself.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 6. End after the design phase — phase-end-turn
 
@@ -47,3 +51,19 @@
 **Decided:** The session ends after design.
 **Type:** default
 **Why:** The launch prompt asks for the design phase only.
+
+## 7. One session does all tasks — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session. The answer is in `implementation-questions.md`.
+**Type:** default
+**Why:** `task_agents` is not set, and neither the launch prompt nor the roadmap item names a mode. It does not change what is built.
+
+## 8. End after the implementation phase — phase-end-turn
+
+**Source:** unattended rule, "Every known stop", `phase-end-turn`
+**Instruction:** "continue into the next phase, unless [...] the launch prompt names one phase: end when it completes"
+**Decided:** The session ends after implementation.
+**Type:** default
+**Why:** The launch prompt asks for the implementation phase only.
