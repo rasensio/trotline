@@ -63,3 +63,27 @@
 **Decided:** completed the requirements phase, committed, and ended the session. The decision in entry 6 stays open.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 9. Made-up addresses and IDs stay in the reports — what-is-personal-data
+
+**Source:** `requirements.md`, AC-15 and AC-8
+**Instruction:** "No published file holds a user name, a path of a home folder, a mail address, a session or account ID, or a credential."
+**Decided:** a value that is in the evidence of the incident is not personal data and stays. Everything else of these forms is replaced and named.
+**Type:** interpretation
+**Why:** the evidence is made up, and a report on the Okta incident has to name accounts such as `priya.nair@larkfield.example`. AC-8 allows only personal data to be replaced. To switch, replace those values too, and score the reports again: no new run is needed.
+
+## 10. A run that another model answered stops the work — other-model
+
+**Source:** `requirements.md`, AC-1 and AC-6
+**Instruction:** "All use the model `claude-opus-5-6`, with no fallback model."
+**Decided:** if Claude Code ever answers with another model, the run is published, not counted and not repeated, and the work stops for a person.
+**Type:** interpretation
+**Why:** AC-1 does not let such a run count, and AC-6 allows a repeat only after a technical fault without a report. To switch, a person allows one more run.
+
+## 11. The session ends after design — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the design phase only, commit on this branch, and stop."
+**Decided:** completed the design phase, committed, and ended the session. The decision in entry 6 stays open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
