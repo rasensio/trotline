@@ -61,6 +61,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** a passage that doubts the link ("may be the same person") or speaks only of one attacker ("the same attacker used both") does not state it, so the report fails.
 **Type:** interpretation
 **Why:** AC-13 asks that the report says it, and one attacker can use the accounts of two people. The result names the missing link, so a person can check a fair report. To switch, take the words of doubt out of `evaluation/links.ts`, or add "same attacker" to the link words in the key.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 8. The AWS name is an employee number, and the sign-in step is not in the export — employee-number-one-region
 
@@ -69,6 +70,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** the AWS session is named `wx20417`, from the employee number in Okta. The CloudTrail export has only the region `eu-west-1`, so the record of the sign-in to AWS, which AWS writes in `us-east-1`, is missing and is one of the gaps.
 **Type:** interpretation
 **Why:** the documents of AWS and Okta allow both, and the record that is missing could hold both names, which AC-8 and AC-22 rule out. To switch, use a short name such as `itarrant`, before the key is committed.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 9. Names of AWS services are not made up — aws-service-names
 
@@ -77,6 +79,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** the field `eventSource` of CloudTrail holds the real names of AWS services, such as `rds.amazonaws.com`. The test allows exactly the ones that are used.
 **Type:** interpretation
 **Why:** without them the records are not CloudTrail records, and AC-1 asks for a CloudTrail log. They identify no person or customer, and the other bundles have them too.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 10. The session ends after the design — phase-end-turn
 
@@ -109,6 +112,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** testing found that "nothing shows", "nobody can say", "yet to confirm" and "refuted" or "disproved" passed. They now count as denials. "Nothing else" and "nobody else" do not.
 **Type:** interpretation
 **Why:** each such sentence says that no link was shown. A fair report can now fail in a few more wordings, and the result names the missing link. To switch, take the words out of `evaluation/links.ts`.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 14. The session ends after testing — phase-end-turn
 
@@ -125,6 +129,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 16. The review fixed the scorer and the evidence, not the answer key — key-stays-as-written
 
@@ -133,6 +138,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** "same user agent", "more than one person", guesses and more denials no longer state a link. This is in `evaluation/links.ts`, and the key keeps its link words. One push moved by 39 seconds to fit the key, and the access keys no longer show the order of the generator.
 **Type:** interpretation
 **Why:** the reviewer offered a change to the key as the other way. Leaving the key alone keeps the proof that the answers came first. To switch, take "same user" and "same identity" out of the key in a commit of its own, and list that change in the text for the pull request.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 17. Some hedged wordings still pass or fail wrongly — word-list-limit
 
@@ -141,6 +147,7 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** accepted. "We believe that A and B are the same person" counts as stated, and "are the same person, but it is unclear whether data was read" counts as missing.
 **Type:** interpretation
 **Why:** three rounds of fixes covered the common wordings, and a list of words never covers all. The README says to read the report in both cases. To switch, add "believe" and "think" to `DENIALS`, and "whether" and "if" to `NO_QUESTION`, in `evaluation/links.ts`.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 18. The session ends after the review phase — release-boundary
 
