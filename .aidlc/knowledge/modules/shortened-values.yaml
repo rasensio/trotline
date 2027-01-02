@@ -1,0 +1,14 @@
+id: shortened-values
+type: module
+name: Shortened values
+description: shortenEvent cuts each text of a returned event that is over 1,024 characters as
+  written, and lists it in shortened. json() in tools.ts calls it for the five search tools. A scope
+  ID is left out whole. Secrets are found before the cut. evidence_aggregate and inventory_search
+  are not shortened.
+confidence: 0.95
+source: tools/src/shorten.ts
+author: Rodrigo Asensio
+tags:
+  - tools
+  - evidence
+lastVerified: 2027-01-02T14:21:29.405Z

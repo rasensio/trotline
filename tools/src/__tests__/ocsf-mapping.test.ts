@@ -233,9 +233,10 @@ beforeAll(async () => {
   // The count of hidden secrets, which every tool can return.
   const folder = mkdtempSync(join(tmpdir(), "ocsf-mapping-"));
   try {
-    // One shown field of each log holds a secret, one field is left out, and one has a name that is too long to list.
+    // One shown field of each log holds a secret, one field is left out, and one has a name that is too long to list. Another shown field is shortened.
     const shown = Object.fromEntries(["eventName", "query_name", "action", "key", "Title"].map((name) => [name, GITHUB_TOKEN]));
-    const record = JSON.stringify({ ...shown, password: PASSWORD, ["x".repeat(65)]: 1 });
+    const long = Object.fromEntries(["userAgent", "srcaddr", "user_agent", "Description"].map((name) => [name, "x".repeat(2000)]));
+    const record = JSON.stringify({ ...shown, ...long, password: PASSWORD, ["x".repeat(65)]: 1 });
     for (const file of ["cloudtrail-mgmt", "dns-queries", "flow-logs", "s3-access"]) writeFileSync(join(folder, `${file}.jsonl`), record);
     writeFileSync(join(folder, "findings.json"), `[${record}]`);
     writeFileSync(join(folder, "account-state.json"), JSON.stringify({ "iam-users": [{ id: "bob", password: PASSWORD }] }));

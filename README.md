@@ -475,8 +475,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 
 Logs can hold passwords and keys. Every tool replaces known kinds of secret with a marker such
 as `[hidden: AWS secret key]`, also in original records and in errors. The field
-`hiddenSecrets` counts them. When a search result leaves out the field that holds a secret,
-`secretsNotShown` names its kind. These kinds are known:
+`hiddenSecrets` counts them. When a search result leaves out the field that holds a secret, or the
+part of a very long value that holds it, `secretsNotShown` names its kind. These kinds are known:
 
 | Kind | What is recognized |
 |---|---|
