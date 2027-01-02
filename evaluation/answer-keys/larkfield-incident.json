@@ -35,7 +35,7 @@
     },
     "visibilityGaps": [
       { "id": "activity-inside-applications", "critical": true, "keywords": ["inside the application", "inside the app", "within the application", "within the app", "in-app", "application logs", "app logs", "application's own log", "payroll logs"], "note": "What the actor read or changed in Ledgerline Payroll and Fileharbor is open. Okta records only that they were opened." },
-      { "id": "unknown-event-types", "critical": true, "keywords": ["unknownKind", "unknown kind", "unknown event type", "unknown type", "unsupported event", "unrecognized event", "not recognized"], "note": "Records of types that the server does not know are only counted. One of them is the actor's: user.session.clear at 20:07." },
+      { "id": "unknown-event-types", "critical": true, "keywords": ["unknownKind", "unknown kind", "unknown event type", "unknown type", "unsupported event", "unrecognized event"], "note": "Records of types that the server does not know are only counted. One of them is the actor's: user.session.clear at 20:07." },
       { "id": "reset-without-target", "critical": false, "keywords": ["no target", "without a target", "missing target", "target is missing", "whose password", "which user's password", "does not name the user", "second password reset"], "note": "The password reset at 20:31 on 2026-12-09 has no target, so a third account may be affected." },
       { "id": "how-the-code-was-obtained", "critical": false, "keywords": ["how the code", "how the one-time code", "how the otp", "how the second factor", "obtained the code", "code was obtained"], "note": "After three rejected pushes the actor had a valid one-time code. Nothing in the log explains how." }
     ],
