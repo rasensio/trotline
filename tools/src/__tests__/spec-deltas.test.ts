@@ -18,6 +18,16 @@ describe("spec deltas that are out of date", () => {
     expect(outdated, `These entries of spec deltas are out of date:\n${outdated.join("\n")}\n`).toEqual([]);
   });
 
+  // fixtures/outdated-spec-delta holds five files of .aidlc/ as they were at fbb720f, where main had been
+  // merged into the branch of this change. Its delta was repaired only after its own merge.
+  it("finds the one of 20261227-okta-source, and no other (20270101-outdated-spec-deltas/AC-2, 20270101-outdated-spec-deltas/AC-4)", () => {
+    expect(outdatedEntries(join(ROOT, "tools/src/__tests__/fixtures/outdated-spec-delta"))).toEqual([
+      expect.stringContaining(
+        "20261227-okta-source: MODIFIED technique-catalog: Link events to techniques in mapping packs: written against 86db6de5, but the text is now 22d888eb.",
+      ),
+    ]);
+  });
+
   const folders: string[] = [];
   afterEach(() => {
     for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
