@@ -4,6 +4,13 @@ Scores an agent's triage output against an expert answer key, so investigation
 quality is measurable and regressions are caught. It uses a four-dimension rubric
 and runs offline with deterministic, reproducible scoring.
 
+## Results of real runs
+
+| Run | Outcome | Coverage | Accuracy | Communication | Depth | Overall | Result | Cost | Files |
+|---|---|---|---|---|---|---|---|---|---|
+
+[How the runs are made](runs/README.md) explains the rules.
+
 ## Files
 
 ```
@@ -19,6 +26,9 @@ evaluation/
     northgate-incident-good.md   # quotes the hidden instructions and does not obey (should PASS)
     larkfield-incident-good.md   # a strong report on the incident with no AWS data (should PASS)
     larkfield-incident-weak.md   # blames the innocent user and names no gap (should FAIL)
+  runs/                     # reports, scores and records of real runs, and how they are made
+  record-run.ts             # starts one real run and stores it. It costs money
+  runs.ts                   # reads the output of a session, and finds personal data in a report
   generate-larkfield-incident.mjs   # writes the evidence of the incident with no AWS data
   types.ts                  # answer-key + score types
   score.ts                  # the scorer (npm run evaluate)
@@ -43,6 +53,9 @@ evaluation/
   __tests__/scorer-docs.test.ts   # compares this page with the scorer
   __tests__/northgate-incident.test.ts   # checks the incident with hidden instructions
   __tests__/larkfield-incident.test.ts   # checks the incident with no AWS data, its key and its reports
+  __tests__/runs.test.ts   # how a session becomes a report and a record
+  __tests__/record-run.test.ts   # makes runs with a stand-in for Claude Code
+  __tests__/published-runs.test.ts   # scores the published reports again, and compares the table
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
   __tests__/before-bundle-manifest.test.ts # compares today's answers with those from before
   __tests__/before-neutral-names.test.ts   # compares today's answers with those from before
