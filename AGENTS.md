@@ -2,10 +2,10 @@
 
 Instructions for coding agents, and people, changing the code in this repository.
 
-The project is an AWS incident response agent: a read-only MCP tool server, an
-investigation method written as a prompt, and an adapter that connects both to Claude
-Code. See "Project layout" in [README.md](./README.md#project-layout) for what each
-folder holds.
+The project is an incident response agent for exported security logs: a read-only MCP
+tool server, an investigation method written as a prompt, and an adapter that connects
+both to Claude Code. See "Project layout" in [README.md](./README.md#project-layout) for
+what each folder holds.
 
 ## Build and test
 

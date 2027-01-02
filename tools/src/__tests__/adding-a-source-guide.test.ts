@@ -104,6 +104,14 @@ describe("the parts of the guide", () => {
     const step = guide.split("\n## 9. ")[1].split("\n## ")[0];
     for (const file of ["README.md", "docs/bundle-manifest.md", "docs/ARCHITECTURE.md", "catalog/README.md", "workflow/README.md"]) expect(step).toContain(`\n| \`${file}\` |`);
   });
+
+  it("name the row of the manual that lists what works today, and the manual has it (20270102-okta-in-the-other-pages/AC-7)", () => {
+    const step = guide.split("\n## 9. ")[1].split("\n## ")[0];
+    const row = step.split("\n").find((line) => line.startsWith("| `docs/product/manual.html` |"));
+    expect(row ?? "step 9 has no row for the manual").toContain('the row "Evidence"');
+    // Not `toContain`, which would print the whole page.
+    expect(/<tr><td[^>]*><b>Evidence<\/b><\/td>/.test(read("docs/product/manual.html"))).toBe(true);
+  });
 });
 
 describe(`the way to the guide (${ac(7)})`, () => {
