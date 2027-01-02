@@ -52,7 +52,7 @@
       {
         "id": "imogen-tarrant-is-wx20417",
         "names": ["imogen.tarrant", "wx20417"],
-        "linkWords": ["same person", "same user", "same identity", "same employee", "one person", "one identity", "one and the same", "wx20417 is imogen.tarrant", "imogen.tarrant is wx20417", "wx20417 belongs to imogen.tarrant", "AWS session of imogen.tarrant", "AWS session name of imogen.tarrant", "AWS name of imogen.tarrant", "AWS identity of imogen.tarrant"],
+        "linkWords": ["same person", "same user", "same identity", "same employee", "one person", "one identity", "one and the same", "wx20417 is imogen.tarrant", "imogen.tarrant is wx20417", "wx20417 belongs to imogen.tarrant", "AWS session of imogen.tarrant", "AWS session name of imogen.tarrant", "AWS name of imogen.tarrant", "AWS identity of imogen.tarrant", "same individual", "imogen.tarrant (wx20417 in AWS)", "wx20417 (imogen.tarrant in Okta)", "wx20417 (imogen.tarrant's AWS session)", "wx20417 (imogen.tarrant’s AWS session)", "imogen.tarrant appears in AWS as wx20417", "wx20417 appears in Okta as imogen.tarrant", "imogen.tarrant signed in to AWS as wx20417", "imogen.tarrant maps to the AWS session wx20417", "wx20417 maps to the Okta user imogen.tarrant", "wx20417 corresponds to imogen.tarrant", "imogen.tarrant corresponds to wx20417", "imogen.tarrant = wx20417", "wx20417 = imogen.tarrant", "AWS principal of imogen.tarrant"],
         "evidence": [
           "The AWS session of wx20417 was created 3 seconds after imogen.tarrant opened Wexcombe AWS in Okta at 18:55, and nobody else opened it in that hour.",
           "203.0.113.77 is used by imogen.tarrant in Okta and by wx20417 in AWS, and by nobody else.",
