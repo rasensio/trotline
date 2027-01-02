@@ -607,7 +607,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       title: "Look up threat techniques (MITRE)",
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
-        "of: event (recorded API call -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
+        "of: event (recorded event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
         "Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
         "A replaced id gives the current technique, and idChanged says so. " +
         "A tacticId gives a short list with only the id and name of each technique. " +

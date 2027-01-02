@@ -33,9 +33,9 @@ In `catalog/load.ts`:
 const SERVICES = new Map([["okta", "Okta"]]);
 
 /** The keys that find a link: its event as the pack writes it, and with the service before it. */
-function keysOf({ source, event }: MappingEntry): string[] {
+export function keysOf({ source, event }: MappingEntry): string[] {
   const service = SERVICES.get(source);
-  return [event, ...(service ? [`${service}:${event}`] : [])].map(eventKey);
+  return [event, ...(service ? [`${service}:${event.trim()}`] : [])].map(eventKey);
 }
 ```
 
@@ -62,7 +62,7 @@ Service and operation of a recorded event, e.g. signin:ConsoleLogin. An event ty
 
 - It is true for both. The first form works for AWS and, from now on, for Okta. No event of the AWS pack has a dot, so the second sentence promises nothing about `CreateUser`. The operations of S3 access logs have dots, such as `REST.GET.OBJECT`, but no pack links them in any form.
 - "API call" becomes "event", because an Okta event is not a call.
-- The name, type and optional state of the argument stay, and so does the description of the tool.
+- The name, type and optional state of the argument stay. In the description of the tool, "recorded API call" becomes "recorded event" for the same reason (code-review F3).
 
 ## Texts (AC-6, AC-7, AC-9)
 
@@ -134,7 +134,7 @@ None of them binds the whole project, so none goes to the decision register. ADR
 ## Risks
 
 - **The service of Okta events is renamed later,** and the form that the agent sees fails again. The test with `evidence_search` then fails.
-- **The next source has the same problem.** Its pack then needs a line in `SERVICES`. The comment there says what it is for.
+- **The next source has the same problem.** Its pack then needs a line in `SERVICES`. The comment there says what it is for, and a test fails without it (code-review F4).
 - **The agent asks in yet another form,** such as with a blank after the colon. It gets `noMapping`, as today. Whether agents do this has not been tried, and the requirements leave it out.
 
 No architecture diagram: no service, store, data flow or boundary changes.

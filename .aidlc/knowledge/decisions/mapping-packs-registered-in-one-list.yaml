@@ -1,10 +1,12 @@
 id: mapping-packs-registered-in-one-list
 type: decision
 name: Mapping packs are registered in one list
-description: "catalog/packs.ts names the packs to load; a new source needs its file and one line.
-  Loading every file in the folder was rejected: any file dropped there would change answers."
+description: "catalog/packs.ts names the packs to load; a new source needs its file and one line,
+  and an entry in SERVICES in catalog/load.ts when its events have no service before them. Loading
+  every file in the folder was rejected: any file dropped there would change answers."
 confidence: 0.9
 source: .aidlc/state/20261227-mapping-packs/design.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2026-12-29T20:36:33.626Z
+lastVerified: 2027-01-02T00:00:45.318Z
+metadata: {}

@@ -61,9 +61,9 @@ export const eventKey = (event: string) => event.trim().toLowerCase();
 const SERVICES = new Map([["okta", "Okta"]]);
 
 /** The keys that find a link: its event as the pack writes it, and with the service before it. */
-function keysOf({ source, event }: MappingEntry): string[] {
+export function keysOf({ source, event }: MappingEntry): string[] {
   const service = SERVICES.get(source);
-  return [event, ...(service ? [`${service}:${event}`] : [])].map(eventKey);
+  return [event, ...(service ? [`${service}:${event.trim()}`] : [])].map(eventKey);
 }
 
 /** Whether lookups may use a link. One from a Sigma rule needs `reviewed: true`. */

@@ -5,9 +5,9 @@
 ### What is released
 
 - **Lookup:** `catalog_lookup` and `npm run catalog:list -- --event` find an Okta event with `Okta:` before it, such as `Okta:user.session.start`. Before, only the event type alone worked, and the other form was answered with "no mapping". This holds for all 21 linked Okta event types.
-- **Tool description:** the argument `event` of `catalog_lookup` has an example for an event with its service and one for an event type alone.
-- **Documents:** `docs/ocsf-okta-mapping.md`, `catalog/README.md` and `workflow/README.md` say which forms work.
-- **Knowledge entries:** one new design decision, `okta-event-second-key`, and a changed entry, `okta-pack`.
+- **Tool description:** `catalog_lookup` speaks of a recorded event, not of an API call. Its argument `event` has an example for an event with its service and one for an event type alone.
+- **Documents:** `docs/ocsf-okta-mapping.md`, `catalog/README.md` and `workflow/README.md` say which forms work. `docs/ARCHITECTURE.md` and `catalog/README.md` say what a new pack needs.
+- **Knowledge entries:** one new design decision, `okta-event-second-key`, and two changed entries, `okta-pack` and `mapping-packs-registered-in-one-list`.
 
 Answers about AWS events, techniques and tactics do not change. No stored or frozen answer changes, so no answer needs approval. There is no new dependency, version number, package or published image, so nothing is deployed.
 
@@ -29,7 +29,7 @@ Whatever runs this instance does these, not the review session.
 
 - **Whether an agent asks in the form with `Okta:` has not been tried.** Both forms work now, so the answer no longer depends on it.
 - **Single sign-on events are looked up by their type.** Their service is the name of the application, not `Okta`. `user.authentication.sso` has no link today, so no technique is missed.
-- **A later source whose events have no service** needs an entry in `SERVICES` in `catalog/load.ts`. `catalog/README.md`, "Adding a pack", says so.
+- **A later source whose events have no service** needs an entry in `SERVICES` in `catalog/load.ts`. `catalog/README.md`, "Adding a pack", says so, and a test fails without it.
 
 ## Rollback
 
@@ -55,6 +55,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 ## Docs
 
 - **Updated during implementation:** `docs/ocsf-okta-mapping.md`, `catalog/README.md` and `workflow/README.md`. The other files that describe the lookup were read and did not need a change, see `code-complete.md`.
+- **Updated in review:** `docs/ARCHITECTURE.md` and `catalog/README.md`.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

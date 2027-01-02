@@ -15,7 +15,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { rmSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { loadCatalog } from "../../../catalog/load.js";
+import { keysOf, loadCatalog } from "../../../catalog/load.js";
 import type { MappingPack } from "../../../catalog/types.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { EVENT_TYPES } from "../okta/event-types.js";
@@ -161,6 +161,16 @@ describe("an Okta event with a service before it", () => {
     }
   });
 
+  it("is found in both forms when its pack writes blanks around it (code-review F2)", () => {
+    expect(keysOf({ ...pack.entries[0], event: " user.session.start\n" })).toEqual(["user.session.start", "okta:user.session.start"]);
+  });
+
+  it("has a service before it in every pack, in the pack or in SERVICES of catalog/load.ts (code-review F4)", () => {
+    const links = [...loadCatalog().packs.values()].flatMap(({ entries }) => entries);
+    const without = links.filter((link) => !keysOf(link).some((key) => key.includes(":")));
+    expect([...new Set(without.map(({ source, event }) => `${source}: ${event}`))]).toEqual([]);
+  });
+
   it(`has no mapping when no pack links its type (${forms(3)})`, async () => {
     const others = [...EVENT_TYPES.keys()].filter((type) => !linked.has(type));
     const alone = await answersFor(others);
@@ -202,7 +212,9 @@ describe("the description of the argument event", () => {
     const { tools } = await client.listTools();
     await client.close();
 
-    const { description } = tools.find(({ name }) => name === "catalog_lookup")!.inputSchema.properties!.event as { description: string };
+    const tool = tools.find(({ name }) => name === "catalog_lookup")!;
+    expect(tool.description, "code-review F3").toContain("event (recorded event -> techniques)");
+    const { description } = tool.inputSchema.properties!.event as { description: string };
     expect(description).toMatch(/^Service and operation of a recorded event, /);
     const examples = [...description.matchAll(/e\.g\. (\S+?)(?=\.?(?:\s|$))/g)].map(([, example]) => example);
     expect(examples).toEqual(["signin:ConsoleLogin", "user.session.start"]);

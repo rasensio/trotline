@@ -90,3 +90,4 @@
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)

@@ -25,7 +25,7 @@ A script outside the repository recorded 1,340 answers of the built code before 
 
 ## The stored answers (AC-11)
 
-`git diff main` is empty for `evidence/`, `evaluation/`, `catalog/packs/`, `catalog/attack.json`, `catalog/ttc.json`, `package.json` and `package-lock.json`.
+`git diff main` is empty for `evidence/`, `evaluation/reference-results/`, `evaluation/before-*`, `catalog/packs/`, `catalog/attack.json`, `catalog/ttc.json`, `package.json` and `package-lock.json`.
 
 ## The new tests find faults
 
@@ -47,7 +47,8 @@ Each fault was put into `catalog/load.ts`, and `okta-pack.test.ts` and `catalog-
 | `catalog/list.ts` | Not changed: its usage is still true |
 | `.aidlc/knowledge/modules/okta-pack.yaml` | Changed |
 | `.aidlc/knowledge/modules/technique-catalog.yaml` | Not changed: it does not say how an event is matched |
-| `README.md`, `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md` | Not changed: they name no form |
+| `README.md`, `docs/ocsf-aws-mapping.md` | Not changed: they name no form |
+| `docs/ARCHITECTURE.md` | Names no form. Changed in review: what a new source needs (code-review F6) |
 | `docs/product/manual.html` | Read as text, without its markup. Not changed: it names no form |
 | `workflow/guidance/aws.md` | Not changed: `service:Call` is the form for AWS, and the page is for AWS only |
 | `adapters/claude-code/prompt.md` | Not changed: it names no form. It holds every line of `workflow/system-prompt.md` and `prompt-preamble.md`, which a script compared, so these were read with it |

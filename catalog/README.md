@@ -67,7 +67,7 @@ answer has the techniques of both, each once.
 3. Run `npm test`. It checks every pack in `catalog/`, also one that is not in the list. It fails when
    an entry has no source, event, technique, reason or reference, names an unknown, revoked or
    deprecated technique, or repeats a link of its own or another pack, and it names the pack, the
-   entry and the problem.
+   entry and the problem. It also fails when the service of step 2 is missing for a pack in the list.
 4. When the links come from someone else's work, add the file to [NOTICE](../NOTICE).
 
 ## Suggestions from Sigma rules
