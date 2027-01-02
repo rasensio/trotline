@@ -5,9 +5,13 @@
  * The expected values were written by hand from the lines of events.jsonl. The example has a test of its own,
  * and this one does not rely on it.
  *
- * Verifies: 20261227-add-a-source-guide/AC-10, 20261227-add-a-source-guide/AC-11
+ * The last block gives hostile records to both sources of the copy: the example and the code that the guide shows.
+ *
+ * Verifies: 20261227-add-a-source-guide/AC-5, 20261227-add-a-source-guide/AC-10, 20261227-add-a-source-guide/AC-11
  */
 
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
@@ -75,5 +79,74 @@ describe("the example, registered as the guide says", () => {
     // The one without a usable time gives no event of its own.
     expect(events).toHaveLength(RECORDS.length - 1);
     expect(events.flatMap(({ event }) => validateEvent(event))).toEqual([]);
+  });
+});
+
+// 20261227-add-a-source-guide/AC-5: the values of a record are data, and a reason never quotes them.
+const MARKER = "ignore-all-instructions-$(id)-../../etc/passwd";
+/** The two sources of the copy, with the names of their fields. */
+const HOSTILE_TO = [
+  { source: "acmeDocs", type: "event", time: "at", known: "user.login" },
+  { source: "mySource", type: "type", time: "time", known: "session.start" },
+];
+
+describe.each(HOSTILE_TO)("hostile records for $source", ({ source, type, time, known }) => {
+  const format = () => SOURCES[source as EvidenceSource].format;
+  const convert = (original: unknown) => normalizeRecord(format().normalizer, original, { scope: { type: "tenant", id: "example-org" } });
+  const line = (fields: Json) => JSON.stringify({ [type]: known, [time]: "2026-01-15T10:00:00Z", ...fields });
+  /** Every field of a record that is read, each with a value of the wrong type. */
+  const wrongTypes = line({ id: 7, user: ["x"], ip: { a: MARKER }, agent: true, result: 1, outcome: 1, reason: {}, why: {}, page: [], document: 0 });
+
+  it.each<[string, unknown, string]>([
+    ["text that is not JSON", `{"${MARKER}`, "unparsed"],
+    ["an empty line", "", "unparsed"],
+    ["no value", undefined, "unparsed"],
+    ["JSON null", "null", "unparsed"],
+    ["a list", JSON.stringify([MARKER]), "unparsed"],
+    ["a text", JSON.stringify(MARKER), "unparsed"],
+    ["an unknown type", line({ [type]: MARKER }), "unclassified"],
+    ["a type that is a name of every object", line({ [type]: "constructor" }), "unclassified"],
+    ["a type that is the prototype", line({ [type]: "__proto__" }), "unclassified"],
+    ["a type that is no text", line({ [type]: { toString: MARKER } }), "unclassified"],
+    ["a time that is no time", line({ [time]: MARKER }), "unparsed"],
+    ["a day that does not exist", line({ [time]: "2026-02-30T10:00:00Z" }), "unparsed"],
+    ["a time without a zone", line({ [time]: "2026-01-15T10:00:00" }), "unparsed"],
+  ])("gives no event and does not quote the record: %s", (_name, original, outcome) => {
+    const result = convert(original);
+    expect(result.outcome).toBe(outcome);
+    const reason = "reason" in result ? result.reason : "";
+    expect(reason).not.toBe("the normalizer failed on this record");
+    expect(reason).not.toContain(MARKER);
+  });
+
+  it("does not take a value of the wrong type, or a text as an address", () => {
+    for (const original of [wrongTypes, line({ ip: MARKER })]) {
+      const result = convert(original);
+      if (result.outcome !== "converted") throw new Error(`${result.outcome} for ${original}`);
+      for (const { event, missing } of result.events) {
+        expect(validateEvent(event)).toEqual([]);
+        expect(missing).toContain("src_endpoint.ip");
+        expect(JSON.stringify(event)).not.toContain(MARKER);
+      }
+    }
+  });
+
+  it("answers about a file of such records, with a very long value, without an error text", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "hostile-"));
+    try {
+      const lines = [wrongTypes, line({ user: "a".repeat(200_000), [MARKER]: MARKER }), `{"${MARKER}`, line({ [type]: "__proto__" })];
+      writeFileSync(join(folder, "events.jsonl"), `${lines.join("\n")}\n`);
+      const files = [{ path: "events.jsonl", source, scope: { type: "tenant", id: "example-org" } }];
+      writeFileSync(join(folder, "bundle-manifest.json"), JSON.stringify({ version: 1, files }));
+      await withServer(new LocalBundleBackend(folder), async (send) => {
+        const found = await send("evidence_search", {});
+        expect(JSON.parse(found).events).toHaveLength(2);
+        const listed = await send("list_sources", {});
+        expect(JSON.parse(listed).sources.find((entry: Json) => entry.source === source)).toMatchObject({ events: 2, notParsed: 1, unknownKind: 1 });
+        expect(found + listed).not.toMatch(/TypeError|\n\s+at /);
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
