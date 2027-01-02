@@ -116,3 +116,4 @@
 **Decided:** merged `origin/main` at `896b7cd7` into this branch, locally, and left `linkWords` out of the checksums in `evaluation/__tests__/answer-keys.test.ts`, as evidence words and gap words already are. Nothing was merged into `main`.
 **Type:** interpretation
 **Why:** #58 added a checksum of the Wexcombe key to `main` while this was built, and it covered the link words that this change adds to. The failing test exists only on `main`, so it could be fixed here only after the merge. The new checksum is the same for the key at `8e4dd19`, on `main` and after the merge, so nothing but words changed. The checksums of the other three keys stay. To switch, keep `linkWords` in the checksum and store that of the merged key, which then changes with every new wording.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
