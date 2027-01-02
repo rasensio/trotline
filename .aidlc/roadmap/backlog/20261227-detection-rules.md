@@ -12,7 +12,7 @@ history:
 requirements: [DET-001, DET-002, DET-004]
 milestone: stage-7
 run: autopilot
-priority: 25
+priority: 28
 ---
 # Detect with tested Sigma rules
 
