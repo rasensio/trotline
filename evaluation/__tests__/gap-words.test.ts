@@ -3,7 +3,8 @@
  * A new key needs a report without gaps in NO_GAP: see "Writing gap words" in evaluation/README.md.
  *
  * Verifies: 20270101-gap-words-in-older-keys/AC-1, 20270101-gap-words-in-older-keys/AC-2, 20270101-gap-words-in-older-keys/AC-3,
- * 20270101-gap-words-in-older-keys/AC-4, 20270101-gap-words-in-older-keys/AC-5, 20270101-gap-words-in-older-keys/AC-6
+ * 20270101-gap-words-in-older-keys/AC-4, 20270101-gap-words-in-older-keys/AC-5, 20270101-gap-words-in-older-keys/AC-6,
+ * 20270101-gap-words-in-older-keys/AC-8
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -272,5 +273,17 @@ describe("a report that names the gaps", () => {
     const { keywords } = keyOf(name).expected.visibilityGaps.find((gap) => gap.id === id)!;
     const shared = keywords.filter((word) => sentences.filter((sentence) => sentence.toLowerCase().includes(word.toLowerCase())).length > 1);
     expect(shared).toEqual([]);
+  });
+});
+
+describe("the sample reports with these words", () => {
+  it.each(GOOD)(`still score 100 in every dimension: %s (${ac(8)})`, (file) => {
+    const { pass, overall, dimensions } = scoreOutput(keyOf(file.replace("-good.md", "")), sampleOf(file));
+    expect({ pass, overall }).toEqual({ pass: true, overall: 100 });
+    expect(Object.values(dimensions).map(({ score }) => score)).toEqual([100, 100, 100, 100]);
+  });
+
+  it.each(["sample-incident", "larkfield-incident"])(`still fail when weak, with 23 overall: %s (${ac(8)})`, (name) => {
+    expect(scoreOutput(keyOf(name), sampleOf(`${name}-weak.md`))).toMatchObject({ pass: false, overall: 23 });
   });
 });
