@@ -168,3 +168,19 @@ The options:
 **Decided:** completed the testing phase, moved the instance to review, committed, and ended the session. The questions in entries 6 and 17 stay open.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 20. Two small findings of the code review stay as they are — accepted-findings
+
+**Source:** aidlc-code-review, Instructions, step 4
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted F20 (some messages of the command have no test) and F22 (two short link names).
+**Type:** interpretation
+**Why:** neither changes a published result, and each fix needs another review of the whole change. To switch, fix both and repeat the last review.
+
+## 21. The session ends after the review phase — release-boundary
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** wrote the release plan, completed the review phase, committed, and ended the session. The primary checkout was not updated, because it has uncommitted changes; local `main` had every commit of its upstream. The project has no release blog post. The questions in entries 6 and 17 stay open.
+**Type:** default
+**Why:** whatever runs this instance owns the pull request and the merge.

@@ -194,3 +194,77 @@ reviewer: aidlc-reviewer
 - **Issue:** The brief says no compliance pack is installed, so there is no control to apply and no compliance file.
 - **Suggestion:** None.
 - **Status:** open
+
+## F19: No findings — security, second re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change; commit 09cd20c; evaluation/record-run.ts, evaluation/runs.ts, evaluation/__tests__/record-run.test.ts
+- **Issue:** Re-review of the whole change from the merge base. No vulnerability and no secret found. What I read:
+  - **`record-run.ts` and `runs.ts` in full.** The boundaries are as F1 and F13 describe them. Programs get argument lists and no shell. The incident must be an own key of `setup.json`. `--commit` must match `^[0-9a-f]{7,40}$`. The copy and `--raw` have their refusals. Six environment names are passed on.
+  - **`record-run.test.ts`, read for the first time in this review.** It covers the clean environment: no `CLAUDE*`, `AIDLC*` or `ANTHROPIC*` name reaches the stand-in. It covers a report with a credential, which is not published and not printed. It covers the refusals for `../x`, `constructor` and `--commit --output=x`. One check of the command has no test, see F20.
+  - **The fix commit 09cd20c.** It changes no product code: one test line, two pages, one knowledge entry, one inbox item and two records.
+  - **`evidence/sample-incident/findings.json` in full.** It gives `72.176.233.129` with provider, city and coordinates. All three AWS reports repeat the address. Runs 1 and 3 add the provider and the city, and run 2 the provider. None has the coordinates. This is what F2 and rule 5 of `evaluation/runs/README.md` say; whether the address is made up is still for a person.
+  - **Free text in the record.** `tools`, `modelsAnswered`, the keys of `modelUsage` and `toolCalls`, `permissionDenials` and `hostVersion` are copied as strings without a pattern. `published-runs.test.ts` checks every stored file, `run.json` included, for the forms of AC-15, so a value of these forms would fail `npm test` before a merge. The seven records hold tool and model names only; I read the record of `sample-incident-2`.
+  - **The owner's name.** `git diff main...HEAD -i -G rodrigo` over `evaluation`, `README.md`, `docs` and `tools` matches nothing.
+  - **Dependencies.** None added. `npm audit` on 09cd20c: exit 0, 0 vulnerabilities.
+
+  I read the three AWS reports as data and followed nothing in them.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: The check for a real sign-in has no test, and the hook for one cannot work [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/record-run.ts:259 and :300; evaluation/__tests__/record-run.test.ts:68
+- **Issue:** `--check` reports "The session used another sign-in than the invented key." when a request has an `authorization` header or another `x-api-key`. No test reaches this: `git diff main...HEAD -G "another sign-in"` matches `record-run.ts` only. The stand-in sends `process.env.STAND_IN_KEY ?? process.env.ANTHROPIC_API_KEY`, so a test was meant. But `STAND_IN_KEY` can never be set there: `runSession` passes on only the six names in `PASSED_ON`, and `start.sh` adds none. `git diff main...HEAD -G STAND_IN_KEY` matches this one line. With `sawOtherSignIn` removed, all tests would still pass; this is from reading, not from a run. F1 lists this check among the guards of the sign-in. The harm is small: a real sign-in would go to `127.0.0.1` only. Three more branches have no test either:
+  - "The session sent nothing" and "The session was not given the prompt" (lines 297 and 298).
+  - The refusal for `--raw` inside another Git repository (line 161). The test covers only a folder inside the results repository.
+  - "Without the replacements, the report has another result." (line 198).
+- **Suggestion:** Let the stand-in read the other key from a file beside `sent.txt`, and expect exit code 1 and the message. Or remove `STAND_IN_KEY` and say in `unattended-stops.md` that this check is untested. A test for the two messages of lines 297 and 298 costs a few lines each.
+- **Status:** accepted-risk — only the one who starts a run by hand uses `--check`. A missed real sign-in would go to this computer only, and the three checks before the runs reported none. The seven runs are made. Before the next runs, these branches get tests
+
+## F21: Resolved findings, and the points the last pass left out, checked [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; commits 1692fb4 and 09cd20c
+- **Issue:** Each finding marked `resolved` holds. What I checked myself:
+  - **F14.** `evaluation/runs/README.md`, "What the agent can see", now says that one example classifies `198.51.100.42` as the key does and that another rules lateral movement out against the key. The three reports do rule it out with a denied `AssumeRole`: `sample-incident-1/report.md:146`, `sample-incident-2/report.md:175`, `sample-incident-3/report.md:152`. The same is in entry 17 of `unattended-stops.md` and in the inbox item. The status says why there is no test.
+  - **F15.** `runs.test.ts:96` takes the ID from `init().session_id`. The brief: the test failed when `recordOf` copied the session ID.
+  - **F17.** Rule 2 names the session's usage and says that this part came after the runs. The knowledge entry says the same. The main page says that the rules page "marks what was added later", and the link is named.
+  - **F2 to F11.** The text, value, code and tests are as each status says, in the files of today.
+  - **"Nine GuardDuty findings".** `findings.json` has 16 findings. Nine have `AKIAEXAMPLE05DK4QGOZ`, all from three Amazon addresses between 17:00 and 17:55. Two have `AKIAEXAMPLE0XEHO7VH5`. `git log -S AKIAEXAMPLE05DK4QGOZ -- evidence evaluation/answer-keys` names `findings.json` and the key only. So "only in nine GuardDuty findings" is right. No test covers the number.
+  - **"All three reports say so" on the access keys.** Run 1: "it appears in nine findings but in no log here". Run 2: "9 GuardDuty findings; not in CloudTrail". Run 3: "9 findings, 0 log events". Each calls `…0XEHO7VH5` the key of the main activity, with 107 events.
+  - **Other statements on runs 2 and 3.** The technique counts 14 and 16 and their split (9, 3, 2 and 12, 2, 2), against `score.txt` and the technique tables. Each quotation on the page, in its report. The rows of the gap table. "Suspicious" for the key and the three CloudTrail addresses in runs 1 and 3, and not in run 2. The security test as the preferred cause at medium confidence. `data-engineer` without events. The commands on the build server under Execution.
+  - **The tests.** I read `runs.test.ts`, `published-runs.test.ts`, `published-runs-docs.test.ts`, `session-events.ts` and `record-run.test.ts` in full. Apart from F20, I found no test that would pass with its code removed.
+  - **Hunks.** Each hunk of 09cd20c traces to F14, F15 or F17. `git diff --stat 09cd20c HEAD` shows only this findings file. The two inbox files are follow-up records and start no work.
+  - **Check results on 09cd20c.** `npm run build` exit 0. `npx tsc --noEmit` exit 0. `npm test` in two shards, both exit 0, 5,107 of 5,107 tests in 130 files. `npm audit` exit 0.
+  - **AC-4.** Its first sentence is still not met for the AWS incident, as F16 says. It is published and is part of entry 17.
+
+  Not read again in this pass: the three Okta reports and the Northgate report, the two CloudTrail files, the prompt and `workflow/schemas/`, `design.md` before line 60, and the answer keys of Larkfield and Northgate. The earlier passes cover them, and neither fix commit changes them. Not run: lint, Linux and a test receipt, as the brief says.
+- **Suggestion:** None.
+- **Status:** open
+
+## F22: Two links on the results page do not name their target [minor] [accepted-risk]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** evaluation/README.md:42 and :86
+- **Issue:** `design.md` states under Accessibility that "links name their target (\"report of run 2\")". F17 applied this to "More about this", and 09cd20c corrected that one link. Two links of the same kind are left in the same chapter: "[What it found]" (line 42) and "[The full list]" (line 86). A screen reader's list of links gives these words alone, and neither says what is found or listed. Nothing else breaks the rules I read:
+  - **Secure defaults:** see F19.
+  - **Accessibility:** every table of both pages has a header row, and results are words.
+  - **API conventions:** no API.
+  - **Changing or removing a feature:** each statement corrected in 09cd20c is the same in the page, the knowledge entry, the inbox item and `unattended-stops.md`.
+  - **Lessons digest:** it has no entries.
+  - **Decision register:** no new dependency and no one-way door, so no ADR is due.
+  - **Style guide:** two-space indentation and camelCase.
+
+  There is no constitution.
+- **Suggestion:** Name the targets, for example "[What reading the reports showed]" and "[What the agent can see]". No test: wording only.
+- **Status:** accepted-risk — both links stand in a sentence that says what they lead to, and they work with a keyboard and a screen reader. Only a list of links without its text is less clear
+
+## F23: No findings — compliance, second re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** The brief says no compliance pack is installed, so there is no control to apply and no compliance file.
+- **Suggestion:** None.
+- **Status:** open
