@@ -417,3 +417,11 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A second source and a second data file made several documents incomplete, and one sentence untrue. Three review passes in a row each found another one" — from 20261227-okta-source, 2027-01-01
 - A lookup was corrected for one source, and the next source of the same kind would have had the same silent fault. The design named this risk and relied on a comment in the code. All tests passed, because they covered only the one source. A test that goes over every registered source closed the gap. It takes any colon in an event name for a service, so a source with colons for another reason still passes. [test: tools/src/__tests__/okta-pack.test.ts] — from 20270101-okta-events-in-catalog-lookup, 2027-01-01
   repeats: "The first fix listed one exact name and left a possible sibling wrong." — from 20261227-aws-normalizers, 2026-12-28
+
+## 20270101-outdated-spec-deltas — 2027-01-01
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A reader was written by the rules of another program and compared with it on thousands of inputs. The record said that both gave the same result for files with Windows line ends, but not that the result was nothing, so an error in such a file passes without a message. The comparison was not kept, and the reviewer could not confirm it. Trying the other program on such a file showed it. A test now states what the reader does with such files, but not whether the other program still does the same. [test: tools/src/__tests__/spec-deltas.test.ts] — from 20270101-outdated-spec-deltas, 2027-01-01
+  repeats: "The requirements gave the result for each file, but not where the files are or what was searched for, so the reviewer could not confirm it." — from 20261229-name-for-change-guidance, 2027-01-01
+- A new check was tried on 161 earlier commits while its requirements were written. This showed that it finds the one known case and raises no false alarm. Trying it on finished work too showed that every finished change would fail, because closing a change alters the text it is compared with. Both were known before the design began. [observation] — from 20270101-outdated-spec-deltas, 2027-01-01

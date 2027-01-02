@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "okta-system-log.jsonl",
+      "source": "okta",
+      "scope": {
+        "type": "tenant",
+        "id": "larkfield"
+      }
+    }
+  ]
+}

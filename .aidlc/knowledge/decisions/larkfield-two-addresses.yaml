@@ -1,0 +1,10 @@
+id: larkfield-two-addresses
+type: decision
+name: The Okta incident has two addresses of the attacker
+description: "From 20261227-non-aws-incident: Password guessing and the later session come from
+  different addresses, so that one search does not solve the case."
+confidence: 0.9
+source: .aidlc/state/20261227-non-aws-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:03:22.510Z

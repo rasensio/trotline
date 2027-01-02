@@ -1,0 +1,12 @@
+artifacts:
+  - name: code-complete.md
+    status: complete
+completed_at: 2027-01-01T23:12:56.311Z
+completed_by: 63bc5f30-0bd7-440f-ba60-4bf4410c24e2
+entered_at: 2027-01-01T23:03:56.232Z
+metrics:
+  elapsed_seconds: 540
+owner: null
+phase: implementation
+skip_reason: null
+status: complete
