@@ -3,8 +3,11 @@
  * Whether a reader's judgement is right cannot be tested. What can be counted or quoted is.
  *
  * Verifies: 20261227-published-evaluation-runs/AC-4, 20261227-published-evaluation-runs/AC-13, 20261227-published-evaluation-runs/AC-14, 20261227-published-evaluation-runs/AC-17, 20261227-published-evaluation-runs/AC-19
+ * 20270101-practice-answers-in-the-prompt/AC-3, 20270101-practice-answers-in-the-prompt/AC-7
+ * 20270101-practice-answers-in-the-prompt/AC-9
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { withoutPersonalData } from "../runs.js";
@@ -101,11 +104,19 @@ describe(`what reading the reports showed (${ac(13)})`, () => {
 });
 
 describe(`what the agent's prompt gives away (${ac(4)}, code-review F4)`, () => {
-  const prompt = read("adapters/claude-code/prompt.md");
+  /** The prompt that the runs had. Today's prompt can differ. */
+  const STORED = "evaluation/runs/prompt-f6a7ce7.md";
+  const prompt = read(STORED);
   const rows = rowsOf(under(read("evaluation/runs/README.md"), "## What the agent can see"));
   /** Whole values only: T1087 is not in T1087.004. */
   const has = (text: string, value: string) =>
     new RegExp(`(?<![\\w.-])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\d)`, "i").test(text);
+
+  it("is read from the prompt of commit f6a7ce7, by the ID that Git gives to its content (20270101-practice-answers-in-the-prompt/AC-3)", () => {
+    const content = readFileSync(STORED);
+    const id = createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
+    expect(id).toBe("c7ee11406f9c094cd8a9463afe1ad24988e94d18");
+  });
 
   it.each(["sample-incident", "larkfield-incident", "northgate-incident"])("is named for %s, as far as it is an indicator or a technique", (incident) => {
     const { iocs, ttc } = JSON.parse(read(`evaluation/answer-keys/${incident}.json`)).expected;
@@ -118,8 +129,49 @@ describe(`what the agent's prompt gives away (${ac(4)}, code-review F4)`, () => 
   });
 
   it("is said on the page with the results too", () => {
-    expect(flat(under(page, "### What these numbers cannot show"))).toContain("The examples in the agent's prompt use accounts, addresses and techniques of this AWS incident");
+    expect(flat(under(page, "### What these numbers cannot show"))).toContain("The examples in the prompt of these runs used accounts, addresses and techniques of this AWS incident");
   });
+});
+
+describe("the prompt of the runs and the prompt of today (20270101-practice-answers-in-the-prompt/AC-9)", () => {
+  const runs = read("evaluation/runs/README.md");
+  const seen = flat(under(runs, "## What the agent can see"));
+
+  it("are told apart where the page says what the agent could see", () => {
+    expect(seen).toContain("The prompt of these runs gave away a part of the AWS incident.");
+    expect(seen).toContain("[The prompt of the runs](prompt-f6a7ce7.md) is stored as it was at commit `f6a7ce7`.");
+    expect(seen).toContain("The prompt of today is another one.");
+    expect(seen).toContain("results of later runs cannot be compared with these as if only chance differed.");
+  });
+
+  it("are told apart where the page says why techniques earned nothing", () => {
+    const why = flat(under(reading, "### Why techniques earned nothing"));
+    expect(why).toContain("The report format in [the prompt of the runs](prompt-f6a7ce7.md) asked for");
+    expect(why).toContain("[Today's format](../../workflow/schemas/technique-coverage.md) names the operations in its example.");
+  });
+
+  it("are told apart where the page with the results says why the runs failed (code-review F6)", () => {
+    const why = flat(under(page, "### Why the runs failed, and where score and report disagree"));
+    expect(why).toContain("the report format in [the prompt of the runs](runs/prompt-f6a7ce7.md) asked for the specific events");
+  });
+
+  it("are told apart on the page with the results", () => {
+    expect(flat(under(page, "### What these numbers cannot show"))).toContain("Today's prompt has other examples, so later results cannot be compared with these as if only chance differed.");
+  });
+
+  it("do not hide the hint in the advice for AWS, which is still there", () => {
+    const hint = "S3 data events not enabled on 3 of 5 buckets";
+    expect(seen).toContain(hint);
+    expect(flat(read("workflow/guidance/aws.md"))).toContain(hint);
+  });
+});
+
+it("the buckets with object events are counted as the evidence has them (20270101-practice-answers-in-the-prompt/AC-7)", () => {
+  const { "s3-buckets": buckets } = JSON.parse(read("evidence/sample-incident/account-state.json"));
+  const events = ["mgmt", "data"].flatMap((name) => read(`evidence/sample-incident/cloudtrail-${name}.jsonl`).trim().split("\n")).map((line) => JSON.parse(line));
+  const withObjects = new Set(events.filter((event) => event.eventSource === "s3.amazonaws.com" && event.requestParameters?.key).map((event) => event.requestParameters.bucketName));
+  expect([buckets.length, withObjects.size]).toEqual([6, 2]);
+  expect(flat(reading)).toContain("the snapshot lists six buckets, and CloudTrail has object events of two of them.");
 });
 
 describe(`what the numbers cannot show (${ac(14)})`, () => {

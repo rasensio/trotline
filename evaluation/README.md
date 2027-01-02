@@ -43,8 +43,8 @@ An AI model of the same kind as the agent read all reports after the last run.
 
 - **All six reports lost most points because the technique table does not name the operations.** It says
   "2 users, 3 keys", for example, where the scorer looks for `CreateUser`. This is not only a matter of the
-  scorer: the agent's [report format](../workflow/schemas/technique-coverage.md) asks for the specific events, as
-  the source names them.
+  scorer: the report format in [the prompt of the runs](runs/prompt-f6a7ce7.md) asked for the specific events, and
+  said that a real report names each operation as the source does.
 - **In the Okta reports, every item that the scorer calls missed is there in other words.** A reader gets
   the right facts, and the reports still failed.
 - **All three AWS reports missed a critical gap:** object access is logged for some buckets only. They would fail
@@ -96,9 +96,10 @@ subscription. [How the runs are made](runs/README.md) has the rules, which were 
 - **How often the agent succeeds.** Three runs for each incident cannot tell a success rate of 60% from one
   of 90%. They can show an agent that does not pass.
 - **How it does on a real incident.** All three incidents are made up.
-- **How it does on an AWS incident that it knows nothing about.** The examples in the agent's prompt use accounts,
-  addresses and techniques of this AWS incident, and one names the critical gap that all three reports missed.
-  [The full list](runs/README.md#what-the-agent-can-see) is on the page about the runs.
+- **How it does on an AWS incident that it knows nothing about.** The examples in the prompt of these runs used
+  accounts, addresses and techniques of this AWS incident, and one named the critical gap that all three reports
+  missed. Today's prompt has other examples, so later results cannot be compared with these as if only chance
+  differed. [The full list](runs/README.md#what-the-agent-can-see) is on the page about the runs.
 - **Whether the reasoning is sound.** The scorer matches words. A good report can fail, and a weak one can
   earn points, as above.
 - **How it works with a person.** The agent was told to run straight through, so no analyst reviewed its
@@ -122,7 +123,7 @@ evaluation/
     larkfield-incident-weak.md   # blames the innocent user and names no gap (should FAIL)
     wexcombe-incident-good.md   # links the two names of the stolen identity (should PASS)
     wexcombe-incident-no-link.md   # the same report without the link (should FAIL)
-  runs/                     # reports, scores and records of real runs, and how they are made
+  runs/                     # reports, scores and records of real runs, the prompt that they had, and how they are made
   record-run.ts             # starts one real run and stores it. It costs money
   runs.ts                   # reads the output of a session, and finds personal data in a report
   generate-larkfield-incident.mjs   # writes the evidence of the incident with no AWS data
@@ -659,3 +660,6 @@ No command writes this file again, and nobody should edit it.
 6. If a report has to connect two names of one person, name them in `expected.requiredLinks`. Choose link words
    that state it: "used by" does not, because one address can be used by two people. Where you can, write a link
    word with both names, in both directions, such as "`imogen.tarrant` appears in AWS as `wx20417`".
+7. Keep the incident apart from the examples in the agent's prompt, in `workflow/schemas/`: other names, addresses,
+   gaps and another order of events. `tools/src/__tests__/prompt-examples.test.ts` fails when they share a name, but no
+   test can tell whether two stories are alike. Read the incident beside the three examples.

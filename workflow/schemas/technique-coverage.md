@@ -34,15 +34,15 @@ For each tactic observed or considered:
   the source, in window: 0 results" is valid, with those names written out; "Persistence
   RULED OUT" alone is not.
 - Use `catalog_lookup` to resolve events to techniques rather than mapping from memory.
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
-The operations are in plain words here. A real report gives each one as the source names it.
-
 | Tactic | Technique (MITRE id) | Status | Evidence |
 |--------|----------------------|--------|----------|
-| Discovery | T1087.004 | CONFIRMED | List users, list roles from 198.51.100.42 at 03:13 |
-| Persistence | T1136.003 | CONFIRMED | Create user backup-monitor-svc at 03:23 |
-| Privilege Escalation | T1098.003 | CONFIRMED | Attach administrator policy to backup-monitor-svc at 03:24 |
-| Lateral Movement | T1021 | RULED OUT | Searched the use of roles of other accounts across regions: only denied attempts, 0 successful |
-| Collection | T1530 | VISIBILITY GAP | Logging of data access not turned on for 3 of 5 data stores; object-level access there cannot be confirmed |
+| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 2001:db8:9c::4e at 11:09 |
+| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 2001:db8:9c::4e at 11:14 |
+| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 2001:db8:9c::4e, 2,140 text messages from 11:20 to 11:52 |
+| Defense Impairment | T1578.005 | RULED OUT | Searched `RequestServiceQuotaIncrease` in all regions from 10:00 to 14:00: 0 results |
+| Collection | T1114.002 | VISIBILITY GAP | The source for access to mailboxes is absent; whether the mail of greta.olsen was read cannot be determined |

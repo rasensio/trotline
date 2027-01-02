@@ -1,0 +1,12 @@
+id: prompt-examples-check
+type: module
+name: Check of the examples in the prompt
+description: prompt-examples.test.ts compares the generated prompt with every answer key, and the
+  examples in the report formats with the evidence, the gap words, the evidence words and the
+  mapping packs. No address of an example is in a network of the evidence. It fails when a new incident uses a name of the examples.
+  evaluation/runs/prompt-f6a7ce7.md shows that the checks can fail.
+confidence: 0.9
+source: tools/src/__tests__/prompt-examples.test.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:42:01.981Z

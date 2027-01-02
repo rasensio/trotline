@@ -3,7 +3,7 @@
  * A test cannot tell whether new words mean less than the old ones: a person compares them.
  *
  * Verifies: 20261227-neutral-workflow/AC-5, 20261227-neutral-workflow/AC-6, 20261227-neutral-workflow/AC-7
- * 20261227-neutral-workflow/AC-24
+ * 20261227-neutral-workflow/AC-24, 20270101-practice-answers-in-the-prompt/AC-6
  */
 
 import { readdirSync } from "node:fs";
@@ -151,7 +151,7 @@ describe(`the list of safeguards (${ac(5, 6, 7)})`, () => {
 
   it("has an entry for each safeguard that came with the coverage report, the guidance and the manifest (code-review F3)", () => {
     const added = entries.filter(({ words }) => words === "new").map(({ now }) => now!.heading);
-    expect(new Set(added)).toEqual(new Set([...NEW_SECTIONS, "Tools", "Core assumptions", "Format", "Phase 1 — Case Intake", "Phase 2 — Environment Baseline", "Phase 3 — Indicator Analysis", "Phase 5 — Triage Assessment"]));
+    expect(new Set(added)).toEqual(new Set([...NEW_SECTIONS, "Tools", "Core assumptions", "Format", "Phase 1 — Case Intake", "Phase 2 — Environment Baseline", "Phase 3 — Indicator Analysis", "Phase 4 — Scope Determination", "Phase 5 — Triage Assessment"]));
     for (const heading of NEW_SECTIONS) {
       const without = entries.filter(({ now }) => now?.heading !== heading);
       expect(problems(without).join("\n")).toContain(`no entry: ${heading}: `);
@@ -198,9 +198,10 @@ describe(`the form of the workflow (${ac(24)})`, () => {
   });
 
   // At 0f959d2: 5, 5, 5, 7, 8 and 3. Phase 1 got the call of list_sources and the report, Phase 5 the list of gaps.
+  // Phase 4 got the resources that a log does not cover (20270101-practice-answers-in-the-prompt/AC-6).
   it("has every step of each phase, and the new ones (20261227-neutral-workflow/AC-4)", () => {
     const steps = prompt.split(/^(?=##+ )/m).filter((part) => part.startsWith("### Phase ")).map((part) => part.match(/^- \[ \] /gm)!.length);
-    expect(steps).toEqual([7, 5, 5, 7, 9, 3]);
+    expect(steps).toEqual([7, 5, 5, 8, 9, 3]);
   });
 
   it.each([

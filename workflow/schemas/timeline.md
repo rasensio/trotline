@@ -33,15 +33,15 @@ from where.
   stopped) so gaps in the narrative are explicit rather than silent.
 - Keep the timeline in the analyst-facing assessment. It is internal working
   detail, not customer-facing content.
+- Write accounts and operations as the source writes them, such as `first.last` and not
+  only "First Last". An analyst searches the logs for exactly these names.
 
 ## Example
 
-The operations are in plain words here. A real report gives each one as the source names it.
-
 | Time (UTC) | Principal | Source IP | Event | Region | Result | Tactic | Notes |
 |------------|-----------|-----------|-------|--------|--------|--------|-------|
-| 03:12 | ci-deploy-svc | 198.51.100.42 | Ask for own identity | region-1 | success | — | First activity from unrecognized IP |
-| 03:13 | ci-deploy-svc | 198.51.100.42 | List users | region-1 | success | Discovery | Enumeration begins |
-| 03:19 | ci-deploy-svc | 198.51.100.44 | List accounts | region-1 | denied | Discovery | Org enumeration probe — no permission |
-| 03:23 | ci-deploy-svc | 198.51.100.42 | Create user | region-1 | success | Persistence | Creates backup-monitor-svc |
-| 03:30 | ci-deploy-svc | 198.51.100.42 | Turn off audit logging | region-1 | success | Defense Impairment | Logging coverage may be incomplete after this point |
+| 11:02 | greta.olsen | 2001:db8:9c::4e | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
+| 11:05 | site-release | 10.60.8.15 | `UpdateService` | region-1 | success | — | Planned release, as on other days |
+| 11:09 | greta.olsen | 2001:db8:9c::4e | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
+| 11:14 | greta.olsen | 2001:db8:9c::4e | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
+| 11:20 | shop-notices | 2001:db8:9c::4e | `Publish` | region-1 | success | Impact | First of 2,140 text messages |

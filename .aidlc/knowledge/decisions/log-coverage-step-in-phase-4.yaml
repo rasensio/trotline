@@ -1,0 +1,11 @@
+id: log-coverage-step-in-phase-4
+type: decision
+name: The agent checks in Phase 4 which resources each log covers
+description: "From 20270101-practice-answers-in-the-prompt: the step compares the resources that the
+  evidence names with those in each log. The coverage report of Phase 1 was rejected as its place,
+  because the resources are known only after Phase 2."
+confidence: 0.9
+source: .aidlc/state/20270101-practice-answers-in-the-prompt/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:32:21.715Z

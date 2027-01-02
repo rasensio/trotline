@@ -27,8 +27,21 @@ interface Approved {
   text: string;
   reason: string;
 }
-/** At most 10. Empty is best: a neutral example does not send the agent to look for what a case cannot have. */
-const APPROVED: Approved[] = [];
+const SCHEMA = "workflow/schemas";
+/**
+ * At most 10. Each can send the agent to look for what a case cannot have, so these stand only in examples. The list
+ * is no longer empty because an example in plain words led to reports in plain words, which nobody can search for.
+ */
+const APPROVED: Approved[] = [
+  ...["indicator-matrix", "technique-coverage", "timeline"].map((name) => ({
+    file: `${SCHEMA}/${name}.md`, text: "`UpdateAssumeRolePolicy`", reason: "An example: changes who can use a role.",
+  })),
+  ...["technique-coverage", "timeline"].map((name) => ({
+    file: `${SCHEMA}/${name}.md`, text: "`DeleteLogGroup`", reason: "An example: removes logging.",
+  })),
+  { file: `${SCHEMA}/technique-coverage.md`, text: "`RequestServiceQuotaIncrease`", reason: "An example: a search that found nothing." },
+  { file: `${SCHEMA}/timeline.md`, text: "`UpdateService`", reason: "An example: harmless activity." },
+];
 
 /** The vendor wording in a file and in its path, without the approved texts. */
 function wordingIn(file: string, content: string, approved: Approved[] = APPROVED): string[] {
@@ -53,7 +66,7 @@ describe(`the core workflow and the preamble (${ac(1, 3)})`, () => {
     ]);
   });
 
-  it.each(FILES)("%s has no vendor wording", (file) => {
+  it.each(FILES)("%s has no vendor wording (20270101-practice-answers-in-the-prompt/AC-11)", (file) => {
     expect(wordingIn(file, read(file))).toEqual([]);
   });
 
@@ -67,7 +80,7 @@ describe(`the core workflow and the preamble (${ac(1, 3)})`, () => {
 });
 
 describe(`the approved list (${ac(2)})`, () => {
-  it("has at most 10 entries, each with a reason and still used", () => {
+  it("has at most 10 entries, each with a reason and still used (20270101-practice-answers-in-the-prompt/AC-11)", () => {
     expect(problemsOf(APPROVED)).toEqual([]);
   });
 
@@ -86,6 +99,10 @@ describe(`the approved list (${ac(2)})`, () => {
     expect(problemsOf([{ ...EXAMPLE, reason: " " }], withExample)).toEqual(["no reason: such as Okta"]);
     expect(problemsOf(Array(11).fill(EXAMPLE), withExample)).toEqual(["more than 10 entries"]);
   });
+});
+
+it.each(["workflow/README.md", "docs/ARCHITECTURE.md", "README.md"])("%s says that the examples name operations of a vendor (20270101-practice-answers-in-the-prompt/AC-9, code-review F8)", (file) => {
+  expect(read(file).replace(/\s+/g, " ")).toMatch(/names? no vendor outside a few approved examples/);
 });
 
 describe(`the generated prompt (${ac(20)})`, () => {

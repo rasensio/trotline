@@ -53,23 +53,32 @@ the opening message, and a short text of Claude Code on the folder, the system, 
 held no answer key, no README, no instructions of this repository and no memory. The user's own settings
 added nothing that the agent could read.
 
-**The prompt itself gives away a part of the AWS incident.** The examples in its report formats
-(`workflow/schemas/`) use values of `sample-incident`. The check leaves the prompt out, so it did not report
-this. The code review found it after the runs.
+**The prompt of these runs gave away a part of the AWS incident.** The examples in its report formats used values
+of `sample-incident`. The check leaves the prompt out, so it did not report this. The code review found it after
+the runs. [The prompt of the runs](prompt-f6a7ce7.md) is stored as it was at commit `f6a7ce7`.
 
-| Answer key | What the examples in the prompt also have |
+| Answer key | What the examples in the prompt of the runs also had |
 |---|---|
-| `sample-incident` | The accounts `ci-deploy-svc` and `backup-monitor-svc`, the addresses `198.51.100.42` and `198.51.100.44`, and the techniques T1087.004, T1098.003, T1136.003 and T1530. The timeline tells the beginning of the attack, and one row names the critical gap: object access is not logged for some of the stores |
+| `sample-incident` | The accounts `ci-deploy-svc` and `backup-monitor-svc`, the addresses `198.51.100.42` and `198.51.100.44`, and the techniques T1087.004, T1098.003, T1136.003 and T1530. The timeline told the beginning of the attack, and one row named the critical gap: object access is not logged for some of the stores |
 | `larkfield-incident` | The technique T1098.003 |
 | `northgate-incident` | The techniques T1087.004, T1136.003 and T1530 |
 
-The examples give conclusions too. One classifies `198.51.100.42` as `confirmed-unauthorized`, as the answer key does.
-Another goes against the key: it rules lateral movement out, because only denied attempts to use a role were found. The key
+The examples gave conclusions too. One classified `198.51.100.42` as `confirmed-unauthorized`, as the answer key does.
+Another went against the key: it ruled lateral movement out, because only denied attempts to use a role were found. The key
 expects lateral movement as confirmed, by the commands on the build server. All three AWS reports rule it out
 with a denied `AssumeRole`, like the example.
 
 So the examples may have earned the AWS runs points, and may have cost them some. Nobody can tell how many from these
-runs. All three failed, and all three missed the gap that the example names. The prompt was not changed, because that needs new runs.
+runs. All three failed, and all three missed the gap that the example named.
+
+**The prompt of today is another one.** After the runs, the examples were replaced by a made-up story that is in no
+practice incident, and `npm test` compares the prompt with every answer key. The prompt also got two new
+instructions: to write names as the source writes them, and to say which resources each log does not cover. So results
+of later runs cannot be compared with these as if only chance differed.
+
+**One hint is outside the prompt, and is still there.** When a case has AWS sources, the answer of `list_sources` has
+the [advice for AWS](../../workflow/guidance/aws.md). Its example of a gap is "S3 data events not enabled on 3 of 5
+buckets", which is like the critical gap of `sample-incident`. The AWS runs got this text too.
 
 The check uses an invented key. With a real sign-in, Claude Code may send slightly different text.
 The record of each run lists the tools again, and `textAddedByHost` counts texts that were added later.
@@ -115,7 +124,7 @@ not published.
 
 - **The Okta reports have the facts, but not in the words and places that count.** Every item that the
   scorer calls missed in these three reports is in the report, in other words.
-- **The agent did not follow its own report format.** The format asks for the specific events in the technique
+- **The agent did not follow its own report format.** The format asked for the specific events in the technique
   table, as the source names them. Six of the seven reports mostly describe them there in plain words.
 - **The AWS reports also missed things.** None names the critical gap that object access is logged for some
   buckets only. Without it, all three fail the score for gaps, whatever happens to their techniques.
@@ -127,10 +136,11 @@ not published.
 A technique earns its points when its ID and a word of its evidence, mostly the name of an operation, stand
 in the same table row. The agent's technique tables mostly describe the evidence in plain words instead.
 
-The [report format](../../workflow/schemas/technique-coverage.md), which is a part of the agent's prompt, asks
-for "the specific events (with times/principals)". Its example uses plain words, and says above it that a real
-report names each operation as the source does. The agent may have copied the style of the example. The
-reports do not show why. Examples:
+The report format in [the prompt of the runs](prompt-f6a7ce7.md) asked for "the specific events (with
+times/principals)". Its example used plain words, and said above it that a real report names each operation as the
+source does. The agent may have copied the style of the example. The reports do not show why.
+[Today's format](../../workflow/schemas/technique-coverage.md) names the operations in its example. Examples from the
+reports:
 
 | Run | Row in the report | What the scorer looks for beside the ID |
 |---|---|---|
@@ -160,6 +170,11 @@ reports do not show why. Examples:
 | What was asked of the Bedrock models is not logged | not earned, not named | not earned, not named | not earned, not named |
 | Logging has to be confirmed after the attempt to stop it | not earned, named in part | not earned, named in part | not earned, named in part |
 
+- **Object access:** the reports do not show why all three missed this gap. The evidence has what is needed: the snapshot
+  lists six buckets, and CloudTrail has object events of two of them. The reports name only these two as affected, and none
+  says that the others have no such events. Every gap that they name is of another kind, such as a log that ends too early.
+  No instruction asked for a comparison by resource, which is a likely reason and not a proven one. Today's prompt asks
+  for it.
 - **Flow logs:** the reports say that they end early, as in "Flow logs end 16:16:30". That is another gap.
   Run 2 earned the points with "No flow record starts between 16:14:56 and 16:16:30", which is about a time and not
   about a subnet.

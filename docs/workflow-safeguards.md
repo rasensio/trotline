@@ -2179,3 +2179,16 @@ A place is a file and the heading right above the words.
 
 > The exception is an `errorCode` that is in `notProvided` or `notReadable`: write
 >   `unknown`, unless the original record shows the result.
+
+### SG-196: Resources that a log does not cover
+
+- Kind: visibility gap
+- Before: none, added by `20270101-practice-answers-in-the-prompt`
+- Now: `workflow/system-prompt.md`, "Phase 4 — Scope Determination"
+- Words: new
+
+> - [ ] For each kind of log, say which resources it covers and which it does not. Compare the
+>   resources that the snapshot, the findings and the other logs name with those that have
+>   records in this log. No records of a resource can mean that nothing happened, or that
+>   nothing was logged: unless the evidence shows which, the resource counts as not covered.
+>   Write each one that is not covered as a visibility gap, with what cannot be determined.

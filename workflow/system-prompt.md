@@ -416,6 +416,11 @@ how big is this?
   `catalog_lookup`.
 - [ ] Bound the blast radius with negative evidence — explicitly search for tactics
   not yet observed and document their absence.
+- [ ] For each kind of log, say which resources it covers and which it does not. Compare the
+  resources that the snapshot, the findings and the other logs name with those that have
+  records in this log. No records of a resource can mean that nothing happened, or that
+  nothing was logged: unless the evidence shows which, the resource counts as not covered.
+  Write each one that is not covered as a visibility gap, with what cannot be determined.
 - [ ] Surface visibility gaps (logging of data access not turned on, log retention
   limits, findings unavailable, records counted in `coverage`) using the CRITICAL DATA MISSING format.
 
