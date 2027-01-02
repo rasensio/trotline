@@ -34,8 +34,7 @@ whole block. It tries a connection to an address, and runs the checks only if it
 rules='(version 1)
 (allow default)
 (deny network-outbound)
-(allow network-outbound (remote ip "localhost:*"))
-(allow network-outbound (remote unix-socket))'
+(allow network-outbound (remote ip "localhost:*"))'
 
 sandbox-exec -p "$rules" node -e '
   require("node:net").connect(443, "1.1.1.1")
@@ -55,9 +54,10 @@ sandbox-exec -p "$rules" node -e '
 Do not use a name such as `example.com` for this check. A connection to a name can fail only
 because the name was not found, while connections to addresses still work.
 
-These rules stop only direct connections to other computers:
+What to expect under these rules:
 
-- Names can still be looked up, so a test that only looks up a name passes.
+- Looking up a name fails too, so a test that only looks up a name fails.
+- A test that connects to a local socket file fails, although it needs no network.
 - A program on this computer that passes traffic on, such as a proxy, can still be reached. A
   test that goes through one reaches other computers, although the first line says `EPERM`.
 

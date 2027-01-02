@@ -146,3 +146,19 @@
 **Decided:** ended the session once the design for amendment 1 was complete; implementation starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only.
+
+## 19. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of `origin/main`. This branch does not: `origin/main` has 204 commits more, as entry 17 says.
+
+## 20. Session ends after the second implementation — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session once implementation of amendment 1 was complete; testing starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only.
