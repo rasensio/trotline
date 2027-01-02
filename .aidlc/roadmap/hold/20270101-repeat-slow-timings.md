@@ -7,6 +7,7 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: hold, at: 2027-01-02, reason: "parked — Rodrigo, 2027-01-02: set aside, not built for now." }
 requirements: []
 milestone: none
 ---

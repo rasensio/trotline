@@ -334,7 +334,8 @@ Later, `catalog/load.ts` had to change too. The events of the Okta pack have no 
 its list `SERVICES` names the one that an agent sees, and a lookup finds both forms.
 
 The tests no longer leave out a source by its name, so the next source does not make them fail.
-[adding-a-source.md](./adding-a-source.md) lists the tests that still ask for something.
+[Adding a source](./adding-a-source.md) gives all steps for the next source, and lists the tests and documents
+that still ask for something.
 
 ### Ties that needed no change
 

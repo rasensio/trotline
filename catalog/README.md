@@ -59,6 +59,9 @@ answer has the techniques of both, each once.
 
 ### Adding a pack
 
+A pack for a new source is one step of [Adding a source](../docs/adding-a-source.md), which also says how to
+choose a technique. These are the rules for the pack alone:
+
 1. Write the file in `catalog/packs/`, with the name of the source, such as `example.json`.
 2. Add its file name to the list in [`packs.ts`](./packs.ts). Nothing else changes in the code, unless
    the events of the pack have no service before them, as those of Okta. Then also add the service that

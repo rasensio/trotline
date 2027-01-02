@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "files": [
+    { "path": "events.jsonl", "source": "acmeDocs", "scope": { "type": "tenant", "id": "example-workspace" } }
+  ]
+}

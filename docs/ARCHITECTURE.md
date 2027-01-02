@@ -216,7 +216,8 @@ its source. The original can hold secrets, which the tools hide in every answer:
 
 The normalizer for the Okta System Log is the first for a product outside AWS. It is in
 `tools/src/okta/`: `event-types.ts` has the event types that are converted, and `system-log.ts` converts a
-record. The tests try the contract on its made-up records.
+record. The tests try the contract on its made-up records. [Adding a source](./adding-a-source.md) says how to
+write one for another product, and what else a source needs.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each AWS field becomes, and which
 answers changed with the conversion. [ocsf-okta-mapping.md](./ocsf-okta-mapping.md) says the same of

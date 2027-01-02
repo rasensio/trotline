@@ -39,3 +39,8 @@ _Last changed by 20261227-okta-source, 2027-01-01._
 `docs/ocsf-okta-mapping.md` gives the OCSF class and activity for each supported Okta event type, and an OCSF path or a reason for having none for each field of the log record. It also lists every change outside the source's own files that adding Okta needed. `npm test` fails when a path does not exist in the pinned schema, when a field of the test data has no row, or when the event types differ from those of the code.
 
 _Last changed by 20261227-okta-source, 2027-01-01._
+
+### Requirement: Explain how to add a source
+`docs/adding-a-source.md` gives the steps for adding a log source, from the normalizer to the checks, with the shared tests and documents that have to change. A small example source under `tools/src/__tests__/fixtures/` was built from it. `npm test` registers the example in a temporary copy and loads its records there. It fails when that no longer works, or when the guide names a file or script that does not exist. The running server does not know the example.
+
+_Last changed by 20261227-add-a-source-guide, 2027-01-02._
