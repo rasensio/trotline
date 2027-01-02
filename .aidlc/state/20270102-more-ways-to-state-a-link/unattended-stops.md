@@ -91,3 +91,19 @@
 **Decided:** ended the session after the testing phase. The instance is moved to review, which is not started.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only. Review follows testing (`review_after_testing: true`).
+
+## 12. A comparison of two addresses can count as the link — comparison-accepted
+
+**Source:** aidlc-code-review, Instructions, step 4; `code-review.md.review.md`, F18
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted. "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta" counts as stated. It was missing before this change.
+**Type:** interpretation
+**Why:** no criterion covers it, `main` has the same kind with "is", and a rule against every possessive would fail fair sentences such as "`wx20417` corresponds to `imogen.tarrant`'s AWS session". The release plan and the pull request text say so. To switch, take the two "corresponds to" words and the two "maps to" words out of the key, which retires those forms of AC-1 and AC-2, or refuse a link word that "'s address" and the like follow.
+
+## 13. The review ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** ended the session after the review phase, with the release plan and the review record committed. There are no blog post files, because this project does not write them.
+**Type:** default
+**Why:** the launch prompt asks for the review phase up to this boundary. Autopilot owns the release.

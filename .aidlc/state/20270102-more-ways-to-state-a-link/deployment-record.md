@@ -37,6 +37,8 @@ No question to a person is open. There is no spec delta, so nothing is folded at
 >
 > **Changes to the answer key after the evidence existed:** one. `df5bcf0c` adds 15 link words, because the key did not have the normal wordings. No name, fact or threshold changed.
 >
+> **A limit to know:** a sentence that only compares something of the two names can now count as the link, such as "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta". It did not count before (code-review F18). Read a report that passed, too.
+>
 > Every sample report keeps its result, and no result of an agent on this incident was published.
 
 ### Known after the release
@@ -44,6 +46,7 @@ No question to a person is open. There is no spec delta, so nothing is folded at
 - **The list of wordings is not complete,** and cannot be. A fair report can still fail for its words, and the scorer then names the missing link.
 - **No real report on this incident exists.** The new wordings were chosen by an AI model, and nobody knows yet which ones agents use.
 - **Some ways to speak of another person are not known to the scorer,** such as "a person who works with `imogen.tarrant`" or "an account other than `imogen.tarrant`". The scorer also reads each table cell alone, so "a colleague of `imogen.tarrant`" in one cell does not stop "same person" in another. Such a report can pass (code-review F2, F3).
+- **A comparison can count as the link.** "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta" counts as stated, and was missing before. The same holds for "maps to" (code-review F18). `evaluation/README.md` does not name this limit.
 - **A doubt about the action is not a doubt about the link.** "`imogen.tarrant` (`wx20417` in AWS) opened the port (unverified)" counts as stated (`test-results.md`, "Finding").
 
 `evaluation/README.md` tells people to read the report after a failure and after a pass.

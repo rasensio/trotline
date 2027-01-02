@@ -55,4 +55,6 @@ The release plan in `deployment-record.md` copies this.
 >
 > **Changes to the answer key after the evidence existed:** one. `df5bcf0c` adds 15 link words, because the key did not have the normal wordings. No name, fact or threshold changed.
 >
+> **A limit to know:** a sentence that only compares something of the two names can now count as the link, such as "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta". It did not count before (code-review F18). Read a report that passed, too.
+>
 > Every sample report keeps its result, and no result of an agent on this incident was published.

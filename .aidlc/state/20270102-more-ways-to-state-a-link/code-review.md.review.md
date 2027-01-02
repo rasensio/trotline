@@ -144,3 +144,55 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. The fresh check results say that `aidlc compliance list` shows none, so no control applies and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
+
+## F17: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** evaluation/links.ts; evaluation/__tests__/links.test.ts and evaluation/README.md as changed by dce4e858
+- **Issue:** Nothing new. Read `git diff main...HEAD` again in full (5580d798 to 49aaa7a3), and the second fix alone with `git diff ee302984 dce4e858`. That fix changes no scorer code: it adds five tests to `links.test.ts`, changes one example sentence in `evaluation/README.md` and one sentence in `code-complete.md`. `git diff --stat dce4e858 HEAD` names only `code-review.md.review.md`, so the check results on 49aaa7a3 stand for the code. The one trust boundary stays the report as untrusted text: every repeat in `RELATION`, `SOMEBODY_ELSE`, `ROLE` and `otherPerson` (`evaluation/links.ts:47-51`, `86-92`) has a fixed limit, `OTHER_PHRASE` is anchored at the start of at most 160 characters, and each clause is read a fixed number of times. The names and the 15 new link words of the key are escaped by `anyWord` (`evaluation/techniques.ts:18-21`). The growth tests at 250,000 characters are in the passing run (`npm test` in two shards on 49aaa7a3, both exit 0, 5,507 tests). No subprocess, query, file path, deserialization, authentication or secret is touched. No credential, real name, real address or dependency is added; `npm audit` reports 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: "corresponds to", "maps to" and "=" count when they compare something that belongs to the two names [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-keys/wexcombe-incident.json:55 (link words of df5bcf0c that end in a name); evaluation/links.ts:53-57 (`OTHER_PHRASE`)
+- **Issue:** Unconfirmed: traced by reading the patterns, not run; the sentences below with `toBe(true)` in the AC-5 block of `evaluation/__tests__/wexcombe-incident.test.ts` and `npm test` settle it. The new link words hold both names, but nothing checks what the names belong to. By reading, these count as stated, and were missing on `main`, where the key had no such word:
+  - "The source address of `wx20417` corresponds to `imogen.tarrant`'s sign-in address in Okta."
+  - "The session time of `wx20417` corresponds to `imogen.tarrant`."
+  - "The address of `wx20417` maps to the Okta user `imogen.tarrant`'s laptop."
+
+  Each holds "wx20417 corresponds to imogen.tarrant" or "wx20417 maps to the Okta user imogen.tarrant" unbroken. `anyWord` allows an apostrophe after the name, and `OTHER_PHRASE` refuses a possessive only before a relation such as "colleague". No word of denial stands in them, and `otherPerson` finds nothing. They compare an address or a time and do not say that the two are one person. The key's own evidence is the shared address 203.0.113.77, so an agent that sees the address and does not draw the conclusion can write such a sentence. Step 6 of "Adding a scenario" in `evaluation/README.md` refuses "used by" as a link word for this reason: one address can be used by two people. This is the risk "Loose words could let a report without the link pass" of `requirements.md`. No criterion covers it: AC-3 to AC-5 test denial, doubt and another person. The kind existed on `main` ("The user agent of `wx20417` is `imogen.tarrant`'s user agent" counts through the old word "wx20417 is imogen.tarrant"). The new words add more cases, and "corresponds to" is the usual verb for comparing two records. The README paragraph "Read a report that passed, too" names three limits, and not this one.
+- **Suggestion:** Mark this `accepted-risk`: it is of a kind that `main` has, and a rule against every possessive would fail fair sentences such as "`wx20417` corresponds to `imogen.tarrant`'s AWS session". Add one such sentence to the README paragraph "Read a report that passed, too" and to the release plan's "Known after the release", and pin it with a test as F13 did. Or narrow the check: refuse a link word that ends in a name when "'s" and a word such as "address", "laptop", "device" or "time" follow, and add a test for each.
+- **Status:** accepted-risk — run on the built scorer: the three sentences count, and were missing on main. main has the same kind with "is", and a rule against every possessive would fail fair sentences. The release plan and the pull request text name it; the README does not.
+
+## F19: The resolved findings of the second pass hold, and the accepted risk is fair [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** F2 to F6 against e31adc7a; F11 to F13 against dce4e858
+- **Issue:** Each status was checked against the commit it names, and the whole change was read again from the merge base.
+  - **F11, resolved, holds.** The README example is now "An account other than `imogen.tarrant` is `wx20417` in AWS" (`evaluation/README.md:403`). It counts through the link word "imogen.tarrant is wx20417", which the key of `main` has. The check results say it was run with both keys and is stated with both. So the smaller rollback leaves the sentence true, and the record's rollback steps need no more text. No test can show a record, as the status says. The copy in "Known after the release" names only the phrase "an account other than", which is true with either key. Not rehearsed again after dce4e858; by reading, the new tests in `links.test.ts` bring their own link words and do not read the key.
+  - **F12, resolved, holds.** Three tests cite `code-review F12`: "the same person's supervisor", "managers" and "deputies". Only the relation branch of `OTHER_PHRASE` decides them, because "person's" is no name and `otherPerson` finds nothing. The check results say that all three fail with the older `OTHER_PHRASE`. `code-complete.md`, "Changed in review", now names the change of behaviour.
+  - **F13, resolved, holds.** One test citing `code-review F13` holds the row "| a colleague of mira.voss | qh3071 | same person |" and the sentence "An account other than mira.voss is qh3071 in Fernhost.", both as stated. The two limits that the README names now fail a test when the check changes.
+  - **F2, F4, F5, F6, resolved, still hold** as F14 found; nothing in dce4e858 touches what they rest on. The status of F2 names the two kinds left open, and the F13 test now pins one of them.
+  - **F3, accepted-risk, is fair.** It is minor, the row counted on `main`, the README and the release plan name it, and a test now holds it.
+
+  Every hunk of dce4e858 traces to a finding: `links.test.ts` to F12 and F13, the README to F11, `code-complete.md` to F12. The commits after it change only the findings file. The criteria were checked once more against the diff. AC-1 to AC-6 and AC-12 have their tests in `wexcombe-incident.test.ts`, AC-5 and AC-12 also in `links.test.ts`. For AC-7, `git diff --stat df5bcf0c~1 df5bcf0c` names only the key, its message says what was wrong, and the pull request text asks for a merge commit. For AC-8, the table has two new forms as "Stated" and a colleague sentence as "Missing". For AC-9, both test files have added lines only. For AC-10, the sample results are PASS 100 and FAIL 100 in the check results. For AC-11, the key's diff is one line, `linkWords`, with the 14 old words first and 15 added. The records hold against the code: `deployment-record.md` (what is released, the pull request text equal to the one in `code-complete.md`, the rollback, the verification commands), `code-complete.md` (tasks and commits, the difference from the design, "Changed in review") and `evaluation/README.md`, "A key that requires a link", read line by line against `links.ts`. The 5,502 tests of the second pass plus the five new ones are the 5,507 of the check results. The counts 5,462 and 73 are dated by their records as from before the review. One small remark, no finding: after the smaller rollback, step 6 of "Adding a scenario" still gives "`imogen.tarrant` appears in AWS as `wx20417`" as an example of a good link word, which the key then lacks. It is advice and stays true as advice. See F18 for the one new limit.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** Nothing new. Checked again against `secure-defaults`, `accessibility` (the README table keeps its header row and says "Stated" or "Missing" in words), `api-conventions` (no API is touched), `lessons-digest` (no entries) and `changing-or-removing-a-feature`. dce4e858 corrected one statement, the README example for F11. The instance's records were read for copies of the old sentence: `design.md`, `code-complete.md`, `deployment-record.md`, `test-results.md` and `unattended-stops.md` do not repeat it, and the blocks F2 and F11 quote it as what was found. The knowledge entries `required-link-check`, `link-words-name-both-people` and `other-person-blanked-in-clause` stay true. There is no `.aidlc/context/constitution.md`. The decision register needs no entry: no dependency, service or stated constraint changes, and ADR-0001 is not touched. The style guide holds: 2-space indentation, camelCase, constants as in the rest of `links.ts`, and the new tests follow the file's own form. Neutrality holds: `links.ts` names no vendor and no person. The project has no lint or docs check, as the check results say.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — compliance, third pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed. The fresh check results say that `aidlc compliance list` shows none, so no control applies and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
