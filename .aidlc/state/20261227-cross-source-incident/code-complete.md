@@ -51,7 +51,7 @@ The scorers of `b029569` and of this branch gave the same result for each of the
 
 ## Found, and not changed
 
-- The prompt says that one search by `actor` covers sign-ins and API calls. That holds only when the sources use the same name. The prompt is not to change here (AC-26), and the gap is recorded in `evaluation/README.md`. `README.md` said the same of `evidence_search`; the review corrected it (`b895ed2`).
+- The prompt says that one search by `actor` covers sign-ins and API calls. That holds only when the sources use the same name. The prompt is not to change here (AC-26), and the gap is recorded in `evaluation/README.md`. `README.md` said the same of `evidence_search`; the review corrected it (`b895ed2`), and a copy in `docs/ocsf-aws-mapping.md` (`c172251`).
 - `.aidlc/knowledge/modules/source-guide.yaml`, which came from `main`, is not valid YAML. `aidlc knowledge` skips it with a warning.
 
 ## Text for the pull request (AC-12)

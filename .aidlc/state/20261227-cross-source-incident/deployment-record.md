@@ -68,7 +68,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS | pass, 5,242 tests in 128 files, on `b895ed2`; see `code-review.md` for the final code |
+| Build and tests, macOS | pass, 5,263 tests in 128 files, on `c172251`; see `code-review.md` for the final code |
 | Build and tests, Linux | not run; "Build and test" on the pull request runs them |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
@@ -78,7 +78,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 ## Docs
 
 - **Updated during implementation:** `docs/ocsf-okta-mapping.md`, `docs/ARCHITECTURE.md`, `README.md` and `evaluation/README.md`.
-- **Updated in review:** `README.md`, which says when one search by actor is enough, and `evaluation/README.md` and `evidence/wexcombe-incident/README.md`.
+- **Updated in review:** `README.md`, which says when one search by actor is enough, `docs/ocsf-aws-mapping.md`, which promised the same of every log, and `evaluation/README.md` and `evidence/wexcombe-incident/README.md`.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

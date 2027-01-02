@@ -6,7 +6,7 @@
 
 The scorer accepted some reports that deny the link. "Nothing shows that `imogen.tarrant` and `wx20417` are the same person" counted as stating it, and so did "nobody can say", "we have yet to confirm" and "was refuted" or "was disproved". AC-13 and AC-17 require such a report to fail. Seven new cases in `evaluation/__tests__/links.test.ts` failed before the fix and pass after it. Three fair sentences beside them still pass: "nobody else opened the application, so ...", "nothing else explains the session, so ..." and "..., which ruled out a second attacker".
 
-**Later, in the review,** more wordings of denial and doubt were found and fixed, with a test for each (`b895ed2`, code-review F2 and F3).
+**Later, in the review,** more wordings of denial and doubt were found and fixed, with a test for each (`b895ed2` and `c172251`, code-review F2, F3 and F10).
 
 **A limit that stays.** The scorer matches words. "A and B are the same person is a claim we reject" still counts as stated, and other wordings can too. `evaluation/README.md` already tells the reader to read a report that passed.
 
