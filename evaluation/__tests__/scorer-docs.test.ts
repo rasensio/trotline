@@ -76,6 +76,13 @@ describe("the README", () => {
     expect(section("What the scorer cannot judge")).toContain("(#writing-gap-words)");
   });
 
+  it("says to keep a new incident apart from the examples in the prompt (code-review F9 of 20270101-practice-answers-in-the-prompt)", () => {
+    const steps = inOneLine(section("Adding a scenario"));
+    for (const words of ["Keep the incident apart from the examples in the agent's prompt", "`tools/src/__tests__/prompt-examples.test.ts`", "Read the incident beside the three examples."]) {
+      expect(steps).toContain(words);
+    }
+  });
+
   it(`says what the scorer cannot judge (${ac(18)})`, () => {
     const text = section("What the scorer cannot judge");
     for (const words of ["Reasoning", "status of a confirmed technique", "Evidence in another place", "password after its name", "placeholder as a password in a URL", '"e.g."']) expect(text).toContain(words);

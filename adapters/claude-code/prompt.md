@@ -678,7 +678,7 @@ re-evaluated as new evidence emerges.
 
 | Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |
 |-----------|------|-------------------------|----------------|----------------|----------|
-| Source IP | source-ip | Office network 203.0.113.192/28 | 192.0.2.77 (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
+| Source IP | source-ip | Office network 10.24.0.0/16 | 2001:db8:9c::4e (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
 | User agent | user-agent | A browser on macOS | A script library on Linux | suspicious | Phase 2 baseline; different tooling than the identity's norm |
 | API pattern | api-pattern | Edits pages of the web shop | `UpdateAssumeRolePolicy` on the role shop-notices | confirmed-unauthorized | No change of a role by greta.olsen in the 90 days before |
 
@@ -729,9 +729,9 @@ For each tactic observed or considered:
 
 | Tactic | Technique (MITRE id) | Status | Evidence |
 |--------|----------------------|--------|----------|
-| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 192.0.2.77 at 11:09 |
-| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 192.0.2.77 at 11:14 |
-| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 192.0.2.77, 2,140 text messages from 11:20 to 11:52 |
+| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 2001:db8:9c::4e at 11:09 |
+| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 2001:db8:9c::4e at 11:14 |
+| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 2001:db8:9c::4e, 2,140 text messages from 11:20 to 11:52 |
 | Defense Impairment | T1578.005 | RULED OUT | Searched `RequestServiceQuotaIncrease` in all regions from 10:00 to 14:00: 0 results |
 | Collection | T1114.002 | VISIBILITY GAP | The source for access to mailboxes is absent; whether the mail of greta.olsen was read cannot be determined |
 
@@ -781,11 +781,11 @@ from where.
 
 | Time (UTC) | Principal | Source IP | Event | Region | Result | Tactic | Notes |
 |------------|-----------|-----------|-------|--------|--------|--------|-------|
-| 11:02 | greta.olsen | 192.0.2.77 | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
+| 11:02 | greta.olsen | 2001:db8:9c::4e | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
 | 11:05 | site-release | 10.60.8.15 | `UpdateService` | region-1 | success | — | Planned release, as on other days |
-| 11:09 | greta.olsen | 192.0.2.77 | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
-| 11:14 | greta.olsen | 192.0.2.77 | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
-| 11:20 | shop-notices | 192.0.2.77 | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
+| 11:09 | greta.olsen | 2001:db8:9c::4e | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
+| 11:14 | greta.olsen | 2001:db8:9c::4e | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
+| 11:20 | shop-notices | 2001:db8:9c::4e | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
 
 </reference_file>
 

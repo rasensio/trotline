@@ -33,8 +33,8 @@ not the foundation.
 
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
-  neutral text that names no vendor. Advice for one vendor is apart from it, in
-  `workflow/guidance/`: see [Guidance for sources](#guidance-for-sources).
+  neutral text that names no vendor outside a few approved examples of operations. Advice for
+  one vendor is apart from it, in `workflow/guidance/`: see [Guidance for sources](#guidance-for-sources).
 - **Tool server** (`tools/`) is an MCP server exposing ten read-only tools. It is
   backend-agnostic: the tools call an `EvidenceBackend` interface, not a specific source.
 - **Backends** implement that interface. There is one today: `local-bundle` reads a

@@ -101,6 +101,10 @@ describe(`the approved list (${ac(2)})`, () => {
   });
 });
 
+it.each(["workflow/README.md", "docs/ARCHITECTURE.md", "README.md"])("%s says that the examples name operations of a vendor (20270101-practice-answers-in-the-prompt/AC-9, code-review F8)", (file) => {
+  expect(read(file).replace(/\s+/g, " ")).toMatch(/names? no vendor outside a few approved examples/);
+});
+
 describe(`the generated prompt (${ac(20)})`, () => {
   const prompt = read("adapters/claude-code/prompt.md");
 

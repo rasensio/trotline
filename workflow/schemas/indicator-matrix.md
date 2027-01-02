@@ -34,6 +34,6 @@ re-evaluated as new evidence emerges.
 
 | Indicator | Type | Benign value (baseline) | Observed value | Classification | Evidence |
 |-----------|------|-------------------------|----------------|----------------|----------|
-| Source IP | source-ip | Office network 203.0.113.192/28 | 192.0.2.77 (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
+| Source IP | source-ip | Office network 10.24.0.0/16 | 2001:db8:9c::4e (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
 | User agent | user-agent | A browser on macOS | A script library on Linux | suspicious | Phase 2 baseline; different tooling than the identity's norm |
 | API pattern | api-pattern | Edits pages of the web shop | `UpdateAssumeRolePolicy` on the role shop-notices | confirmed-unauthorized | No change of a role by greta.olsen in the 90 days before |

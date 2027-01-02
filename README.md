@@ -108,7 +108,8 @@ and prioritized remediation.
   Every record says which account, tenant or other [scope](#evidence-scope) it comes from, so the
   agent can stop when evidence is from the wrong place, or does not say where it is from.
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
-  communication guidelines, which name no vendor, and separate advice for AWS sources.
+  communication guidelines, which name no vendor outside a few approved examples of operations, and
+  separate advice for AWS sources.
   [docs/workflow-safeguards.md](./docs/workflow-safeguards.md) lists each rule that limits the
   agent or makes it stop.
 - **Technique catalog** (`catalog/`): all active techniques of MITRE ATT&CK Enterprise 20.2, with

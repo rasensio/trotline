@@ -43,8 +43,8 @@ An AI model of the same kind as the agent read all reports after the last run.
 
 - **All six reports lost most points because the technique table does not name the operations.** It says
   "2 users, 3 keys", for example, where the scorer looks for `CreateUser`. This is not only a matter of the
-  scorer: the agent's [report format](../workflow/schemas/technique-coverage.md) asks for the specific events, as
-  the source names them.
+  scorer: the report format in [the prompt of the runs](runs/prompt-f6a7ce7.md) asked for the specific events, and
+  said that a real report names each operation as the source does.
 - **In the Okta reports, every item that the scorer calls missed is there in other words.** A reader gets
   the right facts, and the reports still failed.
 - **All three AWS reports missed a critical gap:** object access is logged for some buckets only. They would fail
@@ -649,3 +649,6 @@ No command writes this file again, and nobody should edit it.
    the folder a name that does not give it away: every result shows the folder.
 6. If a report has to connect two names of one person, name them in `expected.requiredLinks`. Choose link words
    that state it: "used by" does not, because one address can be used by two people.
+7. Keep the incident apart from the examples in the agent's prompt, in `workflow/schemas/`: other names, addresses,
+   gaps and another order of events. `tools/src/__tests__/prompt-examples.test.ts` fails when they share a name, but no
+   test can tell whether two stories are alike. Read the incident beside the three examples.

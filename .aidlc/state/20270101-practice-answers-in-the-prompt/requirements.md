@@ -104,7 +104,7 @@ One, in `requirements-questions.md`: whether the example in the advice for AWS c
 
 ### ADDED agent-instructions: Show no answer of a practice incident
 
-The examples in the report formats use accounts, addresses and events that are in no practice incident. `npm test` compares the generated prompt with every answer key in `evaluation/answer-keys/`, and fails when an indicator, an innocent user or a name of a required link is in both. It also fails when an example has a gap word of a key, or confirms a technique with evidence that a key accepts for it. Technique IDs alone may be the same.
+The examples in the report formats use accounts, addresses and events that are in no practice incident. `npm test` compares the generated prompt with every answer key in `evaluation/answer-keys/`, and fails when an indicator, an innocent user or a name of a required link is in both. It also fails when an example has a gap word of a key, or gives a technique evidence that a key accepts for it, in any status. Technique IDs alone may be the same.
 
 ### ADDED agent-instructions: Write names as the source writes them
 

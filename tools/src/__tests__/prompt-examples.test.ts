@@ -70,16 +70,25 @@ const givenIndicators = (prompt: string) =>
       .filter((value) => has(prompt, value) || (/^[a-z][\w-]*:[A-Z]\w+$/.test(value) && has(prompt, value.split(":")[1])))
       .map((value) => `${value} (${key.name})`));
 
+/** An IPv6 address. A time such as 11:09 has one colon only. */
+const IPV6 = /\b[0-9a-f]{1,4}(?::{1,2}[0-9a-f]{1,4}){2,}\b/gi;
 /** The addresses in the examples, and the names with a dot or a hyphen. Not the words that a format defines. */
 const namesIn = (prompt: string) => [
   ...new Set(
     FORMATS.flatMap((name) => {
       const defined = new Set(operationsIn(formatIn(prompt, name).split("\n## Format\n")[1].split("\n## ")[0]));
-      return (rowsIn(prompt, name).join("\n").match(/[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)+/g) ?? []).filter((word) => !defined.has(word) && !techniqueIn(word));
+      const rows = rowsIn(prompt, name).join("\n");
+      return [...(rows.match(/[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)+/g) ?? []), ...(rows.match(IPV6) ?? [])].filter((word) => !defined.has(word) && !techniqueIn(word));
     }),
   ),
 ];
 const namesInEvidence = (prompt: string) => namesIn(prompt).filter((name) => EVIDENCE.some(({ text }) => text.includes(name.toLowerCase())));
+
+/** The start of each address in the examples, as far as its network, that an address in the evidence has too. */
+const networksInEvidence = (prompt: string) => {
+  const networks = namesIn(prompt).flatMap((name) => /^(?:\d+\.){3}(?=\d+$)|^(?:[0-9a-f]+:){3}/i.exec(name)?.[0] ?? []);
+  return [...new Set(networks)].filter((network) => EVIDENCE.some(({ text }) => new RegExp(`(?<![\\w.:])${network.replace(/\./g, "\\.")}`, "i").test(text)));
+};
 
 const gapWordsIn = (prompt: string) => {
   const text = flat(allRows(prompt).join("\n")).toLowerCase();
@@ -87,9 +96,9 @@ const gapWordsIn = (prompt: string) => {
     visibilityGaps.flatMap(({ keywords }) => keywords).filter((word) => text.includes(word.toLowerCase())).map((word) => `${word} (${name})`));
 };
 
-/** Each confirmed technique whose row has a word that a key accepts for it, or for its parent. */
+/** Each technique whose row has a word that a key accepts for it, or for its parent. In any status: ruling out can earn points too. */
 const earnedTechniques = (prompt: string) =>
-  confirmedRows(prompt).flatMap((row) => {
+  rowsIn(prompt, "technique-coverage").filter(techniqueIn).flatMap((row) => {
     const id = techniqueIn(row)!;
     return KEYS.flatMap(({ name, ttc }) =>
       ttc.filter(({ technique }) => technique === id || technique === id.split(".")[0])
@@ -142,7 +151,7 @@ describe("what the checks read", () => {
     expect(KEYS.some(({ requiredLinks }) => requiredLinks?.length)).toBe(true);
     expect(FORMATS.map((name) => rowsIn(PROMPT, name).length)).toEqual([3, 5, 5]);
     expect(confirmedRows(PROMPT)).toHaveLength(3);
-    expect(namesIn(PROMPT)).toEqual(expect.arrayContaining(["greta.olsen", "shop-notices", "192.0.2.77", "10.60.8.15"]));
+    expect(namesIn(PROMPT)).toEqual(expect.arrayContaining(["greta.olsen", "shop-notices", "2001:db8:9c::4e", "10.24.0.0", "10.60.8.15"]));
   });
 
   it("is the same in the prompt as in the files under workflow/", () => {
@@ -175,16 +184,27 @@ describe(`the examples and the practice incidents (${ac(2)})`, () => {
     expect(namesInEvidence(OLD_PROMPT)).toEqual(expect.arrayContaining(["ci-deploy-svc", "backup-monitor-svc", "198.51.100.42", "198.51.100.44"]));
   });
 
+  it("share no network, so that no range looks harmless or hostile (code-review F3)", () => {
+    expect(networksInEvidence(PROMPT)).toEqual([]);
+    expect(networksInEvidence(changed("2001:db8:9c::4e (unrecognized external)", "192.0.2.77 (unrecognized external)"))).toEqual(["192.0.2."]);
+    expect(networksInEvidence(changed("2001:db8:9c::4e (unrecognized external)", "2001:db8:40::4e (unrecognized external)"))).toEqual(["2001:db8:40:"]);
+  });
+
   it("share no gap", () => {
     expect(gapWordsIn(PROMPT)).toEqual([]);
     expect(gapWordsIn(changed("The source for access to mailboxes is absent", "There are no data events"))).toContain("no data event (sample-incident)");
   });
 
-  it("confirm no technique with evidence that a key accepts for it", () => {
+  it("give no technique evidence that a key accepts for it", () => {
     expect(earnedTechniques(PROMPT)).toEqual([]);
     expect(earnedTechniques(OLD_PROMPT)).toEqual(["T1136.003: backup-monitor-svc (sample-incident)"]);
     // A key with the parent technique counts too.
     expect(earnedTechniques(changed("`Publish` by shop-notices", "`RunInstances` by shop-notices"))).toEqual(["T1496.003: RunInstances (demo-incident)"]);
+  });
+
+  it("do so for a technique that is ruled out too (code-review F4)", () => {
+    const found = earnedTechniques(changed("| T1685.002 | CONFIRMED | `DeleteLogGroup`", "| T1685.002 | RULED OUT | `StopLogging`"));
+    expect(found).toContain("T1685.002: StopLogging (demo-incident)");
   });
 });
 

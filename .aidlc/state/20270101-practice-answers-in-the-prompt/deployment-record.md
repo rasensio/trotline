@@ -54,7 +54,7 @@ Whatever runs this instance does these, not the review session.
 - **A later pass on `sample-incident` is weaker proof.** The instruction about what each log covers was written after the runs had missed this kind of gap.
 - **The advice for AWS still has the hint,** unless the answer is B.
 - **The examples name operations of AWS.** The agent could look for them in a case of another vendor. They stand only in examples, in a list with at most 10 entries.
-- **A test cannot tell whether two stories are alike.** A new practice incident has to be read beside the examples.
+- **A test cannot tell whether two stories are alike.** A new practice incident has to be read beside the examples, and `evaluation/README.md`, "Adding a scenario", says so.
 
 ## Rollback
 
@@ -82,6 +82,7 @@ There is nothing else to monitor: the agent runs only on the computer of the per
 ## Docs
 
 - **Updated during implementation:** `docs/workflow-safeguards.md`, `evaluation/README.md` and `evaluation/runs/README.md`.
+- **Updated in review:** `evaluation/README.md`, `workflow/README.md`, `docs/ARCHITECTURE.md` and `README.md`.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

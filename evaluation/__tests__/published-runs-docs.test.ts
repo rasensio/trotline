@@ -150,6 +150,11 @@ describe("the prompt of the runs and the prompt of today (20270101-practice-answ
     expect(why).toContain("[Today's format](../../workflow/schemas/technique-coverage.md) names the operations in its example.");
   });
 
+  it("are told apart where the page with the results says why the runs failed (code-review F6)", () => {
+    const why = flat(under(page, "### Why the runs failed, and where score and report disagree"));
+    expect(why).toContain("the report format in [the prompt of the runs](runs/prompt-f6a7ce7.md) asked for the specific events");
+  });
+
   it("are told apart on the page with the results", () => {
     expect(flat(under(page, "### What these numbers cannot show"))).toContain("Today's prompt has other examples, so later results cannot be compared with these as if only chance differed.");
   });

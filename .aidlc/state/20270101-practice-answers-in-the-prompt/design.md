@@ -27,7 +27,7 @@ Somebody uses the account of `greta.olsen`, who edits a web shop, to send text m
 `indicator-matrix.md`:
 
 ```
-| Source IP | source-ip | Office network 203.0.113.192/28 | 192.0.2.77 (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
+| Source IP | source-ip | Office network 10.24.0.0/16 | 2001:db8:9c::4e (unrecognized external) | confirmed-unauthorized | Phase 2 baseline; greta.olsen works from the office network only |
 | User agent | user-agent | A browser on macOS | A script library on Linux | suspicious | Phase 2 baseline; different tooling than the identity's norm |
 | API pattern | api-pattern | Edits pages of the web shop | `UpdateAssumeRolePolicy` on the role shop-notices | confirmed-unauthorized | No change of a role by greta.olsen in the 90 days before |
 ```
@@ -35,9 +35,9 @@ Somebody uses the account of `greta.olsen`, who edits a web shop, to send text m
 `technique-coverage.md`:
 
 ```
-| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 192.0.2.77 at 11:09 |
-| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 192.0.2.77 at 11:14 |
-| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 192.0.2.77, 2,140 text messages from 11:20 to 11:52 |
+| Persistence | T1098.003 | CONFIRMED | `UpdateAssumeRolePolicy` on the role shop-notices by greta.olsen from 2001:db8:9c::4e at 11:09 |
+| Defense Impairment | T1685.002 | CONFIRMED | `DeleteLogGroup` on shop-notices-log by greta.olsen from 2001:db8:9c::4e at 11:14 |
+| Impact | T1496.003 | CONFIRMED | `Publish` by shop-notices from 2001:db8:9c::4e, 2,140 text messages from 11:20 to 11:52 |
 | Defense Impairment | T1578.005 | RULED OUT | Searched `RequestServiceQuotaIncrease` in all regions from 10:00 to 14:00: 0 results |
 | Collection | T1114.002 | VISIBILITY GAP | The source for access to mailboxes is absent; whether the mail of greta.olsen was read cannot be determined |
 ```
@@ -45,18 +45,19 @@ Somebody uses the account of `greta.olsen`, who edits a web shop, to send text m
 `timeline.md`:
 
 ```
-| 11:02 | greta.olsen | 192.0.2.77 | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
+| 11:02 | greta.olsen | 2001:db8:9c::4e | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
 | 11:05 | site-release | 10.60.8.15 | `UpdateService` | region-1 | success | — | Planned release, as on other days |
-| 11:09 | greta.olsen | 192.0.2.77 | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
-| 11:14 | greta.olsen | 192.0.2.77 | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
-| 11:20 | shop-notices | 192.0.2.77 | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
+| 11:09 | greta.olsen | 2001:db8:9c::4e | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
+| 11:14 | greta.olsen | 2001:db8:9c::4e | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
+| 11:20 | shop-notices | 2001:db8:9c::4e | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
 ```
 
 - **The headers, the status words and the number of rows stay.** The sentence about plain words goes from both files.
 - **In an example, only operations stand in backticks.** So a test can tell them from accounts.
 - **The ruled-out row has a technique that no key has,** with the one operation that the mapping packs link to it.
+- **No address is in a network of the evidence.** The incidents use all three IPv4 ranges for documentation, mostly one for attackers and one for harmless people. So the unknown address is an IPv6 one, and the office has a private range.
 - **The gap is a whole source that is absent.** No key has a gap about mailboxes.
-- **The same technique IDs as in keys:** T1098.003 and T1685.002. The roadmap item allows this. The operations beside them are none that a key accepts.
+- **The same technique IDs as in keys:** T1098.003 and T1685.002, and T1496.003, which counts for T1496 of `demo-incident`. The roadmap item allows this. The operations beside them are none that a key accepts.
 
 **Read beside the five incidents.** Each has other accounts, another aim and another order of events:
 
@@ -120,7 +121,8 @@ So a missing instruction is a likely reason, and not a proven one. AC-6 adds it.
 | Indicators | The whole prompt with `iocs`, `mustNotFlagAsMalicious[].principal` and `requiredLinks[].names` of each key. Whole values, any letter case. `ssm:SendCommand` counts as `SendCommand` too. A failure names the value and the key | AC-1 |
 | Names | Each address, and each name with a dot or a hyphen, in the example rows with every file under `evidence/`. Words that the "Format" section of the file has in backticks are left out, such as `source-ip` | AC-2 |
 | Gap words | The example rows with the `keywords` of each gap | AC-2 |
-| Evidence words | Each CONFIRMED row with the `evidenceWords` of the same technique or its parent in a key | AC-2 |
+| Networks | The network of each address in the example rows with the addresses under `evidence/` | AC-2 |
+| Evidence words | Each row of the technique coverage, in any status, with the `evidenceWords` of the same technique or its parent in a key | AC-2 |
 | Operations | Each text in backticks in an example row is the name of an event in a mapping pack, with or without its service. Where the row has a technique, a pack links the two. Each CONFIRMED row and each cell "Event" has at least one | AC-4, AC-8 |
 | Sentences | The rule of AC-5 is in each of the three formats, the step of AC-6 is in Phase 4, both are in the prompt, and the sentence about plain words is in no file | AC-4 to AC-6, AC-8 |
 

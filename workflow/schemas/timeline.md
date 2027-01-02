@@ -40,8 +40,8 @@ from where.
 
 | Time (UTC) | Principal | Source IP | Event | Region | Result | Tactic | Notes |
 |------------|-----------|-----------|-------|--------|--------|--------|-------|
-| 11:02 | greta.olsen | 192.0.2.77 | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
+| 11:02 | greta.olsen | 2001:db8:9c::4e | `Publish` | region-1 | denied | Impact | First activity from this address; the account may not send text messages |
 | 11:05 | site-release | 10.60.8.15 | `UpdateService` | region-1 | success | — | Planned release, as on other days |
-| 11:09 | greta.olsen | 192.0.2.77 | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
-| 11:14 | greta.olsen | 192.0.2.77 | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
-| 11:20 | shop-notices | 192.0.2.77 | `Publish` | region-1 | success | Impact | First of 2,140 text messages |
+| 11:09 | greta.olsen | 2001:db8:9c::4e | `UpdateAssumeRolePolicy` | region-1 | success | Persistence | Lets greta.olsen use the role shop-notices |
+| 11:14 | greta.olsen | 2001:db8:9c::4e | `DeleteLogGroup` | region-1 | success | Defense Impairment | Removes shop-notices-log; its earlier records are gone, and a visibility gap begins |
+| 11:20 | shop-notices | 2001:db8:9c::4e | `Publish` | region-1 | success | Impact | First of 2,140 text messages |

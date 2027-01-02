@@ -7,7 +7,7 @@ All tests pass, and no bug was found. No test calls a model or uses the network.
 | Criteria | Where | What it shows |
 |---|---|---|
 | AC-1 | `tools/src/__tests__/prompt-examples.test.ts` | The prompt shares no indicator with any key. Every indicator of every key is seen when it is added. The prompt of the published runs fails with four |
-| AC-2 | the same file | The examples share no name or address with the evidence, no gap word and no evidence of a confirmed technique. Each check fails for the old prompt or a changed row |
+| AC-2 | the same file | The examples share no name, address or network with the evidence, no gap word and no evidence of a technique. Each check fails for the old prompt or a changed row |
 | AC-3 | `evaluation/__tests__/published-runs-docs.test.ts` | The page is compared with the stored prompt, which has the Git ID of the file at `f6a7ce7` |
 | AC-4, AC-8 | `prompt-examples.test.ts` | Each operation is in a mapping pack, which links it to the technique of its row. Five changed rows fail |
 | AC-5 | the same file | Each of the three formats asks for names as the source writes them |

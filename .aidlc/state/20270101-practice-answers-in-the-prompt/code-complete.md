@@ -24,7 +24,7 @@ The examples in the three report formats tell a made-up story, and the prompt as
 
 ## Files read in full (AC-9)
 
-Nothing was untrue in `workflow/README.md`, `workflow/schemas/triage-report.md`, `workflow/communication-guidelines.md`, `adapters/claude-code/prompt-preamble.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/product/prd.md`, `docs/product/manual.html` and the three knowledge entries. `evaluation/README.md` needed one more line: its list of files now names the stored prompt.
+Nothing was untrue in `workflow/schemas/triage-report.md`, `workflow/communication-guidelines.md`, `adapters/claude-code/prompt-preamble.md`, `docs/product/prd.md`, `docs/product/manual.html` and the three knowledge entries. `evaluation/README.md` needed one more line: its list of files now names the stored prompt. The review found more: `workflow/README.md`, `docs/ARCHITECTURE.md` and `README.md` said that the workflow names no vendor, without the approved examples (code-review F8), and `evaluation/README.md` needed two corrections (F6, F9).
 
 ## Differences from the design
 

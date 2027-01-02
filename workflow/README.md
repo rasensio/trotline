@@ -4,9 +4,9 @@ The runtime-neutral specification of how the agent investigates. It defines the
 behavior; any agent host (the bundled Claude Code adapter, a custom agent, or a plain LLM
 chat with tool access) can consume it.
 
-The system prompt, the communication guidelines and the report formats name no vendor, so the
-same method works on any source. `npm test` fails when one of them does. Advice for one vendor
-is in `guidance/`.
+The system prompt, the communication guidelines and the report formats name no vendor outside a
+few approved examples of operations, so the same method works on any source. `npm test` fails
+when one of them does. Advice for one vendor is in `guidance/`.
 
 ## Files
 
