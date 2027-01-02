@@ -16,7 +16,7 @@ const DENIALS = [
   "failed to", "fails to", "unable to", "false", "incorrect", "different", "separate", "distinct", "unrelated",
   "whether", "if", "unless", "may", "might", "could", "maybe", "perhaps", "possible", "possibly", "potentially", "probably", "likely",
   "nothing(?! else)", "nobody(?! else)", "yet to", "disproved", "disproven", "refuted",
-  "presumably", "apparently", "supposedly", "allegedly", "it seems", "seems that", "wrong (?:that|to)", "(?:we|i) (?:suspect|assume|guess)",
+  "presumably", "apparently", "supposedly", "allegedly", "it seems", "seems that", "wrong (?:that|to)", "(?:we|i) (?:suspect(?:ed)?|assumed?|guess(?:ed)?)",
   // Alone, these can be about something else, such as a rejected push or a suspected attacker.
   "(?:rul(?:e|es|ed|ing) out|reject(?:s|ed)?|dismiss(?:es|ed)?|suspect(?:s|ed)?|assum(?:e|es|ed|ing)) (?:that|the (?:idea|claim|theory|hypothesis|assumption))",
   "unlikely", "seem to", "seems to", "appear to", "appears to", "unclear", "unknown", "unproven", "unconfirmed", "unverified", "uncertain", "doubt", "doubtful",
@@ -46,8 +46,14 @@ const MORE_THAN = /\bmore than $/i;
 
 /** The end of a sentence, a semicolon or a table cell. */
 const SENTENCE_END = /(?<=[.!?]["')\]]{0,3})(?<!\b(?:e\.g|i\.e|vs|cf)\.) |[;|]/gi;
-/** "The names do not match, ..." says nothing about the people. In "are not, however, ..." and "not true, though, that ..." the clause goes on. */
-const CLAUSE_END = /\bbut\b|(?<!(?:\bnot|\bnever|n['’]t),? )\b(?:however|although|though)\b(?!, that\b)|(?<=(?:\bnot|n['’]t) (?:match|agree|look alike|look similar|alike|similar|identical|equal)|\bnames (?:are|look) different),/gi;
+/**
+ * A word that only interrupts a clause, as in "may, however, be", "cannot, though, confirm" and "unable, however, to show".
+ * After "not known, however, ..." a new clause begins: there the word stays, and CLAUSE_END finds it.
+ */
+const ASIDE =
+  /(?<=(?:(?<![\p{L}\p{N}_][.@-]?)(?:not|never|cannot|nor|neither|may|might|could|maybe|perhaps|possibly|potentially|probably|likely|unlikely|presumably|apparently|supposedly|allegedly)|n['’]t)),? (?:however|although|though)\b,?|, (?:however|although|though),(?= (?:that|to)\b)/giu;
+/** "The names do not match, ..." says nothing about the people. */
+const CLAUSE_END = /\b(?:but|however|although|though)\b|(?<=(?:\bnot|n['’]t) (?:match|agree|look alike|look similar|alike|similar|identical|equal)|\bnames (?:are|look) different),/gi;
 const QUESTION = /\?["')\]]{0,3}\s*$/;
 
 /** The parts of a text between these separators, each with its place. */
@@ -83,7 +89,7 @@ function isStated(passage: string, linkWords: RegExp): boolean {
 /** The required links that no passage of the report states. */
 export function missingLinks(report: string, required: RequiredLink[] = []): MissingLink[] {
   if (required.length === 0) return [];
-  const passages = passageTextsOf(report);
+  const passages = passageTextsOf(report).map((passage) => passage.replace(ASIDE, ""));
   return required
     .filter(({ names, linkWords }) => {
       const [first, second] = names.map((name) => anyWord([name]));

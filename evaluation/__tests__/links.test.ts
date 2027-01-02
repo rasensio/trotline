@@ -57,6 +57,11 @@ describe("a report that states the link", () => {
     "The names do not match; however, mira.voss and qh3071 are the same person.",
     "The names do not match, however, mira.voss and qh3071 are the same person.",
     "The address is not known, though mira.voss and qh3071 are the same person.",
+    // code-review F10: what stands before "however" is about something else.
+    "The cause is not known, however, mira.voss and qh3071 are the same person.",
+    "The names are different, however, mira.voss and qh3071 are the same person.",
+    "The password may be old. However, mira.voss and qh3071 are the same person.",
+    "We suspected a second attacker, but mira.voss and qh3071 are the same person.",
   ])(`passes: %s (${ac(13)})`, (report) => {
     expect(isMissing(report)).toBe(false);
   });
@@ -106,6 +111,12 @@ describe("a report that does not state the link", () => {
     "It is wrong to say that mira.voss and qh3071 are the same person.",
     "We reject the idea that mira.voss and qh3071 are the same person.",
     "The idea that mira.voss and qh3071 are the same person was rejected.",
+    // code-review F10
+    "We cannot, however, confirm that mira.voss and qh3071 are the same person.",
+    "We cannot however confirm that mira.voss and qh3071 are the same person.",
+    "We were unable, however, to show that mira.voss and qh3071 are the same person.",
+    "We failed, though, to show that mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are not, although the times fit, the same person.",
   ])(`fails when it is denied: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
   });
@@ -135,6 +146,18 @@ describe("a report that does not state the link", () => {
     "mira.voss and qh3071 are presumably the same person.",
     "mira.voss and qh3071 are apparently the same person.",
     "mira.voss and qh3071 are supposedly the same person.",
+    // code-review F10
+    "mira.voss and qh3071 may, however, be the same person.",
+    "mira.voss and qh3071 might, though, be the same person.",
+    "mira.voss and qh3071 could, however, be the same person.",
+    "mira.voss and qh3071 are possibly, though, the same person.",
+    "mira.voss and qh3071 are probably, however, the same person.",
+    "mira.voss and qh3071 are unlikely, however, to be the same person.",
+    "It is possible, however, that mira.voss and qh3071 are the same person.",
+    "It seems, however, that mira.voss and qh3071 are the same person.",
+    "We suspect, however, that mira.voss and qh3071 are the same person.",
+    "We suspected mira.voss and qh3071 are the same person.",
+    "We assumed mira.voss and qh3071 are the same person.",
   ])(`fails when it is doubted or asked: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
   });
@@ -254,6 +277,7 @@ describe("the time for a hostile report", () => {
     ["hyphens", repeated("-", `${NAMES}same person`)],
     ["no doubt", repeated("without a doubt ", NAMES)],
     ["phrases that only hold a link word", repeated("more than one person agent ", NAMES)],
+    ["asides", repeated(", however, to", `${NAMES}unable`, "be the same person")],
     ["denials before a word between commas", repeated("not, however, ", NAMES, "the same person")],
   ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {
     expect(Array.isArray(expectSteadySearch((text) => missingLinks(text, [LINK]), textOf, 250_000))).toBe(true);
