@@ -2,7 +2,7 @@
 
 Tasks run in order, and each ends with a commit. T1 to T4 call no model. The seven paid runs start with T5, and from then until the end of T7 no file that AC-5 names may change.
 
-- [ ] T1: Write `evaluation/runs/setup.json` and `evaluation/runs.ts` (report, record, outcome, personal data, table row), with tests on invented session events (AC-1, AC-3, AC-6, AC-15)
+- [x] T1: Write `evaluation/runs/setup.json` and `evaluation/runs.ts` (report, record, outcome, personal data, table row), with tests on invented session events (AC-1, AC-3, AC-6, AC-15)
 - [ ] T2: Write `evaluation/record-run.ts` with its refusals, its clean environment and its exit codes, and test it with a stand-in for Claude Code (AC-2, AC-5, AC-7, AC-9)
 - [ ] T3: Add `--check`, which shows what a session holds without a model call (AC-4)
 - [ ] T4: Write `published-runs.test.ts`, the rules in `evaluation/runs/README.md` and the empty table, run the build and all tests, and commit. Then make the clean copy of this commit and run `--check` for the three incidents; correct any finding and repeat before T5 (AC-3, AC-4, AC-12, AC-15)

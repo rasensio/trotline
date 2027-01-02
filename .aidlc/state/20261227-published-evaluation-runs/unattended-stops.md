@@ -87,3 +87,35 @@
 **Decided:** completed the design phase, committed, and ended the session. The decision in entry 6 stays open.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 12. All tasks run in one session — task-agents
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Recommend per `task_agents` in `.aidlc/config.yaml`: **One agent per task** if `per-task`, else **One session**."
+**Decided:** one session. `task_agents` is not set, and no prompt or item names a mode.
+**Type:** default
+**Why:** it is the recommendation of the rule.
+
+## 13. The command gets the commit as an option — commit-option
+
+**Source:** `design.md`, "The command" and "The record"
+**Instruction:** "node dist/evaluation/record-run.js <incident> --copy DIR --raw DIR"
+**Decided:** a run also needs `--commit ID`. The command refuses when the files of the copy are not those of this commit.
+**Type:** deviation
+**Why:** the record names the commit, and a copy made with `git archive` does not know it. No scope changes.
+
+## 14. A run that was started and not recorded is recorded — interrupted-recorder
+
+**Source:** `requirements.md`, AC-6 and AC-7
+**Instruction:** "No other run with a model is made for this change"
+**Decided:** when the output of a run exists without a record, the command records that output and starts no new session.
+**Type:** deviation
+**Why:** the design does not say what follows when the command itself is stopped. A paid run would otherwise be lost, or hidden by a second one.
+
+## 15. A model that declines has ended the run itself — refusal-counts
+
+**Source:** `design.md`, "The outcome"
+**Instruction:** "`broken`: … or `is_error` is true", and "`counted`: … Also when the agent … declined to answer"
+**Decided:** a session whose stop reason is `refusal` is counted, also when Claude Code marks it as an error.
+**Type:** interpretation
+**Why:** AC-6 allows a repeat only after a technical fault. To switch, remove `refused` in `evaluation/runs.ts`.
