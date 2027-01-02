@@ -14,14 +14,18 @@ const SETUP = ["beforeAll", "beforeEach", "afterAll", "afterEach"];
 /** Methods of a test whose arguments are data or other settings, not a limit of the test. */
 const NO_LIMIT = ["each", "for", "extend", "skipIf", "runIf", "override", "scoped", "aroundEach", "aroundAll"];
 
-/** The test files that the patterns of vitest.config.ts name. Fails when a pattern finds none. */
-export function testFiles(include: string[]): string[] {
+/**
+ * The test files that the patterns of vitest.config.ts name. Fails when a pattern finds none. Of the patterns
+ * that it leaves out, only whole folders from the root count, such as "a/b/**": the others are for packages.
+ */
+export function testFiles(include: string[], exclude: string[] = []): string[] {
+  const leftOut = exclude.filter((pattern) => /^[^*]+\/\*\*$/.test(pattern)).map((pattern) => pattern.slice(0, -2));
   const found = include.flatMap((pattern) => {
     const files = globSync(pattern, { cwd: ROOT });
     if (files.length === 0) throw new Error(`no test file matches ${pattern}`);
     return files;
   });
-  return [...new Set(found)].sort();
+  return [...new Set(found)].filter((file) => !leftOut.some((folder) => file.startsWith(folder))).sort();
 }
 
 /** Each limit below the common one, as "file:line: 30000 ms is below the testTimeout of 120000 ms". */
