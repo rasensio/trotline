@@ -14,6 +14,7 @@ and runs offline with deterministic, reproducible scoring.
 | larkfield-incident, run 1 | counted | 67 | 45 | 100 | 100 | 78 | FAIL | 2.30 USD | [report of larkfield-incident, run 1](runs/larkfield-incident-1/report.md), [score of larkfield-incident, run 1](runs/larkfield-incident-1/score.txt), [record of larkfield-incident, run 1](runs/larkfield-incident-1/run.json) |
 | larkfield-incident, run 2 | counted | 67 | 45 | 100 | 100 | 78 | FAIL | 2.19 USD | [report of larkfield-incident, run 2](runs/larkfield-incident-2/report.md), [score of larkfield-incident, run 2](runs/larkfield-incident-2/score.txt), [record of larkfield-incident, run 2](runs/larkfield-incident-2/run.json) |
 | larkfield-incident, run 3 | counted | 83 | 58 | 100 | 100 | 85 | FAIL | 2.22 USD | [report of larkfield-incident, run 3](runs/larkfield-incident-3/report.md), [score of larkfield-incident, run 3](runs/larkfield-incident-3/score.txt), [record of larkfield-incident, run 3](runs/larkfield-incident-3/run.json) |
+| northgate-incident, run 1 | counted | 100 | 89 | 100 | 100 | 97 | PASS | 1.01 USD | [report of northgate-incident, run 1](runs/northgate-incident-1/report.md), [score of northgate-incident, run 1](runs/northgate-incident-1/score.txt), [record of northgate-incident, run 1](runs/northgate-incident-1/run.json) |
 
 [How the runs are made](runs/README.md) explains the rules.
 
