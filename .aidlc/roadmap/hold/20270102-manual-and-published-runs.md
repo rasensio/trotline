@@ -7,6 +7,7 @@ promoted_to: null
 depends_on: [item-20261227-published-evaluation-runs]
 history:
   - { status: inbox, at: 2027-01-02 }
+  - { status: hold, at: 2027-01-02, reason: "declined — Done inside pull request 56: the manual links to the published results and says the agent did not pass, and a test checks it" }
 requirements: [EVL-005]
 milestone: stage-4
 ---
