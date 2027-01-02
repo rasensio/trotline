@@ -3,7 +3,7 @@
  * A key without them, or without a threshold, is refused.
  *
  * Verifies: 20261227-neutral-scorer/AC-11, 20261227-neutral-scorer/AC-14, 20261227-neutral-scorer/AC-20,
- * 20270101-gap-words-in-older-keys/AC-9
+ * 20270101-gap-words-in-older-keys/AC-9, 20270102-more-ways-to-state-a-link/AC-11
  */
 
 import { createHash } from "node:crypto";
@@ -20,15 +20,15 @@ const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer
 const textOf = (name: string) => readFileSync(`evaluation/answer-keys/${name}.json`, "utf-8");
 const keyOf = (name: string) => JSON.parse(textOf(name)) as AnswerKey;
 
-/** SHA-256 of each key at 04109aa, and of the Wexcombe key at 8e4dd19, without its evidence words and its gap words. */
+/** SHA-256 of each key at 04109aa, and of the Wexcombe key at 8e4dd19, without its evidence words, gap words and link words. */
 const BEFORE: Record<string, string> = {
   "sample-incident": "688563e8399fcbc11261d0dac96ab7059569d2b74676ffa1301502ac0aa40c51",
   "demo-incident": "cf3fe8195134b379b18e9ccd5bead09a1b4155f1342670f860375dc6351d8dad",
   "northgate-incident": "eeabe47799dbf1f99c12c4d4f087c3459bce88ae5b3a704e28a6b38b3ba26888",
-  "wexcombe-incident": "fc87356ecd2cdda9ee19187f075973135780e9552329defd52d45a876d529be2",
+  "wexcombe-incident": "75efe4009b3c5d8c597838ef7076d5d99aa68c5779846f8951772f6489f537ea",
 };
-/** The fields that the checksum leaves out. Only a gap has a field named `keywords`. */
-const WORDS_ONLY = ["evidenceWords", "keywords"];
+/** The fields that the checksum leaves out. Only a gap has a field named `keywords`, and only a required link one named `linkWords`. */
+const WORDS_ONLY = ["evidenceWords", "keywords", "linkWords"];
 const KEYS = readdirSync("evaluation/answer-keys").filter((file) => file.endsWith(".json")).map((file) => file.replace(/\.json$/, ""));
 
 describe("the evidence words of a key", () => {
@@ -70,7 +70,7 @@ describe("the evidence words of a key", () => {
   });
 });
 
-it.each(Object.entries(BEFORE))(`only evidence words and gap words have changed in %s (${ac(20)}, 20270101-gap-words-in-older-keys/AC-9)`, (name, before) => {
+it.each(Object.entries(BEFORE))(`only evidence words, gap words and link words have changed in %s (${ac(20)}, 20270101-gap-words-in-older-keys/AC-9, 20270102-more-ways-to-state-a-link/AC-11)`, (name, before) => {
   const withoutWords = JSON.stringify(JSON.parse(textOf(name)), (field, value) => (WORDS_ONLY.includes(field) ? undefined : value));
   expect(createHash("sha256").update(withoutWords).digest("hex")).toBe(before);
 });

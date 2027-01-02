@@ -3,7 +3,8 @@
  * See "A key that requires a link" in README.md.
  *
  * The names and the words that state a link come from the key. The words here only tell that a
- * statement is denied or doubted. A report is untrusted, so each text is read a fixed number of times.
+ * statement is denied or doubted, or is about another person. A report is untrusted, so each text is
+ * read a fixed number of times.
  */
 
 import { passageTextsOf } from "./passages.js";
@@ -42,8 +43,18 @@ const DENIED_AFTER = new RegExp(
 /** Longer than anything that DENIED_AFTER can find. */
 const MOST_AFTER = 160;
 
+/** Somebody who is named only by their relation to another person. */
+const RELATION = "(?:(?:colleague|co-?worker|team ?mate|manager|supervisor|assistant|successor|predecessor)s?|boss(?:es)?|deput(?:y|ies))";
+/** Not "an account", because "the same person used an account other than mira.voss" can state the link. */
+const SOMEBODY_ELSE = "(?:(?:someone|somebody|anyone|anybody)(?: else)?|(?:an?|another|different) (?:person|user|employee|identity)) (?:other than|than|besides)";
+/** Before a name, as in "the user mira.voss" and "the Quillbase user mira.voss". */
+const ROLE = String.raw`(?:the )?(?:[\p{L}\p{N}_-]{1,30} )?(?:(?:user|admin|administrator|person|employee|identity|account|principal|session) )?`;
+
 /** With one of these after them, the words are a part of another phrase: "same user agent", "X is Y's colleague". */
-const OTHER_PHRASE = /^(?: (?:agents?|names?|ids?|numbers?|providers?|types?|groups?|roles?|pools?|cent(?:er|re)s?)\b|['’]s (?:[\p{L}-]{1,20} )?(?:colleague|co-?worker|team ?mate|manager|boss|assistant|deputy|successor|predecessor)\b)/iu;
+const OTHER_PHRASE = new RegExp(
+  String.raw`^(?: (?:agents?|names?|ids?|numbers?|providers?|types?|groups?|roles?|pools?|cent(?:er|re)s?)\b|['’]s (?:[\p{L}-]{1,20} )?${RELATION}\b)`,
+  "iu",
+);
 /** "More than one person" is not one person. */
 const MORE_THAN = /\bmore than $/i;
 
@@ -71,15 +82,29 @@ function partsOf(text: string, separator: RegExp, offset = 0): { part: string; s
   return parts;
 }
 
-/** Whether a passage has words that state a link, in a clause that does not deny or doubt it. */
-function isStated(passage: string, linkWords: RegExp): boolean {
+/** Finds somebody who is named only by their relation to one of these names, as in "a colleague of mira.voss". */
+function otherPerson(names: string[]): RegExp {
+  const name = anyWord(names).source;
+  return new RegExp(
+    String.raw`(?<![\p{L}\p{N}_]-?)(?:${RELATION} of|${SOMEBODY_ELSE}) ${ROLE}${name}|${name}['’]s (?:[\p{L}-]{1,20} )?${RELATION}(?![\p{L}\p{N}_])`,
+    "giu",
+  );
+}
+
+/** Of the same length, so that each place stays right. */
+const blank = (words: string) => " ".repeat(words.length);
+
+/** Whether a passage has words that state a link, in a clause that does not deny or doubt it and is not about another person. */
+function isStated(passage: string, linkWords: RegExp, names: RegExp[], other: RegExp): boolean {
   return partsOf(passage, SENTENCE_END)
     .filter(({ part }) => !QUESTION.test(part))
     .flatMap(({ part, start }) => partsOf(part, CLAUSE_END, start))
     .some(({ part, start }) => {
-      // Of the same length, so that each place stays right.
-      const clause = part.replace(NO_DENIAL, (words) => " ".repeat(words.length));
-      const denied = clause.search(DENIED);
+      const whole = part.replace(NO_DENIAL, blank);
+      const clause = whole.replace(other, blank);
+      if (names.some((name) => name.test(whole) && !name.test(clause))) return false;
+      // In the whole clause, because "a different person than" also denies.
+      const denied = whole.search(DENIED);
       return [...clause.matchAll(linkWords)].some(({ 0: words, index }) => {
         const place = start + index;
         const after = passage.slice(place + words.length, place + words.length + MOST_AFTER);
@@ -95,9 +120,10 @@ export function missingLinks(report: string, required: RequiredLink[] = []): Mis
   const passages = passageTextsOf(report).map((passage) => passage.replace(ASIDE, ""));
   return required
     .filter(({ names, linkWords }) => {
-      const [first, second] = names.map((name) => anyWord([name]));
+      const each = names.map((name) => anyWord([name]));
+      const other = otherPerson(names);
       const words = anyWord(linkWords, "giu");
-      return !passages.some((passage) => first.test(passage) && second.test(passage) && isStated(passage, words));
+      return !passages.some((passage) => each.every((name) => name.test(passage)) && isStated(passage, words, each, other));
     })
     .map(({ id, names }) => ({ id, names }));
 }
