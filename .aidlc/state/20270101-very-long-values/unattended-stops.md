@@ -31,3 +31,19 @@
 **Decided:** The session ends after requirements.
 **Type:** default
 **Why:** The launch prompt asks for the requirements phase only.
+
+## 5. The limit is 1,024 for every value, and the mark stands at the front — limit-and-mark
+
+**Source:** aidlc-design, step 7, "Design decisions"
+**Instruction:** "Record each significant decision with rationale and alternatives considered."
+**Decided:** A value, also a scope ID, is whole up to 1,024 characters as written in the answer. A longer text starts with `[shortened] `.
+**Type:** interpretation
+**Why:** The requirements left the exact limit to the design and rule out a lower one. At the end of a value, the mark could be taken for a part of a secret and be hidden itself.
+
+## 6. End after the design phase — phase-end-turn
+
+**Source:** unattended rule, "Every known stop", `phase-end-turn`
+**Instruction:** "continue into the next phase, unless [...] the launch prompt names one phase: end when it completes"
+**Decided:** The session ends after design.
+**Type:** default
+**Why:** The launch prompt asks for the design phase only.

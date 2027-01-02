@@ -1,0 +1,12 @@
+id: shorten-at-the-exit
+type: decision
+name: Long values are shortened at the exit of the search tools
+description: "json() in tools/src/tools.ts shortens each event of a list with tools/src/shorten.ts,
+  after filters, order and scope status used the whole values. One limit of 1,024 characters as
+  written, scope ID included. Secrets are found in the whole value before the cut. Rejected: a limit
+  in each source shape, which a new source could forget."
+confidence: 0.9
+source: tools/src/tools.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:10:42.524Z
