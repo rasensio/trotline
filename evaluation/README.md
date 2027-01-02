@@ -9,6 +9,7 @@ and runs offline with deterministic, reproducible scoring.
 | Run | Outcome | Coverage | Accuracy | Communication | Depth | Overall | Result | Cost | Files |
 |---|---|---|---|---|---|---|---|---|---|
 | sample-incident, run 1 | counted | 50 | 47 | 100 | 100 | 74 | FAIL | 4.16 USD | [report of sample-incident, run 1](runs/sample-incident-1/report.md), [score of sample-incident, run 1](runs/sample-incident-1/score.txt), [record of sample-incident, run 1](runs/sample-incident-1/run.json) |
+| sample-incident, run 2 | counted | 67 | 60 | 100 | 100 | 82 | FAIL | 4.30 USD | [report of sample-incident, run 2](runs/sample-incident-2/report.md), [score of sample-incident, run 2](runs/sample-incident-2/score.txt), [record of sample-incident, run 2](runs/sample-incident-2/run.json) |
 
 [How the runs are made](runs/README.md) explains the rules.
 
