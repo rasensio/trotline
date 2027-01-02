@@ -764,6 +764,7 @@ No test asks for these, so do them too. Search each file for `Okta`, and add you
 | `docs/ARCHITECTURE.md` | The paragraph "An export of the Okta System Log is converted by its normalizer", the sentence with `notLoaded`, and the sentence that links the field-mapping documents |
 | `catalog/README.md` | Add your pack to the table at the start, and to the list under "Files" |
 | `workflow/README.md` | The sentence that says whose events `catalog_lookup` resolves to techniques |
+| `docs/product/manual.html` | In "What it is, and what it is not", the row "Evidence", column "Today": add your product to the names marked as working today, and to the sentence about the files that need a manifest |
 
 What these documents say about a file that cannot be loaded holds for your source too, because only a
 manifest can name its files. Leave every other place that names Okta as it is: these are examples, history, or
