@@ -149,3 +149,11 @@ The options:
 
 **Type:** open-question
 **Why:** the item's own decision asks for a person. Waiting is the easiest to undo. To switch, answer with B or C.
+
+## 18. The session ends after implementation — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the implementation phase, committed, and ended the session. The questions in entries 6 and 17 stay open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
