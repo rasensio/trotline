@@ -178,6 +178,7 @@
 **Decided:** added none; `test-results.md` claims the active criteria, AC-2 to AC-4 and AC-6 to AC-9, in its `ac-coverage` block.
 **Type:** interpretation
 **Why:** the design rejects a new test. The change is instructions, which were run as written.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 23. Session ends after the second testing — phase-end-turn
 

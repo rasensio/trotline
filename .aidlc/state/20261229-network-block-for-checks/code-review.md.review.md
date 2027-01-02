@@ -90,3 +90,59 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. `aidlc compliance list` in the brief reports none, so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F12: No findings — security, after amendment 1 [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at ff439d1d7718f41230e809a028f9602b491dbbd9
+- **Issue:** Re-review after amendment 1; nothing new to report. Read the whole change again from the merge base. Trust boundaries the diff touches are the same two: a subprocess command in `AGENTS.md:33-44`, which is fixed text with no interpolated input, since `$rules` is a literal set in the same block; and one outbound TCP connection to `1.1.1.1:443` that sends no data. No secret, credential, user input, file path from input, query, authentication or deserialization is in the diff. Amendment 1 (e666074) only takes one `allow` rule away, so the block removes more rights than the version reviewed before, and it still needs no administrator rights. The brief's results on ff439d1 agree with the text: the block extracted from `AGENTS.md` printed `EPERM` and exited 0 after the build and the tests; with the first-row rules it printed `CONNECTED: the network is open`, exit 1; `dns.lookup("example.org")` gave `ENOTFOUND` under the rules and an address without them. F1 still holds on the final text: the limit it asked for, a local program that passes traffic on, is stated in `AGENTS.md:61-62` and in the knowledge entry, and the other limit F1 named, name lookups, is now closed, not stated. Judged and not raised: `(allow default)` leaves inbound connections and requests to system services other than a socket file open. Neither is a direct outbound connection, the knowledge entry says that the rules "do not show that nothing gets out", and no test is known to use either. Dependencies: `npm audit` on ff439d1, exit 0, 0 vulnerabilities; no dependency or lock file is in the diff.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: "Looking up a name fails" is wider than the recorded results: `localhost` is still found [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** AGENTS.md:59; .aidlc/state/20261229-network-block-for-checks/requirements.md, AC-8 and AC-9; .aidlc/knowledge/decisions/network-block-check-first.yaml (description)
+- **Issue:** `AGENTS.md` says "Looking up a name fails too, so a test that only looks up a name fails", with no exception. `test-results.md` and `design.md` both record that `dns.lookup("localhost")` gives `::1` under the three rules, and that a connection to a server on this computer by the name `localhost` works. So the sentence is not true for `localhost`, and by the same path probably not for any name the computer's own hosts file holds; only the `localhost` case is in a record. The fault is one of wording only: nothing gets out, because a connection to any address other than this computer is still refused. A reader could take it to mean that a test which uses `localhost` fails under the block, which the 4,027 passing tests contradict.
+- **Suggestion:** Say which names fail, for example: "Looking up a name other than `localhost` fails too, so a test that only looks up such a name fails." Correct the knowledge entry in the same commit. Docs-only: no test can show it. Or mark it `accepted-risk`, because the wider statement errs on the strict side and the exception is in `test-results.md`.
+- **Status:** open
+
+## F14: The release plan's new step 2 does not say what follows when the run fails [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261229-network-block-for-checks/deployment-record.md, "Steps, in order", steps 1 to 3
+- **Issue:** Step 2, added in ff439d1, runs the code block again on macOS after the merge with `main`, and says: "A test that looks up a name or uses a local socket file would fail." It does not say what whoever runs the plan does then. Step 3 opens the pull request without a condition, and step 4 waits only for "Build and test" on Linux, which does not run the block. Read literally, a failure in step 2 stops nothing, and the checklist row "`EPERM`, then the build and 4,027 tests in 114 files pass … on `e9143a2`" would go out with the pull request although it no longer holds for the merged code. The premise of the step is right: `origin/main` has 231 commits the branch lacks (brief), so the tests of `main` have not run under three rules. The rest of step 1 is confirmed: one of those commits, e63d90b, changes `AGENTS.md`, in "Build and test" only, and the trial merge in the brief found no conflict.
+- **Suggestion:** Give step 2 its two outcomes, for example: "It must print `EPERM` and exit 0. If a test fails under the rules, stop before the pull request and report the test; do not merge." Also say that the counts in the checklist are those of `e9143a2`, before the merge. Docs-only: no test can show it.
+- **Status:** open
+
+## F15: Two records still point to a four-rule trial that `test-results.md` no longer holds [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261229-network-block-for-checks/code-complete.md, "Checks", the sentence after the probe table; design.md, "How AC-6 to AC-9 are checked", AC-9
+- **Issue:** `code-complete.md` says: "That a local program can pass traffic on was tried in review, with four rules (`test-results.md`). The rule it depends on is the same, so it was not tried again." `design.md` says the same for AC-9. Testing (b55f1c3) then rewrote `test-results.md`: the four-rule trial is gone from it, into the git history, and the file now has a trial through a forwarder under the three rules, with a reply from the far side. So the pointer leads to a different run from the one the sentence describes, and "it was not tried again" is no longer true of the records as a whole. The new result is the stronger one, and `AGENTS.md`, the criteria and the `ac-coverage` line for AC-9 are right. `removing-a-feature.md` asks, when a statement is corrected, for every other file that repeats it. The other places that still describe four rules are covered: `requirements.md` by the last sentence of amendment 1, and the roadmap item as the source that design decision 5 says it departs from.
+- **Suggestion:** In both files, say that the trial was repeated in testing under the three rules and is in `test-results.md`. Records only: no test can show it. Or mark it `accepted-risk`, since nothing that ships or that a criterion asks for depends on it.
+- **Status:** open
+
+## F16: No findings — adversarial, re-review after amendment 1 of criteria, fixes and hunk tracing [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at ff439d1d7718f41230e809a028f9602b491dbbd9
+- **Issue:** Beyond F13 to F15, nothing new to report. Resolved findings, each checked against the commit it names and against the final text. F1, 2d24289: see F12. F2, 2d24289: `AGENTS.md:49-50` still names `sandbox_apply: Operation not permitted`, and e666074 did not touch it. F3, 1db3490: the commit added the `bash` and paste rows; `test-results.md` now gives the same three runs for the three rules on `e9143a2`, each exit 0. Only the `zsh` file run was repeated in this pass (brief, ff439d1, exit 0); the `bash` and paste runs rest on the record, and `git diff e666074 HEAD` shows no change outside the instance's state directory, so the recorded text is the text that ships. F4, 2d24289: the condition was moved to the merge step; after the answer the plan has no condition left, and `requirements-questions.md` carries the answer. F8, 3a2b126: "the four results" and "stops direct connections" are in place, and the `curl` rows it corrected were replaced by the three-rule tables. Each status gives one line on why no test can show it. All five stay `resolved`. Active criteria against `AGENTS.md:28-62`: AC-2, `npm ci` first and outside, and the last command runs both checks under the rules; AC-3, the probe goes to an address, is joined by `&&`, and the four results are explained; AC-4, `:54-55`; AC-8, exactly the three rules after `(version 1)` and none for local sockets, with `ENOTFOUND` in the brief; AC-9, `:30` and `:59-62`; AC-6, `code-complete.md` "Checks" gives both outputs for the three rules, and the brief repeats both on ff439d1; AC-7, `git diff --stat main...HEAD -- . ':!.aidlc'` shows `AGENTS.md` only, 36 insertions and no deletions, and `npx tsc --noEmit` exit 0. AC-1 and AC-5 are retired by amendment 1 and were not applied. Tracing: the e666074 hunks in `AGENTS.md` trace to T2 and match the section in `design.md` word for word; the knowledge entry's change traces to design decisions 1 and 5; every other file is a record of the instance. The release plan against the code and the records: "What is released", the checklist, "Docs" and the answered question agree with `AGENTS.md`, `test-results.md` and `requirements-questions.md`; the figure 231 and the trial merge agree with the brief. Not settled by any result: the records give macOS 27.2.1 and the brief gives kernel version 27.2.0, which is not the same number and need not be; the `ENETUNREACH` and `ETIMEDOUT` paths; and "Build and test" on Linux with Node 22, which needs the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No findings — project rules, after amendment 1 [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at ff439d1d7718f41230e809a028f9602b491dbbd9
+- **Issue:** Re-review after amendment 1; nothing new to report beyond the rule cited in F15. Always-read layers from `.aidlc/guidance/index.yaml`. `secure-defaults.md`: see F12; least privilege holds, and no dependency changed. `accessibility.md`: the four results and the three points under "What to expect" are text in lists, and no meaning depends on color. `api-conventions.md`: no API in the change. `lessons-digest.md` has no entries. `removing-a-feature.md` applies to amendment 1, which changes what the block covers: `AGENTS.md`, the knowledge entry, `design.md`, `test-results.md` and the release plan were brought in line, and what is left is F15. The lesson at `.aidlc/guidance/lessons.md:299` describes only the open block and stays true. `.aidlc/context/constitution.md` does not exist. Decision register: not found at `.aidlc/context/decisions.md`, and not located in this pass; the earlier passes read it and found one entry, ADR-0001 about reading YAML. The change adds no dependency, service or one-way door, so none is needed, and design decision 5 records the owner's choice with the amendment. Style guide: the Node snippet uses 2-space indentation and camelCase. `AGENTS.md` rules: "Add or update a test with every change in behavior" does not apply, since no behaviour of the product changes, and `unattended-stops.md` entry 22 records the choice of no test file after the amendment. The wording rules that `tools/src/__tests__/generated-prompts.test.ts` puts on `AGENTS.md` hold on the final text: `npm test` inside the block on ff439d1, exit 0, 4,027 tests passed. Not run, as the brief says: lint or a docs check, because the project has neither.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — compliance, after amendment 1 [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at ff439d1d7718f41230e809a028f9602b491dbbd9
+- **Issue:** No pack installed. `aidlc compliance list` in the brief reports none, so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
