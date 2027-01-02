@@ -49,8 +49,8 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests | pass, 5,018 tests, `test-results.md` |
-| Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities, `test-results.md` |
+| Build and tests | pass, 5,018 tests, `code-review.md` |
+| Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities, `code-review.md` |
 | Code review, security included | see `code-review.md` |
 | Deferred tasks | none in `tasks.md` |
 

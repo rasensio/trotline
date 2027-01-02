@@ -137,3 +137,54 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed: the brief reports again that `aidlc compliance list` shows none, and that no compliance check was run. There is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F16: No findings — security, last pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole change, `git diff main...HEAD` at 32cabd2; the commit b1a9cb5
+- **Issue:** Nothing to report. The whole change was read again from the merge base: `docs/product/manual.html`, `tools/src/__tests__/manual-docs.test.ts`, the knowledge entry and the records of the instance. Since the previous pass only text changed: the description and the date of one knowledge entry, one sentence in `code-complete.md`, one line in `unattended-stops.md` and the findings file. Trust boundaries touched at run time: none. The test reads one committed file by a fixed path and the registered `SOURCES`, takes no outside input, starts no process and writes nothing; its patterns are lazy matches over that file. No secret is in the diff: the account number, the tenant names and the model ID are made-up or public values. The two new links are relative and lead to files that exist (`docs/bundle-manifest.md`, `docs/ocsf-okta-mapping.md`). The text about the scope stop does not weaken it: an Okta record names no tenant and gets it from the manifest (`docs/ocsf-okta-mapping.md:23-25`). No package file is in the diff; the brief gives `npm audit`, 0 vulnerabilities, on 32cabd2.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: Last pass: the criteria hold, every hunk traces, and the release plan agrees with the code [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** docs/product/manual.html; tools/src/__tests__/manual-docs.test.ts; deployment-record.md, "Release plan"
+- **Issue:** Nothing new to report.
+  - Results: `npm run build`, exit 0 on 32cabd2, and `npm test`, exit 0 on 32cabd2 with 5,018 tests in 127 files. The release plan's checklist gives the same count.
+  - Criteria: AC-1 to AC-8 were read again in the manual and hold.
+    - The message in "If something goes wrong" is the one that `adapters/claude-code/start.sh:61` prints.
+    - D-3, D-5 and D-6 agree with `docs/product/prd.md:384`, `:386` and `:387`. D-2 and D-4 say that the PRD still lists them as proposals, which `:383` and `:385` confirm.
+    - `okta` and `ocsf` are registered with no fixed file name (`tools/src/backends/sources.ts:28-29`).
+    - `evidence/larkfield-incident/` exists, and no result of an agent run is in `evaluation/`, so the row of Stage 4 is right.
+  - The test: the eight cases were followed by hand against the manual of `main`. Five fail and three pass there, as `test-results.md` says. On this branch none passes with the statement removed: the case citing `code-review F2` removes only the marked name while the page still has the word, and the case citing `code-review F3` compares with a written list.
+  - Trace: every hunk of `manual.html` traces to T1 or to F4 to F7, the hunk in the `<head>` to `design.md`, "Decisions", the test file to T2, F2 and F3, and the knowledge entry to the design commit facee24 and to F13. No product code and no existing test changed.
+  - Release plan: "What is released" names the manual and the test as they are. "Known after the release" describes the test as it is now (names marked with the class `now`), and its list of places is the one F14 checked. No stored or frozen answer changes, as the plan says: nothing under `evaluation/` is in the diff. The steps name the branch `feat/20270101-okta-in-the-manual`, which is the one under review.
+  - One thing for the owner to know, no finding: step 4 of the plan says "No question to a person is open". That is true for the merge. The roadmap item for the other files (F8, F9) is still not captured, and every choice recorded in `unattended-stops.md` was kept by the autopilot watcher, not by a person.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: Last pass: F13 is fixed by b1a9cb5, and the project rules hold [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/knowledge/decisions/manual-test-reads-today-cell.yaml; b1a9cb5
+- **Issue:** F13 was checked against b1a9cb5 and is not set back to `open`.
+  - The description now says that the test takes the names marked as working today (class `now`) in the row "Evidence", column "Today", and expects Okta System Log and OCSF among them. That is what `missing` does (`tools/src/__tests__/manual-docs.test.ts:21-28`).
+  - `lastVerified` is from after the fix, and the brief says that the entry parses as YAML.
+  - The one-line reason in place of a test holds: only the text of a knowledge entry changed, and the finding is `minor`.
+  - The same statement was searched again, as `.aidlc/guidance/changing-or-removing-a-feature.md`, section 1, asks. `design.md`, `test-results.md`, `code-complete.md` and `deployment-record.md` describe the check by the marked names. No copy of the old wording is left.
+  - F2 to F7 stay `resolved` against fe7c5ce, and F8 and F9 stay `accepted-risk` with their reasons, as F12 and F14 found. Nothing since changed the files they rest on.
+  - Other rules:
+    - Accessibility: header cells keep `scope`, every new cell has its `data-l` label, the column heading "Today" and the word "Decided" carry the meaning beside the color of the class `now`, and link texts name their target. No style changed, so the dark theme that was not viewed does not matter here.
+    - Style guide: the test file follows it (2 spaces, camelCase).
+    - The API conventions do not apply. There is no constitution, and the lessons digest has no entries.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — compliance, last pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** No pack installed: the brief reports that `aidlc compliance list` shows none, and that no compliance check was run. There is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
