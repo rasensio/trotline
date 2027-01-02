@@ -465,8 +465,8 @@ function walk(json: View, levels: number, places: Place[]): void {
   }
 }
 
-/** Puts a marker in each place. Places that overlap become one, named after the first kind of the list. */
-function replace(text: string, places: Place[]): Hidden {
+/** The places in order. Those that overlap become one, named after the first kind of the list. */
+function joinOverlaps(places: Place[]): Place[] {
   const joined: Place[] = [];
   for (const place of places.sort((a, b) => a.start - b.start)) {
     const last = joined.at(-1);
@@ -477,6 +477,12 @@ function replace(text: string, places: Place[]): Hidden {
     last.end = Math.max(last.end, place.end);
     if (SECRET_KINDS.indexOf(place.kind) < SECRET_KINDS.indexOf(last.kind)) last.kind = place.kind;
   }
+  return joined;
+}
+
+/** Puts a marker in each place. */
+function replace(text: string, places: Place[]): Hidden {
+  const joined = joinOverlaps(places);
   const parts: string[] = [];
   let from = 0;
   for (const { start, end, kind } of joined) {
@@ -497,12 +503,28 @@ export function hideInText(text: string): Hidden {
   return replace(text, places);
 }
 
+function placesInJson(json: string): Place[] {
+  const places: Place[] = [];
+  walk(asWritten(json), LEVELS, places);
+  return places;
+}
+
 /**
  * Hides the secrets in JSON text, which must be valid. The result is valid too, and differs only
  * in the hidden places.
  */
 export function hideInJson(json: string): Hidden {
-  const places: Place[] = [];
-  walk(asWritten(json), LEVELS, places);
-  return replace(json, places);
+  return replace(json, placesInJson(json));
+}
+
+/** A place that `hideInJson` hides, in the JSON text. */
+export interface HiddenPlace extends Span {
+  /** The name of the kind. */
+  kind: string;
+  marker: string;
+}
+
+/** All of them, in order and without overlap. The text must be valid JSON. */
+export function secretsInJson(json: string): HiddenPlace[] {
+  return joinOverlaps(placesInJson(json)).map(({ start, end, kind }) => ({ start, end, kind: kind.name, marker: markerOf(kind) }));
 }

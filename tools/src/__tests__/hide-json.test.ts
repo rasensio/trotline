@@ -1,7 +1,7 @@
 /** Hiding known secrets in JSON text. */
 
 import { describe, expect, it } from "vitest";
-import { hideInJson } from "../secrets/hide.js";
+import { hideInJson, secretsInJson } from "../secrets/hide.js";
 import { expectSteadySearch } from "./search-growth.js";
 import { ACCESS_KEY_ID, EXAMPLES, HARMLESS, MARKDOWN_PIECES, MARKDOWN_SIGNS, PASSWORD, PRIVATE_KEY, SECRET_KEY, SESSION_TOKEN, WEB_TOKEN } from "./secret-examples.js";
 
@@ -129,6 +129,40 @@ describe("the text around a secret", () => {
     const data = { password: NAMED, note: `password=${NAMED}`, Authorization: "Bearer [hidden: authorization]", raw: JSON.stringify({ password: NAMED }) };
     expect(hidden(data)).toEqual({ data, counts: {} });
     expect(hidden({ ...data, sessionToken: SESSION_TOKEN }).counts).toEqual({ "AWS session token": 1 });
+  });
+});
+
+describe("the places of the secrets (20270101-very-long-values/AC-8, 20270101-very-long-values/AC-9)", () => {
+  /** Puts the markers in the places. This fails when two of them overlap or are not in order. */
+  function withMarkers(json: string) {
+    const counts: Record<string, number> = {};
+    let text = "";
+    let from = 0;
+    for (const { start, end, kind, marker } of secretsInJson(json)) {
+      expect(start).toBeGreaterThanOrEqual(from);
+      expect(end).toBeGreaterThan(start);
+      text += json.slice(from, start) + marker;
+      counts[kind] = (counts[kind] ?? 0) + 1;
+      from = end;
+    }
+    return { text: text + json.slice(from), hidden: counts };
+  }
+
+  it.each(ALL)("are those that are hidden: $kind after $before", ({ before, secret, after, field }) => {
+    const text = before + secret + after;
+    const json = JSON.stringify({ note: text, [field ?? "other"]: secret, inner: JSON.stringify({ text }), twice: `${text} ${text}` });
+    expect(withMarkers(json)).toEqual(hideInJson(json));
+    expect(secretsInJson(json).length).toBeGreaterThan(0);
+  });
+
+  it("are joined where two kinds overlap", () => {
+    const json = JSON.stringify({ password: `https://bob:${PASSWORD}@db/x` });
+    expect(secretsInJson(json)).toHaveLength(1);
+    expect(withMarkers(json)).toEqual(hideInJson(json));
+  });
+
+  it.each(HARMLESS)("are none in %s", (text) => {
+    expect(secretsInJson(JSON.stringify({ note: text }))).toEqual([]);
   });
 });
 
