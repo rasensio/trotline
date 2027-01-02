@@ -83,3 +83,11 @@
 **Decided:** ended the session after the testing phase and its transition to review.
 **Type:** default
 **Why:** the launch prompt asks for the testing phase only. Autopilot starts a new agent for the review.
+
+## 11. Other files that speak only of AWS stay, and are listed — review-other-files
+
+**Source:** aidlc-code-review, Instructions, step 4; code-review F8 and F9
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted both. `README.md`, `package.json`, `adapters/claude-code/README.md`, `docs/product/architecture.html`, `docs/product/prd.md` and `docs/adding-a-source.md` are not changed. `deployment-record.md`, "Known after the release", lists the places.
+**Type:** interpretation
+**Why:** the roadmap item covers only the manual, so changing them would grow its scope. No roadmap item was written, because it belongs in the primary checkout and this session works only in its worktree. To switch, capture an item from that list.
