@@ -1,0 +1,14 @@
+id: larkfield-incident
+type: module
+name: Incident with no AWS data
+description: evidence/larkfield-incident/ is a synthetic Okta-only incident.
+  evaluation/generate-larkfield-incident.mjs writes its log and manifest, always the same. Its
+  answer key was committed first. larkfield-incident.test.ts compares the log, the key and two
+  sample reports.
+confidence: 0.95
+source: evaluation/generate-larkfield-incident.mjs
+author: Rodrigo Asensio
+tags:
+  - evaluation
+  - okta
+lastVerified: 2027-01-01T23:11:06.698Z
