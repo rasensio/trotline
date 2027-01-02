@@ -12,7 +12,7 @@ history:
 requirements: [NFR-002]
 milestone: stage-7
 run: autopilot
-priority: 28
+priority: 29
 ---
 # Measure the stream at the stated load
 
