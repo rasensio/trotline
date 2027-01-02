@@ -49,3 +49,13 @@ describe("the evidence that works today, in the manual", () => {
     expect(missing(MANUAL, REGISTERED.filter((name) => name !== source))).toEqual([`The server has no source ${source}`]);
   });
 });
+
+describe("the menu of the manual", () => {
+  it("leads to every section, in the order of the page (20270101-okta-in-the-manual/AC-8)", () => {
+    const menu = /<nav[^>]*>.*?<\/nav>/s.exec(MANUAL)?.[0] ?? "";
+    const links = [...menu.matchAll(/href="#([^"]*)"/g)].map((match) => match[1]);
+    const sections = [...MANUAL.matchAll(/<section[^>]*\sid="([^"]*)"/g)].map((match) => match[1]);
+    expect(sections.length).toBeGreaterThan(0);
+    expect(links).toEqual(sections);
+  });
+});

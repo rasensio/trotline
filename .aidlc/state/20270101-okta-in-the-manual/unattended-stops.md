@@ -15,6 +15,7 @@
 **Decided:** the test looks for the two sources outside AWS that exist today, in the statement about today's evidence, and checks that the server has them (AC-7). A source that is added later does not fail it.
 **Type:** interpretation
 **Why:** the sentence can also mean every source, also later ones. That would add a step to `docs/adding-a-source.md` and change the tests of that guide, which the item does not name. To switch, take the names from the registered sources and add the step to the guide.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 3. What counts as another outdated statement — outdated-statements
 
@@ -23,6 +24,7 @@
 **Decided:** it covers the decisions D-2, D-3, D-4 and D-6, the places that know only an account and no tenant, and the row of Stage 4 (AC-4, AC-5, AC-6).
 **Type:** interpretation
 **Why:** each is about evidence, sources or decisions, and disagrees with the README, the PRD or a recorded decision. To switch, retire the criterion for the statement that should stay.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 4. The same statement in other files stays — other-files
 
@@ -31,6 +33,7 @@
 **Decided:** looked, and found it in `README.md`, `package.json` and `docs/product/architecture.html`. They are listed under "Out of scope" and not changed.
 **Type:** interpretation
 **Why:** the item is about the manual, and leaves `architecture.html` out by name. Changing them would go beyond its "What success looks like". To switch, capture an item for these files.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 5. The move of the roadmap item is not committed here — roadmap-move-uncommitted
 
@@ -72,3 +75,11 @@
 **Decided:** ended the session after the implementation phase.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only. Autopilot starts a new agent for the testing.
+
+## 10. The testing phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the testing phase and its transition to review.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only. Autopilot starts a new agent for the review.
