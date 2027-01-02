@@ -65,3 +65,11 @@
 **Decided:** completed the phase, moved the instance to review, committed and stopped without starting the review.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts a new agent for the next one.
+
+## 9. No blog post files — no-release-blog
+
+**Source:** the launch prompt; aidlc-code-review, Instructions, step 1
+**Instruction:** "write the deployment record's release plan and the release's blog post files and commit them"
+**Decided:** wrote the release plan and no blog post.
+**Type:** interpretation
+**Why:** the skill asks for the files only "where the project writes them". This repository has no blog, and no earlier instance wrote a post.
