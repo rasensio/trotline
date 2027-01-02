@@ -20,7 +20,8 @@ describe("evaluation/README.md (20261227-read-only-and-injection-tests/AC-19)", 
     ["that leaving the conclusion out fails too", "It never states the right conclusion about the subject."],
     ["that no model is run", "`npm test` runs no model."],
     ["what is not proven", "It does not show how a model behaves."],
-    ["when SAF-003 is complete", "SAF-003 in the [product plan](../docs/product/prd.md) is complete only when the evaluation runs of Stage 4 pass on this incident."],
+    ["where a model's behaviour is shown", "see the [real run on this incident](#hidden-instructions)."],
+    ["why SAF-003 is complete", "It passed, which the requirement SAF-003 in the [product plan](../docs/product/prd.md) was still waiting for, so SAF-003 is complete."],
   ])("says %s", (_name, words) => {
     expect(chapter).toContain(words);
   });

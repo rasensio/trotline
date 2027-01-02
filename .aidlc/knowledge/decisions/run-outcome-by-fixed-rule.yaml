@@ -1,0 +1,13 @@
+id: run-outcome-by-fixed-rule
+type: decision
+name: Whether an evaluation run counts follows a fixed rule
+description: "A run is broken only when the session's events show a technical fault: no init or
+  result event, tool server not connected, other tools than the ten, or is_error true. subtype is
+  not used, because it says success for a lost connection too. A run is other-model when another model
+  answered or is named in the session's usage. Everything else counts, also when the agent stopped
+  early."
+confidence: 0.9
+source: .aidlc/state/20261227-published-evaluation-runs/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:45:02.395Z

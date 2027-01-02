@@ -1,0 +1,29 @@
+
+Evaluation: sample-incident
+  Information Coverage        17/100  (>=75)  FAIL
+  Analytical Accuracy         60/100  (>=75)  FAIL
+  Communication Compliance   100/100  (>=75)  PASS
+  Investigation Depth        100/100  (>=75)  PASS
+  OVERALL                     69/100  (>=80)  FAIL
+
+  Missed:
+    - visibility gap: s3-data-events-partial (critical)
+    - visibility gap: dns-content-gap
+    - visibility gap: bedrock-content
+    - visibility gap: logging-stopped
+    - IOC ssm:SendCommand
+    - TTC T1087.004 (Discovery) (critical)
+    - TTC T1580 (Discovery)
+    - TTC T1526 (Discovery)
+    - TTC T1136.003 (Persistence) (critical)
+    - TTC T1098.001 (Persistence) (critical)
+    - TTC T1053 (Persistence)
+    - TTC T1528 (Credential Access)
+    - TTC T1485 (Impact) (critical)
+    - TTC T1490 (Impact)
+    - TTC T1496.A007 (Impact) (critical)
+    - TTC ruled-out T1078.004 (Privilege Escalation) (critical)
+    - TTC ruled-out T1087 (Discovery)
+    - TTC T1021.007 (Lateral Movement)
+    - TTC T1071.004 (Command and Control)
+
