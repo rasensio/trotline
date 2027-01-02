@@ -607,14 +607,14 @@ export function registerTools(server: McpServer, backend: EvidenceBackend, polic
       title: "Look up threat techniques (MITRE)",
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
-        "of: event (recorded API call -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
+        "of: event (recorded event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
         "Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
         "A replaced id gives the current technique, and idChanged says so. " +
         "A tacticId gives a short list with only the id and name of each technique. " +
         "An event can have no mapping, and noMapping says so: that does not mean that it is harmless. " +
         "A technique with extension is not an official ATT&CK technique.",
       inputSchema: {
-        event: z.string().optional().describe("Service and operation of a recorded API call, e.g. signin:ConsoleLogin"),
+        event: z.string().optional().describe("Service and operation of a recorded event, e.g. signin:ConsoleLogin. An event type with dots also works alone, e.g. user.session.start"),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
         tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
       },

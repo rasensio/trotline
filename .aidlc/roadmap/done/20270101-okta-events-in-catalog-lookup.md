@@ -3,11 +3,13 @@ id: item-20270101-okta-events-in-catalog-lookup
 title: "Find the techniques of an Okta event in the form the tool asks for"
 created_at: 2027-01-01
 source: agent
-promoted_to: null
+promoted_to: 20270101-okta-events-in-catalog-lookup
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
   - { status: backlog, at: 2027-01-01 }
+  - { status: in-progress, at: 2027-01-01 }
+  - { status: done, at: 2027-01-02 }
 requirements: []
 milestone: stage-4
 run: autopilot

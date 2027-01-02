@@ -46,7 +46,7 @@ Each entry is one link:
 | Field | Required | What it holds |
 |---|---|---|
 | `source` | Yes | The log that records the event. `cloudTrail` for AWS, `okta` for Okta. Write it the same in every entry: here, letter case matters. A source has one pack, and can have a second one for its links from Sigma rules. No link is in both |
-| `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards |
+| `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards. An event of `okta` is its event type alone, such as `user.session.start`, and a lookup also finds it with `Okta:` before it |
 | `technique` | Yes | An active ATT&CK technique, or one of the 32 extensions. Not a revoked or deprecated ID |
 | `reason` | Yes | What the event does that fits the technique. It does not say that the event is malicious, and it claims nothing that the reference or the event itself does not support |
 | `reference` | Yes | The page that the link comes from |
@@ -63,11 +63,14 @@ A pack for a new source is one step of [Adding a source](../docs/adding-a-source
 choose a technique. These are the rules for the pack alone:
 
 1. Write the file in `catalog/packs/`, with the name of the source, such as `example.json`.
-2. Add its file name to the list in [`packs.ts`](./packs.ts). Nothing else changes in the code.
+2. Add its file name to the list in [`packs.ts`](./packs.ts). Nothing else changes in the code, unless
+   the events of the pack have no service before them, as those of Okta. Then also add the service that
+   `evidence_search` returns for them to `SERVICES` in [`load.ts`](./load.ts), so that a lookup finds
+   both forms.
 3. Run `npm test`. It checks every pack in `catalog/`, also one that is not in the list. It fails when
    an entry has no source, event, technique, reason or reference, names an unknown, revoked or
    deprecated technique, or repeats a link of its own or another pack, and it names the pack, the
-   entry and the problem.
+   entry and the problem. It also fails when the service of step 2 is missing for a pack in the list.
 4. When the links come from someone else's work, add the file to [NOTICE](../NOTICE).
 
 ## Suggestions from Sigma rules
@@ -200,7 +203,7 @@ project do not, and the tool server cannot start it.
 | Deprecated ID | No technique. `note` says that there is no official replacement, and `deprecated.suggestions` lists what MITRE's text suggests, if anything |
 | AWS-only ID | The entry of `ttc.json` as it is, with its linked events, and with `extension` |
 | Any other ID | No technique, and a `note` that the ID is not in the catalog |
-| Event, such as `iam:CreateAccessKey` | The techniques that the mapping packs link to it. A link from a Sigma rule that is not reviewed does not count |
+| Event, such as `iam:CreateAccessKey`, `user.session.start` or `Okta:user.session.start` | The techniques that the mapping packs link to it. A link from a Sigma rule that is not reviewed does not count |
 | Event that no pack links | No technique, and `noMapping`. **This does not mean that the event is harmless**, only that nobody linked it. Judge it by the evidence |
 | Tactic ID, such as `TA0003` | The ID and name of each active and AWS-only technique of the tactic. Look up an ID for the rest |
 
