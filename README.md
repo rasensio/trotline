@@ -1,15 +1,16 @@
 # Incident Response Agent
 
-An agentic AI assistant that triages suspected AWS security events. Given a reported
-event, the agent performs evidence-based triage: it works through a six-phase
-investigation workflow, maps findings to the
+An agentic AI assistant that triages suspected security events. It works from logs that
+you exported, such as AWS logs and the Okta System Log. Given a reported event, the
+agent performs evidence-based triage: it works through a six-phase investigation
+workflow, maps findings to the
 [Threat Technique Catalog for AWS (TTC)](https://aws-samples.github.io/threat-technique-catalog-for-aws/)
 and MITRE ATT&CK, separates confirmed facts from inference, and produces a triage
 assessment for an analyst to review.
 
 The agent is designed to be **read-only and analyst-in-the-loop**. It reads log files
-that you exported and does not connect to AWS. It presents every assessment and
-stakeholder message as a draft for a human to review.
+that you exported and does not connect to the systems they come from. It presents every
+assessment and stakeholder message as a draft for a human to review.
 
 This is sample code, provided for learning and experimentation. Review it, and test
 it in your own environment, before using it in an investigation.
@@ -50,8 +51,8 @@ See [demo/README.md](./demo/README.md) for API keys, your own logs, and other op
 - **Runs in Claude Code.** The core is a stdio MCP tool server plus a methodology prompt
   and output schemas. The included adapter connects them to Claude Code.
 - **Works from exported logs.** Investigate the bundled sample incident, or point the
-  agent at a folder of your own exported AWS logs. Neither needs access to an AWS
-  account.
+  agent at a folder of your own exported logs, such as AWS logs or an Okta System Log.
+  Neither needs access to an AWS account or an Okta tenant.
 
 ## How it works
 
@@ -188,7 +189,7 @@ example of the format):
 
 | File | Contents | Required |
 |------|----------|----------|
-| `cloudtrail-mgmt.jsonl` | CloudTrail management events, one event per line | **Yes** |
+| `cloudtrail-mgmt.jsonl` | CloudTrail management events, one event per line | **Yes**, but only in a folder without a `bundle-manifest.json` |
 | `cloudtrail-data.jsonl` | CloudTrail data events, one event per line | Optional |
 | `findings.json` | Array of Amazon GuardDuty findings | Optional |
 | `account-state.json` | Resource/identity snapshot, keyed by resource family | Optional |
@@ -197,9 +198,10 @@ example of the format):
 | `s3-access.jsonl` | Amazon S3 server access log records, one per line | Optional |
 
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
-shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required. For any source
-you leave out, the tools return no records rather than an error, and the agent treats
-that as a visibility gap. Compare any file against
+shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required, and only in a
+folder without a `bundle-manifest.json`. For any source you leave out, the tools return
+no records rather than an error, and the agent treats that as a visibility gap. Compare
+any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
 **Other file names, several files for one source, events in OCSF, or an Okta System Log?** Put a `bundle-manifest.json` in
@@ -207,6 +209,8 @@ the folder. It lists your files, what is in each one, and which account or tenan
 no file name is fixed, and `cloudtrail-mgmt.jsonl` is not required. This is also how evidence of a
 product outside AWS gets in: as an export of the Okta System Log, or as OCSF 1.10.0 events.
 [docs/bundle-manifest.md](./docs/bundle-manifest.md) has an example and every rule.
+The rules for Okta follow its public documentation. No real export was tried yet, so a real one can
+differ: see [how Okta log fields map to OCSF, an open format for security events](./docs/ocsf-okta-mapping.md).
 
 A line that is not a JSON object does not stop the investigation. It is in no answer, but every
 answer from that source counts it in `coverage.notParsed`. `coverage` also counts the records
