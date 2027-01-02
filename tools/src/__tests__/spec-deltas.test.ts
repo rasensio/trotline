@@ -79,6 +79,18 @@ describe("spec deltas that are out of date", () => {
     ]);
   });
 
+  it("reads no spec whose name has more than 64 characters (20270101-outdated-spec-deltas/AC-3)", () => {
+    const entry = (spec: string) => `### MODIFIED ${spec}: Keep the log\nBase: ${CURRENT}\n\nNew text.`;
+    const [longest, tooLong] = ["a".repeat(64), "a".repeat(65)];
+    const spec = `### Requirement: Keep the log\n${TEXT}\n`;
+    const root = project({
+      [`specs/${longest}.md`]: spec,
+      [`specs/${tooLong}.md`]: spec,
+      "state/one/requirements.md": delta(entry(longest), entry(tooLong)),
+    });
+    expect(outdatedEntries(root)).toEqual([`one: MODIFIED ${tooLong}: Keep the log: the requirement is no longer in the spec.`]);
+  });
+
   it("reports nothing for finished changes, and for changes without an entry that has a base (20270101-outdated-spec-deltas/AC-1, 20270101-outdated-spec-deltas/AC-8)", () => {
     const root = project({
       "specs/archive/2027-01-01-archived.md": "# Spec fold",
