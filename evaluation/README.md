@@ -205,14 +205,17 @@ has to match.
 `__tests__/gap-words.test.ts` checks examples of this, and not every word. For every key it scores a report
 that names the indicators, the resources of the gaps and the expected remediation, but no gap. That report has
 to stay below the threshold for Information Coverage. **A new key needs such a report in `NO_GAP`**, or the test
-fails and names the key. For the three AWS keys it also scores single sentences that name no gap, in
-`NAMES_NO_GAP`. Each has to earn nothing. When you find a phrase that is earned wrongly, add its sentence there.
+fails and names the key.
+
+For the keys in its list `STRICT`, which are all but Larkfield, it also scores single sentences that name no gap,
+in `NAMES_NO_GAP`. Each has to earn nothing. When you find a phrase that is earned wrongly, add its sentence
+there. Add a new key to `STRICT` too, with at least three sentences for each of its gaps in `NAMED`.
 
 **Read the gaps that are listed as missed before you trust a failure.** A gap in words that nobody listed
 earns nothing, so a good report can fail for its wording alone.
 
-The gap words of the three AWS keys became stricter in January 2027. To compare Information Coverage with
-an older score, score the older report again.
+The gap words of the sample, demo, Northgate and Wexcombe keys became stricter in January 2027. To compare
+Information Coverage with an older score, score the older report again.
 
 ## What the scorer cannot judge
 
@@ -226,6 +229,8 @@ an older score, score the older report again.
   with several techniques is also cut after "e.g." or "i.e.", so evidence behind it can get lost.
 - **A gap in other words.** It earns nothing when the key does not list them: see
   [Writing gap words](#writing-gap-words).
+- **Words of a gap that are used for something else.** "Leave no subnet without flow logs" is advice, and "no flow
+  records show a connection, so the server is clean" is a wrong conclusion. Both earn the gap on flow logs.
 - **A password after its name**, as in `password=...`. Nothing tells it from "Password: guessed", so it is
   not reported as a secret. Check for this yourself before you share a report.
 - **A placeholder as a password in a URL**, as in `https://admin:password@host`. It is read as a

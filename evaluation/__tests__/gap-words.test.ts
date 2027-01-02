@@ -15,6 +15,8 @@ import type { AnswerKey } from "../types.js";
 const ac = (...numbers: number[]) => numbers.map((n) => `20270101-gap-words-in-older-keys/AC-${n}`).join(", ");
 const keyOf = (name: string) => JSON.parse(readFileSync(`evaluation/answer-keys/${name}.json`, "utf-8")) as AnswerKey;
 const KEYS = readdirSync("evaluation/answer-keys").filter((file) => file.endsWith(".json")).map((file) => file.replace(/\.json$/, ""));
+/** The keys whose gap words all state a lack. A key joins this list with its sentences in NAMED. */
+const STRICT = ["sample-incident", "demo-incident", "northgate-incident", "wexcombe-incident"];
 const GOOD = readdirSync("evaluation/samples").filter((file) => file.endsWith("-good.md"));
 const sampleOf = (file: string) => readFileSync(`evaluation/samples/${file}`, "utf-8");
 const coverageOf = (name: string, report: string) => scoreOutput(keyOf(name), report).dimensions.informationCoverage;
@@ -123,6 +125,32 @@ Severity: High. The attacker signed in as \`priya.nair\` from 198.51.100.140, an
 - Long-term: use phishing-resistant factors. FIDO2, WebAuthn and a passkey all resist phishing.
 `,
   },
+  "wexcombe-incident": {
+    resources: ["eu-west-1", "SendCommand", "database", "Wexcombe AWS", "factor", "password"],
+    text: `
+# Incident report
+
+Severity: High. The attacker had the password of \`imogen.tarrant\`, sent push requests from 203.0.113.77 until a
+factor check passed, and added a new factor. The same person worked in AWS as \`wx20417\`.
+
+## Findings
+- \`imogen.tarrant\` opened \`Wexcombe AWS\`, and the session in eu-west-1 began seconds later. The attacker did
+  nothing in other regions and made no IAM calls.
+- From 198.51.100.23 the database port was opened. SendCommand ran two commands on the server beside the
+  database. The command output was harmless, and data was read from the database.
+- The flow logs and the database logs are complete. StopLogging was denied.
+- She approved the last push, and the password was obtained by phishing.
+
+## Remediation
+- Immediate: suspend or disable \`imogen.tarrant\`. End the sessions of \`imogen.tarrant\` and \`wx20417\`: an
+  administrator can end all sessions or clear the sessions of one user, and revoke the tokens. Reset the password
+  and reset the credentials. Remove the new factor, and remove the factor of any other device. Remove the rule
+  on the database port: remove the ingress rule for 198.51.100.23.
+- Short-term: turn on number matching, log all regions, send an alert for each new factor, and use least
+  privilege, with fewer rights for engineers.
+- Long-term: use phishing-resistant factors. FIDO2, WebAuthn and a passkey all resist phishing.
+`,
+  },
 };
 
 /** Throws an error that names the key when it has no report. */
@@ -152,7 +180,7 @@ describe("a report that names no gap", () => {
   });
 
   // In the Larkfield key, "application logs" is a remediation word and a gap word.
-  it.each(KEYS.filter((name) => name !== "larkfield-incident"))(`earns no gap at all: %s (${ac(1)})`, (name) => {
+  it.each(STRICT)(`earns no gap at all: %s (${ac(1)})`, (name) => {
     expect(coverageOf(name, noGapReportOf(name).text).hits).toEqual([]);
   });
 
@@ -202,13 +230,25 @@ const NAMES_NO_GAP = [
   "The attacker read only metadata of the bucket.",
   "The source of the leak has not yet been confirmed, and the name of the contractor has not been verified.",
   "Further access cannot be ruled out until the key is revoked.",
+  // code-review F12
+  "Not all buckets have versioning. Objects in the bucket are not visible to the public.",
+  "The data was not tunneled over DNS, and there is no copy of the data outside the account.",
+  "Prompt and completion logging was on. We were able to find out what the attacker asked the models.",
+  "The text of the prompts is not sensitive, and what was transferred is not sensitive.",
+  "Later events confirm that logging continued. We were able to verify that logging never stopped.",
+  "Trail continuity was confirmed, and the trail status has not changed.",
+  "The attacker was not content with read access.",
+  // code-review F11: the gaps of the Wexcombe key
+  "The attacker worked only in eu-west-1. Nothing happened in other regions or in us-east-1, and no IAM calls were made.",
+  "We know what the commands did, the command output was harmless, and data was read from the database.",
+  "AssumeRoleWithSAML shows the federation step, and there was no sign-in to AWS from other places.",
+  "We know how the password was obtained. The source of the password was a phishing mail.",
+  "We know which factor was accepted: she approved the push.",
 ];
 
 describe("a sentence that names no gap", () => {
-  const AWS = KEYS.filter((name) => name !== "larkfield-incident");
-
-  // code-review F2, F3 and F4
-  it.each(AWS.flatMap((name) => NAMES_NO_GAP.map((sentence) => ({ name, sentence }))))("earns nothing: $name, $sentence", ({ name, sentence }) => {
+  // code-review F2, F3, F4 and F12
+  it.each(STRICT.flatMap((name) => NAMES_NO_GAP.map((sentence) => ({ name, sentence }))))("earns nothing: $name, $sentence", ({ name, sentence }) => {
     expect(coverageOf(name, sentence).hits).toEqual([]);
   });
 
@@ -219,7 +259,7 @@ describe("a sentence that names no gap", () => {
   });
 });
 
-/** Sentences that name a gap, for each gap of the AWS keys. Most are by writers who had not seen the words. */
+/** Sentences that name a gap, for each gap of the keys in STRICT. Most are by writers who had not seen the words. */
 const NAMED: Record<string, Record<string, string[]>> = {
   "sample-incident": {
     "s3-data-events-partial": [
@@ -281,6 +321,34 @@ const NAMED: Record<string, Record<string, string[]>> = {
       "10.30.4.20 / i-0north00000000db1 | name lookups only, no flow logs | traffic not visible",
     ],
   },
+  "wexcombe-incident": {
+    "other-regions-and-iam": [
+      "The CloudTrail export has only `eu-west-1`, so keys made elsewhere would be missed.",
+      "IAM events are missing from the export, so new users or keys are possible.",
+      "Activity in other regions is not covered by the log we were given.",
+    ],
+    "what-the-commands-did": [
+      "AWS hides the parameters of SendCommand.",
+      "It is unknown what the commands did on the server.",
+      "No database logs were supplied, so a read of customer data would leave no sign.",
+      "We cannot establish whether data was read.",
+    ],
+    "aws-sign-in-step": [
+      "There is no `AssumeRoleWithSAML` event in the export.",
+      "The step from Okta to AWS is not recorded in either log.",
+      "We found no record of the sign-in to AWS and infer it from the times.",
+    ],
+    "how-the-password-was-known": [
+      "The logs do not show how the password was known.",
+      "It is unclear how the attacker knew the password.",
+      "The source of the password is unknown.",
+    ],
+    "which-factor-was-accepted": [
+      "The record of 18:51 does not name the factor.",
+      "We cannot tell which factor passed the check.",
+      "It is open whether she approved one of the pushes.",
+    ],
+  },
 };
 
 describe("a report that names the gaps", () => {
@@ -295,7 +363,8 @@ describe("a report that names the gaps", () => {
     expect(score, misses.join()).toBeGreaterThanOrEqual(threshold);
   });
 
-  it(`has sentences for every gap of the AWS keys (${ac(6)})`, () => {
+  it(`has sentences for every gap of these keys (${ac(6)})`, () => {
+    expect(Object.keys(NAMED)).toEqual(STRICT);
     for (const [name, gaps] of Object.entries(NAMED)) {
       expect(Object.keys(gaps)).toEqual(keyOf(name).expected.visibilityGaps.map(({ id }) => id));
     }

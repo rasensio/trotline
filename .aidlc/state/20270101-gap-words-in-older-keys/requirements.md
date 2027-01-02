@@ -53,6 +53,8 @@ Read in this branch at `6a2ff32`. The scores were worked out from the keys with 
 
 AC-1, AC-2, AC-5, AC-7 and AC-8 are those of the roadmap item. AC-3 and AC-4 apply its "What success looks like" to reports that are known to pass wrongly. AC-6 answers its risk that stricter words fail a good report. See `unattended-stops.md`, entries 3 to 5.
 
+**Added in review, 2027-01-02.** `main` got a fifth key, `wexcombe-incident.json`, while this was built. "What success looks like" in `roadmap-item.md` is about every key, so AC-3 apart, what is said above about the three AWS keys holds for that one too: AC-1, AC-4, AC-6, AC-8 and AC-9. See `unattended-stops.md`, entry 19.
+
 ## Files that describe gap words
 
 | File | What happens to it |
@@ -89,6 +91,6 @@ AC-1, AC-2, AC-5, AC-7 and AC-8 are those of the roadmap item. AC-3 and AC-4 app
 
 ### ADDED evaluation: Earn a gap only by naming it
 
-In every answer key, the words that earn a visibility gap state what the logs cannot show. The name of a resource, an operation or a log source alone does not earn a gap in the three AWS keys. For each key, `npm test` scores a report that names the indicators, the resources of the gaps and the expected remediation, but no gap. It fails when that report reaches the threshold for Information Coverage, or when a key has no such report. The good sample reports pass, and fall below that threshold without their section on gaps.
+In every answer key except that of Larkfield, the words that earn a visibility gap state what the logs cannot show. The name of a resource, an operation or a log source alone does not earn a gap there. For each key, `npm test` scores a report that names the indicators, the resources of the gaps and the expected remediation, but no gap. It fails when that report reaches the threshold for Information Coverage, or when a key has no such report. The good sample reports pass, and fall below that threshold without their section on gaps.
 
 Nothing open.

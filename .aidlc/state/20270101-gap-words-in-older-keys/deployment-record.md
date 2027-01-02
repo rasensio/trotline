@@ -6,7 +6,7 @@
 
 A "gap" is something that the logs cannot show. Its "gap words" are the phrases in an answer key that earn the points for it.
 
-- **Answer keys:** the gap words of `sample-incident`, `demo-incident` and `northgate-incident` in `evaluation/answer-keys/` now state what is missing. A bucket name or advice such as "turn on flow logs" no longer earns a gap.
+- **Answer keys:** the gap words of `sample-incident`, `demo-incident`, `northgate-incident` and `wexcombe-incident` in `evaluation/answer-keys/` now state what is missing. A bucket name or advice such as "turn on flow logs" no longer earns a gap.
 - **Test:** `evaluation/__tests__/gap-words.test.ts` scores a report without gaps for every key, and fails when it passes or when a key has no such report. It also scores single sentences that name no gap, such as advice, and each has to earn nothing.
 - **Guide:** `evaluation/README.md` has a new section, "Writing gap words".
 
@@ -20,8 +20,8 @@ The GitHub repository `rasensio/trotline`, for people who have pulled `main`.
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main`. When this plan was written, `main` was at `562f22d`, and the branch did not have its newest commits, from `20261229-network-block-for-checks`. A trial merge with `git merge-tree` found no conflict. The tests were not run on the merged result.
-2. If `main` has a new answer key by then, add a report without gaps for it to `NO_GAP` in `gap-words.test.ts`. The test fails and names the key until that is done.
+1. Bring the branch up to date with `main`. It was merged here in review, at `8e4dd19`, with the Wexcombe key, and the tests pass on the result.
+2. If `main` has another new answer key by then, add a report without gaps for it to `NO_GAP` in `gap-words.test.ts`. The test fails and names the key until that is done.
 3. Open the pull request from `feat/20270101-gap-words-in-older-keys` to `main`.
 4. Wait for "Build and test" on the pull request. It must pass.
 5. Merge. No question to a person is open: entry 8 in `unattended-stops.md` records that Rodrigo kept option A of question 1 in `design-questions.md` on 2027-01-02. The figure then was 11 of 30 fair reports; after the review it is 10 of 30 (entry 17).
@@ -30,6 +30,8 @@ Whatever runs this instance does these, not the review session.
 ### Known after the release
 
 - **Many fair reports fail for gaps because of their wording.** Of 30 made-up fair reports that the words were not tuned on, 10 pass, against 27 before. Of 66 careless ones none passes, against 64 before.
+- **With the Wexcombe key, 1 of 10 such fair reports passes,** against 2 of 10 before. No run on that incident is planned.
+- **A pass is no proof either.** Advice such as "leave no subnet without flow logs" still earns a gap (`code-review F13`).
 - **So a failure for gaps needs a reader.** Option A says: when a published run fails on gaps, read each missed gap and say in the result whether it was really missing. This concerns `20261227-published-evaluation-runs`, which should run with these keys and not with the old ones.
 - **Older scores for gaps cannot be compared** with new ones until the older report is scored again.
 

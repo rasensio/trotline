@@ -137,6 +137,22 @@
 
 **Source:** `code-review.md.review.md`, F2 to F6; `design.md`, decision 3
 **Instruction:** "Fix every `critical` and `major` finding"
-**Decided:** each word without a lack in it was made longer or dropped, in all three AWS keys. The lists grew from 37 to 119 phrases for a gap to 63 to 285. A new test scores sentences that name no gap.
+**Decided:** the words without a lack in them that the review listed, and others of the same kind, were made longer or dropped in the three AWS keys. The lists grew from 37 to 119 phrases for a gap to 112 to 294. A new test scores sentences that name no gap.
 **Type:** deviation
-**Why:** advice such as "extend data event coverage to all buckets and flow log coverage to all subnets" passed with the demo and Northgate keys, which the item wants to stop. Of the fair made-up reports that the words were not tuned on, 10 of 30 pass, against 11 before this change. Option A of entry 8 stays. To switch, revert the commit that cites `code-review F2`.
+**Why:** advice such as "extend data event coverage to all buckets and flow log coverage to all subnets" passed with the demo and Northgate keys, which the item wants to stop. Of the fair made-up reports that the words were not tuned on, 10 of 30 pass, against 11 before this change. Option A of entry 8 stays. To switch, revert the commits that cite `code-review F2` and `F12`.
+
+## 18. Main was merged into this branch in review — merge-main
+
+**Source:** the launch prompt; `code-review.md.review.md`, F11
+**Instruction:** "Do not push, open a pull request, merge or release."
+**Decided:** merged `main` at `8e4dd19` into this branch, locally. Nothing was merged into `main`.
+**Type:** interpretation
+**Why:** `main` got a new answer key during the review, and the new test fails for it. The fix could not be tested without the merge. `20261227-add-a-source-guide` did the same (its entry 15). To switch, revert the merge commit; the test then fails after the pull request is merged.
+
+## 19. The gap words of the Wexcombe key were made stricter too — wexcombe-words
+
+**Source:** `roadmap-item.md`, "What success looks like"; `requirements.md`, AC-9; `code-review.md.review.md`, F11
+**Instruction:** "In every answer key, a report that names no gap fails the score for gaps, and the good sample reports still pass."
+**Decided:** replaced the gap words of `wexcombe-incident.json`, and nothing else in that key. It has a report without gaps and sentences for each gap in the test. The spec delta now names Larkfield as the one exception.
+**Type:** interpretation
+**Why:** the item says "every answer key", and two sentences that name no gap scored 86 with that key. On made-up texts the new words are not better than the first ones: 1 of 10 unseen fair reports passes, against 2 of 10, and no careless one with either. To switch, restore the key from `8e4dd19`, take it out of `STRICT` and `NAMED` in `gap-words.test.ts` and out of the checksums, and name it in the spec delta beside Larkfield.

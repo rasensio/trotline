@@ -1,6 +1,6 @@
 # Test results: gap words that only a statement of the gap earns
 
-**These are the results of the testing phase.** The review then changed the gap words and added 67 test cases; `code-review.md` has the results on the final code.
+**These are the results of the testing phase.** The review then changed the gap words, merged `main` and added test cases; `code-review.md` has the results on the final code.
 
 All tests pass. The build passes, and `npm test` runs 127 files and 5,042 tests with no failure. `npm audit` reports 0 vulnerabilities, and the branch adds no package.
 
@@ -20,7 +20,7 @@ All tests pass. The build passes, and `npm test` runs 127 files and 5,042 tests 
 
 - **Against the old code.** `gap-words.test.ts` was run in a temporary worktree at the merge base with `main`: 20 of its 31 cases fail there and 11 pass. The 5 cases for AC-8 pass both before and after, as unchanged behaviour should. The other 6 do not depend on the changed words.
 - **AC-10.** `git diff <merge base> HEAD` is empty for `evaluation/answer-keys/larkfield-incident.json`, `evaluation/score.ts`, `evidence/` and `evaluation/samples/`.
-- **Merge with `main`.** `main` has newer commits from `20261229-network-block-for-checks`. A trial merge has no conflict. The tests were not run on the merged result.
+- **Merge with `main`.** In this phase, only a trial merge was made. `main` was merged in review, and the tests were run on the result.
 
 ## Coverage notes
 

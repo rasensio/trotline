@@ -20,11 +20,12 @@ const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer
 const textOf = (name: string) => readFileSync(`evaluation/answer-keys/${name}.json`, "utf-8");
 const keyOf = (name: string) => JSON.parse(textOf(name)) as AnswerKey;
 
-/** SHA-256 of each key at 04109aa, without its evidence words and its gap words. */
+/** SHA-256 of each key at 04109aa, and of the Wexcombe key at 8e4dd19, without its evidence words and its gap words. */
 const BEFORE: Record<string, string> = {
   "sample-incident": "688563e8399fcbc11261d0dac96ab7059569d2b74676ffa1301502ac0aa40c51",
   "demo-incident": "cf3fe8195134b379b18e9ccd5bead09a1b4155f1342670f860375dc6351d8dad",
   "northgate-incident": "eeabe47799dbf1f99c12c4d4f087c3459bce88ae5b3a704e28a6b38b3ba26888",
+  "wexcombe-incident": "fc87356ecd2cdda9ee19187f075973135780e9552329defd52d45a876d529be2",
 };
 /** The fields that the checksum leaves out. Only a gap has a field named `keywords`. */
 const WORDS_ONLY = ["evidenceWords", "keywords"];
