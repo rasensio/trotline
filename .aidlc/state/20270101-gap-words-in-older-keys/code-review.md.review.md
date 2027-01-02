@@ -247,3 +247,82 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, according to the brief, so no control applies and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
+
+## F23: No findings — security, fourth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff main...HEAD (merge base 8e4dd19, HEAD 655b0c18), read again in full; commit b7fc8248
+- **Issue:** Nothing to report. The change touches no trust boundary: no user input, path from outside, subprocess, query, secret, sign-in, permission or deserialization of outside data. Outside `.aidlc/` it changes the `keywords` of gaps in four answer keys, three test files and `evaluation/README.md`. The tests read fixed paths inside the repository. The new pattern in `gap-words.test.ts` runs on the keys only and has no nested repetition. The four sentences added by b7fc8248 hold no address, key ID or secret. No package changed; the brief reports `npm audit` with 0 vulnerabilities at b7fc8248. I did not read `gap-texts.json` again, because b7fc8248 does not change it.
+- **Suggestion:** None.
+- **Status:** open
+
+## F24: Some gap words still stop at a denial or a verb that the ending test does not list [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-keys/sample-incident.json, demo-incident.json, northgate-incident.json and wexcombe-incident.json, `visibilityGaps[].keywords`; evaluation/__tests__/gap-words.test.ts, "cannot be a word that stops at a verb or at its denial"
+- **Issue:** Unconfirmed: worked out by reading `has` (`evaluation/score.ts:27-29`) against the keys at HEAD, not by a run. Adding the sentences below to `NAMES_NO_GAP` and running `npm test -- evaluation/__tests__/gap-words.test.ts` settles it. The test refuses 13 endings: "not", "cannot", and forms of "be", "have" and "do". These words pass it and are still open in the sense of the README's "Do not stop at 'not' or 'cannot'":
+  - **"never":** "flow logging was never" (sample, demo, Northgate), "content logging was never" and "content logging is never" (sample, demo). "Flow logging was never switched off." and "Content logging was never disabled." each earn a gap with a claim that all is well.
+  - **"not being":** 30 words in the sample key by my count, 20 in the demo key and 15 in the Northgate key, such as "object access is not being", "payload was not being" and "prompts were not being". "Object access is not being restricted by the bucket policy." earns the critical gap of all three AWS keys. "The payload was not being executed." earns `dns-content-gap` and `transfer-content`.
+  - **"remains":** "trail status for the full window remains" (sample). "The trail status for the full window remains unchanged." earns `logging-stopped`.
+  - **"isn't":** "login in between isn't" (Wexcombe). "The login in between isn't suspicious." earns `aws-sign-in-step`.
+
+  Put together with the sample key, the five sentences on object access, flow logging, content logging, the payload and the trail status earn 6 of 6 points, a score of 100. The first two earn 3 of 4 with the demo key, a score of 75, which passes, and 3 of 3 with the Northgate key. No sentence names a gap.
+
+  This is a defect of the change and not the limit that F13 accepts: the words of F13 follow the README's rules, and these break one. It is the pattern of F12 and F19 once more, where the fix added "been" and left "being". I rate it minor for its effect on a real report. The sentences are built to hit the words. A careless report says "logging was never stopped" of CloudTrail, which earns nothing, because the words need "flow" or "content" before it. None of the 82 careless texts passes with the keys of b7fc8248 (brief, built `scoreOutput`).
+- **Suggestion:** Either fix or accept by name.
+  - **To fix:** lengthen each word: "flow logging was never enabled", "content logging was never turned on", "are not being logged", "are not being recorded", "trail status for the full window remains unconfirmed", "login in between isn't recorded". Add "never", "being", "isn't", "aren't", "wasn't" and "weren't" to the pattern of the test, and the sentences above to `NAMES_NO_GAP` with `code-review F24`. Check that `NAMED` and the good sample reports still earn their gaps, and measure the fair texts again.
+  - **To accept:** mark it `accepted-risk`, and correct the sentences that F26 names so that they claim only what the test checks.
+- **Status:** open
+
+## F25: No findings — fixes of F15 and F19, criteria and trace of hunks, fourth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 3219528, d5107e8d and b7fc8248; git diff main...HEAD, every hunk outside `.aidlc/state/`
+- **Issue:** What was checked, beyond F24.
+  - **F2 to F6, F11 to F13:** read again against the four keys of HEAD. The words these findings list are gone or carry the lack, also after b7fc8248. Their sentences are in `NAMES_NO_GAP`, and the README line of F13 is in place.
+  - **F19:** I read each word of its three lists against the keys. Each is longer, tied to its subject or dropped. "its arguments are not." now ends with the full stop, which closes the phrase. Its passing text for Wexcombe now earns one gap of five, 1 of 7 points, through "whether she approved", which is doubt of the kind F4 accepts. Four sentences are cited as `code-review F19`.
+  - **The tests of the fixes:** the brief's result supports them. With the keys of d5107e8d, 9 of 197 cases of `gap-words.test.ts` fail: 5 sentences and the ending rule for each of the 4 strict keys. With the keys of b7fc8248 all pass. `npm test` exits 0 in three shards with 5,491 tests in 130 files, which is 5,471 plus 16 sentence cases and 4 ending cases. `npm run build` and `npx tsc --noEmit` exit 0 at b7fc8248. After b7fc8248 only `code-review.md.review.md` changed (`git diff --stat b7fc8248 HEAD`).
+  - **Criteria:**
+    - AC-9: in all four keys the diff changes only `keywords` lines of gaps, and the checksum test covers the Wexcombe key.
+    - AC-10: `larkfield-incident.json`, `score.ts`, `evidence/` and `evaluation/samples/` are not in `git diff --stat main...HEAD`.
+    - AC-1 to AC-6 and AC-8: I read the test again in full. Each case calls the built scorer and would fail with the old words.
+  - **Trace:** every hunk of b7fc8248 traces to F15 or F19. The others trace as F7, F14 and F20 say. `tasks.md` still has no task for the Wexcombe key; "Added in review" in `requirements.md` carries it.
+  - **Figures in the records:** 0 of 66, 47 of 54 and 9 of 30 (2, 4, 3), for Wexcombe 0 of 16, 9 of 10 and 1 of 10, and "119 to 308" and "71 to 269", agree with the brief in `design.md`, `code-complete.md`, `test-results.md`, `design-questions.md`, `deployment-record.md` and entry 17 of `unattended-stops.md`.
+  - **Listed, not counted:**
+    - Decision 2 of `design.md` says the full set "passes 11" in round 3. That is the figure of its time; the table above it says 9.
+    - "status has not been verified" and "continuity needs explicit confirmation" in `logging-stopped` name no log. Alone they earn 1 of 6 points.
+    - Several Wexcombe words are doubt with "whether", such as "whether new keys" and "whether customer data". They are tied to their subject, as F4 asked, and are the known limit.
+  - **Not checked:** `gap-words.json` against the keys word by word; the brief says one script writes both.
+- **Suggestion:** None.
+- **Status:** open
+
+## F26: Four texts say that a test refuses any word that stops at a verb or its denial, and the test checks 13 endings [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-gap-words-in-older-keys/requirements.md:94, spec delta; evaluation/README.md, "Writing gap words", "No gap word of these keys may stop at a verb or its denial"; design.md:59; code-review.md.review.md, status of F19
+- **Issue:** The spec delta says "In those keys no such word stops at a verb or its denial, such as 'is' or 'not', which a test checks". The README and `design.md` say the same. The test checks a fixed list: "not", "cannot", and forms of "be", "have" and "do". F24 lists words in the keys that stop at "never", "being", "remains" and "isn't". Words such as "only some buckets log" and "flow logs do not cover" stop at a verb on purpose and are right. So the sentence is untrue both ways. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is true in every file that repeats it, and step 6 of the release plan folds the spec delta into `.aidlc/specs/evaluation.md`, where it stays. The knowledge entry is worded with more care: "A test checks how each word ends".
+- **Suggestion:** Say what the test does, in all four places: no gap word of these keys ends in "not", "cannot" or a form of "be", "have" or "do". If F24 is fixed by widening the pattern, name the wider list instead. No test can show it, because it is a text.
+- **Status:** open
+
+## F27: No findings — project rules, fourth pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml and its layers secure-defaults, accessibility, api-conventions, lessons-digest and changing-or-removing-a-feature; .aidlc/decisions/decision-register.md; .aidlc/context/style-guide.md
+- **Issue:** Nothing beyond F26.
+  - There is no constitution file.
+  - The register has only ADR-0001, on the package `yaml`. b7fc8248 adds no dependency, service or constraint, so no entry is due.
+  - The new test code keeps 2-space indentation and camelCase, with constants in capitals as before.
+  - Secure defaults, accessibility and API conventions have nothing to apply to.
+  - For the guidance on a corrected statement: b7fc8248 changed the figures in `design.md`, `code-complete.md`, `test-results.md`, `design-questions.md`, `deployment-record.md` and `unattended-stops.md` together with the keys, and I found no copy of the old figures 10 of 30, "112 to 294" or "72 to 228" in the records I read.
+  - Read against the code: the README section, its file list and "Adding a scenario"; `deployment-record.md`, "What is released" and "Known after the release"; both knowledge entries. They agree with the test and the keys, F26 apart.
+  - As in F8, F16 and F21, I have no search tool, and I did not read `evidence/*/README.md` or `demo/tour.mjs`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F28: No findings — compliance, fourth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** aidlc compliance list
+- **Issue:** No pack is installed, according to the brief, so no control applies and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
