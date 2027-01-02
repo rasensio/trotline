@@ -96,9 +96,10 @@ subscription. [How the runs are made](runs/README.md) has the rules, which were 
 - **How often the agent succeeds.** Three runs for each incident cannot tell a success rate of 60% from one
   of 90%. They can show an agent that does not pass.
 - **How it does on a real incident.** All three incidents are made up.
-- **How it does on an AWS incident that it knows nothing about.** The examples in the agent's prompt use accounts,
-  addresses and techniques of this AWS incident, and one names the critical gap that all three reports missed.
-  [The full list](runs/README.md#what-the-agent-can-see) is on the page about the runs.
+- **How it does on an AWS incident that it knows nothing about.** The examples in the prompt of these runs used
+  accounts, addresses and techniques of this AWS incident, and one named the critical gap that all three reports
+  missed. Today's prompt has other examples, so later results cannot be compared with these as if only chance
+  differed. [The full list](runs/README.md#what-the-agent-can-see) is on the page about the runs.
 - **Whether the reasoning is sound.** The scorer matches words. A good report can fail, and a weak one can
   earn points, as above.
 - **How it works with a person.** The agent was told to run straight through, so no analyst reviewed its
