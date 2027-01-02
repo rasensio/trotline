@@ -66,3 +66,27 @@
 **Decided:** ended after the design phase, because the launch prompt names this phase only.
 **Type:** default
 **Why:** the launch prompt says that autopilot starts a fresh agent for the next phase.
+
+## 9. The main branch of the primary checkout is not updated — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on. The fetch worked, and this branch had every commit of `origin/main`.
+**Type:** default
+**Why:** the rule says that this is information, not a stop.
+
+## 10. All tasks in one session — open-question
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session for all tasks (unattended default).
+**Type:** default
+**Why:** `task_agents` is not set, and neither the prompt nor the roadmap item names a mode. To switch, set `task_agents: per-task` in `.aidlc/config.yaml`.
+
+## 11. Implementation ends the session — phase-end-turn
+
+**Source:** aidlc-implementation, "Completion"
+**Instruction:** "Then end the turn as **The next-steps rule** says."
+**Decided:** ended after the implementation phase, because the launch prompt names this phase only.
+**Type:** default
+**Why:** the launch prompt says that autopilot starts a fresh agent for the next phase.

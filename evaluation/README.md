@@ -123,7 +123,7 @@ evaluation/
     larkfield-incident-weak.md   # blames the innocent user and names no gap (should FAIL)
     wexcombe-incident-good.md   # links the two names of the stolen identity (should PASS)
     wexcombe-incident-no-link.md   # the same report without the link (should FAIL)
-  runs/                     # reports, scores and records of real runs, and how they are made
+  runs/                     # reports, scores and records of real runs, the prompt that they had, and how they are made
   record-run.ts             # starts one real run and stores it. It costs money
   runs.ts                   # reads the output of a session, and finds personal data in a report
   generate-larkfield-incident.mjs   # writes the evidence of the incident with no AWS data
