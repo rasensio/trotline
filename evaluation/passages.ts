@@ -83,13 +83,19 @@ const TECHNIQUE_ID = /(?<![\p{L}\p{N}_])T\d{4}(?:[./]A?\d{3})?(?![\p{L}\p{N}_]|[
 
 const techniquesIn = (text: string) => [...new Set((text.match(TECHNIQUE_ID) ?? []).map((id) => currentId(id.replace("/", "."))))];
 
+/** A block without Markdown, in one line. */
+const textOf = ({ lines }: Block) => plain(lines.join("\n")).replace(/\s+/g, " ").trim();
+
+/** Every passage. A paragraph stays whole. */
+export const passageTextsOf = (report: string): string[] => blocksOf(report).map(textOf);
+
 /** The passages that name a technique. A paragraph that names more than one is read sentence by sentence. */
 export function passagesOf(report: string): Passage[] {
   return blocksOf(report)
-    .flatMap(({ kind, lines }) => {
-      const text = plain(lines.join("\n")).replace(/\s+/g, " ").trim();
+    .flatMap((block) => {
+      const text = textOf(block);
       const whole = { text, techniques: techniquesIn(text) };
-      if (kind !== "paragraph" || whole.techniques.length < 2) return whole;
+      if (block.kind !== "paragraph" || whole.techniques.length < 2) return whole;
       return text.split(/(?<=[.!?]) /).map((sentence) => ({ text: sentence, techniques: techniquesIn(sentence) }));
     })
     .filter(({ techniques }) => techniques.length > 0);

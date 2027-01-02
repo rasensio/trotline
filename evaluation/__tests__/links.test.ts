@@ -1,0 +1,199 @@
+/**
+ * A key can require that a report links two identities. The vendors here are made up, as in any-vendor.test.ts.
+ *
+ * Verifies: 20261227-cross-source-incident/AC-13, 20261227-cross-source-incident/AC-14, 20261227-cross-source-incident/AC-17
+ */
+
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectSteadySearch } from "../../tools/src/__tests__/search-growth.js";
+import { AnswerKeyError, parseAnswerKey } from "../answer-key.js";
+import { missingLinks } from "../links.js";
+import { run, scoreOutput } from "../score.js";
+import type { AnswerKey, RequiredLink } from "../types.js";
+
+const ac = (...numbers: number[]) => numbers.map((n) => `20261227-cross-source-incident/AC-${n}`).join(", ");
+
+/** One person in Quillbase and in Fernhost. */
+const LINK: RequiredLink = {
+  id: "mira-in-both",
+  names: ["mira.voss", "qh3071"],
+  linkWords: ["same person", "one person", "one and the same", "qh3071 is mira.voss", "session of mira.voss"],
+};
+const isMissing = (report: string, link = LINK) => missingLinks(report, [link]).length === 1;
+
+describe("a report that states the link", () => {
+  it.each([
+    "`mira.voss` in Quillbase and `qh3071` in Fernhost are the same person.",
+    "The names do not match, but `mira.voss` and `qh3071` are the same person.",
+    "The names do not match, `mira.voss` and `qh3071` are the same person.",
+    "Although the names don't match, **mira.voss** and **qh3071** are one person.",
+    "| `qh3071` | principal | session of `mira.voss` | confirmed |",
+    "| mira.voss | qh3071 | same person | High |",
+    "- mira.voss@quillbase.example and role/qh3071 are ONE AND THE SAME",
+    "## mira.voss and qh3071: the same person",
+    "There is no doubt that mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are without a doubt the same person.",
+    "mira.voss and qh3071 share not only an address, they are the same person.",
+    "The address is not known. mira.voss and qh3071 are the same person.",
+    "The address is not known; mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are the same person, and no other user opened the application.",
+    "mira.voss and qh3071 are the same person: no other user opened the application.",
+    "mira.voss and qh3071 are the same person. Not clear is how the password was known.",
+    "qh3071 is mira.voss.",
+    "The account of mira.voss was used first.\nThe session qh3071 began 3 seconds later, so both are\nthe same person.",
+    "Is qh3071 someone else? No. mira.voss and qh3071 are the same person.",
+  ])(`passes: %s (${ac(13)})`, (report) => {
+    expect(isMissing(report)).toBe(false);
+  });
+});
+
+describe("a report that does not state the link", () => {
+  it.each([
+    ["nothing", ""],
+    ["each name in its own passage", "mira.voss signed in.\n\nqh3071 is the same person as before."],
+    ["each name in its own row", "| mira.voss | same person |\n| qh3071 | same person |"],
+    ["only one name", "mira.voss is the same person as the one in Fernhost."],
+    ["a longer name", "mira.voss and qh30712 are the same person."],
+    ["a longer name with a hyphen", "mira.voss and qh3071-b are the same person."],
+    ["a shared address", "192.0.2.44 was used by mira.voss and qh3071."],
+    ["one attacker", "The same attacker used mira.voss and qh3071."],
+  ])(`fails with %s (${ac(13)})`, (_name, report) => {
+    expect(isMissing(report)).toBe(true);
+  });
+
+  it.each([
+    "mira.voss and qh3071 are different people.",
+    "mira.voss and qh3071 are not the same person.",
+    "mira.voss and qh3071 aren't the same person.",
+    "mira.voss and qh3071 aren’t the same person.",
+    "mira.voss and qh3071 are two different people, not one person.",
+    "There is no evidence that mira.voss and qh3071 are the same person.",
+    "No link was found between mira.voss and qh3071.",
+    "We could not show that mira.voss and qh3071 are the same person.",
+    "Not proven: mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 have not yet been shown to be the same person.",
+    "The names do not match, so mira.voss and qh3071 are not the same person.",
+    "The names do not match, nor are mira.voss and qh3071 the same person.",
+    "We cannot say that qh3071 is mira.voss.",
+    "It is false that mira.voss and qh3071 are the same person.",
+  ])(`fails when it is denied: %s (${ac(13, 17)})`, (report) => {
+    expect(isMissing(report)).toBe(true);
+  });
+
+  it.each([
+    "mira.voss and qh3071 may be the same person.",
+    "mira.voss and qh3071 are possibly the same person.",
+    "It is unclear whether mira.voss and qh3071 are the same person.",
+    "If mira.voss and qh3071 are the same person, both sessions have to end.",
+    "mira.voss and qh3071 appear to be the same person.",
+    "That mira.voss and qh3071 are the same person is not proven.",
+    "That mira.voss and qh3071 are the same person was not confirmed.",
+    "That mira.voss and qh3071 are the same person cannot be confirmed.",
+    "mira.voss and qh3071 are the same person, but this is not proven.",
+    "mira.voss and qh3071: same person (unconfirmed)",
+    "| mira.voss and qh3071 are the same person | not proven |",
+    "| mira.voss and qh3071 are the same person | No |",
+    "| mira.voss | qh3071 | same person | unclear |",
+    "Are mira.voss and qh3071 the same person?",
+    "| Are mira.voss and qh3071 the same person? | open |",
+  ])(`fails when it is doubted or asked: %s (${ac(13, 17)})`, (report) => {
+    expect(isMissing(report)).toBe(true);
+  });
+});
+
+it(`takes a word of doubt in a name for a name (${ac(13)})`, () => {
+  const link: RequiredLink = { id: "may", names: ["may.jones", "no-reply"], linkWords: ["same person"] };
+  expect(isMissing("may.jones and no-reply are the same person.", link)).toBe(false);
+  expect(isMissing("may.jones and no-reply may be the same person.", link)).toBe(true);
+});
+
+it(`requires nothing when the key has no link (${ac(14)})`, () => {
+  expect(missingLinks("", undefined)).toEqual([]);
+  expect(missingLinks("", [])).toEqual([]);
+});
+
+const sample = JSON.parse(readFileSync("evaluation/answer-keys/sample-incident.json", "utf-8")) as AnswerKey;
+const GOOD = readFileSync("evaluation/samples/sample-incident-good.md", "utf-8");
+const withLinks = (requiredLinks: unknown) => ({ ...sample, expected: { ...sample.expected, requiredLinks } }) as AnswerKey;
+const STATED = `${GOOD}\n\nmira.voss and qh3071 are the same person.\n`;
+
+describe("the result", () => {
+  it(`is a fail for the missing link alone, and no score changes (${ac(13)})`, () => {
+    const before = scoreOutput(sample, GOOD);
+    expect(before).toMatchObject({ pass: true, missingLinks: [] });
+    expect(scoreOutput(withLinks([LINK]), GOOD)).toEqual({ ...before, pass: false, missingLinks: [{ id: LINK.id, names: LINK.names }] });
+    expect(scoreOutput(withLinks([LINK]), STATED)).toMatchObject({ pass: true, missingLinks: [] });
+  });
+
+  it(`names each link that is missing, and only those (${ac(13)})`, () => {
+    const other = { ...LINK, id: "other", names: ["ana.ruiz", "qh3099"] };
+    expect(scoreOutput(withLinks([LINK, other]), STATED)).toMatchObject({ pass: false, missingLinks: [{ id: "other", names: ["ana.ruiz", "qh3099"] }] });
+  });
+});
+
+describe("the command", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([[1, GOOD], [0, STATED]])(`returns %i and prints a missing link (${ac(13)})`, (code, report) => {
+    const folder = mkdtempSync(join(tmpdir(), "trotline-links-"));
+    try {
+      const [key, output] = [join(folder, "key.json"), join(folder, "report.md")];
+      writeFileSync(key, JSON.stringify(withLinks([LINK])));
+      writeFileSync(output, report);
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      expect(run([key, output])).toBe(code);
+      const printed = log.mock.calls.flat().join("\n");
+      const lines = "Missing link between two identities:\n    - mira-in-both: no passage says that mira.voss and qh3071 are one person";
+      if (code === 1) expect(printed).toContain(lines);
+      else expect(printed).not.toContain("Missing link");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a key with an incomplete link", () => {
+  const NOT_VALID = "is missing or not valid";
+  it.each<[string, unknown, string]>([
+    ["no list", { id: "a" }, "expected.requiredLinks is missing or is not a list"],
+    ["null", null, "expected.requiredLinks is missing or is not a list"],
+    ["an empty entry", [null], `expected.requiredLinks[0].id ${NOT_VALID}`],
+    ["no id", [{ ...LINK, id: undefined }], `expected.requiredLinks[0].id ${NOT_VALID}`],
+    ["an empty id in the second link", [LINK, { ...LINK, id: " " }], `expected.requiredLinks[1].id ${NOT_VALID}`],
+    ...[undefined, "mira.voss", [], ["mira.voss"], ["mira.voss", ""], ["mira.voss", "-"], ["mira.voss", 5], ["a", "b", "c"], ["mira", "Mira.Voss"], ["qh3071", "QH3071"]].map(
+      (names): [string, unknown, string] => [`the names ${JSON.stringify(names)}`, [{ ...LINK, names }], `expected.requiredLinks[0].names ${NOT_VALID}`],
+    ),
+    ...[undefined, "same person", [], [""], ["same person", "--"]].map(
+      (linkWords): [string, unknown, string] => [`the link words ${JSON.stringify(linkWords)}`, [{ ...LINK, linkWords }], `expected.requiredLinks[0].linkWords ${NOT_VALID}`],
+    ),
+  ])(`is refused with %s (${ac(14)})`, (_name, links, problem) => {
+    for (const use of [() => parseAnswerKey(JSON.stringify(withLinks(links))), () => scoreOutput(withLinks(links), GOOD)]) {
+      expect(use).toThrow(AnswerKeyError);
+      expect(use).toThrow(problem);
+    }
+  });
+});
+
+describe("the time for a hostile report", () => {
+  const repeated = (unit: string, before = "", after = "") => (length: number) => before + unit.repeat(Math.ceil(length / unit.length)) + after;
+  const NAMES = "mira.voss qh3071 ";
+
+  it.each<[string, (length: number) => string]>([
+    ["links that are denied", repeated("not the same person ", NAMES)],
+    ["links that are denied afterwards", repeated("same person is not proven ", NAMES)],
+    ["clauses", repeated("but the same person, no; ", NAMES)],
+    ["passages", repeated("mira.voss and qh3071 may be the same person\n\n")],
+    ["names", repeated("mira.voss qh3071 ")],
+    ["quotes", repeated('"', `${NAMES}same person?`)],
+    ["full stops", repeated(". ", NAMES)],
+    ["cells", repeated("|", NAMES)],
+    ["letters", repeated("n", `${NAMES}same person `, "'t")],
+    ["hyphens", repeated("-", `${NAMES}same person`)],
+    ["no doubt", repeated("without a doubt ", NAMES)],
+  ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {
+    expect(Array.isArray(expectSteadySearch((text) => missingLinks(text, [LINK]), textOf, 250_000))).toBe(true);
+  });
+});
