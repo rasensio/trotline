@@ -731,14 +731,17 @@ describe("the ways to state the link", () => {
     "`wx20417` = `imogen.tarrant`",
   ];
 
+  // 20270102-more-ways-to-state-a-link/AC-1
   it.each([...BEFORE, ...ADDED, "`wx20417` (`imogen.tarrant`’s AWS session) opened port 5432."])(`count: %s (${more(1)})`, (sentence) => {
     expect(isMissing(sentence)).toBe(false);
   });
 
+  // 20270102-more-ways-to-state-a-link/AC-2
   it.each(OTHER_WAY_ROUND)(`count the other way round: %s (${more(2)})`, (sentence) => {
     expect(isMissing(sentence)).toBe(false);
   });
 
+  // 20270102-more-ways-to-state-a-link/AC-3
   // One line for each form of ADDED and OTHER_WAY_ROUND, and then others.
   it.each([
     "`imogen.tarrant` (not `wx20417` in AWS) opened the port.",
@@ -765,6 +768,7 @@ describe("the ways to state the link", () => {
     expect(isMissing(sentence)).toBe(true);
   });
 
+  // 20270102-more-ways-to-state-a-link/AC-4
   it.each([
     "`imogen.tarrant` (possibly `wx20417` in AWS) opened the port.",
     "`imogen.tarrant` may appear in AWS as `wx20417`.",
@@ -798,6 +802,7 @@ describe("the ways to state the link", () => {
     expect(isMissing(sentence)).toBe(true);
   });
 
+  // 20270102-more-ways-to-state-a-link/AC-6
   it.each(ADDED)(`pass the good report alone: %s (${more(6)})`, (sentence) => {
     const before = scoreOutput(key, noLink);
     expect(before).toMatchObject({ pass: false, overall: 100 });
