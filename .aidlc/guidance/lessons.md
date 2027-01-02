@@ -473,3 +473,14 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A test that the manual lists a new tool looked only for the tool's name." — from 20261227-list-sources, 2026-12-29
 - An item corrected an untrue statement in one document and left the same statement in the other pages out of scope. Two of them are linked from the corrected document. The requirements listed most of these pages, and the review found more, but no item existed for them until the retrospective. Correcting them is queued as `20270102-okta-in-the-other-pages`. [test: tools/src/__tests__/guides.test.ts] — from 20270101-okta-in-the-manual, 2027-01-02
   repeats: "A later item noticed it, left it as out of scope, and named it only in its own records, where no later item would look." — from 20261227-non-aws-incident, 2027-01-01
+
+## 20270101-gap-words-in-older-keys — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A scorer's lists of phrases were made stricter and measured with whole made-up reports, and no careless one passed. The review then wrote single sentences against single phrases, and advice and claims that all is well passed. Each correction covered mainly the phrases just listed, so four passes in a row found more of the same kind. A test that applies a rule to every phrase, here how it may end, found some that nobody had listed. Each round also made fair reports fail. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "Testing and three review passes each found wordings of denial or doubt that still passed, and each correction covered mainly the forms just found." — from 20261227-cross-source-incident, 2027-01-02
+- A test called its list "the AWS keys" but built it as all keys except one. During the review, another item added a fifth key to `main`, and the test would have failed for it after the merge. The review found it by comparing the branch with the newest `main`, and the earlier trial merge was older than the key. The test now names its keys. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- One answer key was left out of a correction. It had its own test against points earned by chance, and that test tries three phrases only. Scoring a short text that claims everything is known showed that it still passes with this key. The next real runs use the key. Correcting it is queued as `20270102-gap-words-in-the-okta-key`. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "The review found that a few common phrases were enough to pass one score." — from 20261227-non-aws-incident, 2027-01-01
