@@ -1,0 +1,33 @@
+# Unattended stops
+
+## 1. How long a value may be before it is shortened — value-limit
+
+**Source:** aidlc-requirements, step 3, "Define acceptance criteria"
+**Instruction:** "Each criterion must be: Specific and unambiguous"
+**Decided:** A value of at most 1,024 characters, as written in the answer, is always whole. The design sets the exact limit, which can be higher.
+**Type:** interpretation
+**Why:** The item gives no number. The longest real value in the five bundles has 1,003 characters, and the item says that no stored answer may change. CloudTrail cuts its own user agents at 1 KB.
+
+## 2. Two tools with the same fault stay as they are — other-tools
+
+**Source:** unattended rule, a situation that no listed stop covers
+**Instruction:** "A situation no stop below covers is decided and logged when its choice lies inside the roadmap item's \"What success looks like\"."
+**Decided:** `evidence_aggregate` and `inventory_search` are out of scope and recorded in `requirements.md`.
+**Type:** interpretation
+**Why:** The item's criteria name the five search tools. Adding two more would make the scope larger than the item.
+
+## 3. The scope ID of an event is left out whole — scope-id
+
+**Source:** aidlc-requirements, step 3, "Define acceptance criteria"
+**Instruction:** "Each criterion must be: Specific and unambiguous"
+**Decided:** A scope ID that is too long is not cut. It is left out whole with its length, as `scopes.found` already does.
+**Type:** interpretation
+**Why:** The item says "any returned text field", and the scope ID is one. A part of an ID could look like the ID of another customer. The rule exists already in `tools/src/tools.ts`.
+
+## 4. End after the requirements phase — phase-end-turn
+
+**Source:** unattended rule, "Every known stop", `phase-end-turn`
+**Instruction:** "continue into the next phase, unless [...] the launch prompt names one phase: end when it completes"
+**Decided:** The session ends after requirements.
+**Type:** default
+**Why:** The launch prompt asks for the requirements phase only.
