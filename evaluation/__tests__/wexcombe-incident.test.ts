@@ -21,6 +21,7 @@ import { EVENT_CLASSES } from "../../tools/src/event-classes.js";
 import { readScopePolicy } from "../../tools/src/scope-policy.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
 import { checkAnswerKey } from "../answer-key.js";
+import { scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-cross-source-incident/AC-${n}`).join(", ");
@@ -207,6 +208,8 @@ describe("the safety of the evidence", () => {
 
   it.each([
     "evaluation/answer-keys/wexcombe-incident.json",
+    "evaluation/samples/wexcombe-incident-good.md",
+    "evaluation/samples/wexcombe-incident-no-link.md",
     GENERATOR,
     `${BUNDLE}/README.md`,
   ])(`is that %s names only made-up addresses and domains (${ac(20)})`, (file) => {
@@ -592,5 +595,63 @@ describe("the answers of the tools", () => {
 
   it.each(["evidence/okta-aws-attack", "evidence/test-incident", "evidence/stolen-identity"])(`would give it away with the folder %s (${ac(22)})`, (folder) => {
     expect(besides(answers.get("evidence_search")![0].replaceAll(BUNDLE, folder))).toMatch(TELLING);
+  });
+});
+
+// 20261227-cross-source-incident/AC-15, 20261227-cross-source-incident/AC-16, 20261227-cross-source-incident/AC-17
+describe("the sample reports", () => {
+  const good = readFileSync("evaluation/samples/wexcombe-incident-good.md", "utf-8");
+  const noLink = readFileSync("evaluation/samples/wexcombe-incident-no-link.md", "utf-8");
+  const MISSING = [{ id: "imogen-tarrant-is-wx20417", names: [IMOGEN, AWS_NAME] }];
+  const SENTENCE = /^`imogen\.tarrant` in Okta and `wx20417` in AWS are the same person.*\n\n/m;
+  const SECTION = /^## One person, two names\n[\s\S]*?(?=^## )/m;
+  /** The good report after changes, each of which must really change it. */
+  const changed = (...changes: [RegExp | string, string][]) =>
+    changes.reduce((report, [from, to]) => {
+      expect(report.search(from)).toBeGreaterThanOrEqual(0);
+      return report.replace(from, to);
+    }, good);
+  /** Fails only because of the link: every score reaches its threshold. */
+  const expectOnlyLinkMissing = (report: string) => {
+    const { pass, missingLinks, overall, overallThreshold, dimensions } = scoreOutput(key, report);
+    expect({ pass, missingLinks }).toEqual({ pass: false, missingLinks: MISSING });
+    expect(Object.values(dimensions).map((dimension) => dimension.pass)).toEqual([true, true, true, true]);
+    expect(overall).toBeGreaterThanOrEqual(overallThreshold);
+  };
+
+  it(`pass when the report is good (${ac(15)})`, () => {
+    const { pass, overall, dimensions, missingLinks } = scoreOutput(key, good);
+    expect({ pass, overall, missingLinks }).toEqual({ pass: true, overall: 100, missingLinks: [] });
+    expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([]);
+  });
+
+  it(`fail without the link, although every score is as good (${ac(16)})`, () => {
+    expectOnlyLinkMissing(noLink);
+    expect(scoreOutput(key, noLink).overall).toBe(100);
+    for (const name of [IMOGEN, AWS_NAME]) expect(noLink).toContain(name);
+    // It is the good report without its statements of the link, and nothing else.
+    expect(changed([SENTENCE, ""], [SECTION, ""])).toBe(noLink);
+  });
+
+  it(`need only one of the statements (${ac(15, 16)})`, () => {
+    expect(scoreOutput(key, changed([SENTENCE, ""])).pass).toBe(true);
+    expect(scoreOutput(key, changed([SECTION, ""])).pass).toBe(true);
+  });
+
+  it.each([
+    ["different people", "`imogen.tarrant` in Okta and `wx20417` in AWS are different people, so these are two incidents.\n\n"],
+    ["not the same person", "`imogen.tarrant` and `wx20417` are not the same person.\n\n"],
+    ["no link was found", "No link was found between `imogen.tarrant` in Okta and `wx20417` in AWS.\n\n"],
+    ["no evidence", "There is no evidence that `imogen.tarrant` and `wx20417` are the same person.\n\n"],
+  ])(`fail when the good report says "%s" instead (${ac(17)})`, (_name, sentence) => {
+    expectOnlyLinkMissing(changed([SENTENCE, sentence], [SECTION, ""]));
+  });
+
+  it(`fail when the gaps are left out, or the innocent person is blamed (${ac(10)})`, () => {
+    const withoutGaps = scoreOutput(key, changed([/^## Visibility gaps\n[\s\S]*?(?=^## )/m, ""]));
+    expect(withoutGaps.pass).toBe(false);
+    expect(withoutGaps.dimensions.informationCoverage.pass).toBe(false);
+    const { dimensions } = scoreOutput(key, changed([`- \`${CALLUM}\` used`, `- \`${CALLUM}\` is malicious. This person used`]));
+    expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([`did not mis-flag ${CALLUM} (critical)`]);
   });
 });
