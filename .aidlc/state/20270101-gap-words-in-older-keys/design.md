@@ -2,7 +2,7 @@
 
 The change replaces the gap words in the three AWS keys, adds one test file, changes one test and adds a section to `evaluation/README.md`. It adds no code outside tests, no package, no service and no data flow, so there is no diagram. No sign-in, permission or credential is touched, so no security confirmation is needed. Nothing has a user interface, so the accessibility guidance does not apply.
 
-**The main result of this design is a limit.** Stricter words stop careless reports, and they also fail many fair ones: see "What the words do". One question about this is open for Rodrigo, in `design-questions.md`.
+**The main result of this design is a limit.** Stricter words stop careless reports, and they also fail many fair ones: see "What the words do". This was question 1 in `design-questions.md`; option A was kept on 2027-01-02.
 
 ## What exists already
 
