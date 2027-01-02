@@ -1,0 +1,11 @@
+id: manual-test-reads-today-cell
+type: decision
+name: The test of the manual reads the cell for today's evidence
+description: manual-docs.test.ts looks for Okta and OCSF in the row Evidence, column Today, of
+  docs/product/manual.html. Other parts of the page name them too, so a search of the whole page
+  would pass with outdated text.
+confidence: 0.9
+source: .aidlc/state/20270101-okta-in-the-manual/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T12:47:47.209Z
