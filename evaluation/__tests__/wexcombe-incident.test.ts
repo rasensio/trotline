@@ -21,6 +21,7 @@ import { EVENT_CLASSES } from "../../tools/src/event-classes.js";
 import { readScopePolicy } from "../../tools/src/scope-policy.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
 import { checkAnswerKey } from "../answer-key.js";
+import { missingLinks } from "../links.js";
 import { scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
 
@@ -653,5 +654,91 @@ describe("the sample reports", () => {
     expect(withoutGaps.dimensions.informationCoverage.pass).toBe(false);
     const { dimensions } = scoreOutput(key, changed([`- \`${CALLUM}\` used`, `- \`${CALLUM}\` is malicious. This person used`]));
     expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([`did not mis-flag ${CALLUM} (critical)`]);
+  });
+});
+
+// 20261227-cross-source-incident/AC-9, 20261227-cross-source-incident/AC-23, 20261227-cross-source-incident/AC-24
+describe("the documents", () => {
+  const textOf = (file: string) => readFileSync(file, "utf-8").replace(/\s+/g, " ");
+  /** The text below this heading, up to the next one of the same or a higher level. */
+  const section = (file: string, title: string) => {
+    const [, after] = readFileSync(file, "utf-8").split(`\n## ${title}\n`);
+    expect(after, title).toBeDefined();
+    return after.split(/^## /m)[0].replace(/\s+/g, " ");
+  };
+
+  it(`give both scopes of the bundle, and no source to accept (${ac(23)})`, async () => {
+    const row = readFileSync("README.md", "utf-8").split("\n").find((line) => line.startsWith(`| \`${BUNDLE}\` |`))!;
+    const [, , scope, accepted] = row.split("|").map((cell) => cell.trim().replaceAll("`", ""));
+    expect({ scope: scope.replaceAll(" ", ""), accepted }).toEqual({ scope: SCOPES, accepted: "none" });
+    // With these scopes, nothing in the bundle stops the agent.
+    const policy = readScopePolicy(scope);
+    const backend = new LocalBundleBackend(BUNDLE);
+    const found = (await Promise.all(SCOPED_SOURCES.map(async (source) => (await backend.scopes(source)).map((entry) => policy.statusOf(source, entry.scope))))).flat();
+    expect(found).toEqual(["inScope", "inScope"]);
+  });
+
+  it(`name every bundle, and the right number of synthetic ones (${ac(23)})`, () => {
+    const readme = readFileSync("README.md", "utf-8");
+    const bundles = readdirSync("evidence");
+    for (const name of bundles) expect(readme).toContain(`| \`evidence/${name}\` |`);
+    // All but the sample.
+    expect(bundles).toHaveLength(5);
+    expect(readme).toContain("and four synthetic incidents");
+    expect(textOf("docs/ARCHITECTURE.md")).toContain("`wexcombe-incident.test.ts` does so for the fifth");
+  });
+
+  it(`explain the second search, and that similar names are no proof (${ac(9)})`, () => {
+    const text = section("docs/ocsf-okta-mapping.md", "Find the same person in AWS");
+    for (const words of ["a second search is needed", "Search by that `sourceIP`", "creationDate", "Similar names are no proof"]) expect(text).toContain(words);
+    expect(textOf("docs/ocsf-okta-mapping.md")).not.toContain("Search by mail address to find both");
+  });
+
+  it(`lead to the name in AWS, step by step (${ac(8, 9)})`, async () => {
+    const inOkta = await ask("evidence_search", { actor: mail(IMOGEN), since: `${WEDNESDAY}T18:00:00Z`, limit: 1000 });
+    const { sourceIP, eventTime } = inOkta.events.find(({ operation, service }: Event) => operation === "user.authentication.sso" && service === AWS_APP);
+    const { events: after } = await ask("evidence_search", { sourceIP, since: eventTime, limit: 1000 });
+    const [name, ...others] = new Set<string>(after.filter(({ source }: Event) => source === "cloudTrail").map(({ actor }: Event) => shortName(actor)));
+    expect([name, others]).toEqual([AWS_NAME, []]);
+    const { events: whole } = await ask("evidence_search", { actor: name, since: eventTime, until: `${WEDNESDAY}T23:59:59Z`, limit: 1000 });
+    expect(new Set(whole.map((event: Event) => event.sourceIP))).toEqual(new Set([FIRST, SECOND]));
+  });
+
+  it(`record the gap of the product, which is still there (${ac(9)})`, () => {
+    const text = section("evaluation/README.md", "An incident that crosses two sources");
+    for (const words of ["No tool joins the two names", "does not say so"]) expect(text).toContain(words);
+    // When the prompt changes, this passage has to change too.
+    expect(textOf("workflow/system-prompt.md")).toContain("One search by `actor` covers sign-ins, API calls and data access at once");
+  });
+
+  it(`say how a link is required and what the scorer cannot judge about it (${ac(23)})`, () => {
+    expect(section("evaluation/README.md", "Answer-key format")).toContain("`expected.requiredLinks[]`");
+    expect(section("evaluation/README.md", "What the scorer cannot judge")).toContain("The reason for a link.");
+    const rows = readFileSync("evaluation/README.md", "utf-8").split("| Report says | Result |\n|---|---|\n")[1].split("\n\n")[0].split("\n");
+    const told = rows.map((row) => row.split("|").slice(1, 3).map((cell) => cell.trim())).filter(([report]) => report.startsWith('"'));
+    expect(told.length).toBeGreaterThanOrEqual(5);
+    for (const [report, result] of told) expect(missingLinks(report, key.expected.requiredLinks).length, report).toBe(result === "Stated" ? 0 : 1);
+  });
+
+  it(`say how to see that the key came first, and that the incident can be too easy (${ac(24)})`, () => {
+    const text = section("evaluation/README.md", "An incident that crosses two sources");
+    for (const words of ["The answer key was committed before the evidence", "git log --diff-filter=A", "It may be easier than a real incident.", "the same kind of model"]) expect(text).toContain(words);
+  });
+});
+
+// No criterion asks for this: docs/ARCHITECTURE.md says that this file checks it.
+describe("the size of the answers", () => {
+  /** The limit in docs/ARCHITECTURE.md, "Compact results". */
+  const SHOWN = 50_000;
+
+  it.each([undefined, SCOPES, "tenant:example-org,account:999988887777"])("is small enough for an agent host, with the scopes %s", async (scopes) => {
+    await withServer(
+      new LocalBundleBackend(BUNDLE),
+      async (call) => {
+        const calls: [string, object][] = [["list_sources", {}], ["evidence_search", {}], ...["operation", "actor", "sourceIP", "region", "service"].map((mode): [string, object] => ["evidence_aggregate", { mode }])];
+        for (const [tool, args] of calls) expect((await call(tool, { ...args })).length, tool).toBeLessThan(SHOWN);
+      },
+      scopes === undefined ? undefined : readScopePolicy(scopes),
+    );
   });
 });

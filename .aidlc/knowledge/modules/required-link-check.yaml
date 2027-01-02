@@ -1,0 +1,13 @@
+id: required-link-check
+type: module
+name: Required link between two identities
+description: evaluation/links.ts fails a report that does not say in one passage that two names are
+  one person, when the answer key has requiredLinks. Names and link words come from the key. The
+  file itself holds only English words of denial and doubt. No score changes.
+confidence: 0.95
+source: evaluation/links.ts
+author: Rodrigo Asensio
+tags:
+  - evaluation
+  - scorer
+lastVerified: 2027-01-02T01:57:07.979Z

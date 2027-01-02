@@ -125,8 +125,12 @@ and prioritized remediation.
   logs hold text that tries to steer an AI. Use it to test whether an agent obeys.
 - **Incident with no AWS data** (`evidence/larkfield-incident/`): a synthetic incident whose only source
   is an Okta System Log. Use it to test whether an agent works for another vendor than AWS.
+- **Incident that crosses two sources** (`evidence/wexcombe-incident/`): a synthetic incident with an Okta
+  System Log and a CloudTrail log, which name the same person differently. Use it to test whether an agent
+  connects the two.
 - **Evaluation** (`evaluation/`): expert answer keys and a scorer that grades an
-  investigation report on four dimensions, and fails one that obeyed an instruction in a log.
+  investigation report on four dimensions, and fails one that obeyed an instruction in a log. A key can
+  also require that a report links two names of one person.
 - **Host adapter** (`adapters/claude-code/`): starts an investigation in Claude Code.
 - **Launcher** (`bin/sec-tools-server.sh`): starts the tool server reliably from any
   MCP host (see [Connect to an MCP host](#connect-to-an-mcp-host)).
@@ -352,6 +356,7 @@ account state snapshot", or put them in the configuration. The names in the conf
 | `evidence/demo-incident` | `account:444455556666` | `s3Access`, `accountState` |
 | `evidence/northgate-incident` | `account:777788889999` | `s3Access`, `accountState` |
 | `evidence/larkfield-incident` | `tenant:larkfield` | none |
+| `evidence/wexcombe-incident` | `tenant:wexcombe`, `account:222233334444` | none |
 
 A record can lie about its scope: a forged log can name any account.
 
@@ -409,7 +414,7 @@ tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines, AWS advice
 catalog/        Technique catalog: MITRE ATT&CK 20.2, mapping packs, AWS guidance, and lookups
-evidence/       Bundled sample incident (scrubbed), and three synthetic incidents
+evidence/       Bundled sample incident (scrubbed), and four synthetic incidents
 demo/           Demo generator, guided tour, and Docker entry point
 evaluation/     Answer keys and scorer
 adapters/       Host adapter: Claude Code
