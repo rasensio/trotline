@@ -5,12 +5,13 @@ artifacts:
     status: complete
   - name: architecture-diagram.md
     status: not-started
-completed_at: 2027-01-01T19:06:40.187Z
-completed_by: 2fe3451d-9833-4d1d-ac54-bdacaac2e958
+completed_at: 2027-01-02T01:25:05.134Z
+completed_by: d908c715-59c9-4e5f-9cec-6e67f9a03710
 entered_at: 2027-01-01T19:04:24.635Z
 metrics:
-  elapsed_seconds: 136
+  elapsed_seconds: 260
 owner: null
 phase: design
+reopened_at: 2027-01-02T01:23:00.922Z
 skip_reason: null
 status: complete

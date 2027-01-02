@@ -1,8 +1,14 @@
+amended_requirements:
+  amendment: 1
+  at: 2027-01-02T01:23:00.922Z
+  sha256: 1379146be38fbb1020495ba9566b67cba0ec455dff05fa2792ea5a2e1845af5c
+applied_amendments:
+  - 1
 branch: feat/20261229-network-block-for-checks
 claim: null
 created_at: 2027-01-01T19:01:43.107Z
 created_by: rodrigo
-current_phase: deployment
+current_phase: implementation
 name: 20261229-network-block-for-checks
 review_after_testing: true
 scope: standard

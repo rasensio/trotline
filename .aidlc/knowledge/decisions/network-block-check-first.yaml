@@ -3,11 +3,12 @@ type: decision
 name: The network block is checked before the checks run
 description: "AGENTS.md gives one code block for macOS: it tries a connection to an address under
   the sandbox-exec rules, and runs the build and the tests only when the result is EPERM. Any other
-  result stops it. This shows that direct connections are refused, not that nothing gets out: names
-  can still be looked up, and a local program that passes traffic on, such as a proxy, can still be
-  reached."
+  result stops it. The rules refuse direct connections, name lookups and local socket files. They do
+  not show that nothing gets out: a local program that passes traffic on, such as a proxy, can still
+  be reached."
 confidence: 0.9
 source: AGENTS.md
 author: Rodrigo Asensio
 tags: []
-lastVerified: 2027-01-01T19:06:13.176Z
+lastVerified: 2027-01-02T01:24:27.784Z
+metadata: {}
