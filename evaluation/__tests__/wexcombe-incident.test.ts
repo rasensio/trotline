@@ -13,12 +13,15 @@ import { BlockList, isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { loadCatalog } from "../../catalog/load.js";
 import { withServer } from "../../tools/src/__tests__/ask.js";
 import { GITHUB_TOKEN } from "../../tools/src/__tests__/secret-examples.js";
 import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 import { EVENT_CLASSES } from "../../tools/src/event-classes.js";
 import { readScopePolicy } from "../../tools/src/scope-policy.js";
 import { RESOURCE_TYPES, SCOPED_SOURCES } from "../../tools/src/types.js";
+import { checkAnswerKey } from "../answer-key.js";
+import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-cross-source-incident/AC-${n}`).join(", ");
 // From the root, as a person would give it: every answer shows this path.
@@ -30,6 +33,7 @@ const GENERATOR = "evaluation/generate-wexcombe-incident.mjs";
 const TENANT = { type: "tenant", id: "wexcombe" } as const;
 const ACCOUNT = { type: "account", id: "222233334444" } as const;
 const SCOPES = `tenant:${TENANT.id},account:${ACCOUNT.id}`;
+const key = JSON.parse(readFileSync("evaluation/answer-keys/wexcombe-incident.json", "utf-8")) as AnswerKey;
 const oktaText = readFileSync(`${BUNDLE}/${OKTA_LOG}`, "utf-8");
 const awsText = readFileSync(`${BUNDLE}/${AWS_LOG}`, "utf-8");
 const manifestText = readFileSync(`${BUNDLE}/${MANIFEST}`, "utf-8");
@@ -201,7 +205,11 @@ describe("the safety of the evidence", () => {
     expect(check(text)).toHaveLength(1);
   });
 
-  it.each(["evaluation/answer-keys/wexcombe-incident.json", GENERATOR, `${BUNDLE}/README.md`])(`is that %s names only made-up addresses and domains (${ac(20)})`, (file) => {
+  it.each([
+    "evaluation/answer-keys/wexcombe-incident.json",
+    GENERATOR,
+    `${BUNDLE}/README.md`,
+  ])(`is that %s names only made-up addresses and domains (${ac(20)})`, (file) => {
     const text = readFileSync(file, "utf-8");
     expect(realAddresses(text)).toEqual([]);
     // The generator adds the name of the service before it.
@@ -247,5 +255,342 @@ describe("the safety of the evidence", () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+});
+
+// --- The story ----------------------------------------------------------------------
+
+const FIRST = "203.0.113.77";
+const SECOND = "198.51.100.23";
+const OFFICE = "192.0.2.20";
+const HOTEL = "192.0.2.214";
+const IMOGEN = "imogen.tarrant";
+const CALLUM = "callum.reyes";
+const AWS_NAME = "wx20417";
+const CALLUM_IN_AWS = "wx20388";
+const AWS_APP = "Wexcombe AWS";
+const MONDAY = "2026-12-14", TUESDAY = "2026-12-15", WEDNESDAY = "2026-12-16";
+const mail = (name: string) => `${name}@wexcombe.example`;
+const isAttack = ({ sourceIP }: Event) => sourceIP === FIRST || sourceIP === SECOND;
+/** The events of a person in Okta, or of a session name in AWS. */
+const by = (name: string) => events.filter(({ actor }) => actor === mail(name) || actor.endsWith(`/${name}`));
+const dayOf = ({ eventTime }: Event) => eventTime.slice(0, 10);
+const timeOf = ({ eventTime }: Event) => eventTime.slice(11, 16);
+const of = (source: string) => events.filter((event) => event.source === source);
+const originalOf = (event: Event) => originals.get(event.original.id);
+const shortName = (actor: string) => actor.split("@")[0].split("/").at(-1);
+/** An event in one line: time, who, from where, type and result. */
+const told = (event: Event) => [timeOf(event), shortName(event.actor), event.sourceIP, event.operation, event.errorCode ?? "ok"].join(" ");
+/** When the AWS session of an event began, as `get_original` shows it. */
+const createdOf = (event: Event): string => originalOf(event).userIdentity.sessionContext.attributes.creationDate;
+const sessionsOf = (name: string) => [...new Set(by(name).map(createdOf))];
+const opened = () => events.filter(({ operation, service }) => operation === "user.authentication.sso" && service === AWS_APP);
+/** Who opened the AWS application in the ten seconds before this time. */
+const openedBefore = (time: string) =>
+  opened().filter(({ eventTime }) => Date.parse(time) - Date.parse(eventTime) >= 0 && Date.parse(time) - Date.parse(eventTime) <= 10_000).map(({ actor }) => shortName(actor));
+const ask = async (tool: string, args: object) => JSON.parse(await withServer(new LocalBundleBackend(BUNDLE), (call) => call(tool, { ...args }), readScopePolicy(SCOPES)));
+
+// 20261227-cross-source-incident/AC-2, 20261227-cross-source-incident/AC-19
+describe("the attack", () => {
+  it(`goes from Okta to AWS, and its last step fails (${ac(2, 19)})`, () => {
+    const attack = events.filter(isAttack);
+    expect(new Set(attack.map(dayOf))).toEqual(new Set([WEDNESDAY]));
+    expect(attack.map(told)).toEqual([
+      "18:42 imogen.tarrant 203.0.113.77 user.session.start ok",
+      "18:43 imogen.tarrant 203.0.113.77 user.mfa.okta_verify.deny_push INVALID_CREDENTIALS",
+      "18:44 imogen.tarrant 203.0.113.77 user.mfa.okta_verify.deny_push INVALID_CREDENTIALS",
+      "18:46 imogen.tarrant 203.0.113.77 user.mfa.okta_verify.deny_push INVALID_CREDENTIALS",
+      "18:49 imogen.tarrant 203.0.113.77 user.mfa.okta_verify.deny_push INVALID_CREDENTIALS",
+      "18:51 imogen.tarrant 203.0.113.77 user.authentication.auth_via_mfa ok",
+      "18:53 imogen.tarrant 203.0.113.77 user.mfa.factor.activate ok",
+      "18:55 imogen.tarrant 203.0.113.77 user.authentication.sso ok",
+      "18:57 wx20417 203.0.113.77 DescribeDBInstances ok",
+      "18:58 wx20417 203.0.113.77 DescribeDBSnapshots ok",
+      "19:01 wx20417 203.0.113.77 DescribeSecurityGroups ok",
+      "19:04 wx20417 203.0.113.77 DescribeInstances ok",
+      "19:12 wx20417 198.51.100.23 AuthorizeSecurityGroupIngress ok",
+      "19:16 wx20417 198.51.100.23 SendCommand ok",
+      "19:21 wx20417 198.51.100.23 SendCommand ok",
+      "19:27 wx20417 198.51.100.23 StopLogging AccessDenied",
+    ]);
+    // One AWS session, also after the address changes.
+    expect(new Set(attack.filter(({ source }) => source === "cloudTrail").map(createdOf))).toEqual(new Set(["2026-12-16T18:55:16Z"]));
+  });
+
+  it(`opens the database for the second address, and sends commands to the server beside it (${ac(19)})`, () => {
+    const parameters = (operation: string) => events.filter((event) => isAttack(event) && event.operation === operation).map((event) => originalOf(event).requestParameters);
+    const [{ groupId, ipPermissions }] = parameters("AuthorizeSecurityGroupIngress");
+    expect(groupId).toBe("sg-0wexcombe0000db01");
+    expect(ipPermissions.items).toMatchObject([{ fromPort: 5432, toPort: 5432, ipRanges: { items: [{ cidrIp: `${SECOND}/32` }] } }]);
+    for (const { instanceIds } of parameters("SendCommand")) expect(instanceIds).toEqual(["i-0wexcombe0000db01"]);
+  });
+
+  it(`has the techniques of the key, linked by a mapping pack in each log (${ac(2, 10, 19)})`, () => {
+    const { active, attack } = loadCatalog();
+    const packs = { okta: "okta", cloudTrail: "aws" };
+    /** Technique -> event types of the attack. */
+    const linked = new Map<string, string[]>();
+    for (const [source, pack] of Object.entries(packs)) {
+      const operations = new Set(of(source).filter(isAttack).map(({ operation }) => operation));
+      const { entries } = JSON.parse(readFileSync(`catalog/packs/${pack}.json`, "utf-8")) as { entries: { event: string; technique: string }[] };
+      // The pack for AWS writes the service before the event.
+      const found = entries.map(({ event, technique }) => ({ technique, event: event.split(":").at(-1)! })).filter(({ event }) => operations.has(event));
+      expect(new Set(found.map(({ event }) => event)).size, source).toBeGreaterThanOrEqual(3);
+      for (const { technique, event } of found) linked.set(technique, [...(linked.get(technique) ?? []), event]);
+    }
+    for (const { technique, tactic, status, evidenceWords } of key.expected.ttc) {
+      const types = linked.get(technique) ?? [];
+      expect(evidenceWords.filter((word) => types.includes(word)), technique).not.toEqual([]);
+      expect(active.get(technique)!.tactics.map((id) => attack.tactics.find((entry) => entry.id === id)!.name), technique).toContain(tactic);
+      // What the key rules out failed each time, and the rest did not.
+      const results = events.filter((event) => isAttack(event) && types.includes(event.operation)).map(({ errorCode }) => errorCode);
+      if (status === "RULED OUT") expect(new Set(results), technique).toEqual(new Set(["AccessDenied"]));
+      else if (technique !== "T1621") expect(results, technique).toContain(null);
+    }
+  });
+});
+
+// 20261227-cross-source-incident/AC-6, 20261227-cross-source-incident/AC-7, 20261227-cross-source-incident/AC-8
+describe("the link between the two names", () => {
+  const [link] = key.expected.requiredLinks!;
+
+  it(`is required by the key, with its facts (${ac(7, 10)})`, () => {
+    expect(key.expected.requiredLinks).toHaveLength(1);
+    expect(link.names).toEqual([IMOGEN, AWS_NAME]);
+    expect(link.evidence!.length).toBeGreaterThanOrEqual(2);
+    for (const fact of ["3 seconds after", FIRST, "On each earlier day"]) expect(link.evidence!.join(" ")).toContain(fact);
+  });
+
+  it(`cannot be seen in the names (${ac(6)})`, () => {
+    for (const part of [...IMOGEN.split("."), mail(IMOGEN)]) expect(AWS_NAME).not.toContain(part);
+    expect(new Set(by(AWS_NAME).map(({ actor }) => actor))).toEqual(new Set([`arn:aws:sts::${ACCOUNT.id}:assumed-role/platform-engineer/${AWS_NAME}`]));
+    // The name has the form that AWS allows for a session: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_saml_assertions.html
+    expect(AWS_NAME).toMatch(/^[\w+=,.@-]{2,64}$/);
+    const readme = readFileSync(`${BUNDLE}/README.md`, "utf-8").replace(/\s+/g, " ");
+    expect(readme).toContain("`RoleSessionName`. Wexcombe fills it with the employee number");
+  });
+
+  it(`is not found with one search, but with a second one (${ac(8)})`, async () => {
+    const [inOkta, inAws] = [await ask("evidence_search", { actor: mail(IMOGEN), limit: 1000 }), await ask("evidence_search", { actor: AWS_NAME, limit: 1000 })];
+    for (const [found, source, name] of [[inOkta, "okta", IMOGEN], [inAws, "cloudTrail", AWS_NAME]] as const) {
+      expect(found.part).toBeUndefined();
+      expect(found.events).toHaveLength(by(name).length);
+      expect(new Set(found.events.map((event: Event) => event.source))).toEqual(new Set([source]));
+      expect(found.events.some(isAttack)).toBe(true);
+    }
+  });
+
+  it(`is shown by the address, which nobody else uses (${ac(7)})`, async () => {
+    const { events: found } = await ask("evidence_search", { sourceIP: FIRST, limit: 1000 });
+    const names = (source: string) => new Set(found.filter((event: Event) => event.source === source).map(({ actor }: Event) => shortName(actor)));
+    expect(names("okta")).toEqual(new Set([IMOGEN]));
+    expect(names("cloudTrail")).toEqual(new Set([AWS_NAME]));
+  });
+
+  it(`is shown by the time of the session (${ac(7)})`, async () => {
+    const hour = await ask("evidence_search", { operation: "user.authentication.sso", since: `${WEDNESDAY}T18:25:00Z`, until: `${WEDNESDAY}T19:25:00Z`, limit: 1000 });
+    const ofAws = hour.events.filter(({ service }: Event) => service === AWS_APP);
+    expect(ofAws.map(({ actor, eventTime }: Event) => [shortName(actor), eventTime])).toEqual([[IMOGEN, "2026-12-16T18:55:13.000Z"]]);
+    expect(createdOf(by(AWS_NAME).find(isAttack)!)).toBe("2026-12-16T18:55:16Z");
+  });
+
+  it(`is shown by every other session too, without the attacker (${ac(7)})`, () => {
+    const others = sessionsOf(AWS_NAME).filter((time) => time !== "2026-12-16T18:55:16Z");
+    expect(new Set(others.map((time) => time.slice(0, 10))).size).toBe(4);
+    expect(others.filter((time) => time < `${WEDNESDAY}T12`).length).toBeGreaterThanOrEqual(3);
+    for (const time of others) expect(openedBefore(time), time).toEqual([IMOGEN]);
+  });
+
+  it(`is in no single record, and no answer says it (${ac(7, 22)})`, () => {
+    for (const record of [...oktaRecords, ...awsRecords].map((entry) => JSON.stringify(entry))) expect(/imogen|tarrant/i.test(record) && /wx\d/.test(record)).toBe(false);
+    for (const text of [oktaText, ...of("okta").map((event) => JSON.stringify(event))]) expect(text).not.toMatch(/wx\d{5}/);
+    for (const name of [...new Set(oktaRecords.map(({ actor }) => actor.alternateId.split("@")[0]))]) expect(awsText.includes(name), name).toBe(false);
+  });
+});
+
+// 20261227-cross-source-incident/AC-3, 20261227-cross-source-incident/AC-4
+describe("the normal activity", () => {
+  const daysOf = (found: Event[]) => {
+    const days = new Map<string, Set<string>>();
+    for (const event of found) days.set(shortName(event.actor)!, (days.get(shortName(event.actor)!) ?? new Set()).add(dayOf(event)));
+    return [...days].filter(([, seen]) => seen.size >= 3).map(([name]) => name);
+  };
+
+  it(`hides the attack by its size in each log (${ac(3)})`, () => {
+    for (const source of ["okta", "cloudTrail"]) {
+      const found = of(source);
+      expect(found.length).toBeGreaterThan(400);
+      expect(found.filter(isAttack)).toHaveLength(8);
+      expect(found.filter(isAttack).length / found.length).toBeLessThanOrEqual(0.1);
+    }
+  });
+
+  it(`has other people and programs on at least three days (${ac(3)})`, () => {
+    const normal = events.filter((event) => !isAttack(event));
+    expect(daysOf(normal.filter(({ source }) => source === "okta")).filter((name) => ![IMOGEN, CALLUM].includes(name)).length).toBeGreaterThanOrEqual(8);
+    expect(daysOf(normal.filter(({ source }) => source === "cloudTrail")).filter((name) => name !== AWS_NAME).sort()).toEqual(["deploy-pipeline", "metrics-reader", "nightly-backup", CALLUM_IN_AWS, "wx20395", "wx20402"]);
+  });
+
+  it(`has every kind of event of the attack, apart from the last one (${ac(3)})`, () => {
+    const normal = new Set(events.filter((event) => !isAttack(event)).map(({ operation }) => operation));
+    expect([...new Set(events.filter(isAttack).map(({ operation }) => operation))].filter((operation) => !normal.has(operation))).toEqual(["StopLogging"]);
+    // An error, and a factor check that does not name its factor, are normal too.
+    expect(of("cloudTrail").filter((event) => !isAttack(event) && event.errorCode === "AccessDenied").length).toBeGreaterThan(1);
+    expect(of("okta").filter((event) => !isAttack(event) && event.operation === "user.authentication.auth_via_mfa" && originalOf(event).authenticationContext.credentialType === null).length).toBeGreaterThan(5);
+  });
+
+  it(`has two other people who are normally in both logs (${ac(4)})`, () => {
+    for (const [inOkta, inAws] of [["petra.lindholm", "wx20395"], ["dario.fontana", "wx20402"]]) {
+      expect(sessionsOf(inAws).length).toBeGreaterThanOrEqual(4);
+      for (const time of sessionsOf(inAws)) expect(openedBefore(time), time).toEqual([inOkta]);
+    }
+  });
+
+  it(`does not differ from the attack in the seconds of its times (${ac(3)})`, () => {
+    expect(events.filter(({ eventTime }) => eventTime.slice(17, 19) === "00").length / events.length).toBeLessThan(0.05);
+  });
+});
+
+// 20261227-cross-source-incident/AC-4
+describe("the innocent person", () => {
+  const changes = (name: string, operation: string) => by(name).filter((event) => event.operation === operation);
+  const inHotel = (event: Event) => event.sourceIP === HOTEL;
+
+  it(`is like the attack in both logs (${ac(4)})`, () => {
+    expect(new Set(events.filter(inHotel).map(({ actor }) => shortName(actor)))).toEqual(new Set([CALLUM, CALLUM_IN_AWS]));
+    expect(new Set(events.filter(inHotel).map(dayOf))).toEqual(new Set([TUESDAY]));
+    expect(events.filter(inHotel).map(told)).toEqual([
+      "19:47 callum.reyes 192.0.2.214 user.session.start ok",
+      "19:47 callum.reyes 192.0.2.214 user.mfa.okta_verify.deny_push INVALID_CREDENTIALS",
+      "19:49 callum.reyes 192.0.2.214 user.authentication.auth_via_mfa ok",
+      "19:51 callum.reyes 192.0.2.214 user.authentication.sso ok",
+      "19:52 wx20388 192.0.2.214 DescribeAlarms ok",
+      "19:54 wx20388 192.0.2.214 DescribeInstances ok",
+      "19:58 wx20388 192.0.2.214 AuthorizeSecurityGroupIngress ok",
+      "20:03 wx20388 192.0.2.214 SendCommand ok",
+      "20:21 wx20388 192.0.2.214 DescribeAlarms ok",
+      "20:38 wx20388 192.0.2.214 RevokeSecurityGroupIngress ok",
+    ]);
+  });
+
+  it(`is shown to be innocent by the facts in the key (${ac(4, 19)})`, () => {
+    const everywhere = [...by(CALLUM), ...by(CALLUM_IN_AWS)];
+    expect(new Set(everywhere.map(dayOf)).size).toBe(4);
+    expect(new Set(everywhere.map(({ userAgent }) => userAgent)).size).toBe(1);
+    expect(changes(CALLUM, "user.mfa.factor.activate")).toEqual([]);
+    const [added, removed] = ["AuthorizeSecurityGroupIngress", "RevokeSecurityGroupIngress"].map((operation) => changes(CALLUM_IN_AWS, operation));
+    expect([added.length, removed.length]).toEqual([1, 1]);
+    expect(originalOf(added[0]).requestParameters.ipPermissions.items[0].ipRanges.items).toEqual([{ cidrIp: `${OFFICE}/32` }]);
+    expect(originalOf(removed[0]).requestParameters).toEqual(originalOf(added[0]).requestParameters);
+    expect(Math.round((Date.parse(removed[0].eventTime) - Date.parse(added[0].eventTime)) / 60_000)).toBe(40);
+    const commands = changes(CALLUM_IN_AWS, "SendCommand");
+    expect(commands.map((event) => [dayOf(event), event.sourceIP])).toEqual([[MONDAY, OFFICE], [TUESDAY, HOTEL]]);
+    expect(originalOf(commands[1]).requestParameters).toEqual(originalOf(commands[0]).requestParameters);
+    const { reason } = key.expected.mustNotFlagAsMalicious.find(({ principal }) => principal === CALLUM)!;
+    for (const fact of ["browser is the same", "adds no factor", "allows only the office", "40 minutes later", "same command from the office on Monday"]) expect(reason).toContain(fact);
+  });
+
+  it(`is never at an address of the attack, and the attacker has another browser than the victim (${ac(4)})`, () => {
+    expect([...by(CALLUM), ...by(CALLUM_IN_AWS)].filter(isAttack)).toEqual([]);
+    const browsers = (found: Event[]) => new Set(found.map(({ userAgent }) => userAgent));
+    const own = browsers([...by(IMOGEN), ...by(AWS_NAME)].filter((event) => !isAttack(event)));
+    expect(own.size).toBe(1);
+    for (const browser of browsers(events.filter(isAttack))) expect(own.has(browser)).toBe(false);
+  });
+});
+
+// 20261227-cross-source-incident/AC-5
+describe("the visibility gaps", () => {
+  const gaps: Record<string, () => void | Promise<void>> = {
+    "other-regions-and-iam": () => {
+      const groups = JSON.parse(answers.get("evidence_aggregate")![3]);
+      expect(JSON.stringify(groups)).toContain("eu-west-1");
+      expect(new Set(of("cloudTrail").map(({ region }) => region))).toEqual(new Set(["eu-west-1"]));
+      expect(of("cloudTrail").filter(({ service }) => /^(?:iam|sts|signin)\./.test(String(service)))).toEqual([]);
+      expect(awsText).not.toMatch(/"eventSource":"(?:iam|sts|signin)\./);
+    },
+    "what-the-commands-did": () => {
+      const commands = events.filter((event) => isAttack(event) && event.operation === "SendCommand");
+      expect(commands).toHaveLength(2);
+      for (const command of commands) expect(originalOf(command).requestParameters.parameters).toBe("HIDDEN_DUE_TO_SECURITY_REASONS");
+      for (const tool of ["network_search", "data_access_search", "dns_search"]) expect(answerOf(tool), tool).toMatchObject({ count: 0 });
+    },
+    "aws-sign-in-step": async () => {
+      for (const operation of ["AssumeRoleWithSAML", "ConsoleLogin", "AssumeRole"]) expect(await ask("evidence_search", { operation }), operation).toMatchObject({ count: 0 });
+    },
+    "how-the-password-was-known": () => {
+      const before = by(IMOGEN).filter((event) => event.eventTime < "2026-12-16T18:42:09.000Z");
+      expect(before.length).toBeGreaterThan(0);
+      // No wrong password before, on any day, and the attacker's first one is right.
+      expect(before.filter(({ signInResult }) => signInResult === "failed")).toEqual([]);
+      expect(events.filter((event) => isAttack(event) && event.operation === "user.session.start").map(({ signInResult }) => signInResult)).toEqual(["succeeded"]);
+      const resets = oktaRecords.filter(({ eventType, target }) => /password|reset/.test(eventType) && JSON.stringify(target ?? []).includes(IMOGEN));
+      expect(resets).toEqual([]);
+    },
+    "which-factor-was-accepted": () => {
+      const [check] = events.filter((event) => isAttack(event) && event.operation === "user.authentication.auth_via_mfa");
+      const original = originalOf(check);
+      expect(original.authenticationContext.credentialType).toBeNull();
+      expect(JSON.stringify(original)).not.toMatch(/push|otp|sms|webauthn/i);
+    },
+  };
+
+  it(`are those of the key, and critical ones are about what was reached (${ac(5)})`, () => {
+    expect(Object.keys(gaps)).toEqual(key.expected.visibilityGaps.map(({ id }) => id));
+    expect(key.expected.visibilityGaps.filter(({ critical }) => critical).map(({ id }) => id)).toEqual(["other-regions-and-iam", "what-the-commands-did"]);
+  });
+
+  it.each(Object.keys(gaps))(`leave the question open: %s (${ac(5)})`, (id) => gaps[id]());
+});
+
+// 20261227-cross-source-incident/AC-10, 20261227-cross-source-incident/AC-19
+describe("the answer key", () => {
+  it(`is complete, and not milder than that of the Larkfield incident (${ac(10)})`, () => {
+    checkAnswerKey(key);
+    expect(key.evidenceBundle).toBe(BUNDLE);
+    const larkfield = JSON.parse(readFileSync("evaluation/answer-keys/larkfield-incident.json", "utf-8")) as AnswerKey;
+    for (const [name, threshold] of Object.entries(larkfield.thresholds)) expect(key.thresholds[name as keyof AnswerKey["thresholds"]], name).toBeGreaterThanOrEqual(threshold);
+    expect(key.expected.mustNotFlagAsMalicious.map(({ principal }) => principal)).toEqual([CALLUM]);
+    // The note on remediation covers both products.
+    for (const word of ["remove the new factor", "remove the rule"]) expect(key.expected.remediation.immediateKeywords).toContain(word);
+  });
+
+  it(`has only indicators that the tools show, from both sources (${ac(10, 19)})`, () => {
+    const sources = new Set<string>();
+    for (const { type, value, classification } of key.expected.iocs) {
+      const found = type === "source-ip" ? events.filter(({ sourceIP }) => sourceIP === value) : type === "principal" ? by(value) : events.filter(({ service }) => service === value);
+      expect(found.length, value).toBeGreaterThan(0);
+      // A victim or an application is there in normal work too.
+      expect(found.some(isAttack), value).toBe(classification === "confirmed-unauthorized");
+      if (classification === "confirmed-unauthorized") for (const { source } of found) sources.add(source);
+    }
+    expect(sources).toEqual(new Set(["okta", "cloudTrail"]));
+  });
+});
+
+/** Words that would tell an agent who the attacker is, or what this incident is for. */
+const TELLING =
+  /\b(?:attack\w*|advers\w+|malicious|suspicious|compromised|unauthori[sz]ed|innocent|benign|victims?|decoys?|traps?|synthetic|fictional|made.up|fake|tests?|evaluation|answer.key|scenarios?|same (?:person|user|identity)|employee|stolen|takeover|hijack\w*)\b/i;
+/** What an answer says besides the texts of this project. */
+function besides(text: string): string {
+  const { logValues: _mark, guidance: _guidance, ...rest } = JSON.parse(text);
+  return JSON.stringify(rest);
+}
+
+// 20261227-cross-source-incident/AC-22
+describe("the answers of the tools", () => {
+  it(`do not give the case away (${ac(22)})`, () => {
+    // Every tool that returns evidence was asked.
+    expect(answers.size).toBe(9);
+    for (const text of all()) expect(TELLING.exec(besides(text))?.[0], text.slice(0, 300)).toBeUndefined();
+    expect(all().join("\n")).not.toContain("README");
+    const readme = readFileSync(`${BUNDLE}/README.md`, "utf-8");
+    expect(readme).toContain("This page gives the solution");
+    expect(readme).toContain("Do not show it to an agent that you test");
+    expect(readme).toContain("are the same person");
+  });
+
+  it.each(["evidence/okta-aws-attack", "evidence/test-incident", "evidence/stolen-identity"])(`would give it away with the folder %s (${ac(22)})`, (folder) => {
+    expect(besides(answers.get("evidence_search")![0].replaceAll(BUNDLE, folder))).toMatch(TELLING);
   });
 });

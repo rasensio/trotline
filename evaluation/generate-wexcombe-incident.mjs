@@ -155,13 +155,13 @@ function work(from, until, session, count = int(3, 7)) {
 }
 
 /** A working day. Returns the sessions of the morning and of the afternoon, which can be the same. */
-function workday(day, who, { start = at(day, "07:45") + int(0, 75) * MIN, where = who.athome && rnd() < 0.4 ? who.athome : OFFICE } = {}) {
+function workday(day, who, { start = at(day, "07:45") + int(0, 75) * MIN, where = who.athome && rnd() < 0.4 ? who.athome : OFFICE, mistype } = {}) {
   const morning = sessionOf(who, where);
-  signIn(start, morning);
+  signIn(start, morning, { mistype });
   if (rnd() < 0.4) {
     work(start + 3 * MIN, at(day, "11:40"), morning, int(2, 4));
     const afternoon = sessionOf(who, where);
-    signIn(at(day, "12:50") + int(0, 30) * MIN, afternoon);
+    signIn(at(day, "12:50") + int(0, 30) * MIN, afternoon, { mistype });
     work(at(day, "13:25"), at(day, "16:10"), afternoon, int(2, 3));
     return { start, morning, afternoon };
   }
@@ -285,7 +285,9 @@ const visits = {};
 for (const day of Object.keys(DAYS)) {
   for (const [i, who] of [imogen, callum, petra, dario].entries()) {
     // Not two of them in the same minutes.
-    const { start, morning, afternoon } = workday(day, who, { start: at(day, "07:50") + (i * 17 + int(0, 8)) * MIN });
+    // The logs show no wrong password of hers: how the attacker knew it stays open.
+    const mistype = who === imogen ? 0 : undefined;
+    const { start, morning, afternoon } = workday(day, who, { start: at(day, "07:50") + (i * 17 + int(0, 8)) * MIN, mistype });
     const opened = start + int(240, 420) * SEC;
     const caller = openAws(opened, morning);
     look(opened + int(30, 90) * SEC, opened + 150 * MIN, caller, int(7, 12));
