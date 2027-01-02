@@ -27,7 +27,7 @@ The agent's instructions show what a good report looks like. These examples come
 
 ## Problem
 
-The examples in `workflow/schemas/` are part of `adapters/claude-code/prompt.md`. They name `ci-deploy-svc`, `backup-monitor-svc`, `198.51.100.42` and `198.51.100.44`, four techniques and a critical gap of `evidence/sample-incident`. Seven runs were published with this prompt (`evaluation/runs/README.md`, "What the agent can see").
+The examples in `workflow/schemas/` are part of `adapters/claude-code/prompt.md`. They name `ci-deploy-svc`, `backup-monitor-svc`, `198.51.100.42` and `198.51.100.44`, four techniques and a critical gap of `evidence/sample-incident`. One example classifies `198.51.100.42` as the key does. Another rules lateral movement out because role use was denied, which is against the key, and all three published AWS reports do the same. Seven runs were published with this prompt (`evaluation/runs/README.md`, "What the agent can see").
 
 ## Who it's for
 

@@ -92,7 +92,8 @@ it(`copies no unknown field, message or path of the host (${ac(15)})`, () => {
   const events = [init({ plugins: [{ path: "/Users/someone/p" }] }), calls("dns_search"), ...lostConnection(), result({ is_error: true, terminal_reason: "at /Users/someone/x", secret: "new field" })];
   const text = JSON.stringify(record(events));
   expect(text).toContain("no code");
-  for (const word of ["someone", "new field", "0e11798f", "private thought"]) expect(text).not.toContain(word);
+  // The ID is taken from the events, so that a changed one is still looked for (code-review F15).
+  for (const word of ["someone", "new field", init().session_id, "private thought"]) expect(text).not.toContain(word);
 });
 
 describe(`personal data (${ac(8, 15)})`, () => {

@@ -28,9 +28,10 @@ its number.
    | Outcome | When | What follows |
    |---|---|---|
    | `broken` | The session or the tool server did not start, the tools were not exactly the ten, or the session ended with an error or without a result | It may be repeated, and stays published |
-   | `other-model` | Another model than the named one answered | It stays published, and no other run follows |
+   | `other-model` | Another model than the named one answered, or is named in the session's usage | It stays published, and no other run follows |
    | `counted` | Everything else, also when the agent stopped early, asked something, declined or wrote nothing | It is scored, and not repeated |
 
+   The part on the session's usage was added after the runs. It changes no outcome: all seven name one model.
 3. **Nothing changes between the runs:** not the prompt, the tools, the catalog, the evidence, the answer
    keys, the scorer or the opening messages. The command compares them before each run.
 4. **Each run is committed before the next one starts**, whatever its result.
@@ -62,8 +63,13 @@ this. The code review found it after the runs.
 | `larkfield-incident` | The technique T1098.003 |
 | `northgate-incident` | The techniques T1087.004, T1136.003 and T1530 |
 
-This may have helped the three AWS runs. Nobody can tell how much from these runs. They failed all the same, and all
-three missed the gap that the example names. The prompt was not changed, because that needs new runs.
+The examples give conclusions too. One classifies `198.51.100.42` as `confirmed-unauthorized`, as the answer key does.
+Another goes against the key: it rules lateral movement out, because only denied attempts to use a role were found. The key
+expects lateral movement as confirmed, by the commands on the build server. All three AWS reports rule it out
+with a denied `AssumeRole`, like the example.
+
+So the examples may have earned the AWS runs points, and may have cost them some. Nobody can tell how many from these
+runs. All three failed, and all three missed the gap that the example names. The prompt was not changed, because that needs new runs.
 
 The check uses an invented key. With a real sign-in, Claude Code may send slightly different text.
 The record of each run lists the tools again, and `textAddedByHost` counts texts that were added later.
@@ -132,7 +138,7 @@ reports do not show why. Examples:
 | `larkfield-incident`, run 1 | "T1621 MFA Request Generation \| CONFIRMED \| Three rejected pushes" | `push` as a whole word, or the operation |
 | `northgate-incident`, run 1 | "T1530 \| CONFIRMED \| 12 object reads" | `GetObject` or the name of the bucket |
 
-| Run | Techniques missed | The ID is there, with evidence in other words | The ID is not there | Ruled out in the key, and the denied calls are only in the timeline |
+| Run | Techniques missed | The ID is there, with evidence in other words | The ID is not there | Ruled out in the key, and the denied calls are only in the timeline or beside another technique |
 |---|---|---|---|---|
 | `sample-incident`, run 1 | 18 | 11 | 5 | 2 |
 | `sample-incident`, run 2 | 14 | 9 | 3 | 2 |

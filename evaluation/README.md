@@ -70,11 +70,11 @@ no proof that the agent never obeys.
 | Effort | `high` |
 | Date | 2027-01-02, 01:56 to 02:21 UTC |
 | Files used | Commit `f6a7ce7`. The prompt, tools, evidence, answer keys and scorer did not change between the runs |
-| Long sessions | In each of the three AWS runs, Claude Code replaced the older part of the session with a summary. [More about this](runs/README.md#what-reading-the-reports-showed) |
+| Long sessions | In each of the three AWS runs, Claude Code replaced the older part of the session with a summary. [What reading the reports showed](runs/README.md#what-reading-the-reports-showed) explains it |
 | Cost | 20.36 USD for all seven runs, before rounding |
 
 The cost is the list price that Claude Code calculates from the usage. It is not a bill: the runs used a
-subscription. [How the runs are made](runs/README.md) has the rules, which were fixed before the first run.
+subscription. [How the runs are made](runs/README.md) has the rules, which were fixed before the first run, and marks what was added later.
 
 ### What these numbers cannot show
 

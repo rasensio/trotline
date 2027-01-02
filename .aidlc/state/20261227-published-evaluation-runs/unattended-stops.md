@@ -142,7 +142,7 @@ Reading the reports shows two different causes:
 - **Okta:** every point that the program calls missed is in the reports, in other words. But its table of techniques does not name the operations, although the agent's report format asks for them. So the facts are right, and the report does not follow its format.
 - **AWS:** the same, and also a real miss. No report says that object access is logged for some buckets only, and that alone fails them.
 
-The code review found one more thing. The examples in the agent's prompt use accounts, addresses and techniques of this AWS incident, and one example even names the gap that all three reports missed. So the three AWS runs had help, and failed all the same. A later pass on this incident would prove little until the examples are changed.
+The code review found one more thing. The examples in the agent's prompt use accounts, addresses and techniques of this AWS incident, and one example even names the gap that all three reports missed. So the three AWS runs had help, and failed all the same. Another example rules out lateral movement, which the expected answers call confirmed, and all three reports made the same mistake. A later pass on this incident would prove little until the examples are changed.
 
 The options:
 
