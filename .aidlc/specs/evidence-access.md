@@ -91,9 +91,9 @@ The read-only tool `list_sources` takes no argument and returns an entry for eac
 _Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Return compact events
-`evidence_search`, `list_findings`, `dns_search`, `network_search` and `data_access_search` return events without their original record. Each event names the fields of the original that hold a value it does not show, and says how many names it did not list when there are too many. A sign-in event says whether it failed, succeeded or shows no clear result. When a left-out field holds a known kind of secret, the event names the kind. `get_original` returns the whole record. Without `limit`, each of these tools answers in fewer than 50,000 characters for both sample bundles, and `npm test` checks it.
+`evidence_search`, `list_findings`, `dns_search`, `network_search` and `data_access_search` return events without their original record. Each event names the fields of the original that hold a value it does not show, and says how many names it did not list when there are too many. A very long value is shortened to its beginning, and the event names the field and the full length. A scope ID that is too long is left out whole, and its length is given. A value of at most 1,024 characters is never shortened. Filters, order and groups use the whole value. One record with a value of any length cannot make an answer at `limit` 1 reach 50,000 characters. A sign-in event says whether it failed, succeeded or shows no clear result. When a left-out field, or the left-out part of a shortened value, holds a known kind of secret, the event names the kind. `get_original` returns the whole record. Without `limit`, each of these tools answers in fewer than 50,000 characters for both sample bundles, and `npm test` checks it.
 
-_Last changed by 20261227-compact-results, 2026-12-29._
+_Last changed by 20270101-very-long-values, 2027-01-02._
 
 ### Requirement: Say when a result is cut
 When a search returns fewer events than match, the answer gives the number of all matches and a cursor for the next part. Following the cursors returns every match exactly once, in the order of one uncut search. A cursor that is changed, or used with another tool or other filters, is refused. An answer without these signs is whole.

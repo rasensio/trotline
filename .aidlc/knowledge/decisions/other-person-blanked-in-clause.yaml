@@ -1,0 +1,12 @@
+id: other-person-blanked-in-clause
+type: decision
+name: A person named only by a relation does not state a link
+description: "From 20270102-more-ways-to-state-a-link: evaluation/links.ts blanks phrases such as 'a
+  colleague of' or 'someone other than' with the name after them, in one clause. When a name of the
+  link is then gone from that clause, the clause states no link. The whole passage is not used,
+  because a remark in another sentence would then fail a fair report."
+confidence: 0.9
+source: .aidlc/state/20270102-more-ways-to-state-a-link/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T13:44:08.157Z

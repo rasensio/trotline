@@ -252,13 +252,21 @@ they leave out:
   the cursors. The server keeps nothing between calls: a cursor holds a position, and a digest that
   binds it to the tool, the filters and the evidence. The digest has no secret key, because a forged
   cursor could only reach events that the same search returns anyway.
+- **A very long value is shortened.** An event shows a value of up to 1,024 characters whole, and of a
+  longer one only the beginning. The list `shortened` names the field and the full length. A scope ID
+  that is too long is left out whole, because a part of it could look like another ID.
+  `tools/src/shorten.ts` does this when the answer is written, so a new source or field cannot be
+  forgotten, and filters, order and groups use the whole value.
 - **Each event is one line of the answer.** It is still JSON.
 
 `answer-size.test.ts` works out the longest answer that each tool can give without `limit` on the
 three AWS bundles in `evidence/`, and fails at 50,000 characters. For the fourth bundle, which has only an
 Okta System Log, `larkfield-incident.test.ts` checks the answers that the tools give without `limit`, and
 `wexcombe-incident.test.ts` does so for the fifth, which has an Okta System Log and a CloudTrail log.
-Events of another bundle can be longer. Then the agent asks again with a lower `limit`.
+Events of another bundle can be longer. When many are each a little long, the agent asks again with a
+lower `limit`. One value cannot make an answer too long: `long-values.test.ts` puts 200,000
+characters into each field of a record of every source. `get_original` has no such limit, so its
+answer for a very long record can be too long to show.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#what-an-event-leaves-out) gives the exact rules.
 
@@ -273,7 +281,8 @@ A secret is replaced by a marker that names its kind, such as `[hidden: private 
 `hiddenSecrets` counts the places in the answer, by kind. A log can hold the words of a marker, so
 only this count proves that something was hidden. It is left out when nothing was. A secret in a
 field that a compact event leaves out is not in the answer, so `secretsNotShown` in that event names
-its kind.
+its kind. It does the same for the part of a shortened value that is left out. Secrets are found in the
+whole value before it is cut, so no part of one stays readable at the cut.
 
 | Kind | What is recognized |
 |---|---|

@@ -367,6 +367,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `events[].notShown`, `events[].notShownMore` | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `events[].secretsNotShown` | None | None | The known kinds of secret in those fields. Left out when there are none. |
+| `events[].shortened[].field`, `events[].shortened[].length` | None | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 The other classes have the fields above where the next table names them, and the details that the
 tool for their own class returns. A field that a class does not have is left out, and `notProvided`
@@ -388,6 +389,7 @@ does not name it.
 | `events[].end`, `events[].interfaceId`, `events[].dstAddr`, `events[].srcPort`, `events[].dstPort`, `events[].protocol`, `events[].packets`, `events[].bytes`, `events[].action`, `events[].logStatus` | None | None | `end_time`, `device.interface_uid`, `dst_endpoint.ip`, `src_endpoint.port`, `dst_endpoint.port`, `connection_info.protocol_num`, `traffic.packets`, `traffic.bytes`, `action_id`, `status_code` | One path for each field, in this order. As in `network_search`. |
 | `events[].notShown`, `events[].notShownMore` | None | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `events[].secretsNotShown` | None | None | None | The known kinds of secret in those fields. Left out when there are none. |
+| `events[].shortened[].field`, `events[].shortened[].length` | None | None | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## GuardDuty: `list_findings`
 
@@ -430,6 +432,7 @@ does not name it.
 | `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `findings[].notShown`, `findings[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `findings[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `findings[].shortened[].field`, `findings[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## DNS query logs: `dns_search`
 
@@ -468,6 +471,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## VPC Flow Logs: `network_search`
 
@@ -512,6 +516,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## S3 server access logs: `data_access_search`
 
@@ -553,6 +558,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## The original record: `get_original`
 
@@ -894,8 +900,20 @@ record for the `original.id` of an event.
   `notShownMore` counts what is missing.
 - **A name can be written twice** in one object. Only its last value is read, so the field at the top
   level always counts as left out, and `secretsNotShown` covers the whole record.
-- **`secretsNotShown`** names the known kinds of secret in all these fields. `hiddenSecrets` counts
-  only the places in the answer, so it does not count them.
+- **`secretsNotShown`** names the known kinds of secret in all these fields, and in the left-out part
+  of a shortened value. `hiddenSecrets` counts only the places in the answer, so it does not count them.
+- **A value is whole up to 1,024 characters**, as the answer writes it: one character can take up to
+  six there, and a secret takes the length of its marker. A longer text becomes `[shortened] ` and its
+  beginning, together at most 1,024 characters. No character and no marker is cut in two. When the
+  end of the shown part looks like a secret only because it is cut, it is left out too.
+- **A scope ID that is longer** is left out whole. `[not listed: an ID of <n> characters]` stands in its
+  place, and `scopeStatus` still comes from the whole ID. `recipientAccountId` can hold the same text. It is
+  shortened like any other value, so its shown part is not an account ID.
+- **`shortened`** has an entry for each such value, with its `field` and the `length` of the whole value
+  as the event held it. For a scope ID, `field` is `scope.id`. Only this list proves that a value was
+  shortened: a log can hold the same words.
+- **Filters, order and groups use the whole value.** So the shown part is not a value for an exact
+  filter.
 
 ## Cut results
 
@@ -1060,6 +1078,7 @@ These changes are in the five search tools. The other tools answer as before.
 |---|---|---|---|
 | Every event and finding: `raw` | Held the whole original record. | `raw` is gone. `notShown` names the fields that the event leaves out, `notShownMore` counts those it does not list, and `get_original` returns the record. | The original took most of the answer, and the agent could read only a few events at a time. |
 | An event with a known kind of secret in a field that it leaves out | A marker stood in `raw`, and `hiddenSecrets` counted it. | `secretsNotShown` names the kind. `hiddenSecrets` counts only the places in the answer. | A secret in a log is a finding, also when the event does not show it. |
+| A value of more than 1,024 characters in an event | The value was whole. | The event shows its beginning, and `shortened` gives the field and the full length. A scope ID is left out whole. | One odd record could make an answer too long to read, also with `limit` 1. |
 | An event of a sign-in service | Only `raw` said whether the sign-in failed. | `signInResult` is `failed`, `succeeded` or `unclear`. | A failed sign-in can have no `errorCode`. |
 | The text of an answer | Each value was on a line of its own. | Each event is on one line. The values are the same. | Line breaks and blanks took space. |
 | A search that finds more events than `limit` | Nothing said that events were missing. | `part` gives the number of all matches, and a cursor for the next part. | A cut answer looked complete. |
