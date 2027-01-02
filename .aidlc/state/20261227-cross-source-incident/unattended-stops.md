@@ -99,3 +99,19 @@
 **Decided:** completed the implementation phase, committed, and ended the session. The implementation adds no open decision: the one in entry 5 stays open.
 **Type:** default
 **Why:** autopilot starts a fresh agent for the testing phase.
+
+## 13. More words deny a link — more-words-of-denial
+
+**Source:** `requirements.md`, AC-13 and AC-17
+**Instruction:** "IF the good report says instead that the two names are different people, or that no link was found, THEN THE SYSTEM SHALL fail it."
+**Decided:** testing found that "nothing shows", "nobody can say", "yet to confirm" and "refuted" or "disproved" passed. They now count as denials. "Nothing else" and "nobody else" do not.
+**Type:** interpretation
+**Why:** each such sentence says that no link was shown. A fair report can now fail in a few more wordings, and the result names the missing link. To switch, take the words out of `evaluation/links.ts`.
+
+## 14. The session ends after testing — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the testing phase only, commit on this branch, and stop."
+**Decided:** completed the testing phase, moved the instance to review, committed, and ended the session. The open decision in entry 5 stays open.
+**Type:** default
+**Why:** autopilot starts a fresh agent for the review phase.
