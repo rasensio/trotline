@@ -3,11 +3,13 @@ id: item-20270101-outdated-spec-deltas
 title: "Fail the tests when a spec delta is out of date"
 created_at: 2027-01-01
 source: agent
-promoted_to: null
+promoted_to: 20270101-outdated-spec-deltas
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
   - { status: backlog, at: 2027-01-01 }
+  - { status: in-progress, at: 2027-01-02 }
+  - { status: done, at: 2027-01-02 }
 requirements: []
 milestone: none
 run: autopilot

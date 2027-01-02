@@ -73,6 +73,7 @@
 **Decided:** wrote the release plan and no blog post.
 **Type:** interpretation
 **Why:** the skill asks for the files only "where the project writes them". This repository has no blog, and no earlier instance wrote a post.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 10. The session ends at the release boundary — release-boundary
 
