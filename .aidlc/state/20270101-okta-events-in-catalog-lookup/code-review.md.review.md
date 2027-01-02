@@ -14,6 +14,13 @@ clean tree, macOS, Node.js v24.15.0: `npm run build` exit 0, `npx tsc --noEmit` 
 not set, and Linux with Node 22 was not run. The statuses of F2, F3, F4, F6 and F7 were checked against
 `1d6d09f` and stay `resolved`; F10 says how.
 
+Re-review after the fix of F11: blocks F13 to F16. Range: `git diff main...HEAD`, merge base `dad9d9b`, HEAD
+`8c814b3`, read again in full, tests and records included. Check results are those of the brief, all on
+`8c814b3` with a clean tree, macOS, Node.js v24.15.0: `npm run build` exit 0, `npx tsc --noEmit` exit 0,
+`npm test` exit 0 (4844 of 4844 in 122 files), `npm audit` 0 vulnerabilities. No lint or docs check exists,
+`verify.command` is not set, and Linux with Node 22 was not run. The statuses of F2, F3, F4, F6 and F7 were
+checked against `1d6d09f`, and that of F11 against `35b99b0`. All six stay `resolved`; F14 says how.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -116,6 +123,54 @@ not set, and Linux with Node 22 was not run. The statuses of F2, F3, F4, F6 and 
 - **Status:** resolved (35b99b0). No test can show the wording of a document and a comment; the test for F4 fails when the entry is missing.
 
 ## F12: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack installed. The brief for this pass says that `aidlc compliance list` shows none, so there is no check result to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: No findings — security, re-review after the fix of F11 [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** catalog/load.ts:57-67, 107-118; catalog/lookup.ts:112-120; tools/src/tools.ts:610, 617; commit 35b99b0
+- **Issue:** Nothing to report. The whole change was read again at `8c814b3`. The one trust boundary is still the text `event` of `catalog_lookup` and of `npm run catalog:list -- --event`. `lookUpEvent` trims it, lower-cases it and uses it as a key of the `Map` `linksByEvent`; it never becomes a pattern, path, query or command. Every key is made by `keysOf` from a pack entry and the constant `SERVICES`, so the question cannot add one. `35b99b0` changes a paragraph of a document, a comment in a test file and one line of a record, and `8c814b3` only this findings file: neither adds a boundary or code that runs. No file path, subprocess, secret, sign-in, permission, deserialization or dependency is touched. `package.json` and `package-lock.json` are not in `git diff main...HEAD --stat`, and the brief reports `npm audit` with 0 vulnerabilities on `8c814b3`. No secret is in the diff. The missing maximum length of `event` is as F1 says: unchanged from `main`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: The six resolved findings hold, and every hunk since the last pass traces to F11 [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 1d6d09f, 35b99b0 and 8c814b3; whole diff against tasks.md T1 to T4 and the findings
+- **Issue:** What was checked. No test was run for this pass beyond the brief's results; what a test does on older code is judged by reading.
+  - **F2, 1d6d09f.** `catalog/load.ts:66` trims the event before the service is put before it. The test "is found in both forms when its pack writes blanks around it (code-review F2)" expects `["user.session.start", "okta:user.session.start"]`. By reading, the line before the fix gives `okta: user.session.start`, so the test fails there. `loadCatalog` makes every key through `keysOf` (`load.ts:110`).
+  - **F3, 1d6d09f.** `tools/src/tools.ts:610` says "event (recorded event -> techniques)". The AC-2 test expects this text in the description that a client gets, with the message `code-review F3`; the text before the fix does not hold it.
+  - **F4, 1d6d09f.** The test "has a service before it in every pack, in the pack or in SERVICES of catalog/load.ts (code-review F4)" fails, by reading, when `SERVICES` has no entry for `okta`: `keysOf` then returns only the event type, which has no colon. The test is itself the fix, so it passes on the code before it. Its two limits are as F10 says.
+  - **F6, 1d6d09f.** The condition is in `docs/ARCHITECTURE.md:46-48`, the knowledge decision `mapping-packs-registered-in-one-list`, the spec delta of `requirements.md` and the comment of `catalog/packs.ts`. The status says why no test shows it.
+  - **F7, 1d6d09f.** `code-complete.md:28` names `evaluation/reference-results/` and `evaluation/before-*`, and `tasks.md:3` names the changed test title. `git diff --stat main...HEAD` over `evidence`, `catalog/packs`, `evaluation`, both package files, `.aidlc/decisions`, `.aidlc/context`, `.aidlc/guidance` and `.aidlc/specs` shows one file: `evaluation/__tests__/reference-results.test.ts`, one line.
+  - **F11, 35b99b0.** The header of `mapping-packs-source.test.ts` now limits its sentence to a pack "when its events have a service before them, as here" and points to "Adding a pack". `docs/ocsf-okta-mapping.md:333-334` records under "Design faults" that `catalog/load.ts` had to change and why. Both are true of the code: `SERVICES` at `load.ts:61`, and the example pack of that test has events with a service. The status says why no test shows it. `deployment-record.md:58` names the document under "Updated in review", in the same commit. F15 names one record that the commit left.
+
+  Trace: the three hunks of `35b99b0` go to F11, and the message of the commit cites it. `8c814b3` adds only this findings file. The rest of the change is as F5 and F10 say and was read again; no hunk that changes behaviour is untraced.
+
+  Criteria: AC-1 to AC-14 were read against the code and the tests again, and each has its test as `test-results.md` lists. The regular expression of the AC-2 test takes exactly the two examples from the description at `tools.ts:617`.
+
+  Claims checked against the code at HEAD and found true: the four points of "What is released" in the release plan; its step 1 (`main` at `dad9d9b`, the merge base); "Build and test" as the name of the job, and Node.js 22 there (`.github/workflows/ci.yml`); `review_after_testing: true` in `instance.yaml`; "a test fails without it" in `deployment-record.md:32` and `design.md:137`; `catalog/README.md:70`; the code block of `keysOf` in `design.md`; `design.md:55` on `vendor-names.ts`, which reads the events of the links and not the keys, and on `mapping-packs-review.test.ts`. The spec delta differs from `.aidlc/specs/technique-catalog.md` only in the two sentences that it is meant to change. `.aidlc/context/constitution.md` does not exist. The counts of 4,842 tests in `code-complete.md`, `test-results.md` and the checklist are as F10 says: each of its own phase.
+
+  Other files that say what a new pack needs: this agent has no word search over the tree, so the files were found through `git log -S` for `packs.ts`, "one line" and "Nothing else changes", and each was read: `catalog/README.md` in full, `docs/ARCHITECTURE.md`, `docs/ocsf-okta-mapping.md`, `docs/adding-a-source.md`, `README.md`, `catalog/packs.ts`, `catalog/load.ts`, `.aidlc/specs/technique-catalog.md`, both knowledge entries on the catalog and the decision, and the headers of `mapping-packs.test.ts` and `mapping-packs-source.test.ts`. None still says that the line in `packs.ts` is all. A copy in other wording, in a file that names neither, would not have been found this way.
+
+  Not verifiable from the repository, as before: the 1,340 answers compared outside it, and the run of the tests against the old code (`test-results.md`).
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: `code-complete.md` still says that `docs/ocsf-okta-mapping.md` changed in two places [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-okta-events-in-catalog-lookup/code-complete.md:43, "Files read in full (AC-9)"; commit 35b99b0
+- **Issue:** Breaks step 4 of `.aidlc/skills/aidlc-code-review.md`: "A fix that corrects a claim first searches this instance's records under `.aidlc/state/<instance>/` ... for the same claim, and corrects every copy in the same commit." The row for `docs/ocsf-okta-mapping.md` says "Changed, in the two places that the design names". `35b99b0` added a third change to that file, the paragraph under "Design faults", and corrected `deployment-record.md:58` but not this row. At HEAD, `git diff main...HEAD -- docs/ocsf-okta-mapping.md` has three changes. The row beside it shows what the record does in this case: for F6 it got "Changed in review: what a new source needs (code-review F6)". This is the kind of statement that F7 was about. No behaviour and no published document is affected, and `deployment-record.md` is right.
+- **Suggestion:** Add to the row: "Changed in review: the tie to `catalog/load.ts` under 'Design faults' (code-review F11)". Only a record of this instance changes, so no test can show it. Or mark this `accepted-risk`, with the reason that the row is the statement of the implementation phase and `deployment-record.md` names the change made in review.
+- **Status:** resolved (ccb2f6e). No test: only a record of this instance changed.
+
+## F16: No findings — compliance, re-review after the fix of F11 [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** none
