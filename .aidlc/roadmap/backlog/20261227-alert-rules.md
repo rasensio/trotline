@@ -12,7 +12,7 @@ history:
 requirements: [TRG-002, TRG-003, TRG-004]
 milestone: stage-6
 run: autopilot
-priority: 7
+priority: 8
 ---
 # Convert alerts and decide which start an investigation
 
