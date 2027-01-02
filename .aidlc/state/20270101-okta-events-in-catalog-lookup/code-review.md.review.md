@@ -7,6 +7,13 @@ Whole-change review, first pass. Range: `git diff main...HEAD`, merge base `dad9
 Check results are those of the brief, all on `b3047dc`: `npm run build` passed, `npx tsc --noEmit` exit 0,
 `npm test` exit 0 (4842 of 4842 in 122 files), `npm audit` 0 vulnerabilities. Linux and Node 22 were not run.
 
+Re-review, last pass: blocks F9 to F12. Range: `git diff main...HEAD`, merge base `dad9d9b`, HEAD `ab0b2f7`,
+read again in full, tests and records included. Check results are those of the brief, all on `ab0b2f7` with a
+clean tree, macOS, Node.js v24.15.0: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` exit 0
+(4844 of 4844 in 122 files), `npm audit` 0 vulnerabilities. No lint or docs check exists, `verify.command` is
+not set, and Linux with Node 22 was not run. The statuses of F2, F3, F4, F6 and F7 were checked against
+`1d6d09f` and stay `resolved`; F10 says how.
+
 ## F1: No findings — security [info] [open]
 - **Lens:** security
 - **Severity:** info
@@ -68,5 +75,50 @@ Check results are those of the brief, all on `b3047dc`: `npm run build` passed, 
 - **Severity:** info
 - **Section:** none
 - **Issue:** No pack installed. The brief says that `aidlc compliance list` shows none, so there is no check result to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F9: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** catalog/load.ts:64-67; tools/src/tools.ts:610, 617; tools/src/__tests__/okta-pack.test.ts:164-172, 215-217
+- **Issue:** Nothing to report. The whole change was read again at `ab0b2f7`. The trust boundary is still only the text `event` of `catalog_lookup` and of `npm run catalog:list -- --event`: trimmed, lower-cased, and used as a key of the `Map` `linksByEvent`, never as a pattern, path, query or command. The fix commit `1d6d09f` adds no boundary. `keysOf` is now exported, but it takes a pack entry and not the question, and only `loadCatalog` and the tests call it. The added `event.trim()` runs on pack data; an entry whose event is no text made `eventKey` throw at load before the fix too, and the pack tests refuse such an entry before a merge. The changed tool description is a constant text. No file path, subprocess, secret, sign-in, permission, deserialization or dependency is touched: `package.json` and `package-lock.json` are not in `git diff main...HEAD --stat`, and `npm audit` on `ab0b2f7` reports 0 vulnerabilities (exit result in the brief). No secret is in the diff. The missing maximum length of `event` is as F1 says: unchanged from `main`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F10: The five resolved findings hold, and every hunk of the fix commit traces to one of them [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 1d6d09f; whole diff against tasks.md T1 to T4 and the findings F2, F3, F4, F6, F7
+- **Issue:** What was checked, finding by finding.
+  - **F2.** `catalog/load.ts:66` now trims the event before the service is put before it. The test "is found in both forms when its pack writes blanks around it (code-review F2)" expects `["user.session.start", "okta:user.session.start"]` from `keysOf` for `" user.session.start\n"`; the old line gives `okta: user.session.start`. The brief reports that this test failed before the fix. It calls `keysOf` and not the lookup, which is enough, because `loadCatalog` makes every key through `keysOf` (`load.ts:110`).
+  - **F3.** `tools/src/tools.ts:610` says "event (recorded event -> techniques)", and the AC-2 test expects that text in the description a client gets, citing `code-review F3`. The brief reports that it failed before the fix. No file outside `.aidlc/` still holds "recorded API call". `design.md` line 65 and the release plan say the same as the code.
+  - **F4.** The test "has a service before it in every pack, in the pack or in SERVICES of catalog/load.ts (code-review F4)" goes over every link in use of the packs in `PACKS` and fails when no key of a link has a colon. The brief reports that it fails with `SERVICES` emptied. Its limits: it takes any colon in an event for a service, so a later source whose event names hold a colon for another reason passes without an entry; and a link from a Sigma rule is checked only once it is reviewed, which is also when a lookup first uses it. Neither applies to a pack of today.
+  - **F6.** The condition is now in `docs/ARCHITECTURE.md:46-48`, the knowledge decision, the spec delta in `requirements.md` and the comment of `catalog/packs.ts`, all in `1d6d09f`. The line on the status says why no test shows the wording. The four places that the finding names are corrected; F11 names two more that it did not.
+  - **F7.** `code-complete.md` names `evaluation/reference-results/` and `evaluation/before-*`, and `tasks.md` says that the testing phase changed one test title. `git diff main...HEAD --stat` shows one file under `evaluation/`, that test, and none under `evidence/` or `catalog/packs/`. Only records changed, as the status says.
+
+  Trace of `1d6d09f`: `load.ts` and the first new test to F2; `tools.ts` and the added expectation to F3; the second new test, the `export` of `keysOf` that both tests need, and the sentence in step 3 of "Adding a pack" to F4; `ARCHITECTURE.md`, the knowledge decision, `packs.ts` and the spec delta to F6; `code-complete.md` and `tasks.md` to F7; `design.md` and `deployment-record.md` repeat these corrections, as step 4 of the review skill asks. One hunk traces to no finding: the line "Review: kept" under entry 11 of `unattended-stops.md`. It is a record of the run and changes no behaviour. `ab0b2f7` adds only this findings file. The rest of the change is as F5 says, and was read again.
+
+  Claims checked against the code at HEAD and found true: the release plan's four points under "What is released"; "a test fails without it" in `deployment-record.md` and `design.md`; "It also fails when the service of step 2 is missing for a pack in the list" in `catalog/README.md:70`; the code block of `keysOf` in `design.md`. The count 4,844 is 4,842 plus the two new tests. `code-complete.md`, `test-results.md` and the checklist of the release plan still say 4,842: each is the count of its own phase, and the checklist says "when this plan was written" and points to `code-review.md` for the final code. `code-review.md` has to give the count of this pass.
+- **Suggestion:** None.
+- **Status:** open
+
+## F11: Two more files say that a new pack needs only its line in `packs.ts` [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** tools/src/__tests__/mapping-packs-source.test.ts:4-5; docs/ocsf-okta-mapping.md:310-312 ("Design faults")
+- **Issue:** Breaks `.aidlc/guidance/changing-or-removing-a-feature.md`, step 1: "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it." `1d6d09f` corrected the sentence in the four places that F6 names. Two copies are left, and neither file is in "Files that describe the lookup" in `requirements.md`.
+  - The header of `mapping-packs-source.test.ts` says of the line in `packs.ts`: "That line is all that a real pack needs besides its own file." That is true for its example pack, whose events have a service (`app:SignIn`), and no longer for every pack.
+  - `docs/ocsf-okta-mapping.md` says "A new source should need only its own files ... and its registration in `tools/src/types.ts`, `tools/src/backends/sources.ts` and `catalog/packs.ts`", and then lists the other files that had to change for Okta. A source whose events have no service now also needs an entry in `SERVICES` in `catalog/load.ts`, a file that all sources share, and Okta itself was the first to need it. The sentence is a goal and not a promise, so it is not false, but the section exists to record exactly such ties and does not have this one.
+
+  No behaviour is affected, and the test of F4 fails for a person who follows either text. `docs/adding-a-source.md` was read too: it is about registering a source and names no pack, so it repeats nothing.
+- **Suggestion:** In the test header, add "when its events have a service before them", or point to step 2 of "Adding a pack" in `catalog/README.md`. In `docs/ocsf-okta-mapping.md`, add the entry in `SERVICES` to the sentence or to the section, with the reason. Docs and a comment only, so no test can show it. Or mark this `accepted-risk`, with the reason that the test of F4 catches the missing entry.
+- **Status:** resolved (35b99b0). No test can show the wording of a document and a comment; the test for F4 fails when the entry is missing.
+
+## F12: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack installed. The brief for this pass says that `aidlc compliance list` shows none, so there is no check result to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
