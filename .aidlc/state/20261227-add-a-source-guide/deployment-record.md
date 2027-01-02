@@ -22,7 +22,7 @@ Whatever runs this instance does these, not the review session.
 1. Bring the branch up to date with `main`. When this plan was written, `main` was at `de3dad6`, and the branch had it. If `main` has changed how a source is added since then, the guide has to follow.
 2. Open the pull request from `feat/20261227-add-a-source-guide` to `main`.
 3. Wait for "Build and test" on the pull request. It must pass.
-4. **Wait for the trial by a person.** Somebody who did not build the project follows the guide. Entry 5 in `unattended-stops.md` has the steps and says what a pass is. No agent writes the result. Question 1 in `requirements-questions.md` asks whether the merge has to wait for it, and nobody has answered yet.
+4. The merge does not wait for the trial by a person. Rodrigo decided this on 2027-01-02, because nobody is available (question 1 in `requirements-questions.md`). Nobody has done the trial. Entry 5 in `unattended-stops.md` has the steps for later.
 5. Merge.
 6. At the close-out, run `aidlc spec fold 20261227-add-a-source-guide` and commit the result on `main`. It adds one requirement to `event-format`.
 
@@ -50,7 +50,7 @@ There is nothing else to monitor.
 | Linux, Node.js 22 | pass in a container at `2767183`; "Build and test" on the pull request runs it again |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
-| Trial by a person | not done; the pull request waits for it |
+| Trial by a person | not done; the merge does not wait for it (Rodrigo, 2027-01-02) |
 | Deferred tasks | none in `tasks.md` |
 
 ## Docs

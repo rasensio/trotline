@@ -35,14 +35,14 @@
 **Why:** without them the source does not load or `npm test` fails, so nobody could follow the guide to the end, which is what success means in the item. To switch, take them out of AC-1 and retire AC-4.
 **Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
-## 5. A person's trial comes before the merge — person-trial
+## 5. A person's trial comes after the merge — person-trial
 
 **Source:** aidlc-requirements, Exit criteria; `requirements-questions.md`, question 1
 **Instruction:** "When it is something the person must do by hand before the merge, and not a choice, the entry also has a `**Check:** <what to do>. Pass: <what a pass looks like>` line"
-**Decided:** option A: the pull request waits until a person who did not build the project has followed the guide.
+**Decided:** option B, by a person. Rodrigo, 2027-01-02: "#54 there is nobody more than me". The pull request does not wait. **No person has done the trial,** and SRC-005 stays open until somebody does. Claude wrote this down at that answer. Before it, option A was taken unattended.
 **Type:** open-question
-**Why:** the product plan accepts SRC-005 only after this trial, and a pull request that waits can still be merged later. To switch, answer the question with B.
-**Check:** This shows whether someone new to the project can add a log source with the guide alone. Do it once the pull request for `feat/20261227-add-a-source-guide` is open. You need a person who did not build Trotline and can write TypeScript, on a Mac or Linux computer with Git and Node.js 22 or later. Send them these steps. (1) In a terminal, run `cd "$(mktemp -d)" && git clone --branch feat/20261227-add-a-source-guide https://github.com/rasensio/trotline.git && cd trotline && pwd`. If GitHub asks for a sign-in or says that the repository is not found, the person needs access to it first: run `gh auth login`, then the same command with `gh repo clone rasensio/trotline -- --branch feat/20261227-add-a-source-guide` in place of the `git clone` part. (2) Open `docs/adding-a-source.md` in the folder that was printed. (3) Make up a small product with two kinds of event, such as a door lock with "door opened" and "access refused", and add it as a source by following the guide from the start to its last check. You have the project already, so leave out the lines `git clone` and `cd trotline` under "Before you start", and begin with `npm install`. Give your product its own name in place of every placeholder. Step 9 says that a maintainer has to approve the changed stored answers: skip that approval and go on. Use invented data only. Open other files only when the guide sends you there, and ask nobody for help. (4) Write down each place where you were stuck, had to guess or had to look elsewhere. (5) Do not push anything. Send back that list and the last 20 lines that `npm test` printed, without any password or token. If a step fails and the guide does not say what to do, stop there and send the step and its message. Pass: the person reached the end with the guide alone, the events of their product are in an answer of `evidence_search`, and `npm test` passes in their copy
+**Why:** nobody who did not build the project is available. Three agents followed the whole guide, a fourth two corrected steps, and the 19 gaps that they reported are fixed.
+**The trial, for whoever does it later.** It shows whether someone new to the project can add a log source with the guide alone. They can write TypeScript, and have a Mac or Linux computer with Git and Node.js 22 or later. After the merge, use `main` in place of the branch in step 1. (1) In a terminal, run `cd "$(mktemp -d)" && git clone --branch feat/20261227-add-a-source-guide https://github.com/rasensio/trotline.git && cd trotline && pwd`. If GitHub asks for a sign-in or says that the repository is not found, the person needs access to it first: run `gh auth login`, then the same command with `gh repo clone rasensio/trotline -- --branch feat/20261227-add-a-source-guide` in place of the `git clone` part. (2) Open `docs/adding-a-source.md` in the folder that was printed. (3) Make up a small product with two kinds of event, such as a door lock with "door opened" and "access refused", and add it as a source by following the guide from the start to its last check. You have the project already, so leave out the lines `git clone` and `cd trotline` under "Before you start", and begin with `npm install`. Give your product its own name in place of every placeholder. Step 9 says that a maintainer has to approve the changed stored answers: skip that approval and go on. Use invented data only. Open other files only when the guide sends you there, and ask nobody for help. (4) Write down each place where you were stuck, had to guess or had to look elsewhere. (5) Do not push anything. Send back that list and the last 20 lines that `npm test` printed, without any password or token. If a step fails and the guide does not say what to do, stop there and send the step and its message. Pass: the person reached the end with the guide alone, the events of their product are in an answer of `evidence_search`, and `npm test` passes in their copy
 
 ## 6. The session ends after the requirements phase — phase-end-turn
 
@@ -126,6 +126,7 @@
 **Decided:** merged `main` at `de3dad6` into this branch, locally, as entry 9 did. Nothing was merged into `main`. Step 6 of the guide now has an entry for `SERVICES` in `catalog/load.ts`, step 9 names `workflow/README.md`, and the example's test and document have both forms of an event.
 **Type:** interpretation
 **Why:** `20270101-okta-events-in-catalog-lookup` was merged into `main` after testing. It lets `catalog_lookup` find an event with its service before it. The guide said that this does not work, and a test on `main` fails for a source without the new entry. To switch, revert the merge commit and `a7c88f9`; the guide is then wrong after the merge.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 16. A test of the Okta pack was corrected — okta-pack-test
 
@@ -134,6 +135,7 @@
 **Decided:** one test in `tools/src/__tests__/okta-pack.test.ts` now looks only at the events of Okta in an answer, and the test of the guide runs it in its copy (`49f4d4b`).
 **Type:** interpretation
 **Why:** the test came with the merge of entry 15. It failed for every source that links a technique of the Okta pack, as the guide's own example does. The item that the instruction names is finished, so nobody else would correct it. The guide says that no test file has to change, and this keeps it true. What the test says about Okta is the same. To switch, revert `49f4d4b` and name the test in step 9.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 17. No blog post was written — release-blog-post
 
@@ -142,6 +144,7 @@
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 18. The session ends after the review phase — release-boundary
 

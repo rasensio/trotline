@@ -21,4 +21,4 @@
 
 **If you say nothing:** the work is built with A, and the pull request waits for the result of the trial.
 
-[Answer]: A. Before the merge (unattended default)
+[Answer]: B. After the merge. Rodrigo, 2027-01-02: "#54 there is nobody more than me", so the merge does not wait for the trial. It replaces the unattended default, A.

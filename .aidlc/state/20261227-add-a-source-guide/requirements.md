@@ -97,7 +97,7 @@ Explained in `unattended-stops.md`, with how to switch.
 
 ## Open decision
 
-One, in `requirements-questions.md`: whether the person's trial has to pass before the merge. The recommended option was taken without a person, and the pull request waits for the trial.
+One, in `requirements-questions.md`: whether the person's trial has to pass before the merge. Answered on 2027-01-02: it does not have to, because nobody is available.
 
 ## Spec delta
 
