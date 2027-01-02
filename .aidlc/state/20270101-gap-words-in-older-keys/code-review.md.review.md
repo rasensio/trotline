@@ -145,13 +145,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F15: Three records say more about the words than the keys hold [minor] [open]
+## F15: Three records say more about the words than the keys hold [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/gap-words-state-the-lack.yaml, description; design.md:59; unattended-stops.md, entry 17
 - **Issue:** The knowledge entry says each gap word is "never an open 'not' or 'cannot'". `design.md` says of the words without a lack "Each such word was made longer or dropped", and entry 17 says the same. F12 lists words in the keys that stop at "not" or "cannot", and four that have no lack. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is corrected in every file that repeats it, and step 4 of the review skill asks the same of a fix. `deployment-record.md:9` is true as written for its example, "turn on flow logs"; F13 shows advice in other words that still earns gaps.
 - **Suggestion:** After F12 is fixed, read these three sentences against the keys and leave them once they are true. Otherwise say what was done: the words that the review listed.
-- **Status:** open. d5107e8d widened the sentence in .aidlc/knowledge/decisions/gap-words-state-the-lack.yaml to "every key but Larkfield" and, in the same commit, gave the Wexcombe key words that stop at "not", such as "database logs were not" (F19). design.md:59 and entry 17 of unattended-stops.md are true as written
+- **Status:** resolved (b7fc8248). The knowledge entry says that a test checks how each word ends and the rest of the rule by examples only. No test can show it, because it is a text
 
 ## F16: No findings — project rules, second pass [info] [open]
 - **Lens:** project rules
@@ -177,7 +177,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F19: Some gap words still break the rules of "Writing gap words", most of them in the Wexcombe key [minor] [open]
+## F19: Some gap words still break the rules of "Writing gap words", most of them in the Wexcombe key [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-keys/wexcombe-incident.json, `visibilityGaps[].keywords`, all five gaps; evaluation/answer-keys/sample-incident.json, gaps `s3-data-events-partial`, `dns-content-gap`, `bedrock-content` and `logging-stopped`; evaluation/answer-keys/demo-incident.json, gap `transfer-content`
@@ -200,7 +200,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** Either fix or accept by name; neither needs a change of approach.
   - **To fix:** lengthen each word until it has the thing and the lack: "database logs were not supplied", "its arguments are not visible", "source of the password is not known", "what was executed is unknown", "where the password came from is unknown", "logging continuity has not been verified", "content logging had not been set up", "export is restricted to eu-west-1", "cannot assess use of any other region". Drop the words without a subject, or give them one. Add the sentences above to `NAMES_NO_GAP` with `code-review F19`. Check that the sentences of `NAMED` and the good sample reports still earn their gaps, and measure the fair texts again, because some of these words come from round 1 of Wexcombe.
   - **To accept:** mark it `accepted-risk` and say in the knowledge entry and the spec delta that the rule holds for the words the reviews listed, not for every word (F15).
-- **Status:** open
+- **Status:** resolved (b7fc8248). Each word of the finding is longer, tied to its subject or dropped, four sentences are in `NAMES_NO_GAP`, and a test refuses any word of the strict keys that stops at a verb or its denial
 
 ## F20: No findings — fixes of F11 to F13, criteria and trace of hunks, third pass [info] [open]
 - **Lens:** adversarial
