@@ -110,3 +110,11 @@
 **Decided:** completed the phase, committed on this branch and stopped.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 14. The session ends after the testing phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`; aidlc-testing, "Completion"
+**Instruction:** "Complete the testing phase only, commit on this branch, and stop."
+**Decided:** completed the phase, ran the transition to review, committed on this branch and stopped. The review was not started.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
