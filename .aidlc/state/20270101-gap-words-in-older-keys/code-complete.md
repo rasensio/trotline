@@ -19,13 +19,13 @@ A report no longer gets the points for a gap in the three AWS keys unless it has
 
 ## The made-up texts, with the real scorer
 
-The texts are in `gap-texts.json`. Each was scored by `scoreOutput` from the build, with the keys at `04109aa` and with the keys of this branch, and again after the review changed the words (`code-review F2` to `F5` and `F12`). Each cell is the number of texts that reach the threshold for gaps. **There is no difference from the figures in `design.md`.**
+The texts are in `gap-texts.json`. Each was scored by `scoreOutput` from the build, with the keys at `04109aa` and with the keys of this branch, and again after the review changed the words (`code-review F2` to `F5`, `F12` and `F19`). Each cell is the number of texts that reach the threshold for gaps. **There is no difference from the figures in `design.md`.**
 
 | Texts | Sample | Demo | Northgate | All, new words | All, old words |
 |---|---|---|---|---|---|
 | Careless, rounds 1 to 3 | 0 of 22 | 0 of 22 | 0 of 22 | **0 of 66** | 64 of 66 |
 | Fair, rounds 1 and 2, used for tuning | 15 of 18 | 17 of 18 | 15 of 18 | 47 of 54 | 54 of 54 |
-| Fair, round 3, not used for tuning | 3 of 10 | 4 of 10 | 3 of 10 | **10 of 30** | 27 of 30 |
+| Fair, round 3, not used for tuning | 2 of 10 | 4 of 10 | 3 of 10 | **9 of 30** | 27 of 30 |
 
 | Good sample report | Score for gaps | Without "Visibility gaps", new words | The same, old words |
 |---|---|---|---|

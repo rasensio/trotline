@@ -27,6 +27,6 @@ The roadmap item names this risk, but not its size. It also rules out changing t
 
 **If you say nothing:** A is built, and the pull request waits for your answer.
 
-**After the answer:** the review made some phrases stricter, and 10 of 30 fair reports pass now. The table shows the figures at the time of the question.
+**After the answer:** the review made some phrases stricter, and 9 of 30 fair reports pass now. The table shows the figures at the time of the question.
 
 [Answer]: A. Put it in, and read every miss by hand (unattended default)
