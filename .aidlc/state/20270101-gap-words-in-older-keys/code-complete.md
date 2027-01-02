@@ -2,7 +2,7 @@
 
 A report no longer gets the points for a gap in the three AWS keys unless it says what the logs cannot show. A new test scores a report without gaps for every key.
 
-**Still open for Rodrigo:** question 1 in `design-questions.md`. The stricter words also fail many fair reports, as the figures below show. Option A is built.
+**The stricter words also fail many fair reports,** as the figures below show. This was question 1 in `design-questions.md`. Option A is built, and Rodrigo kept it on 2027-01-02 (entry 8 in `unattended-stops.md`).
 
 ## What was built
 

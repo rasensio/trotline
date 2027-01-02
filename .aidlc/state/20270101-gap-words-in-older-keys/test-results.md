@@ -22,7 +22,7 @@ All tests pass. The build passes, and `npm test` runs 127 files and 5,042 tests 
 
 ## Coverage notes
 
-- The figures for careless and fair made-up reports are in `code-complete.md`. They were not measured again. On texts that the words were not tuned on, 11 of 30 fair reports pass: this is the open question 1 in `design-questions.md`, and no test changes it.
+- The figures for careless and fair made-up reports are in `code-complete.md`. They were not measured again. On texts that the words were not tuned on, 11 of 30 fair reports pass: this is question 1 in `design-questions.md`, answered with option A, and no test changes it.
 - The list of resources of each key in `NO_GAP` is written by hand. The test checks that the report has them, not that the list is complete.
 - No test takes input from outside the repository, and no trust boundary changed, so there are no new negative security tests. The time the scorer takes on a hostile report is still tested in `unchanged-scores.test.ts`.
 - No system diagram was drawn for this instance.
