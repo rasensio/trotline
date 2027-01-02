@@ -27,6 +27,16 @@ No finding is critical or major. There are 10 minor findings and 3 info blocks. 
 
 All ten `resolved` findings are confirmed against `91cd741`, and no status changes. For F8 and F9 the proof is the changed assertion in `adding-a-source-guide.test.ts:78` and `:83`. Each fails on the text before the fix, but neither cites its finding. Both findings are minor, so the statuses stay. This pass adds two minor findings (F15, F17) and three info blocks (F14, F16, F18). Nothing is critical or major.
 
+**Last re-review.** Third pass over the whole of `git diff main...HEAD`, with `main` still at `de3dad6` and HEAD at `a5bfdcf` (50 files, 3,255 insertions, 32 deletions). The fixes of the second pass are in `2767183`. After it, only three records under `.aidlc/state/20261227-add-a-source-guide/` changed. Check results from the brief, all at `2767183`:
+
+- **macOS, Node.js 24:** `npm run build` exit 0. `npm test` in three shards, exit 0 each, 124 files, 4,886 tests passed. `npm audit` reports 0 vulnerabilities. `npx tsc --noEmit` exit 0.
+- **Linux, `node:22` container, fresh clone:** install and build exit 0. Three shards exit 0, 4,875 passed and 11 skipped.
+- **The address of F17:** `https://schema.ocsf.io/1.10.0/classes/role_management` answers 200. With the version in the guide changed to 1.9.0, the new test fails.
+- **The commands of the guide in a clone from GitHub:** last run at `91cd741`, see `test-results.md`.
+- **Not run:** there is no lint or docs check, and no receipt. The trial by a person (AC-12) is still open on the pull request.
+
+F15 and F17 are confirmed against `2767183`, and the ten earlier `resolved` findings still hold. No status changes. This pass adds no finding, only four info blocks (F19 to F22). Nothing is critical or major.
+
 ## F1: The text of the guide is run by `npm test`, and its paths are not kept inside the copy [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -218,6 +228,58 @@ All ten `resolved` findings are confirmed against `91cd741`, and no status chang
 - **Status:** resolved (2767183)
 
 ## F18: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack is installed, according to the brief. No control was applied, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: No findings — security, last re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/__tests__/adding-a-source-guide.test.ts:13 and :82-86; docs/adding-a-source.md:118-120; whole diff
+- **Issue:** The hunks of `2767183` were checked against `.aidlc/guidance/secure-defaults.md`, and the whole diff was read again. Nothing new to report.
+  - **The new test touches no trust boundary.** It reads the guide and the constant `OCSF_VERSION`. It starts no program, writes no file and uses no network.
+  - **Its pattern is safe.** `/schema\.ocsf\.io\/(\d[\w.-]*)/g` has one repetition without nesting, and it runs on a file of the repository.
+  - **The changed sentence of the guide is outside every code block,** so `npm test` does not run it.
+  - **Unchanged:** no new subprocess, file path, dependency or secret. The statements of F2 and F14 still hold, and the check of F1 is in place at `source-guide.ts:104-107` with its test.
+- **Suggestion:** None.
+- **Status:** open
+
+## F20: No findings — adversarial, last re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole diff; `git diff 91cd741 2767183`; `git diff 2767183 HEAD`
+- **Issue:** F15 and F17 were checked against `2767183`, the ten earlier fixes against the code as it is now, and the whole change was read again. Nothing new is worth a finding.
+  - **F15 is fixed.** `code-complete.md:87` and `deployment-record.md:59` name what the first review pass changed, and both point to `code-review.md`. Only records change, as its status says.
+  - **F17, link and sentence:** line 119 links "the page of Role Management" to the page of that class. The sentence says that each class has such a page. The text of line 57 is no longer used for a second target.
+  - **F17, version:** the test at `adding-a-source-guide.test.ts:82-86` cites `code-review F17`. It compares each version in an OCSF address of the guide with `OCSF_VERSION`, which is `1.10.0` in `tools/src/ocsf/version.ts:2`. The address of line 57 has no version, and the pattern leaves it out.
+  - **F17, the test can fail.** It fails when the guide has no such address, and the brief confirms that it fails for 1.9.0. It would pass on the guide of `91cd741`, which already had 1.10.0: it covers the missing check, and no test can show a link text. The finding is minor, so the status stays.
+  - **F17, the address:** the brief confirms that it answers 200. The page has the activities 4, 6 and 8 for assigning, which fits "assigning rights to a role", and `tools/src/ocsf/types.ts:279` allows them.
+  - **Hunk trace:** the sentence in the guide and the test trace to F17. The sentences in `code-complete.md` and `deployment-record.md` trace to F15. The other hunks in the records carry the results of the second pass. `a5bfdcf` changes only three records. The earlier hunks trace as F10 and F16 say.
+  - **Counts:** 1925+1473+1488 = 4,886 on macOS; 1923+1472+1480 = 4,875 on Linux, and with the 11 skipped that is 4,886. Both are one more than at `91cd741`, which is the new test. `test-results.md:88-89` and `deployment-record.md:49-50` have these numbers and name `2767183`.
+  - **AC-3:** `test-results.md:92` says that the commands of the guide were last run at `91cd741`, and that only one sentence with its link and one test changed afterwards. The diff confirms this: no command of the guide differs.
+  - **AC-13 and AC-14:** still nothing under `evaluation/`, no package file, and no server code beyond one comment in the diff.
+  - **Seen and not raised:** the list "In the tests" in `code-complete.md:87` does not name the new test for the OCSF version. That sentence points to `code-review.md`, which has F17. The sentence at lines 118-120 of the guide has uneven line breaks since the fix, which changes nothing in the rendered page.
+  - **Not a finding here:** the trial by a person (AC-12) is still not done. It is the open question on the pull request.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — project rules, last re-review [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** docs/adding-a-source.md, all links and headings; tools/src/__tests__/adding-a-source-guide.test.ts:82-86; the records of the instance
+- **Issue:** Checked against the always-read guidance layers, `changing-or-removing-a-feature.md`, `.aidlc/context/style-guide.md` and the decision register. Nothing to report.
+  - **Link texts (`requirements.md`, accessibility):** every link text of the guide was read again. No text is used for two targets. "the website of MITRE ATT&CK" and "The website of ATT&CK" lead to the same site. The three links to the document for Okta have three texts.
+  - **Headings:** in order, and a test checks that. No step depends on a picture or on colour.
+  - **A corrected statement and its copies (`changing-or-removing-a-feature.md`):** the statement that one page "has all of them for each class" was only in the guide. The records, the example's document and the knowledge entries do not repeat it. This file quotes it in F17 as what was found.
+  - **Style guide:** the new test has two-space indentation and camelCase names, like the tests beside it.
+  - **Decision register:** ADR-0001 is not touched, and no package is added. No constitution file exists. The lessons digest has no entries.
+- **Suggestion:** None.
+- **Status:** open
+
+## F22: No findings — compliance, last re-review [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** none

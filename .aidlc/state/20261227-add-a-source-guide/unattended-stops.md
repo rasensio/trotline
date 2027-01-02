@@ -142,3 +142,11 @@
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+
+## 18. The session ends after the review phase — release-boundary
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "Do not push, open a pull request, merge or release"
+**Decided:** completed the review with the release plan written, committed and stopped.
+**Type:** default
+**Why:** this is the planned end of the run. Autopilot owns the pull request and the merge, which waits for entry 5.
