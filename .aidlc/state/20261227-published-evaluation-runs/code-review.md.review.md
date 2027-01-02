@@ -124,3 +124,73 @@ reviewer: aidlc-reviewer
 - **Issue:** The brief says no compliance pack is installed, so there is no control to apply and no compliance file.
 - **Suggestion:** None.
 - **Status:** open
+
+## F13: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** commit 1692fb4; evaluation/record-run.ts, evaluation/runs.ts
+- **Issue:** Re-review of the whole change from the merge base. No vulnerability and no secret found. What I read again:
+  - **`record-run.ts` and `runs.ts` in full.** The boundaries named in F1 are as described there: argument lists without a shell, an allow-list for the incident, the commit pattern, the refusals for the copy and for `--raw`, six environment names passed on, named fields only in the record.
+  - **The fix commit.** Its one change to product code, `runs.ts:158`, adds the keys of `result.modelUsage` to a comparison. A value of another type there makes the run `other-model`, which stops further runs; nothing is published from it that was not published before.
+  - **The new tests.** They read files of the repository only: the prompt, the keys, the two CloudTrail files, the pages and the records.
+  - **F2.** Rule 5 of `evaluation/runs/README.md` now says that addresses are not checked and that nobody confirmed this one. The address is still in three reports, and whether it is a real person's line is still for a person. `deployment-record.md` lists it under "Known after the release"; it is not one of the two questions in the pull request text.
+  - **F3.** `session-events.ts:12` now has the invented value. See F15 for what is left of the old one.
+  - **Dependencies.** None added. `npm audit` on 1692fb4: exit 0, 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: The page says the prompt's examples may have helped, and leaves out that one goes against the key [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/runs/README.md "What the agent can see" and "`sample-incident`, all three runs"; workflow/schemas/technique-coverage.md:47; workflow/schemas/indicator-matrix.md:35; evaluation/runs/sample-incident-1/report.md:146
+- **Issue:** The new text says "This may have helped the three AWS runs." Two things that a reader needs are not in it:
+  - **One example contradicts the key, and the reports follow the example.** The example row is "Lateral Movement | T1021 | RULED OUT | Searched the use of roles of other accounts across regions: only denied attempts, 0 successful". The key expects lateral movement as confirmed (`T1021.007`, `SendCommand`), and the denied `AssumeRole` under Privilege Escalation (`T1078.004`, ruled out, critical). Run 1 writes "Lateral Movement | T1199.A002† | RULED OUT in the CloudTrail window | The only AssumeRole recorded was denied", and its score misses both entries. The page itself says "All three rule lateral movement out". So the example may also have cost points. I read this row in run 1 only; runs 2 and 3 are not checked.
+  - **The examples give verdicts, not only values.** `indicator-matrix.md:35` classifies `198.51.100.42` as `confirmed-unauthorized`, which is the key's classification of a critical indicator. The page lists the address and not that its classification is given.
+
+  The column "Ruled out in the key, and the denied calls are only in the timeline" is also not exact for run 1: the denied `AssumeRole` is in its technique table, under another tactic.
+- **Suggestion:** Add one sentence to "What the agent can see": the example rules lateral movement out with denied role use, the key expects it as confirmed, and the reports rule it out in the same way, so the examples may have cost points as well as earned them. Say that the example also gives the classification of `198.51.100.42`. Check the rows of runs 2 and 3 first. Add both points to `.aidlc/roadmap/inbox/20270101-practice-answers-in-the-prompt.md`. No test: a reader's judgement about three rows.
+- **Status:** resolved (09cd20c) — no test: a reader's judgement. All three reports were checked, and each rules lateral movement out with a denied `AssumeRole`
+
+## F15: A test still looks for the old session ID, which no event has any more [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/__tests__/runs.test.ts:95
+- **Issue:** "copies no unknown field, message or path of the host" expects the record not to contain `0e11798f`. That was the start of the session ID that F3 replaced in `session-events.ts`. No event holds it now, so this part of the test passes whatever `recordOf` copies: a record that copied `session_id` would not fail it. `git diff main...HEAD -G "0e11798f"` matches this file only. The fix for F3 changed the value in one place and did not look for the other.
+- **Suggestion:** Expect the record not to contain `11111111-2222`, or take the value from `init().session_id`.
+- **Status:** resolved (09cd20c) — the test fails when `recordOf` copies the session ID
+
+## F16: Resolved findings, new claims and criteria checked again [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole change; commit 1692fb4
+- **Issue:** Each finding marked `resolved` holds against 1692fb4. What I checked myself:
+  - **F4, the prompt and the keys.** I read the three keys and the four files in `workflow/schemas/`. The examples have `ci-deploy-svc`, `backup-monitor-svc`, `198.51.100.42`, `198.51.100.44`, T1087.004, T1136.003, T1098.003 and T1530, and the row on object-level access, as the page's table says. `git diff -G` over `adapters` and `workflow` finds none of these in the prompt: `svc-a8k2m1x9`, `AKIAEXAMPLE`, `data-lake`, `data-engineer`, `203.0.113.17`, `203.0.113.58`, `203.0.113.61`, `northgate`, `larkfield`. The test cites `code-review F4` and covers indicators and technique IDs in both directions; the gap is named in words and is not tested. The claim is corrected in `deployment-record.md`, `code-complete.md` and entry 17 of `unattended-stops.md`, and the item is filed.
+  - **F7, CloudTrail by key.** Counted by hand in both files: `ci-deploy-svc` from `198.51.100.42` has 65 management and 10 data events, 75 together; 72 with `AKIAEXAMPLE0XEHO7VH5` and 3 with temporary keys (`cloudtrail-mgmt.jsonl:80`, `cloudtrail-data.jsonl:26` and `:32`). `AKIAEXAMPLE05DK4QGOZ` is in neither file. In `evidence/` it is in `findings.json` only. The test cites `code-review F7`.
+  - **F5, F6.** The row and its link are on the main page. `runs.ts:158` reads the keys of `modelUsage`, and both tests cite their finding.
+  - **F2, F3, F8, F9, F11.** The text or value is changed as the status says, and each status says in one line why no test can show it. For F9, the commit times (20:56:10 and 20:56:28 local) and the first start (01:56:29.961 UTC) fit the times in `code-complete.md`; the session's log is not in the repository.
+  - **Tests fail without the fix.** The brief: with the three files put back, 8 of the new tests failed. The suite grew from 5,099 to 5,107 tests.
+  - **Check results on 1692fb4.** `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm test` in two shards both exit 0 with 5,107 of 5,107, `npm audit` exit 0.
+  - **Hunks of the fix.** Each traces to one of F2 to F11. The two files in `.aidlc/roadmap/inbox/` are follow-up records and change no behaviour.
+  - **AC-4.** Its first sentence, "The agent cannot see the solution", is still not met for the AWS incident. That cannot be repaired here without a changed prompt (AC-20) and new runs (AC-7). It is published, and it is part of the open question in entry 17.
+
+  Not checked: "nine GuardDuty findings" in `evaluation/runs/README.md`, which no test covers; I read only the start of `findings.json`. "All three reports say so" about the access keys: I saw both keys in run 1 only. `record-run.test.ts` and `design.md` were not read again; 1692fb4 does not change them. Of the seven reports I read the second half of `sample-incident-1` and of `northgate-incident-1`, as data.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: The outcome rule changed after the runs, and the page that states it did not [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** evaluation/runs/README.md lines 4-5 and rule 2; evaluation/README.md:77; .aidlc/knowledge/decisions/run-outcome-by-fixed-rule.yaml; evaluation/runs.ts:158
+- **Issue:** The fix for F6 made a run `other-model` when its usage names another model, also when that model wrote no message. Rule 2 still says "Another model than the named one answered". The page says "The rules on this page were committed before the first run", and the main page "the rules, which were fixed before the first run". Rule 5 marks its own later change ("This paragraph was added after the runs"); rule 2 does not. The knowledge entry on the outcome rule does not name the usage either: `git diff main...HEAD -G "modelUsage"` over the pages, the knowledge entries and `unattended-stops.md` matches `design.md` only. No published outcome changes, because each record has one model. The rule broken is `.aidlc/guidance/changing-or-removing-a-feature.md`, section 1: "When a statement about a feature is corrected, also after a review finding, look for every other file that repeats it."
+
+  Also: the new link in "How they were run" reads "More about this". `design.md` asks that links name their target, as F11 cites.
+- **Suggestion:** In rule 2 write "Another model than the named one answered, or is named in the session's usage", and add that this half was added after the runs and changes no outcome. Bring the knowledge entry in line. Name the link's target, for example "What reading the reports showed". No test: wording only.
+- **Status:** resolved (09cd20c) — no test: wording only
+
+## F18: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** whole change
+- **Issue:** The brief says no compliance pack is installed, so there is no control to apply and no compliance file.
+- **Suggestion:** None.
+- **Status:** open
