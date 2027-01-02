@@ -256,7 +256,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F24: Some gap words still stop at a denial or a verb that the ending test does not list [minor] [open]
+## F24: Some gap words still stop at a denial or a verb that the ending test does not list [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-keys/sample-incident.json, demo-incident.json, northgate-incident.json and wexcombe-incident.json, `visibilityGaps[].keywords`; evaluation/__tests__/gap-words.test.ts, "cannot be a word that stops at a verb or at its denial"
@@ -272,7 +272,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** Either fix or accept by name.
   - **To fix:** lengthen each word: "flow logging was never enabled", "content logging was never turned on", "are not being logged", "are not being recorded", "trail status for the full window remains unconfirmed", "login in between isn't recorded". Add "never", "being", "isn't", "aren't", "wasn't" and "weren't" to the pattern of the test, and the sentences above to `NAMES_NO_GAP` with `code-review F24`. Check that `NAMED` and the good sample reports still earn their gaps, and measure the fair texts again.
   - **To accept:** mark it `accepted-risk`, and correct the sentences that F26 names so that they claim only what the test checks.
-- **Status:** open
+- **Status:** resolved (af6f8787). Each word is longer, also "continuity remains un", which fits "uninterrupted". Four sentences are in `NAMES_NO_GAP`, and the test refuses the new endings too
 
 ## F25: No findings — fixes of F15 and F19, criteria and trace of hunks, fourth pass [info] [open]
 - **Lens:** adversarial
@@ -296,13 +296,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F26: Four texts say that a test refuses any word that stops at a verb or its denial, and the test checks 13 endings [minor] [open]
+## F26: Four texts say that a test refuses any word that stops at a verb or its denial, and the test checks 13 endings [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20270101-gap-words-in-older-keys/requirements.md:94, spec delta; evaluation/README.md, "Writing gap words", "No gap word of these keys may stop at a verb or its denial"; design.md:59; code-review.md.review.md, status of F19
 - **Issue:** The spec delta says "In those keys no such word stops at a verb or its denial, such as 'is' or 'not', which a test checks". The README and `design.md` say the same. The test checks a fixed list: "not", "cannot", and forms of "be", "have" and "do". F24 lists words in the keys that stop at "never", "being", "remains" and "isn't". Words such as "only some buckets log" and "flow logs do not cover" stop at a verb on purpose and are right. So the sentence is untrue both ways. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is true in every file that repeats it, and step 6 of the release plan folds the spec delta into `.aidlc/specs/evaluation.md`, where it stays. The knowledge entry is worded with more care: "A test checks how each word ends".
 - **Suggestion:** Say what the test does, in all four places: no gap word of these keys ends in "not", "cannot" or a form of "be", "have" or "do". If F24 is fixed by widening the pattern, name the wider list instead. No test can show it, because it is a text.
-- **Status:** open
+- **Status:** resolved (af6f8787). The spec delta, the README and `design.md` name the endings that the test checks. No test can show it, because it is a text
 
 ## F27: No findings — project rules, fourth pass [info] [open]
 - **Lens:** project rules
