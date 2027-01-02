@@ -49,7 +49,7 @@ Whatever runs this instance does these, not the review session.
 - **No agent was run on it.** That is the item `20261227-published-evaluation-runs`.
 - **No real connection of Okta to AWS was compared with the evidence.** It follows public documentation.
 - **The most direct way to say the link can fail.** The key has "`wx20417` is `imogen.tarrant`", but not "`imogen.tarrant` is `wx20417`" (code-review F4). The person who reads the key decides whether to add it.
-- **The scorer matches words, not reasoning.** A fair report can state the link in words that the key does not have, and then fails. A report can also deny the link in words that the scorer does not know, and then passes. `evaluation/README.md` tells people to read the report in both cases.
+- **The scorer matches words, not reasoning.** A fair report can state the link in words that the key does not have, and then fails. A report can also deny or doubt the link in words that the scorer does not know, and then passes. `evaluation/README.md` tells people to read the report in both cases.
 - **The agent's prompt still says that one search by `actor` covers sign-ins and API calls.** That is true only when both logs use the same name. The prompt was not to change here.
 
 ## Rollback
@@ -68,7 +68,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS | pass, 5,263 tests in 128 files, on `c172251`; see `code-review.md` for the final code |
+| Build and tests, macOS | pass, 5,280 tests in 128 files, on `dd799f4`; see `code-review.md` for the final code |
 | Build and tests, Linux | not run; "Build and test" on the pull request runs them |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
