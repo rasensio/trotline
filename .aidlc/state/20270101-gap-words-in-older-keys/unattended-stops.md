@@ -166,6 +166,7 @@
 **Decided:** some gap words still fit a sentence about something else, such as "versioning is not enabled on all buckets", and stay (F30). A sentence in the README about how gap words end is a little stricter than the test (F33).
 **Type:** interpretation
 **Why:** five review passes each found more phrases of this kind, and each correction fails more fair reports. No careless text passes, and the README tells how to add a phrase that is earned wrongly. To switch, fix the words that F30 lists and add its sentences to `NAMES_NO_GAP`.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 21. The session ends after the review phase — release-boundary
 
