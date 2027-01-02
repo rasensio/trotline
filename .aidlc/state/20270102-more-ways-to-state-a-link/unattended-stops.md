@@ -42,3 +42,20 @@
 **Decided:** ended the session after the requirements phase.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only. Autopilot starts a new agent for the design.
+
+## 6. The scorer leaves out people who are named by a relation — relation-in-clause
+
+**Source:** `requirements.md`, AC-5; entry 4
+**Instruction:** "IF a sentence says a link word about another person, named only by their relation to one of the two names, THEN THE SYSTEM SHALL count the link as missing."
+**Decided:** a small change in `evaluation/links.ts`, for every link word and not only for those that begin with a name. It reads one clause at a time and knows a fixed list of relations.
+**Type:** interpretation
+**Why:** the criterion speaks of any link word, and "A colleague of `imogen.tarrant` and `wx20417` are the same person" counts today. One cost: "The manager of `imogen.tarrant` confirmed that she and `wx20417` are the same person" counts today and will be missing, when the report states the link nowhere else. The README will say so. To switch, apply the check only to link words that begin with a name.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 7. The phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the design phase.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only. Autopilot starts a new agent for the implementation.
