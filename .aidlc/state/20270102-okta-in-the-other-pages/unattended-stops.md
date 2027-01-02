@@ -91,3 +91,11 @@
 **Type:** interpretation
 **Why:** the requirements name these places as staying, or the design changes no product code, so changing them would grow the agreed scope. `deployment-record.md`, "Known after the release", lists them. To switch, capture a roadmap item from that list.
 **Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 12. The session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** wrote the release plan, completed the review, committed and ended the session. There are no blog post files, because this project does not write them.
+**Type:** default
+**Why:** review follows testing here, so it is the release phase. Whatever runs this instance opens the pull request, and merges only after a person has answered entry 2.
