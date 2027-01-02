@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-The agent investigates security incidents using evidence, a six-phase method and a human reviewer. At the baseline of this plan (commit `82ba21a`), it can only do that for AWS. Today it also reads exports of the Okta System Log. This project makes it work with any security log source by replacing AWS-shaped data with open industry standards. AWS stays supported, as one source among several.
+The agent investigates security incidents using evidence, a six-phase method and a human reviewer. At the baseline of this plan (commit `82ba21a`), it can only do that for AWS. Since 2027-01-01 it also reads exports of the Okta System Log. This project makes it work with any security log source by replacing AWS-shaped data with open industry standards. AWS stays supported, as one source among several.
 
 Later stages let an investigation start without a person: first from an existing alert (Stage 6), then from a continuous stream of events (Stage 7). The result is a finding sent to the team, clearly marked as not yet reviewed by a person.
 
@@ -24,7 +24,7 @@ The standards:
 
 ## 2. Problem
 
-Security teams rarely have incidents confined to one vendor. A stolen identity is used at the identity provider first, then in a cloud account, then on a machine. At the baseline, which this section describes, the agent can only see the AWS part. Today it also reads exports of the Okta System Log.
+Security teams rarely have incidents confined to one vendor. A stolen identity is used at the identity provider first, then in a cloud account, then on a machine. At the baseline, which this section describes, the agent can only see the AWS part. Since 2027-01-01 it also reads exports of the Okta System Log.
 
 The investigation method is not the obstacle: it is mostly vendor-neutral already, and the tools call an `EvidenceBackend` interface rather than AWS directly. AWS is built into these places instead:
 

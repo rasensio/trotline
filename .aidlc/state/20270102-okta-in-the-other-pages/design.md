@@ -31,7 +31,8 @@ Each text below is the one to write. Line breaks follow the file.
 | Introduction, second paragraph | "It reads log files that you exported and does not connect to the systems they come from." | AC-1, AC-4 |
 | "Works from exported logs" | "Investigate the bundled sample incident, or point the agent at a folder of your own exported logs, such as AWS logs or an Okta System Log. Neither needs access to an AWS account or an Okta tenant." | AC-1, AC-4 |
 | Table of files, row `cloudtrail-mgmt.jsonl`, "Required" | "**Yes**, but only in a folder without a `bundle-manifest.json`" | AC-6 |
-| Text below the table | "Only `cloudtrail-mgmt.jsonl` is required" becomes "Only `cloudtrail-mgmt.jsonl` is required, and only in a folder without a `bundle-manifest.json`" | AC-6 |
+| Text below the table | "Only `cloudtrail-mgmt.jsonl` is required" becomes "Only `cloudtrail-mgmt.jsonl` is required, and only in a folder without a `bundle-manifest.json`", and the text says that `start.sh` refuses such a folder without the file, while the tool server starts and reports CloudTrail as absent (code-review F2) | AC-6 |
+| "Safety", "Local files only" | "so it has no path into the systems that the logs come from" (code-review F6) | AC-1 |
 | End of the paragraph "Other file names, several files for one source" | "The rules for Okta follow its public documentation. No real export was tried yet, so a real one can differ: see [how Okta log fields map to OCSF, an open format for security events](./docs/ocsf-okta-mapping.md)." | AC-4 |
 
 ### The other descriptions
@@ -40,6 +41,7 @@ Each text below is the one to write. Line breaks follow the file.
 |---|---|---|
 | `package.json`, `description` | "Agentic AI for security investigation: six-phase, analyst-in-the-loop triage with TTC/MITRE ATT&CK mapping over exported logs, such as AWS logs and the Okta System Log" | AC-2, AC-4 |
 | `adapters/claude-code/README.md`, first sentence | "Run Incident Response Agent's investigation of exported security logs in [Claude Code](https://code.claude.com/docs/en/overview)." | AC-2, AC-4 |
+| `adapters/claude-code/README.md`, safety list | "**No access to the systems that the logs come from.**" (code-review F6) | AC-2 |
 | `AGENTS.md`, description of the project | "The project is an incident response agent for exported security logs: a read-only MCP tool server, …" | AC-2, AC-4 |
 | `docs/product/architecture.html`, introduction | "Today it works with exported logs, such as AWS logs and the Okta System Log." The sentences around it stay | AC-3, AC-4 |
 | `docs/product/architecture.html`, heading of "Today" | "Today: one analyst, ten tools, exported files" | AC-3 |
@@ -48,8 +50,8 @@ Each text below is the one to write. Line breaks follow the file.
 
 | Place | New text | Criterion |
 |---|---|---|
-| Section 1, "Today it can only do that for AWS." | "At the baseline of this plan (commit `82ba21a`), it can only do that for AWS. Today it also reads exports of the Okta System Log." | AC-5 |
-| Section 2, "This agent can only see the AWS part." | "At the baseline, which this section describes, the agent can only see the AWS part. Today it also reads exports of the Okta System Log." | AC-5 |
+| Section 1, "Today it can only do that for AWS." | "At the baseline of this plan (commit `82ba21a`), it can only do that for AWS. Since 2027-01-01 it also reads exports of the Okta System Log." | AC-5 |
+| Section 2, "This agent can only see the AWS part." | "At the baseline, which this section describes, the agent can only see the AWS part. Since 2027-01-01 it also reads exports of the Okta System Log." | AC-5 |
 | SRC-001 | "Support a non-AWS identity provider from exported files: the Okta System Log (decision D-2)." | AC-10 |
 | D-2, "Proposed" | "**Decided:** Okta System Log. Published examples of Okta-to-OCSF mapping exist. The alternative was Microsoft Entra ID" | AC-10 |
 | D-4, "Proposed" | "**Decided:** no. The project is at 0.1.0, and duplicates confuse the model" | AC-10 |

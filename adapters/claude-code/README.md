@@ -85,7 +85,7 @@ For a starting report on the bundled sample, see the scenario description in
 - **No approval prompts.** `start.sh` approves the ten `sec_tools` tools by name, because all
   ten are read-only. Claude Code asks you before it uses any tool that is not on that list,
   unless your own Claude Code settings allow it.
-- **No access to AWS.** The tool server reads only the files in the folder you give it,
+- **No access to the systems that the logs come from.** The tool server reads only the files in the folder you give it,
   makes no network calls and takes no credentials. Tool results still go to Claude Code's
   model provider.
 

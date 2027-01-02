@@ -199,9 +199,10 @@ example of the format):
 
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
 shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required, and only in a
-folder without a `bundle-manifest.json`. For any source you leave out, the tools return
-no records rather than an error, and the agent treats that as a visibility gap. Compare
-any file against
+folder without a `bundle-manifest.json`: `start.sh` of the Claude Code adapter refuses such
+a folder when the file is missing. The tool server itself starts, and reports CloudTrail as
+absent. For any source you leave out, the tools return no records rather than an error, and
+the agent treats that as a visibility gap. Compare any file against
 [evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
 
 **Other file names, several files for one source, events in OCSF, or an Okta System Log?** Put a `bundle-manifest.json` in
@@ -458,7 +459,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 ## Safety
 
 - **Local files only.** The tool server reads only the files in the folder you give it,
-  makes no network calls and takes no credentials, so it has no path into an AWS account.
+  makes no network calls and takes no credentials, so it has no path into the
+  systems that the logs come from.
 - **Only reading.** Every tool is marked as read-only. `npm test` fails when one is not, when the
   server's code imports an operation that is not on a list of read operations or uses a known way
   around that list, or when calling every tool changes the evidence folder. The check of the code does
