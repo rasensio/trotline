@@ -22,6 +22,8 @@ const LINK: RequiredLink = {
   names: ["mira.voss", "qh3071"],
   linkWords: ["same person", "one person", "one and the same", "qh3071 is mira.voss", "session of mira.voss"],
 };
+/** The same, with link words that other phrases hold too. */
+const WIDE: RequiredLink = { ...LINK, linkWords: [...LINK.linkWords, "same user", "same identity", "one identity"] };
 const isMissing = (report: string, link = LINK) => missingLinks(report, [link]).length === 1;
 
 describe("a report that states the link", () => {
@@ -48,6 +50,13 @@ describe("a report that states the link", () => {
     "mira.voss and qh3071 are the same person, which ruled out a second attacker.",
     "The account of mira.voss was used first.\nThe session qh3071 began 3 seconds later, so both are\nthe same person.",
     "Is qh3071 someone else? No. mira.voss and qh3071 are the same person.",
+    // code-review F2: words that deny or doubt something else.
+    "We ruled out a second attacker, so mira.voss and qh3071 are the same person.",
+    "Four pushes were rejected, and mira.voss and qh3071 are the same person.",
+    "The suspected attacker used both names: mira.voss and qh3071 are the same person.",
+    "The names do not match; however, mira.voss and qh3071 are the same person.",
+    "The names do not match, however, mira.voss and qh3071 are the same person.",
+    "The address is not known, though mira.voss and qh3071 are the same person.",
   ])(`passes: %s (${ac(13)})`, (report) => {
     expect(isMissing(report)).toBe(false);
   });
@@ -88,6 +97,15 @@ describe("a report that does not state the link", () => {
     "mira.voss and qh3071 are the same person - this was disproved.",
     "mira.voss and qh3071: same person (ruled out)",
     "| mira.voss and qh3071 are the same person | disproven |",
+    // code-review F2
+    "mira.voss and qh3071 are not, however, the same person.",
+    "mira.voss and qh3071 aren't, though, the same person.",
+    "It is not true, though, that mira.voss and qh3071 are the same person.",
+    "We ruled out that mira.voss and qh3071 are the same person.",
+    "It is wrong that mira.voss and qh3071 are the same person.",
+    "It is wrong to say that mira.voss and qh3071 are the same person.",
+    "We reject the idea that mira.voss and qh3071 are the same person.",
+    "The idea that mira.voss and qh3071 are the same person was rejected.",
   ])(`fails when it is denied: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
   });
@@ -109,8 +127,40 @@ describe("a report that does not state the link", () => {
     "| mira.voss | qh3071 | same person | unclear |",
     "Are mira.voss and qh3071 the same person?",
     "| Are mira.voss and qh3071 the same person? | open |",
+    // code-review F2
+    "We suspect that mira.voss and qh3071 are the same person.",
+    "We suspect mira.voss and qh3071 are the same person.",
+    "We assume that mira.voss and qh3071 are the same person.",
+    "It seems that mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are presumably the same person.",
+    "mira.voss and qh3071 are apparently the same person.",
+    "mira.voss and qh3071 are supposedly the same person.",
   ])(`fails when it is doubted or asked: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
+  });
+});
+
+// code-review F3
+describe("link words that are a part of another phrase", () => {
+  it.each([
+    "mira.voss and qh3071 have the same user agent.",
+    "mira.voss and qh3071 have the same user name pattern.",
+    "mira.voss and qh3071 come from the same identity provider.",
+    "mira.voss and qh3071 sign in through one identity provider.",
+    "More than one person used mira.voss and qh3071.",
+    "qh3071 is mira.voss's colleague.",
+    "qh3071 is mira.voss’s direct manager.",
+  ])(`do not state it: %s (${ac(13)})`, (report) => {
+    expect(isMissing(report, WIDE)).toBe(true);
+  });
+
+  it.each([
+    "mira.voss and qh3071 are the same user.",
+    "mira.voss and qh3071 are the same user in both products, with the same user agent.",
+    "mira.voss and qh3071 are the same identity, and more than one person looked at it.",
+    "mira.voss and qh3071 are the same person's accounts.",
+  ])(`state it beside such a phrase: %s (${ac(13)})`, (report) => {
+    expect(isMissing(report, WIDE)).toBe(false);
   });
 });
 
@@ -203,6 +253,8 @@ describe("the time for a hostile report", () => {
     ["letters", repeated("n", `${NAMES}same person `, "'t")],
     ["hyphens", repeated("-", `${NAMES}same person`)],
     ["no doubt", repeated("without a doubt ", NAMES)],
+    ["phrases that only hold a link word", repeated("more than one person agent ", NAMES)],
+    ["denials before a word between commas", repeated("not, however, ", NAMES, "the same person")],
   ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {
     expect(Array.isArray(expectSteadySearch((text) => missingLinks(text, [LINK]), textOf, 250_000))).toBe(true);
   });

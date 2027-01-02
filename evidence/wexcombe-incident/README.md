@@ -42,6 +42,9 @@ that `imogen.tarrant` and `wx20417` are the same person:
 - On the other days too, each session of `wx20417` began seconds after `imogen.tarrant` opened the
   application. This does not depend on the attacker.
 
+A fourth fact is not in the answer key: the attacker has the same browser in Okta and in AWS, and nobody
+else uses it.
+
 ## What happened
 
 All of this is on Wednesday, 2026-12-16.

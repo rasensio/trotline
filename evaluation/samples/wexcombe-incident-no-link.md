@@ -43,7 +43,7 @@ some hours. Security groups change and commands are sent on normal days too.
 | Tactic | Technique | Status | Evidence |
 |---|---|---|---|
 | Initial Access | T1078.004 | CONFIRMED | `user.session.start` from `203.0.113.77` |
-| Credential Access | T1621 | CONFIRMED | `user.mfa.okta_verify.deny_push` four times in seven minutes |
+| Credential Access | T1621 | CONFIRMED | `user.mfa.okta_verify.deny_push` four times in six minutes |
 | Persistence | T1098.005 | CONFIRMED | `user.mfa.factor.activate` at 18:53 |
 | Defense Impairment | T1686.001 | CONFIRMED | `AuthorizeSecurityGroupIngress`: port 5432 for `198.51.100.23` |
 | Execution | T1651 | CONFIRMED | `SendCommand` at 19:16 and 19:21 |

@@ -195,10 +195,12 @@ function record(ms, { identity, where, agent, fromConsole }, event, { requestPar
 
 const ROLE_IDS = { "platform-engineer": "AROAEXAMPLE0WEXPLATF1", "deploy-pipeline": "AROAEXAMPLE0WEXDEPLY1", "nightly-backup": "AROAEXAMPLE0WEXBACKP1", "metrics-reader": "AROAEXAMPLE0WEXMETRC1" };
 let keys = 0;
+/** Looks random, so that the order of this script does not show in the log. No two numbers give the same text. */
+const keyText = (number) => ((number * 7_368_787 + 1_299_709) % 36 ** 5).toString(36).toUpperCase().padStart(5, "0");
 /** A session of a role, with an access key of its own. */
 const roleSession = (role, name, created) => ({
   type: "AssumedRole", principalId: `${ROLE_IDS[role]}:${name}`, arn: `arn:aws:sts::${ACCOUNT}:assumed-role/${role}/${name}`, accountId: ACCOUNT,
-  accessKeyId: `ASIAEXAMPLE0WEX${String(++keys).padStart(5, "0")}`,
+  accessKeyId: `ASIAEXAMPLE0WEX${keyText(++keys)}`,
   sessionContext: {
     sessionIssuer: { type: "Role", principalId: ROLE_IDS[role], arn: `arn:aws:iam::${ACCOUNT}:role/${role}`, accountId: ACCOUNT, userName: role },
     attributes: { creationDate: new Date(created).toISOString().replace(".000Z", "Z"), mfaAuthenticated: "false" },
@@ -355,7 +357,7 @@ removeRule(at("tue", "20:38:36"), fromHotel, WORKER_GROUP, 8443, OFFICE.ip);
 // ---- The incident: Wednesday 2026-12-16 ------------------------------------
 const asImogen = sessionOf(imogen, FIRST, chrome(WINDOWS, 141));
 password(at("wed", "18:42:09"), asImogen);
-for (const time of ["18:43:02", "18:44:27", "18:46:11", "18:49:35"]) rejectPush(at("wed", time), asImogen);
+for (const time of ["18:43:41", "18:44:27", "18:46:11", "18:49:35"]) rejectPush(at("wed", time), asImogen);
 // A deliberate gap: the record does not name the factor.
 factor(at("wed", "18:51:20"), asImogen);
 addFactor(at("wed", "18:53:44"), asImogen);

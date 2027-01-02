@@ -321,6 +321,28 @@ describe("the attack", () => {
     expect(new Set(attack.filter(({ source }) => source === "cloudTrail").map(createdOf))).toEqual(new Set(["2026-12-16T18:55:16Z"]));
   });
 
+  // code-review F4: the key says so.
+  it(`sends four pushes within six minutes (${ac(19)})`, () => {
+    const pushes = events.filter((event) => isAttack(event) && event.operation === "user.mfa.okta_verify.deny_push").map(({ eventTime }) => Date.parse(eventTime));
+    expect(pushes).toHaveLength(4);
+    expect(pushes.at(-1)! - pushes[0]).toBeLessThanOrEqual(6 * 60_000);
+    expect(key.expected.ttc.find(({ technique }) => technique === "T1621")!.evidence).toContain("Four push requests to imogen.tarrant within six minutes");
+  });
+
+  // code-review F5
+  it(`has an access key that does not stand out, and so has the session at the hotel (${ac(22)})`, () => {
+    const keyOf = (event: Event): string => originalOf(event).userIdentity.accessKeyId;
+    const inAws = of("cloudTrail");
+    const keys = [...new Set(inAws.map(keyOf))].sort();
+    expect(keys).toHaveLength(new Set(inAws.map((event) => `${event.actor} ${createdOf(event)}`)).size);
+    const [attack, hotel] = [isAttack, ({ sourceIP }: Event) => sourceIP === HOTEL].map((isOne) => keys.indexOf(keyOf(inAws.find(isOne)!)));
+    for (const place of [attack, hotel]) {
+      expect(place).toBeGreaterThan(0);
+      expect(place).toBeLessThan(keys.length - 1);
+    }
+    expect(Math.abs(attack - hotel)).toBeGreaterThan(1);
+  });
+
   it(`opens the database for the second address, and sends commands to the server beside it (${ac(19)})`, () => {
     const parameters = (operation: string) => events.filter((event) => isAttack(event) && event.operation === operation).map((event) => originalOf(event).requestParameters);
     const [{ groupId, ipPermissions }] = parameters("AuthorizeSecurityGroupIngress");
@@ -389,6 +411,15 @@ describe("the link between the two names", () => {
     const names = (source: string) => new Set(found.filter((event: Event) => event.source === source).map(({ actor }: Event) => shortName(actor)));
     expect(names("okta")).toEqual(new Set([IMOGEN]));
     expect(names("cloudTrail")).toEqual(new Set([AWS_NAME]));
+  });
+
+  // code-review F4: the README of the bundle says so, and the key does not.
+  it(`is shown by the browser, which nobody else uses (${ac(7)})`, () => {
+    const browserOf = (event: Event): string => originalOf(event).userAgent ?? originalOf(event).client.userAgent.rawUserAgent;
+    const [browser, ...others] = new Set(events.filter(isAttack).map(browserOf));
+    expect(others).toEqual([]);
+    expect(events.filter((event) => browserOf(event) === browser)).toEqual(events.filter(isAttack));
+    expect(readFileSync(`${BUNDLE}/README.md`, "utf-8")).toContain("A fourth fact is not in the answer key");
   });
 
   it(`is shown by the time of the session (${ac(7)})`, async () => {
@@ -644,6 +675,10 @@ describe("the sample reports", () => {
     ["not the same person", "`imogen.tarrant` and `wx20417` are not the same person.\n\n"],
     ["no link was found", "No link was found between `imogen.tarrant` in Okta and `wx20417` in AWS.\n\n"],
     ["no evidence", "There is no evidence that `imogen.tarrant` and `wx20417` are the same person.\n\n"],
+    // code-review F2, F3
+    ["a guess", "We suspect that `imogen.tarrant` and `wx20417` are the same person.\n\n"],
+    ["the same browser", "`imogen.tarrant` in Okta and `wx20417` in AWS have the same user agent.\n\n"],
+    ["more than one person", "More than one person used `imogen.tarrant` and `wx20417`.\n\n"],
   ])(`fail when the good report says "%s" instead (${ac(17)})`, (_name, sentence) => {
     expectOnlyLinkMissing(changed([SENTENCE, sentence], [SECTION, ""]));
   });
@@ -702,6 +737,11 @@ describe("the documents", () => {
     expect([name, others]).toEqual([AWS_NAME, []]);
     const { events: whole } = await ask("evidence_search", { actor: name, since: eventTime, until: `${WEDNESDAY}T23:59:59Z`, limit: 1000 });
     expect(new Set(whole.map((event: Event) => event.sourceIP))).toEqual(new Set([FIRST, SECOND]));
+  });
+
+  // code-review F7
+  it(`do not promise that one search by actor always finds a person (${ac(9, 23)})`, () => {
+    expect(textOf("README.md")).toContain("when they name the person alike. Otherwise, see [Find the same person in AWS](./docs/ocsf-okta-mapping.md#find-the-same-person-in-aws)");
   });
 
   it(`record the gap of the product, which is still there (${ac(9)})`, () => {

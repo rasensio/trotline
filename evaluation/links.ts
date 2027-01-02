@@ -16,6 +16,9 @@ const DENIALS = [
   "failed to", "fails to", "unable to", "false", "incorrect", "different", "separate", "distinct", "unrelated",
   "whether", "if", "unless", "may", "might", "could", "maybe", "perhaps", "possible", "possibly", "potentially", "probably", "likely",
   "nothing(?! else)", "nobody(?! else)", "yet to", "disproved", "disproven", "refuted",
+  "presumably", "apparently", "supposedly", "allegedly", "it seems", "seems that", "wrong (?:that|to)", "(?:we|i) (?:suspect|assume|guess)",
+  // Alone, these can be about something else, such as a rejected push or a suspected attacker.
+  "(?:rul(?:e|es|ed|ing) out|reject(?:s|ed)?|dismiss(?:es|ed)?|suspect(?:s|ed)?|assum(?:e|es|ed|ing)) (?:that|the (?:idea|claim|theory|hypothesis|assumption))",
   "unlikely", "seem to", "seems to", "appear to", "appears to", "unclear", "unknown", "unproven", "unconfirmed", "unverified", "uncertain", "doubt", "doubtful",
 ];
 /** Whole words, and not a part of a name such as "may.jones" or "no-reply". */
@@ -29,17 +32,22 @@ const DENIED_AFTER = new RegExp(
   String.raw`^["')\]]{0,3}\s?(?:[|,:;(–—-]\s?){0,3}(?:(?:but|however|although|though|yet|this|that|it|which|the link|is|are|was|were|has|have|had|been|remains?|still|only)\s){0,5}` +
     String.raw`(?:(?:not|cannot|could not|can not|\p{L}{1,7}n['’]t)\s(?:(?:yet|be|been|fully)\s){0,3}${PROVEN}\b` +
     String.raw`|(?:unclear|unknown|unproven|unconfirmed|unverified|uncertain|unlikely|doubtful|questionable|false|incorrect|possible|possibly|an? (?:guess|assumption|hypothesis))\b` +
-    String.raw`|disproved\b|disproven\b|refuted\b|ruled out(?=\s?(?:[|.,;:!)]|$))` +
+    String.raw`|disproved\b|disproven\b|refuted\b|(?:ruled out|rejected|wrong)(?=\s?(?:[|.,;:!)]|$))` +
     String.raw`|or (?:not|different|separate|two)\b|no\s?(?:[|.,;:!)]|$))`,
   "iu",
 );
 /** Longer than anything that DENIED_AFTER can find. */
 const MOST_AFTER = 160;
 
+/** With one of these after them, the words are a part of another phrase: "same user agent", "X is Y's colleague". */
+const OTHER_PHRASE = /^(?: (?:agents?|names?|ids?|numbers?|providers?|types?|groups?|roles?|pools?|cent(?:er|re)s?)\b|['’]s (?:[\p{L}-]{1,20} )?(?:colleague|co-?worker|team ?mate|manager|boss|assistant|deputy|successor|predecessor)\b)/iu;
+/** "More than one person" is not one person. */
+const MORE_THAN = /\bmore than $/i;
+
 /** The end of a sentence, a semicolon or a table cell. */
 const SENTENCE_END = /(?<=[.!?]["')\]]{0,3})(?<!\b(?:e\.g|i\.e|vs|cf)\.) |[;|]/gi;
-/** "The names do not match, ..." says nothing about the people. */
-const CLAUSE_END = /\b(?:but|however|although|though)\b|(?<=(?:\bnot|n['’]t) (?:match|agree|look alike|look similar|alike|similar|identical|equal)|\bnames (?:are|look) different),/gi;
+/** "The names do not match, ..." says nothing about the people. In "are not, however, ..." and "not true, though, that ..." the clause goes on. */
+const CLAUSE_END = /\bbut\b|(?<!(?:\bnot|\bnever|n['’]t),? )\b(?:however|although|though)\b(?!, that\b)|(?<=(?:\bnot|n['’]t) (?:match|agree|look alike|look similar|alike|similar|identical|equal)|\bnames (?:are|look) different),/gi;
 const QUESTION = /\?["')\]]{0,3}\s*$/;
 
 /** The parts of a text between these separators, each with its place. */
@@ -64,8 +72,10 @@ function isStated(passage: string, linkWords: RegExp): boolean {
       const clause = part.replace(NO_DENIAL, (words) => " ".repeat(words.length));
       const denied = clause.search(DENIED);
       return [...clause.matchAll(linkWords)].some(({ 0: words, index }) => {
-        const end = start + index + words.length;
-        return (denied < 0 || index <= denied) && !DENIED_AFTER.test(passage.slice(end, end + MOST_AFTER));
+        const place = start + index;
+        const after = passage.slice(place + words.length, place + words.length + MOST_AFTER);
+        if (OTHER_PHRASE.test(after) || MORE_THAN.test(passage.slice(Math.max(0, place - 12), place))) return false;
+        return (denied < 0 || index <= denied) && !DENIED_AFTER.test(after);
       });
     });
 }

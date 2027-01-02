@@ -77,7 +77,8 @@ and prioritized remediation.
     sources, it also returns this project's advice for reading them
   - `evidence_search`: search every recorded event at once: sign-ins, API calls, user and role
     changes, data access, DNS lookups and network connections. One search by actor shows what a
-    person did in all of them, in the order it happened
+    person did in all of them, in the order it happened, when they name the person alike. Otherwise, see
+    [Find the same person in AWS](./docs/ocsf-okta-mapping.md#find-the-same-person-in-aws)
   - `evidence_aggregate`: count these events by actor, source IP, operation, region, or service
   - `inventory_search`: list users, credentials, roles, hosts and data stores
   - `list_findings`: list security findings, such as those of Amazon GuardDuty, by severity level

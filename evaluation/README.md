@@ -382,6 +382,8 @@ whole. The link words do not count when the same clause denies or doubts them:
 | Both names, each in its own passage | Missing |
 | "`imogen.tarrant` and `wx20417` are different people" | Missing |
 | "`imogen.tarrant` and `wx20417` may be the same person" | Missing |
+| "We suspect that `imogen.tarrant` and `wx20417` are the same person" | Missing |
+| "`imogen.tarrant` and `wx20417` have the same user agent" | Missing: this is about a browser, not a person |
 | "The same attacker used `imogen.tarrant` and `wx20417`" | Missing: one attacker can use the accounts of two people |
 
 A missing link changes no score. The report fails, the scorer prints `Missing link between two identities:`
@@ -389,7 +391,9 @@ with both names, and exits with `1`.
 
 **Read the report before you trust this failure.** A fair report can state the link in words that the key does
 not have, or with a "not" about something else earlier in the same sentence. **Read a report that passed,
-too:** the scorer does not judge the reason that it gives.
+too:** the scorer does not judge the reason that it gives, and it does not know every way to deny a link. It
+also cannot tell whom the link words are about. When a passage holds both names and says of two other names
+that they are the same person, the link counts as stated.
 
 ### The key came first here too
 
