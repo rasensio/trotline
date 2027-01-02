@@ -276,6 +276,19 @@ describe("a person who is named only by a relation to one of the names", () => {
     expect(isMissing(report, link)).toBe(false);
   });
 
+  // 20270102-more-ways-to-state-a-link, code-review F12: here the relation follows the link words and not a name.
+  it.each(["supervisor", "managers", "deputies"])(`is not one person with the same %s (${AC5}, code-review F12)`, (relation) => {
+    expect(isMissing(`mira.voss and qh3071 report to the same person's ${relation}.`, link)).toBe(true);
+  });
+
+  // 20270102-more-ways-to-state-a-link, code-review F13: two limits that evaluation/README.md names.
+  it.each(["| a colleague of mira.voss | qh3071 | same person |", "An account other than mira.voss is qh3071 in Fernhost."])(
+    `counts, although it should not: %s (${AC5}, code-review F13)`,
+    (report) => {
+      expect(isMissing(report, link)).toBe(false);
+    },
+  );
+
   // 20270102-more-ways-to-state-a-link, code-review F5: evaluation/README.md and the pull request name this cost.
   it(`does not read whom a pronoun means (${AC5}, code-review F5)`, () => {
     expect(isMissing("The manager of mira.voss confirmed that she and qh3071 are the same person.", link)).toBe(true);

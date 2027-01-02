@@ -36,7 +36,7 @@ The design says that the scorer searches the clause without the other person for
 
 ## Changed in review
 
-The code review found that close variants of AC-5 passed, such as "Anyone other than `imogen.tarrant` signed in to AWS as `wx20417`" (F2). They were missing on `main`, so the new link words had let them in. `evaluation/links.ts` now also knows plural relations, "anyone", "anybody", "someone else" and "admin" before a name, and keeps the relations in one list. The design and the counts above describe the code before this. The answer key did not change again.
+The code review found that close variants of AC-5 passed, such as "Anyone other than `imogen.tarrant` signed in to AWS as `wx20417`" (F2). They were missing on `main`, so the new link words had let them in. `evaluation/links.ts` now also knows plural relations, "anyone", "anybody", "someone else" and "admin" before a name, and keeps the relations in one list. So "the same person's supervisor" and plurals such as "the same person's managers" do not state a link any more either (F12). The design and the counts above describe the code before this. The answer key did not change again.
 
 ## Found, and not changed
 

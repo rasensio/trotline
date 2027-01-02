@@ -400,7 +400,7 @@ only by a relation, as in "The manager of `imogen.tarrant` confirmed that she an
 
 **Read a report that passed, too.** The scorer does not judge the reason that it gives, and it does not know
 every way to deny or doubt a link. It knows a few ways to speak of another person, such as "a colleague of" and
-"someone other than", and not every one: "An account other than `imogen.tarrant` signed in to AWS as `wx20417`"
+"someone other than", and not every one: "An account other than `imogen.tarrant` is `wx20417` in AWS"
 counts as stated. Each cell of a table is read alone, so a row with "a colleague of `imogen.tarrant`" in one cell
 and "same person" in another counts as stated too. When a passage holds both names and says of two other names that they
 are the same person, the link counts as stated.
