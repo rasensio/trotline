@@ -2,7 +2,7 @@ branch: feat/20270101-outdated-spec-deltas
 claim: null
 created_at: 2027-01-02T00:14:59.037Z
 created_by: rodrigo
-current_phase: implementation
+current_phase: testing
 name: 20270101-outdated-spec-deltas
 review_after_testing: true
 scope: standard
