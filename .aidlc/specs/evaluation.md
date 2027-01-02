@@ -29,3 +29,13 @@ _Last changed by 20261229-presigned-urls-in-reports, 2027-01-01._
 `evidence/larkfield-incident/` is a synthetic incident whose only source is an Okta System Log, named by a manifest. It has an attacker, normal users, failed attempts, an innocent user who looks suspicious and at least three visibility gaps. A script generates it, and `npm test` fails when its output differs from the committed files. Its answer key was committed before the evidence. A good sample report passes. A careless one fails, and so does the good one without its statements about gaps. No model is run on it by `npm test`.
 
 _Last changed by 20261227-non-aws-incident, 2027-01-02._
+
+### Requirement: Require a link between two identities
+An answer key can require that a report links two identities, such as the names of one person in two products. The report then fails, whatever its scores, unless one passage names both and says that they are the same person. The result names the missing link. The names and the words that state the link come only from the key, and a key with an incomplete link is refused. A key without a required link is scored as before.
+
+_Last changed by 20261227-cross-source-incident, 2027-01-02._
+
+### Requirement: An incident that crosses two sources
+`evidence/wexcombe-incident/` is a synthetic incident in which one stolen identity is used in Okta and then in AWS, with unrelated normal activity in both. Its manifest gives the Okta log a tenant and the AWS log an account. The two logs name the person differently, and a search by the full Okta name finds no AWS event. At least two other facts in the evidence show that both names are one person. A script generates the bundle, and `npm test` fails when its output differs from the committed files. Its answer key was committed before the evidence and requires the link. A good sample report passes, and the same report without the link fails. No model is run on it by `npm test`.
+
+_Last changed by 20261227-cross-source-incident, 2027-01-02._
