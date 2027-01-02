@@ -1,0 +1,52 @@
+# Unattended stops
+
+## 1. Requirements written from the roadmap item — requirements-input
+
+**Source:** aidlc-requirements, Instructions, step 1
+**Instruction:** "At Standard scope, read the roadmap item the instance was promoted from (`roadmap-item.md` in its state directory)."
+**Decided:** used `roadmap-item.md` as the input, and checked each statement of its table in the files. All are right.
+**Type:** default
+**Why:** the item exists and states its success, criteria and scope.
+
+## 2. D-2 and D-4 are written as decided until a person confirms — decisions-d2-d4
+
+**Source:** `roadmap-item.md`, acceptance criterion 5; `requirements-questions.md`, question 1
+**Instruction:** "D-2 and D-4 read the same in the PRD and in the manual. A person confirms both decisions first."
+**Decided:** both pages will say that D-2 (Okta System Log) and D-4 (no aliases for old tool names) are decided. (unattended default)
+**Type:** open-question
+**Why:** the roadmap item asks for a person, and no record shows that one confirmed them. Both are built and released, and only text changes, so it is easy to undo. To switch, show the decision that is not made as a proposal in both pages, and keep or restore "Proposed" in SRC-001 of the PRD.
+
+## 3. The PRD's "only AWS" is corrected too — prd-only-aws
+
+**Source:** `roadmap-item.md`, "What success looks like"; `.aidlc/guidance/changing-or-removing-a-feature.md`, section 1
+**Instruction:** "Every page that says what evidence works today agrees with the manual"
+**Decided:** sections 1 and 2 of the PRD will say that "only AWS" describes the baseline of the plan (AC-5). The table of the item does not list these two sentences.
+**Type:** interpretation
+**Why:** one of them says "Today it can only do that for AWS", which is the statement this item corrects. To switch, retire AC-5.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 4. The README states the limit for Okta — okta-limit-in-readme
+
+**Source:** `roadmap-item.md`, acceptance criterion 1
+**Instruction:** "it does not claim more than the manual, which says that no real export was tried"
+**Decided:** the README says so where it tells how to load an Okta System Log (AC-4). The short descriptions in the other places only say that exported logs can be read.
+**Type:** interpretation
+**Why:** a reader who follows the README may never open the manual, and the sentence does not fit into a one-line description. To switch, take the last sentence out of AC-4.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 5. The pages give examples, not a full list — examples-not-a-list
+
+**Source:** `roadmap-item.md`, "Challenge" and acceptance criterion 3
+**Instruction:** "Each page repeats what the others say, so they will differ again."
+**Decided:** the corrected statements name AWS and Okta as examples (AC-8). Only the manual is added to step 9 of the guide.
+**Type:** interpretation
+**Why:** a full list in each page would be outdated with the next source, and the item adds only the manual to the guide. To switch, add the other pages to the table of step 9.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 6. The phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the requirements phase.
+**Type:** default
+**Why:** the launch prompt asks for the requirements phase only. Autopilot starts a new agent for the design.
