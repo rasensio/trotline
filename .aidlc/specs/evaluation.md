@@ -24,3 +24,8 @@ _Last changed by 20261227-neutral-scorer, 2026-12-29._
 Techniques, evidence words, thresholds and expected gaps come only from the answer key, and `evaluation/score.ts` names no vendor, so a new incident needs only a new key. A key that lacks evidence words for a technique, or a threshold, is refused with a message that names what is missing. A report that shows a credential, of AWS or of another vendor, loses the points for keeping secrets out. The signature and the security token of a presigned URL count as credentials. Their names alone, placeholders and the markers of hidden values do not.
 
 _Last changed by 20261229-presigned-urls-in-reports, 2027-01-01._
+
+### Requirement: An incident with no AWS data
+`evidence/larkfield-incident/` is a synthetic incident whose only source is an Okta System Log, named by a manifest. It has an attacker, normal users, failed attempts, an innocent user who looks suspicious and at least three visibility gaps. A script generates it, and `npm test` fails when its output differs from the committed files. Its answer key was committed before the evidence. A good sample report passes. A careless one fails, and so does the good one without its statements about gaps. No model is run on it by `npm test`.
+
+_Last changed by 20261227-non-aws-incident, 2027-01-02._
