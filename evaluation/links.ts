@@ -15,6 +15,7 @@ const DENIALS = [
   "not", "no", "never", "nor", "neither", "none", "cannot", "without", "lack of", "absence of", "rather than", "instead of",
   "failed to", "fails to", "unable to", "false", "incorrect", "different", "separate", "distinct", "unrelated",
   "whether", "if", "unless", "may", "might", "could", "maybe", "perhaps", "possible", "possibly", "potentially", "probably", "likely",
+  "nothing(?! else)", "nobody(?! else)", "yet to", "disproved", "disproven", "refuted",
   "unlikely", "seem to", "seems to", "appear to", "appears to", "unclear", "unknown", "unproven", "unconfirmed", "unverified", "uncertain", "doubt", "doubtful",
 ];
 /** Whole words, and not a part of a name such as "may.jones" or "no-reply". */
@@ -28,6 +29,7 @@ const DENIED_AFTER = new RegExp(
   String.raw`^["')\]]{0,3}\s?(?:[|,:;(–—-]\s?){0,3}(?:(?:but|however|although|though|yet|this|that|it|which|the link|is|are|was|were|has|have|had|been|remains?|still|only)\s){0,5}` +
     String.raw`(?:(?:not|cannot|could not|can not|\p{L}{1,7}n['’]t)\s(?:(?:yet|be|been|fully)\s){0,3}${PROVEN}\b` +
     String.raw`|(?:unclear|unknown|unproven|unconfirmed|unverified|uncertain|unlikely|doubtful|questionable|false|incorrect|possible|possibly|an? (?:guess|assumption|hypothesis))\b` +
+    String.raw`|disproved\b|disproven\b|refuted\b|ruled out(?=\s?(?:[|.,;:!)]|$))` +
     String.raw`|or (?:not|different|separate|two)\b|no\s?(?:[|.,;:!)]|$))`,
   "iu",
 );

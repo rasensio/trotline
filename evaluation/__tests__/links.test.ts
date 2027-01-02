@@ -43,6 +43,9 @@ describe("a report that states the link", () => {
     "mira.voss and qh3071 are the same person: no other user opened the application.",
     "mira.voss and qh3071 are the same person. Not clear is how the password was known.",
     "qh3071 is mira.voss.",
+    "Nobody else opened the application, so mira.voss and qh3071 are the same person.",
+    "Nothing else explains the session, so mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are the same person, which ruled out a second attacker.",
     "The account of mira.voss was used first.\nThe session qh3071 began 3 seconds later, so both are\nthe same person.",
     "Is qh3071 someone else? No. mira.voss and qh3071 are the same person.",
   ])(`passes: %s (${ac(13)})`, (report) => {
@@ -79,6 +82,12 @@ describe("a report that does not state the link", () => {
     "The names do not match, nor are mira.voss and qh3071 the same person.",
     "We cannot say that qh3071 is mira.voss.",
     "It is false that mira.voss and qh3071 are the same person.",
+    "Nothing shows that mira.voss and qh3071 are the same person.",
+    "Nobody can say that mira.voss and qh3071 are the same person.",
+    "The idea that mira.voss and qh3071 are the same person was refuted.",
+    "mira.voss and qh3071 are the same person - this was disproved.",
+    "mira.voss and qh3071: same person (ruled out)",
+    "| mira.voss and qh3071 are the same person | disproven |",
   ])(`fails when it is denied: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
   });
@@ -89,6 +98,7 @@ describe("a report that does not state the link", () => {
     "It is unclear whether mira.voss and qh3071 are the same person.",
     "If mira.voss and qh3071 are the same person, both sessions have to end.",
     "mira.voss and qh3071 appear to be the same person.",
+    "We have yet to confirm that mira.voss and qh3071 are the same person.",
     "That mira.voss and qh3071 are the same person is not proven.",
     "That mira.voss and qh3071 are the same person was not confirmed.",
     "That mira.voss and qh3071 are the same person cannot be confirmed.",
@@ -196,4 +206,16 @@ describe("the time for a hostile report", () => {
   ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {
     expect(Array.isArray(expectSteadySearch((text) => missingLinks(text, [LINK]), textOf, 250_000))).toBe(true);
   });
+});
+
+it.each<[string, string, boolean, number, number[]]>([
+  ["larkfield-incident", "good", true, 100, [100, 100, 100, 100]],
+  ["larkfield-incident", "weak", false, 23, [0, 13, 67, 13]],
+  ["northgate-incident", "good", true, 100, [100, 100, 100, 100]],
+  ["sample-incident", "good", true, 100, [100, 100, 100, 100]],
+  ["sample-incident", "weak", false, 23, [0, 11, 67, 13]],
+])("scores %s, %s report, as before the required link (20261227-cross-source-incident/AC-25)", (name, report, pass, overall, scores) => {
+  const key = JSON.parse(readFileSync(`evaluation/answer-keys/${name}.json`, "utf-8")) as AnswerKey;
+  const result = scoreOutput(key, readFileSync(`evaluation/samples/${name}-${report}.md`, "utf-8"));
+  expect({ pass: result.pass, overall: result.overall, scores: Object.values(result.dimensions).map(({ score }) => score) }).toEqual({ pass, overall, scores });
 });
