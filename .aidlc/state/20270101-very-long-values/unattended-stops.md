@@ -67,3 +67,11 @@
 **Decided:** The session ends after implementation.
 **Type:** default
 **Why:** The launch prompt asks for the implementation phase only.
+
+## 9. End after the testing phase — phase-end-turn
+
+**Source:** unattended rule, "Every known stop", `phase-end-turn`
+**Instruction:** "continue into the next phase, unless [...] the launch prompt names one phase: end when it completes"
+**Decided:** The session ends after testing, with the instance moved to review.
+**Type:** default
+**Why:** The launch prompt asks for the testing phase only.
