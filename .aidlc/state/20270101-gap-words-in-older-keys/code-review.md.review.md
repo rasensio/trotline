@@ -200,7 +200,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** Either fix or accept by name; neither needs a change of approach.
   - **To fix:** lengthen each word until it has the thing and the lack: "database logs were not supplied", "its arguments are not visible", "source of the password is not known", "what was executed is unknown", "where the password came from is unknown", "logging continuity has not been verified", "content logging had not been set up", "export is restricted to eu-west-1", "cannot assess use of any other region". Drop the words without a subject, or give them one. Add the sentences above to `NAMES_NO_GAP` with `code-review F19`. Check that the sentences of `NAMED` and the good sample reports still earn their gaps, and measure the fair texts again, because some of these words come from round 1 of Wexcombe.
   - **To accept:** mark it `accepted-risk` and say in the knowledge entry and the spec delta that the rule holds for the words the reviews listed, not for every word (F15).
-- **Status:** resolved (b7fc8248). Each word of the finding is longer, tied to its subject or dropped, four sentences are in `NAMES_NO_GAP`, and a test refuses any word of the strict keys that stops at a verb or its denial
+- **Status:** resolved (b7fc8248). Each word of the finding is longer, tied to its subject or dropped, four sentences are in `NAMES_NO_GAP`, and a test refuses 13 endings such as "not" and "is" (more since F24)
 
 ## F20: No findings — fixes of F11 to F13, criteria and trace of hunks, third pass [info] [open]
 - **Lens:** adversarial

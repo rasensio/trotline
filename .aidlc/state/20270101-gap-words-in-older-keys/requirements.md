@@ -91,6 +91,6 @@ AC-1, AC-2, AC-5, AC-7 and AC-8 are those of the roadmap item. AC-3 and AC-4 app
 
 ### ADDED evaluation: Earn a gap only by naming it
 
-In every answer key except that of Larkfield, the words that earn a visibility gap state what the logs cannot show. The name of a resource, an operation or a log source alone does not earn a gap there. In those keys no such word stops at a verb or its denial, such as "is" or "not", which a test checks. For each key, `npm test` scores a report that names the indicators, the resources of the gaps and the expected remediation, but no gap. It fails when that report reaches the threshold for Information Coverage, or when a key has no such report. The good sample reports pass, and fall below that threshold without their section on gaps.
+In every answer key except that of Larkfield, the words that earn a visibility gap state what the logs cannot show. The name of a resource, an operation or a log source alone does not earn a gap there. A test checks that in those keys no such word ends with "not", "cannot", "never", "remains" or a form of "be", "have" or "do". For each key, `npm test` scores a report that names the indicators, the resources of the gaps and the expected remediation, but no gap. It fails when that report reaches the threshold for Information Coverage, or when a key has no such report. The good sample reports pass, and fall below that threshold without their section on gaps.
 
 Nothing open.

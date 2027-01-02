@@ -137,9 +137,9 @@
 
 **Source:** `code-review.md.review.md`, F2 to F6; `design.md`, decision 3
 **Instruction:** "Fix every `critical` and `major` finding"
-**Decided:** the words without a lack in them that the review listed, and others of the same kind, were made longer or dropped in the three AWS keys. The lists grew from 37 to 119 phrases for a gap to 119 to 308. A new test scores sentences that name no gap.
+**Decided:** the words without a lack in them that the review listed, and others of the same kind, were made longer or dropped in the three AWS keys. The lists grew from 37 to 119 phrases for a gap to 126 to 368. A new test scores sentences that name no gap.
 **Type:** deviation
-**Why:** advice such as "extend data event coverage to all buckets and flow log coverage to all subnets" passed with the demo and Northgate keys, which the item wants to stop. Of the fair made-up reports that the words were not tuned on, 9 of 30 pass, against 11 before this change. Option A of entry 8 stays. To switch, revert the commits that cite `code-review F2`, `F12` and `F19`.
+**Why:** advice such as "extend data event coverage to all buckets and flow log coverage to all subnets" passed with the demo and Northgate keys, which the item wants to stop. Of the fair made-up reports that the words were not tuned on, 9 of 30 pass, against 11 before this change. Option A of entry 8 stays. To switch, revert the commits that cite `code-review F2`, `F12`, `F19` and `F24`.
 
 ## 18. Main was merged into this branch in review — merge-main
 

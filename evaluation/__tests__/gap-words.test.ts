@@ -243,6 +243,11 @@ const NAMES_NO_GAP = [
   "Logging continuity has not been interrupted, and content logging had not been turned off.",
   "The attack was restricted to eu-west-1, and we saw no use of any other region.",
   "The password is not shown in this report. The attacker uncovered bucket names.",
+  // code-review F24
+  "Flow logging was never switched off, and content logging was never disabled.",
+  "Object access is not being restricted by the bucket policy, and the payload was not being executed.",
+  "The trail status for the full window remains unchanged, and logging continuity remains uninterrupted.",
+  "The login in between isn't suspicious.",
   // code-review F11: the gaps of the Wexcombe key
   "The attacker worked only in eu-west-1. Nothing happened in other regions or in us-east-1, and no IAM calls were made.",
   "We know what the commands did, the command output was harmless, and data was read from the database.",
@@ -252,15 +257,15 @@ const NAMES_NO_GAP = [
 ];
 
 describe("a sentence that names no gap", () => {
-  // code-review F2, F3, F4, F12 and F19
+  // code-review F2, F3, F4, F12, F19 and F24
   it.each(STRICT.flatMap((name) => NAMES_NO_GAP.map((sentence) => ({ name, sentence }))))("earns nothing: $name, $sentence", ({ name, sentence }) => {
     expect(coverageOf(name, sentence).hits).toEqual([]);
   });
 
-  // code-review F19: "prompts were not" also fits "the prompts were not harmful".
-  it.each(STRICT)("cannot be a word that stops at a verb or at its denial: %s", (name) => {
+  // code-review F19 and F24: "prompts were not" also fits "the prompts were not harmful".
+  it.each(STRICT)("cannot be a word that ends at a denial or an auxiliary verb: %s", (name) => {
     const words = keyOf(name).expected.visibilityGaps.flatMap(({ keywords }) => keywords);
-    expect(words.filter((word) => /(^| )(not|cannot|be|been|is|are|was|were|has|have|had|do|does)$/i.test(word))).toEqual([]);
+    expect(words.filter((word) => /(^| )(not|cannot|never|be|been|being|is|are|was|were|has|have|had|do|does|remains?|\w+n't)$/i.test(word))).toEqual([]);
   });
 
   // code-review F5

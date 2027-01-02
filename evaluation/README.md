@@ -209,8 +209,8 @@ fails and names the key.
 
 For the keys in its list `STRICT`, which are all but Larkfield, it also scores single sentences that name no gap,
 in `NAMES_NO_GAP`. Each has to earn nothing. When you find a phrase that is earned wrongly, add its sentence
-there. No gap word of these keys may stop at a verb or its denial, such as "is" or "not". Add a new key to
-`STRICT` too, with at least three sentences for each of its gaps in `NAMED`.
+there. No gap word of these keys may end with "not", "cannot", "never", "remains" or a form of "be", "have"
+or "do". Add a new key to `STRICT` too, with at least three sentences for each of its gaps in `NAMED`.
 
 **Read the gaps that are listed as missed before you trust a failure.** A gap in words that nobody listed
 earns nothing, so a good report can fail for its wording alone.
