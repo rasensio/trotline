@@ -773,6 +773,7 @@ After changing `workflow/guidance/aws.md`, run `npm run reference:update` again.
 | `the source must be one of` when the server starts | The name in the manifest is not the one in `SCOPED_SOURCES`, or you did not run `npm run build` after step 5 |
 | `the record could not be converted. This is a fault in the tool server` | The normalizer threw an error, gave `no-event`, or refused the stand-in time. The message names the line |
 | All records are in `noUsableTime` | `readTime` does not accept how your product writes the time. It needs a date, a time and a zone. Change it, and give `STAND_IN` the same form |
+| `Duplicate identifier 'MY_SOURCE'` in `npm test`, or a test fails because it finds `mySource` | A placeholder is still in your code. Replace it everywhere, also in the names of files: the tests add the source of this guide to a copy under these names |
 | A field is `not provided by source`, and the record has it | The path in `FIELDS` is not the name in your record |
 | A field is `not readable` | The record has the field, and the function beside its path found nothing in the event |
 
