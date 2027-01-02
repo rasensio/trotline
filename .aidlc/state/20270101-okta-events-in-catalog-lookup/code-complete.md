@@ -40,7 +40,7 @@ Each fault was put into `catalog/load.ts`, and `okta-pack.test.ts` and `catalog-
 
 | File | Result |
 |---|---|
-| `docs/ocsf-okta-mapping.md` | Changed, in the two places that the design names |
+| `docs/ocsf-okta-mapping.md` | Changed, in the two places that the design names. Changed again in review: the tie to `catalog/load.ts` under "Design faults" (code-review F11) |
 | `workflow/README.md` | Changed: the sentence on the catalog, and "AWS links" in the diagram |
 | `catalog/README.md` | Changed: the field `event`, the table of lookups, and "Adding a pack" |
 | `catalog/load.ts`, `lookup.ts`, `types.ts` | Comments changed |
