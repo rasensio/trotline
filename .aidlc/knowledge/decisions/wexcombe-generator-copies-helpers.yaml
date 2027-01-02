@@ -1,0 +1,10 @@
+id: wexcombe-generator-copies-helpers
+type: decision
+name: The generator of the cross-source incident copies the helpers of Larkfield
+description: "From 20261227-cross-source-incident: Sharing them would change the Larkfield
+  generator, and its test lists its exact imports."
+confidence: 0.9
+source: .aidlc/state/20261227-cross-source-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:39:19.164Z

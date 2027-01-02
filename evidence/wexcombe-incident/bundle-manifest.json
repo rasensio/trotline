@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "okta-system-log.jsonl",
+      "source": "okta",
+      "scope": {
+        "type": "tenant",
+        "id": "wexcombe"
+      }
+    },
+    {
+      "path": "cloudtrail.jsonl",
+      "source": "cloudTrail",
+      "scope": {
+        "type": "account",
+        "id": "222233334444"
+      }
+    }
+  ]
+}

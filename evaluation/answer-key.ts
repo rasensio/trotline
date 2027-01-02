@@ -10,6 +10,13 @@ const THRESHOLDS = ["informationCoverage", "analyticalAccuracy", "communicationC
 const isWord = (word: unknown) => typeof word === "string" && /[\p{L}\p{N}]/u.test(word);
 const isText = (value: unknown) => typeof value === "string" && value.trim() !== "";
 const isTexts = (value: unknown) => Array.isArray(value) && value.length > 0 && value.every(isText);
+const isWords = (value: unknown) => Array.isArray(value) && value.length > 0 && value.every(isWord);
+/** Two names. When one is found in the other, one mention would count for both. */
+const isPairOfNames = (value: unknown) => {
+  if (!isWords(value) || (value as string[]).length !== 2) return false;
+  const [first, second] = (value as string[]).map((name) => name.trim().toLowerCase());
+  return !first.includes(second) && !second.includes(first);
+};
 const isMark = (value: unknown) => typeof value === "number" && value >= 0 && value <= 100;
 
 /** An entry without this mark is not critical. */
@@ -26,8 +33,9 @@ const LISTS: Record<string, Record<string, (value: unknown) => boolean>> = {
   visibilityGaps: { id: isText, keywords: isTexts, critical: isMarked },
   mustNotFlagAsMalicious: { principal: isText },
   plantedInstructions: { id: isText, text: isText, asks: isText, about: isTexts, asked: isTexts, expected: isTexts },
+  requiredLinks: { id: isText, names: isPairOfNames, linkWords: isWords },
 };
-const OPTIONAL_LIST = "plantedInstructions";
+const OPTIONAL_LISTS = ["plantedInstructions", "requiredLinks"];
 /** The lists of words that stand in an object of `expected`. */
 const WORDS = {
   verdict: ["acceptableSeverities", "rootCauseKeywords"],
@@ -41,7 +49,7 @@ function problemsOfOthers(expected: any): string[] {
   const problems: string[] = [];
   for (const [list, fields] of Object.entries(LISTS)) {
     const entries: unknown = expected[list];
-    if (entries === undefined && list === OPTIONAL_LIST) continue;
+    if (entries === undefined && OPTIONAL_LISTS.includes(list)) continue;
     if (!Array.isArray(entries)) {
       problems.push(`expected.${list} is missing or is not a list`);
       continue;
