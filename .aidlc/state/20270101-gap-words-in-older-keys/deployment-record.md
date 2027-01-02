@@ -31,7 +31,7 @@ Whatever runs this instance does these, not the review session.
 
 - **Many fair reports fail for gaps because of their wording.** Of 30 made-up fair reports that the words were not tuned on, 9 pass, against 27 before. Of 66 careless ones none passes, against 64 before.
 - **With the Wexcombe key, 1 of 10 such fair reports passes,** against 2 of 10 before. No run on that incident is planned.
-- **A pass is no proof either.** Advice such as "leave no subnet without flow logs" still earns a gap (`code-review F13`).
+- **A pass is no proof either.** Advice such as "leave no subnet without flow logs" still earns a gap (`code-review F13`, `F30`).
 - **So a failure for gaps needs a reader.** Option A says: when a published run fails on gaps, read each missed gap and say in the result whether it was really missing. This concerns `20261227-published-evaluation-runs`, which should run with these keys and not with the old ones.
 - **Older scores for gaps cannot be compared** with new ones until the older report is scored again.
 
@@ -50,7 +50,7 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS | pass, 5,042 tests in 127 files, `test-results.md`; see `code-review.md` for the final code |
+| Build and tests, macOS | pass on the final code, 5,507 tests in 130 files, `code-review.md` |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | "Build and test" on GitHub | not run; needs the pull request |
@@ -59,7 +59,7 @@ There is nothing else to monitor.
 
 ## Docs
 
-- **Updated during implementation:** `evaluation/README.md`.
+- **Updated during implementation, and again in review:** `evaluation/README.md`.
 - **Checked in review, no change needed:** `README.md`, `CONTRIBUTING.md` and `docs/` do not describe gap words.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.

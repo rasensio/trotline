@@ -335,7 +335,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F30: A few gap words still name no log, or stop at a preposition [minor] [open]
+## F30: A few gap words still name no log, or stop at a preposition [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-keys/sample-incident.json, gaps `s3-data-events-partial` and `dns-content-gap`; demo-incident.json and northgate-incident.json, both gaps; wexcombe-incident.json, gaps `other-regions-and-iam`, `what-the-commands-did` and `aws-sign-in-step`
@@ -351,7 +351,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** Either is sound; I would accept.
   - **To accept:** mark it `accepted-risk`. The README already says that the test "checks examples of this, and not every word". The first sentence of the spec delta, "the words that earn a visibility gap state what the logs cannot show", reads as true of every word; "are written to state" would match what is checked.
   - **To fix:** only the first two kinds, which have a plain remedy. Give the bucket phrases their log ("data events are not enabled on all buckets", "logging is enabled on only some buckets") and the region phrases theirs ("export covers only eu-west-1", "log contains only eu-west-1"). Add the sentences above to `NAMES_NO_GAP` with `code-review F30`. Measure the fair texts again: round 3 has "Logging is enabled on only some buckets" and round 2 has "CloudTrail data events cover a subset of buckets".
-- **Status:** open
+- **Status:** accepted-risk: one such sentence in a real report gives at most 2 of 6 or 2 of 7 points with the sample and Wexcombe keys, no careless text passes, and each round of tightening costs fair reports. The spec delta now says "are written to state"
 
 ## F31: No findings — fixes of F24 and F26, criteria and trace of hunks, fifth pass [info] [open]
 - **Lens:** adversarial
@@ -396,13 +396,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F33: Three texts say that no gap word ends with a form of "do", and three words of the Wexcombe key end with "did" [minor] [open]
+## F33: Three texts say that no gap word ends with a form of "do", and three words of the Wexcombe key end with "did" [minor] [accepted-risk]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/state/20270101-gap-words-in-older-keys/requirements.md:94, spec delta; evaluation/README.md, "Writing gap words", "No gap word of these keys may end with"; design.md:59; evaluation/__tests__/gap-words.test.ts, "cannot be a word that ends at a denial or an auxiliary verb"
 - **Issue:** The spec delta says "A test checks that in those keys no such word ends with 'not', 'cannot', 'never', 'remains' or a form of 'be', 'have' or 'do'". The README and `design.md` say the same. The pattern of the test has "do" and "does" and not "did". "cannot say what they did", "cannot tell what they did" and "no basis to say what they did" are gap words of `what-the-commands-did`, and they end with "did". They are right as words: "did" is the full verb there and the phrase is closed. So the sentence is untrue of the keys, and it says more than the test checks. The pattern also refuses every word that ends with "n't", such as "can't", which the three texts do not say. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is true in every file that repeats it, and step 6 of the release plan folds the spec delta into `.aidlc/specs/evaluation.md`, where it stays. It is the remainder of F26, and it misleads nobody about a score.
 - **Suggestion:** Correct the text, not the keys. Name the endings as the test has them, in all three places: "not", "cannot", "never", "remain", "remains", a word with "n't", or "be", "been", "being", "is", "are", "was", "were", "has", "have", "had", "do" or "does". Or say it shorter: the endings listed in the test. No test can show it, because it is a text. As a `minor` finding it can also be `accepted-risk`, with that reason.
-- **Status:** open
+- **Status:** accepted-risk: the spec delta and `design.md` are corrected after this pass. The sentence in the README stays, because it is stricter than the test only for "did", and it misleads nobody about a score
 
 ## F34: No findings — compliance, fifth pass [info] [open]
 - **Lens:** compliance

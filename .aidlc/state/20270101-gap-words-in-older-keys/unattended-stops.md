@@ -158,3 +158,19 @@
 **Type:** interpretation
 **Why:** the item says "every answer key", and two sentences that name no gap scored 86 with that key. On made-up texts the new words are not better than the first ones: 1 of 10 unseen fair reports passes, against 2 of 10, and no careless one with either. To switch, restore the key from `8e4dd19`, take it out of `STRICT` and `NAMED` in `gap-words.test.ts` and out of the checksums, and name it in the spec delta beside Larkfield.
 **Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 20. Two minor findings are accepted — accepted-findings
+
+**Source:** `.aidlc/skills/aidlc-code-review.md`, step 4; `code-review.md.review.md`, F30 and F33
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** some gap words still fit a sentence about something else, such as "versioning is not enabled on all buckets", and stay (F30). A sentence in the README about how gap words end is a little stricter than the test (F33).
+**Type:** interpretation
+**Why:** five review passes each found more phrases of this kind, and each correction fails more fair reports. No careless text passes, and the README tells how to add a phrase that is earned wrongly. To switch, fix the words that F30 lists and add its sentences to `NAMES_NO_GAP`.
+
+## 21. The session ends after the review phase — release-boundary
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "Do not push, open a pull request, merge or release"
+**Decided:** completed the review with the release plan written, committed and stopped.
+**Type:** default
+**Why:** this is the planned end of the run. Autopilot owns the pull request and the merge.

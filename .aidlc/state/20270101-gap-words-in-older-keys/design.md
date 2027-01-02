@@ -56,7 +56,7 @@ Agents that had not seen the words wrote reports for the three incidents. "Fair"
 
 In round 3, 2 of 10 pass for the sample incident, 4 of 10 for the demo incident and 3 of 10 for Northgate. **So a passing score now says much more than before, and a failing one says little until somebody has read the gaps that it lists as missed.** A pass is still no proof: a phrase can match a sentence about something else.
 
-**Changed in review.** The first set of words had 37 to 119 for each gap, and some had no lack in them, such as "flow log coverage" and "prompts were not". Advice alone passed with two keys (`code-review F2`, `F3`, `F12`, `F19`, `F24`). The words that the review listed, and others of the same kind, were made longer or dropped. A test now also refuses a word that ends with "not", "cannot", "never", "remains" or a form of "be", "have" or "do". With the first set, 49 of 54 and 11 of 30 fair sections passed.
+**Changed in review.** The first set of words had 37 to 119 for each gap, and some had no lack in them, such as "flow log coverage" and "prompts were not". Advice alone passed with two keys (`code-review F2`, `F3`, `F12`, `F19`, `F24`). The words that the review listed, and others of the same kind, were made longer or dropped. A test now also refuses a word that ends with one of a list of open denials and auxiliary verbs, such as "not", "never" or "is". With the first set, 49 of 54 and 11 of 30 fair sections passed.
 
 **The Wexcombe key was added in review** (`code-review F11`), with 71 to 269 phrases for each gap. Its words were tuned on one round of texts and then measured on a second:
 
