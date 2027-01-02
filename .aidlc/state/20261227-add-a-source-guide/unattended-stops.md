@@ -102,3 +102,11 @@
 **Decided:** the test writes every file that the guide shows, also its test data, manifest and mapping pack, and runs the guide's own test beside that of the example. It starts Vitest directly, so the two scripts that run tests are not copied. `time-limits.ts` leaves out the fixture folder as `vitest.config.ts` does, because `new-source.test.ts` would otherwise ask for a test that never runs.
 **Type:** deviation
 **Why:** the type check alone would not notice a wrong value in the guide. The time stays at about 1.5 seconds. To switch, run only the two other test files in `adding-a-source-example.test.ts`.
+
+## 13. The session ends after the implementation phase — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the phase, committed on this branch and stopped.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
