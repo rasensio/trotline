@@ -5,14 +5,14 @@ created_at: 2027-01-02
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-published-evaluation-runs, item-20270101-gap-words-in-older-keys, item-20270101-practice-answers-in-the-prompt]
+depends_on: [item-20261227-published-evaluation-runs, item-20270101-gap-words-in-older-keys, item-20270101-practice-answers-in-the-prompt, item-20270102-two-names-in-the-prompt]
 history:
   - { status: inbox, at: 2027-01-02 }
   - { status: backlog, at: 2027-01-02 }
 requirements: [EVL-005, SAF-003]
 milestone: stage-4
 run: autopilot
-priority: 2
+priority: 4
 ---
 # Test the repaired agent again and publish the results
 

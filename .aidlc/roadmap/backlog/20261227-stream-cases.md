@@ -12,7 +12,7 @@ history:
 requirements: [CAS-004, CAS-005, OPS-003]
 milestone: stage-7
 run: autopilot
-priority: 28
+priority: 31
 ---
 # Build cases from rule matches and notice silent sources
 

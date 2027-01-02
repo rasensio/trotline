@@ -12,7 +12,7 @@ history:
 requirements: [CON-003, SAF-002]
 milestone: stage-5
 run: autopilot
-priority: 5
+priority: 8
 ---
 # Connect Elastic as the first live source
 
