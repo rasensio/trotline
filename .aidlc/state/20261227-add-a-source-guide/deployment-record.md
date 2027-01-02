@@ -29,7 +29,7 @@ Whatever runs this instance does these, not the review session.
 ### Known after the release
 
 - **Agents tried the guide, and no person has.** `trial-record.md` has the 19 gaps that they found, all fixed.
-- **Three later changes were not tried by another agent:** two sentences from the last round, and the entry for `SERVICES` in step 6. Tests follow the last one.
+- **Changes after the last round were not tried by another agent:** two sentences from that round, a row under "If something fails", the entry for `SERVICES` in step 6, the row for `workflow/README.md` in step 9, and what the review changed in the text. Tests follow the code of step 6.
 
 ## Rollback
 

@@ -1,6 +1,6 @@
 # Test results: a guide for adding a source
 
-All tests pass on macOS with Node.js 24 and on Linux with Node.js 22. Testing found one fault in the change, which is fixed: `npm test` failed when the test output had colors, as on Linux in a container. Nobody has done the trial by a person (AC-12) yet.
+All tests passed at the end of the testing phase (`c61248a`), on macOS with Node.js 24 and on Linux with Node.js 22. The last section has the runs of the code after the review. Testing found one fault in the change, which is fixed: `npm test` failed when the test output had colors, as on Linux in a container. Nobody has done the trial by a person (AC-12) yet.
 
 ## Test plan
 

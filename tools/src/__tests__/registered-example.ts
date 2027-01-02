@@ -67,10 +67,10 @@ describe("the example, registered as the guide says", () => {
     expect(links.length).toBeGreaterThan(0);
     const [{ service }] = (await ask("evidence_search")).events;
     for (const { event: type, technique } of links) {
-      for (const event of [type, `${service}:${type}`]) {
-        const { techniques } = await ask("catalog_lookup", { event });
-        expect(techniques.map(({ id }: Json) => id), event).toEqual([technique]);
-      }
+      const found = async (event: string) => (await ask("catalog_lookup", { event })).techniques.map(({ id }: Json) => id);
+      // Another source can have an event of the same name, so only the form with the service is this source's alone.
+      expect(await found(type), type).toContain(technique);
+      expect(await found(`${service}:${type}`), type).toEqual([technique]);
     }
   });
 

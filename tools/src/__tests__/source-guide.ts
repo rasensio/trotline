@@ -1,4 +1,9 @@
-/** Reads docs/adding-a-source.md: the paths and scripts that it names, and the code of its steps. Only tests use this. */
+/**
+ * Reads docs/adding-a-source.md: the paths and scripts that it names, and the code of its steps. Only tests use this.
+ *
+ * `npm test` writes the code blocks of the guide to a temporary copy and runs them there. So review a change to
+ * them as a change to code.
+ */
 
 import { posix } from "node:path";
 
@@ -96,6 +101,10 @@ function withFile(blocks: CodeBlock[]): (CodeBlock & { file: string })[] {
 /** The files that the guide shows whole, by path. */
 export function filesOf(text: string): Map<string, string> {
   const whole = withFile(codeBlocks(text)).filter(({ language, file }) => ["ts", "json"].includes(language) && file.includes(CREATED));
+  for (const { file } of whole) {
+    // The tests write these files, and none may land outside their copy. Found by code-review F1.
+    if (posix.isAbsolute(file) || file.split(/[\\/]/).includes("..")) throw new Error(`The guide has a file outside the project: ${file}`);
+  }
   return new Map(whole.map(({ file, code }) => [file, code]));
 }
 

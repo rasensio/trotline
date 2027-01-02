@@ -75,12 +75,12 @@ describe("the parts of the guide", () => {
   it(`say for each step how to see that it worked (${ac(1)})`, () => {
     const steps = withoutCode.split(/^## /m).filter((part) => /^(?:\d\.|Before|Safety)/.test(part));
     expect(steps).toHaveLength(11);
-    for (const step of steps) expect(step, step.split("\n")[0]).toContain("**Check:**");
+    for (const step of steps) expect(step, step.split("\n")[0]).toMatch(/\*\*Check:\*\* (?!none\b)\S/);
   });
 
   it(`explain each term that an outsider cannot know (${ac(2)})`, () => {
     const terms = withoutCode.split("| Word | What it means |\n|---|---|\n")[1].split("\n\n")[0].split("\n").map((row) => row.split("|")[1].trim());
-    expect(terms).toEqual(["Record", "Bundle", "Manifest", "Scope", "OCSF", "Event class", "Normalizer", "Gap", "ATT&CK", "Technique", "Mapping pack"]);
+    expect(terms).toEqual(["Agent", "Tool", "Analyst", "Record", "Bundle", "Manifest", "Scope", "OCSF", "Event class", "Normalizer", "Gap", "ATT&CK", "Technique", "Mapping pack"]);
   });
 
   it.each([

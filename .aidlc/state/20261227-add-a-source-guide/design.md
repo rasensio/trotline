@@ -1,5 +1,7 @@
 # Design: a guide for adding a log source
 
+**Changed since:** this is the design as it was agreed. Entries 10, 12, 15 and 16 in `unattended-stops.md` say what differs now: the list of shared files, what the test of the example runs, and how `catalog_lookup` finds an event. Five documents link to the guide, and not four.
+
 The change is one guide, one example source that is not part of the server, and two test files. No code of the server changes what it does. "The copy" below always means a temporary copy of the project that a test makes and deletes.
 
 ## What exists already

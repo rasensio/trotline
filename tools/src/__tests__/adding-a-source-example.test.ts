@@ -53,6 +53,10 @@ function run(...args: string[]): Promise<Finished> {
     let output = "";
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text: string) => (output += text));
     child.on("error", reject);
+    // A program that it started can keep the output open, and then "close" would not come.
+    child.on("exit", () => {
+      if (child.killed) setTimeout(() => [child.stdout, child.stderr].forEach((stream) => stream.destroy()), 1_000);
+    });
     // Some terminals and CI services turn colors on, and the codes would split the words that are looked for.
     child.on("close", (status) => {
       const text = stripVTControlCharacters(output);
@@ -64,6 +68,13 @@ function run(...args: string[]): Promise<Finished> {
 function write(path: string, content: string): void {
   mkdirSync(dirname(join(copy, path)), { recursive: true });
   writeFileSync(join(copy, path), content);
+}
+
+/** Adds a link to a pack in the copy. */
+function linkAlso(path: string, source: string, event: string): void {
+  const pack = JSON.parse(readFileSync(join(copy, path), "utf8")) as { entries: object[] };
+  const link = { source, event, technique: "T1110", reason: "Only for this test.", reference: "https://attack.mitre.org/techniques/T1110/" };
+  write(path, JSON.stringify({ ...pack, entries: [...pack.entries, link] }));
 }
 
 /** The project without its tests, test data and compiled files. The helpers of the tests stay. */
@@ -85,6 +96,9 @@ describe("the steps of the guide, in a copy", () => {
     cpSync(join(ROOT, EXAMPLE), copy, { recursive: true });
     for (const [path, content] of filesOf(guide)) write(path, content);
     for (const names of [OF_GUIDE, OF_EXAMPLE]) register(guide, names, (path) => readFileSync(join(copy, path), "utf8"), write);
+    // Another source can have an event of the same name, with another technique (code-review F6).
+    linkAlso("catalog/packs/my-source.json", "mySource", "user.login");
+    linkAlso("catalog/packs/acme-docs.json", "acmeDocs", "session.start");
     write("tools/src/__tests__/registered-example.test.ts", read("tools/src/__tests__/registered-example.ts"));
     write(OKTA_TEST, read(OKTA_TEST));
     [types, tests, okta] = await Promise.all([
@@ -118,6 +132,10 @@ describe("the code that the guide shows", () => {
       "tools/src/__tests__/my-source.test.ts", "tools/src/backends/my-source-shape.ts", "tools/src/my-source/log.ts",
     ]);
     expect(additionsOf(guide).map(({ file }) => file)).toEqual(["tools/src/types.ts", "tools/src/backends/sources.ts", "tools/src/backends/sources.ts", "catalog/packs.ts", "catalog/load.ts"]);
+  });
+
+  it.each(["../outside/my-source.ts", "/tmp/my-source.ts", "tools/../../my-source.ts"])("is refused when its path leaves the project: %s (code-review F1)", (path) => {
+    expect(() => filesOf(`\`\`\`ts\n// ${path}\nexport {};\n\`\`\`\n`)).toThrow("outside the project");
   });
 
   it(`only reads (${ac(5)})`, () => {

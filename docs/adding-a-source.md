@@ -47,15 +47,18 @@ These words are used below:
 
 | Word | What it means |
 |---|---|
+| Agent | The AI model that investigates an incident. It asks the server for evidence and never reads your files itself |
+| Tool | A question that the server answers for an agent, such as `evidence_search`, which searches all events: see [the list of tools](../README.md#whats-in-the-box) |
+| Analyst | The person who works with the agent and decides |
 | Record | One entry of a log, as your product writes it |
 | Bundle | A folder with the exported log files of one investigation |
 | Manifest | The file `bundle-manifest.json` in a bundle. It says which files there are, which source each one is, and where it comes from: see [Describe your files with a manifest](./bundle-manifest.md) |
 | Scope | Where records come from, such as one cloud account (`account`) or one customer's organisation or workspace (`tenant`), with its ID |
-| OCSF | Open Cybersecurity Schema Framework, a public format for security events: see [its website](https://schema.ocsf.io/). The server turns every record into an OCSF event, so that the tools can search all logs in the same way |
+| OCSF | Open Cybersecurity Schema Framework, a public format for security events: see [the website of OCSF](https://schema.ocsf.io/). The server turns every record into an OCSF event, so that the tools can search all logs in the same way |
 | Event class | A kind of OCSF event, with a number, such as Authentication (3002) |
 | Normalizer | The code that turns one record into an OCSF event |
 | Gap | A value that the log did not supply, or that cannot be read. Answers name their gaps, so that nobody takes one for "nothing happened" |
-| ATT&CK | A public list of what attackers do, by MITRE: see [its website](https://attack.mitre.org/) |
+| ATT&CK | A public list of what attackers do, by MITRE: see [the website of MITRE ATT&CK](https://attack.mitre.org/) |
 | Technique | One entry of ATT&CK with an ID, such as T1110 (Brute Force) |
 | Mapping pack | The file that says which events of a source suggest which technique |
 
@@ -110,10 +113,12 @@ Write this down first. Step 7 turns it into a document.
 | 3002 | 1 Logon, 2 Logoff |
 | 3007 | 1 Create, 2 Update, 3 Delete, 4 Enable, 5 Disable, 6 Lock, 7 Unlock, 8 Password Change, 9 Password Reset, 12 Enable MFA Factors, 13 Disable MFA Factors, 14 Assign Privileges, 15 Remove Privileges, 18 Add Programmatic Credentials, 19 Remove Programmatic Credentials |
 | 3008 | 1 Create, 2 Update, 3 Delete |
-| 6003 | 1 Create, 2 Read, 3 Update, 4 Delete |
+| 6003 | 1 Create, 2 Read, 3 Update, 4 Delete, 5 List |
 
-   When none fits, use 99 (Other) and say in `activity_name` what was done. A failed attempt has the same
-   activity as a successful one: whether it failed is in the status.
+   These are the common ones. [The website of OCSF](https://schema.ocsf.io/1.10.0/classes/role_management) has
+   all of them for each class, such as those for assigning a role. When none fits, use 99 (Other) and say in
+   `activity_name` what was done. A failed attempt has the same activity as a successful one: whether it
+   failed is in the status.
 
 5. **How the records get into a file.** The server reads one JSON object per line. When your product exports
    one JSON list, the tool [jq](https://jqlang.org/) can split it:
@@ -498,7 +503,8 @@ What you change, and what it does:
 - **`DOCUMENTED`** has every top-level field of your records, also those that you do not convert.
 - **`time` in the last two lines** is the field of your record that holds the time.
 - **`errorCode`** shows why an event failed. It is `null` when the event did not fail.
-- **`readOnly`** comes from the activity: `true` for a read (6003 with the activity 2), and otherwise `false`.
+- **`readOnly`** comes from the activity: `true` for a read or a list (6003 with the activity 2 or 5), and otherwise
+  `false`. For the activity 99 it is `false` too, so look for one that fits first.
 - **What an answer does not show** is named in `notShown`, such as the object that was changed. No returned
   field exists for it. An analyst finds it with the tool `get_original`. You do not add fields.
 
@@ -506,7 +512,8 @@ What you change, and what it does:
 lists the five AWS logs, `tools/src/backends/gaps.ts` has their returned fields, and
 `tools/src/backends/filter-values.ts` what their filters read.
 
-**Check:** none yet. The compiler does not know the name `mySource` before the next step.
+**Check:** the build at the end of step 5 compiles this file. It cannot pass before that, because the compiler
+does not know the name `mySource` yet.
 
 ## 5. Register the source
 
@@ -711,11 +718,12 @@ describe("the tools", () => {
 
   it.each([
     ["session.start", "T1078.004"],
-    ["My Product:session.start", "T1078.004"],
     ["page.delete", "T1485"],
   ])("give the technique of %s", async (event, technique) => {
-    const { techniques } = await ask("catalog_lookup", { event });
-    expect(techniques.map(({ id }: { id: string }) => id)).toEqual([technique]);
+    const idsFor = async (name: string) => (await ask("catalog_lookup", { event: name })).techniques.map(({ id }: { id: string }) => id);
+    // Another source can have an event of the same name. With the service before it, it is only yours.
+    expect(await idsFor(event)).toContain(technique);
+    expect(await idsFor(`My Product:${event}`)).toEqual([technique]);
   });
 });
 ```
