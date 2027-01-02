@@ -114,6 +114,7 @@
 **Decided:** accepted F14 (two addresses of the examples resemble harmless ones of the incidents) and F15 (the check of networks is a simple one). The records name both.
 **Type:** interpretation
 **Why:** neither gives an answer away, and each fix needs another review of the whole change. To switch, give `site-release` another address, let the test compare the whole office network, and repeat the last review.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 15. The session ends after the review phase — release-boundary
 
