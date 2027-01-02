@@ -55,7 +55,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 ## Docs
 
 - **Updated during implementation:** `docs/ocsf-okta-mapping.md`, `catalog/README.md` and `workflow/README.md`. The other files that describe the lookup were read and did not need a change, see `code-complete.md`.
-- **Updated in review:** `docs/ARCHITECTURE.md` and `catalog/README.md`.
+- **Updated in review:** `docs/ARCHITECTURE.md`, `catalog/README.md` and `docs/ocsf-okta-mapping.md`.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

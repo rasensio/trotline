@@ -330,6 +330,9 @@ Okta was the first one that tested this. These other files had to change too:
 | `README.md` | It names every source that can be accepted, and said that other products get in only as OCSF | It names `okta`, also for `catalog_lookup`, and links this page |
 | `docs/ARCHITECTURE.md` | It said that the code for Okta is only a test | It says that Okta is a source, and its diagram names the mapping packs and not only the links for AWS |
 
+Later, `catalog/load.ts` had to change too. The events of the Okta pack have no service before them, so
+its list `SERVICES` names the one that an agent sees, and a lookup finds both forms.
+
 The tests no longer leave out a source by its name, so the next source does not make them fail.
 [adding-a-source.md](./adding-a-source.md) lists the tests that still ask for something.
 
