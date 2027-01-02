@@ -12,7 +12,7 @@ history:
 requirements: [OPS-001, OPS-002]
 milestone: stage-6
 run: autopilot
-priority: 22
+priority: 21
 ---
 # Package the service with a watchdog and a stop switch
 

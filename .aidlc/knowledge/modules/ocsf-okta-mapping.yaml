@@ -1,0 +1,11 @@
+id: ocsf-okta-mapping
+type: module
+name: Okta to OCSF mapping
+description: "How to load an export, the OCSF class and field for everything in an Okta log record,
+  the event types without a technique, and the design faults: the shared files that had to change
+  for one more source. okta-mapping.test.ts and okta-pack.test.ts read its tables."
+confidence: 0.9
+source: docs/ocsf-okta-mapping.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:08:33.610Z

@@ -1,0 +1,12 @@
+branch: feat/20261227-add-a-source-guide
+claim: null
+completed_at: 2027-01-02T01:33:45.867Z
+created_at: 2027-01-01T23:25:03.644Z
+created_by: rodrigo
+current_phase: deployment
+name: 20261227-add-a-source-guide
+review_after_testing: true
+scope: standard
+scope_history: []
+status: complete
+template: quick-feature

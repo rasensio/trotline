@@ -8,7 +8,8 @@ suggest them. Two data files hold the techniques and are joined by technique ID 
 |---|---|---|
 | [`attack.json`](./attack.json) | All 706 active techniques of MITRE ATT&CK Enterprise 20.2, its 15 tactics, 149 revoked IDs with their replacements, and 12 deprecated IDs | `npm run catalog:update`, never a person |
 | [`ttc.json`](./ttc.json) | The AWS part: detection and mitigation guidance, and 32 techniques that are not in ATT&CK, such as `T1496.A007` | A snapshot. No command rebuilds it |
-| [`packs/aws.json`](./packs/aws.json) | The mapping pack for AWS: 138 links from 130 CloudTrail events to techniques | A person |
+| [`packs/aws.json`](./packs/aws.json) | The mapping pack for AWS: 138 links from 129 CloudTrail events to techniques | A person |
+| [`packs/okta.json`](./packs/okta.json) | The mapping pack for Okta: 22 links from 21 events of the Okta System Log to techniques | A person |
 
 Some IDs in `ttc.json` were revoked later, such as `T1562.008`. The file keeps them as they are, and
 the lookup returns the current technique with that guidance. `metadata.counts.withCloudtrailEvents` in
@@ -44,8 +45,8 @@ Each entry is one link:
 
 | Field | Required | What it holds |
 |---|---|---|
-| `source` | Yes | The log that records the event. `cloudTrail` for AWS. Write it the same in every entry: here, letter case matters. A source has one pack, and can have a second one for its links from Sigma rules. No link is in both |
-| `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards |
+| `source` | Yes | The log that records the event. `cloudTrail` for AWS, `okta` for Okta. Write it the same in every entry: here, letter case matters. A source has one pack, and can have a second one for its links from Sigma rules. No link is in both |
+| `event` | Yes | The event match: the whole name of the event. Letter case and blanks around it do not matter. There are no patterns or wildcards. An event of `okta` is its event type alone, such as `user.session.start`, and a lookup also finds it with `Okta:` before it |
 | `technique` | Yes | An active ATT&CK technique, or one of the 32 extensions. Not a revoked or deprecated ID |
 | `reason` | Yes | What the event does that fits the technique. It does not say that the event is malicious, and it claims nothing that the reference or the event itself does not support |
 | `reference` | Yes | The page that the link comes from |
@@ -58,12 +59,18 @@ answer has the techniques of both, each once.
 
 ### Adding a pack
 
+A pack for a new source is one step of [Adding a source](../docs/adding-a-source.md), which also says how to
+choose a technique. These are the rules for the pack alone:
+
 1. Write the file in `catalog/packs/`, with the name of the source, such as `example.json`.
-2. Add its file name to the list in [`packs.ts`](./packs.ts). Nothing else changes in the code.
+2. Add its file name to the list in [`packs.ts`](./packs.ts). Nothing else changes in the code, unless
+   the events of the pack have no service before them, as those of Okta. Then also add the service that
+   `evidence_search` returns for them to `SERVICES` in [`load.ts`](./load.ts), so that a lookup finds
+   both forms.
 3. Run `npm test`. It checks every pack in `catalog/`, also one that is not in the list. It fails when
    an entry has no source, event, technique, reason or reference, names an unknown, revoked or
    deprecated technique, or repeats a link of its own or another pack, and it names the pack, the
-   entry and the problem.
+   entry and the problem. It also fails when the service of step 2 is missing for a pack in the list.
 4. When the links come from someone else's work, add the file to [NOTICE](../NOTICE).
 
 ## Suggestions from Sigma rules
@@ -196,7 +203,7 @@ project do not, and the tool server cannot start it.
 | Deprecated ID | No technique. `note` says that there is no official replacement, and `deprecated.suggestions` lists what MITRE's text suggests, if anything |
 | AWS-only ID | The entry of `ttc.json` as it is, with its linked events, and with `extension` |
 | Any other ID | No technique, and a `note` that the ID is not in the catalog |
-| Event, such as `iam:CreateAccessKey` | The techniques that the mapping packs link to it. A link from a Sigma rule that is not reviewed does not count |
+| Event, such as `iam:CreateAccessKey`, `user.session.start` or `Okta:user.session.start` | The techniques that the mapping packs link to it. A link from a Sigma rule that is not reviewed does not count |
 | Event that no pack links | No technique, and `noMapping`. **This does not mean that the event is harmless**, only that nobody linked it. Judge it by the evidence |
 | Tactic ID, such as `TA0003` | The ID and name of each active and AWS-only technique of the tactic. Look up an ID for the rest |
 
@@ -247,9 +254,21 @@ Each entry of `ttc.json` has a `source`:
 
 `metadata` in the file says when the snapshot was made.
 
-The links in `packs/aws.json` are those of the snapshot, with current technique IDs. `reference` is the
-page of the TTC that lists the event. The TTC gives no reason for a single event, so the reasons were
-written for this project.
+The links in `packs/aws.json` are those of the snapshot, with two changes: they have current technique
+IDs, and nine events have another name than in the TTC. `reference` is the page of the TTC that the link
+comes from, and it may show the event under its old name. The TTC gives no reason for a single event, so
+the reasons were written for this project.
+
+**Some event names differ from the TTC**, because CloudTrail records these events under another name, and
+a lookup compares whole names. The name of the API call can differ too: the call
+`PutBucketLifecycleConfiguration` is recorded as `s3:PutBucketLifecycle`. So look up the name in the
+CloudTrail record. [`aws-event-names.md`](./aws-event-names.md) lists every name with its source, which
+ones were wrong, and which could not be confirmed. For three of the nine events, AWS does not fully
+confirm the new name either: `cognito-idp:SignUp`, `rds:CopyDBSnapshot` and `signin:SwitchRole`.
+
+To take links from a later snapshot of the TTC, first compare each new name with the AWS documentation
+and add it to that list. `npm test` refuses the names that are known to be wrong, and services that are
+not in its list.
 
 ## Licences
 
@@ -269,6 +288,8 @@ catalog/
   attack.json            # official techniques, generated
   ttc.json               # AWS guidance, and the techniques that are not in ATT&CK
   packs/aws.json         # which CloudTrail events suggest which technique
+  packs/okta.json        # which Okta events suggest which technique
+  aws-event-names.md     # the event names of the AWS pack, compared with what CloudTrail records
   packs.ts               # the list of packs that are loaded
   ATTACK-LICENSE.txt     # MITRE's copyright notice, licence and disclaimers
   attack-source.ts       # version, address and checksum of the ATT&CK data

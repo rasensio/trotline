@@ -1,0 +1,10 @@
+id: larkfield-gap-is-missing-target
+type: decision
+name: A gap of the Okta incident is a missing target
+description: "From 20261227-non-aws-incident: A password reset names no target. It hides what the
+  attacker did, and only the original record shows it."
+confidence: 0.9
+source: .aidlc/state/20261227-non-aws-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:03:22.710Z

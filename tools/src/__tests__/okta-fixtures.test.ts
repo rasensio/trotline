@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BlockList, isIP } from "node:net";
+import { EVENT_TYPES } from "../okta/event-types.js";
 import { read } from "./imports.js";
 
 const FOLDER = "tools/src/__tests__/fixtures/okta-system-log";
@@ -7,15 +8,9 @@ const events = read(`${FOLDER}/events.jsonl`);
 const unusable = read(`${FOLDER}/unusable.jsonl`);
 const lines = (text: string) => text.trimEnd().split("\n");
 
-/** The one invented event type, which the trial must report as unknown. */
+/** The one invented event type, which the normalizer must report as unknown. */
 const UNKNOWN_TYPE = "example.unknown.event";
-const TYPES = [
-  "user.account.lock",
-  "user.authentication.auth_via_mfa",
-  "user.authentication.sso",
-  "user.session.end",
-  "user.session.start",
-];
+const TYPES = [...EVENT_TYPES.keys()].sort();
 
 const documentation = new BlockList();
 documentation.addSubnet("192.0.2.0", 24);
@@ -31,19 +26,21 @@ const realAddresses = (text: string) =>
 
 /** Anything written like a domain, except event types, which have dots too. */
 const domains = (text: string) =>
-  text.replace(/"eventType":"[^"]*"/g, "").match(/[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.[a-z][a-z0-9-]*[a-z]\b/gi) ?? [];
+  text.replace(/"(?:eventType|legacyEventType)":"[^"]*"/g, "").match(/[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.[a-z][a-z0-9-]*[a-z]\b/gi) ?? [];
 const realDomains = (text: string) => domains(text).filter((domain) => !/^(?:.+\.)?example\.(?:com|net|org)$/i.test(domain));
 
+/** The ID of a token, which is no secret. `realIds` checks that it is invented. */
+const TOKEN_ID = "requestApiTokenId";
 const secretFields = (text: string) =>
   [...text.matchAll(/"([^"]+)"\s*:/g)]
     .map(([, name]) => name)
-    .filter((name) => /passw|passc|passphrase|pwd|token|secret|key|cookie|jwt|credentials?$/i.test(name));
+    .filter((name) => name !== TOKEN_ID && /passw|passc|passphrase|pwd|token|secret|key|cookie|jwt|credentials?$/i.test(name));
 
 const realIds = (text: string) =>
-  [...text.matchAll(/"(?:id|uuid|externalSessionId)":"([^"]*)"/g)].map(([, id]) => id).filter((id) => !id.startsWith("example-"));
+  [...text.matchAll(/"(?:id|uuid|externalSessionId|requestApiTokenId)":"([^"]*)"/g)].map(([, id]) => id).filter((id) => !id.startsWith("example-"));
 
 describe("the Okta fixtures", () => {
-  it("cover the five event types, with a failed and a successful sign-in (20261227-normalizer-interface/AC-9)", () => {
+  it("cover every event type, with a failed and a successful sign-in (20261227-normalizer-interface/AC-9, 20261227-okta-source/AC-19)", () => {
     const records = lines(events).map((line) => JSON.parse(line));
     expect([...new Set(records.map(({ eventType }) => eventType))].sort()).toEqual(TYPES);
     const signIns = records.filter(({ eventType }) => eventType === "user.session.start");
@@ -52,7 +49,7 @@ describe("the Okta fixtures", () => {
     expect(results).toContain("FAILURE");
   });
 
-  it("hold the records that the trial must not convert (20261227-normalizer-interface/AC-14)", () => {
+  it("hold the records that the normalizer must not convert (20261227-normalizer-interface/AC-14)", () => {
     const [broken, list, unknown, badTime, ...rest] = lines(unusable);
     expect(rest).toEqual([]);
     expect(() => JSON.parse(broken)).toThrow();
@@ -65,7 +62,7 @@ describe("the Okta fixtures", () => {
   it.each([
     ["events.jsonl", events],
     ["unusable.jsonl", unusable],
-  ])("hold only fictional identifiers and no secret in %s (20261227-normalizer-interface/AC-10)", (_name, text) => {
+  ])("hold only fictional identifiers and no secret in %s (20261227-normalizer-interface/AC-10, 20261227-okta-source/AC-19)", (_name, text) => {
     // Guards against passing because nothing was found.
     expect(addresses(text)).not.toEqual([]);
     expect(domains(text)).not.toEqual([]);
@@ -95,6 +92,7 @@ describe("the checks of the fixtures", () => {
 
   it("refuse an ID that does not look invented", () => {
     expect(realIds('{"id":"00u1abcd"}')).toEqual(["00u1abcd"]);
+    expect(realIds('{"requestApiTokenId":"00T1abcd"}')).toEqual(["00T1abcd"]);
   });
 
   it("accept times, versions and reserved domains", () => {

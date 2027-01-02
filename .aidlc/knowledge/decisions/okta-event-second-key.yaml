@@ -1,0 +1,11 @@
+id: okta-event-second-key
+type: decision
+name: Okta events have a second key in the catalog index
+description: catalog/load.ts indexes each link of the Okta pack by its event type and by Okta:<event
+  type>. The lookup does not strip a prefix, so a wrong service before an event is never found. The
+  tool description names no vendor, so its example is user.session.start.
+confidence: 0.9
+source: catalog/load.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:45:01.028Z

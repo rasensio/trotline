@@ -39,19 +39,22 @@ const at = (minute: number) => `2026-08-28T12:${String(minute).padStart(2, "0")}
 const call = (minute: number, eventName: string) => event("111122223333", { eventTime: at(minute), eventName });
 
 describe("a bundle with a manifest", () => {
-  it(`loads the listed files of every source, whatever their names (${ac(2)})`, async () => {
+  it(`loads every listed file, whatever its name (${ac(2)})`, async () => {
     const folder = bundleWith(
       {
         "a/calls.txt": lines(call(1, "ListUsers")), "b/lookups": lines(query()), "b/net.log": lines(flow()), "objects.jsonl": lines(request()),
         "alerts/may.json": JSON.stringify([finding()]), "state/users.json": '{"iam-users":[{"id":"a"}]}',
+        "sso/system.log": lines({ eventType: "user.session.start", published: at(2) }),
       },
       listed("a/calls.txt", "cloudTrail"), listed("b/lookups", "dns"), listed("b/net.log", "flowLogs"), listed("objects.jsonl", "s3Access"),
       listed("alerts/may.json", "findings"), listed("state/users.json", "accountState"),
+      listed("sso/system.log", "okta"),
     );
-    expect((await ask(folder, "evidence_search")).events.map((e: Json) => e.source).sort()).toEqual(["cloudTrail", "dns", "flowLogs", "s3Access"]);
+    expect((await ask(folder, "evidence_search")).events.map((e: Json) => e.source).sort()).toEqual(["cloudTrail", "dns", "flowLogs", "okta", "s3Access"]);
     expect((await ask(folder, "list_findings")).count).toBe(1);
     expect((await ask(folder, "inventory_search", { type: "user" })).records).toMatchObject([{ id: "a" }]);
-    for (const { source, state } of (await ask(folder, "list_sources")).sources) if (source !== "ocsf") expect(state, source).toBe("available");
+    const available = (await ask(folder, "list_sources")).sources.filter(({ state }: Json) => state === "available");
+    expect(available.map(({ source }: Json) => source)).toEqual(["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "okta"]);
   });
 
   it(`joins several files of one source in the order of time (${ac(2)})`, async () => {

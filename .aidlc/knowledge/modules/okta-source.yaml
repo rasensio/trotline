@@ -1,0 +1,10 @@
+id: okta-source
+type: module
+name: Okta source
+description: okta-shape.ts writes the returned fields and filter values of Okta events. Only a
+  manifest can name an Okta file, because a record does not say which organization it is from.
+confidence: 0.9
+source: tools/src/backends/okta-shape.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T19:08:33.240Z

@@ -1,0 +1,11 @@
+id: source-example-mirrors-real-paths
+type: decision
+name: The example source keeps real paths below a fixture folder
+description: "From 20261227-add-a-source-guide: tools/src/__tests__/fixtures/acme-docs/ holds the
+  files of an invented source under the paths they have in a real one. The folder is left out of
+  tsconfig.json and Vitest, and a test type-checks and runs the example in a temporary copy."
+confidence: 0.9
+source: .aidlc/state/20261227-add-a-source-guide/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:33:26.567Z

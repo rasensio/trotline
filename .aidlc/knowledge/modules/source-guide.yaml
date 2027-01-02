@@ -1,0 +1,13 @@
+id: source-guide
+type: module
+name: Guide for adding a source
+description: docs/adding-a-source.md has every step for a new source. source-guide.ts reads its code
+  blocks and registration lines. adding-a-source-guide.test.ts checks its paths and scripts, and
+  adding-a-source-example.test.ts follows it in a temporary copy, under the guide's placeholder
+  names and as AcmeDocs, so a real source must not be called mySource. So npm test runs the code
+  blocks of the guide: review a change to them as code.
+confidence: 0.9
+source: tools/src/__tests__/source-guide.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T00:12:34.754Z

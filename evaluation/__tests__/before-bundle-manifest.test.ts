@@ -25,11 +25,12 @@ const frozen = JSON.parse(readFileSync("evaluation/before-bundle-manifest/answer
 const bundles = [...new Set(frozen.map(({ bundle }) => bundle))];
 const digest = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 32);
 
-/** The source that came with the manifest has an entry in every list of sources. Nothing else may differ. */
-function withoutNewSource(tool: string, text: string): string {
+/** The sources of that time. Only their entries in a list of sources are compared, in the order of the answer. */
+const SOURCES_THEN = ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState"];
+function withSourcesThen(tool: string, text: string): string {
   if (tool !== "list_sources") return text;
   const answer = JSON.parse(text) as { sources: { source: string }[] };
-  return JSON.stringify({ ...answer, sources: answer.sources.filter(({ source }) => source !== "ocsf") }, null, 2);
+  return JSON.stringify({ ...answer, sources: answer.sources.filter(({ source }) => SOURCES_THEN.includes(source)) }, null, 2);
 }
 
 describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-23)", () => {
@@ -41,14 +42,19 @@ describe("answers from before the bundle manifest (20261227-bundle-manifest/AC-2
     }
   });
 
-  it.each(bundles)("are the answers of today on %s", async (bundle) => {
+  it.each(bundles)("are the answers of today on %s (20270101-new-source-fails-tests/AC-1, 20270101-new-source-fails-tests/AC-8)", async (bundle) => {
     await withServer(new LocalBundleBackend(`evidence/${bundle}`), async (ask) => {
       const changed: string[] = [];
       for (const { tool, arguments: args, digest: before } of frozen.filter((q) => q.bundle === bundle)) {
-        const now = digest(withoutNewSource(tool, await ask(tool, args)));
+        const now = digest(withSourcesThen(tool, await ask(tool, args)));
         if (now !== before) changed.push(`${tool} ${JSON.stringify(args)}`);
       }
       expect(changed).toEqual([]);
     });
+  });
+
+  it("are described in the README with the sources that are compared (20261227-okta-source, code-review F14)", () => {
+    const text = readFileSync("evaluation/README.md", "utf-8").replace(/\s+/g, " ");
+    expect(text).toContain(`the entries of the sources of that time: ${SOURCES_THEN.slice(0, -1).map((name) => `\`${name}\``).join(", ")} and \`${SOURCES_THEN.at(-1)}\`.`);
   });
 });

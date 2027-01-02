@@ -1,0 +1,11 @@
+id: source-guide-is-the-tested-text
+type: decision
+name: The test for adding a source takes its lines from the guide
+description: "From 20261227-add-a-source-guide: the registration lines and code skeletons in
+  docs/adding-a-source.md are read by the test and applied to a temporary copy, so the guide cannot
+  differ from what is tested."
+confidence: 0.9
+source: .aidlc/state/20261227-add-a-source-guide/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:33:27.035Z

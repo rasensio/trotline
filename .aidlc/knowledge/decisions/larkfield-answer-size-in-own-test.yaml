@@ -1,0 +1,10 @@
+id: larkfield-answer-size-in-own-test
+type: decision
+name: The answer size of the Okta bundle is checked in its own test
+description: "From 20261227-non-aws-incident: answer-size.test.ts expects six sources in each
+  bundle, and the Okta bundle has one."
+confidence: 0.9
+source: .aidlc/state/20261227-non-aws-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:03:22.914Z

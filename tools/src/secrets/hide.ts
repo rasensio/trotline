@@ -64,8 +64,26 @@ const PAIR_VALUES = new Set(["value", "parametervalue"]);
 
 /** An ARN is one word here, so that a name inside it is not taken for a setting. */
 const WORD = /\barn:aws[\w-]*:[\w.:/*+@-]+|[\w.-]+/g;
-const BEFORE_VALUE = /(?:\\{0,63}["'])?[ \t]{0,20}(?:=>?|:=?)(?:\s{0,20}(?=\\{0,63}["'])|[ \t]{0,20})/y;
+/**
+ * From a name to its `=` or `:`. Markdown can write the name in bold or in backticks, and the group
+ * holds the signs that close here.
+ */
+const TO_SIGN = /(?:\\{0,63}["'])?((?:\*{2,3}|__|`{1,3}){0,3})[ \t]{0,20}(?:=>?|:=?)/y;
+/** From there, or from the signs that close behind it, to the value. */
+const TO_VALUE = /\s{0,20}(?=\\{0,63}["'])|[ \t]{0,20}/y;
 const AFTER_OPTION = /[ \t]{1,20}(?!--[a-z])/iy;
+/** The end of a line, and runs of the signs of bold and backticks. */
+const MARKS = /\n|\*+|`+|_{2,}/g;
+/** A run that can open bold or code. Other asterisks can be a masked value. */
+const OPENING = /^(?:\*{2,3}|__|`{1,3})$/;
+/** Before a run, these say that it closes something. */
+const BEFORE_CLOSING = /[\p{L}\p{N}_.!?)\]}%]/u;
+/** A value in backticks. */
+const CODE = /`{1,3}([^`\n]+)`{1,3}/y;
+/** More of a word behind the closing backtick, also behind other signs. Then the value goes on. */
+const JOINED = /[^\sA-Za-z0-9`,;&"']{0,20}[A-Za-z0-9`]/y;
+/** A longer value after a name in bold or in backticks is not searched for names, so that the time has a limit. */
+const MOST_READ_AGAIN = 200;
 /** What follows a comma that ends a value. */
 const NEXT_SETTING = /\s|$|["']?[\w.-]+["']?[ \t]{0,20}[=:]/y;
 /** A quote with the backslashes before it. Six levels of text inside text write at most 63. */
@@ -121,6 +139,59 @@ function quotedAt(text: string, from: number, canDecode: boolean): Quoted | "lat
   return { start, end, next: end };
 }
 
+/**
+ * The value in backticks that starts here, without them. When a word goes on behind the closing
+ * backtick, the value is all of it, with the backticks, so that no part of it stays.
+ */
+function codeAt(text: string, from: number): (Span & { isJoined: boolean }) | undefined {
+  CODE.lastIndex = from;
+  const code = CODE.exec(text);
+  if (!code) return undefined;
+  const after = CODE.lastIndex;
+  if (endOf(JOINED, text, after) !== undefined) return { start: from, end: wordAt(text, after - 1).end, isJoined: true };
+  const start = from + code[0].indexOf(code[1]);
+  return { start, end: start + code[1].length, isJoined: false };
+}
+
+/**
+ * Returns where the text goes on behind the signs that close at `from`, which is behind `=` or `:`.
+ * Only a sign that was opened before the name on the same line closes there: in `password=** next`
+ * the asterisks are a masked value. `closed` holds the signs that closed before `=` or `:`. Names
+ * must be asked in order, because the text before them is read once.
+ */
+function closingMarks(text: string): (nameStart: number, closed: string, from: number) => number {
+  const marks = new RegExp(MARKS);
+  /** The length of each sign that is open, by its character. */
+  const open = new Map<string, number>();
+  let mark = marks.exec(text);
+  const isOpening = (run: string, index: number, nameStart: number): boolean => {
+    const end = index + run.length;
+    if (!OPENING.test(run) || end === text.length || /\s/.test(text[end])) return false;
+    // The pattern for words takes `__` before a name as a part of it.
+    const isAtName = end === nameStart || index === nameStart;
+    return isAtName || index === 0 || !BEFORE_CLOSING.test(text[index - 1]);
+  };
+  return (nameStart, closed, from) => {
+    for (; mark && mark.index <= nameStart; mark = marks.exec(text)) {
+      const [run] = mark;
+      if (run === "\n") open.clear();
+      else if (isOpening(run, mark.index, nameStart)) open.set(run[0], run.length);
+      else open.delete(run[0]);
+    }
+    for (const sign of closed) open.delete(sign);
+    let next = from;
+    for (let length = open.get(text[next]); length !== undefined; length = open.get(text[next])) {
+      const sign = text[next];
+      if (!text.startsWith(sign.repeat(length), next)) break;
+      open.delete(sign);
+      next += length;
+    }
+    // Signs that closed here open nothing for the next name.
+    while (mark && mark.index < next) mark = marks.exec(text);
+    return next;
+  };
+}
+
 /** The value of a setting that starts here and has no quotes. */
 function wordAt(text: string, from: number): Span {
   // A marker holds spaces, and is read as one piece.
@@ -165,14 +236,27 @@ function stringsOfList(text: string, from: number, canDecode: boolean): { string
 function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
   if (!/[=:]|--/.test(text)) return;
   const words = new RegExp(WORD);
+  const behindClosing = closingMarks(text);
   /** The last field that can be one half of a pair. */
   let half: { isName: boolean; value: Span } | undefined;
   for (let word = words.exec(text); word; word = words.exec(text)) {
     const [name] = word;
     const afterName = words.lastIndex;
-    const from = endOf(BEFORE_VALUE, text, afterName) ?? (name.startsWith("--") ? endOf(AFTER_OPTION, text, afterName) : undefined);
-    if (from === undefined) continue;
+    TO_SIGN.lastIndex = afterName;
+    const sign = TO_SIGN.exec(text);
+    const afterSign = sign ? TO_SIGN.lastIndex : name.startsWith("--") ? endOf(AFTER_OPTION, text, afterName) : undefined;
+    if (afterSign === undefined) continue;
     const kind = kindOfName(name);
+    let from = afterSign;
+    /** The name is in bold or in backticks. */
+    let isMarked = false;
+    if (sign) {
+      // `__` behind a name is a part of the word.
+      const closed = (name.endsWith("__") ? "__" : "") + sign[1];
+      if (kind) from = behindClosing(word.index, closed, afterSign);
+      isMarked = closed !== "" || from > afterSign;
+      from = endOf(TO_VALUE, text, from)!;
+    }
     const quoted = quotedAt(text, from, canDecode);
     if (quoted === "later") continue;
     if (!kind) {
@@ -194,11 +278,17 @@ function* secretSettings(text: string, canDecode: boolean): Iterable<Place> {
       words.lastIndex = Math.max(next, afterName);
       continue;
     }
-    const { start, end } = quoted ?? wordAt(text, from);
+    const code = isMarked && !quoted ? codeAt(text, from) : undefined;
+    const { start, end } = quoted ?? code ?? wordAt(text, from);
     const value = text.slice(start, end);
     const isNoText = !quoted && (NO_TEXT.test(value) || (isJson && NUMBERS.test(value)));
-    if (!isNoText && !NOT_A_SECRET.test(value)) yield { start, end, kind };
-    words.lastIndex = Math.max(end, afterName);
+    const isHidden = !isNoText && !NOT_A_SECRET.test(value);
+    if (isHidden) yield { start, end, kind };
+    // In `**Login password:** password: …`, the first value is the name of the second. A value in
+    // quotes or backticks is read again only when it stays: an ARN can have a setting behind it.
+    const isWhole = quoted !== undefined || (code !== undefined && !code.isJoined);
+    const isReadAgain = isMarked && !(isWhole && isHidden) && end - start <= MOST_READ_AGAIN;
+    words.lastIndex = isReadAgain ? start : Math.max(end, afterName);
   }
 }
 

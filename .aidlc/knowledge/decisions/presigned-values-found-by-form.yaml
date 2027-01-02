@@ -1,0 +1,13 @@
+id: presigned-values-found-by-form
+type: decision
+name: The scorer finds presigned URL values by their form
+description: "20261229-presigned-urls-in-reports: evaluation/secrets.ts has its own search for the
+  signature and the security token of a presigned URL. The names come from
+  tools/src/secrets/kinds.ts; a value counts from 32 characters with a digit. A find function in the
+  kinds would change what the tool server hides, and the count of hideInText also holds
+  placeholders."
+confidence: 0.9
+source: .aidlc/state/20261229-presigned-urls-in-reports/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T18:10:33.543Z

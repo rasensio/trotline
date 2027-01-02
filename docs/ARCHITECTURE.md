@@ -24,7 +24,7 @@ not the foundation.
         +-----------+-----------+
         v                       v
   Evidence backend         Technique catalog  (catalog/)
-  local-bundle              MITRE ATT&CK 20.2 + AWS links
+  local-bundle              MITRE ATT&CK 20.2 + mapping packs
         |                       ^
         v                       |
   Evidence sources -------------+
@@ -44,7 +44,8 @@ not the foundation.
   `catalog/packs/`, and `catalog/packs.ts` lists the packs to load. A source has one pack, and can have a
   second one for its links from Sigma rules. `npm run catalog:suggest` suggests such links from local rule
   files, and `catalog/load.ts` leaves each one out until a person marked it as reviewed. A new source needs
-  its pack and one line there. `npm test` checks every pack. `catalog/load.ts` joins all of this by
+  its pack and one line there, and also an entry in `SERVICES` in `catalog/load.ts` when its events have
+  no service before them. `npm test` checks every pack. `catalog/load.ts` joins all of this by
   technique ID, and `catalog/lookup.ts` answers from it and turns a replaced ID into the current one.
   `npm run catalog:update` rebuilds `attack.json`. A person runs these two commands by hand, and the server
   cannot start them.
@@ -151,6 +152,10 @@ A file that already holds OCSF events takes the same way, with two differences.
 version. `tools/src/backends/ocsf-shape.ts` writes the returned fields: one table says from which places
 of the event each field comes. It reaches no code for AWS, and a test checks that.
 
+An export of the Okta System Log is converted by its normalizer, as the AWS records are. Only a manifest can
+name such a file, because a record does not say which organization it is from.
+`tools/src/backends/okta-shape.ts` writes the returned fields.
+
 `evidence_search` and `evidence_aggregate` read the events of all these sources but the findings.
 `tools/src/backends/searched-sources.ts` has one entry for each kind of record in a source: its classes of event, the
 filters that these have, and how each filter compares. When a filter does not exist for a class, the
@@ -177,7 +182,7 @@ say four things:
 - **What could not be read.** `coverage` counts the records of a source that could not be parsed,
   are of an unknown kind or have no usable time. It is left out when there are none. A search over
   several sources has an entry for each one with a gap, and `searched` names every source it read.
-  When an OCSF file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
+  When an OCSF or Okta file that a manifest lists cannot be loaded, `notLoaded` gives the reason, and the
   other files still answer. An AWS file that is there and cannot be loaded makes the tools that need
   it fail.
   `list_sources` never has `coverage`: it gives these counts in the entry of each source instead.
@@ -209,9 +214,14 @@ event can be counted and shown. The tools do so in `coverage`.
 its source. The original can hold secrets, which the tools hide in every answer: see
 [Hiding secrets](#hiding-secrets).
 
-The tests try the contract on made-up Okta records. That converter is test code, not
-support for Okta. [ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each
-AWS field becomes, and which answers changed with the conversion.
+The normalizer for the Okta System Log is the first for a product outside AWS. It is in
+`tools/src/okta/`: `event-types.ts` has the event types that are converted, and `system-log.ts` converts a
+record. The tests try the contract on its made-up records. [Adding a source](./adding-a-source.md) says how to
+write one for another product, and what else a source needs.
+
+[ocsf-aws-mapping.md](./ocsf-aws-mapping.md) says which OCSF field each AWS field becomes, and which
+answers changed with the conversion. [ocsf-okta-mapping.md](./ocsf-okta-mapping.md) says the same of
+Okta fields, and which event types have a technique.
 
 ## Guidance for sources
 
@@ -245,8 +255,9 @@ they leave out:
 - **Each event is one line of the answer.** It is still JSON.
 
 `answer-size.test.ts` works out the longest answer that each tool can give without `limit` on the
-three bundles in `evidence/`, and fails at 50,000 characters. Events of another bundle can be longer. Then the
-agent asks again with a lower `limit`.
+three AWS bundles in `evidence/`, and fails at 50,000 characters. For the fourth bundle, which has only an
+Okta System Log, `larkfield-incident.test.ts` checks the answers that the tools give without `limit`.
+Events of another bundle can be longer. Then the agent asks again with a lower `limit`.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#what-an-event-leaves-out) gives the exact rules.
 
@@ -274,8 +285,9 @@ its kind.
 | `password or secret` | The value of a name that ends like `password`, `passwd`, `clientSecret`, `secretString` or `privateKey` |
 | `GitHub or Slack token` | The published prefixes, such as `ghp_`, `github_pat_` and `xoxb-` |
 
-Names count in any letter case, with or without `_`, `-` and dots. Secrets are also found in JSON
-inside a text, behind JSON escapes, and percent-encoded.
+Names count in any letter case, with or without `_`, `-` and dots, and also in bold or in backticks,
+as Markdown writes them. Secrets are also found in JSON inside a text, behind JSON escapes, and
+percent-encoded.
 
 - **Other secrets are not found.** This includes a 40-character text without a name, because it
   looks like a checksum, and anything in base64 or compressed. In text that is no

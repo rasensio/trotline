@@ -31,9 +31,9 @@ MITRE's copyright notice, licence and disclaimers are in `catalog/`, next to the
 _Last changed by 20261227-attack-catalog, 2026-12-29._
 
 ### Requirement: Link events to techniques in mapping packs
-The links from events to techniques are in mapping packs in `catalog/`. A source has one pack, and can have a second one for its links from Sigma rules. Each entry has a source, an event match, a technique, a reason and a reference. An event is matched by its whole name, without regard to letter case. A new pack needs at most one line that registers it. The AWS pack holds the links of the Threat Technique Catalog for AWS, with current technique IDs. An entry from a Sigma rule also has the rule's ID, title, author and licence, and no lookup uses it until it is marked as reviewed.
+The links from events to techniques are in mapping packs in `catalog/`. A source has one pack, and can have a second one for its links from Sigma rules. Each entry has a source, an event match, a technique, a reason and a reference. An event is matched by its whole name, without regard to letter case. An event of the Okta pack is found by its event type alone and also with `Okta:` before it, which is how the description of `catalog_lookup` asks for it. A new pack needs at most one line that registers it, and one that names the service of its events when they are written without it. The AWS pack holds the links of the Threat Technique Catalog for AWS, with current technique IDs. Where that catalog names an event differently from CloudTrail, the pack has the name that CloudTrail records. For three of these names, AWS does not fully confirm the new one, and the list of names says so. Names that could not be confirmed are listed as such. The Okta pack holds links for Okta System Log events. An entry from a Sigma rule also has the rule's ID, title, author and licence, and no lookup uses it until it is marked as reviewed.
 
-_Last changed by 20261227-sigma-import, 2027-01-01._
+_Last changed by 20270101-okta-events-in-catalog-lookup, 2027-01-02._
 
 ### Requirement: Say when an event has no mapping
 When no pack links an event, `catalog_lookup` and `npm run catalog:list` say that there is no mapping, that this does not mean that the event is harmless, and that it has to be judged by the evidence.
@@ -41,9 +41,9 @@ When no pack links an event, `catalog_lookup` and `npm run catalog:list` say tha
 _Last changed by 20261227-mapping-packs, 2026-12-29._
 
 ### Requirement: Check every mapping pack
-`npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link of its own or another pack. Only an entry from a Sigma rule that is not reviewed may lack its reason. The tests also fail when an entry from a Sigma rule states no licence, or `NOTICE` does not name its pack under the Detection Rule License 1.1. They name the pack, the entry and the problem.
+`npm test` fails when an entry of any pack in `catalog/` names an unknown, revoked or deprecated technique, lacks a part, or repeats a link of its own or another pack. Only an entry from a Sigma rule that is not reviewed may lack its reason. The tests also fail when an entry from a Sigma rule states no licence, or `NOTICE` does not name its pack under the Detection Rule License 1.1. They also fail when an event of the AWS pack has a service that is not in the checked list, or a name that is known to be wrong. The checks of entries name the pack, the entry and the problem.
 
-_Last changed by 20261227-sigma-import, 2027-01-01._
+_Last changed by 20261229-correct-aws-event-names, 2027-01-01._
 
 ### Requirement: Use one list of current tactics
 The system prompt, the report formats, the AWS entries of the catalog and the answer keys name only the 15 tactics of ATT&CK Enterprise 20.2, with Stealth and Defense Impairment in place of Defense Evasion. The system prompt and the technique coverage format list all 15. An AWS-only technique has the one of these two that ATT&CK gives its current parent. `npm test` fails when one of these files names another tactic.

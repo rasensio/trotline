@@ -42,7 +42,10 @@ export interface LoadedCatalog {
   packs: Map<string, MappingPack>;
   /** By file name: the other entries. No lookup may use them. */
   notReviewed: Map<string, MappingEntry[]>;
-  /** By event, as `eventKey` writes it. Each technique once, in the order of the packs. */
+  /**
+   * By event, as `eventKey` writes it. Each technique once, in the order of the packs. An event of a
+   * source in `SERVICES` has two keys.
+   */
   linksByEvent: Map<string, MappingEntry[]>;
   /** By current technique ID, then by source: the events as the packs write them. */
   eventsByTechnique: Map<string, Map<string, string[]>>;
@@ -50,6 +53,18 @@ export interface LoadedCatalog {
 
 /** What two names of the same event have in common. */
 export const eventKey = (event: string) => event.trim().toLowerCase();
+
+/**
+ * The service that an agent sees before an event, by source, when the pack does not write it. The
+ * events of CloudTrail already have theirs.
+ */
+const SERVICES = new Map([["okta", "Okta"]]);
+
+/** The keys that find a link: its event as the pack writes it, and with the service before it. */
+export function keysOf({ source, event }: MappingEntry): string[] {
+  const service = SERVICES.get(source);
+  return [event, ...(service ? [`${service}:${event.trim()}`] : [])].map(eventKey);
+}
 
 /** Whether lookups may use a link. One from a Sigma rule needs `reviewed: true`. */
 export const isInUse = (entry: MappingEntry): boolean =>
@@ -92,11 +107,13 @@ export function loadCatalog(): LoadedCatalog {
   const linksByEvent = new Map<string, MappingEntry[]>();
   const eventsByTechnique = new Map<string, Map<string, string[]>>();
   for (const link of [...packs.values()].flatMap(({ entries }) => entries)) {
-    const links = valueFor(linksByEvent, eventKey(link.event), []);
-    const same = links.findIndex(({ technique }) => technique === link.technique);
-    if (same === -1) links.push(link);
-    // Otherwise the order of the packs would decide whether an answer says that the ID was replaced.
-    else if (link.formerTechnique && !links[same].formerTechnique) links[same] = link;
+    for (const key of keysOf(link)) {
+      const links = valueFor(linksByEvent, key, []);
+      const same = links.findIndex(({ technique }) => technique === link.technique);
+      if (same === -1) links.push(link);
+      // Otherwise the order of the packs would decide whether an answer says that the ID was replaced.
+      else if (link.formerTechnique && !links[same].formerTechnique) links[same] = link;
+    }
     valueFor(valueFor(eventsByTechnique, link.technique, new Map<string, string[]>()), link.source, []).push(link.event);
   }
 

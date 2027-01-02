@@ -2,7 +2,8 @@
  * The mapping packs in catalog/, and the check that finds what is wrong with one.
  *
  * fixtures/ttc-events.json holds the links as they were in ttc.json at 1cd87c4, before they moved into
- * the AWS pack. It was made from that commit and not from the pack.
+ * the AWS pack. It was made from that commit and not from the pack. corrected-events.ts lists the events
+ * whose name was corrected since.
  *
  * Verifies:
  *   20261227-mapping-packs/AC-1, 20261227-mapping-packs/AC-4, 20261227-mapping-packs/AC-5,
@@ -11,7 +12,9 @@
  *   20261227-mapping-packs/AC-16, 20261227-attack-catalog/AC-24,
  *   20261227-sigma-import/AC-1, 20261227-sigma-import/AC-20, 20261227-sigma-import/AC-21,
  *   20261227-sigma-import/AC-22, 20261227-sigma-import/AC-23, 20261227-sigma-import/AC-24,
- *   20261227-current-tactics/AC-13
+ *   20261227-current-tactics/AC-13,
+ *   20261229-correct-aws-event-names/AC-4, 20261229-correct-aws-event-names/AC-5,
+ *   20261229-correct-aws-event-names/AC-7
  */
 
 import { createHash } from "node:crypto";
@@ -23,10 +26,12 @@ import { MAX_FILE_KB } from "../../../catalog/sigma-files.js";
 import { MAX_OUTPUT_MB, readArguments } from "../../../catalog/suggest.js";
 import type { Catalog, MappingEntry, MappingPack, SigmaSource } from "../../../catalog/types.js";
 import { noticeProblems, packProblems, repeatedLinks } from "./check-packs.js";
+import { CORRECTED, correctedName } from "./corrected-events.js";
 import { read } from "./imports.js";
 
 const CATALOG = fileURLToPath(new URL("../../../catalog", import.meta.url));
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-mapping-packs/AC-${n}`).join(", ");
+const names = (...numbers: number[]) => numbers.map((n) => `20261229-correct-aws-event-names/AC-${n}`).join(", ");
 const sigma = (...numbers: number[]) => numbers.map((n) => `20261227-sigma-import/AC-${n}`).join(", ");
 
 /** The data files of the catalog that are not packs. */
@@ -71,17 +76,26 @@ describe("the repository", () => {
 });
 
 describe("the AWS pack", () => {
-  it(`holds every link from before the move, in the same order, and no other (${ac(4)})`, () => {
+  it(`holds every link from before the move, in the same order, and no other, with the corrected names (${ac(4)}, ${names(4, 7)})`, () => {
     const links = Object.entries(before).flatMap(([id, events]) => events.map((event) => ({ id, event })));
     expect(links).toHaveLength(138);
     expect(new Set(links.map(({ event }) => event)).size).toBe(130);
+    expect(new Set(aws.entries.map(({ event }) => event)).size).toBe(129);
     expect(aws.entries.map(({ source, event, technique, formerTechnique }) => ({ source, event, technique, formerTechnique }))).toEqual(
-      links.map(({ id, event }) => ({ source: "cloudTrail", event, technique: REPLACED[id] ?? id, formerTechnique: id in REPLACED ? id : undefined })),
+      links.map(({ id, event }) => ({ source: "cloudTrail", event: correctedName(event), technique: REPLACED[id] ?? id, formerTechnique: id in REPLACED ? id : undefined })),
     );
     expect(aws.entries.filter(({ formerTechnique }) => formerTechnique)).toHaveLength(15);
   });
 
-  it(`refers to the page that lists the event, and has a reason of its own for each link (${ac(6)})`, () => {
+  it("keeps the number and order of the links, and their techniques and references (20261229-correct-aws-event-names/AC-7)", () => {
+    const pages = new Map(ttc.map(({ id, ttcUrl }) => [id, ttcUrl]));
+    const links = Object.entries(before).flatMap(([id, events]) => events.map(() => id));
+    expect(aws.entries.map(({ technique, formerTechnique, reference }) => ({ technique, formerTechnique, reference }))).toEqual(
+      links.map((id) => ({ technique: REPLACED[id] ?? id, formerTechnique: id in REPLACED ? id : undefined, reference: pages.get(id) })),
+    );
+  });
+
+  it(`refers to the page that the link comes from, and has a reason of its own for each link (${ac(6)}, ${names(7)})`, () => {
     const pages = new Map(ttc.map(({ id, ttcUrl }) => [id, ttcUrl]));
     for (const { event, technique, formerTechnique, reference } of aws.entries) {
       expect(reference, event).toMatch(/^https:\/\/aws-samples\.github\.io\/threat-technique-catalog-for-aws\//);
@@ -105,6 +119,23 @@ describe("the documents", () => {
     expect(packProblems("README.md", pack, loadCatalog())).toEqual([]);
     expect(pack.entries).toHaveLength(1);
     expect(aws.entries).toContainEqual(pack.entries[0]);
+  });
+
+  it(`give the numbers of the AWS pack, and say where and why its names differ from the TTC (${names(5)})`, () => {
+    const readme = flat("catalog/README.md");
+    const events = new Set(aws.entries.map(({ event }) => event)).size;
+    expect(readme).toContain(`${aws.entries.length} links from ${events} CloudTrail events to techniques`);
+    for (const part of [
+      "nine events have another name than in the TTC", "because CloudTrail records these events under another name",
+      "[`aws-event-names.md`](./aws-event-names.md)", "the page of the TTC that the link comes from, and it may show the event under its old name",
+    ]) {
+      expect(readme).toContain(part);
+    }
+    expect(Object.keys(CORRECTED)).toHaveLength(9);
+    expect(aws.description).toContain("Where the TTC names an event differently from CloudTrail, the event has the name that CloudTrail records.");
+    // Neither may claim more than the record shows (code-review F2).
+    expect(aws.description).toContain("For three of these nine events, AWS does not fully confirm the new name: see catalog/aws-event-names.md.");
+    expect(readme).toContain("For three of the nine events, AWS does not fully confirm the new name either: `cognito-idp:SignUp`, `rds:CopyDBSnapshot` and `signin:SwitchRole`.");
   });
 
   it(`describe each field, how an event is matched, and how to add a pack (${ac(1)})`, () => {

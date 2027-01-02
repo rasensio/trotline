@@ -84,7 +84,7 @@ describe(`the document about the manifest (${AC})`, () => {
 
   it("shows a message that the server gives", () => {
     const wrong = structuredClone(examples[0]);
-    wrong.files[3].source = "okta";
+    wrong.files[3].source = "noSuchSource";
     const folder = writeBundle({}, wrong);
     folders.push(folder);
     const shown = /```text\n(.*?) …\n```/.exec(text)![1];

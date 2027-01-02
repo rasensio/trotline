@@ -1,12 +1,14 @@
 /**
- * The one place where the sources of a bundle are registered. To add one, add its name to
- * `SCOPED_SOURCES` in types.ts and its entry here. No tool has to change.
+ * The one place where the code of a source is registered. To add one, add its name to `SCOPED_SOURCES`
+ * in types.ts and its entry here. No tool has to change. docs/adding-a-source.md has every step,
+ * also for what a source needs before and after this.
  */
 
 import { KINDS, type Kind } from "../event-classes.js";
 import type { EvidenceSource } from "../types.js";
 import { CLOUDTRAIL, FLOW_LOGS, GUARDDUTY, RESOLVER_DNS, S3_ACCESS } from "./aws-records.js";
 import { OCSF } from "./ocsf-shape.js";
+import { OKTA } from "./okta-shape.js";
 import { loadLines, loadList, type SourceFormat } from "./records.js";
 
 export interface SourceEntry {
@@ -24,6 +26,7 @@ export const SOURCES: Sources = {
   flowLogs: { fixedFiles: ["flow-logs.jsonl"], load: loadLines, format: FLOW_LOGS },
   s3Access: { fixedFiles: ["s3-access.jsonl"], load: loadLines, format: S3_ACCESS },
   ocsf: { fixedFiles: [], load: loadLines, format: OCSF },
+  okta: { fixedFiles: [], load: loadLines, format: OKTA },
   findings: { fixedFiles: ["findings.json"], load: loadList, format: GUARDDUTY },
 };
 

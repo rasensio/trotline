@@ -9,7 +9,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { registerTools } from "../tools.js";
-import type { EvidenceBackend } from "../types.js";
+import { SCOPED_SOURCES, type EvidenceBackend } from "../types.js";
 import type { Json } from "./aws-convert.js";
 import { read } from "./imports.js";
 import { ACCESS_KEY_ID, GITHUB_TOKEN, PASSWORD, SECRET_KEY, SESSION_TOKEN } from "./secret-examples.js";
@@ -179,8 +179,9 @@ describe("a secret in the evidence", () => {
     const describeSource = async () => ({ state: "failed" as const, reason: `password=${PASSWORD}`, absentFiles: [GITHUB_TOKEN] });
     const backend = new Proxy(real as EvidenceBackend, { get: (target, key) => (key === "describeSource" ? describeSource : Reflect.get(target, key)) });
     const failed = await answer(backend, "list_sources");
-    expect(failed.sources[0]).toEqual({ source: "cloudTrail", state: "failed", reason: "password=[hidden: password or secret]", absentFiles: [TOKEN] });
-    expect(failed.hiddenSecrets).toEqual({ "password or secret": 7, "GitHub or Slack token": 7 });
+    const entry = { state: "failed", reason: "password=[hidden: password or secret]", absentFiles: [TOKEN] };
+    expect(failed.sources).toEqual(SCOPED_SOURCES.map((source) => ({ source, ...entry })));
+    expect(failed.hiddenSecrets).toEqual({ "password or secret": SCOPED_SOURCES.length, "GitHub or Slack token": SCOPED_SOURCES.length });
   });
 
   it(`is hidden in the original record, and named by its kind in the event that leaves it out (${ac(2, 5)}, 20261227-compact-results/AC-5)`, async () => {
@@ -268,9 +269,7 @@ describe("an error", () => {
     };
     const backend = new Proxy({ name: "failing" } as unknown as EvidenceBackend, { get: (target, key) => (key in target ? target[key as "name"] : fail) });
     const { sources } = await answer(backend, "list_sources");
-    expect(sources).toEqual(
-      ["cloudTrail", "findings", "dns", "flowLogs", "s3Access", "accountState", "ocsf"].map((source) => ({ source, state: "failed", reason: "The source could not be described." })),
-    );
+    expect(sources).toEqual(SCOPED_SOURCES.map((source) => ({ source, state: "failed", reason: "The source could not be described." })));
   });
 
   it(`without a secret stays as it was (${ac(6, 19)})`, async () => {

@@ -46,9 +46,9 @@ When a source has records that could not be parsed, are of an unknown kind or ha
 _Last changed by 20261227-bundle-manifest, 2027-01-01._
 
 ### Requirement: Hide known secrets in every tool result
-Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
+Every tool result, including original records and errors, has known kinds of secret replaced by a marker that names the kind: AWS secret keys and session tokens, signatures of presigned URLs, private keys, bearer tokens and basic sign-ins, passwords in URLs, named passwords and secrets, and GitHub and Slack tokens. A secret that is found by the name before `=` or `:` is also found when that name is in bold or in backticks, as in Markdown. A separate field counts what was hidden, and is left out when nothing was. Access key IDs, user names and addresses are kept, because they are evidence. Secrets of other formats are not found. The evidence files are not changed, and filters read the original values.
 
-_Last changed by 20261227-offline-safety-and-scale, 2026-12-28._
+_Last changed by 20270101-secrets-after-markdown-names, 2027-01-01._
 
 ### Requirement: Answer from large bundles
 A bundle of 500,000 events, most of them in one CloudTrail file, loads in under 60 seconds and answers each search in under 2 seconds on the machine named in `docs/ARCHITECTURE.md`. A script under `evaluation/` generates the bundle and repeats the measurement. It is not part of `npm test`.
@@ -124,3 +124,8 @@ _Last changed by 20261227-bundle-manifest, 2027-01-01._
 A file that the manifest gives the source `ocsf` holds one OCSF 1.10.0 event per line, and loads without a normalizer for its product. Every tool that covers the class of an event finds it. Such an event counts as failed when its `status_id` is Failure (2), or when it has no status and its HTTP response code is 400 or more. A file with an event of another OCSF version is refused as a whole, with a message that names both versions, and the other sources still load. Events of a class that the code does not define are counted as of an unknown kind. The server does not check events against the full schema.
 
 _Last changed by 20261227-bundle-manifest, 2027-01-01._
+
+### Requirement: Load Okta System Log files
+A file that the manifest gives the source `okta` holds one Okta System Log record per line. `evidence_search` and `evidence_aggregate` find its events, with the Okta event type as the operation. Records of unknown types, unreadable lines and records without a usable time are counted. The records have the scope that the manifest states for the file. Without a manifest, no Okta file is loaded.
+
+_Last changed by 20261227-okta-source, 2027-01-01._

@@ -1,0 +1,160 @@
+{
+  "description": "Links events of the Okta System Log to techniques. The links and the reasons were written for this project, from the descriptions of Okta and MITRE ATT&CK. See docs/ocsf-okta-mapping.md for the events without a link.",
+  "license": "MIT-0",
+  "entries": [
+    {
+      "source": "okta",
+      "event": "user.session.start",
+      "technique": "T1078.004",
+      "reason": "Records an attempt to sign in to Okta. A success can be someone who uses a stolen account. It does not prove that a session was created.",
+      "reference": "https://attack.mitre.org/techniques/T1078/004/"
+    },
+    {
+      "source": "okta",
+      "event": "user.session.start",
+      "technique": "T1110",
+      "reason": "Records an attempt to sign in to Okta. Many failures for one user, or from one address for many users, can be password guessing.",
+      "reference": "https://attack.mitre.org/techniques/T1110/"
+    },
+    {
+      "source": "okta",
+      "event": "user.account.lock",
+      "technique": "T1110",
+      "reason": "Okta locked the account by itself, which can follow too many failed attempts to sign in.",
+      "reference": "https://attack.mitre.org/techniques/T1110/"
+    },
+    {
+      "source": "okta",
+      "event": "user.mfa.okta_verify.deny_push",
+      "technique": "T1621",
+      "reason": "The user rejected a push request of Okta Verify, which can be one that somebody else caused.",
+      "reference": "https://attack.mitre.org/techniques/T1621/"
+    },
+    {
+      "source": "okta",
+      "event": "user.authentication.auth_via_mfa",
+      "technique": "T1621",
+      "reason": "Records the check of a factor. Look at the result: on Okta Identity Engine, a rejected push is a failure of this event, and many requests for one user can be meant to tire them.",
+      "reference": "https://attack.mitre.org/techniques/T1621/"
+    },
+    {
+      "source": "okta",
+      "event": "user.session.access_admin_app",
+      "technique": "T1538",
+      "reason": "Someone opened the admin app of Okta, a dashboard that shows the users, applications and settings of the organization.",
+      "reference": "https://attack.mitre.org/techniques/T1538/"
+    },
+    {
+      "source": "okta",
+      "event": "user.mfa.factor.activate",
+      "technique": "T1098.005",
+      "reason": "Adds a factor to an account. A factor on a device of an attacker lets them pass later checks.",
+      "reference": "https://attack.mitre.org/techniques/T1098/005/"
+    },
+    {
+      "source": "okta",
+      "event": "user.mfa.factor.deactivate",
+      "technique": "T1556.006",
+      "reason": "Removes a factor from an account, so that it is no longer asked for.",
+      "reference": "https://attack.mitre.org/techniques/T1556/006/"
+    },
+    {
+      "source": "okta",
+      "event": "user.mfa.factor.reset_all",
+      "technique": "T1556.006",
+      "reason": "Removes every factor from an account, so that new ones can be added.",
+      "reference": "https://attack.mitre.org/techniques/T1556/006/"
+    },
+    {
+      "source": "okta",
+      "event": "user.lifecycle.create",
+      "technique": "T1136",
+      "reason": "Creates a user in Okta, which can give an attacker an account of their own.",
+      "reference": "https://attack.mitre.org/techniques/T1136/"
+    },
+    {
+      "source": "okta",
+      "event": "user.lifecycle.deactivate",
+      "technique": "T1531",
+      "reason": "Deactivates a user, who can then no longer sign in.",
+      "reference": "https://attack.mitre.org/techniques/T1531/"
+    },
+    {
+      "source": "okta",
+      "event": "user.lifecycle.suspend",
+      "technique": "T1531",
+      "reason": "Suspends a user, who can then not sign in until this is undone.",
+      "reference": "https://attack.mitre.org/techniques/T1531/"
+    },
+    {
+      "source": "okta",
+      "event": "user.lifecycle.delete.completed",
+      "technique": "T1531",
+      "reason": "Deletes a user for good, and with it their access.",
+      "reference": "https://attack.mitre.org/techniques/T1531/"
+    },
+    {
+      "source": "okta",
+      "event": "user.account.reset_password",
+      "technique": "T1098",
+      "reason": "Resets the password of a user, which changes how the account can be used.",
+      "reference": "https://attack.mitre.org/techniques/T1098/"
+    },
+    {
+      "source": "okta",
+      "event": "user.account.update_password",
+      "technique": "T1098",
+      "reason": "Changes the password of a user. Whoever knows the new one keeps the access.",
+      "reference": "https://attack.mitre.org/techniques/T1098/"
+    },
+    {
+      "source": "okta",
+      "event": "system.api_token.create",
+      "technique": "T1098",
+      "reason": "Creates an API token, a credential that works without a new sign-in.",
+      "reference": "https://attack.mitre.org/techniques/T1098/"
+    },
+    {
+      "source": "okta",
+      "event": "group.user_membership.add",
+      "technique": "T1098",
+      "reason": "Adds a user to a group, which can give them the applications and rights of that group.",
+      "reference": "https://attack.mitre.org/techniques/T1098/"
+    },
+    {
+      "source": "okta",
+      "event": "user.account.privilege.grant",
+      "technique": "T1098.003",
+      "reason": "Changes the admin rights of a user. The event lists those that the user has now.",
+      "reference": "https://attack.mitre.org/techniques/T1098/003/"
+    },
+    {
+      "source": "okta",
+      "event": "group.privilege.grant",
+      "technique": "T1098.003",
+      "reason": "Gives admin rights to a group, and so to each of its members.",
+      "reference": "https://attack.mitre.org/techniques/T1098/003/"
+    },
+    {
+      "source": "okta",
+      "event": "iam.resourceset.bindings.add",
+      "technique": "T1098.003",
+      "reason": "Assigns an admin role to a user or a group.",
+      "reference": "https://attack.mitre.org/techniques/T1098/003/"
+    },
+    {
+      "source": "okta",
+      "event": "iam.role.update",
+      "technique": "T1098.003",
+      "reason": "Changes a custom admin role, which can add permissions for everyone who has it.",
+      "reference": "https://attack.mitre.org/techniques/T1098/003/"
+    },
+    {
+      "source": "okta",
+      "event": "app.oauth2.client.lifecycle.create",
+      "technique": "T1671",
+      "reason": "Creates an OAuth client, an application integration that can get access of its own.",
+      "reference": "https://attack.mitre.org/techniques/T1671/"
+    }
+  ]
+}

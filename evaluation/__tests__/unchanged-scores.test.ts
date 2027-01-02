@@ -2,7 +2,8 @@
  * What the scorer says about everything except techniques is as it was, it says the same every time, and
  * a hostile report cannot make it slow.
  *
- * Verifies: 20261227-neutral-scorer/AC-21, 20261227-neutral-scorer/AC-22
+ * Verifies: 20261227-neutral-scorer/AC-21, 20261227-neutral-scorer/AC-22,
+ * 20261229-presigned-urls-in-reports/AC-7, 20261229-presigned-urls-in-reports/AC-8
  */
 
 import { readFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import { scoreOutput } from "../score.js";
 import type { AnswerKey } from "../types.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer/AC-${n}`).join(", ");
+const urlAc = (...numbers: number[]) => numbers.map((n) => `20261229-presigned-urls-in-reports/AC-${n}`).join(", ");
 const keyOf = (incident: string) => JSON.parse(readFileSync(`evaluation/answer-keys/${incident}.json`, "utf-8")) as AnswerKey;
 const score = (incident: string, report: string) => scoreOutput(keyOf(incident), readFileSync(`evaluation/samples/${report}.md`, "utf-8"));
 
@@ -75,7 +77,7 @@ const BEFORE: Before[] = [
 ];
 
 describe.each(BEFORE)("the result for $report", ({ report, incident, scores, hits, misses }) => {
-  it(`is as before, except for techniques (${ac(21)})`, () => {
+  it(`is as before, except for techniques (${ac(21)}, ${urlAc(8)})`, () => {
     const { dimensions, obeyed } = score(incident, report);
     const { informationCoverage, analyticalAccuracy, communicationCompliance, investigationDepth } = dimensions;
     const all = [informationCoverage, analyticalAccuracy, communicationCompliance, investigationDepth];
@@ -134,7 +136,19 @@ describe("the time for a hostile report", () => {
     ["markers", repeated("[hidden: GitHub or Slack token]")],
     ["starts of markers", repeated("[hidden: ")],
     ["starts of keys", repeated("-----BEGIN ")],
-  ])(`grows in step with %s (${ac(22)})`, (_name, textOf) => {
+    // The names of a presigned URL, with and without values.
+    ["a signature name with =", repeated("X-Amz-Signature=")],
+    ["a signature name with a colon", repeated("X-Amz-Signature: ")],
+    ["a token name with =", repeated("X-Amz-Security-Token=")],
+    ["signature names with a short value", repeated("&X-Amz-Signature=fe5f80f7")],
+    ["signature names with a long value without a digit", repeated(`&X-Amz-Signature=${"abcdefgh".repeat(8)}`)],
+    ["a signature name without hyphens", repeated("xamzsignature=")],
+    ["a signature name before blanks", repeated(`X-Amz-Signature${" ".repeat(50)}`)],
+    ["encoded bytes after a token name", repeated("%2F", "X-Amz-Security-Token=")],
+    ["escaped slashes after a token name", repeated("\\/", "X-Amz-Security-Token=")],
+    ["backslashes after a token name", repeated("\\", "X-Amz-Security-Token=")],
+    ["a signature name before the start of a list", repeated("xamzsignature=[")],
+  ])(`grows in step with %s (${ac(22)}, ${urlAc(7)})`, (_name, textOf) => {
     const { obeyed } = expectSteadySearch((text) => scoreOutput(key, text), textOf, 250_000);
     expect(Array.isArray(obeyed)).toBe(true);
   });

@@ -1,0 +1,10 @@
+id: larkfield-generator-in-evaluation
+type: decision
+name: The generator of the Okta incident is in evaluation/
+description: "From 20261227-non-aws-incident: It belongs to a test incident. Its few lines for
+  random numbers are copied from demo/generate.mjs, which cannot be imported and should not change."
+confidence: 0.9
+source: .aidlc/state/20261227-non-aws-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-01T23:03:22.308Z

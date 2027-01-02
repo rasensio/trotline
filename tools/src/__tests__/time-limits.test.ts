@@ -21,7 +21,7 @@ const short = (line: number, ms: number, kind: keyof CommonLimits = "testTimeout
 it(`no test file of the repository has a limit below the common one (${ac(2)})`, async () => {
   // Loaded by path: the Docker build compiles this file without the Vitest configuration.
   const { default: config } = await import(pathToFileURL(join(ROOT, "vitest.config.ts")).href);
-  const files = new Map(testFiles(config.test.include).map((path) => [path, read(path)]));
+  const files = new Map(testFiles(config.test.include, config.test.exclude).map((path) => [path, read(path)]));
   expect(shortLimits(files, config.test)).toEqual([]);
 });
 
@@ -135,5 +135,7 @@ it(`compares with the common limits that it is given (${ac(4)})`, () => {
 
 it(`fails for a pattern that finds no test file (${ac(2)})`, () => {
   expect(testFiles(["tools/src/__tests__/time-limits.test.ts"])).toEqual(["tools/src/__tests__/time-limits.test.ts"]);
+  expect(testFiles(["tools/src/__tests__/time-limits.test.ts"], ["tools/src/__tests__/**"])).toEqual([]);
+  expect(testFiles(["tools/src/__tests__/time-limits.test.ts"], ["**/node_modules/**", "tools/src/__tests__/fixtures/**"])).toHaveLength(1);
   expect(() => testFiles(["tools/src/**/*.test.ts", "nowhere/**/*.test.ts"])).toThrow("no test file matches nowhere/**/*.test.ts");
 });

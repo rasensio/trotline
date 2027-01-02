@@ -1,0 +1,9 @@
+{"event":"user.login","at":"2026-01-15T10:00:00Z","id":"example-1","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","outcome":"ok"}
+{"event":"user.login","at":"2026-01-15T10:05:00Z","id":"example-2","user":"sam@example.org","ip":"198.51.100.20","agent":"example-browser/1.0","outcome":"denied","why":"wrong password"}
+{"event":"user.login","at":"2026-01-15T10:10:00Z"}
+{"event":"share_link.create","at":"2026-01-15T10:12:00Z","id":"example-4","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","outcome":"ok","document":"Example plan"}
+{"event":"share_link.create","at":"2026-01-15T10:13:00Z","id":"example-5","user":"sam@example.org","ip":"198.51.100.20","agent":"example-browser/1.0","outcome":"denied","why":"sharing is turned off","document":"Example budget"}
+{"event":"share_link.create","at":"2026-01-15T10:14:00Z","id":"example-6","user":"sam@example.org","ip":"198.51.100.20","agent":"example-browser/1.0","outcome":"postponed"}
+{"event":"user.login",
+{"event":"example.unknown","at":"2026-01-15T10:15:00Z","id":"example-8"}
+{"event":"user.login","at":"yesterday","id":"example-9","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","outcome":"ok"}

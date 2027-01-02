@@ -1,7 +1,8 @@
 /**
  * `npm run catalog:list` prints what `catalog_lookup` answers.
  *
- * Verifies: 20261227-attack-catalog/AC-18, 20261227-mapping-packs/AC-15
+ * Verifies: 20261227-attack-catalog/AC-18, 20261227-mapping-packs/AC-15,
+ * 20270101-okta-events-in-catalog-lookup/AC-5
  */
 
 import { fileURLToPath } from "node:url";
@@ -53,7 +54,7 @@ describe("npm run catalog:list (20261227-attack-catalog/AC-18, 20261227-mapping-
     for (const suggestion of suggestions) expect(text).toContain(`${suggestion.id}  ${suggestion.name}`);
   });
 
-  it.each(["cloudtrail:StopLogging", "iam:CreateAccessKey", "bedrock:Converse", "example:Nothing"])("prints the same techniques for the event %s", async (event) => {
+  it.each(["cloudtrail:StopLogging", "iam:CreateAccessKey", "bedrock:Converse", "example:Nothing", "user.session.start", "Okta:user.session.start"])("prints the same techniques for the event %s", async (event) => {
     const text = printed("--event", event);
     const { techniques, noMapping } = await lookUp<EventAnswer>({ event });
     expect(text).toContain(`Techniques for event "${event}": ${techniques.length}`);
@@ -67,7 +68,7 @@ describe("npm run catalog:list (20261227-attack-catalog/AC-18, 20261227-mapping-
     const all = printed();
     for (const part of [
       "MITRE ATT&CK Enterprise 20.2", "706 active, 149 revoked, 12 deprecated", "catalog/ATTACK-LICENSE.txt", "© 2026 The MITRE Corporation",
-      "aws.json: 138 links for 130 events", "85 (32 not in ATT&CK)", "== Stealth (TA0005, ", "== Defense Impairment (TA0112, ", "T1014  Rootkit",
+      "aws.json: 138 links for 129 events", "85 (32 not in ATT&CK)", "== Stealth (TA0005, ", "== Defense Impairment (TA0112, ", "T1014  Rootkit",
     ]) {
       expect(all).toContain(part);
     }

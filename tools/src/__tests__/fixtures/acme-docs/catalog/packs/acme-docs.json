@@ -1,0 +1,20 @@
+{
+  "description": "Events of AcmeDocs, an invented product. The links were chosen for this project from the pages of ATT&CK.",
+  "license": "MIT-0",
+  "entries": [
+    {
+      "source": "acmeDocs",
+      "event": "user.login",
+      "technique": "T1078.004",
+      "reason": "A sign-in to a cloud service, which is how somebody uses an account that is not theirs.",
+      "reference": "https://attack.mitre.org/techniques/T1078/004/"
+    },
+    {
+      "source": "acmeDocs",
+      "event": "share_link.create",
+      "technique": "T1537",
+      "reason": "Makes a link that opens a document for anyone who has it, so that its content can be taken without an account of the workspace.",
+      "reference": "https://attack.mitre.org/techniques/T1537/"
+    }
+  ]
+}

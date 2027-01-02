@@ -3,7 +3,8 @@ type: decision
 name: npm test has a limit for the whole run, in a script around Vitest
 description: "From 20261229-tests-on-a-busy-machine: tools/run-tests.mjs starts Vitest in its
   own process group and stops the group after 7 minutes, because Vitest cannot stop a test that
-  loops. One test may take 2 minutes, set in vitest.config.ts."
+  loops. One test may take 2 minutes, set in vitest.config.ts, or longer with a
+  limit of its own."
 confidence: 0.9
 source: .aidlc/state/20261229-tests-on-a-busy-machine/design.md
 author: Rodrigo Asensio

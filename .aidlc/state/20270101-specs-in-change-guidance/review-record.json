@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "base": "cb85042cfe6eb8f2c95291993483b0f0720fe69a",
+  "commit": "3e4856de3010627a902da7c9f2950655b3d65609",
+  "reviewer": {
+    "agent": "aidlc-reviewer",
+    "harness": "claude-code",
+    "model": "claude-fable-5-2",
+    "model_source": "flag"
+  },
+  "reviewed_at": "2027-01-01T20:02:37.212Z",
+  "cli_version": "2.118.0",
+  "findings_sha256": "2f50f451bd9295d59d1a5efd4982fb015aae8ce024489110e3b7d63b53ba48ea",
+  "summary_sha256": "eedef5c59e1296e52992d5788d622e0678b4387763766af763d4125cd148ecb9",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F2",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "accepted-risk",
+      "resolved_by": null
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "144eb4e5e5374a3a12a126effa94ad26953e26a5"
+    },
+    {
+      "id": "F4",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "144eb4e5e5374a3a12a126effa94ad26953e26a5"
+    },
+    {
+      "id": "F5",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F6",
+      "severity": "info",
+      "lens": "project rules",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F7",
+      "severity": "info",
+      "lens": "compliance",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F8",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    }
+  ]
+}

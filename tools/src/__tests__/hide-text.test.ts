@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { hideInText } from "../secrets/hide.js";
 import { SECRET_KINDS } from "../secrets/kinds.js";
 import { expectSteadySearch } from "./search-growth.js";
-import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
+import { ACCESS_KEY_ID, EXAMPLES, GITHUB_TOKEN, HARMLESS, MARKDOWN_PIECES, MARKDOWN_SIGNS, PASSWORD, PRIVATE_KEY, SECRET_KEY } from "./secret-examples.js";
 
 const ac = (...numbers: number[]) => numbers.map((n) => `20261227-offline-safety-and-scale/AC-${n}`).join(", ");
 const ALL = Object.entries(EXAMPLES).flatMap(([kind, examples]) => examples.map((example) => ({ kind, ...example })));
@@ -88,6 +88,19 @@ describe("text that stays", () => {
   });
 });
 
+describe("the values of a presigned URL", () => {
+  const secretOf = (kind: string, ending: string) => EXAMPLES[kind]!.find(({ before }) => before.endsWith(ending))!.secret;
+
+  it("are hidden where they were, with the same markers (20261229-presigned-urls-in-reports/AC-9)", () => {
+    const token = secretOf("AWS session token", "?X-Amz-Security-Token=");
+    const signature = secretOf("presigned URL signature", "&X-Amz-Signature=");
+    expect(hideInText(`https://b.s3.amazonaws.com/k?X-Amz-Security-Token=${token}&X-Amz-Signature=${signature}&x-id=GetObject`)).toEqual({
+      text: "https://b.s3.amazonaws.com/k?X-Amz-Security-Token=[hidden: AWS session token]&X-Amz-Signature=[hidden: presigned URL signature]&x-id=GetObject",
+      hidden: { "AWS session token": 1, "presigned URL signature": 1 },
+    });
+  });
+});
+
 describe("one million characters that almost match", () => {
   /** For each kind, pieces that are repeated. The last piece ends the text. */
   const NEAR: Record<string, string[]> = {
@@ -114,4 +127,16 @@ describe("one million characters that almost match", () => {
       expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
     },
   );
+
+  it.each(MARKDOWN_PIECES)("are searched within two seconds for a name in Markdown: %j (20270101-secrets-after-markdown-names/AC-6)", (piece) => {
+    expectSteadySearch(hideInText, (length) => piece.repeat(length / piece.length));
+    expectSteadySearch(hideInText, (length) => piece + "a".repeat(length));
+    expectSteadySearch(hideInText, (length) => `${"a".repeat(length)}${piece}`);
+  });
+
+  it.each(MARKDOWN_SIGNS)("are searched within two seconds for signs before a name: %j (code-review F4, 20270101-secrets-after-markdown-names/AC-6)", (sign) => {
+    const { text, hidden } = expectSteadySearch(hideInText, (length) => `${sign.repeat(length / sign.length)} password: ${PASSWORD}`);
+    expect(hidden).toEqual({ "password or secret": 1 });
+    expect(text.endsWith(" password: [hidden: password or secret]")).toBe(true);
+  });
 });
