@@ -48,7 +48,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS, Node 24 | pass, 5,695 tests, `test-results.md`; see `code-review.md` for the final code |
+| Build and tests, macOS, Node 24 | pass, 5,719 tests on the final code, `b0d57832` |
 | With `main` at `896b7cd7` merged, macOS | pass, 6,011 tests, `test-results.md` |
 | Linux, Node 22 | not run; "Build and test" on the pull request runs it |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |

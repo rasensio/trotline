@@ -92,3 +92,19 @@
 **Type:** interpretation
 **Why:** the repository has no blog folder, and the deployment records of earlier instances say that this project does not write them.
 **Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 12. Two minor findings of the last pass stay as they are — accepted-risk
+
+**Source:** aidlc-code-review, Instructions, step 4
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted F11 (time tests) and F12 (a wrong comment in a test), and F7 (the agent's prompt) from the first pass.
+**Type:** interpretation
+**Why:** none changes what the tool does. The time was measured for F11, and the requirements leave the prompt out of scope for F7.
+
+## 13. Session ends at the release boundary — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** ended the session once review was complete. Nothing was pushed, merged or released.
+**Type:** default
+**Why:** whatever runs the agent owns the pull request and the release.
