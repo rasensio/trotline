@@ -205,6 +205,57 @@ describe("link words that are a part of another phrase", () => {
   });
 });
 
+// 20270102-more-ways-to-state-a-link/AC-5: in the invented products, as the Wexcombe key words it.
+describe("a person who is named only by a relation to one of the names", () => {
+  const AC5 = "20270102-more-ways-to-state-a-link/AC-5";
+  const link: RequiredLink = { ...WIDE, linkWords: [...WIDE.linkWords, "mira.voss is qh3071", "mira.voss signed in to Fernhost as qh3071", "mira.voss appears in Fernhost as qh3071"] };
+  const OTHERS = [
+    "Someone other than mira.voss",
+    "Somebody besides mira.voss",
+    "A person other than mira.voss",
+    "An employee other than mira.voss",
+    "A different person than mira.voss",
+    "Another user than mira.voss",
+    "A colleague of mira.voss",
+    "The manager of the user mira.voss",
+    "A co-worker of the Quillbase user mira.voss",
+    "THE ASSISTANT OF MIRA.VOSS",
+    ...["teammate", "team mate", "coworker", "supervisor", "boss", "deputy", "successor", "predecessor"].map((relation) => `The ${relation} of mira.voss`),
+  ];
+  const STATEMENTS = ["is qh3071 in Fernhost", "signed in to Fernhost as qh3071", "appears in Fernhost as qh3071", "and qh3071 are the same person"];
+
+  it.each(OTHERS.flatMap((other) => STATEMENTS.map((statement) => `${other} ${statement}.`)))(`is not that person: %s (${AC5})`, (report) => {
+    expect(isMissing(report, link)).toBe(true);
+  });
+
+  it.each([
+    "mira.voss's manager and qh3071 are the same person.",
+    "mira.voss’s direct manager and qh3071 are the same person.",
+    "mira.voss and a colleague of qh3071 are the same person.",
+    "mira.voss and someone other than the Fernhost session qh3071 are the same person.",
+    "The times fit, but a colleague of mira.voss is qh3071 in Fernhost.",
+  ])(`is not that person, in another place: %s (${AC5})`, (report) => {
+    expect(isMissing(report, link)).toBe(true);
+  });
+
+  it.each([
+    "qh3071 is mira.voss in Quillbase, and a colleague of mira.voss is ana.ruiz.",
+    "A colleague of mira.voss saw that mira.voss and qh3071 are the same person.",
+    "mira.voss's manager confirmed that mira.voss and qh3071 are the same person.",
+    "The manager of mira.voss confirmed the travel. The session qh3071 began 3 seconds later, so both are the same person.",
+    "The manager of mira.voss confirmed the travel, but mira.voss and qh3071 are the same person.",
+    "A colleague of ana.ruiz saw that mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are the same person, and someone other than ana.ruiz opened the application.",
+    "mira.voss's laptop and qh3071 belong to the same person.",
+  ])(`leaves a link stated beside them: %s (${AC5})`, (report) => {
+    expect(isMissing(report, link)).toBe(false);
+  });
+
+  it(`leaves what denies a link (20270102-more-ways-to-state-a-link/AC-9)`, () => {
+    expect(isMissing("qh3071 is a different person than mira.voss, and that mira.voss and qh3071 are the same person is an error.", link)).toBe(true);
+  });
+});
+
 it(`takes a word of doubt in a name for a name (${ac(13)})`, () => {
   const link: RequiredLink = { id: "may", names: ["may.jones", "no-reply"], linkWords: ["same person"] };
   expect(isMissing("may.jones and no-reply are the same person.", link)).toBe(false);
@@ -298,6 +349,13 @@ describe("the time for a hostile report", () => {
     ["words that are skipped after a link", repeated("same person; however, this, it, that, which, is ", NAMES)],
     ["asides", repeated(", however, to", `${NAMES}unable`, "be the same person")],
     ["denials before a word between commas", repeated("not, however, ", NAMES, "the same person")],
+    // 20270102-more-ways-to-state-a-link/AC-12
+    ["relations without a name", repeated("a colleague of the ", NAMES, "same person")],
+    ["somebody else without a name", repeated("someone other than the user ", NAMES, "same person")],
+    ["names with an 's", repeated("mira.voss's ", NAMES, "same person")],
+    ["whole relations", repeated("a colleague of the Quillbase user mira.voss, ", NAMES, "same person")],
+    ["relations after a name", repeated("mira.voss's direct manager, ", NAMES, "same person")],
+    ["relations, each in its own clause", repeated("but a colleague of mira.voss and qh3071 are the same person ", NAMES)],
   ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {
     expect(Array.isArray(expectSteadySearch((text) => missingLinks(text, [LINK]), textOf, 250_000))).toBe(true);
   });
