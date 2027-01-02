@@ -56,3 +56,19 @@
 **Decided:** ended the session after the design phase.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only. Autopilot starts a new agent for the implementation.
+
+## 8. All tasks run in one session — task-agents-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, Choosing, once per instance
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session. `task_agents` is not set, and neither the prompt nor the item names a mode.
+**Type:** default
+**Why:** it is the recommended option. The review phase still reads the whole change in a fresh session.
+
+## 9. The implementation phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the implementation phase.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only. Autopilot starts a new agent for the testing.
