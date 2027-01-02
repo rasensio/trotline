@@ -71,7 +71,7 @@ describe("the table", () => {
 });
 
 describe.each(runs)("$name", ({ record, folder, incident }) => {
-  it(`gives the stored output when it is scored again (${ac(8, 12)})`, () => {
+  it(`gives the stored output when it is scored again (${ac(8, 12)}, 20270101-practice-answers-in-the-prompt/AC-10)`, () => {
     const files = readdirSync(folder).sort();
     if (record.outcome === "broken") {
       expect(files.filter((file) => file !== "partial.md")).toEqual(["run.json"]);

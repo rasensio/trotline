@@ -140,10 +140,10 @@ describe("the workflow", () => {
     expect(cells.filter(({ tactic }) => tactic !== "—" && !NAMES.includes(tactic))).toEqual([]);
   });
 
-  it(`gives the removal of logging the tactic Defense Impairment (${ac(3)})`, () => {
+  it(`gives the removal of logging the tactic Defense Impairment (${ac(3)}, 20270101-practice-answers-in-the-prompt/AC-12)`, () => {
     const rows = read("workflow/schemas/timeline.md").split("\n");
     const header = rows.find((row) => row.startsWith("| Time (UTC) |"))!;
-    const row = rows.filter((one) => one.includes("| `DeleteLogGroup` |"));
+    const row = rows.filter((one) => /\| (?:Turn off audit logging|`DeleteLogGroup`) \|/.test(one));
     expect(row).toHaveLength(1);
     expect(tacticCells(`${header}\n${row[0]}`)).toEqual(["Defense Impairment"]);
   });

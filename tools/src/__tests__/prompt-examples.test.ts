@@ -6,7 +6,8 @@
  * Verifies:
  *   20270101-practice-answers-in-the-prompt/AC-1, 20270101-practice-answers-in-the-prompt/AC-2,
  *   20270101-practice-answers-in-the-prompt/AC-4, 20270101-practice-answers-in-the-prompt/AC-5,
- *   20270101-practice-answers-in-the-prompt/AC-6, 20270101-practice-answers-in-the-prompt/AC-8
+ *   20270101-practice-answers-in-the-prompt/AC-6, 20270101-practice-answers-in-the-prompt/AC-8,
+ *   20270101-practice-answers-in-the-prompt/AC-11
  */
 
 import { readdirSync } from "node:fs";
@@ -234,7 +235,27 @@ describe(`what each log does not cover (${ac(6)})`, () => {
     }
   });
 
+  it("names nothing that the evidence of a practice incident has", () => {
+    const step = stepIn(PROMPT);
+    expect(operationsIn(step)).toEqual([]);
+    const names = step.match(/[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)+/g) ?? [];
+    expect(names.filter((name) => EVIDENCE.some(({ text }) => text.includes(name.toLowerCase())))).toEqual([]);
+  });
+
   it("was not asked for in the published runs", () => {
     expect(stepIn(OLD_PROMPT)).toBe("");
+  });
+});
+
+describe("the form of the examples", () => {
+  /** The header of each table of a format, and the status words that it allows. */
+  const formOf = (prompt: string, name: Format) => ({
+    headers: formatIn(prompt, name).split("\n").filter((line, i, lines) => line.startsWith("|") && lines[i + 1]?.startsWith("|-")),
+    statuses: [...new Set(formatIn(prompt, name).match(/confirmed-unauthorized|suspicious|\b(?:CONFIRMED|RULED OUT|VISIBILITY GAP)\b/g) ?? [])].sort(),
+  });
+
+  it.each(FORMATS)(`keeps the headers and the status words of %s (20270101-practice-answers-in-the-prompt/AC-11)`, (name) => {
+    expect(formOf(PROMPT, name).headers.length).toBeGreaterThan(0);
+    expect(formOf(PROMPT, name)).toEqual(formOf(OLD_PROMPT, name));
   });
 });

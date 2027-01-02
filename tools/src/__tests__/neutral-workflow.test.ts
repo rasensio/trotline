@@ -66,7 +66,7 @@ describe(`the core workflow and the preamble (${ac(1, 3)})`, () => {
     ]);
   });
 
-  it.each(FILES)("%s has no vendor wording", (file) => {
+  it.each(FILES)("%s has no vendor wording (20270101-practice-answers-in-the-prompt/AC-11)", (file) => {
     expect(wordingIn(file, read(file))).toEqual([]);
   });
 
@@ -80,7 +80,7 @@ describe(`the core workflow and the preamble (${ac(1, 3)})`, () => {
 });
 
 describe(`the approved list (${ac(2)})`, () => {
-  it("has at most 10 entries, each with a reason and still used", () => {
+  it("has at most 10 entries, each with a reason and still used (20270101-practice-answers-in-the-prompt/AC-11)", () => {
     expect(problemsOf(APPROVED)).toEqual([]);
   });
 
