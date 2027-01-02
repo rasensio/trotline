@@ -1,0 +1,11 @@
+id: spec-delta-rules-written-again
+type: decision
+name: The rules of aidlc for spec deltas are written again in a test helper
+description: tools/src/__tests__/spec-deltas.ts calculates revisions and reads spec deltas as aidlc
+  does, because CI does not install aidlc. It is compared with the revisions that aidlc recorded in
+  .aidlc/specs/archive/, which shows when aidlc calculates them in a new way.
+confidence: 0.9
+source: .aidlc/state/20270101-outdated-spec-deltas/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T00:22:00.896Z
