@@ -46,3 +46,8 @@ In every answer key except that of Larkfield, the words that earn a visibility g
 Nothing open.
 
 _Last changed by 20270101-gap-words-in-older-keys, 2027-01-02._
+
+### Requirement: Published results of real runs
+`evaluation/` holds the full report and the scorer's output of every counted run of the agent on `sample-incident` (three runs), `larkfield-incident` (three) and `northgate-incident` (one), all with one named model. `evaluation/README.md` lists every run that was started, including failed and broken ones, with its scores. It names the model, host, version, date and cost, states whether at least two of three runs passed on each of the first two incidents, and says what so few runs cannot show. `npm test` scores the stored reports again and fails when a result differs from the published one. It runs no model.
+
+_Last changed by 20261227-published-evaluation-runs, 2027-01-02._
