@@ -3,13 +3,93 @@
  * .aidlc/specs/. When another change updates the same requirement first, that plan is out of date.
  */
 
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { ROOT, read } from "./imports.js";
-import { entriesOf, requirementsOf, revisionOf } from "./spec-deltas.js";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { ROOT, reachedFrom, read } from "./imports.js";
+import { entriesOf, outdatedEntries, requirementsOf, revisionOf } from "./spec-deltas.js";
 
 const ARCHIVE = ".aidlc/specs/archive";
+
+describe("spec deltas that are out of date", () => {
+  it("has none in this repository (20270101-outdated-spec-deltas/AC-1, 20270101-outdated-spec-deltas/AC-2, 20270101-outdated-spec-deltas/AC-5)", () => {
+    const outdated = outdatedEntries(ROOT);
+    expect(outdated, `These entries of spec deltas are out of date:\n${outdated.join("\n")}\n`).toEqual([]);
+  });
+
+  const folders: string[] = [];
+  afterEach(() => {
+    for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+  });
+
+  const TEXT = "The server keeps a log.";
+  const CURRENT = revisionOf(TEXT);
+  /** A temporary folder with one spec and these files in .aidlc/. */
+  function project(files: Record<string, string>): string {
+    const root = mkdtempSync(join(tmpdir(), "spec-deltas-"));
+    folders.push(root);
+    const all = { "specs/a-spec.md": `# a-spec\n\n### Requirement: Keep the log\n${TEXT}\n\n_Last changed by 20270101-example, 2027-01-01._\n`, ...files };
+    for (const [path, text] of Object.entries(all)) {
+      mkdirSync(dirname(join(root, ".aidlc", path)), { recursive: true });
+      writeFileSync(join(root, ".aidlc", path), text);
+    }
+    return root;
+  }
+  const delta = (...entries: string[]) => `# Requirements\n\n## Spec delta\n\n${entries.join("\n\n")}\n`;
+  const OUTDATED = delta("### MODIFIED a-spec: Keep the log\nBase: 00000000\n\nNew text.");
+
+  it("names every faulty entry of every unfinished change in one run (20270101-outdated-spec-deltas/AC-1, 20270101-outdated-spec-deltas/AC-2, 20270101-outdated-spec-deltas/AC-3)", () => {
+    const root = project({
+      "outside.md": `### Requirement: Keep the log\n${TEXT}\n`,
+      "state/one/instance.yaml": "name: one\nphase:\n  status: complete\n",
+      "state/one/requirements.md": OUTDATED,
+      "state/two/instance.yaml": "name: two\nstatus: active\n",
+      "state/two/requirements.md": delta(
+        "### REMOVED a-spec: Keep the log\nBase: 00000000",
+        "### REMOVED a-spec: Show the log\nBase: 00000000",
+        "### MODIFIED b-spec: Keep the log\nBase: 00000000\n\nNew text.",
+        `### REMOVED ../outside: Keep the log\nBase: ${CURRENT}`,
+        "### MODIFIED a-spec: Keep the log\n\nNew text.",
+        `### MODIFIED a-spec: Keep the log\nBase: ${CURRENT}\nBase: ${CURRENT}\n\nNew text.`,
+        "### MODIFIED a-spec: Keep the log\nBase: unknown\n\nNew text.",
+      ),
+    });
+    const outdated =
+      `written against 00000000, but the text is now ${CURRENT}. Write the entry again against the current text. ` +
+      "If `aidlc spec show a-spec` prints 00000000, `aidlc` calculates revisions in a new way: change spec-deltas.ts.";
+    const noBase = `the entry has no readable base. The current revision is ${CURRENT}.`;
+    expect(outdatedEntries(root)).toEqual([
+      `one: MODIFIED a-spec: Keep the log: ${outdated}`,
+      `two: REMOVED a-spec: Keep the log: ${outdated}`,
+      "two: REMOVED a-spec: Show the log: the requirement is no longer in the spec.",
+      "two: MODIFIED b-spec: Keep the log: the requirement is no longer in the spec.",
+      "two: REMOVED ../outside: Keep the log: the requirement is no longer in the spec.",
+      ...Array(3).fill(`two: MODIFIED a-spec: Keep the log: ${noBase}`),
+    ]);
+  });
+
+  it("reports nothing for finished changes, and for changes without an entry that has a base (20270101-outdated-spec-deltas/AC-1, 20270101-outdated-spec-deltas/AC-8)", () => {
+    const root = project({
+      "specs/archive/2027-01-01-archived.md": "# Spec fold",
+      "state/.gitignore": "*.tmp\n",
+      "state/archived/instance.yaml": "name: archived\n",
+      "state/archived/requirements.md": OUTDATED,
+      "state/complete/instance.yaml": "name: complete\nstatus: complete\ntemplate: quick-feature\n",
+      "state/complete/requirements.md": OUTDATED,
+      "state/no-requirements/instance.yaml": "name: no-requirements\n",
+      "state/no-delta/requirements.md": "# Requirements\n",
+      "state/only-added/requirements.md": delta("### ADDED a-spec: Show the log\n\nNew text."),
+      "state/up-to-date/requirements.md": delta(`### MODIFIED a-spec: keep  the LOG\n**Base:** ${CURRENT}\n\nNew text.`),
+    });
+    expect(outdatedEntries(root)).toEqual([]);
+  });
+
+  it("needs only Node.js, and starts no command (20270101-outdated-spec-deltas/AC-7)", () => {
+    const reader = "tools/src/__tests__/spec-deltas.ts";
+    expect(reachedFrom(reader)).toEqual({ files: [reader], packages: ["node:crypto", "node:fs", "node:path"] });
+  });
+});
 
 describe("reading specs and spec deltas as aidlc does (20270101-outdated-spec-deltas/AC-6)", () => {
   const TEXT = "The first line.\n\nThe second line.";

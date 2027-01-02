@@ -4,6 +4,8 @@
  */
 
 import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /** One entry of a spec delta: a requirement that a change adds, modifies or removes. */
 export interface Entry {
@@ -24,6 +26,8 @@ const SECTION_END = /^ {0,3}#{1,2}(?:[ \t]|$)/;
 const ENTRY = /^ {0,3}###[ \t]+(ADDED|MODIFIED|REMOVED)[ \t]+([^:\s]+):[ \t]*(.*?)[ \t]*$/;
 const ENTRY_END = /^ {0,3}###(?:[ \t]|$)/;
 const BASE = /^\s*(?:Base:|\*\*Base\*\*:|\*\*Base:\*\*)\s*(.*?)\s*$/;
+const REVISION = /^[0-9a-f]{8}$/;
+const SPEC_NAME = /^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** A name as it is compared: letter case and repeated spaces do not count. */
 const compared = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
@@ -86,4 +90,39 @@ export function entriesOf(requirements: string): Entry[] {
     else if (entry) entry.text += `${line}\n`;
   }
   return entries;
+}
+
+/**
+ * One message for each entry that modifies or removes a requirement and was not written against its
+ * current text. Changes that are finished are left out: closing them changed the requirement.
+ */
+export function outdatedEntries(root: string): string[] {
+  const state = join(root, ".aidlc/state");
+  const specs = join(root, ".aidlc/specs");
+  const archive = join(specs, "archive");
+  const archived = new Set(existsSync(archive) ? readdirSync(archive).map((file) => /^\d{4}-\d{2}-\d{2}-(.+)\.md$/.exec(file)?.[1]) : []);
+  const textOf = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
+
+  const instances = readdirSync(state, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && !archived.has(item.name))
+    .map((item) => item.name)
+    .filter((name) => !/^status: complete\s*$/m.test(textOf(join(state, name, "instance.yaml"))))
+    .sort();
+
+  return instances.flatMap((instance) =>
+    entriesOf(textOf(join(state, instance, "requirements.md"))).flatMap(({ operation, spec, requirement, bases }) => {
+      if (operation === "ADDED") return [];
+      const entry = `${instance}: ${operation} ${spec}: ${requirement}`;
+      // The name becomes part of a path only when it has the form that aidlc allows.
+      const current = SPEC_NAME.test(spec) ? requirementsOf(textOf(join(specs, `${spec}.md`))).get(compared(requirement)) : undefined;
+      if (!current) return [`${entry}: the requirement is no longer in the spec.`];
+      const [base] = bases;
+      if (bases.length !== 1 || !REVISION.test(base)) return [`${entry}: the entry has no readable base. The current revision is ${current}.`];
+      if (base === current) return [];
+      return [
+        `${entry}: written against ${base}, but the text is now ${current}. Write the entry again against the current text. ` +
+          `If \`aidlc spec show ${spec}\` prints ${base}, \`aidlc\` calculates revisions in a new way: change spec-deltas.ts.`,
+      ];
+    }),
+  );
 }
