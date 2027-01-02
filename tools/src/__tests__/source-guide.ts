@@ -1,4 +1,4 @@
-/** Reads docs/adding-a-source.md: its code, and the paths and scripts that it names. Only tests use this. */
+/** Reads docs/adding-a-source.md: the paths and scripts that it names, and the code of its steps. Only tests use this. */
 
 import { posix } from "node:path";
 
@@ -68,4 +68,57 @@ export function missingIn(text: string, { exists, folders, scripts }: Project): 
     ...pathsIn(text, folders).filter((path) => !exists(path)).map((path) => `${path} does not exist`),
     ...scriptsIn(text).filter((name) => !scripts.includes(name)).map((name) => `npm run ${name} is not in package.json`),
   ];
+}
+
+// --- The steps, as a reader does them ------------------------------------------
+
+/** The names of a source. Each takes the place of its placeholder in the guide. */
+export interface Names {
+  "my-source": string;
+  mySource: string;
+  MY_SOURCE: string;
+}
+
+const named = (text: string, names: Names): string =>
+  (Object.keys(names) as (keyof Names)[]).reduce((result, placeholder) => result.replaceAll(placeholder, names[placeholder]), text);
+
+/** The file that a block belongs to: the one in its first line, else the last one named before it, else that of the block before. */
+function withFile(blocks: CodeBlock[]): (CodeBlock & { file: string })[] {
+  let file = "";
+  return blocks.map((block) => {
+    const inFirstLine = /^\/\/ (\S+)\n/.exec(block.code)?.[1];
+    file = inFirstLine ?? [...block.before.matchAll(/`([\w./-]+\/[\w.-]+\.(?:ts|jsonl?|md))`/g)].at(-1)?.[1] ?? file;
+    return { ...block, file };
+  });
+}
+
+/** The files that the guide shows whole, by path. */
+export function filesOf(text: string): Map<string, string> {
+  const whole = withFile(codeBlocks(text)).filter(({ language, file }) => ["ts", "json"].includes(language) && file.includes(CREATED));
+  return new Map(whole.map(({ file, code }) => [file, code]));
+}
+
+/** What the guide says to add to files that are there, in its order. */
+export const additionsOf = (text: string): { file: string; code: string }[] =>
+  withFile(codeBlocks(text)).filter(({ language, file }) => language === "ts" && !file.includes(CREATED)).map(({ file, code }) => ({ file, code: code.trimEnd() }));
+
+/** Where each addition goes, in words of the code. The guide says it in words for people. */
+const PLACES: [file: string, isThis: RegExp, place: RegExp, put: (code: string) => string][] = [
+  ["tools/src/types.ts", /^"/, /(?<=SCOPED_SOURCES = \[[^\]]+)(?=\])/, (code) => `, ${code}`],
+  ["tools/src/backends/sources.ts", /^import /, /\n(?=\nexport )/, (code) => `\n${code}\n`],
+  ["tools/src/backends/sources.ts", /^ {2}\w+: \{/, /\n(?= {2}findings:)/, (code) => `\n${code}\n`],
+  ["catalog/packs.ts", /^ {2}"/, /\n(?=\];)/, (code) => `\n${code}\n`],
+];
+
+/** Registers a source with the lines of the guide. Fails when one has no place, or a place gets no line. */
+export function register(text: string, names: Names, readFile: (path: string) => string, writeFile: (path: string, content: string) => void): void {
+  const additions = additionsOf(text);
+  if (additions.length !== PLACES.length) throw new Error(`The guide adds ${additions.length} times to a file that is there, and not ${PLACES.length} times`);
+  for (const [file, isThis, place, put] of PLACES) {
+    const found = additions.filter((addition) => addition.file === file && isThis.test(addition.code));
+    if (found.length !== 1) throw new Error(`The guide has ${found.length} additions to ${file} like ${isThis}`);
+    const before = readFile(file);
+    if (!place.test(before)) throw new Error(`${file} has no place for a source: ${place}`);
+    writeFile(file, before.replace(place, () => put(named(found[0].code, names))));
+  }
 }

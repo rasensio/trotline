@@ -38,6 +38,11 @@ npm test
 **Check:** the last lines of `npm test` say how many tests passed, and none failed. It can take a few
 minutes. Only `git clone` and `npm install` use the network.
 
+**A finished example** is in `tools/src/__tests__/fixtures/acme-docs/`: a source for the invented product
+AcmeDocs, with every file of this guide. [Its README](../tools/src/__tests__/fixtures/acme-docs/README.md) says
+which file belongs to which step. Compare your files with it. [The source for Okta](./ocsf-okta-mapping.md) is a
+larger example, and a real one.
+
 These words are used below:
 
 | Word | What it means |

@@ -38,7 +38,7 @@ const listed = read(DOCUMENT)
   .map((row) => /^\| `([^`]+)` \|/.exec(row)?.[1]);
 // Loaded by path: the Docker build compiles this file without the Vitest configuration.
 const { default: config } = await import(pathToFileURL(join(ROOT, "vitest.config.ts")).href);
-const chosen = testFiles(config.test.include)
+const chosen = testFiles(config.test.include, config.test.exclude)
   .filter((file) => basename(file) !== "new-source.test.ts" && /SCOPED_SOURCES|list_sources|reference-results|backends\/sources\.js/.test(read(file)));
 
 const temporary = realpathSync(mkdtempSync(join(tmpdir(), "new-source-")));

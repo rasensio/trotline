@@ -82,3 +82,13 @@ The other 121 files passed, and the build too. With step 9 done, all 124 files p
 - **Rounds 1 and 2 read the whole guide first,** and round 3 saw some sections early. So a missing forward reference could be missed.
 - **Each agent did step 9 before its full test run,** so none of them saw the three files fail. The table above shows it.
 - **An agent knows things that a person may not.** The trial by a person is entry 5 in `unattended-stops.md`.
+
+## Edits by hand after the trial
+
+The example is the files of round 3, with these changes:
+
+| File | Change | Reason |
+|---|---|---|
+| `docs/ocsf-acme-docs-mapping.md` | Two links became names of files | A test checks every link in the repository. These lead to the right place only from `docs/` |
+| `docs/ocsf-acme-docs-mapping.md`, `catalog/packs/acme-docs.json` | They say that the product is invented | Nobody should take it for a real one |
+| `README.md` | New | It says what the folder is. It is no part of a real source |
