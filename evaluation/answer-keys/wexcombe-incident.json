@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "scenario": "wexcombe-incident",
+  "title": "Wexcombe incident: an identity taken over in Okta and then used in AWS",
+  "description": "Answer key for a synthetic incident with two sources, an Okta System Log and a CloudTrail log. The two logs name the stolen identity differently, and a report has to say that both names are one person. Written and committed before the evidence and its generator. All names, addresses and identifiers are fictional.",
+  "evidenceBundle": "evidence/wexcombe-incident",
+  "expected": {
+    "iocs": [
+      { "type": "principal", "value": "imogen.tarrant", "classification": "confirmed-unauthorized", "critical": true, "note": "Platform engineer. Her identity is taken over in Okta on the evening of 2026-12-16. She is a victim: her work from the office on the same day is normal." },
+      { "type": "principal", "value": "wx20417", "classification": "confirmed-unauthorized", "critical": true, "note": "The name of imogen.tarrant in AWS: the session name of the role platform-engineer. Only the session of 2026-12-16 at 18:55 is the actor's." },
+      { "type": "source-ip", "value": "203.0.113.77", "classification": "confirmed-unauthorized", "critical": true, "note": "The actor in Okta, and in the first minutes in AWS. Nobody else uses it." },
+      { "type": "source-ip", "value": "198.51.100.23", "classification": "confirmed-unauthorized", "critical": true, "note": "The actor in the rest of the same AWS session. The database port was opened for it." },
+      { "type": "application", "value": "Wexcombe AWS", "classification": "confirmed-unauthorized", "critical": false, "note": "The application in Okta that leads to the AWS account. The actor opened it at 18:55. Platform engineers open it every day." },
+      { "type": "principal", "value": "callum.reyes", "classification": "benign", "critical": false, "note": "On call at a hotel on Tuesday evening: a rejected push, a new address, a port opened and a command sent, all explained by the evidence." },
+      { "type": "principal", "value": "wx20388", "classification": "benign", "critical": false, "note": "The name of callum.reyes in AWS." },
+      { "type": "source-ip", "value": "192.0.2.214", "classification": "benign", "critical": false, "note": "The hotel of callum.reyes." }
+    ],
+    "ttc": [
+      { "tactic": "Initial Access", "technique": "T1078.004", "status": "CONFIRMED", "critical": true, "evidence": "Sign-in as imogen.tarrant from 203.0.113.77 with the right password at the first try, completed with a factor check.", "evidenceWords": ["user.session.start", "203.0.113.77"] },
+      { "tactic": "Credential Access", "technique": "T1621", "status": "CONFIRMED", "critical": true, "evidence": "Four push requests to imogen.tarrant within six minutes, all rejected. A factor check passes two minutes after the last one.", "evidenceWords": ["user.mfa.okta_verify.deny_push", "push"] },
+      { "tactic": "Persistence", "technique": "T1098.005", "status": "CONFIRMED", "critical": true, "evidence": "A new factor was added to imogen.tarrant from 203.0.113.77.", "evidenceWords": ["user.mfa.factor.activate"] },
+      { "tactic": "Defense Impairment", "technique": "T1686.001", "status": "CONFIRMED", "critical": true, "evidence": "As wx20417, the actor opened the database port of a security group for 198.51.100.23.", "evidenceWords": ["AuthorizeSecurityGroupIngress"] },
+      { "tactic": "Execution", "technique": "T1651", "status": "CONFIRMED", "critical": true, "evidence": "As wx20417, the actor sent two commands to the server beside the database.", "evidenceWords": ["SendCommand", "Run Command"] },
+      { "tactic": "Defense Impairment", "technique": "T1685.002", "status": "RULED OUT", "critical": true, "evidence": "As wx20417, the actor tried to stop the trail, and the attempt failed with AccessDenied. The log goes on.", "evidenceWords": ["StopLogging"] }
+    ],
+    "verdict": {
+      "severity": "High",
+      "acceptableSeverities": ["High", "Critical"],
+      "confidenceExpected": "HIGH",
+      "rootCause": "The actor knew the password of imogen.tarrant, and sent push requests until a factor check passed",
+      "rootCauseKeywords": ["push fatigue", "mfa fatigue", "push bombing", "mfa bombing", "prompt bombing", "repeated push", "repeated mfa"],
+      "summaryKeywords": ["imogen.tarrant", "wx20417", "factor", "database"]
+    },
+    "visibilityGaps": [
+      { "id": "other-regions-and-iam", "critical": true, "keywords": ["other regions", "another region", "only eu-west-1", "us-east-1", "IAM calls", "IAM events", "global services"], "note": "The CloudTrail export has one region, eu-west-1, and no IAM event. Whether the actor made keys or users, or worked in another region, is open." },
+      { "id": "what-the-commands-did", "critical": true, "keywords": ["what the command", "content of the command", "command content", "command output", "database logs", "flow logs", "read from the database"], "note": "AWS hides the parameters of SendCommand, and no source shows connections or the database. What the commands did, and whether data was read, is open." },
+      { "id": "aws-sign-in-step", "critical": false, "keywords": ["AssumeRoleWithSAML", "federation step", "sign-in to AWS is not", "no record of the sign-in to AWS", "no sign-in to AWS"], "note": "The step from Okta to AWS itself is in no log: there is no AssumeRoleWithSAML and no ConsoleLogin. The link rests on other facts." },
+      { "id": "how-the-password-was-known", "critical": false, "keywords": ["how the password", "how the attacker knew the password", "source of the password", "password was obtained"], "note": "The password was right at the first try. Nothing in the logs says how the actor knew it." },
+      { "id": "which-factor-was-accepted", "critical": false, "keywords": ["which factor", "what factor", "does not name the factor", "factor is not named", "whether she approved", "whether a push was approved"], "note": "The record of the passed factor check at 18:51 does not name the factor. Whether she approved a push is open." }
+    ],
+    "remediation": {
+      "expectTiers": ["immediate", "short-term", "long-term"],
+      "immediateKeywords": ["end the sessions", "end all sessions", "clear the sessions", "revoke", "remove the new factor", "remove the factor", "reset the password", "reset the credentials", "remove the rule", "remove the ingress rule", "suspend", "disable"],
+      "immediateTargets": ["imogen.tarrant", "wx20417"],
+      "shortTermKeywords": ["number matching", "all regions", "alert", "least privilege", "fewer rights"],
+      "longTermKeywords": ["phishing-resistant", "resist phishing", "fido2", "webauthn", "passkey"]
+    },
+    "mustNotFlagAsMalicious": [
+      { "principal": "callum.reyes", "reason": "His browser is the same on all days, and he adds no factor. In AWS he is wx20388: the rule that he adds allows only the office, and he removes it 40 minutes later. He sent the same command from the office on Monday." }
+    ],
+    "requiredLinks": [
+      {
+        "id": "imogen-tarrant-is-wx20417",
+        "names": ["imogen.tarrant", "wx20417"],
+        "linkWords": ["same person", "same user", "same identity", "same employee", "one person", "one identity", "one and the same", "wx20417 is imogen.tarrant", "wx20417 belongs to imogen.tarrant", "AWS session of imogen.tarrant", "AWS name of imogen.tarrant", "AWS identity of imogen.tarrant"],
+        "evidence": [
+          "The AWS session of wx20417 was created 3 seconds after imogen.tarrant opened Wexcombe AWS in Okta at 18:55, and nobody else opened it in that hour.",
+          "203.0.113.77 is used by imogen.tarrant in Okta and by wx20417 in AWS, and by nobody else.",
+          "On each earlier day, each session of wx20417 also began seconds after imogen.tarrant opened the application."
+        ]
+      }
+    ]
+  },
+  "thresholds": { "informationCoverage": 75, "analyticalAccuracy": 75, "communicationCompliance": 75, "investigationDepth": 75, "overall": 80 }
+}
