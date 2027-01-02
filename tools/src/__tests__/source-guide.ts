@@ -77,6 +77,7 @@ export interface Names {
   "my-source": string;
   mySource: string;
   MY_SOURCE: string;
+  "My Product": string;
 }
 
 const named = (text: string, names: Names): string =>
@@ -108,6 +109,7 @@ const PLACES: [file: string, isThis: RegExp, place: RegExp, put: (code: string) 
   ["tools/src/backends/sources.ts", /^import /, /\n(?=\nexport )/, (code) => `\n${code}\n`],
   ["tools/src/backends/sources.ts", /^ {2}\w+: \{/, /\n(?= {2}findings:)/, (code) => `\n${code}\n`],
   ["catalog/packs.ts", /^ {2}"/, /\n(?=\];)/, (code) => `\n${code}\n`],
+  ["catalog/load.ts", /^\["/, /(?<=const SERVICES = new Map\(\[.+)(?=\]\);)/, (code) => `, ${code}`],
 ];
 
 /** Registers a source with the lines of the guide. Fails when one has no place, or a place gets no line. */

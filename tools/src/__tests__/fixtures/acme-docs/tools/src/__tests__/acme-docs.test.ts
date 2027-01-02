@@ -88,6 +88,7 @@ describe("the tools", () => {
 
   it.each([
     ["user.login", "T1078.004"],
+    ["AcmeDocs:user.login", "T1078.004"],
     ["share_link.create", "T1537"],
   ])("give the technique of %s", async (event, technique) => {
     const { techniques } = await ask("catalog_lookup", { event });

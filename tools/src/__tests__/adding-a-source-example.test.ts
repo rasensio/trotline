@@ -30,8 +30,8 @@ const DATA = "tools/src/__tests__/fixtures/acme-docs";
 /** For each program in the copy. They run at the same time. */
 const PROGRAM_LIMIT_MS = 100_000;
 
-const OF_GUIDE: Names = { "my-source": "my-source", mySource: "mySource", MY_SOURCE: "MY_SOURCE" };
-const OF_EXAMPLE: Names = { "my-source": "acme-docs", mySource: "acmeDocs", MY_SOURCE: "ACME_DOCS" };
+const OF_GUIDE: Names = { "my-source": "my-source", mySource: "mySource", MY_SOURCE: "MY_SOURCE", "My Product": "My Product" };
+const OF_EXAMPLE: Names = { "my-source": "acme-docs", mySource: "acmeDocs", MY_SOURCE: "ACME_DOCS", "My Product": "AcmeDocs" };
 
 const copy = realpathSync(mkdtempSync(join(tmpdir(), "adding-a-source-")));
 afterAll(() => rmSync(copy, { recursive: true, force: true }));
@@ -105,7 +105,7 @@ describe("the code that the guide shows", () => {
       "catalog/packs/my-source.json", "tools/src/__tests__/fixtures/my-source/bundle-manifest.json", "tools/src/__tests__/fixtures/my-source/events.jsonl",
       "tools/src/__tests__/my-source.test.ts", "tools/src/backends/my-source-shape.ts", "tools/src/my-source/log.ts",
     ]);
-    expect(additionsOf(guide).map(({ file }) => file)).toEqual(["tools/src/types.ts", "tools/src/backends/sources.ts", "tools/src/backends/sources.ts", "catalog/packs.ts"]);
+    expect(additionsOf(guide).map(({ file }) => file)).toEqual(["tools/src/types.ts", "tools/src/backends/sources.ts", "tools/src/backends/sources.ts", "catalog/packs.ts", "catalog/load.ts"]);
   });
 
   it(`only reads (${ac(5)})`, () => {

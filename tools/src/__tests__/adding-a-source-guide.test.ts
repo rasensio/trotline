@@ -95,7 +95,7 @@ describe("the parts of the guide", () => {
 
   it(`list each document that names every source or pack, beside the tests that fail (${ac(4)})`, () => {
     const step = guide.split("\n## 9. ")[1].split("\n## ")[0];
-    for (const file of ["README.md", "docs/bundle-manifest.md", "docs/ARCHITECTURE.md", "catalog/README.md"]) expect(step).toContain(`\n| \`${file}\` |`);
+    for (const file of ["README.md", "docs/bundle-manifest.md", "docs/ARCHITECTURE.md", "catalog/README.md", "workflow/README.md"]) expect(step).toContain(`\n| \`${file}\` |`);
   });
 });
 

@@ -113,8 +113,8 @@ returns it.
 
 ## Techniques
 
-`catalog_lookup` takes the event type as it is. The links are in `catalog/packs/acme-docs.json`. A link does
-not say that an event is malicious.
+`catalog_lookup` takes the event type as it is, or with the service before it, such as `AcmeDocs:user.login`. The
+links are in `catalog/packs/acme-docs.json`. A link does not say that an event is malicious.
 
 | Event type | Technique | Reason |
 |---|---|---|

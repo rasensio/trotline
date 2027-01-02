@@ -62,12 +62,15 @@ describe("the example, registered as the guide says", () => {
     expect(sources.find(({ source }: Json) => source === SOURCE)).toMatchObject({ state: "available", events: 7, notParsed: 1, unknownKind: 1, noUsableTime: 1 });
   });
 
-  it("gives the linked technique of each event in catalog_lookup", async () => {
+  it("gives the linked technique of each event in catalog_lookup, also with the service that evidence_search returns before it", async () => {
     const links = (JSON.parse(read("catalog/packs/acme-docs.json")) as { entries: { event: string; technique: string }[] }).entries;
     expect(links.length).toBeGreaterThan(0);
-    for (const { event, technique } of links) {
-      const { techniques } = await ask("catalog_lookup", { event });
-      expect(techniques.map(({ id }: Json) => id), event).toEqual([technique]);
+    const [{ service }] = (await ask("evidence_search")).events;
+    for (const { event: type, technique } of links) {
+      for (const event of [type, `${service}:${type}`]) {
+        const { techniques } = await ask("catalog_lookup", { event });
+        expect(techniques.map(({ id }: Json) => id), event).toEqual([technique]);
+      }
     }
   });
 
