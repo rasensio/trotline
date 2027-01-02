@@ -40,6 +40,12 @@ GitHub provides additional document on [forking a repository](https://help.githu
 [creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
 
 
+## Adding a log source
+To let the server read the log of another product, follow [Adding a source](docs/adding-a-source.md). It goes from
+an export of the product to a tested source, and has a finished example. You need TypeScript, and no knowledge of
+this project.
+
+
 ## Finding contributions to work on
 Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
 

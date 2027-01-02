@@ -426,8 +426,8 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, data flow, safety model, the
   limits of each evidence source, and the size of evidence that was measured
 - [docs/bundle-manifest.md](./docs/bundle-manifest.md): how to list your own files, and load OCSF events
-- [docs/adding-a-source.md](./docs/adding-a-source.md): which tests fail for a new log source, and what
-  to do for each
+- [docs/adding-a-source.md](./docs/adding-a-source.md): how to add a log source of your own, step by step,
+  with a finished example
 - [docs/ocsf-aws-mapping.md](./docs/ocsf-aws-mapping.md): how AWS log fields map to
   OCSF, an open format for security events
 - [docs/ocsf-okta-mapping.md](./docs/ocsf-okta-mapping.md): how to load an Okta System Log, and how its

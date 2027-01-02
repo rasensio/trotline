@@ -4,11 +4,11 @@
  *
  * Verifies:
  * 20261227-add-a-source-guide/AC-1, 20261227-add-a-source-guide/AC-2, 20261227-add-a-source-guide/AC-4
- * 20261227-add-a-source-guide/AC-5, 20261227-add-a-source-guide/AC-6
+ * 20261227-add-a-source-guide/AC-5, 20261227-add-a-source-guide/AC-6, 20261227-add-a-source-guide/AC-7
  */
 
 import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT, read } from "./imports.js";
 import { GUIDE, missingIn, pathsIn, scriptsIn, type Project } from "./source-guide.js";
@@ -96,5 +96,16 @@ describe("the parts of the guide", () => {
   it(`list each document that names every source or pack, beside the tests that fail (${ac(4)})`, () => {
     const step = guide.split("\n## 9. ")[1].split("\n## ")[0];
     for (const file of ["README.md", "docs/bundle-manifest.md", "docs/ARCHITECTURE.md", "catalog/README.md"]) expect(step).toContain(`\n| \`${file}\` |`);
+  });
+});
+
+describe(`the way to the guide (${ac(7)})`, () => {
+  it.each(["CONTRIBUTING.md", "README.md", "catalog/README.md", "docs/ARCHITECTURE.md", "docs/ocsf-okta-mapping.md"])("is a link in %s", (file) => {
+    const targets = [...read(file).matchAll(/\]\(([^)\s#]+)[^)]*\)/g)].map(([, target]) => posix.join(posix.dirname(file), target));
+    expect(targets).toContain(GUIDE);
+  });
+
+  it("is in the code where a source is registered", () => {
+    expect(read("tools/src/backends/sources.ts").split("*/")[0]).toContain(GUIDE);
   });
 });
