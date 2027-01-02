@@ -1,0 +1,10 @@
+branch: feat/20270101-gap-words-in-older-keys
+claim: null
+created_at: 2027-01-02T12:41:59.938Z
+created_by: rodrigo
+current_phase: deployment
+name: 20270101-gap-words-in-older-keys
+review_after_testing: true
+scope: standard
+scope_history: []
+template: quick-feature

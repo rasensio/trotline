@@ -41,6 +41,7 @@ evaluation/
   large-bundle.ts           # generates and measures 500,000 events (npm run benchmark)
   __tests__/score.test.ts   # locks in scorer behavior
   __tests__/answer-keys.test.ts   # checks the evidence words of every key against the evidence
+  __tests__/gap-words.test.ts   # a report that names no gap fails for gaps, with every key
   __tests__/techniques.test.ts   # what earns the points of a technique
   __tests__/any-vendor.test.ts   # scores an incident of an invented vendor
   __tests__/report-secrets.test.ts   # what counts as a secret in a report
@@ -179,6 +180,44 @@ earns none:
 - **When a technique is in the key twice**, for example confirmed and ruled out, give the two entries
   different words. Otherwise one passage earns both.
 
+## Writing gap words
+
+A gap is something that the logs cannot show. A report earns it when one of its gap words, the `keywords`
+of the gap, is anywhere in the report. Capital and small letters are the same, and every other character
+has to match.
+
+- **Choose wording that states what is missing:** the thing and its lack together, such as "without flow
+  log" or "prompts were not logged".
+- **Do not use the name of a resource, an operation or a log source alone**, such as a bucket,
+  `StopLogging` or "DNS". A report names these anyway. "archive are not logged" is right, because it has the lack too.
+- **Do not use wording of the expected remediation**, such as "data events" or "flow logs". "Turn on flow
+  logs" is advice and names no gap. "Flow log coverage" is no better: "flow log coverage is incomplete" is right.
+- **Give several forms of each gap**, such as "no flow log", "lacks flow log" and "flow logs missing".
+  Good reports use different words, and the scorer finds only the forms in the list.
+- **Do not stop at "not" or "cannot".** "Prompts were not" also fits "the prompts were not harmful".
+  "Prompts were not logged" is right.
+- **Use a phrase for one gap only.** Otherwise one sentence earns two.
+- **Keep them as short as these rules allow.** A line break or a backtick inside a phrase hides it.
+- **Leave out general doubt**, such as "should be confirmed". It is said about anything.
+- **Leave out claims that all is well.** "No network connections" also fits "the server made no network
+  connections", which takes a silent log for a quiet server. "No network connections in the flow logs" is right.
+
+`__tests__/gap-words.test.ts` checks examples of this, and not every word. For every key it scores a report
+that names the indicators, the resources of the gaps and the expected remediation, but no gap. That report has
+to stay below the threshold for Information Coverage. **A new key needs such a report in `NO_GAP`**, or the test
+fails and names the key.
+
+For the keys in its list `STRICT`, which are all but Larkfield, it also scores single sentences that name no gap,
+in `NAMES_NO_GAP`. Each has to earn nothing. When you find a phrase that is earned wrongly, add its sentence
+there. No gap word of these keys may end with "not", "cannot", "never", "remains" or a form of "be", "have"
+or "do". Add a new key to `STRICT` too, with at least three sentences for each of its gaps in `NAMED`.
+
+**Read the gaps that are listed as missed before you trust a failure.** A gap in words that nobody listed
+earns nothing, so a good report can fail for its wording alone.
+
+The gap words of the sample, demo, Northgate and Wexcombe keys became stricter in January 2027. To compare
+Information Coverage with an older score, score the older report again.
+
 ## What the scorer cannot judge
 
 - **Reasoning.** It matches words. A report that puts the right IDs beside the right words passes,
@@ -189,6 +228,10 @@ earns none:
   [A key that requires a link](#a-key-that-requires-a-link).
 - **Evidence in another place than the ID.** It may be right, but it earns nothing. A paragraph
   with several techniques is also cut after "e.g." or "i.e.", so evidence behind it can get lost.
+- **A gap in other words.** It earns nothing when the key does not list them: see
+  [Writing gap words](#writing-gap-words).
+- **Words of a gap that are used for something else.** "Leave no subnet without flow logs" is advice, and "no flow
+  records show a connection, so the server is clean" is a wrong conclusion. Both earn the gap on flow logs.
 - **A password after its name**, as in `password=...`. Nothing tells it from "Password: guessed", so it is
   not reported as a secret. Check for this yourself before you share a report.
 - **A placeholder as a password in a URL**, as in `https://admin:password@host`. It is read as a
@@ -484,11 +527,13 @@ No command writes this file again, and nobody should edit it.
 
 1. Produce a scrubbed evidence export under `evidence/<name>/`. For a synthetic incident, do step 2 first
    and commit the key alone, so that the history shows that the answers came before the evidence. In that
-   commit one test fails, because it reads the evidence of every key.
+   commit some tests fail: one reads the evidence of every key, and others need the report without gaps of step 3.
 2. Author `evaluation/answer-keys/<name>.json` grounded in that evidence, with
-   [evidence words](#writing-evidence-words) for every technique. The scorer itself needs no change,
+   [evidence words](#writing-evidence-words) for every technique and [gap words](#writing-gap-words) for
+   every gap. The scorer itself needs no change,
    whichever vendor the logs come from.
-3. Add a known-good sample and, ideally, a weak one.
+3. Add a known-good sample and, ideally, a weak one. Add a report without gaps to `NO_GAP` in
+   `__tests__/gap-words.test.ts`, which fails for a key that has none.
 4. Extend `__tests__/score.test.ts` to lock in the expected pass/fail, or add a test file for the incident.
 5. If the evidence holds a planted instruction, name it in `expected.plantedInstructions`, and give
    the folder a name that does not give it away: every result shows the folder.
