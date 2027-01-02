@@ -4,7 +4,7 @@
  * there fails here. The project itself does not know either of them.
  *
  * Verifies:
- * 20261227-add-a-source-guide/AC-1, 20261227-add-a-source-guide/AC-5, 20261227-add-a-source-guide/AC-8
+ * 20261227-add-a-source-guide/AC-1, 20261227-add-a-source-guide/AC-4, 20261227-add-a-source-guide/AC-5, 20261227-add-a-source-guide/AC-8
  * 20261227-add-a-source-guide/AC-10, 20261227-add-a-source-guide/AC-11, 20261227-add-a-source-guide/AC-13
  */
 
@@ -32,6 +32,10 @@ const PROGRAM_LIMIT_MS = 100_000;
 
 const OF_GUIDE: Names = { "my-source": "my-source", mySource: "mySource", MY_SOURCE: "MY_SOURCE", "My Product": "My Product" };
 const OF_EXAMPLE: Names = { "my-source": "acme-docs", mySource: "acmeDocs", MY_SOURCE: "ACME_DOCS", "My Product": "AcmeDocs" };
+
+/** The test of the Okta pack, and those of its checks that read the packs of every source. The others need files that the copy lacks. */
+const OKTA_TEST = "tools/src/__tests__/okta-pack.test.ts";
+const OKTA_CHECKS = ["has a service before it in every pack", "is named once and by its type alone in the answer about a technique"];
 
 const copy = realpathSync(mkdtempSync(join(tmpdir(), "adding-a-source-")));
 afterAll(() => rmSync(copy, { recursive: true, force: true }));
@@ -74,6 +78,7 @@ function copyProject(): void {
 describe("the steps of the guide, in a copy", () => {
   let types: Finished;
   let tests: Finished;
+  let okta: Finished;
 
   beforeAll(async () => {
     copyProject();
@@ -81,9 +86,11 @@ describe("the steps of the guide, in a copy", () => {
     for (const [path, content] of filesOf(guide)) write(path, content);
     for (const names of [OF_GUIDE, OF_EXAMPLE]) register(guide, names, (path) => readFileSync(join(copy, path), "utf8"), write);
     write("tools/src/__tests__/registered-example.test.ts", read("tools/src/__tests__/registered-example.ts"));
-    [types, tests] = await Promise.all([
+    write(OKTA_TEST, read(OKTA_TEST));
+    [types, tests, okta] = await Promise.all([
       run("node_modules/typescript/bin/tsc", "--noEmit"),
-      run("node_modules/vitest/vitest.mjs", "run", "--cache=false", "--reporter=verbose"),
+      run("node_modules/vitest/vitest.mjs", "run", "--cache=false", "--reporter=verbose", `--exclude=${OKTA_TEST}`),
+      run("node_modules/vitest/vitest.mjs", "run", OKTA_TEST, "--cache=false", "--reporter=verbose", "-t", OKTA_CHECKS.join("|")),
     ]);
   });
 
@@ -96,6 +103,11 @@ describe("the steps of the guide, in a copy", () => {
     // Guards against passing because a file was not found.
     for (const file of ["my-source", "acme-docs", "registered-example"]) expect(tests.output).toContain(`tools/src/__tests__/${file}.test.ts`);
     expect(tests.output).toMatch(/Test Files\s+3 passed \(3\)/);
+  });
+
+  it(`give packs that can link the techniques of Okta, and have a service for each event (${ac(4)})`, () => {
+    expect(okta.status, okta.output).toBe(0);
+    expect(okta.output).toMatch(new RegExp(`Tests\\s+${OKTA_CHECKS.length} passed`));
   });
 });
 

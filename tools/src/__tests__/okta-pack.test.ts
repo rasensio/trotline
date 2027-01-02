@@ -196,7 +196,8 @@ describe("an Okta event with a service before it", () => {
     for (const technique of new Set(pack.entries.map(({ technique }) => technique))) {
       const { otherEvents } = (await lookUp({ techniqueId: technique })).technique;
       const events = pack.entries.filter((entry) => entry.technique === technique).map(({ event }) => event);
-      expect(otherEvents, technique).toEqual([{ source: "okta", events }]);
+      // Another source can link the same technique.
+      expect(otherEvents.filter(({ source }: { source: string }) => source === "okta"), technique).toEqual([{ source: "okta", events }]);
     }
   });
 });
