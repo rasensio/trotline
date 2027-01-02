@@ -27,7 +27,7 @@ The GitHub repository `rasensio/trotline`. People get the change when they pull 
 
 Whatever runs this instance does these, not the review session.
 
-1. Bring the branch up to date with `main` by a merge. When this plan was written, `origin/main` was at `3a3c0f6b`, and the branch started at `896b7cd7`. Testing merged the two in a trial, without a conflict and with all tests passing. After the real merge, run `npm ci`, `npm run build`, `npm test` and `npm audit` again.
+1. Bring the branch up to date with `main` by a merge. When this plan was written, `origin/main` was at `3a3c0f6b`, and the branch started at `896b7cd7`. **The merge has one conflict,** in `evaluation/README.md`, "Adding a scenario", because the review added step 7 there. Keep both sides: step 6 as it is on `main`, with its sentence about link words, and then step 7 of this branch. Before the review, the two merged in a trial without a conflict and with all tests passing. After the real merge, run `npm ci`, `npm run build`, `npm test` and `npm audit` again.
 2. Open the pull request from `feat/20270101-practice-answers-in-the-prompt` to `main`, with the text below.
 3. Wait for "Build and test" on the pull request. It must pass. It is the first run of this change on Linux.
 4. Wait for the answer to the question. With B, make the change and review it before the merge.
@@ -54,6 +54,8 @@ Whatever runs this instance does these, not the review session.
 - **A later pass on `sample-incident` is weaker proof.** The instruction about what each log covers was written after the runs had missed this kind of gap.
 - **The advice for AWS still has the hint,** unless the answer is B.
 - **The examples name operations of AWS.** The agent could look for them in a case of another vendor. They stand only in examples, in a list with at most 10 entries.
+- **Two addresses of the examples resemble harmless ones of the incidents** (code-review F14). The unknown address is in the IPv6 range for documentation, `2001:db8::/32`, like the home of a harmless person in Larkfield. The address of `site-release` is a private one that ends in `.15`, like that of a harmless service user in Northgate. No answer is given away.
+- **The check of networks is a simple one** (code-review F15). It compares the first three parts of an address, and not the whole office network `10.24.0.0/16`.
 - **A test cannot tell whether two stories are alike.** A new practice incident has to be read beside the examples, and `evaluation/README.md`, "Adding a scenario", says so.
 
 ## Rollback

@@ -125,3 +125,77 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack installed. `aidlc compliance list` shows all six packs (aspice, gdpr, gxp, iso27001, soc2, sox) as "not installed", so there is no control to apply and no `code-review.md.compliance.md`.
 - **Suggestion:** None.
 - **Status:** open
+
+## F12: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** whole diff `main...HEAD` at f52e4072; fix commit 0d0c7e38
+- **Issue:** Nothing new. I read the whole change again, and the fix commit on its own. What I checked:
+  - **Trust boundaries.** The fix changes Markdown, three test files and records. It adds no input, path from outside, subprocess, query, sign-in or deserialization. The new `networksInEvidence` builds a `RegExp` from the start of an address that it took from the prompt. Its own pattern lets through only digits, hex letters, dots and colons, and the dots are escaped.
+  - **Secrets.** None in the diff. The new example addresses are in the IPv6 range for documentation (`2001:db8:9c::4e`) or private (`10.24.0.0/16`, `10.60.8.15`). The stored prompt still has the Git ID that the test checks.
+  - **Safeguards.** The fix changes no word of an instruction in the prompt, only the addresses in three example tables. `workflow-safeguards.test.ts` and `neutral-workflow.test.ts` passed in `npm test -- --shard=1/2` and `--shard=2/2` (f52e4072, exit 0).
+  - **Dependencies.** None added. `npm audit` on f52e4072: 0 vulnerabilities.
+- **Suggestion:** None.
+- **Status:** open
+
+## F13: The six resolved findings hold, and the examples with the new addresses still tell no practice incident [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commit 0d0c7e38; workflow/schemas/*.md; tools/src/__tests__/prompt-examples.test.ts; evidence/*/README.md; evaluation/answer-keys/*.json
+- **Issue:** Each resolved finding is fixed by 0d0c7e38, and none is reopened. F14 and F15 are what I found new.
+  - **F3 holds.** The unrecognized address is `2001:db8:9c::4e` and the office is `10.24.0.0/16`, in the three formats, the prompt and `design.md`. Neither pattern of F3 is left: no IPv4 documentation range is used, and no attacker address of a key ends in `4e`. The test "share no network … (code-review F3)" fails for `192.0.2.77` and for `2001:db8:40::4e`; the brief says that it failed before the fix.
+  - **F4 holds.** `earnedTechniques` reads every row with a technique. The test "(code-review F4)" changes a row to RULED OUT with `StopLogging` and expects the demo key's entry; the old check returned nothing for it.
+  - **F5 holds.** `design.md` names T1496.003 as counting for T1496 of `demo-incident`. The sample key has T1496.A007, which is neither the same ID nor its parent, so the line is complete. A record sentence, so no test.
+  - **F6 holds.** The bullet is in the past tense, links `runs/prompt-f6a7ce7.md`, and is true of the stored prompt. `published-runs-docs.test.ts` holds it.
+  - **F8 holds.** `workflow/README.md`, `docs/ARCHITECTURE.md` and the root `README.md`, a third copy, have the exception, and `neutral-workflow.test.ts` holds all three. `code-complete.md` is corrected. WRK-001 in `docs/product/prd.md` already had the exception.
+  - **F9 holds.** Step 7 of "Adding a scenario" is there, `scorer-docs.test.ts` holds its three sentences, and `deployment-record.md` points to it.
+  - **The story, read again.** I compared the 13 rows with the five READMEs and keys. No account, address, resource, gap word or evidence word is shared. `2001:db8:9c::4e`, `10.24.` and `10.60.` are in no file under `evidence/` or `evaluation/answer-keys/`. The course is unchanged by the fix, and the judgement of F2 stands.
+  - **Check results.** `npm run build`, `npx tsc --noEmit` and both shards: exit 0 on f52e4072, 135 files, 3,017 + 2,630 = 5,647 tests. The 5,636 in `code-complete.md` and the 5,640 in `test-results.md` and `deployment-record.md` are the counts of their phases, and the checklist says so.
+  - **Tracing.** Every hunk of 0d0c7e38 traces to F3, F4, F5, F6, F8 or F9. f52e4072 changes only this findings file.
+  - **Not covered by this pass.** Linux, and the branch merged with `origin/main` at 3a3c0f6b: the brief leaves both to the runner and the pull request.
+- **Suggestion:** None beyond F14 and F15.
+- **Status:** open
+
+## F14: Two example addresses still resemble harmless addresses of the incidents [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** workflow/schemas/indicator-matrix.md:37; timeline.md:44; design.md:58; evaluation/generate-larkfield-incident.mjs:70; evaluation/answer-keys/northgate-incident.json:14
+- **Issue:** No answer is given away, and AC-2 is met. Two likenesses of the kind that F3 named are left, and no record mentions them.
+  - **The hostile address shares its range with a harmless one.** The only IPv6 address in the evidence is `2001:db8:40::15`, the home of `clara.novak` in Larkfield. The example's `confirmed-unauthorized` address, `2001:db8:9c::4e`, is in the same documentation range, `2001:db8::/32`. She is in no key, so no points depend on her.
+  - **`design.md` reads as if nothing were shared.** "No address is in a network of the evidence" is true only as the test counts a network, by the first three groups. The sentence does not mention the Larkfield address.
+  - **The harmless row looks like a benign indicator of Northgate.** `site-release` works from `10.60.8.15`. In Northgate, the service user `ops-sync` normally works from `10.30.2.15`, which the key expects as benign. Both are a service name with a hyphen at a private `10.` address that ends in `.15`. The row predates the fix, and the first pass did not note it. Here the example agrees with the key, so it could earn a point and not cost one.
+  - **Weight.** Nobody can measure either effect, as for F3. Both are much weaker than what F3 described.
+- **Suggestion:** Either give `site-release` an address outside `10.0.0.0/8` with another last part, for example from `172.16.0.0/12` (the sample key's benign address is `172.16.4.9`), and generate the prompt again; or keep the values as `accepted-risk`. In both cases, name the shared IPv6 range in `design.md` beside "No address is in a network of the evidence", and in "Known after the release" of `deployment-record.md`.
+- **Status:** accepted-risk — nothing is given away and no effect can be measured; every documentation range is used by some incident, and `design.md` and `deployment-record.md` now name both likenesses.
+
+## F15: The network guard compares less than the networks that the example states [minor] [accepted-risk]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** tools/src/__tests__/prompt-examples.test.ts, `networksInEvidence`; evaluation/README.md, "Adding a scenario", step 7
+- **Issue:** The guard works for today's evidence and is shown to fail. It would miss two later cases:
+  - **The office is a /16, and the guard compares a /24.** From "Office network 10.24.0.0/16" it takes `10.24.0.`. A new incident with an attacker at `10.24.7.3` is inside the example's harmless office network, and every test passes.
+  - **IPv6 is compared by its first three groups.** Any other address in `2001:db8::/32` passes, such as the one in F14.
+  - **The guide names less than the test does.** Step 7 says that the test fails "when they share a name". It also fails for a shared network and a gap word. The step sends the author to read the rest, so the weakness is small.
+- **Suggestion:** Where an example address is followed by a prefix length, compare by that length, so that `10.24.` is looked for; add one changed case that shows it failing. Or mark this `accepted-risk`, because step 7 and `deployment-record.md` already leave the likeness of two stories to a reader.
+- **Status:** accepted-risk — the guard holds for all evidence of today, and step 7 of "Adding a scenario" and `deployment-record.md` leave the likeness of two stories to a reader.
+
+## F16: No findings — project rules, re-review [info] [open]
+- **Lens:** project-rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml; .aidlc/guidance/changing-or-removing-a-feature.md; .aidlc/context/style-guide.md; .aidlc/knowledge/; .aidlc/skills/aidlc-code-review.md, step 4
+- **Issue:** Nothing new. What I checked:
+  - **Changing or removing a feature, "look for every other file that repeats it".** The fix for F8 also corrected the root `README.md`. The old addresses are in no file but the earlier blocks of this one and the changed case of the F3 test. The link to today's technique format as that of the runs is gone from `evaluation/README.md`.
+  - **Step 4 of the review skill.** Each resolved finding names 0d0c7e38. F3, F4, F6, F8 and F9 have a test that cites the finding, and F5 has its line saying why none can. The corrected claims were also corrected in `design.md`, `requirements.md` (spec delta), `test-results.md`, `code-complete.md`, `deployment-record.md` and the knowledge entry `prompt-examples-check`.
+  - **Guidance layers.** `secure-defaults` is covered in F12. `accessibility` and `api-conventions` do not apply. `lessons-digest` has no entries.
+  - **Constitution and decisions.** `.aidlc/context/constitution.md` does not exist. The three decision entries are not touched by the fix, and still match `design.md`.
+  - **Style guide.** The changed TypeScript keeps 2-space indentation and camelCase.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: No pack installed, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** `aidlc compliance list`
+- **Issue:** No pack installed. `aidlc compliance list` again shows all six packs (aspice, gdpr, gxp, iso27001, soc2, sox) as "not installed", so there is no control to apply and no `code-review.md.compliance.md`.
+- **Suggestion:** None.
+- **Status:** open

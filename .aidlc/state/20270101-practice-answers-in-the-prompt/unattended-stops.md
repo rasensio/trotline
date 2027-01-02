@@ -106,3 +106,19 @@
 **Decided:** moved to review and ended, because the launch prompt names this phase only.
 **Type:** default
 **Why:** review follows testing here, and the launch prompt says that autopilot starts a fresh agent for it.
+
+## 14. Two small findings of the code review stay as they are — accepted-findings
+
+**Source:** aidlc-code-review, Instructions, step 4
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted F14 (two addresses of the examples resemble harmless ones of the incidents) and F15 (the check of networks is a simple one). The records name both.
+**Type:** interpretation
+**Why:** neither gives an answer away, and each fix needs another review of the whole change. To switch, give `site-release` another address, let the test compare the whole office network, and repeat the last review.
+
+## 15. The session ends after the review phase — release-boundary
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "At its end, write the deployment record's release plan and end the session. Do not push, open a pull request, merge or release"
+**Decided:** wrote the release plan, completed the review phase, committed, and ended the session. The primary checkout was not updated, because it has uncommitted changes. The project has no release blog post. The question in entry 6 stays open.
+**Type:** default
+**Why:** whatever runs this instance owns the pull request and the merge.

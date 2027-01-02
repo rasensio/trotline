@@ -55,7 +55,7 @@ Somebody uses the account of `greta.olsen`, who edits a web shop, to send text m
 - **The headers, the status words and the number of rows stay.** The sentence about plain words goes from both files.
 - **In an example, only operations stand in backticks.** So a test can tell them from accounts.
 - **The ruled-out row has a technique that no key has,** with the one operation that the mapping packs link to it.
-- **No address is in a network of the evidence.** The incidents use all three IPv4 ranges for documentation, mostly one for attackers and one for harmless people. So the unknown address is an IPv6 one, and the office has a private range.
+- **No address is in a network of the evidence.** The incidents use all three IPv4 ranges for documentation, mostly one for attackers and one for harmless people. So the unknown address is an IPv6 one, and the office has a private range. The test compares the first three groups of an address. Two likenesses are left and accepted (code-review F14): the home address of a harmless person in Larkfield is in the same IPv6 range for documentation, `2001:db8::/32`, and `site-release` works from a private address ending in `.15`, as a harmless service user in Northgate does.
 - **The gap is a whole source that is absent.** No key has a gap about mailboxes.
 - **The same technique IDs as in keys:** T1098.003 and T1685.002, and T1496.003, which counts for T1496 of `demo-incident`. The roadmap item allows this. The operations beside them are none that a key accepts.
 
