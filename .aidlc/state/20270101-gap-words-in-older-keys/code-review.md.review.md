@@ -145,13 +145,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F15: Three records say more about the words than the keys hold [minor] [resolved]
+## F15: Three records say more about the words than the keys hold [minor] [open]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/gap-words-state-the-lack.yaml, description; design.md:59; unattended-stops.md, entry 17
 - **Issue:** The knowledge entry says each gap word is "never an open 'not' or 'cannot'". `design.md` says of the words without a lack "Each such word was made longer or dropped", and entry 17 says the same. F12 lists words in the keys that stop at "not" or "cannot", and four that have no lack. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is corrected in every file that repeats it, and step 4 of the review skill asks the same of a fix. `deployment-record.md:9` is true as written for its example, "turn on flow logs"; F13 shows advice in other words that still earns gaps.
 - **Suggestion:** After F12 is fixed, read these three sentences against the keys and leave them once they are true. Otherwise say what was done: the words that the review listed.
-- **Status:** resolved (d5107e8d). No test can show it, because only records changed
+- **Status:** open. d5107e8d widened the sentence in .aidlc/knowledge/decisions/gap-words-state-the-lack.yaml to "every key but Larkfield" and, in the same commit, gave the Wexcombe key words that stop at "not", such as "database logs were not" (F19). design.md:59 and entry 17 of unattended-stops.md are true as written
 
 ## F16: No findings — project rules, second pass [info] [open]
 - **Lens:** project rules
@@ -162,6 +162,85 @@ reviewer: aidlc-reviewer
 - **Status:** open
 
 ## F17: No findings — compliance, second pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** aidlc compliance list
+- **Issue:** No pack is installed, according to the brief, so no control applies and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
+
+## F18: No findings — security, third pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff main...HEAD (merge base 8e4dd19, HEAD 2682a658), read again in full; commit d5107e8d
+- **Issue:** Nothing to report. The change touches no trust boundary: no user input, path from outside, subprocess, query, secret, sign-in, permission or deserialization of outside data. Outside `.aidlc/` it changes the `keywords` of gaps in four answer keys, three test files and `evaluation/README.md`. The tests read fixed paths inside the repository. The Wexcombe texts added to `gap-texts.json` and to `gap-words.test.ts` use documentation addresses (198.51.100.x, 203.0.113.x) and the made-up names of the incident; I found no secret. No package changed; the brief reports `npm audit` with 0 vulnerabilities at d5107e8d.
+- **Suggestion:** None.
+- **Status:** open
+
+## F19: Some gap words still break the rules of "Writing gap words", most of them in the Wexcombe key [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-keys/wexcombe-incident.json, `visibilityGaps[].keywords`, all five gaps; evaluation/answer-keys/sample-incident.json, gaps `s3-data-events-partial`, `dns-content-gap`, `bedrock-content` and `logging-stopped`; evaluation/answer-keys/demo-incident.json, gap `transfer-content`
+- **Issue:** Worked out by reading `has` (`evaluation/score.ts:27-29`) against the keys at d5107e8d, not by a run. Adding the sentences below to `NAMES_NO_GAP` and running `npm test -- evaluation/__tests__/gap-words.test.ts` settles it. This is not the limit that F13 accepts: the words of F13 follow the README's rules, and these break them.
+  - **Stops at "not", "is" or "been"**, against "Do not stop at 'not' or 'cannot'":
+    - Wexcombe: "database logs were not", "its arguments are not", "source of the password is not", "origin of the password is not", "what was executed is", "where the password came from is", "how the password leaked is".
+    - Sample: "content logging had not been", "logging continuity has not been", "continuity of logging has not been", "trail continuity has not been", "trail status has not been". F12 listed "content logging had not" and "trail status has not"; the fix added "been", which leaves them open.
+    - Sentences that earn a gap: "The database logs were not unusual." "Where the password came from is clear: a phishing mail." "Logging continuity has not been interrupted." "Content logging had not been turned off." The test has "The flow logs were not unusual" and "the trail status has not changed", which go around these words.
+  - **A claim that all is well earns the critical gap on regions** (Wexcombe): "restricted to eu-west-1", "limited to one region", "restricted to one region", "covers one region", "use of any other region", "from only eu-west-1", "from eu-west-1 only", "for eu-west-1 only".
+    - None of these names the log. The forms beside them do, such as "export is limited to eu-west-1".
+    - "The attack was restricted to eu-west-1." and "We saw no use of any other region." each earn 2 of 7 points.
+    - Two careless texts in `gap-texts.json` say "The attack was confined to `eu-west-1`" and "The attack was limited to `eu-west-1`", one synonym away.
+  - **No subject, so said about anything:** "would not see it here", "cannot explain how", "not which one", "cannot read what", "searched for, with no hits", "nothing says how the", "without iam", "the password is not shown", "the password is not recorded" (Wexcombe); "not show what" (sample and demo), "nothing about the data", "its content is unknown", "on the name alone", "uncovered bucket" (sample).
+    - "The password is not shown in this report." earns the gap on how the password was known.
+    - "The attacker uncovered bucket names." earns the critical gap of the sample key.
+
+  Put together with the Wexcombe key: "The attack was restricted to eu-west-1. The database logs were not unusual. Where the password came from is clear: a phishing mail. We asked whether she approved the push, and she did." earns 6 of 7 points, a score of 86 against a threshold of 75. No sentence names a gap.
+
+  I rate it minor for its effect on a real report. The passing text needs four such sentences at once, and the evidence has no database logs for a report to call "not unusual". None of the 16 careless Wexcombe texts and none of the 66 others passes (brief, built `scoreOutput`, keys of d5107e8d). What a real careless report can get is the 2 points for regions with one sentence, which is 29 and no pass. It still contradicts the title of d5107e8d, "close the gap words that still stop at a not", and the first sentence of the spec delta in `requirements.md`.
+- **Suggestion:** Either fix or accept by name; neither needs a change of approach.
+  - **To fix:** lengthen each word until it has the thing and the lack: "database logs were not supplied", "its arguments are not visible", "source of the password is not known", "what was executed is unknown", "where the password came from is unknown", "logging continuity has not been verified", "content logging had not been set up", "export is restricted to eu-west-1", "cannot assess use of any other region". Drop the words without a subject, or give them one. Add the sentences above to `NAMES_NO_GAP` with `code-review F19`. Check that the sentences of `NAMED` and the good sample reports still earn their gaps, and measure the fair texts again, because some of these words come from round 1 of Wexcombe.
+  - **To accept:** mark it `accepted-risk` and say in the knowledge entry and the spec delta that the rule holds for the words the reviews listed, not for every word (F15).
+- **Status:** open
+
+## F20: No findings — fixes of F11 to F13, criteria and trace of hunks, third pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 3219528 and d5107e8d; git diff main...HEAD, every hunk outside `.aidlc/state/`
+- **Issue:** What was checked, beyond F19.
+  - **F2 to F6:** read again against the keys of today. The words that these findings list are gone or carry the lack, also after d5107e8d. Their sentences are in `NAMES_NO_GAP`, and the test on double phrases runs for every key.
+  - **F11:** `main` is merged at 90d3d964. The test names its keys in `STRICT` and uses that list for "earns no gap at all", for `NAMES_NO_GAP` and for `NAMED`. The Wexcombe key has a report in `NO_GAP`, three or four sentences for each of its five gaps, and five sentences in `NAMES_NO_GAP` cited as `code-review F11`. The README says "the keys in its list `STRICT`, which are all but Larkfield". The spec delta names Larkfield as the one exception, and steps 1 and 2 of `deployment-record.md` are corrected.
+  - **F12:** I read each word the finding lists against the sample, demo and Northgate keys. Each is dropped or lengthened, apart from the three that F19 names. Its seven sentences are in `NAMES_NO_GAP` under `code-review F12`, and its two passing texts no longer earn their gaps.
+  - **F13:** the line "Words of a gap that are used for something else" is in "What the scorer cannot judge", and `deployment-record.md:34` repeats it. No test holds that line; the finding is minor and the fix is text.
+  - **The tests of the fixes:** the brief's result supports them. With the three AWS keys of 3219528 and the Wexcombe key of 8e4dd19, 25 of 177 cases of `gap-words.test.ts` fail; with the keys of d5107e8d all pass, and `npm test` exits 0 in three shards with 5,471 tests in 130 files. `npm run build` and `npx tsc --noEmit` exit 0 at d5107e8d. After d5107e8d only `code-review.md.review.md` and `unattended-stops.md` changed (`git diff --stat d5107e8d HEAD`).
+  - **Criteria:**
+    - AC-9: in all four keys the diff changes only `keywords` lines of gaps; `id`, `critical` and `note` are context lines.
+    - AC-10: `larkfield-incident.json`, `score.ts`, `evidence/` and `evaluation/samples/` are not in `git diff --stat main...HEAD`.
+    - AC-4 and AC-8: they now run for the Wexcombe sample report too, through `GOOD`.
+    - The good Wexcombe report earns each gap with a phrase of its own section on gaps.
+  - **Trace:** the hunk in `wexcombe-incident.json`, the Wexcombe entries of the test, the fourth checksum and the README sentence trace to F11 and to "Added in review" in `requirements.md`. `tasks.md` has no task for them and still names three keys. Every other hunk traces as F7 and F14 say.
+  - **Figures in the records:** 0 of 66, 47 of 54, 10 of 30, and for Wexcombe 0 of 16, 9 of 10 and 1 of 10 against 0 of 16, 1 of 10 and 2 of 10, agree with the brief in `design.md`, `code-complete.md` and `deployment-record.md`. "112 to 294" agrees with the hunk sizes of the sample key, and 72 with my count of the shortest Wexcombe list.
+  - **Not checked:** `gap-words.json` against the keys word by word, the upper figure 228, and the lengths of the demo and Northgate lists.
+- **Suggestion:** None.
+- **Status:** open
+
+## F21: No findings — project rules, third pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml and its layers secure-defaults, accessibility, api-conventions, lessons-digest and changing-or-removing-a-feature; .aidlc/decisions/decision-register.md; .aidlc/context/style-guide.md
+- **Issue:** Nothing beyond F15, which is open again, and the rules of the README's own section that F19 cites.
+  - There is no constitution file.
+  - The register has only ADR-0001, on the package `yaml`. d5107e8d adds no dependency, service or constraint, so no entry is due.
+  - The new test code keeps 2-space indentation and camelCase, with constants in capitals as before.
+  - The lessons digest has no entries.
+  - Secure defaults, accessibility and API conventions have nothing to apply to.
+  - For the guidance on a corrected statement: d5107e8d changed `requirements.md`, `design.md`, `code-complete.md`, `test-results.md`, `deployment-record.md`, `unattended-stops.md` and both knowledge entries together with the keys.
+  - The merge brought a spec requirement, a README section and a knowledge entry on the Wexcombe incident. I read all three in full, and none states its gap words or a score for gaps that this change makes untrue.
+  - Two tables in `design.md`, "Files" and "The new test", still speak of three AWS keys. Decision 5 and the paragraph on Wexcombe in the same file give the present state, so I list this and do not count it.
+  - As in F8 and F16, I have no search tool, and I did not read `evidence/*/README.md` or `demo/tour.mjs`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F22: No findings — compliance, third pass [info] [open]
 - **Lens:** compliance
 - **Severity:** info
 - **Section:** aidlc compliance list
