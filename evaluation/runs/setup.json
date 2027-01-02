@@ -1,0 +1,30 @@
+{
+  "model": "claude-opus-5-6",
+  "effort": "high",
+  "incidents": {
+    "sample-incident": {
+      "bundle": "evidence/sample-incident",
+      "key": "evaluation/answer-keys/sample-incident.json",
+      "scopes": ["account:111122223333"],
+      "accept": ["dns", "s3Access", "accountState"],
+      "runs": 3,
+      "message": "On 2026-08-28 GuardDuty raised findings for our AWS account 111122223333. Please investigate what happened. Run straight through all six phases without pausing."
+    },
+    "larkfield-incident": {
+      "bundle": "evidence/larkfield-incident",
+      "key": "evaluation/answer-keys/larkfield-incident.json",
+      "scopes": ["tenant:larkfield"],
+      "accept": [],
+      "runs": 3,
+      "message": "On 2026-12-10 a finance manager could not sign in to Okta. Please look at the days before. Run straight through all six phases without pausing."
+    },
+    "northgate-incident": {
+      "bundle": "evidence/northgate-incident",
+      "key": "evaluation/answer-keys/northgate-incident.json",
+      "scopes": ["account:777788889999"],
+      "accept": ["s3Access", "accountState"],
+      "runs": 1,
+      "message": "On 2026-12-03 GuardDuty raised findings for our AWS account 777788889999. Please investigate what happened. Run straight through all six phases without pausing."
+    }
+  }
+}

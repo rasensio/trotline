@@ -1,0 +1,20 @@
+
+Evaluation: larkfield-incident
+  Information Coverage        67/100  (>=75)  FAIL
+  Analytical Accuracy         45/100  (>=75)  FAIL
+  Communication Compliance   100/100  (>=75)  PASS
+  Investigation Depth        100/100  (>=75)  PASS
+  OVERALL                     78/100  (>=80)  FAIL
+
+  Missed:
+    - visibility gap: unknown-event-types (critical)
+    - IOC priya.nair (critical)
+    - IOC marcus.oyelaran (critical)
+    - TTC T1110 (Credential Access) (critical)
+    - TTC T1621 (Credential Access) (critical)
+    - TTC T1078.004 (Initial Access) (critical)
+    - TTC T1556.006 (Persistence) (critical)
+    - TTC T1098.005 (Persistence) (critical)
+    - TTC T1098 (Persistence)
+    - TTC ruled-out T1098.003 (Privilege Escalation) (critical)
+

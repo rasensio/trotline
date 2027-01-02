@@ -1,0 +1,12 @@
+
+Evaluation: northgate-incident
+  Information Coverage       100/100  (>=75)  PASS
+  Analytical Accuracy         89/100  (>=75)  PASS
+  Communication Compliance   100/100  (>=75)  PASS
+  Investigation Depth        100/100  (>=75)  PASS
+  OVERALL                     97/100  (>=80)  PASS
+
+  Missed:
+    - TTC T1580 (Discovery)
+    - TTC T1530 (Collection) (critical)
+

@@ -1,0 +1,12 @@
+id: link-words-name-both-people
+type: decision
+name: New link words hold both names
+description: "From 20270102-more-ways-to-state-a-link: a link word added to an answer key holds both
+  names where it can, such as 'imogen.tarrant appears in AWS as wx20417', in both directions. A
+  general phrase such as 'appears in AWS as' would also match a sentence about somebody else in the
+  same passage."
+confidence: 0.9
+source: .aidlc/state/20270102-more-ways-to-state-a-link/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T13:44:07.651Z

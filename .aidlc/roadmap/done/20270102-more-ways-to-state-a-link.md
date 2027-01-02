@@ -3,11 +3,13 @@ id: item-20270102-more-ways-to-state-a-link
 title: "Accept more ways to say that two names are one person"
 created_at: 2027-01-02
 source: agent
-promoted_to: null
+promoted_to: 20270102-more-ways-to-state-a-link
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-02 }
   - { status: backlog, at: 2027-01-02 }
+  - { status: in-progress, at: 2027-01-02 }
+  - { status: done, at: 2027-01-02 }
 requirements: [EVL-006]
 milestone: stage-4
 run: autopilot

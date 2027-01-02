@@ -1,0 +1,11 @@
+id: runs-in-a-clean-copy
+type: decision
+name: Evaluation runs start in a clean copy of one commit
+description: A Claude Code session started in a worktree of this repository loads the saved memory
+  of the project, also with start.sh. So evaluation runs use a git archive of one commit outside the
+  home folder. Checked 2027-01-01 with Claude Code 2.1.358 and a local stand-in for the model.
+confidence: 0.9
+source: .aidlc/state/20261227-published-evaluation-runs/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:45:02.074Z

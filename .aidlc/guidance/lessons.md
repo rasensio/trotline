@@ -473,3 +473,33 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A test that the manual lists a new tool looked only for the tool's name." — from 20261227-list-sources, 2026-12-29
 - An item corrected an untrue statement in one document and left the same statement in the other pages out of scope. Two of them are linked from the corrected document. The requirements listed most of these pages, and the review found more, but no item existed for them until the retrospective. Correcting them is queued as `20270102-okta-in-the-other-pages`. [test: tools/src/__tests__/guides.test.ts] — from 20270101-okta-in-the-manual, 2027-01-02
   repeats: "A later item noticed it, left it as out of scope, and named it only in its own records, where no later item would look." — from 20261227-non-aws-incident, 2027-01-01
+
+## 20270101-gap-words-in-older-keys — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A scorer's lists of phrases were made stricter and measured with whole made-up reports, and no careless one passed. The review then wrote single sentences against single phrases, and advice and claims that all is well passed. Each correction covered mainly the phrases just listed, so four passes in a row found more of the same kind. A test that applies a rule to every phrase, here how it may end, found some that nobody had listed. Each round also made fair reports fail. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "Testing and three review passes each found wordings of denial or doubt that still passed, and each correction covered mainly the forms just found." — from 20261227-cross-source-incident, 2027-01-02
+- A test called its list "the AWS keys" but built it as all keys except one. During the review, another item added a fifth key to `main`, and the test would have failed for it after the merge. The review found it by comparing the branch with the newest `main`, and the earlier trial merge was older than the key. The test now names its keys. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- One answer key was left out of a correction. It had its own test against points earned by chance, and that test tries three phrases only. Scoring a short text that claims everything is known showed that it still passes with this key. The next real runs use the key. Correcting it is queued as `20270102-gap-words-in-the-okta-key`. [test: evaluation/__tests__/gap-words.test.ts] — from 20270101-gap-words-in-older-keys, 2027-01-02
+  repeats: "The review found that a few common phrases were enough to pass one score." — from 20261227-non-aws-incident, 2027-01-01
+
+## 20261227-published-evaluation-runs — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Before a paid test of an agent, a check showed that its session held no answers. The check left out the agent's own prompt, and the page about the runs did not say so. The examples in that prompt came from one of the practice incidents, with its accounts, addresses and a critical gap. The review found it after the runs, by comparing the prompt with the answer keys. A test now compares the published list with the prompt. [test: evaluation/__tests__/published-runs-docs.test.ts] — from 20261227-published-evaluation-runs, 2027-01-02
+- A scorer looks for blame of an innocent user near the first place with the login. Real reports wrote the name without the login, so the check found nothing and gave the points. Adding blame by full name to a good report showed it: 100 of 100. Blame with the login in a later place passes too. The run records had named the first fault, and no item existed for it. Correcting both is queued as `20270102-blamed-innocent-users`. [test: evaluation/__tests__/innocent-users.test.ts] — from 20261227-published-evaluation-runs, 2027-01-02
+  repeats: "A scorer that fails a report for a wrong conclusion missed it when the label had one more word" — from 20261227-read-only-and-injection-tests, 2026-12-29
+- A check for personal data let every value through that is in the evidence, because the evidence was taken to be made up. Its README says that all addresses are placeholders. The review found one that looks like a home connection, and counting all public addresses outside the reserved ranges found 302. The check relied on a statement that nobody had tested. Deciding about them is queued as `20270102-real-addresses-in-evidence`. [test: evaluation/__tests__/evidence-addresses.test.ts] — from 20261227-published-evaluation-runs, 2027-01-02
+  repeats: "Everything in a made-up incident had to be fictional, and the tests checked addresses, domains and IDs. Two invented names of applications belonged to real products." — from 20261227-non-aws-incident, 2027-01-01
+
+## 20270102-more-ways-to-state-a-link — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A list of accepted phrases was doubled, and the sentences that it was written for were also its tests. All of them passed. Of 18 other fair sentences, tried after the merge, 3 passed, and the same 3 passed with the old list. One of the new phrases also lets a report pass that only compares two addresses. Only sentences that were not used to choose the phrases showed the first. Asking for the statement in a fixed place of the report is queued as `20270102-link-in-a-fixed-place`. [test: evaluation/__tests__/links.test.ts] — from 20270102-more-ways-to-state-a-link, 2027-01-02
+  repeats: "Testing and three review passes each found wordings of denial or doubt that still passed, and each correction covered mainly the forms just found." — from 20261227-cross-source-incident, 2027-01-02
+- A test on `main` held a checksum of an answer key, and a branch that had started earlier added words to that key. The branch passed every check, and CI failed on the pull request, because it tests the branch merged with `main`. The release plan asked for a merge of `main` and a test run first, and the branch had no such merge until after the failure. The checksum now leaves out every kind of word list, so new words do not break it. [test: evaluation/__tests__/answer-keys.test.ts] — from 20270102-more-ways-to-state-a-link, 2027-01-02
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29

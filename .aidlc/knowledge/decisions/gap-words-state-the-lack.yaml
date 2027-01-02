@@ -1,0 +1,13 @@
+id: gap-words-state-the-lack
+type: decision
+name: A gap word states what is missing, and that it is missing
+description: "20270101-gap-words-in-older-keys: in every key but Larkfield each gap word is a short
+  phrase with the missing thing and the lack, never a resource, log source or remediation word
+  alone, and not an open 'not' or 'cannot' as in 'prompts were not'. A test checks how
+  each word ends, and the rest of the rule by examples only. The scorer finds exact characters only, so each gap has many phrases, and a fair report in
+  other words can still miss it."
+confidence: 0.9
+source: .aidlc/state/20270101-gap-words-in-older-keys/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T12:58:23.108Z

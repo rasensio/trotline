@@ -1,0 +1,12 @@
+branch: feat/20270102-more-ways-to-state-a-link
+claim: null
+completed_at: 2027-01-02T14:38:04.812Z
+created_at: 2027-01-02T13:37:41.078Z
+created_by: rodrigo
+current_phase: deployment
+name: 20270102-more-ways-to-state-a-link
+review_after_testing: true
+scope: standard
+scope_history: []
+status: complete
+template: quick-feature
