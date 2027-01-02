@@ -5,9 +5,18 @@ you from an export of your own product to a source that the tools can search. It
 build this project.
 
 - **Every path starts at the root of the repository**, and every command runs there.
-- **`my-source` stands for the name of your source**, in all its spellings: `mySource` in the list of
-  sources, `MY_SOURCE` for a constant, `my-source` in file names, and `My Product` in text. Replace all of
-  them. A path with `my-source` in it is a file or folder that you create. Every other path exists already.
+- **The names in the code are placeholders.** Replace each of them everywhere, as in this example for the
+  product Example Wiki of the company Example Inc:
+
+  | Placeholder | Where | Example |
+  |---|---|---|
+  | `my-source` | Names of files and folders | `example-wiki` |
+  | `mySource` | The name of the source, and the start of names in the code, such as `mySourceLog` | `exampleWiki` |
+  | `MY_SOURCE` | A constant | `EXAMPLE_WIKI` |
+  | `My Product` | The name of the product, in texts | `Example Wiki` |
+  | `My Vendor` | Who makes it. When that has no other name, use the name of the product | `Example Inc` |
+
+- **A path with `my-source` in it is a file or folder that you create.** Every other path exists already.
 - **The steps build on each other**, so do them in order. Each one ends with a check.
 
 ## Before you start
@@ -36,7 +45,7 @@ These words are used below:
 | Record | One entry of a log, as your product writes it |
 | Bundle | A folder with the exported log files of one investigation |
 | Manifest | The file `bundle-manifest.json` in a bundle. It says which files there are, which source each one is, and where it comes from: see [Describe your files with a manifest](./bundle-manifest.md) |
-| Scope | Where records come from, such as one customer account (`account`) or one organisation (`tenant`), with its ID |
+| Scope | Where records come from, such as one cloud account (`account`) or one customer's organisation or workspace (`tenant`), with its ID |
 | OCSF | Open Cybersecurity Schema Framework, a public format for security events: see [its website](https://schema.ocsf.io/). The server turns every record into an OCSF event, so that the tools can search all logs in the same way |
 | Event class | A kind of OCSF event, with a number, such as Authentication (3002) |
 | Normalizer | The code that turns one record into an OCSF event |
@@ -114,18 +123,22 @@ Create the folder `tools/src/__tests__/fixtures/my-source/` with two files. Toge
 
 **`tools/src/__tests__/fixtures/my-source/events.jsonl`** has one record per line, in the form of your product:
 
-- each event type at least once, and a failed attempt where the product records one;
-- a record that lacks fields which can be absent;
+- each event type at least once, and a failed attempt of each type that can fail;
+- a record that lacks every field which can be absent, also the result. Keep only the event type and the time,
+  and the ID if it is always there: a record without a usable time is a case of its own, below;
+- a record with a result that you do not know, such as `postponed` below;
 - three lines that cannot be used: one that is not valid JSON, one of an event type that you do not convert,
   and one without a usable time.
 
 ```json
 {"type":"session.start","time":"2026-01-15T10:00:00Z","id":"example-1","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","result":"success"}
 {"type":"session.start","time":"2026-01-15T10:05:00Z","id":"example-2","user":"sam@example.org","ip":"198.51.100.20","agent":"example-browser/1.0","result":"failure","reason":"wrong password"}
-{"type":"session.start","time":"2026-01-15T10:10:00Z","id":"example-3","result":"success"}
+{"type":"session.start","time":"2026-01-15T10:10:00Z","id":"example-3"}
+{"type":"page.delete","time":"2026-01-15T10:12:00Z","id":"example-4","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","result":"success","page":"Example plan"}
+{"type":"page.delete","time":"2026-01-15T10:13:00Z","id":"example-5","user":"sam@example.org","ip":"198.51.100.20","agent":"example-browser/1.0","result":"postponed"}
 {"type":"session.start",
-{"type":"example.unknown","time":"2026-01-15T10:15:00Z","id":"example-4"}
-{"type":"session.start","time":"yesterday","id":"example-5","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","result":"success"}
+{"type":"example.unknown","time":"2026-01-15T10:15:00Z","id":"example-6"}
+{"type":"session.start","time":"yesterday","id":"example-7","user":"alex@example.com","ip":"192.0.2.10","agent":"example-browser/1.0","result":"success"}
 ```
 
 **`tools/src/__tests__/fixtures/my-source/bundle-manifest.json`** names the file, its source and its scope:
@@ -140,7 +153,8 @@ Create the folder `tools/src/__tests__/fixtures/my-source/` with two files. Toge
 ```
 
 `path` starts at the folder of the bundle. `scope` counts for the records that do not say themselves where
-they come from.
+they come from. For most products the type is `tenant`: the organisation or workspace of one customer. The
+code of step 3 writes its ID into the event for this type only.
 
 **Check:** this command says which lines are valid JSON. Only the broken one may not be.
 
@@ -248,10 +262,31 @@ function signIn(record: Fields, type: string, time: number, context: SourceConte
   return { event, missing };
 }
 
-/** Each event type that is converted, with the function that does it. */
-export const EVENT_TYPES: ReadonlyMap<string, typeof signIn> = new Map([["session.start", signIn]]);
+/** An action on a page. The user is in another place than in a sign-in, and the page is in a list. */
+function pageDeletion(record: Fields, type: string, time: number, context: SourceContext): NormalizedEvent {
+  const missing: string[] = [];
+  const page = textAt(record, "page");
+  if (!page) missing.push("resources[].name");
+  const event: ApiActivity = {
+    category_uid: 6,
+    class_uid: 6003,
+    activity_id: 4,
+    type_uid: 600304,
+    ...readCommon(record, type, time, context, missing),
+    actor: { user: readUser(record, "actor.user", missing) },
+    api: { operation: type },
+    resources: [{ name: page ?? NOT_PROVIDED }],
+  };
+  return { event, missing };
+}
 
-export const myProductLog: Normalizer = {
+/** Each event type that is converted, with the function that does it. */
+export const EVENT_TYPES: ReadonlyMap<string, typeof signIn> = new Map([
+  ["session.start", signIn],
+  ["page.delete", pageDeletion],
+]);
+
+export const mySourceLog: Normalizer = {
   convert(original, context) {
     let record = original;
     if (typeof original === "string") {
@@ -273,6 +308,15 @@ export const myProductLog: Normalizer = {
 };
 ```
 
+**What you change:**
+
+- **The names of your fields.** They are only in the calls of `textAt(record, "...")`: `user`, `result`,
+  `reason`, `id`, `ip`, `agent`, `time`, `page` and `type`. For a field inside an object, give each name:
+  `textAt(record, "client", "ip")`. All other names, such as `time:` and `status_id`, are those of OCSF, and stay.
+- **The words for the result** in `readStatus`.
+- **The functions `signIn` and `pageDeletion`,** and the list `EVENT_TYPES`: one function for each class and
+  activity that you chose in step 1.
+
 **The four outcomes.** Every record gets exactly one, so that each record is accounted for:
 
 | Outcome | When |
@@ -282,9 +326,8 @@ export const myProductLog: Normalizer = {
 | `unparsed` | It is not a JSON object, or it has no usable time |
 | `no-event` | Not for a file in a bundle: loading stops with an error. Use `unclassified` |
 
-**Another class** needs a function like `signIn` and an entry in `EVENT_TYPES`. `tools/src/ocsf/types.ts` has
-the type of each class, and the compiler says which fields are required. Besides the fields above, these
-have to be there:
+**Another class** needs a function like `pageDeletion`, with these parts. `tools/src/ocsf/types.ts` has the type
+of each class, and the compiler says which fields are required:
 
 | Class | `category_uid` | Type in the code | Needs |
 |---|---|---|---|
@@ -298,7 +341,8 @@ have to be there:
   `src_endpoint.ip` or `resources[].name`. A field is expected when an analyst could draw a wrong conclusion
   without knowing that it is absent: who, from where, on what, the result, the severity, and the ID of the
   record. Leave out fields that only add detail.
-- **When a required name is absent**, write `NOT_PROVIDED` in its place, and name the path in `missing`.
+- **When a name is absent** that the event needs, write `NOT_PROVIDED` in its place, and name the path in
+  `missing`. `resources` in `pageDeletion` shows this for a list.
 - **Never guess.** Do not fill one field from another, and do not turn an unknown result into a success.
 - **The status** is 1 for a success, 2 for a failure, 0 when the record does not say, and 99 with the word of
   the product in `status` for anything else.
@@ -326,7 +370,7 @@ Create `tools/src/backends/my-source-shape.ts`, which says where each one comes 
 
 import { text } from "../fields.js";
 import { NOT_PROVIDED, NOT_READABLE } from "../gap-words.js";
-import { myProductLog } from "../my-source/log.js";
+import { mySourceLog } from "../my-source/log.js";
 import type { ActivityEvent, Gap, SignInResult } from "../types.js";
 import { callClassOf, isFailure, readOnlyOf, sourceAddressOf, userAgentOf } from "./event-values.js";
 import type { CallValues, Once } from "./filter-values.js";
@@ -335,7 +379,7 @@ import { notShownBy } from "./not-shown.js";
 import type { LoadedRecord, SourceFormat } from "./records.js";
 
 /** Every top-level field that the product documents. An answer lists these first when it names what it leaves out. */
-const DOCUMENTED = "type time id user ip agent result reason";
+const DOCUMENTED = "type time id user ip agent result reason page";
 
 /** Any valid time. It is used only to read the other fields of a record that has none. */
 const STAND_IN = "1970-01-01T00:00:00Z";
@@ -433,7 +477,7 @@ function valuesOf(record: LoadedRecord, { text: once, shown }: Once): CallValues
 }
 
 export const MY_SOURCE: SourceFormat<CallValues> = {
-  normalizer: myProductLog,
+  normalizer: mySourceLog,
   valuesOf,
   kinds: { calls: { gapFields: FIELDS, shape: { event: toCall } } },
   withStandInTime: (raw) => ({ ...raw, time: STAND_IN }),
@@ -448,7 +492,8 @@ What you change, and what it does:
   the value from the event.
 - **`DOCUMENTED`** has every top-level field of your records, also those that you do not convert.
 - **`time` in the last two lines** is the field of your record that holds the time.
-- **`errorCode`** shows why an event failed.
+- **`errorCode`** shows why an event failed. It is `null` when the event did not fail.
+- **`readOnly`** comes from the activity: `true` for a read (6003 with the activity 2), and otherwise `false`.
 - **What an answer does not show** is named in `notShown`, such as the object that was changed. No returned
   field exists for it. An analyst finds it with the tool `get_original`. You do not add fields.
 
@@ -481,7 +526,8 @@ In the same file, add the entry to `SOURCES`, before the line of `findings`:
 `fixedFiles` stays empty, so only a manifest can name your files. No tool has to change.
 
 **Check:** the build passes, and the server starts with your bundle and prints a line with `ready`. It then
-waits for a client. Press Ctrl+C to stop it.
+waits for a client. Press Ctrl+C to stop it. This shows only that the source and the manifest are right. The
+server reads the records when a tool asks for them, so a wrong name of a field shows in step 8.
 
 ```bash
 npm run build
@@ -503,17 +549,33 @@ Create `catalog/packs/my-source.json`. It links event types to techniques of ATT
       "technique": "T1078.004",
       "reason": "A sign-in to a cloud service, which is how somebody uses an account that is not theirs.",
       "reference": "https://attack.mitre.org/techniques/T1078/004/"
+    },
+    {
+      "source": "mySource",
+      "event": "page.delete",
+      "technique": "T1485",
+      "reason": "Deletes a page, so that its content is no longer there for the people who need it.",
+      "reference": "https://attack.mitre.org/techniques/T1485/"
     }
   ]
 }
 ```
 
 - **`event`** is the event type as your records write it. An event with two techniques has two entries.
-- **How to choose a technique:** search [ATT&CK](https://attack.mitre.org/) for what the event does, and read
-  the page of the technique. Link it only when the event alone fits. A link does not say that the event is
-  malicious. `reason` says in your own words what the event does that fits.
+- **How to find a technique:** `npm run catalog:list` prints all techniques by their goal, such as Exfiltration,
+  and `npm run catalog:list -- --id T1485` prints the description of one. Neither needs the network.
+  [The website of ATT&CK](https://attack.mitre.org/) has longer pages with examples.
+- **When it fits:** an attacker who uses the technique would cause this event, and the description names the
+  action itself. A sign-in fits T1078.004 (Cloud Accounts), because using somebody's account causes one. A
+  deleted page fits T1485 (Data Destruction), and not T1070 (Indicator Removal), which is about the traces of an
+  attack. When only the goal fits and not the action, leave the link out. A link does not say that the event is
+  malicious.
+- **When you are not sure:** a description can name several ways to do something, and one that fits is enough.
+  The printed text is short, so read the page on the website, which names more of them. When you are still not
+  sure, leave the link out, and write the open question into the document of step 7.
+- **`reason`** says in your own words what the event does that fits.
 - **An event may have no technique.** That is right for an event that gives nobody anything, such as a
-  sign-out. Step 7 lists these events with the reason.
+  sign-out, and better than a link that fits only in part. Step 7 lists these events with the reason.
 - **Use a technique that is active.** `npm test` refuses an ID that was replaced, and names the new one.
 - **Do not link four techniques:** `T1078`, `T1098.001`, `T1136.003` and `T1496.A007`. Tests compare the
   answers about them with stored ones, and a link of yours would change these answers. Use a more exact or a
@@ -539,14 +601,16 @@ npm run catalog:list -- --event session.start
 Create `docs/ocsf-my-source-mapping.md`. It tells an analyst what the answers mean.
 [The one for Okta](./ocsf-okta-mapping.md) is a long example. It needs these parts:
 
-1. **What the log is,** which public description you followed, and whether you tried a real export.
+1. **What the log is,** which description of it you followed, with a link when it is public, and whether you
+   tried a real export. When the description is not public, say that.
 2. **How to load an export:** the entry in the manifest, and how to get one record per line.
 3. **The class and activity of each event type.** Say that others are counted as `unknownKind`.
 4. **Where each field goes:** a table with every field of your records, its OCSF path and a note. A field
    that you do not convert has the path "None", and the note says why.
 5. **The result, the severity and the time:** which word of the product gives which value.
 6. **The expected fields** that `missing` names, and when.
-7. **The returned fields,** and where each one comes from. Name those that are always a gap.
+7. **The returned fields** of step 4, and where each one comes from. Name those that are always a gap, and
+   those that always have the same value.
 8. **The techniques,** and each event type without one, with the reason.
 9. **The limits.** Say which secrets of the product are not recognized, when it has secrets in a form of its
    own, and what the log does not record.
@@ -564,7 +628,7 @@ Create `tools/src/__tests__/my-source.test.ts`. It loads your bundle and asks th
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
-import { myProductLog } from "../my-source/log.js";
+import { mySourceLog } from "../my-source/log.js";
 import { normalizeRecord } from "../normalizer.js";
 import { withServer } from "./ask.js";
 import { ROOT, read } from "./imports.js";
@@ -578,10 +642,10 @@ const ask = (tool: string, args: Record<string, unknown> = {}) =>
   withServer(new LocalBundleBackend(join(ROOT, FOLDER)), async (send) => JSON.parse(await send(tool, args)));
 
 describe("the normalizer", () => {
-  const results = LINES.map((line) => normalizeRecord(myProductLog, line, { scope: { type: "tenant", id: "example-org" } }));
+  const results = LINES.map((line) => normalizeRecord(mySourceLog, line, { scope: { type: "tenant", id: "example-org" } }));
 
   it("gives each record the right outcome", () => {
-    expect(results.map(({ outcome }) => outcome)).toEqual(["converted", "converted", "converted", "unparsed", "unclassified", "unparsed"]);
+    expect(results.map(({ outcome }) => outcome)).toEqual(["converted", "converted", "converted", "converted", "converted", "unparsed", "unclassified", "unparsed"]);
   });
 
   it("gives only valid OCSF events", () => {
@@ -592,7 +656,7 @@ describe("the normalizer", () => {
 
   it("names what a record lacks", () => {
     const [, , third] = results;
-    expect(third.outcome === "converted" && third.events[0].missing).toEqual(["src_endpoint.ip", "severity_id", "user.name"]);
+    expect(third.outcome === "converted" && third.events[0].missing).toEqual(["src_endpoint.ip", "severity_id", "status_id", "user.name"]);
   });
 });
 
@@ -600,31 +664,50 @@ describe("the tools", () => {
   it("return the events", async () => {
     const { events } = await ask("evidence_search");
     // The record without a usable time is returned too.
-    expect(events).toHaveLength(4);
+    expect(events).toHaveLength(6);
     expect(events).toContainEqual(
       expect.objectContaining({
         source: "mySource", class: "sign-in", eventTime: "2026-01-15T10:05:00Z", operation: "session.start", actor: "sam@example.org",
         sourceIP: "198.51.100.20", signInResult: "failed", errorCode: "wrong password",
       }),
     );
+    // What was deleted is not in the answer, but the answer says so.
+    expect(events).toContainEqual(
+      expect.objectContaining({ class: "api-activity", eventTime: "2026-01-15T10:12:00Z", operation: "page.delete", errorCode: null, notShown: ["id", "result", "page"] }),
+    );
+    // A record with only its type, time and ID.
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        eventTime: "2026-01-15T10:10:00Z", actor: "not provided by source", signInResult: "unclear", errorCode: "not provided by source",
+        notProvided: ["region", "sourceIP", "userAgent", "actor", "errorCode"],
+      }),
+    );
+    // The result is neither a success nor a failure.
+    expect(events).toContainEqual(expect.objectContaining({ eventTime: "2026-01-15T10:13:00Z", errorCode: "not readable", notReadable: ["errorCode"] }));
   });
 
   it("count the lines that cannot be used", async () => {
     const { sources } = await ask("list_sources");
     expect(sources.find(({ source }: { source: string }) => source === "mySource")).toMatchObject({
-      state: "available", events: 4, notParsed: 1, unknownKind: 1, noUsableTime: 1,
+      state: "available", events: 6, notParsed: 1, unknownKind: 1, noUsableTime: 1,
     });
   });
 
-  it("give the technique of an event", async () => {
-    const { techniques } = await ask("catalog_lookup", { event: "session.start" });
-    expect(techniques.map(({ id }: { id: string }) => id)).toEqual(["T1078.004"]);
+  it.each([
+    ["session.start", "T1078.004"],
+    ["page.delete", "T1485"],
+  ])("give the technique of %s", async (event, technique) => {
+    const { techniques } = await ask("catalog_lookup", { event });
+    expect(techniques.map(({ id }: { id: string }) => id)).toEqual([technique]);
   });
 });
 ```
 
-Write the expected values by hand from your test data, and do not copy them from an answer. Add what your log
-has beyond this: one returned event of each class, and each result.
+Write the expected values by hand from your test data, and do not copy them from an answer. Test at least one
+returned event of each class, and each kind of result: a success, a failure, a record without a result, and a
+word that you do not know. The order of a list counts: `missing` has the paths in the order in which the code of
+step 3 adds them. `notProvided` and `notReadable` have the fields in the order of `FIELDS` in step 4, with
+`errorCode` last. `notShown` has them in the order of the record.
 
 **A record without a usable time** is counted twice: in `events`, because it is returned, and in
 `noUsableTime`. A line that is not valid JSON is in `notParsed`, and one of an unknown type in `unknownKind`.
@@ -646,14 +729,18 @@ on purpose until you have updated them. No test file has to change.
 | `tools/src/__tests__/bundle-manifest-docs.test.ts` | The table of sources in `docs/bundle-manifest.md` does not have the source | Add a row for it to that table |
 | `tools/src/__tests__/scope-docs.test.ts` | `README.md` does not name the source | Add its name to "The names in the configuration are" in `README.md` |
 
-No test asks for these, so do them too:
+No test asks for these, so do them too. Search each file for `Okta`, and add your product to these statements:
 
 | Document | What to change |
 |---|---|
-| `README.md` | Say where it lists what a manifest can name that your product can be loaded, and link `docs/ocsf-my-source-mapping.md` under "Documentation" |
-| `docs/bundle-manifest.md` | Say at the start that exports of your product can be loaded |
-| `docs/ARCHITECTURE.md` | Name your source where it names the Okta System Log |
-| `catalog/README.md` | Add your pack to the table at the start and to the list under "Files" |
+| `README.md` | The paragraph "Other file names, several files for one source" and the sentence with `notLoaded`. Link `docs/ocsf-my-source-mapping.md` in the list of documents |
+| `docs/bundle-manifest.md` | The list at the start of what can be loaded, and the row "cannot be opened" in the table of gaps |
+| `docs/ARCHITECTURE.md` | The paragraph "An export of the Okta System Log is converted by its normalizer", the sentence with `notLoaded`, and the sentence that links the field-mapping documents |
+| `catalog/README.md` | Add your pack to the table at the start, and to the list under "Files" |
+
+What these documents say about a file that cannot be loaded holds for your source too, because only a
+manifest can name its files. Leave every other place that names Okta as it is: these are examples, history, or
+about Okta alone.
 
 **Check:** both commands end without an error.
 

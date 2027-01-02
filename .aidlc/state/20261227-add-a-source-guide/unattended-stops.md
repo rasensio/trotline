@@ -77,6 +77,7 @@
 **Decided:** merged `origin/main` at `710c12d` into this branch, locally. Nothing was merged into `main`.
 **Type:** interpretation
 **Why:** `20270101-new-source-fails-tests` was merged after this branch started. It created `docs/adding-a-source.md`, the file that this item writes, and changed which tests fail for a new source. A guide written without it would be wrong on the day of its merge. Entry 7 of `20261229-correct-aws-event-names` read the same instruction in the same way. To switch, revert the merge commit and write the guide again for the older tests.
+**Review:** kept 2027-01-01 (kept by the autopilot watcher, not a person)
 
 ## 10. The list of shared files is the one of today, not the one in the design — shared-files
 
@@ -85,3 +86,19 @@
 **Decided:** the guide lists the three test files that fail since the merge of entry 9, in the table that `new-source.test.ts` reads, and four documents that no test asks for. Step 5 needs no edit in a test, because the type check passes now. The decision register and the criteria are not touched.
 **Type:** deviation
 **Why:** AC-4 asks for what really has to change. In a copy with a ninth source, tests failed in exactly these three files, and passed when the steps were done. To switch, nothing: the older list is wrong now.
+
+## 11. The copies for the trial had a part of `.aidlc/` — trial-copy
+
+**Source:** `design.md`, "The trial", point 2
+**Instruction:** "without `.aidlc/` and `.git/`"
+**Decided:** each copy was a new git repository with one commit, and had the guidance, the knowledge, the specs and one old test record of `.aidlc/`, and `.claude/`. It had nothing about this instance. In round 1, one knowledge entry named the folder of the example; later copies left it out.
+**Type:** deviation
+**Why:** tests of the project read these files and run `git`. Without them, tests fail that the guide does not describe, and the last check of the trial could not pass. To switch, nothing: the trial is over, and `trial-record.md` says what the agents had.
+
+## 12. The test of the example also runs the test that the guide shows — example-test
+
+**Source:** `design.md`, "The tests"
+**Instruction:** "Write the three skeletons of the guide to the paths in their first lines."
+**Decided:** the test writes every file that the guide shows, also its test data, manifest and mapping pack, and runs the guide's own test beside that of the example. It starts Vitest directly, so the two scripts that run tests are not copied. `time-limits.ts` leaves out the fixture folder as `vitest.config.ts` does, because `new-source.test.ts` would otherwise ask for a test that never runs.
+**Type:** deviation
+**Why:** the type check alone would not notice a wrong value in the guide. The time stays at about 1.5 seconds. To switch, run only the two other test files in `adding-a-source-example.test.ts`.
