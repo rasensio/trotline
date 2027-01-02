@@ -30,7 +30,7 @@ No product code and no existing test changed.
 
 ## Changed in review
 
-The findings F2 to F7 of `code-review.md` changed the test, "Use your own evidence", the rows D-2 and D-4, and the list of words.
+The findings F2 to F7 of `code-review.md` changed the test, "Use your own evidence", the rows D-2 and D-4, and the list of words. The knowledge entry about the test was brought up to date with it (F13).
 
 ## Found, and not changed
 
