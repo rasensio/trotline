@@ -2,7 +2,8 @@
  * The answer keys: every technique has words that show its evidence, and these come from the evidence.
  * A key without them, or without a threshold, is refused.
  *
- * Verifies: 20261227-neutral-scorer/AC-11, 20261227-neutral-scorer/AC-14, 20261227-neutral-scorer/AC-20
+ * Verifies: 20261227-neutral-scorer/AC-11, 20261227-neutral-scorer/AC-14, 20261227-neutral-scorer/AC-20,
+ * 20270101-gap-words-in-older-keys/AC-9
  */
 
 import { createHash } from "node:crypto";
@@ -19,12 +20,14 @@ const ac = (...numbers: number[]) => numbers.map((n) => `20261227-neutral-scorer
 const textOf = (name: string) => readFileSync(`evaluation/answer-keys/${name}.json`, "utf-8");
 const keyOf = (name: string) => JSON.parse(textOf(name)) as AnswerKey;
 
-/** SHA-256 of `JSON.stringify(JSON.parse(file))` at efc2ed3, before the keys had evidence words. */
+/** SHA-256 of each key at 04109aa, without its evidence words and its gap words. */
 const BEFORE: Record<string, string> = {
-  "sample-incident": "e61cf4c3e90b15a8356400e52f82f9d8db254c240ff3d1df24c2b3cf3e57d00b",
-  "demo-incident": "00a9749a29a3bba5793688faa572fc693f3bdc38263bb1a4e387a40daac4d6b1",
-  "northgate-incident": "df6869f1468f603bde90c34ce7d39330461abf842e8b2cd09a1d12fb6aa8a559",
+  "sample-incident": "688563e8399fcbc11261d0dac96ab7059569d2b74676ffa1301502ac0aa40c51",
+  "demo-incident": "cf3fe8195134b379b18e9ccd5bead09a1b4155f1342670f860375dc6351d8dad",
+  "northgate-incident": "eeabe47799dbf1f99c12c4d4f087c3459bce88ae5b3a704e28a6b38b3ba26888",
 };
+/** The fields that the checksum leaves out. Only a gap has a field named `keywords`. */
+const WORDS_ONLY = ["evidenceWords", "keywords"];
 const KEYS = readdirSync("evaluation/answer-keys").filter((file) => file.endsWith(".json")).map((file) => file.replace(/\.json$/, ""));
 
 describe("the evidence words of a key", () => {
@@ -66,8 +69,8 @@ describe("the evidence words of a key", () => {
   });
 });
 
-it.each(Object.entries(BEFORE))(`only the evidence words are new in %s (${ac(20)})`, (name, before) => {
-  const withoutWords = JSON.stringify(JSON.parse(textOf(name)), (field, value) => (field === "evidenceWords" ? undefined : value));
+it.each(Object.entries(BEFORE))(`only evidence words and gap words have changed in %s (${ac(20)}, 20270101-gap-words-in-older-keys/AC-9)`, (name, before) => {
+  const withoutWords = JSON.stringify(JSON.parse(textOf(name)), (field, value) => (WORDS_ONLY.includes(field) ? undefined : value));
   expect(createHash("sha256").update(withoutWords).digest("hex")).toBe(before);
 });
 
