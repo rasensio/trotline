@@ -13,6 +13,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { BlockList, isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PACKS } from "../../../catalog/packs.js";
 import { SOURCES } from "../backends/sources.js";
@@ -48,7 +49,11 @@ function run(...args: string[]): Promise<Finished> {
     let output = "";
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text: string) => (output += text));
     child.on("error", reject);
-    child.on("close", (status) => resolve({ status, output: child.killed ? `${output}\nStopped at the time limit.` : output }));
+    // Some terminals and CI services turn colors on, and the codes would split the words that are looked for.
+    child.on("close", (status) => {
+      const text = stripVTControlCharacters(output);
+      resolve({ status, output: child.killed ? `${text}\nStopped at the time limit.` : text });
+    });
   });
 }
 
