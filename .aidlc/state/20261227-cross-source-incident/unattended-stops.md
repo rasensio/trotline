@@ -83,3 +83,19 @@
 **Decided:** completed the design phase, committed, and ended the session.
 **Type:** default
 **Why:** autopilot starts a fresh agent for the implementation phase.
+
+## 11. All tasks run in one session — one-session
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** One session, because `task_agents` is not set in `.aidlc/config.yaml`.
+**Type:** default
+**Why:** it is the recommended mode of the rule, and the review phase still reads the whole change.
+
+## 12. The session ends after the implementation — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the implementation phase only, commit on this branch, and stop."
+**Decided:** completed the implementation phase, committed, and ended the session. The implementation adds no open decision: the one in entry 5 stays open.
+**Type:** default
+**Why:** autopilot starts a fresh agent for the testing phase.
