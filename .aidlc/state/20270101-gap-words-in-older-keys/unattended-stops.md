@@ -66,6 +66,7 @@
 **Decided:** option A: put the stricter words in, and read every missed gap by hand when a published run fails on gaps.
 **Type:** open-question
 **Why:** on made-up reports that the words were not tuned on, 11 of 30 fair ones pass, against 27 today. Of the careless ones 0 of 66 pass, against 64 today. The roadmap item names the risk but not its size, and it can decide whether the published runs pass. Only lists of words change, so it is easy to undo. To switch to B, add a roadmap item for the scorer before `20261227-published-evaluation-runs`. To switch to C, close the pull request.
+**Review:** kept 2027-01-02 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 9. Session ends after design — phase-end-turn
 
@@ -98,3 +99,19 @@
 **Decided:** ended the session once implementation was complete; the next phase starts in a fresh session.
 **Type:** default
 **Why:** the launch prompt asks for the implementation phase only.
+
+## 13. The main branch of the primary checkout — fresh-main
+
+**Source:** `.aidlc/resources/rules/fresh-main.md`, "The step"
+**Instruction:** "Any other check that fails, a failed fetch, or a refused fast-forward ends the step with one line naming which"
+**Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
+**Type:** default
+**Why:** the rule says that this is information, not a stop. Local `main` is not behind `origin/main`.
+
+## 14. Session ends after testing — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ran the transition to review, committed and ended the session; review starts in a fresh session.
+**Type:** default
+**Why:** the launch prompt asks for the testing phase only, and `review_after_testing` is true.
