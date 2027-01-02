@@ -1,6 +1,6 @@
 # Claude Code Adapter
 
-Run Incident Response Agent's AWS security investigation in
+Run Incident Response Agent's investigation of exported security logs in
 [Claude Code](https://code.claude.com/docs/en/overview). Claude Code drives the
 read-only MCP tool server (`tools/`) and follows the six-phase methodology
 (`workflow/`).

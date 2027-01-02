@@ -2,7 +2,7 @@
   "name": "sample-incident-response-agent",
   "version": "0.1.0",
   "private": true,
-  "description": "Agentic AI for AWS security investigation: six-phase, analyst-in-the-loop triage with TTC/MITRE ATT&CK mapping over exported AWS logs",
+  "description": "Agentic AI for security investigation: six-phase, analyst-in-the-loop triage with TTC/MITRE ATT&CK mapping over exported logs, such as AWS logs and the Okta System Log",
   "license": "MIT-0",
   "repository": {
     "type": "git",
