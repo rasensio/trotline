@@ -367,6 +367,7 @@ a user name. A role, a principal ID or a type stays in its own field.
 | `events[].notProvided`, `events[].notReadable` | None | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `events[].notShown`, `events[].notShownMore` | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `events[].secretsNotShown` | None | None | The known kinds of secret in those fields. Left out when there are none. |
+| `events[].shortened[].field`, `events[].shortened[].length` | None | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 The other classes have the fields above where the next table names them, and the details that the
 tool for their own class returns. A field that a class does not have is left out, and `notProvided`
@@ -388,6 +389,7 @@ does not name it.
 | `events[].end`, `events[].interfaceId`, `events[].dstAddr`, `events[].srcPort`, `events[].dstPort`, `events[].protocol`, `events[].packets`, `events[].bytes`, `events[].action`, `events[].logStatus` | None | None | `end_time`, `device.interface_uid`, `dst_endpoint.ip`, `src_endpoint.port`, `dst_endpoint.port`, `connection_info.protocol_num`, `traffic.packets`, `traffic.bytes`, `action_id`, `status_code` | One path for each field, in this order. As in `network_search`. |
 | `events[].notShown`, `events[].notShownMore` | None | None | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `events[].secretsNotShown` | None | None | None | The known kinds of secret in those fields. Left out when there are none. |
+| `events[].shortened[].field`, `events[].shortened[].length` | None | None | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## GuardDuty: `list_findings`
 
@@ -430,6 +432,7 @@ does not name it.
 | `findings[].notProvided`, `findings[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `findings[].notShown`, `findings[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `findings[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `findings[].shortened[].field`, `findings[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## DNS query logs: `dns_search`
 
@@ -468,6 +471,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## VPC Flow Logs: `network_search`
 
@@ -512,6 +516,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## S3 server access logs: `data_access_search`
 
@@ -553,6 +558,7 @@ does not name it.
 | `records[].notProvided`, `records[].notReadable` | None | Names of the fields with a gap, as the answer writes them. Left out when empty. See "Gaps in the answers". |
 | `records[].notShown`, `records[].notShownMore` | None | Names of the fields of the original that hold a value the answer does not show, and how many more there are. Left out when empty. See "What an event leaves out". |
 | `records[].secretsNotShown` | None | The known kinds of secret in those fields. Left out when there are none. |
+| `records[].shortened[].field`, `records[].shortened[].length` | None | The fields whose value is shortened, or left out for `scope.id`, and the length of the whole value. Left out when there are none. See "What an event leaves out". |
 
 ## The original record: `get_original`
 
