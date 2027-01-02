@@ -115,3 +115,11 @@
 **Decided:** completed the testing phase, moved the instance to review, committed, and ended the session. The open decision in entry 5 stays open.
 **Type:** default
 **Why:** autopilot starts a fresh agent for the review phase.
+
+## 15. No blog post was written — release-blog-post
+
+**Source:** the launch prompt; `.aidlc/skills/aidlc-code-review.md`, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** no blog post. `deployment-record.md` says so under "Docs".
+**Type:** interpretation
+**Why:** this project has no blog post files, and no earlier release wrote one.
