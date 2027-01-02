@@ -19,7 +19,7 @@ describe("spec deltas that are out of date", () => {
   });
 
   // fixtures/outdated-spec-delta holds five files of .aidlc/ as they were at fbb720f, where main had been
-  // merged into the branch of this change. Its delta was repaired only after its own merge.
+  // merged into the branch of 20261227-okta-source. Its delta was repaired only after its own merge.
   it("finds the one of 20261227-okta-source, and no other (20270101-outdated-spec-deltas/AC-2, 20270101-outdated-spec-deltas/AC-4)", () => {
     expect(outdatedEntries(join(ROOT, "tools/src/__tests__/fixtures/outdated-spec-delta"))).toEqual([
       expect.stringContaining(
@@ -183,6 +183,14 @@ describe("reading specs and spec deltas as aidlc does (20270101-outdated-spec-de
     ]);
     expect(revisionOf(entriesOf(delta)[0].text)).toBe(revisionOf("New text.\n~~~~\nBase: 22222222\n```\n~~~\n### REMOVED a-spec: An example\n~~~~"));
     expect(entriesOf("# Requirements\n\nNo delta.")).toEqual([]);
+  });
+
+  // code-review F2. aidlc 2.118.0 does the same: it reports no delta, and no requirement in the spec.
+  it("finds no requirement and no entry in a file with Windows line ends", () => {
+    const spec = `### Requirement: Keep the log\n${TEXT}\n`;
+    const delta = "## Spec delta\n\n### REMOVED a-spec: Keep the log\nBase: 11111111\n";
+    expect([requirementsOf(spec).size, entriesOf(delta).length]).toEqual([1, 1]);
+    expect([requirementsOf(spec.replaceAll("\n", "\r\n")).size, entriesOf(delta.replaceAll("\n", "\r\n")).length]).toEqual([0, 0]);
   });
 
   // If this fails after a change was closed, `aidlc` calculates revisions or writes entries in a new way.

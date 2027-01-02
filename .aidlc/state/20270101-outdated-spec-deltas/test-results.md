@@ -35,6 +35,7 @@ A temporary test, not kept, ran the reader and the modules of `aidlc` 2.118.0 on
 
 - **Requirements of a spec:** the same names and revisions every time.
 - **Entries of a delta:** every entry that `aidlc` accepts was read with the same operation, spec, name, base and revision. 13,513 inputs had no error in `aidlc`.
+- **Windows line ends:** `aidlc` finds no requirement in such a spec and no delta in such a `requirements.md`, and the reader does the same. So an outdated entry in such a file is not reported here, and `aidlc` skips the delta with a warning. No file in the repository has Windows line ends. Review added a test that states this.
 - **Inputs that `aidlc` rejects,** for example with a second `## Spec delta` section, can be read differently. The requirements leave such refusals out.
 
 ## Security tests
