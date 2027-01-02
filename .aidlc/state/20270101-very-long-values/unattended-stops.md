@@ -100,6 +100,7 @@
 **Decided:** accepted F11 (time tests) and F12 (a wrong comment in a test), and F7 (the agent's prompt) from the first pass.
 **Type:** interpretation
 **Why:** none changes what the tool does. The time was measured for F11, and the requirements leave the prompt out of scope for F7.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 13. Session ends at the release boundary — release-boundary
 
