@@ -85,8 +85,9 @@
 
 ## 11. Places outside the agreed list stay, and are listed — review-places-that-stay
 
-**Source:** aidlc-code-review, Instructions, step 4; code-review F3, F5, F6 and F7
+**Source:** aidlc-code-review, Instructions, step 4; code-review F3, F5, F6, F7, F12 and F13
 **Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
-**Decided:** accepted F5 (the "Target" diagram of the architecture page) and F7 (the limits of sources in `docs/ARCHITECTURE.md`). Of F3 and F6, the sentences in the README, the adapter's README and the PRD are corrected; one table header, one sentence in `docs/ARCHITECTURE.md` and two code comments stay.
+**Decided:** accepted F5 (the "Target" diagram of the architecture page) and F7 (the limits of sources in `docs/ARCHITECTURE.md`). Of F3 and F6, the sentences in the README, the adapter's README and the PRD are corrected; one table header, one sentence in `docs/ARCHITECTURE.md`, one in `AGENTS.md` (F12) and two code comments stay.
 **Type:** interpretation
 **Why:** the requirements name these places as staying, or the design changes no product code, so changing them would grow the agreed scope. `deployment-record.md`, "Known after the release", lists them. To switch, capture a roadmap item from that list.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)

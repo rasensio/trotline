@@ -28,6 +28,13 @@ Looking for the same statement elsewhere found two more places, both in the PRD:
 | `docs/product/prd.md:10` and `:27` | "Today it can only do that for AWS"; "This agent can only see the AWS part" | True for the baseline in the head of the PRD (commit `82ba21a`), not for today |
 | `docs/product/prd.md:233`, SRC-001 | "Proposed: Okta System Log (decision D-2)" | The same decision as D-2 |
 
+The review found two more, which are corrected with the same words as the introduction (code-review F6). They belong to AC-1 and AC-2:
+
+| Place | What it says | What is true |
+|---|---|---|
+| `README.md`, "Safety" | "so it has no path into an AWS account" | It has no path into any system that the logs come from |
+| `adapters/claude-code/README.md`, safety list | "No access to AWS." | The same |
+
 **The limit that the manual states:** the rules for Okta follow its public documentation, and no real export was tried. `docs/ocsf-okta-mapping.md:11` says the same. The README does not.
 
 ### Where the two decisions come from
@@ -44,6 +51,7 @@ These name AWS and are still true, or are not about what evidence works today:
 - `docs/product/prd.md:31-39` and `:229`: the table of the baseline, and the same gate.
 - `docs/workflow-safeguards.md`: it quotes old words on purpose.
 - `docs/ARCHITECTURE.md`, `docs/bundle-manifest.md`, `workflow/README.md`, `catalog/README.md` and the prompt: they already cover Okta, or name no vendor.
+- Found in the review (code-review F12, F13). Each is still true or is not about evidence, and is listed in `deployment-record.md` for a new item: "no code path into an AWS account" in `docs/ARCHITECTURE.md`, "never add a call to AWS" in `AGENTS.md`, the column "Today" of the tools table in the PRD, and the comments at the top of `tools/src/index.ts` and `tools/src/backends/local-bundle.ts`.
 
 ## User stories
 
