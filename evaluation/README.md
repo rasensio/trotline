@@ -391,7 +391,7 @@ with both names, and exits with `1`.
 
 **Read the report before you trust this failure.** A fair report can state the link in words that the key does
 not have, or with a "not" about something else earlier in the same sentence. **Read a report that passed,
-too:** the scorer does not judge the reason that it gives, and it does not know every way to deny a link. It
+too:** the scorer does not judge the reason that it gives, and it does not know every way to deny or doubt a link. It
 also cannot tell whom the link words are about. When a passage holds both names and says of two other names
 that they are the same person, the link counts as stated.
 

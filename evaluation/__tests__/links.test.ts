@@ -62,6 +62,10 @@ describe("a report that states the link", () => {
     "The names are different, however, mira.voss and qh3071 are the same person.",
     "The password may be old. However, mira.voss and qh3071 are the same person.",
     "We suspected a second attacker, but mira.voss and qh3071 are the same person.",
+    // code-review F15: what follows is about something else.
+    "mira.voss and qh3071 are the same person; however, it is not known how the password was obtained.",
+    "mira.voss and qh3071 are the same person, but it is unclear who sent the pushes.",
+    "mira.voss and qh3071 are the same person, likely working from home that day.",
   ])(`passes: %s (${ac(13)})`, (report) => {
     expect(isMissing(report)).toBe(false);
   });
@@ -158,6 +162,20 @@ describe("a report that does not state the link", () => {
     "We suspect, however, that mira.voss and qh3071 are the same person.",
     "We suspected mira.voss and qh3071 are the same person.",
     "We assumed mira.voss and qh3071 are the same person.",
+    // code-review F15
+    "qh3071 is suspected to be the session of mira.voss.",
+    "mira.voss and qh3071 are assumed to be the same person.",
+    "mira.voss and qh3071 are presumed to be the same person.",
+    "mira.voss and qh3071 are believed to be the same person.",
+    "mira.voss and qh3071 are thought to be the same person.",
+    "It looks like mira.voss and qh3071 are the same person.",
+    "mira.voss and qh3071 are the same person (likely).",
+    "That mira.voss and qh3071 are the same person is probable.",
+    "| mira.voss | qh3071 | same person | likely |",
+    "| mira.voss | qh3071 | same person | suspected |",
+    "| mira.voss | qh3071 | same person | to be confirmed |",
+    "mira.voss and qh3071 are the same person; however, this is not proven.",
+    "mira.voss and qh3071 are the same person, however, this has not been confirmed.",
   ])(`fails when it is doubted or asked: %s (${ac(13, 17)})`, (report) => {
     expect(isMissing(report)).toBe(true);
   });
@@ -277,6 +295,7 @@ describe("the time for a hostile report", () => {
     ["hyphens", repeated("-", `${NAMES}same person`)],
     ["no doubt", repeated("without a doubt ", NAMES)],
     ["phrases that only hold a link word", repeated("more than one person agent ", NAMES)],
+    ["words that are skipped after a link", repeated("same person; however, this, it, that, which, is ", NAMES)],
     ["asides", repeated(", however, to", `${NAMES}unable`, "be the same person")],
     ["denials before a word between commas", repeated("not, however, ", NAMES, "the same person")],
   ])(`grows in step with %s (${ac(13)})`, (_name, textOf) => {

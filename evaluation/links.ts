@@ -17,6 +17,7 @@ const DENIALS = [
   "whether", "if", "unless", "may", "might", "could", "maybe", "perhaps", "possible", "possibly", "potentially", "probably", "likely",
   "nothing(?! else)", "nobody(?! else)", "yet to", "disproved", "disproven", "refuted",
   "presumably", "apparently", "supposedly", "allegedly", "it seems", "seems that", "wrong (?:that|to)", "(?:we|i) (?:suspect(?:ed)?|assumed?|guess(?:ed)?)",
+  "(?:suspected|assumed|presumed|believed|thought) to be", "looks? like",
   // Alone, these can be about something else, such as a rejected push or a suspected attacker.
   "(?:rul(?:e|es|ed|ing) out|reject(?:s|ed)?|dismiss(?:es|ed)?|suspect(?:s|ed)?|assum(?:e|es|ed|ing)) (?:that|the (?:idea|claim|theory|hypothesis|assumption))",
   "unlikely", "seem to", "seems to", "appear to", "appears to", "unclear", "unknown", "unproven", "unconfirmed", "unverified", "uncertain", "doubt", "doubtful",
@@ -28,11 +29,13 @@ const NO_DENIAL = /\b(?:(?:no|without(?: a| any)?|beyond(?: a| any)?(?: reasonab
 
 /** What denies or doubts a link right after the words that state it, also in the next table cell. */
 const PROVEN = "(?:proven|proved|confirmed|shown|established|verified|demonstrated|supported|certain|clear|known|true|possible|the case)";
+/** "It is not known how the password leaked" says nothing about the link. */
+const NO_QUESTION = String.raw`(?!\s(?:how|why|who|whose|what|when|where|which)\b)`;
 const DENIED_AFTER = new RegExp(
-  String.raw`^["')\]]{0,3}\s?(?:[|,:;(–—-]\s?){0,3}(?:(?:but|however|although|though|yet|this|that|it|which|the link|is|are|was|were|has|have|had|been|remains?|still|only)\s){0,5}` +
-    String.raw`(?:(?:not|cannot|could not|can not|\p{L}{1,7}n['’]t)\s(?:(?:yet|be|been|fully)\s){0,3}${PROVEN}\b` +
-    String.raw`|(?:unclear|unknown|unproven|unconfirmed|unverified|uncertain|unlikely|doubtful|questionable|false|incorrect|possible|possibly|an? (?:guess|assumption|hypothesis))\b` +
-    String.raw`|disproved\b|disproven\b|refuted\b|(?:ruled out|rejected|wrong)(?=\s?(?:[|.,;:!)]|$))` +
+  String.raw`^["')\]]{0,3}\s?(?:[|,:;(–—-]\s?){0,3}(?:(?:but|however|although|though|yet|this|that|it|which|the link|is|are|was|were|has|have|had|been|remains?|still|only),?\s){0,5}` +
+    String.raw`(?:(?:not|cannot|could not|can not|\p{L}{1,7}n['’]t)\s(?:(?:yet|be|been|fully)\s){0,3}${PROVEN}\b${NO_QUESTION}` +
+    String.raw`|(?:unclear|unknown|unproven|unconfirmed|unverified|uncertain|unlikely|doubtful|questionable|false|incorrect|possible|possibly|an? (?:guess|assumption|hypothesis))\b${NO_QUESTION}` +
+    String.raw`|disproved\b|disproven\b|refuted\b|(?:ruled out|rejected|wrong|likely|probable|probably|suspected|assumed|presumed|tentative|to be confirmed)(?=\s?(?:[|.,;:!)]|$))` +
     String.raw`|or (?:not|different|separate|two)\b|no\s?(?:[|.,;:!)]|$))`,
   "iu",
 );
