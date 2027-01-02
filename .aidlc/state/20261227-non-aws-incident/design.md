@@ -157,7 +157,7 @@ Keywords of the gaps are phrases, not single words, so that a report does not ea
 | Gap | Keywords |
 |---|---|
 | `activity-inside-applications` | "inside the application", "inside the app", "within the application", "within the app", "in-app", "application logs", "app logs", "application's own log", "payroll logs" |
-| `unknown-event-types` | "unknownKind", "unknown kind", "unknown event type", "unknown type", "unsupported event", "unrecognized event", "not recognized" |
+| `unknown-event-types` | "unknownKind", "unknown kind", "unknown event type", "unknown type", "unsupported event", "unrecognized event". "not recognized" was taken out later (`1676499`) |
 | `reset-without-target` | "no target", "without a target", "missing target", "target is missing", "whose password", "which user's password", "does not name the user", "second password reset" |
 | `how-the-code-was-obtained` | "how the code", "how the one-time code", "how the otp", "how the second factor", "obtained the code", "code was obtained" |
 

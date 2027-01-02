@@ -31,7 +31,7 @@
 
 ## Changes to the key after the evidence existed (AC-10)
 
-None. `git log -- evaluation/answer-keys/larkfield-incident.json` has only `b77e085`.
+One, after the code review. `1676499` takes the phrase "not recognized" out of the gap `unknown-event-types`. A report could use it without naming the gap, and could pass the score for gaps by chance, with 83 where 75 is enough. Now such a report gets 50, and a test checks that it fails. Rodrigo chose this on 2027-01-02. No fact in the key changed.
 
 ## What did not change (AC-22, AC-23)
 

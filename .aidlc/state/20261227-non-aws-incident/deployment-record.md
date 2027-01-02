@@ -34,7 +34,7 @@ Whatever runs this instance does these, not the review session.
 >
 > Adds `evidence/larkfield-incident/`, a synthetic incident whose only source is an Okta System Log. It has an attacker, normal users, failed attempts, an innocent user who looks suspicious, and four visibility gaps. A script writes the evidence, and `npm test` fails when the result differs.
 >
-> **Changes to the answer key after the evidence existed:** none.
+> **Changes to the answer key after the evidence existed:** one. `1676499` takes the phrase "not recognized" out of the gap about unknown event types, because a report could use it without naming the gap. No fact changed.
 >
 > **Before the merge, a person has to read the answer key** (`unattended-stops.md`, entry 4): `evaluation/answer-keys/larkfield-incident.json`, with the story in `evidence/larkfield-incident/README.md` beside it.
 >
@@ -46,7 +46,7 @@ Whatever runs this instance does these, not the review session.
 - **No agent was run on it.** That is the item `20261227-published-evaluation-runs`.
 - **No real Okta export was compared with the evidence.** It follows Okta's public documentation.
 - **Five people forget a password that they had used earlier the same day.** An agent could find that suspicious (code-review F17).
-- **A report that names no gap could pass the score for gaps by chance,** because some words in the key are loose (code-review F5, F13).
+- **Three loose phrases stay in the key** (code-review F5, F13): "second password reset", "whose password" and "application logs". A report with only these gets 50 in the score for gaps, where 75 is enough.
 - **A report that only blames the innocent user still passes,** with a lower score. The scorer was not to change here (`unattended-stops.md`, entry 2).
 - **`docs/product/manual.html` still says that today's evidence is AWS logs only.** This has been out of date since the Okta source was added, and says nothing about the incidents.
 

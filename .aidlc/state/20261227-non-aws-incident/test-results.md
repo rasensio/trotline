@@ -38,7 +38,7 @@ Both were holes in the tests only: the new checks passed on the files as they we
 
 ```ac-coverage
 AC-9: `git merge-base --is-ancestor b77e085 041f080` succeeds. b77e085 has the key, tasks.md and unattended-stops.md, and no evidence, generator or sample. The branch is not yet merged, so "not squashed later" rests on the text for the pull request
-AC-10: `git log -- evaluation/answer-keys/larkfield-incident.json` has only b77e085, and code-complete.md says that there are no changes
+AC-10: `git log -- evaluation/answer-keys/larkfield-incident.json` has only b77e085, and code-complete.md says that there are no changes. Since then there is one change, `1676499`, a commit of its own with its reason, and code-complete.md lists it
 AC-11: the text for the pull request is in code-complete.md, with both commits and the merge commit. The release plan, which has to copy it, is written after the review
 AC-22: `git diff --name-status 9d7403f` shows no change in the other bundles, keys, samples or stored answers, and the existing tests pass before and after
 AC-23: the same diff shows nothing in tools/, catalog/, workflow/, adapters/ or the scorer. Build and tests pass without a network (first row of "Results")
