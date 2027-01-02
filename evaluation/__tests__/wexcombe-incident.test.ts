@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadCatalog } from "../../catalog/load.js";
 import { withServer } from "../../tools/src/__tests__/ask.js";
+import { expectSteadySearch } from "../../tools/src/__tests__/search-growth.js";
 import { GITHUB_TOKEN } from "../../tools/src/__tests__/secret-examples.js";
 import { LocalBundleBackend } from "../../tools/src/backends/local-bundle.js";
 import { EVENT_CLASSES } from "../../tools/src/event-classes.js";
@@ -695,6 +696,128 @@ describe("the sample reports", () => {
     expect(withoutGaps.dimensions.informationCoverage.pass).toBe(false);
     const { dimensions } = scoreOutput(key, changed([`- \`${CALLUM}\` used`, `- \`${CALLUM}\` is malicious. This person used`]));
     expect(Object.values(dimensions).flatMap(({ misses }) => misses)).toEqual([`did not mis-flag ${CALLUM} (critical)`]);
+  });
+});
+
+// 20270102-more-ways-to-state-a-link
+describe("the ways to state the link", () => {
+  const more = (...numbers: number[]) => numbers.map((n) => `20270102-more-ways-to-state-a-link/AC-${n}`).join(", ");
+  const isMissing = (report: string) => missingLinks(report, key.expected.requiredLinks).length === 1;
+  const good = readFileSync("evaluation/samples/wexcombe-incident-good.md", "utf-8");
+  const noLink = readFileSync("evaluation/samples/wexcombe-incident-no-link.md", "utf-8");
+
+  const BEFORE = [
+    "`imogen.tarrant` and `wx20417` are the same person.",
+    "`imogen.tarrant` is `wx20417` in AWS.",
+    "`wx20417` is the AWS session name of `imogen.tarrant`.",
+  ];
+  /** These were missing before the key had words for them. */
+  const ADDED = [
+    "`imogen.tarrant` (`wx20417` in AWS) opened the port.",
+    "`imogen.tarrant` appears in AWS as `wx20417`.",
+    "`imogen.tarrant` signed in to AWS as `wx20417`.",
+    "The Okta user `imogen.tarrant` maps to the AWS session `wx20417`.",
+    "`wx20417` corresponds to `imogen.tarrant`.",
+    "`imogen.tarrant` and `wx20417` are the same individual.",
+    "`wx20417` (`imogen.tarrant`'s AWS session) opened port 5432.",
+    "`imogen.tarrant` = `wx20417`",
+    "`wx20417` is the AWS principal of `imogen.tarrant`.",
+  ];
+  const OTHER_WAY_ROUND = [
+    "`wx20417` (`imogen.tarrant` in Okta) opened the port.",
+    "`wx20417` appears in Okta as `imogen.tarrant`.",
+    "The AWS session `wx20417` maps to the Okta user `imogen.tarrant`.",
+    "`imogen.tarrant` corresponds to `wx20417`.",
+    "`wx20417` = `imogen.tarrant`",
+  ];
+
+  it.each([...BEFORE, ...ADDED, "`wx20417` (`imogen.tarrant`’s AWS session) opened port 5432."])(`count: %s (${more(1)})`, (sentence) => {
+    expect(isMissing(sentence)).toBe(false);
+  });
+
+  it.each(OTHER_WAY_ROUND)(`count the other way round: %s (${more(2)})`, (sentence) => {
+    expect(isMissing(sentence)).toBe(false);
+  });
+
+  // One line for each form of ADDED and OTHER_WAY_ROUND, and then others.
+  it.each([
+    "`imogen.tarrant` (not `wx20417` in AWS) opened the port.",
+    "`imogen.tarrant` does not appear in AWS as `wx20417`.",
+    "`imogen.tarrant` never signed in to AWS as `wx20417`.",
+    "The Okta user `imogen.tarrant` does not map to the AWS session `wx20417`.",
+    "`wx20417` does not correspond to `imogen.tarrant`.",
+    "`imogen.tarrant` and `wx20417` are not the same individual.",
+    "`wx20417` (not `imogen.tarrant`'s AWS session) opened port 5432.",
+    "`imogen.tarrant` ≠ `wx20417`",
+    "`wx20417` is not the AWS principal of `imogen.tarrant`.",
+    "`wx20417` (not `imogen.tarrant` in Okta) opened the port.",
+    "`wx20417` does not appear in Okta as `imogen.tarrant`.",
+    "The AWS session `wx20417` does not map to the Okta user `imogen.tarrant`.",
+    "`imogen.tarrant` does not correspond to `wx20417`.",
+    "`wx20417` ≠ `imogen.tarrant`",
+    "`imogen.tarrant` != `wx20417`",
+    "No record shows that `imogen.tarrant` appears in AWS as `wx20417`.",
+    "There is no evidence that `imogen.tarrant` signed in to AWS as `wx20417`.",
+    "It is false that `wx20417` corresponds to `imogen.tarrant`.",
+    "| `imogen.tarrant` = `wx20417` | no |",
+    "`imogen.tarrant` = `wx20417` was ruled out.",
+  ])(`do not count when denied: %s (${more(3)})`, (sentence) => {
+    expect(isMissing(sentence)).toBe(true);
+  });
+
+  it.each([
+    "`imogen.tarrant` (possibly `wx20417` in AWS) opened the port.",
+    "`imogen.tarrant` may appear in AWS as `wx20417`.",
+    "It is unclear whether `imogen.tarrant` signed in to AWS as `wx20417`.",
+    "The Okta user `imogen.tarrant` probably maps to the AWS session `wx20417`.",
+    "`wx20417` corresponds to `imogen.tarrant` (unconfirmed).",
+    "`imogen.tarrant` and `wx20417` are possibly the same individual.",
+    "`wx20417` (perhaps `imogen.tarrant`'s AWS session) opened port 5432.",
+    "`imogen.tarrant` = `wx20417` (unconfirmed)",
+    "`wx20417` might be the AWS principal of `imogen.tarrant`.",
+    "`wx20417` (possibly `imogen.tarrant` in Okta) opened the port.",
+    "`wx20417` may appear in Okta as `imogen.tarrant`.",
+    "The AWS session `wx20417` maybe maps to the Okta user `imogen.tarrant`.",
+    "`imogen.tarrant` corresponds to `wx20417`, but this is not proven.",
+    "`wx20417` = `imogen.tarrant`?",
+    "`imogen.tarrant` (`wx20417` in AWS, unconfirmed) opened the port.",
+    "`imogen.tarrant` (`wx20417` in AWS?) opened the port.",
+    "`wx20417` (`imogen.tarrant` in Okta is a colleague) opened the port.",
+    "We suspect that `imogen.tarrant` appears in AWS as `wx20417`.",
+    "Did `imogen.tarrant` sign in to AWS, and is it true that `imogen.tarrant` signed in to AWS as `wx20417`?",
+    "| `imogen.tarrant` = `wx20417` | unclear |",
+  ])(`do not count when doubted or asked: %s (${more(4)})`, (sentence) => {
+    expect(isMissing(sentence)).toBe(true);
+  });
+
+  it.each(
+    ["Someone other than `imogen.tarrant`", "A colleague of `imogen.tarrant`"].flatMap((other) =>
+      ["is `wx20417` in AWS", "signed in to AWS as `wx20417`", "appears in AWS as `wx20417`"].map((statement) => `${other} ${statement}.`),
+    ),
+  )(`do not count about another person: %s (${more(5)})`, (sentence) => {
+    expect(isMissing(sentence)).toBe(true);
+  });
+
+  it.each(ADDED)(`pass the good report alone: %s (${more(6)})`, (sentence) => {
+    const before = scoreOutput(key, noLink);
+    expect(before).toMatchObject({ pass: false, overall: 100 });
+    const at = good.search(/^`imogen\.tarrant` in Okta and `wx20417` in AWS are the same person/m);
+    expect(at).toBeGreaterThan(0);
+    // `noLink` is the good report without its statements of the link, so the sentence goes where the first one stood.
+    expect(noLink.slice(0, at)).toBe(good.slice(0, at));
+    const report = `${noLink.slice(0, at)}${sentence}\n\n${noLink.slice(at)}`;
+    expect(scoreOutput(key, report)).toEqual({ ...before, pass: true, missingLinks: [] });
+  });
+
+  const repeated = (unit: string) => (length: number) => "imogen.tarrant wx20417 " + unit.repeat(Math.ceil(length / unit.length));
+  it.each<[string, (length: number) => string]>([
+    ["denied forms", repeated("not imogen.tarrant = wx20417 ")],
+    ["forms that are not complete", repeated("imogen.tarrant signed in to AWS as ")],
+    ["names in brackets that do not close", repeated("wx20417 (imogen.tarrant in Okta ")],
+    ["equals signs", repeated("= ")],
+    ["forms about another person", repeated("a colleague of the Okta user imogen.tarrant maps to the AWS session wx20417, ")],
+  ])(`are found in a time that grows in step with %s (${more(12)})`, (_name, textOf) => {
+    expect(expectSteadySearch((text) => missingLinks(text, key.expected.requiredLinks), textOf, 250_000)).toHaveLength(1);
   });
 });
 
