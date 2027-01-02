@@ -39,3 +39,15 @@ _Last changed by 20261227-cross-source-incident, 2027-01-02._
 `evidence/wexcombe-incident/` is a synthetic incident in which one stolen identity is used in Okta and then in AWS, with unrelated normal activity in both. Its manifest gives the Okta log a tenant and the AWS log an account. The two logs name the person differently, and a search by the full Okta name finds no AWS event. At least two other facts in the evidence show that both names are one person. A script generates the bundle, and `npm test` fails when its output differs from the committed files. Its answer key was committed before the evidence and requires the link. A good sample report passes, and the same report without the link fails. No model is run on it by `npm test`.
 
 _Last changed by 20261227-cross-source-incident, 2027-01-02._
+
+### Requirement: Earn a gap only by naming it
+In every answer key except that of Larkfield, the words that earn a visibility gap are written to state what the logs cannot show. The name of a resource, an operation or a log source alone does not earn a gap there. A test checks that in those keys no such word ends with an open denial or auxiliary verb, such as "not", "never" or "is", from a list in the test. For each key, `npm test` scores a report that names the indicators, the resources of the gaps and the expected remediation, but no gap. It fails when that report reaches the threshold for Information Coverage, or when a key has no such report. The good sample reports pass, and fall below that threshold without their section on gaps.
+
+Nothing open.
+
+_Last changed by 20270101-gap-words-in-older-keys, 2027-01-02._
+
+### Requirement: Published results of real runs
+`evaluation/` holds the full report and the scorer's output of every counted run of the agent on `sample-incident` (three runs), `larkfield-incident` (three) and `northgate-incident` (one), all with one named model. `evaluation/README.md` lists every run that was started, including failed and broken ones, with its scores. It names the model, host, version, date and cost, states whether at least two of three runs passed on each of the first two incidents, and says what so few runs cannot show. `npm test` scores the stored reports again and fails when a result differs from the published one. It runs no model.
+
+_Last changed by 20261227-published-evaluation-runs, 2027-01-02._

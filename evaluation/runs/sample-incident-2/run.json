@@ -1,0 +1,58 @@
+{
+  "incident": "sample-incident",
+  "run": 2,
+  "outcome": "counted",
+  "cause": null,
+  "startedAt": "2027-01-02T02:01:36.116Z",
+  "durationMs": 295335,
+  "commit": "f6a7ce7c4e8df6fc6e8ddd4d6d95f8341933db12",
+  "host": "Claude Code",
+  "hostVersion": "2.1.358",
+  "effort": "high",
+  "modelAsked": "claude-opus-5-6",
+  "modelsAnswered": [
+    "claude-opus-5-6"
+  ],
+  "modelUsage": {
+    "claude-opus-5-6": {
+      "inputTokens": 1757,
+      "outputTokens": 39031,
+      "cacheReadInputTokens": 1405984,
+      "cacheCreationInputTokens": 403826,
+      "costUSD": 4.2994528,
+      "costBasis": "list"
+    }
+  },
+  "tools": [
+    "mcp__sec_tools__catalog_lookup",
+    "mcp__sec_tools__data_access_search",
+    "mcp__sec_tools__dns_search",
+    "mcp__sec_tools__evidence_aggregate",
+    "mcp__sec_tools__evidence_search",
+    "mcp__sec_tools__get_original",
+    "mcp__sec_tools__inventory_search",
+    "mcp__sec_tools__list_findings",
+    "mcp__sec_tools__list_sources",
+    "mcp__sec_tools__network_search"
+  ],
+  "toolServer": "connected",
+  "toolCalls": {
+    "mcp__sec_tools__list_sources": 1,
+    "mcp__sec_tools__evidence_search": 26,
+    "mcp__sec_tools__list_findings": 1,
+    "mcp__sec_tools__dns_search": 9,
+    "mcp__sec_tools__network_search": 10,
+    "mcp__sec_tools__data_access_search": 1,
+    "mcp__sec_tools__inventory_search": 5,
+    "mcp__sec_tools__evidence_aggregate": 9,
+    "mcp__sec_tools__get_original": 85,
+    "mcp__sec_tools__catalog_lookup": 37
+  },
+  "permissionDenials": [],
+  "textAddedByHost": 1,
+  "turns": 186,
+  "stopReason": "end_turn",
+  "terminalReason": "completed",
+  "costUsd": 4.2994528,
+  "replaced": []
+}

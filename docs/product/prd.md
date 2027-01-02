@@ -354,7 +354,7 @@ These have no stage of their own. Every item must respect them, and each has a h
 | Attack cases missed by unattended runs | Not measured | Set by decision D-8 |
 | Findings rejected by analysts | Not measured | Set by decision D-8 |
 
-The two sample reports only test the scorer. No measured result from a real agent run exists in the repository today, so EVL-005 creates the first one.
+The sample reports only test the scorer. The first measured results of real agent runs (EVL-005) are in [evaluation/README.md](../../evaluation/README.md#results-of-real-runs). On 2027-01-02, none of three runs passed on the AWS incident and none of three on the Okta incident, so the Stage 4 gate is not met. The column "Now" shows the baseline of this plan.
 
 ## 9. Risks
 
