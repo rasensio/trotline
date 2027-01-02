@@ -2,7 +2,8 @@
  * What `catalog_lookup` answers when there is a pack for a second source.
  *
  * Only catalog/packs.ts is replaced here, by one with a line more. That line is all that a real pack
- * needs besides its own file.
+ * needs besides its own file when its events have a service before them, as here. See "Adding a pack" in
+ * catalog/README.md for the others.
  *
  * Verifies: 20261227-mapping-packs/AC-2, 20261227-mapping-packs/AC-3, 20261227-mapping-packs/AC-15
  */

@@ -44,7 +44,8 @@ not the foundation.
   `catalog/packs/`, and `catalog/packs.ts` lists the packs to load. A source has one pack, and can have a
   second one for its links from Sigma rules. `npm run catalog:suggest` suggests such links from local rule
   files, and `catalog/load.ts` leaves each one out until a person marked it as reviewed. A new source needs
-  its pack and one line there. `npm test` checks every pack. `catalog/load.ts` joins all of this by
+  its pack and one line there, and also an entry in `SERVICES` in `catalog/load.ts` when its events have
+  no service before them. `npm test` checks every pack. `catalog/load.ts` joins all of this by
   technique ID, and `catalog/lookup.ts` answers from it and turns a replaced ID into the current one.
   `npm run catalog:update` rebuilds `attack.json`. A person runs these two commands by hand, and the server
   cannot start them.
