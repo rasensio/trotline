@@ -4,8 +4,8 @@
 
 ### What is released
 
-- **The manual:** `docs/product/manual.html` says that the Okta System Log and files of OCSF events work today, and that both need a manifest. It says when `cloudtrail-mgmt.jsonl` is required, covers a tenant beside an account, shows which decisions are made, and says what exists of Stage 4.
-- **New test:** `tools/src/__tests__/manual-docs.test.ts` fails when the row about today's evidence stops naming one of the two sources, or the server no longer has it. It also checks that the menu leads to every section.
+- **The manual:** `docs/product/manual.html` says that the Okta System Log and files of OCSF events work today, and that both need a manifest. It says when `cloudtrail-mgmt.jsonl` is required, covers a tenant beside an account, shows which decisions are made, and says what exists of Stage 4. It also says that the rules for Okta have not been tried with a real export yet.
+- **New test:** `tools/src/__tests__/manual-docs.test.ts` fails when the row about today's evidence stops naming one of the two sources, or the server no longer has it. It also checks that the sections stay and that the menu leads to each.
 
 The tool does not change. No stored or frozen answer changes, so no answer needs approval. There is no new dependency, version number, package or published image, so nothing is deployed.
 
@@ -24,9 +24,15 @@ Whatever runs this instance does these, not the review session.
 
 ### Known after the release
 
-- **The same outdated statement stays in other files:** `README.md`, `package.json` and `docs/product/architecture.html` still speak only of AWS logs in some places. `requirements.md`, "Out of scope", lists them.
+- **The same outdated statement stays in other files**, because the roadmap item covers only the manual. There is no roadmap item for them yet; the retrospective of this instance should record one. They are:
+  - `README.md:3` and `:52-54`, and `package.json:5`: only AWS logs.
+  - `README.md:184` and `:193`: `cloudtrail-mgmt.jsonl` is "Required: Yes", and only line 198 limits that.
+  - `adapters/claude-code/README.md:3`: "AWS security investigation".
+  - `docs/product/architecture.html:29`: "Today it works with exported AWS logs". The manual links this page. The item leaves it out by name.
+  - `docs/product/prd.md:383` and `:385`: D-2 and D-4 are still proposals there. The manual says so.
+- **The next new source can make the row "Evidence" outdated again.** `docs/adding-a-source.md`, step 9, does not name the manual among the documents to change. A row for it belongs in the same new item.
 - **Other statements of the manual have no test** and can become outdated again. The requirements accept this.
-- **A rewording of the row "Evidence" can fail the new test**, when it no longer has the words "Okta System Log" or "OCSF". The message says which one is missing.
+- **A rewording of the row "Evidence" can fail the new test**, when "Okta System Log" or "OCSF" is no longer marked there as working today (class `now`). The message says which one is missing.
 
 ## Rollback
 

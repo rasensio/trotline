@@ -18,7 +18,7 @@ No product code and no existing test changed.
 ## What was checked
 
 - **The text** is the one in `design.md`. A comparison by words with the manual before this change shows only the planned places.
-- **Sections and links:** the section IDs and their order are the same. One link is new, to `../bundle-manifest.md`.
+- **Sections and links:** the section IDs and their order are the same. One link is new, to `../bundle-manifest.md`. The review added a second, to `../ocsf-okta-mapping.md`.
 - **Looks:** the changed sections were looked at in headless Chromium at 375 and at 1280 pixels, in the light theme. No text is cut off, and the page does not scroll sideways. The dark theme was not looked at. No color or style changed.
 - **The new test fails with the manual of `main`**, and its message names both sources: "The manual does not name Okta System Log as evidence that works today", and the same for OCSF.
 - **`npm run build` and `npm test`** passed: 5,017 tests in 127 files. After that run, one assertion in the new test was reworded so that a failure does not print the whole page. The new test and the type check passed again after it. The full run was not repeated.
@@ -28,6 +28,10 @@ No product code and no existing test changed.
 - "Okta System Log" and "OCSF" have the same mark as "AWS logs" (class `now`), as the design says. The explanations beside them have none.
 - A missing row and a missing cell give the same message.
 
+## Changed in review
+
+The findings F2 to F7 of `code-review.md` changed the test, "Use your own evidence", the rows D-2 and D-4, and the list of words.
+
 ## Found, and not changed
 
-`README.md`, `package.json` and `docs/product/architecture.html` still speak only of AWS logs in some places. `requirements.md`, "Out of scope", lists them.
+`README.md`, `package.json`, `adapters/claude-code/README.md` and `docs/product/architecture.html` still speak only of AWS logs in some places. `deployment-record.md`, "Known after the release", lists them.

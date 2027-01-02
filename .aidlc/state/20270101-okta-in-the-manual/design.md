@@ -4,7 +4,7 @@ Source: `requirements.md`. One document changes, and one test file is new. No pr
 
 ## Overview
 
-1. **`docs/product/manual.html` gets new text** in six sections and in the description in its `<head>`. The sections, their order, their IDs and the page's style stay. (AC-1 to AC-6, AC-8)
+1. **`docs/product/manual.html` gets new text** in seven sections and in the description in its `<head>`. The sections, their order, their IDs and the page's style stay. (AC-1 to AC-6, AC-8)
 2. **`tools/src/__tests__/manual-docs.test.ts` is new.** It checks that the row "Evidence" names the two sources outside AWS, and that the server has them. (AC-7)
 
 ## Existing code this builds on
@@ -37,11 +37,13 @@ Each text below is the one to write. `code` and links are HTML in the page.
 
 ### "Use your own evidence" (AC-2, AC-5)
 
-The first paragraph becomes two:
+The first paragraph becomes three (the third, and the sentence about listed files, were added in review, code-review F4 and F5):
 
 > Put your logs in one folder. For AWS logs with the usual file names, only `cloudtrail-mgmt.jsonl` is required. For any other missing file the tools return no records, and the agent treats that as a visibility gap. The [README](../../README.md) lists the files and how to convert an export.
 >
-> For an Okta System Log, OCSF events or other file names, add a manifest: a file named `bundle-manifest.json` that lists your files, and says what is in each one and where it comes from. Then `cloudtrail-mgmt.jsonl` is not required. [Describe your files with a manifest](../bundle-manifest.md) has an example and every rule.
+> For an Okta System Log, OCSF events or other file names, add a manifest: a file named `bundle-manifest.json` that lists your files, and says what is in each one and where it comes from. Then `cloudtrail-mgmt.jsonl` is not required. With a manifest, only the files it lists are loaded, also for AWS logs. [Describe your files with a manifest](../bundle-manifest.md) has an example and every rule.
+>
+> [How Okta log fields map to OCSF](../ocsf-okta-mapping.md) says how to prepare an Okta export. Its rules follow Okta’s public documentation. They have not been tried with a real export yet, so a real one can differ.
 
 The example message stays. The paragraph after it becomes:
 
@@ -61,9 +63,9 @@ The column "Finished when" stays. There is no link to the folder, because its RE
 
 | Row | New answer |
 |---|---|
-| D-2 | **Decided:** Okta System Log. It works today |
+| D-2 | **Decided:** Okta System Log. It works today. The PRD still lists it as a proposal (the last sentence: code-review F6) |
 | D-3 | **Decided on 2026-12-27:** Elastic |
-| D-4 | **Decided:** no |
+| D-4 | **Decided:** no. The PRD still lists it as a proposal (the last sentence: code-review F6) |
 | D-5 | **Decided on 2026-12-27:** `claude-opus-5-6` in Claude Code |
 | D-6 | To be decided after Stage 6. Suggested: only if a real user has no SIEM or data lake |
 
@@ -78,6 +80,10 @@ D-1 and D-7 to D-10 keep their text. The description of the page in its `<head>`
 
 The second row now has the words that `adapters/claude-code/start.sh` prints.
 
+### "Words used here" (added in review, code-review F7)
+
+Two new rows, "Manifest" and "Tenant". "Scope" also names tenants.
+
 ## The test (AC-7)
 
 ```ts
@@ -89,7 +95,7 @@ function missing(manual: string, registered: string[]): string[];
 ```
 
 - `missing` finds the row whose first cell is `<b>Evidence</b>`, and in it the cell whose `data-l` starts with "Today". The version in that label can change without failing the test. A row or cell that is not found is reported as missing, and never passes.
-- It takes the tags out of the cell, then reports each name the cell does not have, and each source that is not registered. Each message gives the name.
+- It takes the names marked with the class `now` in the cell, then reports each name that is not among them, and each source that is not registered. Each message gives the name. Words outside the marks do not count, because the sentence about the manifest names OCSF too (code-review F2).
 - One test calls it with the manual and `Object.keys(SOURCES)`, and expects an empty list.
 - Further tests show that it fails: with each name taken out of this cell only, while the rest of the page still has it; with the row missing; and with each source missing from the registered ones.
 
@@ -102,7 +108,7 @@ function missing(manual: string, registered: string[]): string[];
 ## Decisions
 
 1. **The test reads the cell, not the page.** The list of decisions and the list of words name Okta and OCSF already, so a search of the page would pass with the old text.
-2. **Only the statement about sources gets a test.** AC-7 asks for no more. Fixed sentences for the other places would fail on every rewording. Those are checked by reading in the testing phase.
+2. **Of the text, only the statement about sources gets a test.** AC-7 asks for no more. The testing phase added one for the section IDs and the menu (AC-8). Fixed sentences for the other places would fail on every rewording. Those are checked by reading in the testing phase.
 3. **"Answer" replaces "Suggested answer" as the column name.** Two tables, one for made and one for open decisions, would read as well but add structure that the item leaves out.
 4. **The planned column names Stage 5.** The PRD plans a live connection. Removing only the words about a first source would leave "Any source", which says nothing about what comes next.
 
