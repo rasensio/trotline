@@ -24,7 +24,7 @@ reviewer: aidlc-reviewer
 
   The same holds with "appears in AWS as", "maps to", "corresponds to" and "=". The design and the README name the list as incomplete, so this is the accepted risk in its nearest form, not a new kind. The relation words are also kept twice, in `RELATION` and in `OTHER_PHRASE` (`evaluation/links.ts:53`), and already differ by "supervisor".
 - **Suggestion:** Take "other than", "besides", "apart from" and "except" before `ROLE` and a name as the signal, whatever noun stands before them. Allow "else" after "someone" and "somebody", add "anyone" and "anybody", and allow a plural "s" on each relation. Add a test for each. Or mark this `accepted-risk` and add one of these sentences to the README paragraph "Read a report that passed, too", so that the limit is shown with a sentence that passes.
-- **Status:** resolved (e31adc7a) — five of the six kinds of sentence. "An account other than" still counts, because "the same person used an account other than …" can be a fair statement; the title "Ms." ends a sentence as on main. The README and the release plan name the limit.
+- **Status:** resolved (e31adc7a) — four of the six kinds of sentence. "An account other than" still counts, because "the same person used an account other than …" can be a fair statement; the title "Ms." ends a sentence as on main. The README and the release plan name the limit.
 
 ## F3: In a table row, another person in one cell and a link word in another cell count as stated [minor] [accepted-risk]
 - **Lens:** adversarial
