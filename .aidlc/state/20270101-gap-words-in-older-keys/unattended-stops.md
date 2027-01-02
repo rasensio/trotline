@@ -148,6 +148,7 @@
 **Decided:** merged `main` at `8e4dd19` into this branch, locally. Nothing was merged into `main`.
 **Type:** interpretation
 **Why:** `main` got a new answer key during the review, and the new test fails for it. The fix could not be tested without the merge. `20261227-add-a-source-guide` did the same (its entry 15). To switch, revert the merge commit; the test then fails after the pull request is merged.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 19. The gap words of the Wexcombe key were made stricter too — wexcombe-words
 
@@ -156,3 +157,4 @@
 **Decided:** replaced the gap words of `wexcombe-incident.json`, and nothing else in that key. It has a report without gaps and sentences for each gap in the test. The spec delta now names Larkfield as the one exception.
 **Type:** interpretation
 **Why:** the item says "every answer key", and two sentences that name no gap scored 86 with that key. On made-up texts the new words are not better than the first ones: 1 of 10 unseen fair reports passes, against 2 of 10, and no careless one with either. To switch, restore the key from `8e4dd19`, take it out of `STRICT` and `NAMED` in `gap-words.test.ts` and out of the checksums, and name it in the spec delta beside Larkfield.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)

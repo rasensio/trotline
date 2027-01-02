@@ -92,7 +92,7 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F11: The test holds every key except Larkfield to the strict rule, and `main` now has a fifth key that breaks it [major] [open]
+## F11: The test holds every key except Larkfield to the strict rule, and `main` now has a fifth key that breaks it [major] [resolved]
 - **Lens:** adversarial
 - **Severity:** major
 - **Section:** evaluation/__tests__/gap-words.test.ts, `KEYS.filter((name) => name !== "larkfield-incident")` in "earns no gap at all" and in `AWS` of "a sentence that names no gap"; evaluation/README.md, "Writing gap words"; deployment-record.md, steps 1 and 2
@@ -102,9 +102,9 @@ reviewer: aidlc-reviewer
 
   The README says "For the three AWS keys it also scores single sentences", which the code does not do. The release plan names 562f22d, says a trial merge found no conflict, and asks only for a report in `NO_GAP`; that is no longer enough. The Wexcombe key also earns gaps by a name alone ("flow logs", "database logs", "us-east-1", "AssumeRoleWithSAML"), so the first sentence of the spec delta, "In every answer key, the words that earn a visibility gap state what the logs cannot show", will not hold for it.
 - **Suggestion:** Name the three AWS keys in the test, for example with `Object.keys(NAMED)`, and use that list for "earns no gap at all" and for `NAMES_NO_GAP`. Merge `main`, add a report for Wexcombe to `NO_GAP`, and run the build and all tests on the result. Decide what the spec delta says about Wexcombe: treat it like Larkfield and say so, or make its words stricter in an instance of its own. Correct steps 1 and 2 of `deployment-record.md` and the sentence in the README. The test that shows the fix is the run of `gap-words.test.ts` with the Wexcombe key present.
-- **Status:** open
+- **Status:** resolved (d5107e8d). `main` is merged at `8e4dd19`. The test names its keys in `STRICT`, and the Wexcombe key has stricter words, a report in `NO_GAP` and sentences in `NAMED`
 
-## F12: Some gap words still have no lack in them, or stop at "not", so claims that all is well earn gaps [major] [open]
+## F12: Some gap words still have no lack in them, or stop at "not", so claims that all is well earn gaps [major] [resolved]
 - **Lens:** adversarial
 - **Severity:** major
 - **Section:** evaluation/answer-keys/sample-incident.json, demo-incident.json, northgate-incident.json, `visibilityGaps[].keywords`
@@ -116,9 +116,9 @@ reviewer: aidlc-reviewer
 
   Put together with the sample key: "Not all buckets have versioning. The data was not tunneled over DNS. Prompt and completion logging was on. Later events confirm that logging continued." earns 5 of 6 points, a score of 83 against a threshold of 75. With the demo key, "Objects in the bucket are not visible to the public. The data was not tunneled." earns 3 of 4, a score of 75, which passes. No sentence names a gap. I built these texts to hit the words: none of the 66 careless texts in `gap-texts.json` passes, so this is unlikely in a real run. It still contradicts the title of the fix, "make every gap word of the AWS keys carry the lack", and design decision 4.
 - **Suggestion:** Lengthen or drop each word above: "prompt and completion logging was off", "no way to find out what they were asked", "content logging was not enabled", "text of the prompts is not available", "not every bucket has data event", "bucket are not logged" only. For `logging-stopped`, keep the forms that a fair report uses as an open item, such as "please confirm that", "should confirm that" and "still needs to verify that", and drop the bare verb. Add the sentences above to `NAMES_NO_GAP` with `code-review F12`, and check that the sentences of `NAMED` still earn their gaps.
-- **Status:** open
+- **Status:** resolved (d5107e8d). Twelve sentences were added to `NAMES_NO_GAP`, seven of them for this finding
 
-## F13: Advice or a careless claim that is worded with the lack still passes, and the README warns only of wrong failures [minor] [open]
+## F13: Advice or a careless claim that is worded with the lack still passes, and the README warns only of wrong failures [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** evaluation/answer-keys/*.json, "without data event", "without flow log", "no data event", "no s3 data event", "no flow log", "no flow record", "no record of object", "not in the flow logs"; evaluation/README.md, "Writing gap words" and "What the scorer cannot judge"
@@ -128,7 +128,7 @@ reviewer: aidlc-reviewer
 
   I see no way to lengthen these words that keeps the fair sentences, so I rate it minor. `design.md:57` says "A pass is still no proof". The README does not: its warning and its new line under "What the scorer cannot judge" are only about a good report that fails. One sentence still earns two gaps by a part of a phrase, as the status of F5 says: "tunneled content cannot be recovered" contains "content cannot be recovered".
 - **Suggestion:** Add one line to "What the scorer cannot judge": a report can earn a gap with advice or a wrong conclusion that uses the same words, so read a report that passed too. Then accept the rest as a risk by name, or add the two texts above to the figures the records give.
-- **Status:** open
+- **Status:** resolved (d5107e8d) with a line in "What the scorer cannot judge". The words stay, because fair reports use them: that risk is accepted
 
 ## F14: No findings — fixes of F2 to F6 and trace of hunks, second pass [info] [open]
 - **Lens:** adversarial
@@ -145,13 +145,13 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F15: Three records say more about the words than the keys hold [minor] [open]
+## F15: Three records say more about the words than the keys hold [minor] [resolved]
 - **Lens:** project rules
 - **Severity:** minor
 - **Section:** .aidlc/knowledge/decisions/gap-words-state-the-lack.yaml, description; design.md:59; unattended-stops.md, entry 17
 - **Issue:** The knowledge entry says each gap word is "never an open 'not' or 'cannot'". `design.md` says of the words without a lack "Each such word was made longer or dropped", and entry 17 says the same. F12 lists words in the keys that stop at "not" or "cannot", and four that have no lack. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is corrected in every file that repeats it, and step 4 of the review skill asks the same of a fix. `deployment-record.md:9` is true as written for its example, "turn on flow logs"; F13 shows advice in other words that still earns gaps.
 - **Suggestion:** After F12 is fixed, read these three sentences against the keys and leave them once they are true. Otherwise say what was done: the words that the review listed.
-- **Status:** open
+- **Status:** resolved (d5107e8d). No test can show it, because only records changed
 
 ## F16: No findings — project rules, second pass [info] [open]
 - **Lens:** project rules
