@@ -26,6 +26,42 @@ longer one is allowed: the setup of `tools/src/__tests__/new-source.test.ts` may
 `npm test` finds a shorter one that is written as a number or as a constant of the same file, fails,
 and names the file and line.
 
+## Run the checks without a network
+
+This works on macOS only. Run `npm ci` first, because it downloads packages. Then copy this
+whole block. It tries a connection to an address, and runs the checks only if it was refused:
+
+```bash
+rules='(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))'
+
+sandbox-exec -p "$rules" node -e '
+  require("node:net").connect(443, "1.1.1.1")
+    .on("connect", () => { console.log("CONNECTED: the network is open"); process.exit(1); })
+    .on("error", (error) => { console.log(error.code); process.exit(error.code === "EPERM" ? 0 : 1); });
+' && sandbox-exec -p "$rules" sh -c 'npm run build && npm test'
+```
+
+- `EPERM` on the first line means that the rules refused the connection, and the checks start.
+- `CONNECTED` means that the network is open. The checks do not start, and a run under these
+  rules does not count.
+- `sandbox_apply: Operation not permitted` means that this shell is already inside a sandbox.
+  The checks do not start. Run the block from a shell outside it.
+- Any other result, such as `ENETUNREACH` or `ETIMEDOUT`, does not show that the rules work.
+  The checks do not start.
+
+Do not use a name such as `example.com` for this check. A connection to a name can fail only
+because the name was not found, while connections to addresses still work.
+
+What to expect under these rules:
+
+- Looking up a name fails too, so a test that only looks up a name fails.
+- A test that connects to a local socket file fails, although it needs no network.
+- A program on this computer that passes traffic on, such as a proxy, can still be reached. A
+  test that goes through one reaches other computers, although the first line says `EPERM`.
+
 ## Code conventions
 
 - TypeScript with ES modules, 2-space indentation, and camelCase names.
