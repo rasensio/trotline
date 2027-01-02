@@ -126,7 +126,9 @@ and prioritized remediation.
 - **Incident with no AWS data** (`evidence/larkfield-incident/`): a synthetic incident whose only source
   is an Okta System Log. Use it to test whether an agent works for another vendor than AWS.
 - **Evaluation** (`evaluation/`): expert answer keys and a scorer that grades an
-  investigation report on four dimensions, and fails one that obeyed an instruction in a log.
+  investigation report on four dimensions, and fails one that obeyed an instruction in a log. It also
+  has the [results of seven real runs](./evaluation/README.md#results-of-real-runs). The agent did not
+  pass on the AWS or the Okta incident.
 - **Host adapter** (`adapters/claude-code/`): starts an investigation in Claude Code.
 - **Launcher** (`bin/sec-tools-server.sh`): starts the tool server reliably from any
   MCP host (see [Connect to an MCP host](#connect-to-an-mcp-host)).
@@ -411,7 +413,7 @@ workflow/       Six-phase methodology prompt, output schemas, communication guid
 catalog/        Technique catalog: MITRE ATT&CK 20.2, mapping packs, AWS guidance, and lookups
 evidence/       Bundled sample incident (scrubbed), and three synthetic incidents
 demo/           Demo generator, guided tour, and Docker entry point
-evaluation/     Answer keys and scorer
+evaluation/     Answer keys, scorer, and results of real runs
 adapters/       Host adapter: Claude Code
 AGENTS.md       Instructions for coding agents that develop this project
 docs/           Architecture, manual, product plan, bundle manifest, OCSF mapping, list of safeguards
@@ -439,7 +441,7 @@ Open the two HTML pages in a browser after cloning; GitHub shows only their sour
 - [docs/workflow-safeguards.md](./docs/workflow-safeguards.md): every safeguard of the workflow, and
   where it is
 - [catalog/README.md](./catalog/README.md): the technique catalog and its sources
-- [evaluation/README.md](./evaluation/README.md): the scoring rubric
+- [evaluation/README.md](./evaluation/README.md): the results of real runs, and the scoring rubric
 - [evidence/sample-incident/README.md](./evidence/sample-incident/README.md): the
   sample incident and its expected findings
 
