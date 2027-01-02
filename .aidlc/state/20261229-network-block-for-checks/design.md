@@ -97,7 +97,7 @@ These runs do not replace AC-6. Implementation runs the text as it stands in `AG
 ## How AC-6 to AC-9 are checked
 
 - **AC-8:** implementation runs `dns.lookup("example.org")` with Node under the rules of the finished `AGENTS.md`, and once without them. The first must fail and the second must give an address, so that a failure comes from the rules and not from a computer that is offline.
-- **AC-9:** implementation connects to a local socket file under the same rules, and records the refusal. The point about programs that pass traffic on was tried in review (`test-results.md`), and the rule it depends on is the same.
+- **AC-9:** implementation connects to a local socket file under the same rules, and records the refusal. The point about programs that pass traffic on is tried in testing, under the three rules (`test-results.md`).
 - **AC-6:** implementation copies the code block out of the finished `AGENTS.md`, runs it, and puts the output in `code-complete.md`. It then runs the block again with only the rules replaced by those of the first row, and records `CONNECTED` and the exit code.
 - **AC-7:** the full test run above includes the existing tests of `AGENTS.md`. `git diff --stat main...HEAD` shows `AGENTS.md` and files under `.aidlc/` only.
 

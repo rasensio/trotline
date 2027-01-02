@@ -49,7 +49,7 @@ CONNECTED: the network is open
 | `dns.lookup("example.org")` | `ENOTFOUND` | an address |
 | A connection to a local socket file, with a server listening | `EPERM` | connected |
 
-That a local program can pass traffic on was tried in review, with four rules (`test-results.md`). The rule it depends on is the same, so it was not tried again.
+That a local program can pass traffic on was not tried in implementation. Testing tried it under the three rules (`test-results.md`).
 
 **Nothing else changed (AC-7):** outside `.aidlc/`, this branch changes only `AGENTS.md`. The existing tests of `AGENTS.md` are part of the run above.
 

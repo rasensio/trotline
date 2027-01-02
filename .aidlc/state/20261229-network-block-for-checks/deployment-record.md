@@ -17,7 +17,7 @@ The GitHub repository `rasensio/trotline`, for maintainers and agents who have p
 Whatever runs this instance does these, not the review session.
 
 1. Bring the branch up to date with `main`. When this plan was written, `origin/main` had 231 commits that the branch does not have, one of them in `AGENTS.md`. A trial merge with `git merge-tree` found no conflict.
-2. Run the code block of `AGENTS.md` once more on macOS after that merge, because newer tests have not run under these rules. A test that looks up a name or uses a local socket file would fail.
+2. Run the code block of `AGENTS.md` once more on macOS after that merge, because newer tests have not run under these rules. It must print `EPERM` and exit with 0. If a test fails under the rules, for example because it looks up a name or uses a local socket file, stop: do not open the pull request, and report the test.
 3. Open the pull request from `feat/20261229-network-block-for-checks` to `main`.
 4. Wait for "Build and test" on the pull request. It must pass. It runs on Linux, so it does not run the new code block.
 5. Merge. No question to a person is open: Rodrigo answered question 1 in `requirements-questions.md` on 2027-01-01, and amendment 1 builds the answer.
@@ -39,7 +39,7 @@ There is nothing else to monitor. The code block checks the rules each time it i
 
 | Check | State when this plan was written |
 |---|---|
-| The code block as written in `AGENTS.md`, macOS 27.2.1, Node 24.15.0 | `EPERM`, then the build and 4,027 tests in 114 files pass, in a file run by `zsh` and by `bash`, and pasted into `zsh`, on `e9143a2` |
+| The code block as written in `AGENTS.md`, macOS 27.2.1, Node 24.15.0 | `EPERM`, then the build and 4,027 tests in 114 files pass, in a file run by `zsh` and by `bash`, and pasted into `zsh`, on `e9143a2`, before the merge with `main` |
 | The same with the rules known to be open | `CONNECTED`, and the checks do not start |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
