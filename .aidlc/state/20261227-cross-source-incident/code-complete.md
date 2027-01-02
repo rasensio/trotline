@@ -33,7 +33,7 @@
 
 ## Changes to the key after the evidence existed (AC-12)
 
-None. The evidence changed once after its first commit, to fit the key and the design: a random mistyped password of the victim on Monday is gone (`c77448f`).
+None. The evidence changed twice after its first commit. A random mistyped password of the victim on Monday is gone, to fit the key and the design (`c77448f`). In the review, the first push moved from 18:43:02 to 18:43:41, so that the four are within six minutes as the key says, and the access keys got other made-up IDs (`b895ed2`).
 
 ## What did not change (AC-25, AC-26)
 
@@ -51,7 +51,7 @@ The scorers of `b029569` and of this branch gave the same result for each of the
 
 ## Found, and not changed
 
-- `README.md` says of `evidence_search` that "One search by actor shows what a person did in all of them". That holds only when the sources use the same name. The prompt says the same, and the gap is recorded in `evaluation/README.md`. The prompt is not to change here (AC-26).
+- The prompt says that one search by `actor` covers sign-ins and API calls. That holds only when the sources use the same name. The prompt is not to change here (AC-26), and the gap is recorded in `evaluation/README.md`. `README.md` said the same of `evidence_search`; the review corrected it (`b895ed2`).
 - `.aidlc/knowledge/modules/source-guide.yaml`, which came from `main`, is not valid YAML. `aidlc knowledge` skips it with a warning.
 
 ## Text for the pull request (AC-12)

@@ -44,6 +44,8 @@
 **Why:** it holds only the merge and is easy to undo. To switch, answer the question with B or C.
 **Check:** Once the pull request is open, open `/Users/rodrigo/projects/trotline-20261227-cross-source-incident/evaluation/answer-keys/wexcombe-incident.json` in an editor (no sign-in is needed; the same file is under "Files changed" in the pull request) and read the attacker, the two names of the stolen identity and the facts that link them, the innocent person, the techniques, the severity and the gaps, with the story in `/Users/rodrigo/projects/trotline-20261227-cross-source-incident/evidence/wexcombe-incident/README.md` beside it. Pass: you agree with each answer, and the link looks neither too easy nor impossible to find; otherwise say which entry is wrong or what gives the answer away.
 
+The code review left two points for this person (code-review F4). **Missing words:** the key accepts "`wx20417` is `imogen.tarrant`", but a report that says only "`imogen.tarrant` is `wx20417` in AWS" or "`wx20417` is the AWS session name of `imogen.tarrant`" fails. To accept them, add "imogen.tarrant is wx20417" and "AWS session name of imogen.tarrant" to `linkWords`, in a commit of its own, and list the change in the text for the pull request. **A fourth fact:** the attacker has the same browser in both logs, and nobody else uses it. This can make the link easier to find than the key assumes. The README of the bundle says so.
+
 ## 6. The session ends after requirements — phase-end-turn
 
 **Source:** `.aidlc/resources/rules/unattended.md`, "Every known stop"
@@ -123,3 +125,11 @@
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+
+## 16. The review fixed the scorer and the evidence, not the answer key — key-stays-as-written
+
+**Source:** `.aidlc/skills/aidlc-code-review.md`, step 4; code-review F2 to F5
+**Instruction:** "Fix every `critical` and `major` finding"
+**Decided:** "same user agent", "more than one person", guesses and more denials no longer state a link. This is in `evaluation/links.ts`, and the key keeps its link words. One push moved by 39 seconds to fit the key, and the access keys no longer show the order of the generator.
+**Type:** interpretation
+**Why:** the reviewer offered a change to the key as the other way. Leaving the key alone keeps the proof that the answers came first. To switch, take "same user" and "same identity" out of the key in a commit of its own, and list that change in the text for the pull request.

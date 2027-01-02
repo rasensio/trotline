@@ -48,8 +48,9 @@ Whatever runs this instance does these, not the review session.
 - **The incident may be easier than a real one.** An AI model wrote it, and the agent that solves it can use the same kind of model.
 - **No agent was run on it.** That is the item `20261227-published-evaluation-runs`.
 - **No real connection of Okta to AWS was compared with the evidence.** It follows public documentation.
+- **The most direct way to say the link can fail.** The key has "`wx20417` is `imogen.tarrant`", but not "`imogen.tarrant` is `wx20417`" (code-review F4). The person who reads the key decides whether to add it.
 - **The scorer matches words, not reasoning.** A fair report can state the link in words that the key does not have, and then fails. A report can also deny the link in words that the scorer does not know, and then passes. `evaluation/README.md` tells people to read the report in both cases.
-- **The agent's prompt still says that one search by `actor` covers sign-ins and API calls.** That is true only when both logs use the same name. `README.md` says the same of `evidence_search`. The prompt was not to change here.
+- **The agent's prompt still says that one search by `actor` covers sign-ins and API calls.** That is true only when both logs use the same name. The prompt was not to change here.
 
 ## Rollback
 
@@ -67,7 +68,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS | pass, 5,201 tests in 128 files, on `1dc7c17`; see `code-review.md` for the final code |
+| Build and tests, macOS | pass, 5,242 tests in 128 files, on `b895ed2`; see `code-review.md` for the final code |
 | Build and tests, Linux | not run; "Build and test" on the pull request runs them |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
@@ -77,6 +78,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 ## Docs
 
 - **Updated during implementation:** `docs/ocsf-okta-mapping.md`, `docs/ARCHITECTURE.md`, `README.md` and `evaluation/README.md`.
+- **Updated in review:** `README.md`, which says when one search by actor is enough, and `evaluation/README.md` and `evidence/wexcombe-incident/README.md`.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 
