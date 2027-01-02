@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-02 }
+  - { status: backlog, at: 2027-01-02 }
 requirements: [EVL-006]
 milestone: stage-4
+run: autopilot
+priority: 35
 ---
 # Accept more ways to say that two names are one person
 

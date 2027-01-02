@@ -7,8 +7,11 @@ promoted_to: null
 depends_on: []
 history:
   - { status: inbox, at: 2027-01-01 }
+  - { status: backlog, at: 2027-01-02 }
 requirements: []
 milestone: stage-5
+run: autopilot
+priority: 5
 ---
 # Shorten very long values in search results
 

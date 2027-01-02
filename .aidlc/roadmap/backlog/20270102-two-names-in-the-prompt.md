@@ -4,11 +4,14 @@ title: "Tell the agent that one person can have two names"
 created_at: 2027-01-02
 source: agent
 promoted_to: null
-depends_on: []
+depends_on: [item-20270101-practice-answers-in-the-prompt]
 history:
   - { status: inbox, at: 2027-01-02 }
+  - { status: backlog, at: 2027-01-02 }
 requirements: [EVL-006]
 milestone: stage-4
+run: autopilot
+priority: 2
 ---
 # Tell the agent that one person can have two names
 

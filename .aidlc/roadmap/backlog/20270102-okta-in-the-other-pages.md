@@ -4,11 +4,14 @@ title: "Say in the other pages that Okta logs work today"
 created_at: 2027-01-02
 source: agent
 promoted_to: null
-depends_on: []
+depends_on: [item-20261227-published-evaluation-runs]
 history:
   - { status: inbox, at: 2027-01-02 }
+  - { status: backlog, at: 2027-01-02 }
 requirements: []
 milestone: stage-4
+run: autopilot
+priority: 3
 ---
 # Say in the other pages that Okta logs work today
 
