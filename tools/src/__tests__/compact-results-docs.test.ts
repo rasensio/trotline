@@ -13,6 +13,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
 import { DEFAULT_LIMIT } from "../paging.js";
+import { leftOutId, MAX_VALUE } from "../shorten.js";
 import { registerTools } from "../tools.js";
 import type { Json } from "./aws-convert.js";
 
@@ -90,5 +91,33 @@ describe("the documents (20261227-compact-results/AC-16)", () => {
     expect(large?.replace(/\s+/g, " ")).toContain(`come in parts of ${DEFAULT_LIMIT} events`);
     const compact = section("docs/ARCHITECTURE.md", "## Compact results");
     for (const text of ["`notShown`", "`part`", "cursor", `\`limit\` is ${DEFAULT_LIMIT} unless`]) expect(compact).toContain(text);
+  });
+});
+
+describe("the documents about a shortened value (20270101-very-long-values/AC-10)", () => {
+  const limit = MAX_VALUE.toLocaleString("en-US");
+  const folded = (...of: Parameters<typeof section>) => section(...of).replace(/\s+/g, " ");
+
+  it("describe the limit, and when a lower `limit` helps", () => {
+    const compact = folded("docs/ARCHITECTURE.md", "## Compact results");
+    for (const text of [
+      `shows a value of up to ${limit} characters whole`, "`shortened` names the field and the full length", "is left out whole", "filters, order and groups use the whole value",
+      "When many are each a little long, the agent asks again with a lower `limit`. One value cannot make an answer too long",
+    ]) expect(compact).toContain(text);
+    expect(compact).not.toContain("can be longer. Then the agent asks again");
+  });
+
+  it("give the exact rule", () => {
+    const rule = folded("docs/ocsf-aws-mapping.md", "## What an event leaves out");
+    for (const text of [
+      `whole up to ${limit} characters`, "`[shortened] `", `together at most ${limit} characters`, `\`${leftOutId(0).replace("0", "<n>")}\``, "`field` is `scope.id`",
+      "Only this list proves that a value was shortened", "and in the left-out part of a shortened value",
+    ]) expect(rule).toContain(text);
+    expect(section("docs/ocsf-aws-mapping.md", "### Answers that changed to be compact")).toContain(`A value of more than ${limit} characters`);
+  });
+
+  it("say that `secretsNotShown` covers the left-out part", () => {
+    expect(folded("docs/ARCHITECTURE.md", "## Hiding secrets")).toContain("the same for the part of a shortened value that is left out");
+    expect(folded("README.md", "### Hidden secrets")).toContain("or the part of a very long value that holds it, `secretsNotShown` names its kind");
   });
 });
