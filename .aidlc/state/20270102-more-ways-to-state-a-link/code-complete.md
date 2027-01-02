@@ -34,9 +34,13 @@ One: `df5bcf0c` adds 15 link words. What was wrong: many normal ways to state th
 
 The design says that the scorer searches the clause without the other person for words of denial. It searches the whole clause for them. Otherwise "a different person than `imogen.tarrant`" would hide its own "different", and a sentence that is missing today could count as stated.
 
+## Changed in review
+
+The code review found that close variants of AC-5 passed, such as "Anyone other than `imogen.tarrant` signed in to AWS as `wx20417`" (F2). They were missing on `main`, so the new link words had let them in. `evaluation/links.ts` now also knows plural relations, "anyone", "anybody", "someone else" and "admin" before a name, and keeps the relations in one list. The design and the counts above describe the code before this. The answer key did not change again.
+
 ## Found, and not changed
 
-- `OTHER_PHRASE` in `evaluation/links.ts` also knows "`imogen.tarrant`'s colleague". The new check finds most of the same phrases, but the design leaves this one as it is.
+- `OTHER_PHRASE` in `evaluation/links.ts` also knows "`imogen.tarrant`'s colleague". The new check finds most of the same phrases, but the design leaves this one as it is. Since the review, both use the same list of relations.
 - `.aidlc/knowledge/modules/source-guide.yaml` is not valid YAML, and `aidlc knowledge` skips it with a warning. `20261227-cross-source-incident` found this too.
 
 ## Text for the pull request (AC-7)

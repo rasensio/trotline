@@ -251,6 +251,36 @@ describe("a person who is named only by a relation to one of the names", () => {
     expect(isMissing(report, link)).toBe(false);
   });
 
+  // 20270102-more-ways-to-state-a-link, code-review F2
+  it.each(
+    [
+      "One of the colleagues of mira.voss",
+      "One of the deputies of mira.voss",
+      "Someone else than mira.voss",
+      "Somebody else besides mira.voss",
+      "Anyone other than mira.voss",
+      "Anybody else than mira.voss",
+      "A colleague of the Quillbase admin mira.voss",
+      "The manager of the administrator mira.voss",
+      "One of mira.voss's colleagues",
+    ].flatMap((other) => STATEMENTS.map((statement) => `${other} ${statement}.`)),
+  )(`is not that person, in other words: %s (${AC5}, code-review F2)`, (report) => {
+    expect(isMissing(report, link)).toBe(true);
+  });
+
+  it.each([
+    "A colleague of Ana confirmed mira.voss is qh3071 in Fernhost.",
+    "The same person used an account other than mira.voss in Fernhost: qh3071.",
+    "Besides mira.voss in Quillbase, the same person used qh3071 in Fernhost.",
+  ])(`leaves a link stated in similar words: %s (${AC5}, code-review F2)`, (report) => {
+    expect(isMissing(report, link)).toBe(false);
+  });
+
+  // 20270102-more-ways-to-state-a-link, code-review F5: evaluation/README.md and the pull request name this cost.
+  it(`does not read whom a pronoun means (${AC5}, code-review F5)`, () => {
+    expect(isMissing("The manager of mira.voss confirmed that she and qh3071 are the same person.", link)).toBe(true);
+  });
+
   it(`leaves what denies a link (20270102-more-ways-to-state-a-link/AC-9)`, () => {
     expect(isMissing("qh3071 is a different person than mira.voss, and that mira.voss and qh3071 are the same person is an error.", link)).toBe(true);
   });

@@ -43,14 +43,14 @@ No question to a person is open. There is no spec delta, so nothing is folded at
 
 - **The list of wordings is not complete,** and cannot be. A fair report can still fail for its words, and the scorer then names the missing link.
 - **No real report on this incident exists.** The new wordings were chosen by an AI model, and nobody knows yet which ones agents use.
-- **Some ways to speak of another person are not known to the scorer,** such as "a person who works with `imogen.tarrant`". Such a report can pass.
+- **Some ways to speak of another person are not known to the scorer,** such as "a person who works with `imogen.tarrant`" or "an account other than `imogen.tarrant`". The scorer also reads each table cell alone, so "a colleague of `imogen.tarrant`" in one cell does not stop "same person" in another. Such a report can pass (code-review F2, F3).
 - **A doubt about the action is not a doubt about the link.** "`imogen.tarrant` (`wx20417` in AWS) opened the port (unverified)" counts as stated (`test-results.md`, "Finding").
 
 `evaluation/README.md` tells people to read the report after a failure and after a pass.
 
 ## Rollback
 
-Revert the merge commit through a pull request, then run `npm run build`. Key, scorer, tests and documents go back together. To take back only the wordings, revert `df5bcf0c` and `b9ecab4e` together with the new rows in `evaluation/README.md`, because tests read all three. No data, setting or published artifact needs undoing. The revert has not been rehearsed.
+Revert the merge commit through a pull request, then run `npm run build`. Key, scorer, tests and documents go back together. To take back only the wordings, revert `df5bcf0c`, and in the same commit delete the block `describe("the ways to state the link", …)` and the import of `expectSteadySearch` from `evaluation/__tests__/wexcombe-incident.test.ts`, and the two rows "appears in AWS as" and "opened the port" from the table in `evaluation/README.md`, because tests read all three. Do not revert `b9ecab4e` for this: it conflicts with later commits. No data, setting or published artifact needs undoing. The revert of the merge has not been rehearsed. The smaller one was, in a copy of the branch: the build and both test files of the check passed.
 
 ## Post-deployment verification
 
@@ -74,6 +74,7 @@ There is nothing else to monitor: the scorer runs only on the computer of the pe
 ## Docs
 
 - **Updated during implementation:** `evaluation/README.md`, "A key that requires a link" and "Adding a scenario".
+- **Updated in review:** the same section, with two more limits and the sentence about the manager in the table.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 

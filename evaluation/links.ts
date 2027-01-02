@@ -44,13 +44,17 @@ const DENIED_AFTER = new RegExp(
 const MOST_AFTER = 160;
 
 /** Somebody who is named only by their relation to another person. */
-const RELATION = "(?:colleague|co-?worker|team ?mate|manager|supervisor|boss|assistant|deputy|successor|predecessor)";
-const SOMEBODY_ELSE = "(?:someone|somebody|(?:an?|another|different) (?:person|user|employee|identity)) (?:other than|than|besides)";
+const RELATION = "(?:(?:colleague|co-?worker|team ?mate|manager|supervisor|assistant|successor|predecessor)s?|boss(?:es)?|deput(?:y|ies))";
+/** Not "an account", because "the same person used an account other than mira.voss" can state the link. */
+const SOMEBODY_ELSE = "(?:(?:someone|somebody|anyone|anybody)(?: else)?|(?:an?|another|different) (?:person|user|employee|identity)) (?:other than|than|besides)";
 /** Before a name, as in "the user mira.voss" and "the Quillbase user mira.voss". */
-const ROLE = String.raw`(?:the )?(?:[\p{L}\p{N}_-]{1,30} )?(?:(?:user|person|employee|identity|account|principal|session) )?`;
+const ROLE = String.raw`(?:the )?(?:[\p{L}\p{N}_-]{1,30} )?(?:(?:user|admin|administrator|person|employee|identity|account|principal|session) )?`;
 
 /** With one of these after them, the words are a part of another phrase: "same user agent", "X is Y's colleague". */
-const OTHER_PHRASE = /^(?: (?:agents?|names?|ids?|numbers?|providers?|types?|groups?|roles?|pools?|cent(?:er|re)s?)\b|['’]s (?:[\p{L}-]{1,20} )?(?:colleague|co-?worker|team ?mate|manager|boss|assistant|deputy|successor|predecessor)\b)/iu;
+const OTHER_PHRASE = new RegExp(
+  String.raw`^(?: (?:agents?|names?|ids?|numbers?|providers?|types?|groups?|roles?|pools?|cent(?:er|re)s?)\b|['’]s (?:[\p{L}-]{1,20} )?${RELATION}\b)`,
+  "iu",
+);
 /** "More than one person" is not one person. */
 const MORE_THAN = /\bmore than $/i;
 
