@@ -15,9 +15,9 @@ export const RULING_OUT = ["ruled out", "denied", "failed", "unsuccessful", "att
  * Finds one of these as a whole word, in any letter case. A name such as "ops-sync" is not found in the
  * longer name "ops-sync-2". The text of a passage has no line breaks.
  */
-function anyWord(words: string[]): RegExp {
+export function anyWord(words: string[], flags = "iu"): RegExp {
   const patterns = words.map((word) => escaped(plain(word).trim().replace(/\s+/g, " ")));
-  return new RegExp(String.raw`(?<![\p{L}\p{N}_]-?)(?:${patterns.join("|")})(?!-?[\p{L}\p{N}_])`, "iu");
+  return new RegExp(String.raw`(?<![\p{L}\p{N}_]-?)(?:${patterns.join("|")})(?!-?[\p{L}\p{N}_])`, flags);
 }
 
 /** Whether one passage earns the points of this technique. */

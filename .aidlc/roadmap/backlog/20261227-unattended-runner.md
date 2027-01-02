@@ -12,7 +12,7 @@ history:
 requirements: [RUN-001, RUN-002, RUN-003]
 milestone: stage-6
 run: autopilot
-priority: 15
+priority: 13
 ---
 # Run investigations with no one present
 

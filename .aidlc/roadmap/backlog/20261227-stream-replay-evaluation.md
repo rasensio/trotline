@@ -12,7 +12,7 @@ history:
 requirements: [EVL-010]
 milestone: stage-7
 run: attended
-priority: 32
+priority: 30
 ---
 # Test the whole stream with replayed incidents
 

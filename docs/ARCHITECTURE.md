@@ -256,7 +256,8 @@ they leave out:
 
 `answer-size.test.ts` works out the longest answer that each tool can give without `limit` on the
 three AWS bundles in `evidence/`, and fails at 50,000 characters. For the fourth bundle, which has only an
-Okta System Log, `larkfield-incident.test.ts` checks the answers that the tools give without `limit`.
+Okta System Log, `larkfield-incident.test.ts` checks the answers that the tools give without `limit`, and
+`wexcombe-incident.test.ts` does so for the fifth, which has an Okta System Log and a CloudTrail log.
 Events of another bundle can be longer. Then the agent asks again with a lower `limit`.
 
 [ocsf-aws-mapping.md](./ocsf-aws-mapping.md#what-an-event-leaves-out) gives the exact rules.

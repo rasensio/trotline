@@ -444,3 +444,32 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A guide told users how to add a second data file, and four tests failed for whoever did so correctly." — from 20261227-sigma-import, 2027-01-01
 - A test looked for a line in the output of another test run. It passed in every agent session, where Vitest prints no colors, and failed in a Linux container, where color codes split that line. Running the tests outside the agent session showed it. The codes are now removed before the line is looked for. [test: tools/src/__tests__/adding-a-source-example.test.ts] — from 20261227-add-a-source-guide, 2027-01-01
 - A guide was tried by agents that had only the guide and a description of a product. The first reported ten gaps, the second five more and the third two, although each of them reached the end with all tests passing. Asking for every guess, and not only for failures, showed most of them. Tests now follow the code of the guide, but not its text. [observation] — from 20261227-add-a-source-guide, 2027-01-01
+
+## 20261229-network-block-for-checks — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Rules that block the network were written down as working, because connections to other computers were refused. Names could still be looked up: macOS does this in another program, through a local socket that one rule allowed. A local proxy could also still pass traffic on. Trying each way out separately, a name and a local forwarder included, showed both. The guide now has stricter rules for names and states the limit for proxies. [guidance: AGENTS.md] — from 20261229-network-block-for-checks, 2027-01-02
+  repeats: "`curl` to a name can still fail there, because only the name lookup is blocked, so that check does not reveal it." — from 20261227-current-tactics, 2026-12-29
+- A code block for people to copy had a comment line. Pasted into an interactive `zsh`, which does not accept comments by default, it printed `command not found: #` before the result that the guide describes. In a script file the same line is harmless, so a run from a file does not show it. Pasting the block did. [observation] — from 20261229-network-block-for-checks, 2027-01-02
+
+## 20261227-cross-source-incident — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- A scorer decides by words whether a report says that two names are one person. Testing and three review passes each found wordings of denial or doubt that still passed, and each correction covered mainly the forms just found. Nearly all of this was about reports that pass wrongly. Trying twelve fair sentences after the merge showed the other side: nine of them fail. Accepting them is queued as `20270102-more-ways-to-state-a-link`. [test: evaluation/__tests__/links.test.ts] — from 20261227-cross-source-incident, 2027-01-02
+  repeats: "Testing had just corrected two other forms, and only those." — from 20261227-read-only-and-injection-tests, 2026-12-29
+- A new incident made the claim "one search by actor shows what a person did" untrue. The requirements found it in the agent's prompt, left the prompt out of scope, and had the gap recorded. The review then found two more copies in documents, one of them in other words. The documents were corrected, and the prompt still makes the claim. Correcting it is queued as `20270102-two-names-in-the-prompt`. [test: tools/src/__tests__/neutral-prompts.test.ts] — from 20261227-cross-source-incident, 2027-01-02
+  repeats: "After it was corrected there, a document and the spec still made the same claim, one of them in other words, so a search for the sentence did not find it." — from 20261227-neutral-tools, 2026-12-29
+- A script that makes practice logs numbered the access keys in the order in which it created the sessions. The attack and the innocent look-alike were created last, so they had the two highest numbers, side by side, in a log sorted by time. The tests looked for words that give the answer away, and not for such a pattern. Reading the IDs in the order of time showed it. A test now covers it for this incident only. [test: evaluation/__tests__/wexcombe-incident.test.ts] — from 20261227-cross-source-incident, 2027-01-02
+
+## 20270101-okta-in-the-manual — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- The requirements called a conflict in a document unlikely, because no open item named it. A pull request that had been open for hours already changed the same line. It also publishes the results that the new text calls "not published yet", and its tests do not look for that sentence. Comparing the files of each open branch with `main` showed both, but only after the merge. Correcting the text and testing it is queued as `20270102-manual-and-published-runs`. [test: evaluation/__tests__/published-runs-docs.test.ts] — from 20270101-okta-in-the-manual, 2027-01-02
+  repeats: "A check on the branch alone cannot show what another item has added." — from 20261229-spec-text-for-list-sources, 2026-12-29
+- A test was written to read one table cell, because other parts of the page name the same words. The cell itself had one of the words twice, so the test passed when the statement was gone and only an explanation was left. Its failing cases removed both places at once and did not show it. The review did. The test now reads only the names marked as working today, and one case removes only that mark. [test: tools/src/__tests__/manual-docs.test.ts] — from 20270101-okta-in-the-manual, 2027-01-02
+  repeats: "A test that the manual lists a new tool looked only for the tool's name." — from 20261227-list-sources, 2026-12-29
+- An item corrected an untrue statement in one document and left the same statement in the other pages out of scope. Two of them are linked from the corrected document. The requirements listed most of these pages, and the review found more, but no item existed for them until the retrospective. Correcting them is queued as `20270102-okta-in-the-other-pages`. [test: tools/src/__tests__/guides.test.ts] — from 20270101-okta-in-the-manual, 2027-01-02
+  repeats: "A later item noticed it, left it as out of scope, and named it only in its own records, where no later item would look." — from 20261227-non-aws-incident, 2027-01-01

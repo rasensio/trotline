@@ -1,0 +1,11 @@
+id: required-link-beside-the-scores
+type: decision
+name: A required link fails a report beside the scores
+description: "From 20261227-cross-source-incident: A key can require that a report calls two names
+  one person. A missing link fails the report and changes no score, so no other result changes and
+  nothing makes up for it."
+confidence: 0.9
+source: .aidlc/state/20261227-cross-source-incident/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T01:39:18.010Z

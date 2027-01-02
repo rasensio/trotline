@@ -5,14 +5,14 @@ created_at: 2026-12-27
 author: Rodrigo Asensio
 source: agent
 promoted_to: null
-depends_on: [item-20261227-published-evaluation-runs]
+depends_on: [item-20261227-published-evaluation-runs, item-20270102-second-evaluation-runs]
 history:
   - { status: inbox, at: 2026-12-27 }
   - { status: backlog, at: 2026-12-28 }
 requirements: [EVL-007]
 milestone: stage-4
 run: autopilot
-priority: 5
+priority: 3
 ---
 # Add an optional review of the agent's reasoning
 

@@ -303,7 +303,38 @@ These event types have no link. That does not mean that they are harmless:
 - **Only the known kinds of secret are hidden,** as for every source: see
   [Hiding secrets](./ARCHITECTURE.md#hiding-secrets). A token in a format of Okta's own is not
   recognized. Look at an export before you share it.
-- **An Okta user is not matched to a user of another product.** Search by mail address to find both.
+- **An Okta user is not matched to a user of another product.** See the next section.
+
+## Find the same person in AWS
+
+Many companies let people sign in to AWS through Okta. CloudTrail then names the person by the session of
+a role, such as `arn:aws:sts::111122223333:assumed-role/platform-engineer/wx20417`. The last part is
+whatever the company lets Okta send as `RoleSessionName`. No tool knows that it belongs to an Okta user.
+
+- **One search is enough when that part is the mail address.** Search by `actor` with the whole Okta
+  sign-in name. When the answer has events from both `okta` and `cloudTrail`, you have both names.
+- **Otherwise a second search is needed.** The name in AWS can be an employee number or a short name, and
+  then the first search finds only the events in Okta:
+  1. In the Okta events, take the address (`sourceIP`) and the time at which the person opened the AWS
+     application (`user.authentication.sso`).
+  2. Search by that `sourceIP` in the minutes after it. The `actor` of the `cloudTrail` events is the
+     possible name in AWS.
+  3. Search by `actor` with the last part of that name, such as `wx20417`. This finds what the session did
+     from other addresses too.
+
+**Confirm that it is the same person** before you say so:
+
+- `get_original` on an AWS event shows when its session began, in
+  `userIdentity.sessionContext.attributes.creationDate`. It should be seconds after the person opened the
+  application, and nobody else should have opened it at that time.
+- Look at other days. When each session of that name began seconds after the same Okta user opened the
+  application, the two belong together.
+- A shared address alone is weak: everybody in an office can have the same one.
+
+**Similar names are no proof.** `i.tarrant` in AWS can be another person than `imogen.tarrant` in Okta, and
+two names with nothing in common can be one person.
+[An incident that crosses two sources](../evaluation/README.md#an-incident-that-crosses-two-sources) is an
+example to try this with.
 
 ## Design faults
 
