@@ -34,7 +34,7 @@ Both ran on `b541db6` under `sandbox-exec` with the network blocked, apart from 
 ## Checked by hand
 
 - **AC-11.** `9089bdc` (key, and a tick in `tasks.md`) is an ancestor of `3fe7e6c` (evidence and generator), which is an ancestor of `baaa4cb` (sample reports).
-- **AC-12.** `git log` of the key shows only `9089bdc`, so it did not change after the evidence existed. `code-complete.md` says so in the text for the pull request. The release plan does not exist yet; it has to copy that text and ask for a merge commit.
+- **AC-12.** `git log` of the key shows only `9089bdc`, so it did not change after the evidence existed. `code-complete.md` says so in the text for the pull request. Since then there is one change, `8416970`, a commit of its own. The release plan does not exist yet; it has to copy that text and ask for a merge commit.
 - **AC-25.** `git diff origin/main...HEAD` only adds files under `evidence/`, `evaluation/answer-keys/` and `evaluation/samples/`, all of the new incident, and nothing under `evaluation/reference-results/`. The scorer of `origin/main` and of this branch, before the fix, gave the same results for each other key with its sample reports. The fix only acts on keys that require a link.
 - **AC-26.** The same diff has nothing under `tools/`, `catalog/`, `workflow/` or `adapters/`.
 

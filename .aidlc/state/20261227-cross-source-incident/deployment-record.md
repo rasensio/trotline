@@ -37,7 +37,7 @@ Whatever runs this instance does these, not the review session.
 >
 > No tool joins the two names. `docs/ocsf-okta-mapping.md` explains which second search finds the person in AWS, and `evaluation/README.md` records the gap.
 >
-> **Changes to the answer key after the evidence existed:** none.
+> **Changes to the answer key after the evidence existed:** one. `8416970` adds two ways to state the link, "imogen.tarrant is wx20417" and "AWS session name of imogen.tarrant", because a report that used only these failed although it was right. No fact changed.
 >
 > **Before the merge, a person has to read the answer key** (`unattended-stops.md`, entry 5): `evaluation/answer-keys/wexcombe-incident.json`, with the story in `evidence/wexcombe-incident/README.md` beside it.
 >
