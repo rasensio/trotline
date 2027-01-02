@@ -118,3 +118,27 @@
 **Decided:** completed the phase, ran the transition to review, committed on this branch and stopped. The review was not started.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 15. Main was merged again before the review — merge-main-again
+
+**Source:** the launch prompt; `docs/adding-a-source.md`, step 6
+**Instruction:** "Do not push, open a pull request, merge or release."
+**Decided:** merged `main` at `de3dad6` into this branch, locally, as entry 9 did. Nothing was merged into `main`. Step 6 of the guide now has an entry for `SERVICES` in `catalog/load.ts`, step 9 names `workflow/README.md`, and the example's test and document have both forms of an event.
+**Type:** interpretation
+**Why:** `20270101-okta-events-in-catalog-lookup` was merged into `main` after testing. It lets `catalog_lookup` find an event with its service before it. The guide said that this does not work, and a test on `main` fails for a source without the new entry. To switch, revert the merge commit and `a7c88f9`; the guide is then wrong after the merge.
+
+## 16. A test of the Okta pack was corrected — okta-pack-test
+
+**Source:** `docs/adding-a-source.md`, step 9; `requirements.md`, AC-4 and "Out of scope"
+**Instruction:** "Making registration simpler, or changing shared tests so that fewer fail. `20270101-new-source-fails-tests` does that."
+**Decided:** one test in `tools/src/__tests__/okta-pack.test.ts` now looks only at the events of Okta in an answer, and the test of the guide runs it in its copy (`49f4d4b`).
+**Type:** interpretation
+**Why:** the test came with the merge of entry 15. It failed for every source that links a technique of the Okta pack, as the guide's own example does. The item that the instruction names is finished, so nobody else would correct it. The guide says that no test file has to change, and this keeps it true. What the test says about Okta is the same. To switch, revert `49f4d4b` and name the test in step 9.
+
+## 17. No blog post was written — release-blog-post
+
+**Source:** the launch prompt; `.aidlc/skills/aidlc-code-review.md`, step 1
+**Instruction:** "where the project writes them, the release's blog post files"
+**Decided:** no blog post. `deployment-record.md` says so under "Docs".
+**Type:** interpretation
+**Why:** this project has no blog post files, and no earlier release wrote one.

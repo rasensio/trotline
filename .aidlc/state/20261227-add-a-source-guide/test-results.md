@@ -77,3 +77,20 @@ The other criteria are named in the test files.
 - **The last fixes of the trial by agents** were not tried by another agent, as `trial-record.md` says.
 
 No system diagram was changed here: the template has a deployment phase.
+
+## After the merge of `main` in review
+
+`main` at `de3dad6` was merged, and the guide was changed to fit it (entries 15 and 16 in `unattended-stops.md`). Run again at `49f4d4b`, on macOS with Node.js 24:
+
+| Run | Result |
+|---|---|
+| `npm run build`, `npx tsc --noEmit` | Exit 0 |
+| `npm test`, in two halves at the same time | 124 files, 4,882 tests passed |
+| `npm audit` | 0 vulnerabilities |
+| The guide in a fresh clone, with the names `exampleWiki`: the edits of steps 2 to 9 that tests ask for, `npm run reference:update`, `npm test` in two halves | Exit 0. 125 files, 4,893 tests passed. In the stored answers, only the two files `list_sources/all.json` differ, by 4 lines each |
+| Step 6 in a fresh clone at `a7c88f9`: `npm run catalog:list` with `--event session.start` and with `--event "Example Wiki:session.start"` | Both name T1078.004 |
+| Step 8 there | 8 tests passed |
+
+- **The first full run in the clone failed,** at `a7c88f9`: one test in `okta-pack.test.ts` did not expect another source to link T1078.004. It is corrected, and the test of the guide now finds this fault: with the old test, it fails.
+- **A wrong service in the new line of the guide** makes three tests fail in the copy.
+- **Linux was not run again.** "Build and test" on the pull request does that.

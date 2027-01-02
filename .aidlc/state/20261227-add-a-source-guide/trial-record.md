@@ -91,4 +91,5 @@ The example is the files of round 3, with these changes:
 |---|---|---|
 | `docs/ocsf-acme-docs-mapping.md` | Two links became names of files | A test checks every link in the repository. These lead to the right place only from `docs/` |
 | `docs/ocsf-acme-docs-mapping.md`, `catalog/packs/acme-docs.json` | They say that the product is invented | Nobody should take it for a real one |
+| `tools/src/__tests__/acme-docs.test.ts`, `docs/ocsf-acme-docs-mapping.md` | Both forms of an event, `user.login` and `AcmeDocs:user.login` | `main` changed the lookup after the trial, and step 6 of the guide with it. No agent has tried the new step |
 | `README.md` | New | It says what the folder is. It is no part of a real source |

@@ -79,3 +79,7 @@ Entries 9 to 12 in `unattended-stops.md`: the merge of `main`, the shorter list 
 
 - **Linux, and Node.js 22.** The guide names both. Only macOS with Node.js 24 was tried.
 - **The last two fixes of the trial,** one sentence each, and the new row under "If something fails" were not tried by another agent.
+
+## Changed in review
+
+`main` at `de3dad6` was merged after testing, see entries 15 and 16 in `unattended-stops.md`. The guide then got a fifth line to add, for `SERVICES` in `catalog/load.ts`, and a fifth document in step 9, `workflow/README.md`. One test of the Okta pack was corrected.
