@@ -12,4 +12,4 @@ Tasks run in order, and each ends with a commit. T1 to T4 call no model. The sev
 - [x] T8: Read all reports and write for each run where the score and the report disagree (AC-13, AC-17)
 - [x] T9: Write the results chapter of `evaluation/README.md`: how the runs were made, cost, gate, hidden instructions and limits. Expect exactly 3, 3 and 1 counted runs in the test. Add the `open-question` entry when AC-18 asks for it (AC-10, AC-14, AC-16, AC-17, AC-18)
 - [x] T10: Correct the statements that are no longer true, each file read in full, with the tests that hold the old wording (AC-19)
-- [ ] T11: Compare the branch with `main` to show what did not change, and run the build and all tests without a network (AC-20, AC-21)
+- [x] T11: Compare the branch with `main` to show what did not change, and run the build and all tests without a network (AC-20, AC-21)

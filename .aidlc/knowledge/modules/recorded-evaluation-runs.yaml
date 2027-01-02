@@ -1,0 +1,12 @@
+id: recorded-evaluation-runs
+type: module
+name: Recorder of real evaluation runs
+description: evaluation/record-run.ts starts one paid run of the agent in a clean copy, and
+  evaluation/runs.ts turns the session's output into a report, a record and an outcome by a fixed
+  rule. --check shows what a session gets without calling a model. published-runs.test.ts scores the
+  stored reports again, so a change of the scorer or a key fails it on purpose.
+confidence: 0.9
+source: evaluation/record-run.ts
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T02:24:53.575Z
