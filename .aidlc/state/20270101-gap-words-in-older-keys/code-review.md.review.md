@@ -326,3 +326,88 @@ reviewer: aidlc-reviewer
 - **Issue:** No pack is installed, according to the brief, so no control applies and no `code-review.md.compliance.md` is needed.
 - **Suggestion:** None.
 - **Status:** open
+
+## F29: No findings — security, fifth pass [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** git diff main...HEAD (merge base 8e4dd19, HEAD 08c9c408), read again in full; commit af6f8787
+- **Issue:** Nothing to report. The change touches no trust boundary: no user input, path from outside, subprocess, query, secret, sign-in, permission or deserialization of outside data. Outside `.aidlc/` it changes the `keywords` of gaps in four answer keys, three test files and `evaluation/README.md`. The tests read fixed paths inside the repository. The pattern of the ending test, as widened by af6f8787, runs on the keys only and has no nested repetition. I read `gap-texts.json` again in full, with the Wexcombe texts: it holds the made-up names and key IDs of the incidents, documentation addresses (198.51.100.x, 203.0.113.x) and private addresses, and no secret. No package changed; the brief reports `npm audit` with 0 vulnerabilities at af6f8787.
+- **Suggestion:** None.
+- **Status:** open
+
+## F30: A few gap words still name no log, or stop at a preposition [minor] [open]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** evaluation/answer-keys/sample-incident.json, gaps `s3-data-events-partial` and `dns-content-gap`; demo-incident.json and northgate-incident.json, both gaps; wexcombe-incident.json, gaps `other-regions-and-iam`, `what-the-commands-did` and `aws-sign-in-step`
+- **Issue:** Unconfirmed: worked out by reading `has` (`evaluation/score.ts:27-29`) against the keys at HEAD, not by a run. Adding the sentences below to `NAMES_NO_GAP` and running `npm test -- evaluation/__tests__/gap-words.test.ts` settles it. The words of F24 are fixed. These are of the kinds that F12 and F19 listed, and the fixes went around them:
+  - **A lack of something else** (sample key, critical gap): "not enabled on all buckets", "not enabled on every bucket", "not enabled for all buckets", "enabled only on some buckets", "enabled on only some buckets", "enabled on a subset of buckets", "only some buckets are covered", "not all buckets are covered", "not every bucket is covered", "enabled on some buckets but not all". None names data events or object-level logging. "Versioning is not enabled on all buckets." and "Default encryption is enabled only on some buckets." each earn the critical gap. F12 listed "not all buckets have" for the same reason; the test has "Not all buckets have versioning", which goes around these.
+  - **No log named** (Wexcombe, critical gap): "covers only eu-west-1", "cover only eu-west-1", "contains only eu-west-1", "includes only eu-west-1", "holds only eu-west-1", "covers eu-west-1 only", and the same with backticks. "The attacker's activity covers only eu-west-1." earns 2 of 7 points. F19 listed "restricted to eu-west-1" and "covers one region", which now name the log or the export.
+  - **No subject:** "requests are not logged", "requests were not logged", "requests are not recorded", "requests are not captured" (sample, demo and Northgate, critical gap); "not the connections" (demo, Northgate); "not what they said" (Wexcombe). "DNS requests are not logged in this account." earns the critical gap on object access.
+  - **Stops at a preposition or "that":** "sign-in to aws is not in", "federation step is not in", "assumerolewithsaml is not in", "step from okta to aws is not in", "other regions would not be in", "iam calls would not be in" (Wexcombe); "data events only on", "data events only for", "data events are only on", "data events are only for" (sample, demo, Northgate); "not any data that" (sample). "The sign-in to AWS is not in doubt." is a claim that all is well, and earns `aws-sign-in-step`. "Short-term: turn on data events only for the buckets that need them." is advice, and earns the critical gap.
+
+  **Effect.** With the sample and Wexcombe keys I found no text that passes on these words alone: the sentences above give 3 of 6 and 3 of 7 points. With the demo key, "DNS requests are not logged in this account. These are lookups, not the connections of the attacker." earns 3 of 4, a score of 75, which passes, and 3 of 3 with the Northgate key. Both of those sentences do state a lack, of another log, so this is close to the limit that `requirements.md` (Risks) and F13 accept.
+
+  I rate it minor. What a real report can get is the first kind: a hardening section that says "versioning is not enabled on all buckets" earns 2 of 6 points with the sample key, which is 33 and no pass. None of the 82 careless texts passes with the keys of af6f8787 (brief, built `scoreOutput`). This is the fifth pass with a finding of this kind. The lists have 126 to 368 phrases for a gap, and each round of tightening has cost fair reports (11, then 9 of 30). Reading will keep finding such words as long as the lists are this long.
+- **Suggestion:** Either is sound; I would accept.
+  - **To accept:** mark it `accepted-risk`. The README already says that the test "checks examples of this, and not every word". The first sentence of the spec delta, "the words that earn a visibility gap state what the logs cannot show", reads as true of every word; "are written to state" would match what is checked.
+  - **To fix:** only the first two kinds, which have a plain remedy. Give the bucket phrases their log ("data events are not enabled on all buckets", "logging is enabled on only some buckets") and the region phrases theirs ("export covers only eu-west-1", "log contains only eu-west-1"). Add the sentences above to `NAMES_NO_GAP` with `code-review F30`. Measure the fair texts again: round 3 has "Logging is enabled on only some buckets" and round 2 has "CloudTrail data events cover a subset of buckets".
+- **Status:** open
+
+## F31: No findings — fixes of F24 and F26, criteria and trace of hunks, fifth pass [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** commits 3219528, d5107e8d, b7fc8248 and af6f8787; git diff main...HEAD, every hunk outside `.aidlc/state/`
+- **Issue:** What was checked, beyond F30.
+  - **F2 to F6, F11 to F13, F15, F19:** read again against the four keys of HEAD. The words these findings list are gone, longer or tied to their subject, also after af6f8787. Their sentences are in `NAMES_NO_GAP`, the README line of F13 is in place, and the knowledge entry says that a test checks how each word ends and the rest by examples.
+  - **F24:** each word it lists is longer.
+    - "flow logging was never" and "content logging was never" now end with "enabled", "turned on", "configured" or "set up".
+    - The words with "not being" end with "logged", "recorded", "captured", "saved" or "kept".
+    - "trail status for the full window remains" ends with "to be confirmed", "unconfirmed" or "unknown".
+    - "login in between isn't" ends with "in either", "recorded", "logged" or "shown".
+    - Four sentences cite `code-review F24`, and the pattern refuses "never", "being", "remain", "remains" and any word with "n't".
+  - **The tests of the fixes:** the brief's result supports them. With the keys of b7fc8248, 12 of 213 cases of `gap-words.test.ts` fail: 8 sentence cases and the ending rule for each of the 4 strict keys. With the keys of af6f8787 all pass. `npm test` exits 0 in three shards with 5,507 tests in 130 files, which is 5,491 plus the 16 new sentence cases. `npm run build` and `npx tsc --noEmit` exit 0 at af6f8787. After af6f8787 only `code-review.md.review.md` changed (`git diff --stat af6f8787 HEAD`).
+  - **Criteria:**
+    - AC-1 to AC-6 and AC-8: I read the test again in full. Each case calls the built scorer. `NAMED` has three or four sentences for each gap of the four strict keys.
+    - AC-9: in the four keys the diff changes only `keywords` lines of gaps, and the checksum test covers all four.
+    - AC-10: `git diff --stat main...HEAD` is empty for `larkfield-incident.json`, `score.ts`, `evidence/` and `evaluation/samples/`.
+  - **Trace:** every hunk of af6f8787 traces to F24 or F26. The others trace as F7, F14, F20 and F25 say. `tasks.md` still has no task for the Wexcombe key; "Added in review" in `requirements.md` carries it.
+  - **Figures in the records:** 0 of 66, 47 of 54 and 9 of 30 (2, 4, 3), for Wexcombe 0 of 16, 9 of 10 and 1 of 10, and "126 to 368" and "71 to 269", agree with the brief in `design.md`, `code-complete.md`, `test-results.md`, `deployment-record.md` and entry 17 of `unattended-stops.md`.
+  - **Listed, not counted:**
+    - Nothing makes a new key join `STRICT`. The test asks every key for a report in `NO_GAP`, and the README tells the author to add the key to `STRICT` too. A key that is left out is held only to AC-1, as Larkfield is, while the spec delta says "every answer key except that of Larkfield". One case that compares the keys outside `STRICT` with a list of one name would hold it.
+    - "whether logging", "whether the trail" and "whether cloudtrail" in `logging-stopped` are doubt tied to its subject, as F4 asked. "We checked whether logging stayed on, and it did." earns that gap, 1 of 6 points. This is the limit that F4 accepts.
+    - "no iam activity in the", "has no iam event" and "no consolelogin" in the Wexcombe key also fit a silent log taken for proof. This is the limit that F13 accepts.
+  - **Not checked:** `gap-words.json` against the keys word by word; the brief says one script writes both.
+- **Suggestion:** None.
+- **Status:** open
+
+## F32: No findings — project rules, fifth pass [info] [open]
+- **Lens:** project rules
+- **Severity:** info
+- **Section:** .aidlc/guidance/index.yaml and its layers secure-defaults, accessibility, api-conventions, lessons-digest and changing-or-removing-a-feature; .aidlc/decisions/decision-register.md; .aidlc/context/style-guide.md
+- **Issue:** Nothing beyond F33.
+  - There is no constitution file.
+  - The register has only ADR-0001, on the package `yaml`. af6f8787 adds no dependency, service or constraint, so no entry is due.
+  - The test code keeps 2-space indentation and camelCase, with constants in capitals as before.
+  - The lessons digest has no entries. Secure defaults, accessibility and API conventions have nothing to apply to.
+  - For the guidance on a corrected statement: af6f8787 changed the spec delta, the README, `design.md`, `code-complete.md`, `gap-words.json` and entry 17 of `unattended-stops.md` together with the keys. I found no copy of the old figures "119 to 308" or of "stops at a verb or its denial" in the records I read.
+  - Read against the code: the README section, its file list and "Adding a scenario"; `deployment-record.md`, "What is released" and "Known after the release"; both knowledge entries. They agree with the test and the keys, F33 apart.
+  - Two tables in `design.md`, "Files" and "The new test", still speak of three AWS keys, as F21 lists. Decision 5 gives the present state.
+  - As in the earlier passes, I have no search tool, and I did not read `evidence/*/README.md` or `demo/tour.mjs`.
+- **Suggestion:** None.
+- **Status:** open
+
+## F33: Three texts say that no gap word ends with a form of "do", and three words of the Wexcombe key end with "did" [minor] [open]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** .aidlc/state/20270101-gap-words-in-older-keys/requirements.md:94, spec delta; evaluation/README.md, "Writing gap words", "No gap word of these keys may end with"; design.md:59; evaluation/__tests__/gap-words.test.ts, "cannot be a word that ends at a denial or an auxiliary verb"
+- **Issue:** The spec delta says "A test checks that in those keys no such word ends with 'not', 'cannot', 'never', 'remains' or a form of 'be', 'have' or 'do'". The README and `design.md` say the same. The pattern of the test has "do" and "does" and not "did". "cannot say what they did", "cannot tell what they did" and "no basis to say what they did" are gap words of `what-the-commands-did`, and they end with "did". They are right as words: "did" is the full verb there and the phrase is closed. So the sentence is untrue of the keys, and it says more than the test checks. The pattern also refuses every word that ends with "n't", such as "can't", which the three texts do not say. The guidance `changing-or-removing-a-feature.md` asks that a corrected statement is true in every file that repeats it, and step 6 of the release plan folds the spec delta into `.aidlc/specs/evaluation.md`, where it stays. It is the remainder of F26, and it misleads nobody about a score.
+- **Suggestion:** Correct the text, not the keys. Name the endings as the test has them, in all three places: "not", "cannot", "never", "remain", "remains", a word with "n't", or "be", "been", "being", "is", "are", "was", "were", "has", "have", "had", "do" or "does". Or say it shorter: the endings listed in the test. No test can show it, because it is a text. As a `minor` finding it can also be `accepted-risk`, with that reason.
+- **Status:** open
+
+## F34: No findings — compliance, fifth pass [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** aidlc compliance list
+- **Issue:** No pack is installed, according to the brief, so no control applies and no `code-review.md.compliance.md` is needed.
+- **Suggestion:** None.
+- **Status:** open
