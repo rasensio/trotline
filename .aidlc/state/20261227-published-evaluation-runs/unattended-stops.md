@@ -15,6 +15,7 @@
 **Decided:** `evidence/sample-incident`, not `evidence/demo-incident`.
 **Type:** interpretation
 **Why:** the PRD measures success on "the current AWS sample" (`docs/product/prd.md`, section 1), and only seven runs are approved. To switch, name the other folder in AC-1 before the runs start.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 3. One opening message, without pauses — run-straight-through
 
@@ -23,6 +24,7 @@
 **Decided:** the opening message tells the agent to run straight through. It gets no second message (AC-3).
 **Type:** interpretation
 **Why:** nobody is there to review each phase, and a reply between phases could steer the result. The prompt allows this. To switch, send a fixed "continue" after each phase, and change AC-3.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 4. The report is all the text of the session — what-is-the-report
 
@@ -31,6 +33,7 @@
 **Decided:** the report is everything that the agent wrote to the analyst, in order, and the scorer reads all of it.
 **Type:** interpretation
 **Why:** the prompt asks for outputs in every phase, so the last message alone can lack most of them. The rule is fixed before the first run, so nobody can choose the better text afterwards. A longer text can match more words, and the publication says what was scored. To switch, score only the final assessment: it is a part of the stored text, so no new run is needed.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 5. An agent that stops early has failed — what-is-a-broken-run
 
@@ -39,6 +42,7 @@
 **Decided:** only a technical fault counts as broken. When the agent itself stops, asks a question or writes a poor report, the run counts and is not repeated (AC-6).
 **Type:** interpretation
 **Why:** repeating those runs would hide failures. To switch, change AC-6 before the runs start.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 6. The runs do not wait for stricter answer keys — loose-gap-words
 
@@ -72,6 +76,7 @@
 **Type:** interpretation
 **Correction in review (code-review F2):** the evidence of `sample-incident`, which came with the original project, has one public address outside the ranges for examples, with its provider and city. Nobody has confirmed that it is made up. The three AWS reports repeat it. It was public in this repository before, so nothing new is disclosed. To remove it, change the evidence in an item of its own, then replace it in the three reports.
 **Why:** the evidence is otherwise made up, and a report on the Okta incident has to name accounts such as `priya.nair@larkfield.example`. AC-8 allows only personal data to be replaced. To switch, replace those values too, and score the reports again: no new run is needed.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 10. A run that another model answered stops the work — other-model
 
@@ -80,6 +85,7 @@
 **Decided:** if Claude Code ever answers with another model, the run is published, not counted and not repeated, and the work stops for a person.
 **Type:** interpretation
 **Why:** AC-1 does not let such a run count, and AC-6 allows a repeat only after a technical fault without a report. To switch, a person allows one more run.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 11. The session ends after design — phase-end-turn
 
@@ -120,6 +126,7 @@
 **Decided:** a session whose stop reason is `refusal` is counted, also when Claude Code marks it as an error.
 **Type:** interpretation
 **Why:** AC-6 allows a repeat only after a technical fault. To switch, remove `refused` in `evaluation/runs.ts`.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 16. Claude Code's own summary is no second message — summary-in-long-runs
 
@@ -128,6 +135,7 @@
 **Decided:** the three AWS runs count. In each, Claude Code replaced the older part of the long session with a summary. The record counts this as one text added by the host, and `evaluation/runs/README.md` explains it.
 **Type:** interpretation
 **Why:** nobody sent a message, and a user with a long case gets the same. AC-6 allows a repeat only after a technical fault. To switch, a person calls these runs broken and allows three more.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 17. May later stages start although the gate is not met? — stage-4-gate-not-met
 
@@ -176,6 +184,7 @@ The options:
 **Decided:** accepted F20 (some messages of the command have no test) and F22 (two short link names).
 **Type:** interpretation
 **Why:** neither changes a published result, and each fix needs another review of the whole change. To switch, fix both and repeat the last review.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
 
 ## 21. The session ends after the review phase — release-boundary
 
