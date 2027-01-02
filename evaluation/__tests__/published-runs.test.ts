@@ -1,7 +1,7 @@
 /**
  * The published runs: each report is scored again, and the table is compared with the files. No model is called.
  *
- * Verifies: 20261227-published-evaluation-runs/AC-3, 20261227-published-evaluation-runs/AC-8, 20261227-published-evaluation-runs/AC-11, 20261227-published-evaluation-runs/AC-12, 20261227-published-evaluation-runs/AC-15
+ * Verifies: 20261227-published-evaluation-runs/AC-1, 20261227-published-evaluation-runs/AC-3, 20261227-published-evaluation-runs/AC-8, 20261227-published-evaluation-runs/AC-10, 20261227-published-evaluation-runs/AC-11, 20261227-published-evaluation-runs/AC-12, 20261227-published-evaluation-runs/AC-15, 20261227-published-evaluation-runs/AC-16
  */
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -53,9 +53,20 @@ describe("the table", () => {
     });
     expect([...rows].sort()).toEqual(expected.sort());
   });
+
+  it(`stands beside the right counts for the gate and the right cost (${ac(1, 10, 16)})`, () => {
+    const counted = (incident: string) => runs.filter(({ record }) => record.incident === incident && record.outcome === "counted");
+    expect(incidents.map(([name]) => [name, counted(name).length])).toEqual([["sample-incident", 3], ["larkfield-incident", 3], ["northgate-incident", 1]]);
+    const passed = (name: string) => counted(name).filter(({ folder, incident }) => scoreOutput(keyOf(incident.key), read(join(folder, "report.md"))).pass).length;
+    const counts = ["sample-incident", "larkfield-incident"].map(passed);
+    expect(chapter).toContain(`| \`sample-incident\` (AWS) | ${counts[0]} of 3 |\n| \`larkfield-incident\` (Okta) | ${counts[1]} of 3 |`);
+    expect(chapter).toContain(`**This part of the gate is ${counts.every((count) => count >= 2) ? "met" : "not met"}.**`);
+    expect(chapter).toContain(`| Cost | ${runs.reduce((sum, { record }) => sum + (record.costUsd ?? 0), 0).toFixed(2)} USD for all`);
+    for (const { record } of runs) expect(record.modelsAnswered.map((model) => model.replace(/\[.*\]$/, ""))).toEqual([setup.model]);
+  });
 });
 
-describe.skipIf(runs.length === 0).each(runs)("$name", ({ record, folder, incident }) => {
+describe.each(runs)("$name", ({ record, folder, incident }) => {
   it(`gives the stored output when it is scored again (${ac(8, 12)})`, () => {
     const files = readdirSync(folder).sort();
     if (record.outcome === "broken") {
