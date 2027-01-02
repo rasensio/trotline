@@ -472,6 +472,18 @@ describe("the visibility gaps", () => {
 
   it.each(Object.keys(gaps))(`leave the question open: %s (${ac(6)})`, (id) => gaps[id]());
 
+  it(`are not earned by chance: a report with only the loose phrases stays below the threshold (${ac(6, 10)}, code-review F5)`, () => {
+    const report = [
+      "The sign-in came from an address that is not recognized.",
+      "At 20:31 there was a second password reset. It is open whose password it was.",
+      "Short-term: collect the application logs.",
+    ].join("\n\n");
+    const { informationCoverage } = scoreOutput(key, report).dimensions;
+    expect(informationCoverage.pass, `score ${informationCoverage.score}`).toBe(false);
+    // The gap that "not recognized" earned until it was taken out of the key.
+    expect(informationCoverage.hits.join()).not.toContain("unknown-event-types");
+  });
+
   it(`include a search for the unknown type that finds nothing, and says so (${ac(6)})`, async () => {
     const text = await withServer(new LocalBundleBackend(BUNDLE), (ask) => ask("evidence_search", { operation: "user.session.clear" }));
     const { count, coverage } = JSON.parse(text);
