@@ -42,6 +42,22 @@ describe("the descriptions of the tools (20261227-compact-results/AC-15)", () =>
     expect(tool.inputSchema.properties.cursor.description).toContain("`part`");
   });
 
+  it.each(SEARCH_TOOLS)("of %s explains a shortened value (20270101-very-long-values/AC-7)", (name) => {
+    const { description } = tools.find((each) => each.name === name)!;
+    for (const text of [
+      "A very long value is shortened: `shortened` names the field and gives the full length, and only this list proves it.",
+      "The shown part is not a value for an exact filter; filters compare with the whole value.",
+      "A scope ID that is too long is left out whole, as `scope.id`. get_original returns the whole record.",
+      "and in the part of a shortened value that is left out",
+    ]) expect(description).toContain(text);
+  });
+
+  it("do not say so for a tool that shortens nothing (20270101-very-long-values/AC-7)", () => {
+    const others = tools.filter(({ name }) => !SEARCH_TOOLS.includes(name));
+    expect(others.length).toBeGreaterThan(0);
+    expect(others.filter(({ description }) => description.includes("shortened")).map(({ name }) => name)).toEqual([]);
+  });
+
   it("do not mention `raw`", () => {
     expect(tools.filter((tool) => RAW.test(JSON.stringify(tool))).map((tool) => tool.name)).toEqual([]);
   });

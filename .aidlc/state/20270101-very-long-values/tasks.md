@@ -7,5 +7,5 @@ Every task leaves the build and all tests passing. Run `npm ci` first if this wo
 - [x] T3: Add `long-values.test.ts`: one long value in each field of a record of every source and OCSF class, in each search tool, with the fields taken from the answers; all fields at once with a character that takes six; one such event among 40; no text in an event above the limit (AC-1, AC-2, AC-3)
 - [x] T4: Test every example of `secret-examples.ts` at positions across the cut, in the left-out part and in a left-out scope ID, with the counts in `hiddenSecrets` and the kinds in `secretsNotShown` (AC-8, AC-9)
 - [x] T5: Test that filters, order and groups use the whole value, that `get_original` returns the whole record, and that `evaluation/reference-results/` is unchanged (AC-12, AC-13, AC-14)
-- [ ] T6: Add `SHORTENED` to the descriptions of the five search tools and correct `NOT_SHOWN`; extend `compact-results-docs.test.ts` (AC-7)
+- [x] T6: Add `SHORTENED` to the descriptions of the five search tools and correct `NOT_SHOWN`; extend `compact-results-docs.test.ts` (AC-7)
 - [ ] T7: Describe the limit in `docs/ARCHITECTURE.md`, `docs/ocsf-aws-mapping.md` and `README.md` as the design says, and check it in `compact-results-docs.test.ts` (AC-10)
