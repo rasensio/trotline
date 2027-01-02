@@ -195,3 +195,11 @@
 **Decided:** left the primary checkout alone, because it has uncommitted changes, and went on.
 **Type:** default
 **Why:** the rule says that this is information, not a stop. After a fetch, local `main` has every commit of `origin/main`. This branch does not: `origin/main` has 231 commits more, and the release plan brings the branch up to date before the pull request.
+
+## 25. The session ends at the release boundary again — release-boundary
+
+**Source:** `.aidlc/resources/rules/unattended.md`, The release boundary
+**Instruction:** "At its end, write the deployment record's release plan and end the session."
+**Decided:** updated the release plan for amendment 1, completed the review and ended the session. No push, pull request, merge or release. No blog post was written, because this project does not write them.
+**Type:** default
+**Why:** whatever runs the agent owns the release.

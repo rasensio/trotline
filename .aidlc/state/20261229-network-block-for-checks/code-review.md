@@ -1,30 +1,31 @@
 # Code review: a tested way to run the checks without a network
 
-**Result:** the change is ready for a pull request. The review found nothing critical or major, and five minor points. All five are fixed. **One question to a person is open and holds the merge:** question 1 in `requirements-questions.md`, whether the block should also stop name lookups.
+**Result:** the change is ready for a pull request. Nothing critical or major was found in three passes. Of eight minor points, seven are fixed and one is accepted. No question to a person is open: Rodrigo answered question 1, and amendment 1 builds the answer, so the block now also stops name lookups.
 
-- **Reviewed:** `git diff main...e17497b`, the whole change, records included. The last pass confirmed the fixes of F1 to F4 and found F8. After it, only records of this instance changed, among them the three sentences of F8, so no reviewer has read that fix.
-- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`, two passes. It reads and does not run the tests. The checks below were run for it.
+- **Reviewed:** `git diff main...ff439d1`, the whole change, records included. This was the third pass, and the first after amendment 1. It confirmed the earlier fixes and found F13 to F15.
+- **Not read by a reviewer:** the fixes of F14 and F15 (`ed36f4d`). They change four sentences in the records of this instance. `AGENTS.md` is as the reviewer read it.
+- **Reviewer:** `aidlc-reviewer` in a fresh context each time, on `claude-fable-5-2`. It reads and does not run the tests. The checks below were run for it.
 
-## What the review changed
+## What the last pass changed
 
-- **`AGENTS.md` says what the rules do not stop** (F1). They refuse direct connections only. A trial through a small forwarder on this computer reached `1.1.1.1` although the first line would say `EPERM`. AC-5 now asks for this limit too (`unattended-stops.md`, entry 15). The rules are the same.
-- **`AGENTS.md` explains the message of a shell that is already in a sandbox** (F2), which an agent can meet.
-- **The code block was run as written in two more ways** (F3): in `bash`, and pasted into an interactive `zsh`.
-- **The release plan opens the pull request before the open question is answered** (F4), and only the merge waits.
+- **The release plan says when to stop** (F14). After the merge with `main`, the code block runs once more. If a test fails under the rules, no pull request is opened.
+- **Two records point to the right trial of a local proxy** (F15): the one under the three rules, in `test-results.md`.
+- **One wording stays** (F13). `AGENTS.md` says that looking up a name fails, but `localhost` is still found. Nothing gets out because of it.
 
-## Checks on the final code
+## Checks
 
-Run on `2d24289`, on macOS 27.2.1 with Node 24.15.0. Only records of this instance changed after it.
+Run on `ff439d1`, on macOS 27.2.1 with Node 24.15.0. Only records of this instance changed after it.
 
 | Check | Result |
 |---|---|
-| The code block of `AGENTS.md` in `bash`, with `npm run build` and `npm test` | exit 0; `EPERM` first, then 114 files and 4,027 tests pass |
-| The same, pasted into an interactive `zsh` | the same |
+| The code block of `AGENTS.md` in a file run by `zsh`, with `npm run build` and `npm test` | exit 0; `EPERM` first, then 114 files and 4,027 tests pass |
 | The block with rules known to be open | `CONNECTED`, exit 1, checks did not start |
-| The block inside another sandbox | exit 71, checks did not start |
+| `dns.lookup("example.org")` | `ENOTFOUND` under the rules, an address without them |
 | `npx tsc --noEmit` | exit 0 |
 | `npm audit` | 0 vulnerabilities |
 
+- **Run on `e9143a2` only,** with the same `AGENTS.md`: the block in `bash`, pasted into an interactive `zsh`, and inside another sandbox (`test-results.md`).
+- **Not run with the newest `main`.** `origin/main` has 231 commits that this branch does not have. A trial merge found no conflict. The release plan merges them and runs the block again.
 - **Linux with Node 22 was not run.** "Build and test" on the pull request does it.
 - **No test receipt exists,** because `verify.command` is not set. The project has no lint or docs check.
 
@@ -32,10 +33,10 @@ Run on `2d24289`, on macOS 27.2.1 with Node 24.15.0. Only records of this instan
 
 | Lens | Critical | Major | Minor | Info |
 |---|---|---|---|---|
-| Security | 0 | 0 | 1 resolved | 1 |
-| Adversarial | 0 | 0 | 4 resolved | 2 |
-| Project rules | 0 | 0 | 0 | 2 |
-| Compliance | 0 | 0 | 0 | 1 (No pack installed) |
+| Security | 0 | 0 | 1 resolved | 2 |
+| Adversarial | 0 | 0 | 6 resolved, 1 accepted-risk | 3 |
+| Project rules | 0 | 0 | 0 | 3 |
+| Compliance | 0 | 0 | 0 | 2 (No pack installed) |
 
 ## Findings
 
@@ -52,3 +53,10 @@ Run on `2d24289`, on macOS 27.2.1 with Node 24.15.0. Only records of this instan
 | F9 | No findings — adversarial, second pass | adversarial | info | info |
 | F10 | No findings — project rules, second pass | project rules | info | info |
 | F11 | No findings — compliance | compliance | info | info |
+| F12 | No findings — security, after amendment 1 | security | info | info |
+| F13 | "Looking up a name fails" is wider than the recorded results: `localhost` is still found | adversarial | minor | accepted-risk |
+| F14 | The release plan's new step 2 does not say what follows when the run fails | adversarial | minor | resolved (ed36f4d) |
+| F15 | Two records still point to a four-rule trial that `test-results.md` no longer holds | adversarial | minor | resolved (ed36f4d) |
+| F16 | No findings — adversarial, after amendment 1 | adversarial | info | info |
+| F17 | No findings — project rules, after amendment 1 | project rules | info | info |
+| F18 | No findings — compliance, after amendment 1 | compliance | info | info |

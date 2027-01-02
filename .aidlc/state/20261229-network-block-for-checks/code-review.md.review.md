@@ -99,29 +99,29 @@ reviewer: aidlc-reviewer
 - **Suggestion:** None.
 - **Status:** open
 
-## F13: "Looking up a name fails" is wider than the recorded results: `localhost` is still found [minor] [open]
+## F13: "Looking up a name fails" is wider than the recorded results: `localhost` is still found [minor] [accepted-risk]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** AGENTS.md:59; .aidlc/state/20261229-network-block-for-checks/requirements.md, AC-8 and AC-9; .aidlc/knowledge/decisions/network-block-check-first.yaml (description)
 - **Issue:** `AGENTS.md` says "Looking up a name fails too, so a test that only looks up a name fails", with no exception. `test-results.md` and `design.md` both record that `dns.lookup("localhost")` gives `::1` under the three rules, and that a connection to a server on this computer by the name `localhost` works. So the sentence is not true for `localhost`, and by the same path probably not for any name the computer's own hosts file holds; only the `localhost` case is in a record. The fault is one of wording only: nothing gets out, because a connection to any address other than this computer is still refused. A reader could take it to mean that a test which uses `localhost` fails under the block, which the 4,027 passing tests contradict.
 - **Suggestion:** Say which names fail, for example: "Looking up a name other than `localhost` fails too, so a test that only looks up such a name fails." Correct the knowledge entry in the same commit. Docs-only: no test can show it. Or mark it `accepted-risk`, because the wider statement errs on the strict side and the exception is in `test-results.md`.
-- **Status:** open
+- **Status:** accepted-risk — the sentence errs on the strict side: `localhost` stays on this computer, nothing gets out because of it, and `test-results.md` records the exception
 
-## F14: The release plan's new step 2 does not say what follows when the run fails [minor] [open]
+## F14: The release plan's new step 2 does not say what follows when the run fails [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-network-block-for-checks/deployment-record.md, "Steps, in order", steps 1 to 3
 - **Issue:** Step 2, added in ff439d1, runs the code block again on macOS after the merge with `main`, and says: "A test that looks up a name or uses a local socket file would fail." It does not say what whoever runs the plan does then. Step 3 opens the pull request without a condition, and step 4 waits only for "Build and test" on Linux, which does not run the block. Read literally, a failure in step 2 stops nothing, and the checklist row "`EPERM`, then the build and 4,027 tests in 114 files pass … on `e9143a2`" would go out with the pull request although it no longer holds for the merged code. The premise of the step is right: `origin/main` has 231 commits the branch lacks (brief), so the tests of `main` have not run under three rules. The rest of step 1 is confirmed: one of those commits, e63d90b, changes `AGENTS.md`, in "Build and test" only, and the trial merge in the brief found no conflict.
 - **Suggestion:** Give step 2 its two outcomes, for example: "It must print `EPERM` and exit 0. If a test fails under the rules, stop before the pull request and report the test; do not merge." Also say that the counts in the checklist are those of `e9143a2`, before the merge. Docs-only: no test can show it.
-- **Status:** open
+- **Status:** resolved (ed36f4d) — records only, so no test can show it
 
-## F15: Two records still point to a four-rule trial that `test-results.md` no longer holds [minor] [open]
+## F15: Two records still point to a four-rule trial that `test-results.md` no longer holds [minor] [resolved]
 - **Lens:** adversarial
 - **Severity:** minor
 - **Section:** .aidlc/state/20261229-network-block-for-checks/code-complete.md, "Checks", the sentence after the probe table; design.md, "How AC-6 to AC-9 are checked", AC-9
 - **Issue:** `code-complete.md` says: "That a local program can pass traffic on was tried in review, with four rules (`test-results.md`). The rule it depends on is the same, so it was not tried again." `design.md` says the same for AC-9. Testing (b55f1c3) then rewrote `test-results.md`: the four-rule trial is gone from it, into the git history, and the file now has a trial through a forwarder under the three rules, with a reply from the far side. So the pointer leads to a different run from the one the sentence describes, and "it was not tried again" is no longer true of the records as a whole. The new result is the stronger one, and `AGENTS.md`, the criteria and the `ac-coverage` line for AC-9 are right. `removing-a-feature.md` asks, when a statement is corrected, for every other file that repeats it. The other places that still describe four rules are covered: `requirements.md` by the last sentence of amendment 1, and the roadmap item as the source that design decision 5 says it departs from.
 - **Suggestion:** In both files, say that the trial was repeated in testing under the three rules and is in `test-results.md`. Records only: no test can show it. Or mark it `accepted-risk`, since nothing that ships or that a criterion asks for depends on it.
-- **Status:** open
+- **Status:** resolved (ed36f4d) — records only, so no test can show it
 
 ## F16: No findings — adversarial, re-review after amendment 1 of criteria, fixes and hunk tracing [info] [open]
 - **Lens:** adversarial
