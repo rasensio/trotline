@@ -78,19 +78,28 @@ The other criteria are named in the test files.
 
 No system diagram was changed here: the template has a deployment phase.
 
-## After the merge of `main` in review
+## After the merge of `main` and the review
 
-`main` at `de3dad6` was merged, and the guide was changed to fit it (entries 15 and 16 in `unattended-stops.md`). Run again at `49f4d4b`, on macOS with Node.js 24:
+`main` at `de3dad6` was merged in the review phase, and the guide was changed to fit it (entries 15 and 16 in `unattended-stops.md`). Run again at `91cd741`, which has the fixes of the first review pass. `npm test` ran in three parts at the same time.
 
 | Run | Result |
 |---|---|
-| `npm run build`, `npx tsc --noEmit` | Exit 0 |
-| `npm test`, in two halves at the same time | 124 files, 4,882 tests passed |
+| `npm run build`, macOS, Node.js 24 | Exit 0 |
+| `npm test`, macOS, Node.js 24 | 124 files, 4,885 tests passed |
+| `npm run build` and `npm test`, Linux (`node:22` image, Node.js 22.24.0), fresh clone | 124 files, 4,874 passed, 11 skipped, as on `main` |
 | `npm audit` | 0 vulnerabilities |
-| The guide in a fresh clone, with the names `exampleWiki`: the edits of steps 2 to 9 that tests ask for, `npm run reference:update`, `npm test` in two halves | Exit 0. 125 files, 4,893 tests passed. In the stored answers, only the two files `list_sources/all.json` differ, by 4 lines each |
-| Step 6 in a fresh clone at `a7c88f9`: `npm run catalog:list` with `--event session.start` and with `--event "Example Wiki:session.start"` | Both name T1078.004 |
-| Step 8 there | 8 tests passed |
 
-- **The first full run in the clone failed,** at `a7c88f9`: one test in `okta-pack.test.ts` did not expect another source to link T1078.004. It is corrected, and the test of the guide now finds this fault: with the old test, it fails.
+**The commands of the guide (AC-3)** ran again on macOS. `git clone` used the address in the guide, without a sign-in, and gave `main`. The commit of the branch was then fetched from this computer, because the branch is not on GitHub yet. A script did the edits that tests ask for, with the names `exampleWiki`.
+
+| Step | Command | Result |
+|---|---|---|
+| Before you start | `git clone`, `npm install`, `npm run build` | Exit 0 |
+| 2 | `node -e …` | Line 6 is `NOT VALID`, as intended, and the others are `valid` |
+| 3, 5 | `npm run build`, `SEC_BUNDLE=… npm start` | Exit 0, and the server prints `ready` |
+| 6 | `npm run catalog:list` alone, with `--id T1485`, with `--event session.start` and with `--event "Example Wiki:session.start"` | Exit 0. Both events give T1078.004 |
+| 8 | `npm test -- tools/src/__tests__/example-wiki.test.ts` | 7 tests passed |
+| 9 | `npm run reference:update`, `npm run build`, `npm test` | Exit 0. 125 files, 4,895 tests passed. Only the two files `list_sources/all.json` differ, by 4 lines each |
+
+- **The first full run after the merge failed in the clone,** at `a7c88f9`: one test in `okta-pack.test.ts` did not expect another source to link T1078.004. It is corrected, and the test of the guide now finds this fault: with the old test, it fails.
 - **A wrong service in the new line of the guide** makes three tests fail in the copy.
-- **Linux was not run again.** "Build and test" on the pull request does that.
+- **Two sources with an event of the same name:** with the earlier check, which wanted only one technique, the test of the example fails.

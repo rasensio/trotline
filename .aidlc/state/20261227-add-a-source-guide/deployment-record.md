@@ -46,8 +46,8 @@ There is nothing else to monitor.
 
 | Check | State when this plan was written |
 |---|---|
-| Build and tests, macOS | pass, 4,882 tests, `test-results.md`; see `code-review.md` for the final code |
-| Linux, Node.js 22 | passed at `c61248a`, before the last merge of `main`; "Build and test" on the pull request runs it again |
+| Build and tests, macOS | pass, 4,885 tests, `test-results.md`; see `code-review.md` for the final code |
+| Linux, Node.js 22 | pass in a container at `91cd741`; "Build and test" on the pull request runs it again |
 | Dependencies | unchanged and pinned by `package-lock.json`; `npm audit` reports 0 vulnerabilities |
 | Code review, security included | see `code-review.md` |
 | Trial by a person | not done; the pull request waits for it |
