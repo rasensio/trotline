@@ -1,17 +1,17 @@
 {
   "version": 1,
   "base": "0d43caac26b66f3d6dba009729cebbdbf4f95f89",
-  "commit": "9817bd013539b709092cc80f9c5654096a7a1fbe",
+  "commit": "4cc6b4ca8c904d7b2d42da022a7e60c763835fd1",
   "reviewer": {
     "agent": "aidlc-reviewer",
     "harness": "claude-code",
     "model": "claude-fable-5-2",
     "model_source": "flag"
   },
-  "reviewed_at": "2027-01-01T19:19:30.703Z",
+  "reviewed_at": "2027-01-02T01:36:48.207Z",
   "cli_version": "2.118.0",
-  "findings_sha256": "824f61ca851169c6b4c7e621534006f27eb1eb4410632c0a0acac6a15406fdf6",
-  "summary_sha256": "405e3175b6d379cd29897f4629266063d103ef9b0814276468bf542ea2a01b24",
+  "findings_sha256": "58f3ba9c750a0d679138bc5dfc710ff08cedb1a99ecb5d572779383c0c7bdce6",
+  "summary_sha256": "e27b648360ad62932ff2dac822663a6a3b8a85b282dc3eba4355133bec85cbbc",
   "findings": [
     {
       "id": "F1",
@@ -85,6 +85,55 @@
     },
     {
       "id": "F11",
+      "severity": "info",
+      "lens": "compliance",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F12",
+      "severity": "info",
+      "lens": "security",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F13",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "accepted-risk",
+      "resolved_by": null
+    },
+    {
+      "id": "F14",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "ed36f4d30cedcd444298083e28d93abb51bd3d38"
+    },
+    {
+      "id": "F15",
+      "severity": "minor",
+      "lens": "adversarial",
+      "status": "resolved",
+      "resolved_by": "ed36f4d30cedcd444298083e28d93abb51bd3d38"
+    },
+    {
+      "id": "F16",
+      "severity": "info",
+      "lens": "adversarial",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F17",
+      "severity": "info",
+      "lens": "project rules",
+      "status": "open",
+      "resolved_by": null
+    },
+    {
+      "id": "F18",
       "severity": "info",
       "lens": "compliance",
       "status": "open",
