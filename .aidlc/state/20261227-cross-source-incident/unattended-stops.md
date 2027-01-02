@@ -133,3 +133,19 @@ The code review left two points for this person (code-review F4). **Missing word
 **Decided:** "same user agent", "more than one person", guesses and more denials no longer state a link. This is in `evaluation/links.ts`, and the key keeps its link words. One push moved by 39 seconds to fit the key, and the access keys no longer show the order of the generator.
 **Type:** interpretation
 **Why:** the reviewer offered a change to the key as the other way. Leaving the key alone keeps the proof that the answers came first. To switch, take "same user" and "same identity" out of the key in a commit of its own, and list that change in the text for the pull request.
+
+## 17. Some hedged wordings still pass or fail wrongly — word-list-limit
+
+**Source:** `.aidlc/skills/aidlc-code-review.md`, step 4; code-review F20
+**Instruction:** "A `minor` finding may instead be `accepted-risk`, with one line saying why."
+**Decided:** accepted. "We believe that A and B are the same person" counts as stated, and "are the same person, but it is unclear whether data was read" counts as missing.
+**Type:** interpretation
+**Why:** three rounds of fixes covered the common wordings, and a list of words never covers all. The README says to read the report in both cases. To switch, add "believe" and "think" to `DENIALS`, and "whether" and "if" to `NO_QUESTION`, in `evaluation/links.ts`.
+
+## 18. The session ends after the review phase — release-boundary
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, "The release boundary"
+**Instruction:** "Do not push, open a pull request, merge or release"
+**Decided:** completed the review with the release plan written, committed and stopped.
+**Type:** default
+**Why:** this is the planned end of the run. Autopilot owns the pull request and the merge, which waits for entry 5.

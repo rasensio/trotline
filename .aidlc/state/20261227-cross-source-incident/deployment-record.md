@@ -49,7 +49,7 @@ Whatever runs this instance does these, not the review session.
 - **No agent was run on it.** That is the item `20261227-published-evaluation-runs`.
 - **No real connection of Okta to AWS was compared with the evidence.** It follows public documentation.
 - **The most direct way to say the link can fail.** The key has "`wx20417` is `imogen.tarrant`", but not "`imogen.tarrant` is `wx20417`" (code-review F4). The person who reads the key decides whether to add it.
-- **The scorer matches words, not reasoning.** A fair report can state the link in words that the key does not have, and then fails. A report can also deny or doubt the link in words that the scorer does not know, and then passes. `evaluation/README.md` tells people to read the report in both cases.
+- **The scorer matches words, not reasoning.** A fair report can state the link in words that the key does not have, and then fails. A report can also deny or doubt the link in words that the scorer does not know, and then passes. Examples (code-review F20): "We believe that" and "the same person (most likely)" pass, and "are the same person, but it is unclear whether data was read" fails. `evaluation/README.md` tells people to read the report in both cases.
 - **The agent's prompt still says that one search by `actor` covers sign-ins and API calls.** That is true only when both logs use the same name. The prompt was not to change here.
 
 ## Rollback
