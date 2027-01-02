@@ -41,16 +41,15 @@ describe("the AWS access guides", () => {
   });
 });
 
-describe("guides", () => {
-  /** The "Today" section and the introduction. The other sections describe plans. */
-  function architectureToday(): string {
-    const page = read("docs/product/architecture.html");
-    const [start, end] = [page.indexOf("<h1>"), page.indexOf('<section class="band" id="target"')];
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    return page.slice(start, end);
-  }
+/** The "Today" section of architecture.html and the introduction. The other sections describe plans. */
+function architectureToday(page: string): string {
+  const [start, end] = [page.indexOf("<h1>"), page.indexOf('<section class="band" id="target"')];
+  expect(start).toBeGreaterThan(-1);
+  expect(end).toBeGreaterThan(start);
+  return page.slice(start, end);
+}
 
+describe("guides", () => {
   const GUIDES: { file: string; text?: () => string }[] = [
     { file: "README.md" },
     { file: "docs/ARCHITECTURE.md" },
@@ -60,7 +59,7 @@ describe("guides", () => {
     { file: "workflow/README.md" },
     { file: "workflow/system-prompt.md" },
     { file: "docs/product/manual.html" },
-    { file: "docs/product/architecture.html", text: architectureToday },
+    { file: "docs/product/architecture.html", text: () => architectureToday(read("docs/product/architecture.html")) },
     { file: "tools/src/tools.ts" },
     { file: "tools/src/types.ts" },
     { file: "package.json", text: () => JSON.parse(read("package.json")).description },
@@ -101,6 +100,60 @@ describe("guides", () => {
       expect(safety).toContain("model provider");
     },
   );
+});
+
+describe("the places that people see first (20270102-okta-in-the-other-pages/AC-9)", () => {
+  /** Sources outside AWS, as the first pages name them. Another product can be added here. */
+  const OUTSIDE_AWS = ["Okta System Log"];
+
+  /** How to take each place out of its file, and how to name a source elsewhere in that file. */
+  const FIRST_PLACES: { place: string; file: string; part: (content: string) => string; addElsewhere: (content: string, name: string) => string }[] = [
+    {
+      place: "the introduction of README.md",
+      file: "README.md",
+      part: (content) => content.slice(0, Math.max(0, content.search(/^## /m))),
+      addElsewhere: (content, name) => `${content}\n${name}\n`,
+    },
+    {
+      place: "the description in package.json",
+      file: "package.json",
+      part: (content) => JSON.parse(content).description ?? "",
+      addElsewhere: (content, name) => JSON.stringify({ ...JSON.parse(content), keywords: [name] }),
+    },
+    {
+      place: 'the "Today" part of architecture.html',
+      file: "docs/product/architecture.html",
+      part: architectureToday,
+      addElsewhere: (content, name) => `${content}\n<p>${name}</p>\n`,
+    },
+  ];
+
+  /** What is wrong with the place. Empty when nothing is. It cannot tell whether the sentence around the name is true. */
+  function missing(place: string, text: string): string[] {
+    const line = oneLine(text);
+    return OUTSIDE_AWS.some((name) => line.includes(name)) ? [] : [`${place} names no source outside AWS`];
+  }
+
+  it.each(FIRST_PLACES)("$place names a source outside AWS", ({ place, file, part }) => {
+    expect(missing(place, part(read(file)))).toEqual([]);
+  });
+
+  it.each(FIRST_PLACES)("$place is reported without the name, also when the file has it elsewhere", ({ place, file, part, addElsewhere }) => {
+    const content = read(file);
+    const text = part(content);
+    // The name can be split over two lines.
+    const without = OUTSIDE_AWS.reduce((rest, name) => rest.replace(new RegExp(name.replaceAll(" ", "\\s+"), "g"), ""), text);
+    const changed = addElsewhere(content.replace(text, () => without), OUTSIDE_AWS[0]);
+    // Guards against passing because the name was not taken out, or not added.
+    expect(without).not.toBe(text);
+    expect(part(changed)).toBe(without);
+    expect(changed.includes(OUTSIDE_AWS[0])).toBe(true);
+    expect(missing(place, part(changed))).toEqual([`${place} names no source outside AWS`]);
+  });
+
+  it("an empty place is reported", () => {
+    expect(missing("the place", "")).toEqual(["the place names no source outside AWS"]);
+  });
 });
 
 describe("flow logs in the guides", () => {
