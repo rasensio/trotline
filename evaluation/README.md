@@ -130,6 +130,7 @@ evaluation/
   __tests__/runs.test.ts   # how a session becomes a report and a record
   __tests__/record-run.test.ts   # makes runs with a stand-in for Claude Code
   __tests__/published-runs.test.ts   # scores the published reports again, and compares the table
+  __tests__/published-runs-docs.test.ts   # compares what the pages say about the runs with the reports and scores
   __tests__/reference-results.test.ts   # compares today's answers with the stored ones
   __tests__/before-bundle-manifest.test.ts # compares today's answers with those from before
   __tests__/before-neutral-names.test.ts   # compares today's answers with those from before

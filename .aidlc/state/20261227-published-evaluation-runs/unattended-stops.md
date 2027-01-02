@@ -157,3 +157,11 @@ The options:
 **Decided:** completed the implementation phase, committed, and ended the session. The questions in entries 6 and 17 stay open.
 **Type:** default
 **Why:** the prompt names one phase, and autopilot starts the next one.
+
+## 19. The session ends after testing — phase-end-turn
+
+**Source:** the launch prompt; `.aidlc/resources/rules/unattended.md`, `phase-end-turn`
+**Instruction:** "Complete the testing phase only, commit on this branch, and stop."
+**Decided:** completed the testing phase, moved the instance to review, committed, and ended the session. The questions in entries 6 and 17 stay open.
+**Type:** default
+**Why:** the prompt names one phase, and autopilot starts the next one.
