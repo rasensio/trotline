@@ -1,0 +1,12 @@
+id: first-pages-name-a-source-outside-aws
+type: decision
+name: The first pages name a source outside AWS as an example
+description: The introduction of README.md, the description in package.json and the Today part of
+  architecture.html say 'such as AWS logs and the Okta System Log', not a full list, so a new source
+  does not make them outdated. guides.test.ts is to check each place alone, because a mention
+  elsewhere in the file proves nothing.
+confidence: 0.9
+source: .aidlc/state/20270102-okta-in-the-other-pages/design.md
+author: Rodrigo Asensio
+tags: []
+lastVerified: 2027-01-02T14:52:20.607Z

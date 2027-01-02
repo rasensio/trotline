@@ -50,3 +50,11 @@
 **Decided:** ended the session after the requirements phase.
 **Type:** default
 **Why:** the launch prompt asks for the requirements phase only. Autopilot starts a new agent for the design.
+
+## 7. The design phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the design phase.
+**Type:** default
+**Why:** the launch prompt asks for the design phase only. Autopilot starts a new agent for the implementation.
