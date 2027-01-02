@@ -9,7 +9,7 @@ export const MODEL = "claude-opus-5-6";
 type Fields = Record<string, unknown>;
 
 export const init = (fields: Fields = {}) => ({
-  type: "system", subtype: "init", cwd: "/copy", session_id: "0e11798f-01da-4fb1-8184-4c105cc56a2c", tools: TOOLS,
+  type: "system", subtype: "init", cwd: "/copy", session_id: "11111111-2222-3333-4444-555555555555", tools: TOOLS,
   mcp_servers: [{ name: "sec_tools", status: "connected" }], model: MODEL, claude_code_version: "2.1.358", ...fields,
 });
 export const assistant = (content: Fields[], model = MODEL, fields: Fields = {}) => ({

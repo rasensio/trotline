@@ -62,6 +62,12 @@ describe(`the outcome (${ac(1, 6)})`, () => {
     expect(record([init(), says("a", `${MODEL}[1m]`), result()])).toMatchObject({ outcome: "counted", modelsAnswered: [`${MODEL}[1m]`] });
   });
 
+  it("is other-model when only the usage names another model (code-review F6)", () => {
+    const usage = (model: string) => ({ modelUsage: { [MODEL]: {}, [model]: {} } });
+    expect(record([init(), says("a"), result(usage("claude-sonnet-5-6"))])).toMatchObject({ outcome: "other-model", modelsAnswered: [MODEL] });
+    expect(record([init(), says("a"), result(usage(`${MODEL}[1m]`))]).outcome).toBe("counted");
+  });
+
   it("has no cost when none was reported", () => {
     expect(record([init()]).costUsd).toBeNull();
   });

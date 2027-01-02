@@ -52,6 +52,9 @@ Whatever runs this instance does these, not the review session.
 - **The results hold for one model and one version of the prompt.** A change to either needs new runs. Seven runs cost about 20 USD at list price.
 - **A change to the scorer or to an answer key makes a test fail on purpose,** until the stored reports are scored again and the page is corrected.
 - **No person has checked what the AI reader wrote about the reports.** The page says so, and quotes the reports.
+- **The examples in the agent's prompt use values of the AWS incident** (code-review F4). The page lists them. They have to change before new runs, and `.aidlc/roadmap/inbox/20270101-practice-answers-in-the-prompt.md` proposes it.
+- **The answer key of the AWS incident names another access key than the logs** (code-review F7). The page says so, and the key was not changed.
+- **Nobody has confirmed that one public address in the AWS evidence is made up** (code-review F2). It was in the repository before, and the three AWS reports repeat it.
 - **The words for gaps in the AWS keys are loose.** The page names each gap that earned points without being named.
 
 ## Rollback
@@ -79,7 +82,7 @@ There is nothing else to monitor: the server runs only on the computer of the pe
 
 ## Docs
 
-- Updated during implementation: `evaluation/README.md`, `evaluation/runs/README.md`, `README.md`, `docs/product/prd.md` and `docs/product/manual.html`. Review changes, if any, are in `code-review.md`.
+- Updated during implementation: `evaluation/README.md`, `evaluation/runs/README.md`, `README.md`, `docs/product/prd.md` and `docs/product/manual.html`. Updated in review: both pages in `evaluation/`.
 - Release blog post: none. This project does not write them.
 - System diagram: none applied. This instance drew no `architecture-diagram.md`.
 

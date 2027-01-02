@@ -62,7 +62,11 @@ describe("the table", () => {
     expect(chapter).toContain(`| \`sample-incident\` (AWS) | ${counts[0]} of 3 |\n| \`larkfield-incident\` (Okta) | ${counts[1]} of 3 |`);
     expect(chapter).toContain(`**This part of the gate is ${counts.every((count) => count >= 2) ? "met" : "not met"}.**`);
     expect(chapter).toContain(`| Cost | ${runs.reduce((sum, { record }) => sum + (record.costUsd ?? 0), 0).toFixed(2)} USD for all`);
-    for (const { record } of runs) expect(record.modelsAnswered.map((model) => model.replace(/\[.*\]$/, ""))).toEqual([setup.model]);
+    for (const { record } of runs) {
+      for (const models of [record.modelsAnswered, Object.keys(record.modelUsage)]) {
+        expect(models.map((model) => model.replace(/\[.*\]$/, ""))).toEqual([setup.model]);
+      }
+    }
   });
 });
 

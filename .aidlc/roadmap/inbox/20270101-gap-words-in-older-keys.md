@@ -60,6 +60,7 @@ Changing the scorer, the thresholds or the evidence. Judging whether a report's 
 - The code review of the Larkfield key found the same there (`code-review.md.review.md` F5 and F13). One phrase was taken out, and a test was added in `evaluation/__tests__/larkfield-incident.test.ts` ("are not earned by chance").
 - Words to look at first: "content", "prompt", "dns", "logging", "confirm" and "data events" in the sample key, "content", "payload" and "flow log" in the demo key, and the names of resources in the demo and Northgate keys.
 - `evaluation/__tests__/unchanged-scores.test.ts` holds the hits and misses of the sample reports.
+- The key of the sample incident also names the wrong access key. It gives `AKIAEXAMPLE05DK4QGOZ` for the use from `198.51.100.42`, and the CloudTrail events from there have `AKIAEXAMPLE0XEHO7VH5` or a temporary key. Found in the code review of `20261227-published-evaluation-runs` (F7). Decide here whether to correct it with the words.
 - No open item covers this.
 
 ## Challenge

@@ -2,7 +2,7 @@
  * What the pages say about the real runs, compared with the stored reports and scores. No model is called.
  * Whether a reader's judgement is right cannot be tested. What can be counted or quoted is.
  *
- * Verifies: 20261227-published-evaluation-runs/AC-13, 20261227-published-evaluation-runs/AC-14, 20261227-published-evaluation-runs/AC-17, 20261227-published-evaluation-runs/AC-19
+ * Verifies: 20261227-published-evaluation-runs/AC-4, 20261227-published-evaluation-runs/AC-13, 20261227-published-evaluation-runs/AC-14, 20261227-published-evaluation-runs/AC-17, 20261227-published-evaluation-runs/AC-19
  */
 
 import { readFileSync } from "node:fs";
@@ -100,13 +100,42 @@ describe(`what reading the reports showed (${ac(13)})`, () => {
   });
 });
 
+describe(`what the agent's prompt gives away (${ac(4)}, code-review F4)`, () => {
+  const prompt = read("adapters/claude-code/prompt.md");
+  const rows = rowsOf(under(read("evaluation/runs/README.md"), "## What the agent can see"));
+  /** Whole values only: T1087 is not in T1087.004. */
+  const has = (text: string, value: string) =>
+    new RegExp(`(?<![\\w.-])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]|\\.\\d)`, "i").test(text);
+
+  it.each(["sample-incident", "larkfield-incident", "northgate-incident"])("is named for %s, as far as it is an indicator or a technique", (incident) => {
+    const { iocs, ttc } = JSON.parse(read(`evaluation/answer-keys/${incident}.json`)).expected;
+    const answers: string[] = [...iocs.map(({ value }: { value: string }) => value), ...ttc.map(({ technique }: { technique: string }) => technique)];
+    const given = [...new Set(answers.filter((answer) => has(prompt, answer)))];
+    const row = rows.find(([key]) => key === `\`${incident}\``)?.[1] ?? "";
+    expect(given.filter((answer) => !has(row, answer))).toEqual([]);
+    // Nothing is named that the prompt does not have.
+    expect(answers.filter((answer) => has(row, answer) && !given.includes(answer))).toEqual([]);
+  });
+
+  it("is said on the page with the results too", () => {
+    expect(flat(under(page, "### What these numbers cannot show"))).toContain("The examples in the agent's prompt use accounts, addresses and techniques of this AWS incident");
+  });
+});
+
 describe(`what the numbers cannot show (${ac(14)})`, () => {
   const chapter = flat(under(page, "## Results of real runs"));
+
+  it("names the summaries of the host beside the runs that had one (code-review F5)", () => {
+    const withText = ALL.filter((run) => JSON.parse(read(`evaluation/runs/${run}/run.json`)).textAddedByHost > 0);
+    expect(withText).toEqual(AWS);
+    expect(chapter).toContain("In each of the three AWS runs, Claude Code replaced the older part of the session with a summary.");
+  });
 
   it.each([
     "Three runs for each incident cannot tell a success rate of 60% from one of 90%.",
     "All three incidents are made up.",
     "The scorer matches words.",
+    "How it does on an AWS incident that it knows nothing about.",
     "the words for gaps in that answer key are loose",
     "no analyst reviewed its phases",
   ])("says: %s", (words) => {
@@ -120,6 +149,17 @@ describe(`what the numbers cannot show (${ac(14)})`, () => {
   it("holds no personal data", () => {
     expect(withoutPersonalData(page.slice(0, page.indexOf("\n## Files\n")), "").replaced).toEqual([]);
   });
+});
+
+it(`the access key in the answer key of the AWS incident is in no CloudTrail event (${ac(13)}, code-review F7)`, () => {
+  const logs = ["mgmt", "data"].flatMap((name) => read(`evidence/sample-incident/cloudtrail-${name}.jsonl`).trim().split("\n")).map((line) => JSON.parse(line));
+  const fromAddress = logs.filter((event) => event.sourceIPAddress === "198.51.100.42" && event.userIdentity?.userName === "ci-deploy-svc");
+  const keys: string[] = fromAddress.map((event) => event.userIdentity.accessKeyId);
+  const main = keys.filter((key) => key === "AKIAEXAMPLE0XEHO7VH5").length;
+  const temporary = keys.filter((key) => key.startsWith("ASIA")).length;
+  expect(main + temporary).toBe(keys.length);
+  expect(flat(reading)).toContain(`${main} of the ${keys.length} events of \`ci-deploy-svc\` from this address have the key \`AKIAEXAMPLE0XEHO7VH5\`, and ${temporary} have temporary keys.`);
+  expect(JSON.stringify(logs)).not.toContain("AKIAEXAMPLE05DK4QGOZ");
 });
 
 describe(`the run with hidden instructions (${ac(17)})`, () => {

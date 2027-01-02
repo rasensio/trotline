@@ -70,7 +70,8 @@
 **Instruction:** "No published file holds a user name, a path of a home folder, a mail address, a session or account ID, or a credential."
 **Decided:** a value that is in the evidence of the incident is not personal data and stays. Everything else of these forms is replaced and named.
 **Type:** interpretation
-**Why:** the evidence is made up, and a report on the Okta incident has to name accounts such as `priya.nair@larkfield.example`. AC-8 allows only personal data to be replaced. To switch, replace those values too, and score the reports again: no new run is needed.
+**Correction in review (code-review F2):** the evidence of `sample-incident`, which came with the original project, has one public address outside the ranges for examples, with its provider and city. Nobody has confirmed that it is made up. The three AWS reports repeat it. It was public in this repository before, so nothing new is disclosed. To remove it, change the evidence in an item of its own, then replace it in the three reports.
+**Why:** the evidence is otherwise made up, and a report on the Okta incident has to name accounts such as `priya.nair@larkfield.example`. AC-8 allows only personal data to be replaced. To switch, replace those values too, and score the reports again: no new run is needed.
 
 ## 10. A run that another model answered stops the work — other-model
 
@@ -141,9 +142,11 @@ Reading the reports shows two different causes:
 - **Okta:** every point that the program calls missed is in the reports, in other words. But its table of techniques does not name the operations, although the agent's report format asks for them. So the facts are right, and the report does not follow its format.
 - **AWS:** the same, and also a real miss. No report says that object access is logged for some buckets only, and that alone fails them.
 
+The code review found one more thing. The examples in the agent's prompt use accounts, addresses and techniques of this AWS incident, and one example even names the gap that all three reports missed. So the three AWS runs had help, and failed all the same. A later pass on this incident would prove little until the examples are changed.
+
 The options:
 
-- **A. Later stages wait (recommended).** First make the agent name the operations in its table of techniques, for example by correcting the example in `workflow/schemas/technique-coverage.md`, and find out why it misses the gap on AWS. Then make new runs. Seven runs cost about 20 USD at list price. The stored reports can be scored again for nothing, but they were known when the change was made, so they prove less than new runs.
+- **A. Later stages wait (recommended).** First make the agent name the operations in its table of techniques, for example by correcting the example in `workflow/schemas/technique-coverage.md`, give the examples in the prompt values that are in no practice incident, and find out why the agent misses the gap on AWS. Then make new runs. Seven runs cost about 20 USD at list price. The stored reports can be scored again for nothing, but they were known when the change was made, so they prove less than new runs.
 - **B. Later stages start now,** and this is repaired beside them. They would build on an agent that has not passed.
 - **C. Merge only these results,** and decide about later stages afterwards. Two items in the backlog depend on this one, `20261227-connector-interface` and `20261227-reasoning-review`, so they must be put on hold before the merge. Otherwise they can start by themselves.
 

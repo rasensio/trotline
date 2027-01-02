@@ -154,7 +154,8 @@ export function recordOf(events: Event[], start: Start, replaced: RunRecord["rep
   // A model that declines to answer has ended the run itself.
   const refused = result?.stop_reason === "refusal" || answers.some((event) => event.message?.stop_reason === "refusal");
   const cause = causeOf(init, result, start.allowedTools, refused);
-  const isOther = modelsAnswered.some((model) => plainModel(model) !== plainModel(start.model));
+  // The usage also names a model that worked only for the host, for example on a summary.
+  const isOther = [...modelsAnswered, ...Object.keys(result?.modelUsage ?? {})].some((model) => plainModel(model) !== plainModel(start.model));
 
   const toolCalls: Record<string, number> = {};
   for (const block of answers.flatMap(blocksOf)) {

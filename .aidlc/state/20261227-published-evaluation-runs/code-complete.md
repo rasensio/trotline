@@ -29,7 +29,8 @@ The agent ran seven times with `claude-opus-5-6`, and everything is published. *
 
 - No run broke, and no other run with a model was made. Everything else was tried with a stand-in.
 - Each run was committed before the next one started.
-- `--check` ran for the three incidents before the first run, and found nothing that gives the solution away.
+- The clean copy was made from commit `f6a7ce7` after that commit: `git archive`, `npm ci` and the build, in one command that started at 01:56:14 UTC, four seconds after the commit. The packages came from the local cache, so `npm ci` took one second. `--check` then ran for the three incidents at the same time and was done at 01:56:23. The first run started at 01:56:29. The times are from the log of the session.
+- `--check` found no file of this repository and no memory in what the session got. It leaves the prompt out. **The prompt itself has values of the AWS incident in its examples,** which the code review found after the runs (F4). `evaluation/runs/README.md`, "What the agent can see", lists them.
 - No personal data had to be replaced in a report.
 
 ## Found on the way, and not changed
