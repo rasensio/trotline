@@ -2,7 +2,8 @@
  * The words of a gap are earned only by a report that names the gap, in every answer key.
  * A new key needs a report without gaps in NO_GAP: see "Writing gap words" in evaluation/README.md.
  *
- * Verifies: 20270101-gap-words-in-older-keys/AC-1 to AC-6
+ * Verifies: 20270101-gap-words-in-older-keys/AC-1, 20270101-gap-words-in-older-keys/AC-2, 20270101-gap-words-in-older-keys/AC-3,
+ * 20270101-gap-words-in-older-keys/AC-4, 20270101-gap-words-in-older-keys/AC-5, 20270101-gap-words-in-older-keys/AC-6
  */
 
 import { readdirSync, readFileSync } from "node:fs";

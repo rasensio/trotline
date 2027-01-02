@@ -46,3 +46,4 @@ The texts are in `gap-texts.json`. Each was scored by `scoreOutput` from the bui
 - "Writing gap words" in the README is a section of its own and not part of "How a technique is found", because a gap is no technique. It also says that older scores for gaps must be scored again before they are compared.
 - "Adding a scenario", step 1, said that one test fails while a key has no evidence. Now the test for gap words also fails until the key has its report, so the sentence was corrected.
 - `main` has newer commits than this branch, from `20261229-network-block-for-checks`. They were not merged here.
+- `.aidlc/knowledge/modules/source-guide.yaml` is not valid YAML, so `aidlc knowledge` skips it with a warning. It was so before this change and was left alone.
