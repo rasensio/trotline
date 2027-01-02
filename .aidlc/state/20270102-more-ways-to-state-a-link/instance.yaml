@@ -2,7 +2,7 @@ branch: feat/20270102-more-ways-to-state-a-link
 claim: null
 created_at: 2027-01-02T13:37:41.078Z
 created_by: rodrigo
-current_phase: implementation
+current_phase: testing
 name: 20270102-more-ways-to-state-a-link
 review_after_testing: true
 scope: standard

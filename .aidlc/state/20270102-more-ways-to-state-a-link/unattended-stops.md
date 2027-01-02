@@ -59,3 +59,27 @@
 **Decided:** ended the session after the design phase.
 **Type:** default
 **Why:** the launch prompt asks for the design phase only. Autopilot starts a new agent for the implementation.
+
+## 8. All tasks run in one session — task-agents-mode
+
+**Source:** `.aidlc/resources/rules/task-agents.md`, "Choosing, once per instance"
+**Instruction:** "Unattended, take the recommendation as the open-question default"
+**Decided:** one session (unattended default).
+**Type:** default
+**Why:** `task_agents` is not set in `.aidlc/config.yaml`, and neither the prompt nor the item names a mode.
+
+## 9. Words of denial are searched in the whole clause — denial-in-whole-clause
+
+**Source:** `design.md`, "A person named only by a relation", step 3
+**Instruction:** "Otherwise it goes on as today, with the blanked text."
+**Decided:** link words are searched in the blanked text, and words of denial in the text before it was blanked.
+**Type:** deviation
+**Why:** "a different person than `imogen.tarrant`" holds the denial "different". Blanking it could make a sentence count that is missing today, against AC-9. A test holds such a sentence. No scope and no chosen option changes.
+
+## 10. The phase ends here — phase-end-turn
+
+**Source:** `.aidlc/resources/rules/unattended.md`, Every known stop
+**Instruction:** "the launch prompt names one phase: end when it completes"
+**Decided:** ended the session after the implementation phase.
+**Type:** default
+**Why:** the launch prompt asks for the implementation phase only. Autopilot starts a new agent for the tests.
