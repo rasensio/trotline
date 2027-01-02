@@ -80,16 +80,16 @@ No system diagram was changed here: the template has a deployment phase.
 
 ## After the merge of `main` and the review
 
-`main` at `de3dad6` was merged in the review phase, and the guide was changed to fit it (entries 15 and 16 in `unattended-stops.md`). Run again at `91cd741`, which has the fixes of the first review pass. `npm test` ran in three parts at the same time.
+`main` at `de3dad6` was merged in the review phase, and the guide was changed to fit it (entries 15 and 16 in `unattended-stops.md`). The first table is for `2767183`, the code after the last fix. `npm test` ran in three parts at the same time.
 
 | Run | Result |
 |---|---|
 | `npm run build`, macOS, Node.js 24 | Exit 0 |
-| `npm test`, macOS, Node.js 24 | 124 files, 4,885 tests passed |
-| `npm run build` and `npm test`, Linux (`node:22` image, Node.js 22.24.0), fresh clone | 124 files, 4,874 passed, 11 skipped, as on `main` |
+| `npm test`, macOS, Node.js 24 | 124 files, 4,886 tests passed |
+| `npm run build` and `npm test`, Linux (`node:22` image, Node.js 22.24.0), fresh clone | 124 files, 4,875 passed, 11 skipped, as on `main` |
 | `npm audit` | 0 vulnerabilities |
 
-**The commands of the guide (AC-3)** ran again on macOS. `git clone` used the address in the guide, without a sign-in, and gave `main`. The commit of the branch was then fetched from this computer, because the branch is not on GitHub yet. A script did the edits that tests ask for, with the names `exampleWiki`.
+**The commands of the guide (AC-3)** ran again on macOS at `91cd741`. After that, only one sentence of the guide with its link and one test changed. `git clone` used the address in the guide, without a sign-in, and gave `main`. The commit of the branch was then fetched from this computer, because the branch is not on GitHub yet. A script did the edits that tests ask for, with the names `exampleWiki`.
 
 | Step | Command | Result |
 |---|---|---|

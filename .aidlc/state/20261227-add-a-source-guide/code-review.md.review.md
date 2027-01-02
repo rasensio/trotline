@@ -18,6 +18,15 @@ Check results from the brief, macOS with Node.js 24:
 
 No finding is critical or major. There are 10 minor findings and 3 info blocks. No constitution file exists. The decision register (`.aidlc/decisions/decision-register.md`, ADR-0001) is not touched.
 
+**Re-review.** Second pass over the whole of `git diff main...HEAD`, with `main` still at `de3dad6` and HEAD at `4beaf73` (50 files, 3,173 insertions, 32 deletions). The fixes are in `91cd741`. After it, only three records under `.aidlc/state/20261227-add-a-source-guide/` changed. Check results from the brief, all at `91cd741`:
+
+- **macOS, Node.js 24:** `npm run build` exit 0. `npm test` in three shards, exit 0 each, 4,885 tests passed. `npm audit` reports 0 vulnerabilities. `npx tsc --noEmit` exit 0, run before two small edits that the build covered afterwards.
+- **Linux, Node.js 22.24.0, fresh clone:** build exit 0. Three shards exit 0, 4,874 passed and 11 skipped.
+- **The guide in a clone from GitHub as `exampleWiki`:** exit 0, 4,895 tests passed.
+- **Not run:** there is no lint or docs check, and no receipt. The trial by a person (AC-12) is still open on the pull request.
+
+All ten `resolved` findings are confirmed against `91cd741`, and no status changes. For F8 and F9 the proof is the changed assertion in `adding-a-source-guide.test.ts:78` and `:83`. Each fails on the text before the fix, but neither cites its finding. Both findings are minor, so the statuses stay. This pass adds two minor findings (F15, F17) and three info blocks (F14, F16, F18). Nothing is critical or major.
+
 ## F1: The text of the guide is run by `npm test`, and its paths are not kept inside the copy [minor] [resolved]
 - **Lens:** security
 - **Severity:** minor
@@ -150,5 +159,68 @@ No finding is critical or major. There are 10 minor findings and 3 info blocks. 
 - **Severity:** info
 - **Section:** none
 - **Issue:** No pack is installed (`aidlc compliance list`, from the brief). No control was applied, and no `code-review.md.compliance.md` is written.
+- **Suggestion:** None.
+- **Status:** open
+
+## F14: No findings — security, re-review [info] [open]
+- **Lens:** security
+- **Severity:** info
+- **Section:** tools/src/__tests__/source-guide.ts:101-109; tools/src/__tests__/adding-a-source-example.test.ts:48-78, :99-101 and :137-139
+- **Issue:** The hunks of `91cd741` were checked against `.aidlc/guidance/secure-defaults.md`, and the whole diff was read again. Nothing new to report.
+  - **F1 is fixed.** `filesOf` throws for an absolute path and for a path with a `..` part, before any file is written. The test at `:137-139` plants three such paths and cites `code-review F1`. It fails without the check, because each planted path has `my-source` in it and so reaches the check.
+  - **The notice is in both places.** The header of `source-guide.ts` and the knowledge entry `source-guide` say that `npm test` runs the code blocks of the guide.
+  - **`linkAlso` is safe.** It reads and writes two fixed paths inside the copy, and the link that it adds is fixed text.
+  - **The handling of a stopped program** destroys only the two streams of the child.
+  - **Unchanged:** no new subprocess, dependency, secret or network use. The statements of F2 still hold.
+  - **Seen and not raised:** a guide path that starts with `node_modules/` passes the check and is written through the link into the real folder. The guide's code is run by the tests in any case, and a change to it is now reviewed as code, so the check guards against a mistake and not against an attacker.
+- **Suggestion:** None.
+- **Status:** open
+
+## F15: Two records do not name what the first review pass changed [minor] [resolved]
+- **Lens:** adversarial
+- **Severity:** minor
+- **Section:** .aidlc/state/20261227-add-a-source-guide/deployment-record.md:59; code-complete.md:83-85
+- **Issue:** Both places say what changed in review, and both name only what came with the merge of `main`. `91cd741` changed more. The records are incomplete, not wrong: line 32 of the deployment record does say "what the review changed in the text".
+  - **In the guide:** three rows in the table of words, activity 5 and the sentence after the table of activities, the rule for `readOnly`, the check of step 4, two link texts, and the lookup test of step 8.
+  - **In the tests:** `source-guide.ts` now refuses a path outside the project, and the copy gets a second link for two event names.
+- **Suggestion:** Add one sentence to each place that names these changes and points to `code-review.md`. Or accept the risk with the reason that `code-review.md` lists each finding and its commit. Only records change, so no test can show it and no test run is needed again.
+- **Status:** resolved (2767183) — no test: only records change
+
+## F16: Fixes confirmed, hunk trace and statements against the code, re-review [info] [open]
+- **Lens:** adversarial
+- **Severity:** info
+- **Section:** whole diff; `git diff 1009525 91cd741`; `git diff 91cd741 HEAD`
+- **Issue:** Each `resolved` finding was checked against `91cd741`, and the whole change was read again. Beyond F15, nothing new in this lens.
+  - **F3:** the last section of `test-results.md` has the clone from the address of the guide without a sign-in, the commands of steps 2 and 5, and the Linux run, all at `91cd741`. These are runs by hand, as its status says.
+  - **F4, F12:** the first sentence of `test-results.md`, line 32 of the deployment record and the note at the top of `design.md` are corrected.
+  - **F5:** the row of 6003 has activity 5, which `tools/src/ocsf/types.ts:546` allows. The rule for `readOnly` matches `event-values.ts:64-68`, also for 99.
+  - **F6:** the three tests expect exactly one technique only with the service before the event. The copy now gets `user.login` and `session.start` a second time, under the other source and with T1110. The brief confirms that the old assertion fails with these links.
+  - **F7:** the handling is the same as in `new-source.test.ts:127-130`.
+  - **F8, F9:** the check of step 4 is worded as a check, and the table has the three rows. The link to `README.md#whats-in-the-box` leads to a heading that exists, and `guides.test.ts:287-306` checks it. The pattern for F8 refuses only a lower-case "none".
+  - **F11:** the two links in the table have different texts. F17 is about a link that `91cd741` added.
+  - **Hunk trace:** every hunk of `91cd741` traces to one of F1, F4 to F9, F11 and F12. The changed row in `trial-record.md` repeats the statement that F6 corrected. `4beaf73` changes only records, for F3 and F4. The earlier hunks trace as F10 says.
+  - **Tests with the code removed:** none found. The test for F1 fails without the check, and the inner tests fail with the old assertions of F6.
+  - **Counts:** 1924+1473+1488 = 4,885; 1922+1472+1480 = 4,874, and with the 11 skipped that is 4,885; 1926+1476+1493 = 4,895. The test of step 8 has 7 tests, as the record says. The deployment record has 4,885.
+  - **Deployment record against the code:** only a comment differs in the server code; nothing under `evaluation/` and no package file is in the diff; the five linking documents are those that the test names; `main` has no commit that the branch lacks.
+- **Suggestion:** None.
+- **Status:** open
+
+## F17: The fix of F5 added a second link with the text "The website of OCSF", to another page [minor] [resolved]
+- **Lens:** project rules
+- **Severity:** minor
+- **Section:** docs/adding-a-source.md:57, :118 and :361; tools/src/__tests__/source-guide.ts:56 and :60
+- **Issue:** The accessibility requirement in `requirements.md` asks for "link texts that say where they lead". This is the rule of F11.
+  - **Same text, two targets.** Line 57 links "the website of OCSF" to `https://schema.ocsf.io/`. Line 118 links "The website of OCSF" to `https://schema.ocsf.io/1.10.0/classes/role_management`. A list of links shows two entries that cannot be told apart.
+  - **The sentence says more than the link gives.** It says that the page "has all of them for each class". The address is the page of Role Management alone.
+  - **The version is written by hand.** Line 361 tells the reader never to write the number of the OCSF version. No test compares the address with `OCSF_VERSION`, because the checks of the guide leave out every address with a scheme.
+  - **Unconfirmed:** no check result shows that the address opens. `curl -sI https://schema.ocsf.io/1.10.0/classes/role_management` settles it.
+- **Suggestion:** Give the link at line 118 a text that names its page, such as "the page of Role Management on the OCSF website", and say that each class has such a page. A test can compare the version in the guide's OCSF addresses with `OCSF_VERSION`. Without that test the change is docs only, and no test can show it.
+- **Status:** resolved (2767183)
+
+## F18: No findings — compliance, re-review [info] [open]
+- **Lens:** compliance
+- **Severity:** info
+- **Section:** none
+- **Issue:** No pack is installed, according to the brief. No control was applied, and no `code-review.md.compliance.md` is written.
 - **Suggestion:** None.
 - **Status:** open
