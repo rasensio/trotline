@@ -83,3 +83,5 @@ Entries 9 to 12 in `unattended-stops.md`: the merge of `main`, the shorter list 
 ## Changed in review
 
 `main` at `de3dad6` was merged after testing, see entries 15 and 16 in `unattended-stops.md`. The guide then got a fifth line to add, for `SERVICES` in `catalog/load.ts`, and a fifth document in step 9, `workflow/README.md`. One test of the Okta pack was corrected.
+
+The review then changed more, and `code-review.md` lists each finding. In the guide: the three words Agent, Tool and Analyst, the activities, the rule for `readOnly`, the check of step 4, the link texts, and the lookup test of step 8. In the tests: a file of the guide cannot be outside the project, a stopped program reports its output, and another source in the copy has events of the same name.

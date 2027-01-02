@@ -115,8 +115,9 @@ Write this down first. Step 7 turns it into a document.
 | 3008 | 1 Create, 2 Update, 3 Delete |
 | 6003 | 1 Create, 2 Read, 3 Update, 4 Delete, 5 List |
 
-   These are the common ones. [The website of OCSF](https://schema.ocsf.io/1.10.0/classes/role_management) has
-   all of them for each class, such as those for assigning a role. When none fits, use 99 (Other) and say in
+   These are the common ones. The website of OCSF has a page for each class with all of them, such as
+   [the page of Role Management](https://schema.ocsf.io/1.10.0/classes/role_management), which also has those for
+   assigning rights to a role. When none fits, use 99 (Other) and say in
    `activity_name` what was done. A failed attempt has the same activity as a successful one: whether it
    failed is in the status.
 

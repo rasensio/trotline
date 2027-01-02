@@ -10,6 +10,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
 import { describe, expect, it } from "vitest";
+import { OCSF_VERSION } from "../ocsf/version.js";
 import { ROOT, read } from "./imports.js";
 import { GUIDE, missingIn, pathsIn, scriptsIn, type Project } from "./source-guide.js";
 
@@ -76,6 +77,12 @@ describe("the parts of the guide", () => {
     const steps = withoutCode.split(/^## /m).filter((part) => /^(?:\d\.|Before|Safety)/.test(part));
     expect(steps).toHaveLength(11);
     for (const step of steps) expect(step, step.split("\n")[0]).toMatch(/\*\*Check:\*\* (?!none\b)\S/);
+  });
+
+  it("link the pages of the OCSF version that the server uses (code-review F17)", () => {
+    const versions = [...withoutCode.matchAll(/schema\.ocsf\.io\/(\d[\w.-]*)/g)].map(([, version]) => version);
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) expect(version).toBe(OCSF_VERSION);
   });
 
   it(`explain each term that an outsider cannot know (${ac(2)})`, () => {

@@ -56,7 +56,7 @@ There is nothing else to monitor.
 ## Docs
 
 - **Updated during implementation:** `docs/adding-a-source.md`, `CONTRIBUTING.md`, `README.md`, `catalog/README.md`, `docs/ARCHITECTURE.md` and `docs/ocsf-okta-mapping.md`.
-- **Updated in review:** `docs/adding-a-source.md`, for the change to `catalog_lookup` that came with `main`.
+- **Updated in review:** `docs/adding-a-source.md`, for the change to `catalog_lookup` that came with `main`, and for what the review found: the three words Agent, Tool and Analyst, the activities, the rule for `readOnly`, the check of step 4, the link texts, and the lookup test of step 8. `code-review.md` lists each finding.
 - **Release blog post:** none. This project does not write them.
 - **System diagram:** none applied. This instance drew no `architecture-diagram.md`.
 
