@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-The agent investigates security incidents using evidence, a six-phase method and a human reviewer. Today it can only do that for AWS. This project makes it work with any security log source by replacing AWS-shaped data with open industry standards. AWS stays supported, as one source among several.
+The agent investigates security incidents using evidence, a six-phase method and a human reviewer. At the baseline of this plan (commit `82ba21a`), it can only do that for AWS. Today it also reads exports of the Okta System Log. This project makes it work with any security log source by replacing AWS-shaped data with open industry standards. AWS stays supported, as one source among several.
 
 Later stages let an investigation start without a person: first from an existing alert (Stage 6), then from a continuous stream of events (Stage 7). The result is a finding sent to the team, clearly marked as not yet reviewed by a person.
 
@@ -24,7 +24,7 @@ The standards:
 
 ## 2. Problem
 
-Security teams rarely have incidents confined to one vendor. A stolen identity is used at the identity provider first, then in a cloud account, then on a machine. This agent can only see the AWS part.
+Security teams rarely have incidents confined to one vendor. A stolen identity is used at the identity provider first, then in a cloud account, then on a machine. At the baseline, which this section describes, the agent can only see the AWS part. Today it also reads exports of the Okta System Log.
 
 The investigation method is not the obstacle: it is mostly vendor-neutral already, and the tools call an `EvidenceBackend` interface rather than AWS directly. AWS is built into these places instead:
 
@@ -230,7 +230,7 @@ This is the most important gate. Until it passes, the project is still AWS under
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| SRC-001 | P0 | Support a non-AWS identity provider from exported files. Proposed: Okta System Log (decision D-2). | A normalizer, mapping pack and field-mapping document exist and pass their tests. |
+| SRC-001 | P0 | Support a non-AWS identity provider from exported files: the Okta System Log (decision D-2). | A normalizer, mapping pack and field-mapping document exist and pass their tests. |
 | SRC-002 | P0 | Add this source without changing the tools, core types or core prompt. | The pull request touches only the source's own files, test data and registration. Any other change is recorded as a design fault. |
 | SRC-003 | P0 | Accept files that already contain OCSF events. | A valid OCSF file loads with no normalizer. Older OCSF versions are converted or refused with a clear message. |
 | SRC-004 | P0 | Describe each bundle's contents in a manifest instead of fixed file names. | A bundle can mix sources. Existing AWS bundles still load without a manifest. |
@@ -380,9 +380,9 @@ The PRD assumes the proposed answer until someone decides otherwise.
 | ID | Decision | Proposed | Needed before |
 |---|---|---|---|
 | D-1 | New name and repository, or keep developing here? | Separate repository or fork, with a neutral name, keeping the MIT-0 licence | Stage 0 |
-| D-2 | First non-AWS source? | Okta System Log: published examples of Okta-to-OCSF mapping exist. Microsoft Entra ID is the alternative | NOR-011 |
+| D-2 | First non-AWS source? | **Decided:** Okta System Log. Published examples of Okta-to-OCSF mapping exist. The alternative was Microsoft Entra ID | NOR-011 |
 | D-3 | First live connector? | **Decided 2026-12-27:** Elastic. Live AWS access is removed | Stage 5 |
-| D-4 | Keep the old tool names as aliases? | No. The project is at 0.1.0, and duplicates confuse the model | Stage 2 |
+| D-4 | Keep the old tool names as aliases? | **Decided:** no. The project is at 0.1.0, and duplicates confuse the model | Stage 2 |
 | D-5 | Which model is used for published evaluation runs? | **Decided 2026-12-27:** `claude-opus-5-6` in Claude Code | EVL-005 |
 | D-6 | Is Stage 7 needed? | Only if a real user has no SIEM or data lake. **Confirmed 2026-12-27:** decide after Stage 6 | Stage 7 |
 | D-7 | Which paging service first? | Whichever the first real user already has | NTF-005 |
