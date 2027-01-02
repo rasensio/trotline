@@ -444,3 +444,11 @@ Drafted by the agent from the record; not reviewed by a person.
   repeats: "A guide told users how to add a second data file, and four tests failed for whoever did so correctly." — from 20261227-sigma-import, 2027-01-01
 - A test looked for a line in the output of another test run. It passed in every agent session, where Vitest prints no colors, and failed in a Linux container, where color codes split that line. Running the tests outside the agent session showed it. The codes are now removed before the line is looked for. [test: tools/src/__tests__/adding-a-source-example.test.ts] — from 20261227-add-a-source-guide, 2027-01-01
 - A guide was tried by agents that had only the guide and a description of a product. The first reported ten gaps, the second five more and the third two, although each of them reached the end with all tests passing. Asking for every guess, and not only for failures, showed most of them. Tests now follow the code of the guide, but not its text. [observation] — from 20261227-add-a-source-guide, 2027-01-01
+
+## 20261229-network-block-for-checks — 2027-01-02
+
+Drafted by the agent from the record; not reviewed by a person.
+
+- Rules that block the network were written down as working, because connections to other computers were refused. Names could still be looked up: macOS does this in another program, through a local socket that one rule allowed. A local proxy could also still pass traffic on. Trying each way out separately, a name and a local forwarder included, showed both. The guide now has stricter rules for names and states the limit for proxies. [guidance: AGENTS.md] — from 20261229-network-block-for-checks, 2027-01-02
+  repeats: "`curl` to a name can still fail there, because only the name lookup is blocked, so that check does not reveal it." — from 20261227-current-tactics, 2026-12-29
+- A code block for people to copy had a comment line. Pasted into an interactive `zsh`, which does not accept comments by default, it printed `command not found: #` before the result that the guide describes. In a script file the same line is harmless, so a run from a file does not show it. Pasting the block did. [observation] — from 20261229-network-block-for-checks, 2027-01-02
