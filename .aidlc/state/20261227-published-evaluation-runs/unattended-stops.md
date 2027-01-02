@@ -51,6 +51,7 @@
 **Decided:** option A: run now with the keys as they are, publish how loose the words for gaps are, and name each gap that earned points without being named in the report (AC-13, AC-14).
 **Type:** open-question
 **Why:** the order of work is a person's choice. This option is the easiest to undo: the reports are stored, so stricter keys need a new score and no new run. To switch, answer the question with B or C.
+**Review:** kept 2027-01-02 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 7. The main branch of the primary checkout is not updated — fresh-main
 
@@ -160,6 +161,7 @@ The options:
 
 **Type:** open-question
 **Why:** the item's own decision asks for a person. Waiting is the easiest to undo. To switch, answer with B or C.
+**Review:** kept 2027-01-02 (by Rodrigo Asensio in the autopilot watcher)
 
 ## 18. The session ends after implementation — phase-end-turn
 
