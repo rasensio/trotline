@@ -131,3 +131,12 @@
 **Decided:** no blog post. `deployment-record.md` says so under "Docs".
 **Type:** interpretation
 **Why:** this project has no blog post files, and no earlier release wrote one.
+**Review:** kept 2027-01-02 (kept by the autopilot watcher, not a person)
+
+## 17. The gap words were made stricter again in review — gap-words-in-review
+
+**Source:** `code-review.md.review.md`, F2 to F6; `design.md`, decision 3
+**Instruction:** "Fix every `critical` and `major` finding"
+**Decided:** each word without a lack in it was made longer or dropped, in all three AWS keys. The lists grew from 37 to 119 phrases for a gap to 63 to 285. A new test scores sentences that name no gap.
+**Type:** deviation
+**Why:** advice such as "extend data event coverage to all buckets and flow log coverage to all subnets" passed with the demo and Northgate keys, which the item wants to stop. Of the fair made-up reports that the words were not tuned on, 10 of 30 pass, against 11 before this change. Option A of entry 8 stays. To switch, revert the commit that cites `code-review F2`.

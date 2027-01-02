@@ -174,21 +174,26 @@ of the gap, is anywhere in the report. Capital and small letters are the same, a
 has to match.
 
 - **Choose wording that states what is missing:** the thing and its lack together, such as "without flow
-  log" or "prompts were not".
+  log" or "prompts were not logged".
 - **Do not use the name of a resource, an operation or a log source alone**, such as a bucket,
   `StopLogging` or "DNS". A report names these anyway. "archive are not logged" is right, because it has the lack too.
 - **Do not use wording of the expected remediation**, such as "data events" or "flow logs". "Turn on flow
-  logs" is advice and names no gap.
+  logs" is advice and names no gap. "Flow log coverage" is no better: "flow log coverage is incomplete" is right.
 - **Give several forms of each gap**, such as "no flow log", "lacks flow log" and "flow logs missing".
   Good reports use different words, and the scorer finds only the forms in the list.
-- **Keep them short.** A line break or a backtick inside a phrase hides it.
+- **Do not stop at "not" or "cannot".** "Prompts were not" also fits "the prompts were not harmful".
+  "Prompts were not logged" is right.
+- **Use a phrase for one gap only.** Otherwise one sentence earns two.
+- **Keep them as short as these rules allow.** A line break or a backtick inside a phrase hides it.
 - **Leave out general doubt**, such as "should be confirmed". It is said about anything.
 - **Leave out claims that all is well.** "No network connections" also fits "the server made no network
   connections", which takes a silent log for a quiet server. "No network connections in the flow logs" is right.
 
-`__tests__/gap-words.test.ts` checks this. For every key it scores a report that names the indicators, the
-resources of the gaps and the expected remediation, but no gap. That report has to stay below the threshold for
-Information Coverage. **A new key needs such a report in `NO_GAP`**, or the test fails and names the key.
+`__tests__/gap-words.test.ts` checks examples of this, and not every word. For every key it scores a report
+that names the indicators, the resources of the gaps and the expected remediation, but no gap. That report has
+to stay below the threshold for Information Coverage. **A new key needs such a report in `NO_GAP`**, or the test
+fails and names the key. For the three AWS keys it also scores single sentences that name no gap, in
+`NAMES_NO_GAP`. Each has to earn nothing. When you find a phrase that is earned wrongly, add its sentence there.
 
 **Read the gaps that are listed as missed before you trust a failure.** A gap in words that nobody listed
 earns nothing, so a good report can fail for its wording alone.

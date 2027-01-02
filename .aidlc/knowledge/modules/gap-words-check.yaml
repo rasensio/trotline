@@ -3,7 +3,7 @@ type: module
 name: The test for gap words
 description: "evaluation/__tests__/gap-words.test.ts scores a report without gaps (NO_GAP) for every
   answer key and fails when it reaches the threshold for Information Coverage, or when a key has no
-  such report. It also holds at least three sentences that earn each gap of the AWS keys. How to
+  such report. Sentences that name no gap (NAMES_NO_GAP) must earn nothing with the AWS keys. It also holds at least three sentences that earn each gap of the AWS keys. How to
   write the words: evaluation/README.md, Writing gap words."
 confidence: 0.95
 source: evaluation/__tests__/gap-words.test.ts

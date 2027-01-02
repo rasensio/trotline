@@ -179,6 +179,46 @@ describe("a report that names no gap", () => {
   });
 });
 
+/** Sentences that name no gap: advice, claims that all is well, logs as a source, and doubt about something else. */
+const NAMES_NO_GAP = [
+  "Short-term: extend data event coverage to all buckets and flow log coverage to all subnets.",
+  "Make sure every bucket is covered by data events and every subnet is covered by flow logs.",
+  "Turn on object-level logging for every bucket, flow logging for every subnet and content logging for Bedrock.",
+  "Add packet mirroring to capture payloads.",
+  "Every bucket is covered by data events, and nothing was read from deploy-artifacts.",
+  "From the flow logs, the server contacted nobody.",
+  "Flow records exist for all three instances, and the connection records are complete.",
+  "The flow logs show no matching connection, and the server produced no network traffic.",
+  "The flow logs were not unusual, and the data events are not suspicious.",
+  "Object access was not seen, and object reads were not found.",
+  "No data was carried over DNS. The payload was not malicious.",
+  "Bedrock content logging was on. The prompts were not harmful, and there were no prompts of interest.",
+  "The contents were not sensitive.",
+  "We know exactly what left the account, what was asked and what was requested.",
+  "We confirmed that logging stayed on, and verified that logging never stopped.",
+  "Logging remained active throughout.",
+  "Traffic cannot reach the internet from this subnet, and connections cannot be made from outside.",
+  "The attacker looked for buckets without versioning and listed a subset of buckets.",
+  "The attacker read only metadata of the bucket.",
+  "The source of the leak has not yet been confirmed, and the name of the contractor has not been verified.",
+  "Further access cannot be ruled out until the key is revoked.",
+];
+
+describe("a sentence that names no gap", () => {
+  const AWS = KEYS.filter((name) => name !== "larkfield-incident");
+
+  // code-review F2, F3 and F4
+  it.each(AWS.flatMap((name) => NAMES_NO_GAP.map((sentence) => ({ name, sentence }))))("earns nothing: $name, $sentence", ({ name, sentence }) => {
+    expect(coverageOf(name, sentence).hits).toEqual([]);
+  });
+
+  // code-review F5
+  it.each(KEYS)("cannot earn two gaps with one word: %s", (name) => {
+    const words = keyOf(name).expected.visibilityGaps.flatMap(({ keywords }) => keywords.map((word) => word.toLowerCase()));
+    expect(words.filter((word, index) => words.indexOf(word) !== index)).toEqual([]);
+  });
+});
+
 /** Sentences that name a gap, for each gap of the AWS keys. Most are by writers who had not seen the words. */
 const NAMED: Record<string, Record<string, string[]>> = {
   "sample-incident": {

@@ -34,7 +34,7 @@ Two files in this folder are input for the implementation, and nothing in the re
 
 ## The words (AC-3 to AC-6, AC-9)
 
-Each word is a short phrase that has both **the thing that is missing** and **that it is missing**, such as "without flow log" or "prompts were not". There are 37 to 119 for each gap, because the scorer finds only exact characters. These follow from that:
+Each word is a short phrase that has both **the thing that is missing** and **that it is missing**, such as "without flow log" or "prompts were not logged". There are 63 to 285 for each gap, because the scorer finds only exact characters. These follow from that:
 
 - **Short.** A line break inside a phrase hides it, and the sample reports break their lines. So do marks such as backticks.
 - **No name alone.** A name may stand only together with the lack, as in "archive are not logged".
@@ -48,15 +48,17 @@ Agents that had not seen the words wrote reports for the three incidents. "Fair"
 | Texts | Pass for gaps with today's words | Pass with the new words |
 |---|---|---|
 | Careless reports, all three rounds | 64 of 66 | **0 of 66** |
-| Fair sections, rounds 1 and 2, which the words were tuned on | 54 of 54 | 49 of 54 |
-| Fair sections, round 3, not used for tuning | 27 of 30 | **11 of 30** |
+| Fair sections, rounds 1 and 2, which the words were tuned on | 54 of 54 | 48 of 54 |
+| Fair sections, round 3, not used for tuning | 27 of 30 | **10 of 30** |
 | Good sample reports, sample and Northgate | 100 and 100 | 100 and 100 |
 | The same without "Visibility gaps" | 83 and 0 | 0 and 0 |
 | The three texts of the roadmap item | 83, 75, 100 | 0, 0, 0 |
 
-In round 3, 4 of 10 pass for the sample incident, 4 of 10 for the demo incident and 3 of 10 for Northgate. **So a passing score can now be trusted, and a failing one cannot until somebody has read the gaps that it lists as missed.**
+In round 3, 3 of 10 pass for the sample incident, 4 of 10 for the demo incident and 3 of 10 for Northgate. **So a passing score now says much more than before, and a failing one says little until somebody has read the gaps that it lists as missed.** A pass is still no proof: a phrase can match a sentence about something else.
 
-Measured with a short script that repeats the rule of `scoreInformationCoverage`, not with the scorer, because this worktree has no installed packages. The texts are by an AI model and not from real investigations, so the share for real reports can differ.
+**Changed in review.** The first set of words had 37 to 119 for each gap, and some had no lack in them, such as "flow log coverage" and "prompts were not". Advice alone passed with two keys (`code-review F2`, `F3`). Each such word was made longer or dropped. With the first set, 49 of 54 and 11 of 30 fair sections passed.
+
+Measured with a short script that repeats the rule of `scoreInformationCoverage`, not with the scorer, because this worktree had no installed packages. The figures for the new words were measured again with the real scorer in review. The texts are by an AI model and not from real investigations, so the share for real reports can differ.
 
 ## The new test
 
@@ -124,7 +126,7 @@ These values go into the test in a commit before the one that changes the keys. 
 
 1. **Exact phrases in the keys, and no change to the scorer.** The item rules a change to the scorer out. A simple other rule was tried on the same texts, to know what is lost: a word for the topic and a word for the lack in one sentence. It passed 80 of 84 fair sections, and also 36 of 66 careless reports. So it is no ready answer either.
 2. **Many phrases instead of few.** A first set of 12 to 26 for each gap passed 1 of the 24 fair sections of round 1. A shortened version of the final set passed 5 of 30 in round 3, where the full one passes 11. The long lists cost readability and nothing else.
-3. **No more tuning.** Adding the misses of round 2 did not raise the share on unseen texts: 15 of 30 in round 2 before, 12 of 30 in round 3 after. General phrases were then left out, which cost one more.
+3. **No more tuning.** Adding the misses of round 2 did not raise the share on unseen texts: 15 of 30 in round 2 before, 12 of 30 in round 3 after. General phrases were then left out, which cost one more, and the review cost another. The changes in review followed the findings and the texts of rounds 1 and 2, not the misses of round 3.
 4. **The careless claims stay in the reports of AC-1.** They go beyond the criterion, and keep the words from rewarding the opposite of a gap.
 5. **The Larkfield key stays as it is** (AC-10), so the test on no gap at all covers only the AWS keys.
 
