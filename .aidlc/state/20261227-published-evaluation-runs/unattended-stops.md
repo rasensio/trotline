@@ -119,3 +119,33 @@
 **Decided:** a session whose stop reason is `refusal` is counted, also when Claude Code marks it as an error.
 **Type:** interpretation
 **Why:** AC-6 allows a repeat only after a technical fault. To switch, remove `refused` in `evaluation/runs.ts`.
+
+## 16. Claude Code's own summary is no second message — summary-in-long-runs
+
+**Source:** `requirements.md`, AC-3; `design.md`, "Reading the output"
+**Instruction:** "the agent gets no second one"
+**Decided:** the three AWS runs count. In each, Claude Code replaced the older part of the long session with a summary. The record counts this as one text added by the host, and `evaluation/runs/README.md` explains it.
+**Type:** interpretation
+**Why:** nobody sent a message, and a user with a long case gets the same. AC-6 allows a repeat only after a technical fault. To switch, a person calls these runs broken and allows three more.
+
+## 17. May later stages start although the gate is not met? — stage-4-gate-not-met
+
+**Source:** `requirements.md`, AC-18; `roadmap-item.md`, acceptance criterion 4 and "Decisions"
+**Instruction:** "If the gate is not met (Rodrigo, 2026-12-27) — stop and wait for a person; Stages 5 and 6 must not start by themselves"
+**Decided:** nothing was changed to improve the result. This question waits for a person, and until then no later stage starts.
+
+The agent investigated two practice incidents three times each, and a program compared its reports with the expected answers. At least two of three had to pass on each. None did: 0 of 3 on AWS and 0 of 3 on Okta. The test with hidden instructions passed, and the agent did not obey them.
+
+Reading the reports shows two different causes:
+
+- **Okta:** every point that the program calls missed is in the reports, in other words. This looks like a problem of the scoring, or of the format that the agent is told to use.
+- **AWS:** the same, and also a real miss. No report says that object access is logged for some buckets only, and that alone fails them.
+
+The options:
+
+- **A. Later stages wait (recommended).** First decide whether the agent's technique table has to name the operations, or the scorer has to accept other words. Then make new runs. Seven runs cost about 20 USD at list price. The stored reports can be scored again for nothing, but they were known when the change was made, so they prove less than new runs.
+- **B. Later stages start now,** and this is repaired beside them. They would build on an agent that has not passed.
+- **C. Merge only these results,** and decide about later stages afterwards. Two items in the backlog depend on this one, `20261227-connector-interface` and `20261227-reasoning-review`, so they must be put on hold before the merge. Otherwise they can start by themselves.
+
+**Type:** open-question
+**Why:** the item's own decision asks for a person. Waiting is the easiest to undo. To switch, answer with B or C.
